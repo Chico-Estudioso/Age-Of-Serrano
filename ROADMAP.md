@@ -14,7 +14,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Regla automática: sim no importa render/DOM
 - [ ] PWA + pantalla "Toca para empezar"
 - [ ] CI (lint, typecheck, test, build) + despliegue a Firebase Hosting (Spark)
-- [ ] Verificación de autoría de commits (sin Claude)
+- [x] Verificación de autoría de commits (sin Claude)
 
 ## Fase 0.5: Prueba de concepto de arte
 - [ ] Pipeline Blender headless a 8 direcciones
@@ -24,7 +24,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 1: Núcleo
 - [ ] Simulación determinista (tick fijo, RNG con semilla)
-- [ ] Mapa isométrico 2:1, proyección y ordenación de profundidad
+- [ ] Mapa isométrico 2:1 con alturas (relieve) y agua, proyección y ordenación de profundidad
 - [ ] Cámara (ratón y táctil)
 - [ ] Niebla de guerra (oculto/explorado/visible)
 - [ ] Capa de entrada abstracta
@@ -33,17 +33,19 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 2: Órdenes y pathfinding
 - [ ] Selección (clic, caja, táctil), grupos
 - [ ] Órdenes mover/atacar-mover/parar
-- [ ] Pathfinding para muchas unidades + evitación
+- [ ] Pathfinding para muchas unidades (tierra y agua) + evitación
 
 ## Fase 3: Economía y edificios
 - [ ] Oro, madera, comida (estilo Age of Mythology), población
 - [ ] Recolección y almacenes
 - [ ] Construcción y producción con cola
 - [ ] Árbol tecnológico por datos
+- [ ] Muelles y pesca con barcos
 
 ## Fase 4: Combate, IA y razas 1 y 2
 - [ ] Combate, armaduras, contadores
 - [ ] Héroes con habilidades
+- [ ] Unidades navales
 - [ ] IA básica con dificultades
 - [ ] Razas 1 y 2 completas por datos
 - [ ] Simulaciones IA vs IA de equilibrio
@@ -91,3 +93,4 @@ Siempre debe haber algo jugable desplegado.
 - Coste de arte isométrico de 8 direcciones x 4 razas
 - Rendimiento en iPad no medido
 - Alcance de aldea/respeto
+- Relieve y agua navegable: más coste de render, pathfinding y arte
