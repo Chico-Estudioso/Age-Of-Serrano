@@ -42,7 +42,7 @@ function structuredCloneWorld(world: World): World {
   return {
     tick: world.tick,
     rng: [...world.rng] as RngState,
-    map: { ...world.map },
+    map: { ...world.map, terrain: [...world.map.terrain], heights: [...world.map.heights] },
     players: world.players.map((p) => ({ ...p })),
     units: world.units.map((u) => ({ ...u, target: u.target ? { ...u.target } : null })),
     nextId: world.nextId,

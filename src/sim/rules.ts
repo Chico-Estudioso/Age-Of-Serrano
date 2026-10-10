@@ -13,6 +13,16 @@ export interface UnitRules {
   domain: Domain;
 }
 
+export interface TerrainRules {
+  id: string;
+  /** Lo pisan las unidades de tierra. */
+  land: boolean;
+  /** Lo navegan los barcos. */
+  water: boolean;
+}
+
 export interface Rules {
   units: Readonly<Record<string, UnitRules>>;
+  /** Por carácter del mapa. */
+  terrains: Readonly<Record<string, TerrainRules>>;
 }

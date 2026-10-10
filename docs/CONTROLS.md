@@ -28,18 +28,30 @@ Opción en ajustes: "un dedo mueve la cámara". En ese esquema, la caja de selec
 
 ## Ratón y teclado (ordenador)
 
-| Entrada | Acción |
+La cámara se mueve con el ratón y las letras del teclado son atajos.
+
+| Ratón | Acción |
 |---|---|
 | Clic izquierdo | Seleccionar |
 | Arrastrar con el botón izquierdo | Caja de selección |
 | Mayúsculas + clic o caja | Añadir a la selección o quitar |
 | Doble clic | Todas las del mismo tipo en pantalla |
 | Clic derecho | Orden inteligente (mover, recolectar, atacar) |
-| A y después clic | Atacar-mover |
-| S | Parar |
-| Ctrl + 1…9 / 1…9 | Guardar grupo / seleccionar grupo (doble pulsación: centrar cámara) |
+| Llevar el ratón al borde de la pantalla | Mover la cámara |
+| Arrastrar con el botón central (rueda pulsada) | Mover la cámara |
 | Rueda | Zoom |
-| Flechas, botón central arrastrando o ratón en el borde | Mover la cámara |
+
+Atajos de teclado:
+
+- El panel de órdenes es una cuadrícula de 4 x 3 botones y cada botón responde a la tecla de su posición: `Q W E R` / `A S D F` / `Z X C V`. Cada botón muestra su letra. Para cualquier unidad militar, `A` es atacar-mover y `S` parar; los aldeanos y los edificios usan la misma cuadrícula para construir y entrenar.
+
+| Tecla | Acción |
+|---|---|
+| Ctrl + 1…9 / 1…9 | Guardar grupo / seleccionar grupo (doble pulsación: centrar cámara) |
 | Espacio | Centrar la cámara en la selección |
+| `.` | Siguiente aldeano ocioso |
+| `,` | Todo el ejército |
+| Esc | Cancelar la orden en curso o deseleccionar |
+| Flechas | Mover la cámara (alternativa al ratón) |
 
 El editor de niveles es solo para ordenador y tiene sus propios atajos (Fase 5).

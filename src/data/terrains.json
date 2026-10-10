@@ -1,0 +1,56 @@
+[
+  {
+    "id": "hierba",
+    "char": "h",
+    "name": "Hierba",
+    "color": "#4a7f3a",
+    "land": true,
+    "water": false,
+    "buildable": true
+  },
+  {
+    "id": "tierra",
+    "char": "t",
+    "name": "Tierra",
+    "color": "#8a5a35",
+    "land": true,
+    "water": false,
+    "buildable": true
+  },
+  {
+    "id": "arena",
+    "char": "a",
+    "name": "Arena",
+    "color": "#d4a86a",
+    "land": true,
+    "water": false,
+    "buildable": true
+  },
+  {
+    "id": "roca",
+    "char": "r",
+    "name": "Roca",
+    "color": "#737a8c",
+    "land": false,
+    "water": false,
+    "buildable": false
+  },
+  {
+    "id": "somera",
+    "char": "s",
+    "name": "Agua somera",
+    "color": "#4a7fb5",
+    "land": true,
+    "water": true,
+    "buildable": false
+  },
+  {
+    "id": "profunda",
+    "char": "p",
+    "name": "Agua profunda",
+    "color": "#2c4f7c",
+    "land": false,
+    "water": true,
+    "buildable": false
+  }
+]

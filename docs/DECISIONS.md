@@ -37,7 +37,13 @@
 | 2026-10-11 | El mundo son datos planos (sin clases); las reglas de las unidades se pasan a `step` aparte | Guardar y cargar es serializar a JSON; los tests pueden inyectar reglas propias |
 | 2026-10-11 | La simulación solo cambia mediante órdenes (`move`, `stop`…) aplicadas al inicio del tick | Base para repeticiones, IA y triggers con el mismo camino |
 | 2026-10-11 | Nueva carpeta `src/game` para el bucle de paso fijo y la orquestación | Ni la simulación ni el render deben conocerse entre sí |
+| 2026-10-11 | Mapa en JSON con el terreno como filas de letras y las alturas como filas de dígitos por esquina | Legible y editable a mano, compacto, y el mismo formato vale para el estado guardado |
+| 2026-10-11 | Alturas por esquina de casilla (0-9) en lugar de por casilla | Pendientes suaves como en Age of Empires II sin casillas especiales de rampa |
+| 2026-10-11 | Agua somera transitable a pie y por barcos; profunda solo barcos | Vados y costas jugables, como en la saga |
+| 2026-10-11 | Documentos versionados con migraciones encadenadas (`src/data/migrations.ts`) | Mapas y partidas antiguos siguen funcionando tras actualizar el juego |
+| 2026-10-11 | Mensajes de validación de zod en español (`z.locales.es`) | El autor verá errores de mapas comprensibles en el editor |
 | 2026-10-11 | Táctil: un dedo dibuja la caja de selección, dos dedos mueven la cámara, pellizcar hace zoom; el esquema contrario queda como opción | Seleccionar grupos es lo más frecuente en un RTS; decisión del autor |
 | 2026-10-11 | Móviles fuera del soporte oficial por ahora | Pantalla demasiado pequeña; decisión del autor |
 | 2026-10-11 | Arte de colaboradores en `art/` con una carpeta por asset; lo dibujado a mano tiene prioridad sobre el render | Sustituir un archivo y listo |
 | 2026-10-11 | Herramienta recomendada para colaborar: Blockbench (modelos de cajas y skins estilo Minecraft) más un editor de píxeles para retoques | El colaborador conoce las skins de Minecraft; los modelos de la prueba ya son de cajas |
+| 2026-10-11 | En ordenador, la cámara se mueve con el ratón (borde y botón central) y las letras son atajos: cuadrícula de órdenes `QWER/ASDF/ZXCV` | Propuesta del autor; atajos coherentes con los botones visibles |

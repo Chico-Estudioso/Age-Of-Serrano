@@ -1,0 +1,152 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 1,
+  "name": "Prueba",
+  "description": "Mapa de prueba de la Fase 1: hierba, un lago con orilla, dos colinas y un camino.",
+  "width": 32,
+  "height": 32,
+  "terrain": [
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhthhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhthhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhthhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhthhhhhhhhhhhhhhhhhrrhhhhhhh",
+    "hhhhhhthhhhhhhhhhhhhhhrrrrhhhhhh",
+    "hhhhhhhthhhhhhhhhhhhhhrrrrhhhhhh",
+    "hhhhhhhhthhhhhhhhhhhhhhrrhhhhhhh",
+    "hhhhhhhhhthhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhthhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhthhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhthhhaaaaaahhhhhhhh",
+    "hhhhhhhhhhhhhhhhhassssssahhhhhhh",
+    "hhhhhhhhhhhhhhhhasssppsssahhhhhh",
+    "hhhhhhhhhhhhhhhassppppppssahhhhh",
+    "hhhhhhhhhhhhhhhassppppppssahhhhh",
+    "hhhhhhhhhhhhhhhasppppppppsahhhhh",
+    "hhhhhhhhhhhhhhhasppppppppsahhhhh",
+    "hhhhhhhhhhhhhhhassppppppssahhhhh",
+    "hhhhhhhhhhhhhhhassppppppssahhhhh",
+    "hhhhhhhhhhhhhhhhasssppsssahhhhhh",
+    "hhhhhhhhhhhhhhhhhassssssahhhhhhh",
+    "hhhhhhhhhhhhhhhhhhaaaaaahhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
+  ],
+  "heights": [
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111122222111111",
+    "111111111111111111111223332211111",
+    "111111111111111111112233433221111",
+    "111111111111111111112334443321111",
+    "111111111111111111112344444321111",
+    "111111111111111111112334443321111",
+    "111111111111111111112233433221111",
+    "111111111111111111111223332211111",
+    "111111111111111111111122222111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111100000111111111",
+    "111111111111111111000000011111111",
+    "111111111111111110000000001111111",
+    "111111111111111100000000000111111",
+    "111111222221111100000000000111111",
+    "111112222222111100000000000111111",
+    "111122233322211100000000000111111",
+    "111122333332211100000000000111111",
+    "111122333332211110000000001111111",
+    "111122333332211111000000011111111",
+    "111122233322211111100000111111111",
+    "111112222222111111111111111111111",
+    "111111222221111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Jugador",
+      "team": "azul"
+    },
+    {
+      "id": 2,
+      "name": "Rival",
+      "team": "rojo"
+    }
+  ],
+  "units": [
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 3.5,
+      "y": 5.5
+    },
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 4.4,
+      "y": 6.3
+    },
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 5.3,
+      "y": 5.5
+    },
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 6.2,
+      "y": 6.3
+    },
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 7.1,
+      "y": 5.5
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 26.5,
+      "y": 28.5
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 25.6,
+      "y": 27.7
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 24.7,
+      "y": 28.5
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 23.8,
+      "y": 27.7
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 22.9,
+      "y": 28.5
+    }
+  ]
+}

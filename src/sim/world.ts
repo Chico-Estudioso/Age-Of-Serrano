@@ -1,16 +1,13 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
 import { type RngState, seedRng } from './rng';
 import type { Rules } from './rules';
+import { isPassable, type MapState } from './terrain';
+
+export type { MapState } from './terrain';
 
 export interface Point {
   x: number;
   y: number;
-}
-
-/** Mapa de la simulación. Coordenadas continuas: la casilla (i, j) ocupa [i, i+1) x [j, j+1). */
-export interface MapState {
-  width: number;
-  height: number;
 }
 
 export interface Player {
@@ -63,7 +60,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
   const world: World = {
     tick: 0,
     rng: seedRng(options.seed),
-    map: { ...options.map },
+    map: { ...options.map, terrain: [...options.map.terrain], heights: [...options.map.heights] },
     players: options.players.map((p) => ({ ...p })),
     units: [],
     nextId: 1,
@@ -73,12 +70,16 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
 }
 
 export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
-  if (!rules.units[spawn.kind]) throw new Error(`Tipo de unidad desconocido: ${spawn.kind}`);
+  const type = rules.units[spawn.kind];
+  if (!type) throw new Error(`Tipo de unidad desconocido: ${spawn.kind}`);
   if (!world.players.some((p) => p.id === spawn.owner)) {
     throw new Error(`Jugador desconocido: ${spawn.owner}`);
   }
-  const x = clamp(spawn.x, 0, world.map.width);
-  const y = clamp(spawn.y, 0, world.map.height);
+  const x = clampX(world, spawn.x);
+  const y = clampY(world, spawn.y);
+  if (!isPassable(world.map, rules, type.domain, x, y)) {
+    throw new Error(`No se puede colocar ${spawn.kind} en (${x}, ${y}): terreno no transitable`);
+  }
   const unit: Unit = {
     id: world.nextId++,
     owner: spawn.owner,
@@ -108,14 +109,17 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
     const dy = unit.target.y - unit.y;
     const dist = Math.sqrt(dx * dx + dy * dy);
     const stride = type.speed * dt;
-    if (dist <= stride) {
-      unit.x = unit.target.x;
-      unit.y = unit.target.y;
+    const arrived = dist <= stride;
+    const nx = arrived ? unit.target.x : unit.x + (dx / dist) * stride;
+    const ny = arrived ? unit.target.y : unit.y + (dy / dist) * stride;
+    // Sin pathfinding todavía (Fase 2): ante terreno no transitable, se detiene.
+    if (!isPassable(world.map, rules, type.domain, nx, ny)) {
       unit.target = null;
-    } else {
-      unit.x += (dx / dist) * stride;
-      unit.y += (dy / dist) * stride;
+      continue;
     }
+    unit.x = nx;
+    unit.y = ny;
+    if (arrived) unit.target = null;
   }
   world.tick++;
 }
@@ -128,15 +132,23 @@ function applyCommands(world: World, commands: readonly Command[]): void {
       // Solo se obedecen órdenes del dueño de la unidad.
       if (!unit || unit.owner !== command.player) continue;
       if (command.type === 'move') {
-        unit.target = {
-          x: clamp(command.x, 0, world.map.width),
-          y: clamp(command.y, 0, world.map.height),
-        };
+        unit.target = { x: clampX(world, command.x), y: clampY(world, command.y) };
       } else {
         unit.target = null;
       }
     }
   }
+}
+
+/** Las coordenadas válidas van de 0 a justo antes del borde (la última casilla es width - 1). */
+const EDGE = 1e-3;
+
+function clampX(world: World, x: number): number {
+  return clamp(x, 0, world.map.width - EDGE);
+}
+
+function clampY(world: World, y: number): number {
+  return clamp(y, 0, world.map.height - EDGE);
 }
 
 function clamp(value: number, min: number, max: number): number {
