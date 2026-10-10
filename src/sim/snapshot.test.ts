@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { nextFloat } from './rng';
+import type { Rules } from './rules';
+import { hashWorld, restoreWorld, serializeWorld, type WorldSnapshot } from './snapshot';
+import { type Command, createWorld, step, type World } from './world';
+
+const RULES: Rules = {
+  units: { soldado: { id: 'soldado', speed: 1.5, sight: 5, domain: 'land' } },
+};
+
+function newWorld(): World {
+  return createWorld(
+    {
+      seed: 123,
+      map: { width: 20, height: 20 },
+      players: [{ id: 1, name: 'Jugador', team: 'azul' }],
+      units: Array.from({ length: 10 }, (_, k) => ({
+        owner: 1,
+        kind: 'soldado',
+        x: k + 0.5,
+        y: 1.5,
+      })),
+    },
+    RULES,
+  );
+}
+
+function commandsFor(world: World): Command[] {
+  if (world.tick % 7 !== 0) return [];
+  return [
+    {
+      type: 'move',
+      player: 1,
+      units: [1 + (world.tick % 10)],
+      x: nextFloat(world.rng) * 20,
+      y: nextFloat(world.rng) * 20,
+    },
+  ];
+}
+
+describe('guardar y cargar el estado', () => {
+  it('el estado sobrevive a JSON y la partida continúa idéntica', () => {
+    const straight = newWorld();
+    for (let i = 0; i < 600; i++) step(straight, RULES, commandsFor(straight));
+
+    const saved = newWorld();
+    for (let i = 0; i < 250; i++) step(saved, RULES, commandsFor(saved));
+    const json = JSON.stringify(serializeWorld(saved));
+    const loaded = restoreWorld(JSON.parse(json) as WorldSnapshot);
+    for (let i = 250; i < 600; i++) step(loaded, RULES, commandsFor(loaded));
+
+    expect(hashWorld(loaded)).toBe(hashWorld(straight));
+    expect(serializeWorld(loaded)).toEqual(serializeWorld(straight));
+  });
+
+  it('serializar no comparte referencias con el mundo vivo', () => {
+    const world = newWorld();
+    const snapshot = serializeWorld(world);
+    world.units[0]!.x = 99;
+    world.rng[0] = 0;
+    expect(snapshot.world.units[0]!.x).toBe(0.5);
+    expect(snapshot.world.rng[0]).not.toBe(0);
+  });
+
+  it('rechaza archivos que no son partidas o de versiones futuras', () => {
+    const snapshot = serializeWorld(newWorld());
+    expect(() => restoreWorld({ ...snapshot, format: 'otra-cosa' } as never)).toThrow(
+      /no es una partida/,
+    );
+    expect(() => restoreWorld({ ...snapshot, version: 999 })).toThrow(/más nueva/);
+  });
+});

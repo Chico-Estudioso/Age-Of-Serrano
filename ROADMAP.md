@@ -28,10 +28,10 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md (esperando al autor: docs/art-poc/README.md)
 
 ## Fase 1: Núcleo
-- [ ] Simulación determinista (tick fijo, RNG con semilla)
+- [x] Simulación determinista (tick fijo, RNG con semilla)
 - [ ] Mapa isométrico 2:1 con alturas (relieve) y agua, proyección y ordenación de profundidad
 - [ ] Formato de mapa versionado (JSON + zod) desde el principio
-- [ ] Estado de simulación serializable (base de guardar/cargar partida)
+- [x] Estado de simulación serializable (base de guardar/cargar partida)
 - [ ] Cámara (ratón y táctil)
 - [ ] Niebla de guerra (oculto/explorado/visible)
 - [ ] Capa de entrada abstracta

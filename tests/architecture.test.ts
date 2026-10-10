@@ -31,8 +31,17 @@ describe('aislamiento de src/sim', () => {
     ['export const w = document.title;', 'no-restricted-globals'],
     ['export const p = performance.now();', 'no-restricted-globals'],
     ['setTimeout(() => {}, 0);', 'no-restricted-globals'],
+    ['export const a = Math.atan2(1, 2);', 'no-restricted-properties'],
+    ['export const s = Math.sin(1);', 'no-restricted-properties'],
+    ['export const e = Math.pow(2, 0.5);', 'no-restricted-properties'],
   ])('prohíbe "%s"', async (code, rule) => {
     expect(await ruleIds(code, SIM_FILE)).toContain(rule);
+  });
+
+  it('permite las funciones de Math que son exactas', async () => {
+    const code =
+      'export const v = Math.sqrt(2) + Math.floor(1.5) + Math.abs(-1) + Math.imul(3, 4);';
+    expect(await ruleIds(code, SIM_FILE)).toEqual([]);
   });
 
   it('permite imports internos de la simulación', async () => {

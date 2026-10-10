@@ -1,0 +1,10 @@
+[
+  {
+    "id": "soldado",
+    "name": "Soldado",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 5,
+    "sprite": "soldado"
+  }
+]

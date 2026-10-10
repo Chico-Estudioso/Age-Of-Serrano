@@ -33,3 +33,7 @@
 | 2026-10-11 | Color de equipo en una capa gris aparte que el juego tiñe | Un único atlas sirve para todos los equipos: menos memoria en el iPad |
 | 2026-10-11 | 5 direcciones guardadas y 3 reflejadas en el juego | Ahorra un 37 % de atlas; el reflejo cambia de mano escudo y espada, aceptable |
 | 2026-10-11 | Paleta "Serrano 32" e iluminación plana (sol + relleno, sin luz ambiente) | Caras de tono uniforme, sin moteado ni bandas al cuantizar |
+| 2026-10-11 | Simulación a 20 ticks/s con RNG sfc32 y números de coma flotante, usando solo operaciones exactas de Math (sqrt, floor, abs, imul…) | Determinismo entre navegadores sin la complejidad de la coma fija (no hay multijugador) |
+| 2026-10-11 | El mundo son datos planos (sin clases); las reglas de las unidades se pasan a `step` aparte | Guardar y cargar es serializar a JSON; los tests pueden inyectar reglas propias |
+| 2026-10-11 | La simulación solo cambia mediante órdenes (`move`, `stop`…) aplicadas al inicio del tick | Base para repeticiones, IA y triggers con el mismo camino |
+| 2026-10-11 | Nueva carpeta `src/game` para el bucle de paso fijo y la orquestación | Ni la simulación ni el render deben conocerse entre sí |
