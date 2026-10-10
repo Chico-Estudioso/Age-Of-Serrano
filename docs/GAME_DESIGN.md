@@ -2,7 +2,9 @@
 
 - Género: RTS clásico con campaña, héroes, cuatro razas, ambientación de fantasía medieval con guiños familiares (nombres, mascotas, retratos en pixel art).
 - Recursos: oro, madera, comida (granjas, caza, pesca, ganado, estilo Age of Mythology). Población máxima. El recurso "respeto" llegará con la aldea (Fase 9).
+- Modo: un jugador (campaña y escaramuzas contra la IA). Sin multijugador antes de 1.0.
 - Vista: isométrica 2:1, rejilla. Estética retro de baja resolución.
+- Terreno: relieve con alturas y agua navegable (muelles, barcos pesqueros, unidades navales).
 - Niebla de guerra: oculto, explorado, visible. Configurable por mapa.
 - Controles: táctil (iPad) y ratón. Sin depender de clic derecho ni teclado en el modo táctil.
 - Editor (escritorio): terreno, objetos, regiones, jugadores, objetivos, triggers, diálogos, cinemáticas con línea de tiempo.
@@ -11,4 +13,4 @@
 - Campaña: misiones con cinemáticas al inicio/fin y por hitos. Nodos de aldea entre misiones (Fase 9).
 - Tras 1.0: solo corrección de errores.
 
-Pendiente de concretar con el autor: nombres de razas, héroes, mascotas, árbol tecnológico, guiños familiares.
+Pendiente de concretar con el autor: nombres de razas, héroes, mascotas, árbol tecnológico, guiños familiares, efecto del relieve en combate, unidades navales por raza.

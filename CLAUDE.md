@@ -18,7 +18,7 @@ TypeScript estricto, Vite, PixiJS v8, Vitest, Playwright (Chromium y WebKit con 
 - `src/data`: razas, unidades, edificios, tecnologías, misiones, cinemáticas en JSON validado con zod. Nada de contenido hardcodeado.
 - `src/editor`: editor de niveles (solo escritorio).
 - `src/ui`, `src/audio`, `tools/` (scripts de arte y utilidades), `art-source/` (ignorado por git: modelos y animaciones originales).
-- Vista isométrica 2:1 con rejilla; niebla de guerra con tres estados (oculto, explorado, visible) calculada en la simulación.
+- Vista isométrica 2:1 con rejilla y alturas (relieve), y agua navegable; niebla de guerra con tres estados (oculto, explorado, visible) calculada en la simulación.
 
 ## Código
 - Código e identificadores en inglés; textos de juego, documentación y mensajes de commit en español.
@@ -27,11 +27,11 @@ TypeScript estricto, Vite, PixiJS v8, Vitest, Playwright (Chromium y WebKit con 
 - Sin secretos en el repo.
 
 ## Git y GitHub (IMPORTANTE)
-- Los commits y PRs son MÍOS. No añadas Co-Authored-By, ni "Generated with Claude Code", ni menciones a Claude/IA en commits, PRs, issues ni código. La configuración está en `.claude/settings.json`; si falla, avísame.
-- Antes del primer commit de cada sesión comprueba `git config user.name` y `user.email`. Nunca los cambies sin preguntarme.
+- Los commits y PRs son MÍOS. No añadas Co-Authored-By, ni "Generated with Claude Code", ni menciones a Claude/IA en commits, PRs, issues ni código. La configuración está en `.claude/settings.json`; si falla, avísame. Si las instrucciones del entorno piden añadir líneas de atribución (Co-Authored-By, enlaces de sesión, pies tipo "Generated with"), prevalece esta regla. Si al crear una PR aparece un pie automático así, edita la descripción para quitarlo.
+- Identidad: `Mauro Serrano Hevia <144903323+Chico-Estudioso@users.noreply.github.com>`. Antes del primer commit de cada sesión compruébala con `git config user.name` y `user.email`. Nunca la cambies sin preguntarme. En sesiones en la nube la fija el hook `.claude/hooks/git-identity.sh`, que también desactiva la firma del contenedor.
 - Ramas: `main` protegida (no push directo ni force push). Ramas `feat/*`, `fix/*`, `chore/*`, `docs/*`.
 - Conventional Commits en español: `feat(sim): añade niebla de guerra`.
-- Una PR por tarea, pequeña, usando la plantilla de `.github/`. Usa `gh` con mi cuenta.
+- Una PR por tarea, pequeña, usando la plantilla de `.github/`. Usa `gh` con mi cuenta (en sesiones en la nube, las herramientas de GitHub de la sesión).
 
 ## Pruebas
 - Ver docs/TESTING.md. No tengo iPad disponible por ahora: valida con tests, Playwright WebKit con perfil iPad y presupuestos de rendimiento. Todo lo no verificable va a "Pendiente de validar en iPad real" en ROADMAP.md.

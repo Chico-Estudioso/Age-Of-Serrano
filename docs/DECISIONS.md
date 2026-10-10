@@ -11,3 +11,8 @@
 | 2026-10-09 | Editor solo escritorio; el juego funciona en escritorio y táctil | El autor trabaja en PC |
 | 2026-10-09 | Sin iPad por ahora: validar con Playwright WebKit iPad + tests + presupuestos | Dispositivo no disponible |
 | 2026-10-09 | Aldea y respeto como módulo posterior (Fase 9) | Reducir riesgo de alcance |
+| 2026-10-10 | Solo un jugador antes de 1.0: campaña y escaramuzas contra la IA | Reducir alcance; el determinismo sirve para tests, IA contra IA y repeticiones, sin aritmética de punto fijo |
+| 2026-10-10 | Terreno con relieve (alturas) y agua navegable con muelles, barcos pesqueros y unidades navales | Decisión del autor; afecta a proyección, profundidad y pathfinding desde la Fase 1 |
+| 2026-10-10 | Commits con la identidad noreply de GitHub del autor, fijada por hook en sesiones en la nube | Privacidad del email; las sesiones en la nube traen otra identidad |
+| 2026-10-10 | Flujo: `main` + ramas `feat/*`, `fix/*`, `chore/*`, `docs/*`, una PR por tarea; Conventional Commits en español | Historial limpio y revisable |
+| 2026-10-10 | Prompts del kit guardados en `docs/prompts/` | Cada sesión en la nube parte solo del repo |
