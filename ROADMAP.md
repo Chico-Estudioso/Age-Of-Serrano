@@ -13,12 +13,12 @@ Siempre debe haber algo jugable desplegado.
 - Todo contenido por datos (JSON + zod), con nombres provisionales donde el autor aún no los haya dado.
 
 ## Fase 0: Repo, herramientas y despliegue
-- [ ] Vite + TS estricto + PixiJS
-- [ ] ESLint, Prettier, Vitest, Playwright (Chromium + WebKit iPad)
-- [ ] Regla automática: sim no importa render/DOM
-- [ ] PWA + pantalla "Toca para empezar"
-- [ ] CI (lint, typecheck, test, build) + despliegue a Firebase Hosting (Spark)
-- [ ] Frenos de coste: solo Hosting en firebase.json y presupuesto de tamaño del build en CI
+- [x] Vite + TS estricto + PixiJS
+- [x] ESLint, Prettier, Vitest, Playwright (Chromium + WebKit iPad)
+- [x] Regla automática: sim no importa render/DOM
+- [x] PWA + pantalla "Toca para empezar"
+- [x] CI (lint, typecheck, test, build) + despliegue a Firebase Hosting (Spark)
+- [x] Frenos de coste: solo Hosting en firebase.json y presupuesto de tamaño del build en CI
 - [x] Verificación de autoría de commits (sin Claude)
 
 ## Fase 0.5: Prueba de concepto de arte
