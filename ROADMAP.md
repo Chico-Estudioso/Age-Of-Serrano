@@ -22,10 +22,10 @@ Siempre debe haber algo jugable desplegado.
 - [x] Verificación de autoría de commits (sin Claude)
 
 ## Fase 0.5: Prueba de concepto de arte
-- [ ] Pipeline Blender headless a 8 direcciones
-- [ ] Postproceso: baja resolución, paleta, contorno, color de equipo, atlas
-- [ ] 1 unidad animada + 1 edificio en el motor
-- [ ] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md
+- [x] Pipeline Blender headless a 8 direcciones
+- [x] Postproceso: baja resolución, paleta, contorno, color de equipo, atlas
+- [x] 1 unidad animada + 1 edificio en el motor
+- [ ] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md (esperando al autor: docs/art-poc/README.md)
 
 ## Fase 1: Núcleo
 - [ ] Simulación determinista (tick fijo, RNG con semilla)

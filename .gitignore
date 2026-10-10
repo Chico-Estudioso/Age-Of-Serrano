@@ -10,3 +10,5 @@ test-results/
 coverage/
 .firebase/
 dev-dist/
+__pycache__/
+.venv-art/

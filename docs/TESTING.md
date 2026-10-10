@@ -13,6 +13,7 @@ La emulación de WebKit no sustituye a un iPad real.
 
 - Unitarios: `npm test`. Viven junto al código (`src/**/*.test.ts`) o en `tests/`.
 - Arquitectura: `tests/architecture.test.ts` comprueba que la regla de ESLint impide a `src/sim` importar render, input, ui, editor, audio o PixiJS, y usar `Math.random`, `Date` o APIs del navegador. Además, `src/sim/tsconfig.json` compila la simulación sin los tipos del DOM.
+- Arte: `tests/art-atlas.test.ts` comprueba que cada atlas de `public/art/` tiene todas las animaciones, direcciones y fotogramas de `tools/art/config.json`, con su capa de equipo y su ancla.
 - E2E: `npm run test:e2e`, contra el build de producción (`vite preview`). Proyectos:
   - `chromium-escritorio`: Chrome de escritorio con ratón.
   - `webkit-ipad`: WebKit con perfil de iPad 10.ª gen en horizontal (1180 x 820, táctil). Playwright no trae ese perfil; se deriva del iPad (gen 7).
