@@ -27,3 +27,6 @@ Formato: Keep a Changelog. Versionado semántico.
 - Mapa de prueba de 32 x 32 con lago, colinas y camino.
 - Esquema de controles táctil y de ratón y teclado (`docs/CONTROLS.md`).
 - Plan del kit de arte para colaboradores (Fase 2.5) en el ROADMAP.
+- El juego arranca una partida en el mapa de prueba: terreno con relieve (sombreado por pendiente), agua y orilla, y soldados de dos equipos que andan con animación e interpolación sobre las colinas.
+- Proyección isométrica con alturas, selección de punto bajo el cursor que tiene en cuenta el relieve, y orden de dibujo por profundidad.
+- Bucle de juego de paso fijo conectado a la simulación. Mientras no hay controles, órdenes de demostración mueven unidades al azar.

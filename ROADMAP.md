@@ -29,7 +29,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 1: Núcleo
 - [x] Simulación determinista (tick fijo, RNG con semilla)
-- [~] Mapa isométrico 2:1 con alturas (relieve) y agua, proyección y ordenación de profundidad
+- [x] Mapa isométrico 2:1 con alturas (relieve) y agua, proyección y ordenación de profundidad
 - [x] Formato de mapa versionado (JSON + zod) desde el principio
 - [x] Estado de simulación serializable (base de guardar/cargar partida)
 - [ ] Cámara (ratón y táctil)

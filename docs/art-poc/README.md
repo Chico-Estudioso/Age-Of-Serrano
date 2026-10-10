@@ -6,7 +6,7 @@ Pipeline completo de modelo 3D a sprites isométricos, sin dibujar a mano: un so
 
 ![Escena en el juego](motor-escritorio.png)
 
-Es la pantalla que aparece al pulsar "Toca para empezar" en https://age-of-serrano.web.app.
+Captura de la prueba de concepto. Desde la Fase 1, el juego muestra ya una partida en el mapa de prueba; la casa volverá con los edificios en la Fase 3.
 
 ## Propuestas de estilo (elige una)
 
