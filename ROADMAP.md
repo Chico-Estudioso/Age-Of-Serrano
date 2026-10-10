@@ -44,6 +44,15 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Formaciones simples
 - [ ] HUD: barra de recursos, panel de selección y botonera de órdenes
 - [ ] Minimapa
+- [ ] Grupos de control y botones rápidos (táctil y teclado) según docs/CONTROLS.md
+
+## Fase 2.5: Kit de arte para colaboradores
+- [ ] Carpeta `art/` con una carpeta por asset: modelo, skin, hojas de sprites y ficha `asset.json`
+- [ ] Modelos y skins con Blockbench (gratis, estilo Minecraft): importar glTF con su textura y animaciones y renderizar las 8 direcciones automáticamente
+- [ ] Retoque directo de sprites en PNG (Piskel, LibreSprite o Aseprite), con prioridad sobre el render; color de equipo pintado en magenta
+- [ ] Empaquetado automático de los atlas al publicar (retocar en 2D no exige instalar Python)
+- [ ] Guía para artistas paso a paso (docs/ARTISTAS.md) con plantillas de ejemplo
+- [ ] Comprobación automática de tamaño, cuadrícula y paleta, con avisos claros
 
 ## Fase 3: Economía y edificios
 - [ ] Oro, madera, comida (estilo Age of Mythology), población
@@ -79,6 +88,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 7: Pulido táctil y PWA
 - [ ] Pulido táctil: zonas seguras, doble toque, mantener pulsado, botones grandes
+- [ ] Ajuste: esquema táctil alternativo (un dedo mueve la cámara)
 - [ ] PWA offline, caché versionada, exportar/importar partidas
 - [ ] docs/IPAD_CHECKLIST.md
 
@@ -117,4 +127,5 @@ Siempre debe haber algo jugable desplegado.
 - Rendimiento en iPad no medido
 - Alcance de aldea/respeto
 - Relieve y agua navegable: más coste de render, pathfinding y arte
+- Arte de colaboradores sin experiencia: se empieza por skins y retoques sobre plantillas
 - Transferencia diaria limitada de Firebase Hosting en Spark: el juego se cachea como PWA y el build tiene presupuesto de tamaño

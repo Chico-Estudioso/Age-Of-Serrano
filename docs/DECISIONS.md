@@ -37,3 +37,7 @@
 | 2026-10-11 | El mundo son datos planos (sin clases); las reglas de las unidades se pasan a `step` aparte | Guardar y cargar es serializar a JSON; los tests pueden inyectar reglas propias |
 | 2026-10-11 | La simulación solo cambia mediante órdenes (`move`, `stop`…) aplicadas al inicio del tick | Base para repeticiones, IA y triggers con el mismo camino |
 | 2026-10-11 | Nueva carpeta `src/game` para el bucle de paso fijo y la orquestación | Ni la simulación ni el render deben conocerse entre sí |
+| 2026-10-11 | Táctil: un dedo dibuja la caja de selección, dos dedos mueven la cámara, pellizcar hace zoom; el esquema contrario queda como opción | Seleccionar grupos es lo más frecuente en un RTS; decisión del autor |
+| 2026-10-11 | Móviles fuera del soporte oficial por ahora | Pantalla demasiado pequeña; decisión del autor |
+| 2026-10-11 | Arte de colaboradores en `art/` con una carpeta por asset; lo dibujado a mano tiene prioridad sobre el render | Sustituir un archivo y listo |
+| 2026-10-11 | Herramienta recomendada para colaborar: Blockbench (modelos de cajas y skins estilo Minecraft) más un editor de píxeles para retoques | El colaborador conoce las skins de Minecraft; los modelos de la prueba ya son de cajas |

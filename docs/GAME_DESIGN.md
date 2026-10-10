@@ -8,7 +8,8 @@
 - Vista: isométrica 2:1, rejilla. Estética retro de baja resolución.
 - Terreno: relieve con alturas y agua navegable (muelles, barcos pesqueros, unidades navales).
 - Niebla de guerra: oculto, explorado, visible. Configurable por mapa.
-- Controles: táctil (iPad) y ratón. Sin depender de clic derecho ni teclado en el modo táctil.
+- Plataformas: iPad y ordenador. Móviles no por ahora (pantalla demasiado pequeña).
+- Controles: táctil (iPad) y ratón, detallados en docs/CONTROLS.md. En táctil, un dedo dibuja la caja de selección y dos dedos mueven la cámara; sin depender de clic derecho ni teclado.
 - Editor (escritorio): terreno, objetos, regiones, jugadores, objetivos, triggers, diálogos, cinemáticas con línea de tiempo.
 - Voces: grabadas por el autor y su familia, algunas sintetizadas; si falta audio, subtítulo.
 - Idioma: solo español.
