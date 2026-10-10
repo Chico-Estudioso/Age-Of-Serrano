@@ -16,3 +16,8 @@
 | 2026-10-10 | Commits con la identidad noreply de GitHub del autor, fijada por hook en sesiones en la nube | Privacidad del email; las sesiones en la nube traen otra identidad |
 | 2026-10-10 | Flujo: `main` + ramas `feat/*`, `fix/*`, `chore/*`, `docs/*`, una PR por tarea; Conventional Commits en español | Historial limpio y revisable |
 | 2026-10-10 | Prompts del kit guardados en `docs/prompts/` | Cada sesión en la nube parte solo del repo |
+| 2026-10-10 | Con avance de edades; nombres provisionales estilo Age of Mythology hasta que el autor dé los suyos | Pilar de la saga; al ir por datos, renombrar no toca código |
+| 2026-10-10 | El agente fusiona sus PRs (squash) cuando CI está en verde; el autor revisa después | Avanzar sin esperas entre PRs |
+| 2026-10-10 | Frenos de coste: seguir en Spark sin facturación (no puede cobrar), desplegar solo Hosting y presupuesto de tamaño del build en CI | Evitar sorpresas y no agotar la transferencia diaria gratuita |
+| 2026-10-10 | URL pública aceptada; login obligatorio solo si hace falta más adelante | Decisión del autor |
+| 2026-10-10 | Táctil desde el principio; formato de mapa y estado serializable en la Fase 1; HUD, minimapa, sonido, escaramuza y guardado añadidos al ROADMAP | Evitar rehacer trabajo y cerrar el Nivel A con una partida completa |
