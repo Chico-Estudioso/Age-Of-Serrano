@@ -22,3 +22,6 @@ Formato: Keep a Changelog. Versionado semántico.
 - Unidades definidas por datos (`src/data/units.json`) validadas con zod.
 - Reloj de paso fijo con interpolación para el bucle del juego.
 - La regla de arquitectura prohíbe en `src/sim` las funciones de Math cuyo resultado depende del navegador.
+- Formato de mapa versionado (JSON validado con zod y mensajes en español) con migraciones, terrenos por datos, alturas por esquina y agua somera y profunda. Guía en `docs/MAP_FORMAT.md`.
+- La simulación respeta el terreno: las unidades de tierra no entran en agua profunda ni roca.
+- Mapa de prueba de 32 x 32 con lago, colinas y camino.

@@ -2,18 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { SIM_TICKS_PER_SECOND } from './constants';
 import { nextFloat, nextInt } from './rng';
 import type { Rules } from './rules';
+import { flatMap } from './terrain';
 import { hashWorld } from './snapshot';
 import { type Command, createWorld, spawnUnit, step, type World } from './world';
 
 const RULES: Rules = {
   units: { soldado: { id: 'soldado', speed: 1, sight: 5, domain: 'land' } },
+  terrains: {
+    h: { id: 'hierba', land: true, water: false },
+    p: { id: 'profunda', land: false, water: true },
+  },
 };
 
 function newWorld(seed = 1): World {
   return createWorld(
     {
       seed,
-      map: { width: 32, height: 32 },
+      map: flatMap(32, 32),
       players: [
         { id: 1, name: 'Jugador', team: 'azul' },
         { id: 2, name: 'Rival', team: 'rojo' },
@@ -81,9 +86,44 @@ describe('simulación', () => {
   it('no deja salir del mapa ni crear unidades desconocidas', () => {
     const world = newWorld();
     step(world, RULES, [{ type: 'move', player: 1, units: [1], x: -50, y: 999 }]);
-    expect(world.units[0]!.target).toEqual({ x: 0, y: 32 });
+    expect(world.units[0]!.target).toEqual({ x: 0, y: 31.999 });
     expect(() => spawnUnit(world, RULES, { owner: 1, kind: 'dragon', x: 1, y: 1 })).toThrow();
     expect(() => spawnUnit(world, RULES, { owner: 9, kind: 'soldado', x: 1, y: 1 })).toThrow();
+  });
+
+  it('una unidad de tierra se detiene antes de entrar en agua profunda', () => {
+    const map = flatMap(10, 4);
+    map.terrain = map.terrain.map((row) => 'hhhhhppppp'.slice(0, row.length));
+    const world = createWorld(
+      {
+        seed: 1,
+        map,
+        players: [{ id: 1, name: 'Jugador', team: 'azul' }],
+        units: [{ owner: 1, kind: 'soldado', x: 1.5, y: 1.5 }],
+      },
+      RULES,
+    );
+    step(world, RULES, [{ type: 'move', player: 1, units: [1], x: 8.5, y: 1.5 }]);
+    for (let i = 0; i < SIM_TICKS_PER_SECOND * 10; i++) step(world, RULES);
+    const unit = world.units[0]!;
+    expect(unit.target).toBeNull();
+    expect(unit.x).toBeLessThan(5);
+    expect(unit.x).toBeGreaterThan(4.9);
+  });
+
+  it('no deja crear unidades de tierra en el agua', () => {
+    const map = flatMap(4, 4, 'p');
+    expect(() =>
+      createWorld(
+        {
+          seed: 1,
+          map,
+          players: [{ id: 1, name: 'Jugador', team: 'azul' }],
+          units: [{ owner: 1, kind: 'soldado', x: 1, y: 1 }],
+        },
+        RULES,
+      ),
+    ).toThrow(/no transitable/);
   });
 
   it('es determinista: misma semilla y mismas órdenes, mismo resultado', () => {
