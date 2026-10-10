@@ -12,6 +12,7 @@ La emulación de WebKit no sustituye a un iPad real.
 ## Cómo se ejecutan
 
 - Unitarios: `npm test`. Viven junto al código (`src/**/*.test.ts`) o en `tests/`.
+- Determinismo: `src/sim/world.test.ts` ejecuta 2000 ticks con órdenes aleatorias (sacadas del RNG con semilla) y compara la huella del estado; `src/sim/snapshot.test.ts` guarda a mitad de partida, recarga desde JSON y comprueba que el final es idéntico al de la partida sin cortes.
 - Arquitectura: `tests/architecture.test.ts` comprueba que la regla de ESLint impide a `src/sim` importar render, input, ui, editor, audio o PixiJS, y usar `Math.random`, `Date` o APIs del navegador. Además, `src/sim/tsconfig.json` compila la simulación sin los tipos del DOM.
 - Arte: `tests/art-atlas.test.ts` comprueba que cada atlas de `public/art/` tiene todas las animaciones, direcciones y fotogramas de `tools/art/config.json`, con su capa de equipo y su ancla.
 - E2E: `npm run test:e2e`, contra el build de producción (`vite preview`). Proyectos:

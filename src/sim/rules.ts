@@ -1,0 +1,18 @@
+/**
+ * Reglas que la simulación necesita de los datos del juego. src/data las
+ * carga y valida desde JSON; la simulación solo conoce estos tipos.
+ */
+export type Domain = 'land' | 'water';
+
+export interface UnitRules {
+  id: string;
+  /** Casillas por segundo. */
+  speed: number;
+  /** Radio de visión en casillas. */
+  sight: number;
+  domain: Domain;
+}
+
+export interface Rules {
+  units: Readonly<Record<string, UnitRules>>;
+}

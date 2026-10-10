@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { SIM_TICKS_PER_SECOND } from './constants';
+import { nextFloat, nextInt } from './rng';
+import type { Rules } from './rules';
+import { hashWorld } from './snapshot';
+import { type Command, createWorld, spawnUnit, step, type World } from './world';
+
+const RULES: Rules = {
+  units: { soldado: { id: 'soldado', speed: 1, sight: 5, domain: 'land' } },
+};
+
+function newWorld(seed = 1): World {
+  return createWorld(
+    {
+      seed,
+      map: { width: 32, height: 32 },
+      players: [
+        { id: 1, name: 'Jugador', team: 'azul' },
+        { id: 2, name: 'Rival', team: 'rojo' },
+      ],
+      units: [
+        { owner: 1, kind: 'soldado', x: 2.5, y: 2.5 },
+        { owner: 2, kind: 'soldado', x: 10.5, y: 10.5 },
+      ],
+    },
+    RULES,
+  );
+}
+
+/** Órdenes aleatorias pero deterministas, sacadas del propio RNG del mundo. */
+function randomCommands(world: World): Command[] {
+  if (world.tick % 10 !== 0) return [];
+  const unit = world.units[nextInt(world.rng, world.units.length)]!;
+  return [
+    {
+      type: 'move',
+      player: unit.owner,
+      units: [unit.id],
+      x: nextFloat(world.rng) * world.map.width,
+      y: nextFloat(world.rng) * world.map.height,
+    },
+  ];
+}
+
+describe('simulación', () => {
+  it('crea las unidades iniciales con ids consecutivos', () => {
+    const world = newWorld();
+    expect(world.units.map((u) => u.id)).toEqual([1, 2]);
+    expect(world.nextId).toBe(3);
+    expect(world.tick).toBe(0);
+  });
+
+  it('mueve una unidad en línea recta a su velocidad y se detiene en el destino', () => {
+    const world = newWorld();
+    step(world, RULES, [{ type: 'move', player: 1, units: [1], x: 6.5, y: 2.5 }]);
+    const unit = world.units[0]!;
+    expect(unit.x).toBeCloseTo(2.5 + 1 / SIM_TICKS_PER_SECOND);
+    expect(unit.px).toBe(2.5);
+
+    for (let i = 0; i < SIM_TICKS_PER_SECOND * 5; i++) step(world, RULES);
+    expect(unit.x).toBe(6.5);
+    expect(unit.y).toBe(2.5);
+    expect(unit.target).toBeNull();
+  });
+
+  it('ignora órdenes a unidades de otro jugador', () => {
+    const world = newWorld();
+    step(world, RULES, [{ type: 'move', player: 1, units: [2], x: 0, y: 0 }]);
+    expect(world.units[1]!.target).toBeNull();
+  });
+
+  it('parar cancela el movimiento', () => {
+    const world = newWorld();
+    step(world, RULES, [{ type: 'move', player: 1, units: [1], x: 20, y: 20 }]);
+    step(world, RULES, [{ type: 'stop', player: 1, units: [1] }]);
+    const { x, y } = world.units[0]!;
+    step(world, RULES);
+    expect(world.units[0]!).toMatchObject({ x, y, target: null });
+  });
+
+  it('no deja salir del mapa ni crear unidades desconocidas', () => {
+    const world = newWorld();
+    step(world, RULES, [{ type: 'move', player: 1, units: [1], x: -50, y: 999 }]);
+    expect(world.units[0]!.target).toEqual({ x: 0, y: 32 });
+    expect(() => spawnUnit(world, RULES, { owner: 1, kind: 'dragon', x: 1, y: 1 })).toThrow();
+    expect(() => spawnUnit(world, RULES, { owner: 9, kind: 'soldado', x: 1, y: 1 })).toThrow();
+  });
+
+  it('es determinista: misma semilla y mismas órdenes, mismo resultado', () => {
+    const run = (seed: number): string => {
+      const world = newWorld(seed);
+      for (let i = 0; i < 2000; i++) step(world, RULES, randomCommands(world));
+      return hashWorld(world);
+    };
+    expect(run(7)).toBe(run(7));
+    expect(run(7)).not.toBe(run(8));
+  });
+});

@@ -36,6 +36,29 @@ const SIM_FORBIDDEN_GLOBALS = [
   'AudioContext',
 ].map((name) => ({ name, message: 'src/sim no puede usar APIs del navegador.' }));
 
+// Math.sqrt, abs, floor, round, min, max e imul son exactos en todos los motores; estas no.
+const SIM_INEXACT_MATH = [
+  'sin',
+  'cos',
+  'tan',
+  'asin',
+  'acos',
+  'atan',
+  'atan2',
+  'sinh',
+  'cosh',
+  'tanh',
+  'exp',
+  'expm1',
+  'log',
+  'log1p',
+  'log2',
+  'log10',
+  'pow',
+  'cbrt',
+  'hypot',
+];
+
 export default defineConfig(
   {
     ignores: [
@@ -75,6 +98,12 @@ export default defineConfig(
           object: 'globalThis',
           message: 'src/sim no puede usar globalThis.',
         },
+        // Su precisión depende del navegador: romperían el determinismo entre dispositivos.
+        ...SIM_INEXACT_MATH.map((property) => ({
+          object: 'Math',
+          property,
+          message: `src/sim no puede usar Math.${property} (resultado distinto según el navegador).`,
+        })),
       ],
     },
   },

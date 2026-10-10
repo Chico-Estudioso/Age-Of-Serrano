@@ -12,7 +12,8 @@ RTS isométrico clásico (estilo Age of Empires / Age of Mythology) para iPad (1
 TypeScript estricto, Vite, PixiJS v8, Vitest, Playwright (Chromium y WebKit con perfil iPad), zod para validar datos, vite-plugin-pwa. Despliegue en Firebase Hosting (plan Spark) desde GitHub Actions. Almacenamiento local con IndexedDB.
 
 ## Arquitectura (obligatoria)
-- `src/sim`: simulación determinista, paso fijo, RNG con semilla. PROHIBIDO importar render, DOM, PixiJS, input o ui. Prohibido Date.now y Math.random.
+- `src/sim`: simulación determinista, paso fijo, RNG con semilla. PROHIBIDO importar render, DOM, PixiJS, input o ui. Prohibido Date.now, Math.random y las funciones de Math cuyo resultado cambia según el navegador (sin, cos, atan2, pow…). El estado del mundo son datos planos serializables; las reglas (src/data) se pasan aparte.
+- `src/game`: orquestación. Bucle de paso fijo, traduce acciones de entrada a órdenes de la simulación y alimenta al render.
 - `src/render`: dibujo, interpolación, niebla visual, cámara.
 - `src/input`: capa abstracta; ratón y táctil producen las mismas acciones.
 - `src/data`: razas, unidades, edificios, tecnologías, misiones, cinemáticas en JSON validado con zod. Nada de contenido hardcodeado.

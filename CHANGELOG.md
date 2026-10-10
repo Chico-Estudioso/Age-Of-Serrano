@@ -17,3 +17,8 @@ Formato: Keep a Changelog. Versionado semántico.
 - Primer soldado animado y primera casa, mostrados en el juego con 3 colores de equipo sobre suelo isométrico.
 - Colores de equipo como datos validados con zod (`src/data/teams.json`).
 - Comparativa de dos estilos en `docs/art-poc/`.
+- Fase 1: simulación determinista a 20 ticks/s con RNG con semilla (sfc32), órdenes de mover y parar, y movimiento en línea recta.
+- Estado de la partida serializable a JSON con huella para comparar; cargar y continuar da exactamente el mismo resultado.
+- Unidades definidas por datos (`src/data/units.json`) validadas con zod.
+- Reloj de paso fijo con interpolación para el bucle del juego.
+- La regla de arquitectura prohíbe en `src/sim` las funciones de Math cuyo resultado depende del navegador.
