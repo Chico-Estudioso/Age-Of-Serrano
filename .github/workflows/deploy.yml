@@ -34,3 +34,22 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: age-of-serrano
           channelId: live
+      # Comprueba que la URL pública sirve el juego y que es este mismo commit.
+      - name: Comprobación de humo en la URL pública
+        env:
+          URL: https://age-of-serrano.web.app
+        run: |
+          sha="${GITHUB_SHA::7}"
+          for attempt in 1 2 3 4 5 6; do
+            if html=$(curl -fsS "$URL/") \
+              && grep -q '<title>Age of Serrano</title>' <<<"$html" \
+              && curl -fsS -o /dev/null "$URL/manifest.webmanifest" \
+              && js=$(grep -o '/assets/index-[^"]*\.js' <<<"$html" | head -1) \
+              && curl -fsS "$URL$js" | grep -q "$sha"; then
+              echo "OK: $URL sirve el commit $sha"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "La URL pública no sirve el commit $sha" >&2
+          exit 1
