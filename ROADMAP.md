@@ -3,10 +3,14 @@
 Estado: [ ] pendiente, [~] en curso, [x] hecho. Una PR por casilla. Actualiza este archivo en cada PR.
 
 ## Niveles de entrega
-- Nivel A, núcleo jugable: fases 0 a 4.
+- Nivel A, núcleo jugable: fases 0 a 4. Al cerrarlo hay una partida completa contra la IA.
 - Nivel B, contenido y herramientas: fases 5 a 8.
 - Nivel C, extras y cierre: fases 9 y 10.
 Siempre debe haber algo jugable desplegado.
+
+## Reglas transversales
+- Táctil desde el principio: cada pieza de interfaz se entrega funcionando con ratón y con dedo, con su test en WebKit con perfil iPad.
+- Todo contenido por datos (JSON + zod), con nombres provisionales donde el autor aún no los haya dado.
 
 ## Fase 0: Repo, herramientas y despliegue
 - [ ] Vite + TS estricto + PixiJS
@@ -14,6 +18,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Regla automática: sim no importa render/DOM
 - [ ] PWA + pantalla "Toca para empezar"
 - [ ] CI (lint, typecheck, test, build) + despliegue a Firebase Hosting (Spark)
+- [ ] Frenos de coste: solo Hosting en firebase.json y presupuesto de tamaño del build en CI
 - [x] Verificación de autoría de commits (sin Claude)
 
 ## Fase 0.5: Prueba de concepto de arte
@@ -25,22 +30,29 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 1: Núcleo
 - [ ] Simulación determinista (tick fijo, RNG con semilla)
 - [ ] Mapa isométrico 2:1 con alturas (relieve) y agua, proyección y ordenación de profundidad
+- [ ] Formato de mapa versionado (JSON + zod) desde el principio
+- [ ] Estado de simulación serializable (base de guardar/cargar partida)
 - [ ] Cámara (ratón y táctil)
 - [ ] Niebla de guerra (oculto/explorado/visible)
 - [ ] Capa de entrada abstracta
 - [ ] Test de estrés 300 unidades + presupuesto de rendimiento
 
-## Fase 2: Órdenes y pathfinding
+## Fase 2: Órdenes, pathfinding e interfaz
 - [ ] Selección (clic, caja, táctil), grupos
 - [ ] Órdenes mover/atacar-mover/parar
 - [ ] Pathfinding para muchas unidades (tierra y agua) + evitación
+- [ ] Formaciones simples
+- [ ] HUD: barra de recursos, panel de selección y botonera de órdenes
+- [ ] Minimapa
 
 ## Fase 3: Economía y edificios
 - [ ] Oro, madera, comida (estilo Age of Mythology), población
 - [ ] Recolección y almacenes
 - [ ] Construcción y producción con cola
 - [ ] Árbol tecnológico por datos
+- [ ] Avance de edades por datos (nombres provisionales)
 - [ ] Muelles y pesca con barcos
+- [ ] Guardar y cargar partida en IndexedDB
 
 ## Fase 4: Combate, IA y razas 1 y 2
 - [ ] Combate, armaduras, contadores
@@ -48,22 +60,25 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Unidades navales
 - [ ] IA básica con dificultades
 - [ ] Razas 1 y 2 completas por datos
+- [ ] Efectos de sonido y música básicos, con volumen
+- [ ] Menú de escaramuza contra la IA, con victoria y derrota
 - [ ] Simulaciones IA vs IA de equilibrio
 
 ## Fase 5: Datos y editor de niveles (escritorio)
-- [ ] Formato de misión versionado + esquema + migraciones
-- [ ] Editor: terreno, objetos, regiones, jugadores, objetivos
-- [ ] Deshacer/rehacer, guardar/cargar, exportar/importar
+- [ ] Formato de misión versionado + esquema + migraciones (amplía el formato de mapa de la Fase 1)
+- [ ] Editor: terreno y alturas, agua, objetos, regiones, jugadores, objetivos
+- [ ] Deshacer/rehacer, guardar/cargar, exportar/importar JSON
 - [ ] Probar misión desde el editor
 
 ## Fase 6: Triggers, diálogos y cinemáticas
 - [ ] Triggers (eventos, condiciones, acciones) + editor visual
 - [ ] Diálogos con retrato, texto y audio
+- [ ] Exportar/importar misión en paquete con sus audios
 - [ ] Cinemáticas con línea de tiempo en el editor
 - [ ] Lanzar cinemáticas al inicio/fin de nivel y por hitos
 
-## Fase 7: Táctil, PWA y pulido
-- [ ] UI táctil completa
+## Fase 7: Pulido táctil y PWA
+- [ ] Pulido táctil: zonas seguras, doble toque, mantener pulsado, botones grandes
 - [ ] PWA offline, caché versionada, exportar/importar partidas
 - [ ] docs/IPAD_CHECKLIST.md
 
@@ -81,6 +96,9 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Documentación de usuario en español
 - [ ] Lanzamiento 1.0 (después: solo corrección de errores)
 
+## Opcional (solo si hace falta)
+- [ ] Login obligatorio con cuentas que da el autor (Firebase Auth, gratis en Spark) para restringir la URL
+
 ## Pendiente de validar en iPad real
 - [ ] Rendimiento con 300 unidades
 - [ ] Audio tras el primer toque
@@ -89,8 +107,14 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Instalación como PWA y modo offline
 - [ ] Rotación y zonas seguras
 
+## Pendiente del autor
+- Nombres definitivos de las edades (ahora provisionales, estilo Age of Mythology)
+- Nombres y ambientación de las razas (antes de la Fase 4)
+- Guiños familiares (docs/FAMILY_EASTER_EGGS.md)
+
 ## Riesgos abiertos
 - Coste de arte isométrico de 8 direcciones x 4 razas
 - Rendimiento en iPad no medido
 - Alcance de aldea/respeto
 - Relieve y agua navegable: más coste de render, pathfinding y arte
+- Transferencia diaria limitada de Firebase Hosting en Spark: el juego se cachea como PWA y el build tiene presupuesto de tamaño
