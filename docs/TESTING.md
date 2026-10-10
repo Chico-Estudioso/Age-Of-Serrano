@@ -8,3 +8,19 @@ No hay iPad disponible por ahora. Capas:
 5. Presupuestos conservadores de memoria, texturas y número de unidades.
 6. Lo no verificable se anota en ROADMAP.md, "Pendiente de validar en iPad real", y se pasa en docs/IPAD_CHECKLIST.md cuando haya dispositivo.
 La emulación de WebKit no sustituye a un iPad real.
+
+## Cómo se ejecutan
+
+- Unitarios: `npm test`. Viven junto al código (`src/**/*.test.ts`) o en `tests/`.
+- Arquitectura: `tests/architecture.test.ts` comprueba que la regla de ESLint impide a `src/sim` importar render, input, ui, editor, audio o PixiJS, y usar `Math.random`, `Date` o APIs del navegador. Además, `src/sim/tsconfig.json` compila la simulación sin los tipos del DOM.
+- E2E: `npm run test:e2e`, contra el build de producción (`vite preview`). Proyectos:
+  - `chromium-escritorio`: Chrome de escritorio con ratón.
+  - `webkit-ipad`: WebKit con perfil de iPad 10.ª gen en horizontal (1180 x 820, táctil). Playwright no trae ese perfil; se deriva del iPad (gen 7).
+- En las sesiones en la nube solo está instalado Chromium: ahí se lanza `npx playwright test --project=chromium-escritorio`, y WebKit se ejecuta en CI.
+
+## Presupuestos
+
+| Qué | Límite | Dónde se comprueba |
+|---|---|---|
+| Tamaño total del build (`dist/`) | 30 MB | `npm run check:size`, en CI y antes de cada despliegue |
+| Coste por tick con 300 unidades | A fijar en la Fase 1 | Test de estrés |

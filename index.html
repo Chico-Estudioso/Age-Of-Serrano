@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1b1f2a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Age of Serrano" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Age of Serrano</title>
+  </head>
+  <body>
+    <div id="game" class="game"></div>
+    <header class="title"><h1>Age of Serrano</h1></header>
+    <button id="start" class="start" type="button">Toca para empezar</button>
+    <div id="update" class="update" role="status" hidden>
+      <span>Hay una versión nueva.</span>
+      <button type="button">Actualizar</button>
+    </div>
+    <footer id="version" class="version"></footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

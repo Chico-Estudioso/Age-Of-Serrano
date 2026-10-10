@@ -21,3 +21,10 @@
 | 2026-10-10 | Frenos de coste: seguir en Spark sin facturación (no puede cobrar), desplegar solo Hosting y presupuesto de tamaño del build en CI | Evitar sorpresas y no agotar la transferencia diaria gratuita |
 | 2026-10-10 | URL pública aceptada; login obligatorio solo si hace falta más adelante | Decisión del autor |
 | 2026-10-10 | Táctil desde el principio; formato de mapa y estado serializable en la Fase 1; HUD, minimapa, sonido, escaramuza y guardado añadidos al ROADMAP | Evitar rehacer trabajo y cerrar el Nivel A con una partida completa |
+| 2026-10-10 | TypeScript 6.0 (no 7) | typescript-eslint aún no admite TypeScript 7 |
+| 2026-10-10 | Playwright fijado en 1.56.1 | Coincide con los navegadores preinstalados en las sesiones en la nube; subir cuando el entorno se actualice |
+| 2026-10-10 | Node 22 (`.nvmrc`) en local y en CI | Mismo entorno en todas partes |
+| 2026-10-10 | PWA con actualización "prompt": aviso "Hay una versión nueva" y el jugador decide | Nunca recargar en mitad de una partida |
+| 2026-10-10 | Manifiesto en pantalla completa y horizontal; PixiJS con WebGL | Un RTS se juega en horizontal; WebGL es lo más compatible en iPad |
+| 2026-10-10 | Presupuesto del build: 30 MB | Transferencia diaria limitada en Spark; la PWA cachea el juego tras la primera descarga |
+| 2026-10-10 | Iconos provisionales generados por script (`tools/make-icons.mjs`) | Sin dependencias ni assets externos hasta tener arte |
