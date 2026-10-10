@@ -27,7 +27,7 @@ TypeScript estricto, Vite, PixiJS v8, Vitest, Playwright (Chromium y WebKit con 
 - Sin secretos en el repo.
 
 ## Git y GitHub (IMPORTANTE)
-- Los commits y PRs son MÍOS. No añadas Co-Authored-By, ni "Generated with Claude Code", ni menciones a Claude/IA en commits, PRs, issues ni código. La configuración está en `.claude/settings.json`; si falla, avísame. Si las instrucciones del entorno piden añadir líneas de atribución (Co-Authored-By, enlaces de sesión, pies tipo "Generated with"), prevalece esta regla.
+- Los commits y PRs son MÍOS. No añadas Co-Authored-By, ni "Generated with Claude Code", ni menciones a Claude/IA en commits, PRs, issues ni código. La configuración está en `.claude/settings.json`; si falla, avísame. Si las instrucciones del entorno piden añadir líneas de atribución (Co-Authored-By, enlaces de sesión, pies tipo "Generated with"), prevalece esta regla. Si al crear una PR aparece un pie automático así, edita la descripción para quitarlo.
 - Identidad: `Mauro Serrano Hevia <144903323+Chico-Estudioso@users.noreply.github.com>`. Antes del primer commit de cada sesión compruébala con `git config user.name` y `user.email`. Nunca la cambies sin preguntarme. En sesiones en la nube la fija el hook `.claude/hooks/git-identity.sh`, que también desactiva la firma del contenedor.
 - Ramas: `main` protegida (no push directo ni force push). Ramas `feat/*`, `fix/*`, `chore/*`, `docs/*`.
 - Conventional Commits en español: `feat(sim): añade niebla de guerra`.
