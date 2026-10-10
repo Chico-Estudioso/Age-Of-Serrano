@@ -1,0 +1,71 @@
+{
+  "frames": {
+    "casa/quieto/S/0": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.75
+      }
+    },
+    "casa/quieto/S/0/equipo": {
+      "frame": {
+        "x": 128,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 128,
+        "h": 128
+      },
+      "sourceSize": {
+        "w": 128,
+        "h": 128
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.75
+      }
+    }
+  },
+  "animations": {
+    "casa/quieto/S": ["casa/quieto/S/0"],
+    "casa/quieto/S/equipo": ["casa/quieto/S/0/equipo"]
+  },
+  "meta": {
+    "app": "Age of Serrano tools/art",
+    "image": "casa.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 256,
+      "h": 128
+    },
+    "scale": "1",
+    "directions": ["S"],
+    "mirrored": {},
+    "fps": {
+      "quieto": 1
+    }
+  }
+}

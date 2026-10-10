@@ -1,0 +1,10 @@
+[
+  { "id": "azul", "name": "Azul", "color": "#3a6fd8" },
+  { "id": "rojo", "name": "Rojo", "color": "#d83a3a" },
+  { "id": "amarillo", "name": "Amarillo", "color": "#e8c33a" },
+  { "id": "verde", "name": "Verde", "color": "#3ab04a" },
+  { "id": "morado", "name": "Morado", "color": "#9a4ad8" },
+  { "id": "naranja", "name": "Naranja", "color": "#e8823a" },
+  { "id": "cian", "name": "Cian", "color": "#3ac8c8" },
+  { "id": "gris", "name": "Gris", "color": "#9aa0a8" }
+]

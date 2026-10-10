@@ -1,0 +1,29 @@
+# Prueba de concepto de arte (Fase 0.5)
+
+Pipeline completo de modelo 3D a sprites isométricos, sin dibujar a mano: un soldado animado (andar y reposo, 8 direcciones) y una casa, con 3 colores de equipo.
+
+## En el motor
+
+![Escena en el juego](motor-escritorio.png)
+
+Es la pantalla que aparece al pulsar "Toca para empezar" en https://age-of-serrano.web.app.
+
+## Propuestas de estilo (elige una)
+
+### A. 48 px por unidad, contorno negro (la actual)
+
+![Estilo A](estilo-a.png)
+
+- Casilla de 64 px. El soldado mide unos 36 px.
+- Contorno negro de 1 px: las unidades destacan mucho sobre el terreno, muy "retro".
+- Atlas más pequeños (el soldado ocupa 24 KB): más unidades y razas caben en memoria en el iPad.
+
+### B. 1,5 veces más resolución, contorno de color
+
+![Estilo B](estilo-b.png)
+
+- Casilla de 96 px. El soldado mide unos 54 px: más detalle en caras, armas y escudos.
+- Contorno "sombra" (versión oscura del color de al lado): aspecto más suave y menos "píxel".
+- Atlas unas 2,25 veces más grandes. En pantalla se ve más grande con el mismo zoom, así que cabe menos mapa.
+
+En ambos casos la paleta es la misma: "Serrano 32" (`tools/art/palette.json`). Se puede mezclar: por ejemplo, la resolución de A con el contorno de B, o al revés.

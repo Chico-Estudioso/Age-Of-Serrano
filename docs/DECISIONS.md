@@ -28,3 +28,8 @@
 | 2026-10-10 | Manifiesto en pantalla completa y horizontal; PixiJS con WebGL | Un RTS se juega en horizontal; WebGL es lo más compatible en iPad |
 | 2026-10-10 | Presupuesto del build: 30 MB | Transferencia diaria limitada en Spark; la PWA cachea el juego tras la primera descarga |
 | 2026-10-10 | Iconos provisionales generados por script (`tools/make-icons.mjs`) | Sin dependencias ni assets externos hasta tener arte |
+| 2026-10-11 | Blender como módulo de Python (`bpy` 5.2) y render con Cycles en CPU | Se instala con pip en cualquier máquina; EEVEE y Workbench necesitan GPU |
+| 2026-10-11 | Modelos de la prueba de concepto hechos por código (`tools/art/models.py`) | Sin licencias de terceros; las webs de modelos CC0 no son accesibles desde la nube |
+| 2026-10-11 | Color de equipo en una capa gris aparte que el juego tiñe | Un único atlas sirve para todos los equipos: menos memoria en el iPad |
+| 2026-10-11 | 5 direcciones guardadas y 3 reflejadas en el juego | Ahorra un 37 % de atlas; el reflejo cambia de mano escudo y espada, aceptable |
+| 2026-10-11 | Paleta "Serrano 32" e iluminación plana (sol + relleno, sin luz ambiente) | Caras de tono uniforme, sin moteado ni bandas al cuantizar |

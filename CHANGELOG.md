@@ -12,3 +12,7 @@ Formato: Keep a Changelog. Versionado semántico.
 - PWA instalable con pantalla "Toca para empezar", desbloqueo de audio y aviso de versión nueva.
 - CI en cada PR y despliegue automático a Firebase Hosting en cada fusión a `main`, con presupuesto de tamaño del build.
 - Pantalla inicial provisional: título, rombo isométrico y versión del build.
+- Fase 0.5: pipeline de arte con Blender headless (render isométrico en 8 direcciones, 5 guardadas y 3 reflejadas), posprocesado a paleta fija con contorno y capa de color de equipo, y atlas para PixiJS.
+- Primer soldado animado y primera casa, mostrados en el juego con 3 colores de equipo sobre suelo isométrico.
+- Colores de equipo como datos validados con zod (`src/data/teams.json`).
+- Comparativa de dos estilos en `docs/art-poc/`.
