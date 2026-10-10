@@ -1,0 +1,93 @@
+# ROADMAP
+
+Estado: [ ] pendiente, [~] en curso, [x] hecho. Una PR por casilla. Actualiza este archivo en cada PR.
+
+## Niveles de entrega
+- Nivel A, núcleo jugable: fases 0 a 4.
+- Nivel B, contenido y herramientas: fases 5 a 8.
+- Nivel C, extras y cierre: fases 9 y 10.
+Siempre debe haber algo jugable desplegado.
+
+## Fase 0: Repo, herramientas y despliegue
+- [ ] Vite + TS estricto + PixiJS
+- [ ] ESLint, Prettier, Vitest, Playwright (Chromium + WebKit iPad)
+- [ ] Regla automática: sim no importa render/DOM
+- [ ] PWA + pantalla "Toca para empezar"
+- [ ] CI (lint, typecheck, test, build) + despliegue a Firebase Hosting (Spark)
+- [ ] Verificación de autoría de commits (sin Claude)
+
+## Fase 0.5: Prueba de concepto de arte
+- [ ] Pipeline Blender headless a 8 direcciones
+- [ ] Postproceso: baja resolución, paleta, contorno, color de equipo, atlas
+- [ ] 1 unidad animada + 1 edificio en el motor
+- [ ] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md
+
+## Fase 1: Núcleo
+- [ ] Simulación determinista (tick fijo, RNG con semilla)
+- [ ] Mapa isométrico 2:1, proyección y ordenación de profundidad
+- [ ] Cámara (ratón y táctil)
+- [ ] Niebla de guerra (oculto/explorado/visible)
+- [ ] Capa de entrada abstracta
+- [ ] Test de estrés 300 unidades + presupuesto de rendimiento
+
+## Fase 2: Órdenes y pathfinding
+- [ ] Selección (clic, caja, táctil), grupos
+- [ ] Órdenes mover/atacar-mover/parar
+- [ ] Pathfinding para muchas unidades + evitación
+
+## Fase 3: Economía y edificios
+- [ ] Oro, madera, comida (estilo Age of Mythology), población
+- [ ] Recolección y almacenes
+- [ ] Construcción y producción con cola
+- [ ] Árbol tecnológico por datos
+
+## Fase 4: Combate, IA y razas 1 y 2
+- [ ] Combate, armaduras, contadores
+- [ ] Héroes con habilidades
+- [ ] IA básica con dificultades
+- [ ] Razas 1 y 2 completas por datos
+- [ ] Simulaciones IA vs IA de equilibrio
+
+## Fase 5: Datos y editor de niveles (escritorio)
+- [ ] Formato de misión versionado + esquema + migraciones
+- [ ] Editor: terreno, objetos, regiones, jugadores, objetivos
+- [ ] Deshacer/rehacer, guardar/cargar, exportar/importar
+- [ ] Probar misión desde el editor
+
+## Fase 6: Triggers, diálogos y cinemáticas
+- [ ] Triggers (eventos, condiciones, acciones) + editor visual
+- [ ] Diálogos con retrato, texto y audio
+- [ ] Cinemáticas con línea de tiempo en el editor
+- [ ] Lanzar cinemáticas al inicio/fin de nivel y por hitos
+
+## Fase 7: Táctil, PWA y pulido
+- [ ] UI táctil completa
+- [ ] PWA offline, caché versionada, exportar/importar partidas
+- [ ] docs/IPAD_CHECKLIST.md
+
+## Fase 8: Razas 3 y 4 y campaña
+- [ ] Razas 3 y 4 por datos y arte
+- [ ] Equilibrio de las 4 razas
+- [ ] Estructura de campaña + campaña de ejemplo (3 misiones)
+
+## Fase 9: Aldea y respeto
+- [ ] Diseño aprobado (docs/VILLAGE_DESIGN.md)
+- [ ] Modo aldea, mercado de abastecimiento, respeto persistente
+
+## Fase 10: Endurecimiento para 1.0
+- [ ] Auditoría de tests, rendimiento, guardado, licencias
+- [ ] Documentación de usuario en español
+- [ ] Lanzamiento 1.0 (después: solo corrección de errores)
+
+## Pendiente de validar en iPad real
+- [ ] Rendimiento con 300 unidades
+- [ ] Audio tras el primer toque
+- [ ] Gestos (arrastrar, pellizcar, caja de selección)
+- [ ] Guardado e IndexedDB tras reiniciar
+- [ ] Instalación como PWA y modo offline
+- [ ] Rotación y zonas seguras
+
+## Riesgos abiertos
+- Coste de arte isométrico de 8 direcciones x 4 razas
+- Rendimiento en iPad no medido
+- Alcance de aldea/respeto

@@ -1,0 +1,13 @@
+# Registro de decisiones
+
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| 2026-10-09 | Web primero: TypeScript + Vite + PixiJS, PWA en iPad | Sin Mac; el port a navegador sale gratis |
+| 2026-10-09 | Hosting en Firebase Hosting plan Spark | Gratis; Blaze solo si hace falta, con alertas de presupuesto |
+| 2026-10-09 | Vista isométrica pura 2:1 | Fidelidad con Age of Empires/Mythology |
+| 2026-10-09 | Arte: 3D low-poly renderizado a sprites de 8 direcciones, baja resolución y paleta limitada | No hay artista; automatizable |
+| 2026-10-09 | Niebla de guerra obligatoria | Pilar del género |
+| 2026-10-09 | 4 razas antes de 1.0: 2 primero (Fase 4), 2 después (Fase 8) | Validar motor con 2 |
+| 2026-10-09 | Editor solo escritorio; el juego funciona en escritorio y táctil | El autor trabaja en PC |
+| 2026-10-09 | Sin iPad por ahora: validar con Playwright WebKit iPad + tests + presupuestos | Dispositivo no disponible |
+| 2026-10-09 | Aldea y respeto como módulo posterior (Fase 9) | Reducir riesgo de alcance |
