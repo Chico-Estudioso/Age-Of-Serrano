@@ -12,3 +12,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - PWA instalable con pantalla "Toca para empezar", desbloqueo de audio y aviso de versión nueva.
 - CI en cada PR y despliegue automático a Firebase Hosting en cada fusión a `main`, con presupuesto de tamaño del build.
 - Pantalla inicial provisional: título, rombo isométrico y versión del build.
+- El despliegue comprueba que la URL pública sirve el juego del commit recién fusionado.
