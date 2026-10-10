@@ -1,18 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { nextFloat } from './rng';
 import type { Rules } from './rules';
+import { flatMap } from './terrain';
 import { hashWorld, restoreWorld, serializeWorld, type WorldSnapshot } from './snapshot';
 import { type Command, createWorld, step, type World } from './world';
 
 const RULES: Rules = {
   units: { soldado: { id: 'soldado', speed: 1.5, sight: 5, domain: 'land' } },
+  terrains: { h: { id: 'hierba', land: true, water: false } },
 };
 
 function newWorld(): World {
   return createWorld(
     {
       seed: 123,
-      map: { width: 20, height: 20 },
+      map: flatMap(20, 20),
       players: [{ id: 1, name: 'Jugador', team: 'azul' }],
       units: Array.from({ length: 10 }, (_, k) => ({
         owner: 1,
