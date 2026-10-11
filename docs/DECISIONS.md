@@ -47,3 +47,6 @@
 | 2026-10-11 | Arte de colaboradores en `art/` con una carpeta por asset; lo dibujado a mano tiene prioridad sobre el render | Sustituir un archivo y listo |
 | 2026-10-11 | Herramienta recomendada para colaborar: Blockbench (modelos de cajas y skins estilo Minecraft) más un editor de píxeles para retoques | El colaborador conoce las skins de Minecraft; los modelos de la prueba ya son de cajas |
 | 2026-10-11 | En ordenador, la cámara se mueve con el ratón (borde y botón central) y las letras son atajos: cuadrícula de órdenes `QWER/ASDF/ZXCV` | Propuesta del autor; atajos coherentes con los botones visibles |
+| 2026-10-11 | Terreno como mallas de color por vértice (shader propio de PixiJS), en trozos de 32 x 32 casillas | Relieve con pendientes reales en una sola llamada de dibujo por trozo; rápido en iPad |
+| 2026-10-11 | Cada nivel de altura sube 12 px; tono plano por triángulo en escalones de 0,1 según la pendiente | Relieve legible y coherente con el estilo de los sprites |
+| 2026-10-11 | Orden de dibujo por la posición en el suelo (x + y), sin contar la altura | Pintor isométrico clásico; las unidades sobre colinas se ordenan bien |

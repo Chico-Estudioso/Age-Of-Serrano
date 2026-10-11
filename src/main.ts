@@ -1,6 +1,6 @@
 import './style.css';
 import { unlockAudio } from './audio/unlock';
-import { startTitleScene } from './render/title-scene';
+import { startGame } from './game/start-game';
 import { setupUpdatePrompt } from './ui/update-prompt';
 
 function byId<T extends HTMLElement>(id: string): T {
@@ -24,8 +24,8 @@ byId<HTMLButtonElement>('start').addEventListener(
     });
 
     body.classList.add('started');
-    void startTitleScene(byId('game')).then(() => {
-      body.dataset.scene = 'titulo';
+    void startGame(byId('game')).then(() => {
+      body.dataset.scene = 'partida';
     });
   },
   { once: true },

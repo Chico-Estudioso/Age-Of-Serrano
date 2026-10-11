@@ -75,7 +75,8 @@ body {
   outline-offset: 4px;
 }
 
-body.started .start {
+body.started .start,
+body.started .title {
   display: none;
 }
 

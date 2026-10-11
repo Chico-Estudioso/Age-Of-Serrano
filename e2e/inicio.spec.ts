@@ -8,14 +8,14 @@ test.describe('pantalla de inicio', () => {
     await expect(page.locator('#version')).toHaveText(/^v\d+\.\d+\.\d+ · /);
   });
 
-  test('al tocar arranca el canvas y desbloquea el audio', async ({ page, browserName }) => {
+  test('al tocar arranca la partida y desbloquea el audio', async ({ page, browserName }) => {
     await page.goto('/');
     const start = page.getByRole('button', { name: 'Toca para empezar' });
     if (test.info().project.use.hasTouch) await start.tap();
     else await start.click();
 
     await expect(start).toBeHidden();
-    await expect(page.locator('body')).toHaveAttribute('data-scene', 'titulo');
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
     const canvas = page.locator('#game canvas');
     await expect(canvas).toBeVisible();
     const box = await canvas.boundingBox();

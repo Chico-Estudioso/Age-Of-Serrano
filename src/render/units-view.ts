@@ -1,0 +1,73 @@
+import { Container, type Spritesheet } from 'pixi.js';
+import { heightAt } from '../sim/terrain';
+import type { World } from '../sim/world';
+import { type Direction, directionFromVector } from './directions';
+import { depthOf, mapToWorld } from './iso';
+import { LayeredSprite } from './layered-sprite';
+
+export interface UnitLooks {
+  /** Atlas por id de sprite. */
+  sheets: Readonly<Record<string, Spritesheet>>;
+  /** Id de sprite por tipo de unidad. */
+  spriteOf: Readonly<Record<string, string>>;
+  /** Color de equipo (#rrggbb) por jugador. */
+  colorOf: Readonly<Record<number, string>>;
+}
+
+interface Tracked {
+  sprite: LayeredSprite;
+  facing: Direction;
+}
+
+/** Dibuja las unidades de la simulación, interpolando entre el tick anterior y el actual. */
+export class UnitsView extends Container {
+  private readonly tracked = new Map<number, Tracked>();
+
+  constructor(private readonly looks: UnitLooks) {
+    super({ sortableChildren: true });
+  }
+
+  /** `alpha` en [0, 1): fracción del tick actual ya transcurrida. */
+  sync(world: World, alpha: number): void {
+    const alive = new Set<number>();
+    for (const unit of world.units) {
+      alive.add(unit.id);
+      let entry = this.tracked.get(unit.id);
+      if (!entry) {
+        const spriteId = this.looks.spriteOf[unit.kind] ?? unit.kind;
+        const sheet = this.looks.sheets[spriteId];
+        if (!sheet) continue;
+        const sprite = new LayeredSprite(
+          sheet,
+          spriteId,
+          this.looks.colorOf[unit.owner] ?? '#ffffff',
+        );
+        entry = { sprite, facing: 'S' };
+        this.tracked.set(unit.id, entry);
+        this.addChild(sprite);
+      }
+
+      const x = unit.px + (unit.x - unit.px) * alpha;
+      const y = unit.py + (unit.y - unit.py) * alpha;
+      const p = mapToWorld(x, y, heightAt(world.map, x, y));
+      entry.sprite.position.set(Math.round(p.x), Math.round(p.y));
+      entry.sprite.zIndex = depthOf(x, y);
+
+      const dx = unit.x - unit.px;
+      const dy = unit.y - unit.py;
+      if (dx !== 0 || dy !== 0) {
+        const screen = mapToWorld(dx, dy);
+        entry.facing = directionFromVector(screen.x, screen.y);
+        entry.sprite.play('andar', entry.facing);
+      } else {
+        entry.sprite.play('reposo', entry.facing);
+      }
+    }
+
+    for (const [id, entry] of this.tracked) {
+      if (alive.has(id)) continue;
+      entry.sprite.destroy({ children: true });
+      this.tracked.delete(id);
+    }
+  }
+}
