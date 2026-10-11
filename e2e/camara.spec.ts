@@ -42,7 +42,7 @@ async function touches(page: Page, steps: Step[]): Promise<void> {
       );
     }
   }, steps);
-  // Deja pasar un fotograma para que se aplique a la cámara.
+  // Deja pasar un fotograma: los tests que esperan un cambio además lo sondean.
   await page.waitForTimeout(100);
 }
 
@@ -65,9 +65,9 @@ test.describe('cámara táctil', () => {
     await startGame(page);
     const before = await camera(page);
     await touches(page, twoFingerDrag(120, 60));
-    const after = await camera(page);
     // El mundo sigue a los dedos: la cámara va en sentido contrario.
-    expect(after.x).toBeLessThan(before.x);
+    await expect.poll(async () => (await camera(page)).x).toBeLessThan(before.x);
+    const after = await camera(page);
     expect(after.y).toBeLessThan(before.y);
     expect(after.zoom).toBe(before.zoom);
   });
@@ -76,7 +76,7 @@ test.describe('cámara táctil', () => {
     await startGame(page);
     const before = await camera(page);
     await touches(page, twoFingerDrag(0, 0, 150));
-    expect((await camera(page)).zoom).toBeGreaterThan(before.zoom);
+    await expect.poll(async () => (await camera(page)).zoom).toBeGreaterThan(before.zoom);
   });
 
   test('un dedo no mueve la cámara (dibuja la caja de selección)', async ({ page }) => {

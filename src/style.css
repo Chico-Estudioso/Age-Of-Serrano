@@ -146,13 +146,13 @@ body.started .version {
 }
 
 /* HUD: paneles oscuros con borde de pergamino; botones de al menos 44 puntos. */
+/* Sin caja propia (display: contents): cada panel es una capa fija pequeña, no hay
+   una capa transparente a pantalla completa encima del lienzo. */
 .hud {
   --panel: rgb(20 23 32 / 88%);
   --edge: #6b5d3f;
   --gap: 12px;
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
+  display: contents;
 }
 
 .hud[hidden],
@@ -161,8 +161,7 @@ body.started .version {
 }
 
 .hud > * {
-  position: absolute;
-  pointer-events: auto;
+  position: fixed;
   border: 2px solid var(--edge);
   border-radius: 8px;
   background: var(--panel);
