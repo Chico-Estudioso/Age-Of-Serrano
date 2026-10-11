@@ -55,3 +55,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Fase 2.5: carpeta `art/` con una carpeta por asset y su ficha `asset.json` validada (sustituye a la lista de assets de `tools/art/config.json`).
 - Los atlas se empaquetan solos en Node (`npm run art`, antes de `dev` y `build`) a partir de las hojas de `art/<id>/render/`: retocar arte ya no exige Python. El color de equipo va en magenta en las hojas.
 - Retoque a mano: una hoja de `art/<id>/sprites/` tiene prioridad sobre la del render, se pueden dibujar a mano las direcciones que antes se reflejaban y puede haber assets solo dibujados.
+- Comprobaciones automáticas de las hojas de sprites con mensajes claros: tamaño, número de fotogramas, hojas exportadas al 200 % (errores) y colores fuera de la paleta, semitransparencia, fotogramas vacíos o dibujos cortados por el borde (avisos).

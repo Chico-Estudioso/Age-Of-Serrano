@@ -107,10 +107,10 @@ describe('empaquetado de un asset', () => {
     expect(() => packAsset(ASSET, CONFIG, RAMP, dir)).toThrow(/falta la hoja .*andar-N\.png/);
   });
 
-  it('dice cuánto debería medir una hoja mal recortada', () => {
+  it('no empaqueta una hoja mal recortada y dice por qué', () => {
     const dir = artDir({ 'andar-S.png': sheet(2), 'andar-N.png': sheet(3) });
     expect(() => packAsset(ASSET, CONFIG, RAMP, dir)).toThrow(
-      /mide 4x2.*6x2 \(3 fotogramas de 2x2\)/,
+      /tiene 2 fotogramas y asset\.json dice 3/,
     );
   });
 

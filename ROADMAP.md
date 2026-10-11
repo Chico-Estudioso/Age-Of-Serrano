@@ -52,7 +52,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Retoque directo de sprites en PNG (Piskel, LibreSprite o Aseprite), con prioridad sobre el render; color de equipo pintado en magenta
 - [x] Empaquetado automático de los atlas al publicar (retocar en 2D no exige instalar Python)
 - [ ] Guía para artistas paso a paso (docs/ARTISTAS.md) con plantillas de ejemplo
-- [ ] Comprobación automática de tamaño, cuadrícula y paleta, con avisos claros
+- [x] Comprobación automática de tamaño, cuadrícula y paleta, con avisos claros
 
 ## Fase 3: Economía y edificios
 - [ ] Oro, madera, comida (estilo Age of Mythology), población
