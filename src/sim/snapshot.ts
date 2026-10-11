@@ -46,5 +46,13 @@ function structuredCloneWorld(world: World): World {
     players: world.players.map((p) => ({ ...p })),
     units: world.units.map((u) => ({ ...u, target: u.target ? { ...u.target } : null })),
     nextId: world.nextId,
+    fog: world.fog
+      ? {
+          revision: world.fog.revision,
+          seen: Object.fromEntries(
+            Object.entries(world.fog.seen).map(([id, seen]) => [id, [...seen]]),
+          ),
+        }
+      : null,
   };
 }

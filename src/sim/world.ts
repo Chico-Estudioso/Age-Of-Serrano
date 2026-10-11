@@ -1,4 +1,5 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
+import { createFog, type FogState, updateFog } from './fog';
 import { type RngState, seedRng } from './rng';
 import type { Rules } from './rules';
 import { isPassable, type MapState } from './terrain';
@@ -36,6 +37,8 @@ export interface World {
   players: Player[];
   units: Unit[];
   nextId: number;
+  /** Niebla de guerra; null si el mapa la tiene desactivada. */
+  fog: FogState | null;
 }
 
 export type Command =
@@ -54,6 +57,8 @@ export interface WorldOptions {
   map: MapState;
   players: Player[];
   units?: UnitSpawn[];
+  /** Niebla de guerra (activada por defecto). */
+  fog?: boolean;
 }
 
 export function createWorld(options: WorldOptions, rules: Rules): World {
@@ -64,8 +69,11 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
     players: options.players.map((p) => ({ ...p })),
     units: [],
     nextId: 1,
+    fog: null,
   };
+  if (options.fog !== false) world.fog = createFog(world);
   for (const spawn of options.units ?? []) spawnUnit(world, rules, spawn);
+  updateFog(world, rules);
   return world;
 }
 
@@ -121,6 +129,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
     unit.y = ny;
     if (arrived) unit.target = null;
   }
+  updateFog(world, rules);
   world.tick++;
 }
 

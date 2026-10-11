@@ -147,5 +147,6 @@ export function mapToWorldOptions(map: MapFile, seed: number): WorldOptions {
     map: toMapState(map),
     players: map.players.map((p) => ({ ...p })),
     units: map.units.map((u) => ({ ...u })),
+    fog: map.fog,
   };
 }

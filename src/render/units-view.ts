@@ -1,4 +1,5 @@
 import { Container, type Spritesheet } from 'pixi.js';
+import { isVisibleTo } from '../sim/fog';
 import { heightAt } from '../sim/terrain';
 import type { World } from '../sim/world';
 import { type Direction, directionFromVector } from './directions';
@@ -27,8 +28,11 @@ export class UnitsView extends Container {
     super({ sortableChildren: true });
   }
 
-  /** `alpha` en [0, 1): fracción del tick actual ya transcurrida. */
-  sync(world: World, alpha: number): void {
+  /**
+   * `alpha` en [0, 1): fracción del tick actual ya transcurrida.
+   * `viewer`: jugador que mira; las unidades ajenas que no ve no se dibujan.
+   */
+  sync(world: World, alpha: number, viewer?: number): void {
     const alive = new Set<number>();
     for (const unit of world.units) {
       alive.add(unit.id);
@@ -49,6 +53,8 @@ export class UnitsView extends Container {
 
       const x = unit.px + (unit.x - unit.px) * alpha;
       const y = unit.py + (unit.y - unit.py) * alpha;
+      entry.sprite.visible =
+        viewer === undefined || unit.owner === viewer || isVisibleTo(world, viewer, x, y);
       const p = mapToWorld(x, y, heightAt(world.map, x, y));
       entry.sprite.position.set(Math.round(p.x), Math.round(p.y));
       entry.sprite.zIndex = depthOf(x, y);

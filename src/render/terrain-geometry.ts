@@ -21,8 +21,10 @@ export interface TerrainLook {
 export interface TerrainGeometryData {
   /** x, y por vértice (píxeles de mundo). */
   positions: Float32Array;
-  /** r, g, b por vértice (0-1). */
+  /** r, g, b por vértice (0-1), sin niebla. */
   colors: Float32Array;
+  /** Esquina de la rejilla (i, j) de cada vértice, para aplicar la niebla. */
+  corners: Uint16Array;
   indices: Uint16Array;
 }
 
@@ -42,6 +44,7 @@ export function buildTerrainChunk(
   const tiles = Math.max(0, i1 - i0) * Math.max(0, j1 - j0);
   const positions = new Float32Array(tiles * 6 * 2);
   const colors = new Float32Array(tiles * 6 * 3);
+  const cornerIds = new Uint16Array(tiles * 6 * 2);
   let v = 0;
 
   for (let j = j0; j < j1; j++) {
@@ -73,6 +76,8 @@ export function buildTerrainChunk(
           const p = mapToWorld(x, y, h);
           positions[v * 2] = p.x;
           positions[v * 2 + 1] = p.y;
+          cornerIds[v * 2] = x;
+          cornerIds[v * 2 + 1] = y;
           colors[v * 3] = Math.min(1, look.color[0] * shade);
           colors[v * 3 + 1] = Math.min(1, look.color[1] * shade);
           colors[v * 3 + 2] = Math.min(1, look.color[2] * shade);
@@ -84,7 +89,34 @@ export function buildTerrainChunk(
 
   const indices = new Uint16Array(v);
   for (let k = 0; k < v; k++) indices[k] = k;
-  return { positions, colors, indices };
+  return { positions, colors, corners: cornerIds, indices };
+}
+
+/** Brillo según la visibilidad: oculto, explorado, visible. */
+export const FOG_BRIGHTNESS = [0, 0.42, 1] as const;
+
+/**
+ * Brillo de la niebla en la esquina (ci, cj): media de las cuatro casillas que la
+ * comparten, para que el borde de la niebla sea un degradado suave.
+ * `levels` tiene la visibilidad (0, 1 o 2) de cada casilla, fila a fila.
+ */
+export function fogAtCorner(
+  levels: Uint8Array,
+  width: number,
+  height: number,
+  ci: number,
+  cj: number,
+): number {
+  let sum = 0;
+  let count = 0;
+  for (let j = cj - 1; j <= cj; j++) {
+    for (let i = ci - 1; i <= ci; i++) {
+      if (i < 0 || j < 0 || i >= width || j >= height) continue;
+      sum += FOG_BRIGHTNESS[levels[j * width + i] as 0 | 1 | 2] ?? 0;
+      count++;
+    }
+  }
+  return count === 0 ? 0 : sum / count;
 }
 
 type Corner = [number, number, number];
