@@ -1,0 +1,41 @@
+GIMP Palette
+Name: Serrano 32
+Columns: 8
+# Generada por tools/art/palette.ts a partir de tools/art/palette.json: no la edites a mano.
+# Los magentas del final son el color de equipo (el juego los tiñe con el color de cada jugador).
+ 15  18  24	#0f1218 (contorno)
+ 27  31  42	#1b1f2a (2)
+ 46  52  66	#2e3442 (3)
+ 74  81  98	#4a5162 (4)
+115 122 140	#737a8c (5)
+163 169 184	#a3a9b8 (6)
+213 217 224	#d5d9e0 (7)
+244 241 232	#f4f1e8 (8)
+ 59  36  22	#3b2416 (9)
+ 92  58  34	#5c3a22 (10)
+138  90  53	#8a5a35 (11)
+176 125  74	#b07d4a (12)
+212 168 106	#d4a86a (13)
+240 200 160	#f0c8a0 (14)
+201 144 106	#c9906a (15)
+141  90  64	#8d5a40 (16)
+ 31  58  36	#1f3a24 (17)
+ 47  90  46	#2f5a2e (18)
+ 74 127  58	#4a7f3a (19)
+111 174  79	#6fae4f (20)
+165 209 110	#a5d16e (21)
+ 26  42  74	#1a2a4a (22)
+ 44  79 124	#2c4f7c (23)
+ 74 127 181	#4a7fb5 (24)
+140 192 232	#8cc0e8 (25)
+ 90  26  30	#5a1a1e (26)
+155  44  44	#9b2c2c (27)
+208  80  58	#d0503a (28)
+138 106  30	#8a6a1e (29)
+201 160  50	#c9a032 (30)
+240 216 112	#f0d870 (31)
+ 94  74 110	#5e4a6e (32)
+107   0 107	equipo 1 de 4
+158   0 158	equipo 2 de 4
+209   0 209	equipo 3 de 4
+255   0 255	equipo 4 de 4

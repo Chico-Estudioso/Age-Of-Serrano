@@ -20,4 +20,4 @@ art/
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.
 - Los modelos de la prueba de concepto (soldado y casa) están hechos por código: `"source": { "kind": "procedural" }`.
 - `aldeano/` es la plantilla de personaje: un humano de cajas con skin de Minecraft (64 x 64, color de equipo en magenta) y las animaciones "andar" y "reposo", en Blockbench (`aldeano.bbmodel`) y en glTF. Su ficha usa `"source": { "kind": "gltf", "file": "modelo/aldeano.gltf", "scale": 0.42, "rotation": 180 }`.
-- Cómo se renderiza y se empaqueta: `docs/ART_PIPELINE.md`. Guía paso a paso para artistas: llegará en `docs/ARTISTAS.md`.
+- Cómo se renderiza y se empaqueta: `docs/ART_PIPELINE.md`. Guía paso a paso para artistas: `docs/ARTISTAS.md`. Paleta para los editores de píxeles: `art/paleta.gpl`.

@@ -39,6 +39,7 @@ Por partes:
 - Comprobaciones (`tools/art/check.ts`), cada vez que se empaqueta:
   - errores, que impiden publicar: hoja que falta, exportada al 200 % o más, alto incorrecto, ancho que no es múltiplo de la celda o número de fotogramas distinto del de `asset.json`;
   - avisos, que solo se muestran: colores fuera de la paleta (con un ejemplo y su posición), píxeles semitransparentes, fotogramas vacíos y dibujos que tocan el borde de la celda.
+- `tools/art/palette.ts`: genera `art/paleta.gpl` (la paleta y los 4 magentas de equipo) para Piskel, Aseprite y LibreSprite. Un test comprueba que está al día.
 - `tools/art/preview.py`: compone una escena de muestra con un atlas (después de `npm run art`), para comparar estilos sin abrir el juego.
 - Opciones de estilo: `--scale` (tamaño de celda: 1 = casilla de 64 px) y `--outline negro|sombra|ninguno`.
 

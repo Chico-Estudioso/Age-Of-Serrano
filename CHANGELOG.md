@@ -59,3 +59,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Modelos de Blockbench: el render importa glTF con su textura y sus animaciones y saca las 8 direcciones. El color de equipo se pinta en magenta en la textura.
 - Plantilla de personaje `art/aldeano/`: humano de cajas con skin de Minecraft, en Blockbench (`.bbmodel`) y en glTF, con "andar" y "reposo".
 - Las hojas de sprites ya no salen moteadas cuando una cara queda a medias entre dos colores de la paleta.
+- Guía para artistas (`docs/ARTISTAS.md`): pintar la skin, retocar hojas de sprites y modelos de Blockbench, con imágenes de la plantilla y la paleta para los editores de píxeles (`art/paleta.gpl`).
