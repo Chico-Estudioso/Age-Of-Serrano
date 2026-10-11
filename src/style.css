@@ -275,6 +275,18 @@ body.started .version {
   text-shadow: 0 1px 0 #000;
 }
 
+.hud-minimap {
+  left: max(env(safe-area-inset-left), var(--gap));
+  bottom: max(env(safe-area-inset-bottom), var(--gap));
+  padding: 8px;
+}
+
+.hud-minimap canvas {
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+
 .hud-commands {
   right: max(env(safe-area-inset-right), var(--gap));
   bottom: max(env(safe-area-inset-bottom), var(--gap));

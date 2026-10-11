@@ -49,3 +49,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - HUD: barra de recursos (oro, madera, comida y población), panel de selección con retrato y características, o un botón por tipo con su número, y botonera de 4 x 3 con la letra de cada tecla.
 - Las órdenes de la botonera (`src/data/commands.json`) y los recursos (`src/data/resources.json`) son datos validados.
 - La tecla de cada botón ejecuta su orden; Parar (S) ya funciona y Atacar y mover (A) llegará con el combate.
+- Minimapa con el terreno, la niebla, las unidades y el rectángulo de la cámara. Tocar o hacer clic lleva la cámara; mantener pulsado o hacer clic derecho manda la selección.

@@ -152,12 +152,16 @@ export class Controller {
   }
 
   private moveSelectionTo(sx: number, sy: number): void {
+    this.orderMoveTo(this.mapPointAt(sx, sy));
+  }
+
+  /** Manda la selección propia a un punto del mapa (casillas), con su marca de destino. */
+  orderMoveTo(target: Point): void {
     const world = this.session.world;
     const ids = new Set(this.selection.list());
     const units = world.units.filter((u) => ids.has(u.id) && u.owner === this.viewer);
     if (units.length === 0) return;
     // Una sola orden para todo el grupo: la simulación lo coloca en formación.
-    const target = this.mapPointAt(sx, sy);
     this.session.queue({
       type: 'move',
       player: this.viewer,
