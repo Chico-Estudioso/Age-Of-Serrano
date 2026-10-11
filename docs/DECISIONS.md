@@ -76,3 +76,4 @@
 | 2026-10-11 | Grupos de control como estado de la interfaz (`src/game`), igual que la selección | No afectan a la simulación ni al determinismo; las unidades muertas se olvidan solas |
 | 2026-10-11 | Botones de grupos 1 a 4 y de todo el ejército encima del minimapa; mantener pulsado guarda (con dedo y con ratón) | Al alcance del pulgar izquierdo en el iPad, sin tapar el centro de la pantalla |
 | 2026-10-11 | Cuando el juego usa una tecla (Ctrl+1, Espacio…), se anula lo que haría el navegador | Ctrl+1 cambiaría de pestaña y Espacio desplazaría la página |
+| 2026-10-11 | Una carpeta por asset en `art/<id>/` con su ficha `asset.json`, validada con zod y con errores que dicen la carpeta y el campo | Un colaborador sin experiencia toca solo su carpeta; el render y el empaquetado leen la misma ficha |

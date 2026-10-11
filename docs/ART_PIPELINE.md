@@ -20,7 +20,8 @@ python -m venv .venv-art
 
 Por partes:
 
-- `tools/art/render.py`: renderiza con Cycles en CPU (EEVEE y Workbench necesitan GPU) cada asset de `tools/art/config.json`, por animación, dirección y fotograma, a 4 veces la resolución final. Para cada fotograma saca el color y una máscara del equipo. Salida en `art-source/renders/` (ignorado por git). También funciona dentro de Blender: `blender -b -P tools/art/render.py -- --only soldado`.
+- Cada asset tiene su carpeta `art/<id>/` con su ficha `asset.json` (ver `art/README.md`); `tools/art/config.json` solo guarda lo común (tamaño de casilla, direcciones, supermuestreo).
+- `tools/art/render.py`: renderiza con Cycles en CPU (EEVEE y Workbench necesitan GPU) cada asset de `art/`, por animación, dirección y fotograma, a 4 veces la resolución final. Para cada fotograma saca el color y una máscara del equipo. Salida en `art-source/renders/` (ignorado por git). También funciona dentro de Blender: `blender -b -P tools/art/render.py -- --only soldado`.
 - `tools/art/postprocess.py`: reduce la resolución con media por bloques, cuantiza a la paleta en OKLab, separa la capa de equipo (rampa de 4 grises que el juego tiñe) y añade el contorno de 1 px. Empaqueta en `public/art/<asset>.png` + `.json` (spritesheet de PixiJS con ancla por fotograma y animaciones).
 - `tools/art/preview.py`: compone una escena de muestra con un atlas, para comparar estilos sin abrir el juego.
 - Opciones de estilo: `--scale` (tamaño de celda: 1 = casilla de 64 px) y `--outline negro|sombra|ninguno`.
