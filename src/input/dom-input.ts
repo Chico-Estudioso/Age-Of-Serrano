@@ -15,6 +15,8 @@ export interface DomInput {
 export function attachDomInput(
   element: HTMLElement,
   onEvent: (event: PointerInput | WheelInput) => void,
+  /** Teclas pulsadas una vez (atajos), sin repetición automática. */
+  onKey?: (key: string) => void,
 ): DomInput {
   const mouse = { x: 0, y: 0, inside: false };
   const keys = new Set<string>();
@@ -74,6 +76,7 @@ export function attachDomInput(
 
   const keydown = (e: KeyboardEvent): void => {
     keys.add(e.key);
+    if (!e.repeat) onKey?.(e.key);
   };
   const keyup = (e: KeyboardEvent): void => {
     keys.delete(e.key);

@@ -5,9 +5,9 @@ import prueba from '../data/maps/prueba.json';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import { edgePan, GestureRecognizer } from '../input/gestures';
-import type { InputAction } from '../input/types';
 import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld } from '../render/iso';
+import { MoveMarkers } from '../render/move-markers';
 import { SelectionBox } from '../render/selection-box';
 import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
@@ -16,6 +16,7 @@ import { visibilityAt } from '../sim/fog';
 import { heightAt } from '../sim/terrain';
 import { createWorld } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
+import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { GameSession } from './session';
 import { stressCountFrom, stressSpawns } from './stress';
@@ -94,7 +95,8 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       session.world.players.map((p) => [p.id, teamColor[p.team] ?? '#ffffff']),
     ),
   });
-  world.addChild(terrain, units);
+  const markers = new MoveMarkers(MARKER_LIFETIME_MS);
+  world.addChild(terrain, markers, units);
   const box = new SelectionBox();
   box.hide();
   app.stage.addChild(world, box);
@@ -117,31 +119,22 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
   }
   app.renderer.on('resize', (width: number, height: number) => camera.resize(width, height));
 
-  const handle = (actions: InputAction[]): void => {
-    for (const action of actions) {
-      switch (action.type) {
-        case 'pan':
-          camera.pan(action.dx, action.dy);
-          break;
-        case 'zoom':
-          camera.zoomBy(action.factor, action.x, action.y);
-          break;
-        case 'box':
-          if (action.final) box.hide();
-          else box.show(action.x0, action.y0, action.x1, action.y1);
-          break;
-        case 'boxCancel':
-          box.hide();
-          break;
-        // Seleccionar y dar órdenes llega en la Fase 2.
-      }
-    }
-  };
-  const gestures = new GestureRecognizer();
-  const input = attachDomInput(app.canvas, (event) => handle(gestures.handle(event)));
-
-  // El jugador que mira es el primero del mapa; la niebla se repinta 5 veces por segundo.
+  // El jugador que mira es el primero del mapa.
   const viewer = session.world.players[0]?.id ?? 1;
+  const controller = new Controller(session, camera, viewer);
+  const gestures = new GestureRecognizer();
+  const input = attachDomInput(
+    app.canvas,
+    (event) => {
+      for (const action of gestures.handle(event)) controller.handle(action);
+    },
+    (key) => {
+      if (key === 's' || key === 'S') controller.stop();
+      else if (key === 'Escape') controller.selection.clear();
+    },
+  );
+
+  // La niebla se repinta 5 veces por segundo.
   const levels = new Uint8Array(map.width * map.height);
   let fogTimer = 0;
   const refreshFog = (): void => {
@@ -153,10 +146,11 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     terrain.applyFog(levels);
   };
 
-  const demo = new DemoOrders(7, stress > 0 ? 30 : 1500);
+  // Sin órdenes de demostración salvo en el modo de estrés.
+  const demo = stress > 0 ? new DemoOrders(7, 30) : null;
   let shownCamera = '';
   app.ticker.add((ticker) => {
-    handle(gestures.tick(performance.now()));
+    for (const action of gestures.tick(performance.now())) controller.handle(action);
     const seconds = ticker.deltaMS / 1000;
     let sx = 0;
     let sy = 0;
@@ -175,10 +169,18 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     if (sx !== 0 || sy !== 0)
       camera.pan(-sx * SCROLL_SPEED * seconds, -sy * SCROLL_SPEED * seconds);
 
-    const order = demo.update(ticker.deltaMS, session.world, session.rules);
+    const order = demo?.update(ticker.deltaMS, session.world, session.rules);
     if (order) session.queue(order);
     const alpha = session.advance(ticker.deltaMS);
-    units.sync(session.world, alpha, viewer);
+    controller.update(ticker.deltaMS);
+    units.sync(session.world, alpha, viewer, controller.selection);
+    markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
+    if (controller.box) {
+      const b = controller.box;
+      box.show(b.x0, b.y0, b.x1, b.y1);
+    } else {
+      box.hide();
+    }
     fogTimer += ticker.deltaMS;
     if (fogTimer >= FOG_REFRESH_MS) {
       fogTimer = 0;
@@ -201,8 +203,10 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       shownCamera = label;
       host.dataset.camera = label;
     }
+    const selected = String(controller.selection.size);
+    if (host.dataset.selection !== selected) host.dataset.selection = selected;
   });
-  units.sync(session.world, 0, viewer);
+  units.sync(session.world, 0, viewer, controller.selection);
   refreshFog();
 
   return session;
