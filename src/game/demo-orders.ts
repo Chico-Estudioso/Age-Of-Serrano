@@ -4,9 +4,9 @@ import { isPassable } from '../sim/terrain';
 import type { Command, World } from '../sim/world';
 
 /**
- * Órdenes de demostración mientras no hay controles (llegan con la capa de
- * entrada): cada cierto tiempo manda una unidad al azar a un punto cercano.
- * Usa su propio RNG para no tocar el de la simulación.
+ * Órdenes de demostración del modo de estrés (`?estres=N`): cada cierto tiempo
+ * manda una unidad al azar a un punto cercano. Usa su propio RNG para no tocar
+ * el de la simulación.
  */
 export class DemoOrders {
   private readonly rng: RngState;

@@ -10,6 +10,8 @@ export interface UnitRules {
   speed: number;
   /** Radio de visión en casillas. */
   sight: number;
+  /** Radio del cuerpo en casillas: dos unidades no se solapan más que la suma de sus radios. */
+  radius: number;
   domain: Domain;
 }
 

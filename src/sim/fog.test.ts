@@ -7,7 +7,7 @@ import { flatMap } from './terrain';
 import { createWorld, step, type World } from './world';
 
 const RULES: Rules = {
-  units: { explorador: { id: 'explorador', speed: 2, sight: 3, domain: 'land' } },
+  units: { explorador: { id: 'explorador', speed: 2, sight: 3, radius: 0.3, domain: 'land' } },
   terrains: { h: { id: 'hierba', land: true, water: false } },
 };
 

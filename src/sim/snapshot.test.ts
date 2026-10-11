@@ -6,7 +6,7 @@ import { hashWorld, restoreWorld, serializeWorld, type WorldSnapshot } from './s
 import { type Command, createWorld, step, type World } from './world';
 
 const RULES: Rules = {
-  units: { soldado: { id: 'soldado', speed: 1.5, sight: 5, domain: 'land' } },
+  units: { soldado: { id: 'soldado', speed: 1.5, sight: 5, radius: 0.3, domain: 'land' } },
   terrains: { h: { id: 'hierba', land: true, water: false } },
 };
 

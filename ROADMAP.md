@@ -40,7 +40,7 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 2: Órdenes, pathfinding e interfaz
 - [x] Selección (clic, caja, táctil), grupos
 - [~] Órdenes mover/atacar-mover/parar (mover y parar hechos; atacar-mover llega con el combate)
-- [ ] Pathfinding para muchas unidades (tierra y agua) + evitación
+- [x] Pathfinding para muchas unidades (tierra y agua) + evitación
 - [x] Formaciones simples
 - [ ] HUD: barra de recursos, panel de selección y botonera de órdenes
 - [ ] Minimapa
@@ -127,5 +127,7 @@ Siempre debe haber algo jugable desplegado.
 - Rendimiento en iPad no medido
 - Alcance de aldea/respeto
 - Relieve y agua navegable: más coste de render, pathfinding y arte
+- Grupos muy dispersos por el mapa tardan unos segundos en arrancar todos (cada parte busca su camino dentro del presupuesto); mejora posible: búsqueda jerárquica
+- Edificios (Fase 3): bloquean casillas y obligan a recalcular la rejilla de navegación y los caminos afectados
 - Arte de colaboradores sin experiencia: se empieza por skins y retoques sobre plantillas
 - Transferencia diaria limitada de Firebase Hosting en Spark: el juego se cachea como PWA y el build tiene presupuesto de tamaño

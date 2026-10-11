@@ -2,7 +2,26 @@ import type { RngState } from './rng';
 import type { World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 1;
+export const SNAPSHOT_VERSION = 2;
+
+type Doc = Record<string, unknown>;
+
+/** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
+const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v2: caminos. Las unidades que iban a algún sitio vuelven a pedir su camino.
+  1: (world) => {
+    const units = (world.units as Doc[]).map((u): Doc => ({
+      ...u,
+      path: [],
+      stall: 0,
+      retries: 0,
+    }));
+    const pathQueue = units
+      .filter((u) => u.target)
+      .map((u) => ({ units: [u.id], ...(u.target as { x: number; y: number }), formed: true }));
+    return { ...world, units, pathQueue };
+  },
+};
 
 /** Estado completo de una partida en forma de JSON: guardar, cargar y comparar. */
 export interface WorldSnapshot {
@@ -24,7 +43,13 @@ export function restoreWorld(snapshot: WorldSnapshot): World {
   if (snapshot.version > SNAPSHOT_VERSION) {
     throw new Error('La partida es de una versión más nueva del juego');
   }
-  return structuredCloneWorld(snapshot.world);
+  let world = snapshot.world as unknown as Doc;
+  for (let v = snapshot.version; v < SNAPSHOT_VERSION; v++) {
+    const migration = MIGRATIONS[v];
+    if (!migration) throw new Error(`No se sabe convertir la partida de la versión ${v}`);
+    world = migration(world);
+  }
+  return structuredCloneWorld(world as unknown as World);
 }
 
 /** Huella del estado (FNV-1a de 32 bits): dos mundos iguales dan la misma huella. */
@@ -44,7 +69,11 @@ function structuredCloneWorld(world: World): World {
     rng: [...world.rng] as RngState,
     map: { ...world.map, terrain: [...world.map.terrain], heights: [...world.map.heights] },
     players: world.players.map((p) => ({ ...p })),
-    units: world.units.map((u) => ({ ...u, target: u.target ? { ...u.target } : null })),
+    units: world.units.map((u) => ({
+      ...u,
+      target: u.target ? { ...u.target } : null,
+      path: u.path.map((p) => ({ ...p })),
+    })),
     nextId: world.nextId,
     fog: world.fog
       ? {
@@ -54,5 +83,6 @@ function structuredCloneWorld(world: World): World {
           ),
         }
       : null,
+    pathQueue: world.pathQueue.map((r) => ({ ...r, units: [...r.units] })),
   };
 }

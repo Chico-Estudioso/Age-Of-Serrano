@@ -1,5 +1,3 @@
-import type { Point } from '../sim/world';
-
 /** Una unidad tal como se ve: posición de sus pies en píxeles de mundo. */
 export interface UnitPick {
   id: number;
@@ -83,53 +81,4 @@ export class Selection {
   prune(alive: ReadonlySet<number>): void {
     for (const id of this.ids) if (!alive.has(id)) this.ids.delete(id);
   }
-}
-
-/**
- * Huecos de una formación en rejilla centrada en `center` (casillas), para que
- * un grupo no se amontone en un único punto.
- */
-export function formationSlots(count: number, center: Point, spacing = 0.75): Point[] {
-  if (count <= 0) return [];
-  const cols = Math.ceil(Math.sqrt(count));
-  const rows = Math.ceil(count / cols);
-  const slots: Point[] = [];
-  for (let k = 0; k < count; k++) {
-    const r = Math.floor(k / cols);
-    const c = k % cols;
-    // La última fila, si está incompleta, también se centra.
-    const inRow = r === rows - 1 ? count - r * cols : cols;
-    slots.push({
-      x: center.x + (c - (inRow - 1) / 2) * spacing,
-      y: center.y + (r - (rows - 1) / 2) * spacing,
-    });
-  }
-  return slots;
-}
-
-/**
- * Reparte los huecos de la formación entre las unidades: cada hueco va a la unidad
- * libre más cercana, para que no se crucen al llegar.
- */
-export function assignSlots(
-  units: readonly { id: number; x: number; y: number }[],
-  slots: readonly Point[],
-): Map<number, Point> {
-  const result = new Map<number, Point>();
-  const free = [...units];
-  for (const slot of slots) {
-    let bestIndex = -1;
-    let bestDist = Infinity;
-    free.forEach((u, index) => {
-      const d = (u.x - slot.x) ** 2 + (u.y - slot.y) ** 2;
-      if (d < bestDist) {
-        bestDist = d;
-        bestIndex = index;
-      }
-    });
-    if (bestIndex < 0) break;
-    const [unit] = free.splice(bestIndex, 1);
-    if (unit) result.set(unit.id, slot);
-  }
-  return result;
 }

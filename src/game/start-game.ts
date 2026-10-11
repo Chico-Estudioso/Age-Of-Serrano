@@ -192,6 +192,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       tickMs: session.tickMs,
       units: session.world.units.length,
       tick: session.world.tick,
+      waitingPaths: session.world.pathQueue.reduce((n, r) => n + r.units.length, 0),
     });
 
     const t = camera.transform();
@@ -205,6 +206,9 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     }
     const selected = String(controller.selection.size);
     if (host.dataset.selection !== selected) host.dataset.selection = selected;
+    let moving = 0;
+    for (const u of session.world.units) if (u.owner === viewer && u.target) moving++;
+    if (host.dataset.moving !== String(moving)) host.dataset.moving = String(moving);
   });
   units.sync(session.world, 0, viewer, controller.selection);
   refreshFog();

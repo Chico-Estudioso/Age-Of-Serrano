@@ -2,16 +2,9 @@ import type { InputAction } from '../input/types';
 import type { Camera } from '../render/camera';
 import { depthOf, mapToWorld, pickMap } from '../render/iso';
 import { isVisibleTo } from '../sim/fog';
-import { heightAt, isPassable } from '../sim/terrain';
+import { heightAt } from '../sim/terrain';
 import type { Point } from '../sim/world';
-import {
-  assignSlots,
-  formationSlots,
-  Selection,
-  unitAt,
-  type UnitPick,
-  unitsInRect,
-} from './selection';
+import { Selection, unitAt, type UnitPick, unitsInRect } from './selection';
 import type { GameSession } from './session';
 
 /** Marca de destino de una orden, en coordenadas de mapa; `age` en ms. */
@@ -146,23 +139,15 @@ export class Controller {
     const ids = new Set(this.selection.list());
     const units = world.units.filter((u) => ids.has(u.id) && u.owner === this.viewer);
     if (units.length === 0) return;
-
+    // Una sola orden para todo el grupo: la simulación lo coloca en formación.
     const target = this.mapPointAt(sx, sy);
-    const slots = assignSlots(units, formationSlots(units.length, target));
-    for (const unit of units) {
-      const slot = slots.get(unit.id) ?? target;
-      const domain = this.session.rules.units[unit.kind]?.domain ?? 'land';
-      const goal = isPassable(world.map, this.session.rules, domain, slot.x, slot.y)
-        ? slot
-        : target;
-      this.session.queue({
-        type: 'move',
-        player: this.viewer,
-        units: [unit.id],
-        x: goal.x,
-        y: goal.y,
-      });
-    }
+    this.session.queue({
+      type: 'move',
+      player: this.viewer,
+      units: units.map((u) => u.id),
+      x: target.x,
+      y: target.y,
+    });
     this.markers.push({ x: target.x, y: target.y, age: 0 });
   }
 
