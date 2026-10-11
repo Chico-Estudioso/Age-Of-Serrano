@@ -18,6 +18,7 @@ La emulación de WebKit no sustituye a un iPad real.
 - E2E: `npm run test:e2e`, contra el build de producción (`vite preview`). Proyectos:
   - `chromium-escritorio`: Chrome de escritorio con ratón.
   - `webkit-ipad`: WebKit con perfil de iPad 10.ª gen en horizontal (1180 x 820, táctil). Playwright no trae ese perfil; se deriva del iPad (gen 7).
+- Gestos: `src/input/gestures.test.ts` cubre todos los gestos de ratón y táctiles con tiempos simulados. `e2e/camara.spec.ts` lanza Pointer Events táctiles sintéticos (dos dedos, pellizco y un dedo) y comprueba la cámara a través del atributo `data-camera` del lienzo.
 - En las sesiones en la nube solo está instalado Chromium: ahí se lanza `npx playwright test --project=chromium-escritorio`, y WebKit se ejecuta en CI.
 
 ## Presupuestos

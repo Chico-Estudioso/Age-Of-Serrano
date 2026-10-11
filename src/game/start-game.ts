@@ -3,15 +3,29 @@ import { CATALOG, rulesFrom } from '../data/catalog';
 import { mapToWorldOptions, parseMap } from '../data/map-format';
 import prueba from '../data/maps/prueba.json';
 import { TEAMS } from '../data/teams';
+import { attachDomInput } from '../input/dom-input';
+import { edgePan, GestureRecognizer } from '../input/gestures';
+import type { InputAction } from '../input/types';
+import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld } from '../render/iso';
+import { SelectionBox } from '../render/selection-box';
 import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
+import { heightAt } from '../sim/terrain';
 import { createWorld } from '../sim/world';
 import { DemoOrders } from './demo-orders';
 import { GameSession } from './session';
 
 const BACKGROUND = 0x1b1f2a;
+/** Velocidad de la cámara con el ratón en el borde o con las flechas (px de pantalla/s). */
+const SCROLL_SPEED = 900;
+const ARROWS: Record<string, [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
 
 /** Arranca una partida en el mapa de prueba y la dibuja en `host`. */
 export async function startGame(host: HTMLElement): Promise<GameSession> {
@@ -57,25 +71,87 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     ),
   });
   world.addChild(terrain, units);
-  app.stage.addChild(world);
+  const box = new SelectionBox();
+  box.hide();
+  app.stage.addChild(world, box);
 
-  // Cámara provisional: centrada en el mapa (la cámara de verdad llega con la capa de entrada).
-  const layout = (): void => {
-    const center = mapToWorld(map.width / 2, map.height / 2, 1);
-    world.position.set(
-      Math.round(app.screen.width / 2 - center.x),
-      Math.round(app.screen.height / 2 - center.y),
-    );
+  // Misma escala en píxeles físicos en iPad (x2) y en pantallas normales.
+  const dpr = window.devicePixelRatio || 1;
+  const camera = new Camera(
+    app.screen.width,
+    app.screen.height,
+    mapBounds(map),
+    undefined,
+    dpr >= 2 ? 1 : 2,
+  );
+  const home = session.world.units.filter((u) => u.owner === session.world.players[0]?.id);
+  if (home.length > 0) {
+    const cx = home.reduce((sum, u) => sum + u.x, 0) / home.length;
+    const cy = home.reduce((sum, u) => sum + u.y, 0) / home.length;
+    const p = mapToWorld(cx, cy, heightAt(session.world.map, cx, cy));
+    camera.centerOn(p.x, p.y);
+  }
+  app.renderer.on('resize', (width: number, height: number) => camera.resize(width, height));
+
+  const handle = (actions: InputAction[]): void => {
+    for (const action of actions) {
+      switch (action.type) {
+        case 'pan':
+          camera.pan(action.dx, action.dy);
+          break;
+        case 'zoom':
+          camera.zoomBy(action.factor, action.x, action.y);
+          break;
+        case 'box':
+          if (action.final) box.hide();
+          else box.show(action.x0, action.y0, action.x1, action.y1);
+          break;
+        case 'boxCancel':
+          box.hide();
+          break;
+        // Seleccionar y dar órdenes llega en la Fase 2.
+      }
+    }
   };
-  layout();
-  app.renderer.on('resize', layout);
+  const gestures = new GestureRecognizer();
+  const input = attachDomInput(app.canvas, (event) => handle(gestures.handle(event)));
 
   const demo = new DemoOrders(7);
+  let shownCamera = '';
   app.ticker.add((ticker) => {
+    handle(gestures.tick(performance.now()));
+    const seconds = ticker.deltaMS / 1000;
+    let sx = 0;
+    let sy = 0;
+    if (input.mouse.inside) {
+      const edge = edgePan(input.mouse.x, input.mouse.y, app.screen.width, app.screen.height);
+      sx += edge.dx;
+      sy += edge.dy;
+    }
+    for (const key of input.keys) {
+      const dir = ARROWS[key];
+      if (dir) {
+        sx += dir[0];
+        sy += dir[1];
+      }
+    }
+    if (sx !== 0 || sy !== 0)
+      camera.pan(-sx * SCROLL_SPEED * seconds, -sy * SCROLL_SPEED * seconds);
+
     const order = demo.update(ticker.deltaMS, session.world, session.rules);
     if (order) session.queue(order);
     const alpha = session.advance(ticker.deltaMS);
     units.sync(session.world, alpha);
+
+    const t = camera.transform();
+    world.scale.set(t.scale);
+    world.position.set(t.x, t.y);
+    // Estado visible para los tests e2e.
+    const label = `${Math.round(camera.x)},${Math.round(camera.y)},${camera.zoom}`;
+    if (label !== shownCamera) {
+      shownCamera = label;
+      host.dataset.camera = label;
+    }
   });
   units.sync(session.world, 0);
 
