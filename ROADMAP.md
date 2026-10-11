@@ -38,10 +38,10 @@ Siempre debe haber algo jugable desplegado.
 - [x] Test de estrés 300 unidades + presupuesto de rendimiento
 
 ## Fase 2: Órdenes, pathfinding e interfaz
-- [ ] Selección (clic, caja, táctil), grupos
-- [ ] Órdenes mover/atacar-mover/parar
+- [x] Selección (clic, caja, táctil), grupos
+- [~] Órdenes mover/atacar-mover/parar (mover y parar hechos; atacar-mover llega con el combate)
 - [ ] Pathfinding para muchas unidades (tierra y agua) + evitación
-- [ ] Formaciones simples
+- [x] Formaciones simples
 - [ ] HUD: barra de recursos, panel de selección y botonera de órdenes
 - [ ] Minimapa
 - [ ] Grupos de control y botones rápidos (táctil y teclado) según docs/CONTROLS.md

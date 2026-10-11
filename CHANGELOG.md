@@ -36,3 +36,6 @@ Formato: Keep a Changelog. Versionado semántico.
 - Niebla de guerra calculada en la simulación por jugador (oculto, explorado, visible), activable por mapa y guardada con la partida. En pantalla oscurece el terreno con bordes suaves y oculta las unidades enemigas que no ves.
 - Test de estrés con 300 unidades y presupuesto de rendimiento por tick (media < 2 ms, p95 < 5 ms; medido 0,14 ms).
 - Panel de depuración (`?debug` o F3) con FPS, coste del tick y unidades, y modo `?estres=N` para medir el rendimiento en el iPad.
+- Fase 2: selección con toque, clic, caja (un dedo o ratón), doble toque (todas las del tipo en pantalla), mantener pulsado o mayúsculas (añadir o quitar) y Esc.
+- Órdenes de mover con toque contextual en iPad o clic derecho, en formación de rejilla con cada hueco para la unidad más cercana, y parar con S. Anillo de selección y marca de destino.
+- Las órdenes de demostración solo quedan en el modo de estrés.

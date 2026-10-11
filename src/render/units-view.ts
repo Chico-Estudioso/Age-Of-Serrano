@@ -1,4 +1,4 @@
-import { Container, type Spritesheet } from 'pixi.js';
+import { Container, Graphics, type Spritesheet } from 'pixi.js';
 import { isVisibleTo } from '../sim/fog';
 import { heightAt } from '../sim/terrain';
 import type { World } from '../sim/world';
@@ -15,7 +15,11 @@ export interface UnitLooks {
   colorOf: Readonly<Record<number, string>>;
 }
 
+const RING_COLOR = 0xf1e6c4;
+
 interface Tracked {
+  node: Container;
+  ring: Graphics;
   sprite: LayeredSprite;
   facing: Direction;
 }
@@ -31,8 +35,14 @@ export class UnitsView extends Container {
   /**
    * `alpha` en [0, 1): fracción del tick actual ya transcurrida.
    * `viewer`: jugador que mira; las unidades ajenas que no ve no se dibujan.
+   * `selected`: unidades con anillo de selección.
    */
-  sync(world: World, alpha: number, viewer?: number): void {
+  sync(
+    world: World,
+    alpha: number,
+    viewer?: number,
+    selected?: { has(id: number): boolean },
+  ): void {
     const alive = new Set<number>();
     for (const unit of world.units) {
       alive.add(unit.id);
@@ -46,18 +56,26 @@ export class UnitsView extends Container {
           spriteId,
           this.looks.colorOf[unit.owner] ?? '#ffffff',
         );
-        entry = { sprite, facing: 'S' };
+        // Anillo de selección: una elipse isométrica a los pies, debajo del sprite.
+        const ring = new Graphics()
+          .ellipse(0, 0, 13, 6.5)
+          .stroke({ width: 1.5, color: RING_COLOR });
+        ring.visible = false;
+        const node = new Container();
+        node.addChild(ring, sprite);
+        entry = { node, ring, sprite, facing: 'S' };
         this.tracked.set(unit.id, entry);
-        this.addChild(sprite);
+        this.addChild(node);
       }
 
       const x = unit.px + (unit.x - unit.px) * alpha;
       const y = unit.py + (unit.y - unit.py) * alpha;
-      entry.sprite.visible =
+      entry.node.visible =
         viewer === undefined || unit.owner === viewer || isVisibleTo(world, viewer, x, y);
       const p = mapToWorld(x, y, heightAt(world.map, x, y));
-      entry.sprite.position.set(Math.round(p.x), Math.round(p.y));
-      entry.sprite.zIndex = depthOf(x, y);
+      entry.node.position.set(Math.round(p.x), Math.round(p.y));
+      entry.node.zIndex = depthOf(x, y);
+      entry.ring.visible = selected?.has(unit.id) ?? false;
 
       const dx = unit.x - unit.px;
       const dy = unit.y - unit.py;
@@ -72,7 +90,7 @@ export class UnitsView extends Container {
 
     for (const [id, entry] of this.tracked) {
       if (alive.has(id)) continue;
-      entry.sprite.destroy({ children: true });
+      entry.node.destroy({ children: true });
       this.tracked.delete(id);
     }
   }

@@ -15,6 +15,7 @@ export class SelectionBox extends Graphics {
   }
 
   hide(): void {
+    if (!this.visible) return;
     this.clear();
     this.visible = false;
   }

@@ -57,3 +57,6 @@
 | 2026-10-11 | La niebla se dibuja oscureciendo los colores del terreno por esquina (media de 4 casillas), 5 veces por segundo y solo en los trozos que cambian | Sigue el relieve exactamente, bordes suaves y poco trabajo para la GPU del iPad |
 | 2026-10-11 | Presupuesto del tick con 300 unidades: media < 2 ms y p95 < 5 ms en CI | Un tick dura 50 ms; con lo medido (0,14 ms) sobra margen para IA, pathfinding y combate |
 | 2026-10-11 | Modo `?estres=N` y panel de depuración en la propia web publicada | Sin iPad a mano: el autor podrá medir el rendimiento real solo con abrir un enlace |
+| 2026-10-11 | La selección es estado de la interfaz (`src/game`), no de la simulación | No afecta al determinismo ni al guardado; cada jugador tiene la suya |
+| 2026-10-11 | Las órdenes de grupo se reparten en una rejilla alrededor del destino, cada hueco para la unidad más cercana | Evita que el grupo se amontone en un punto y que las unidades se crucen |
+| 2026-10-11 | Zona táctil de una unidad: 24 x 44 px de mundo alrededor de los pies; si se solapan, gana la de delante | Fácil de tocar con el dedo y coherente con lo que se ve |
