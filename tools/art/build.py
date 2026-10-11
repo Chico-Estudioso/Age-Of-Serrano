@@ -1,7 +1,9 @@
-"""Pipeline completo de arte: render con Blender y posprocesado a atlas.
+"""Pipeline completo de arte: render con Blender y posprocesado a hojas de sprites.
+
+Deja art/<asset>/render/*.png; los atlas del juego los hace `npm run art`.
 
 Uso: python tools/art/build.py [--scale 1] [--outline negro|sombra|ninguno]
-       [--renders art-source/renders] [--out public/art]
+       [--renders art-source/renders] [--out art]
 """
 
 import argparse
@@ -18,7 +20,7 @@ def main() -> None:
     parser.add_argument("--scale", default="1")
     parser.add_argument("--outline", default="negro")
     parser.add_argument("--renders", default=str(ROOT / "art-source/renders"))
-    parser.add_argument("--out", default=str(ROOT / "public/art"))
+    parser.add_argument("--out", default=str(ROOT / "art"))
     args = parser.parse_args()
 
     py = sys.executable

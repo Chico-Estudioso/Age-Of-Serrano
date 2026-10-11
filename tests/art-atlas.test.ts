@@ -1,9 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { loadAssets } from '../tools/art/asset';
+import { packAll } from '../tools/art/pack';
 
-// Comprueba que los atlas de public/art coinciden con las fichas de art/<id>/asset.json.
+// Empaqueta los atlas como `npm run art` (en una carpeta temporal) y comprueba que
+// coinciden con las fichas de art/<id>/asset.json.
 interface Rect {
   x: number;
   y: number;
@@ -27,6 +31,8 @@ const config = JSON.parse(readFileSync('tools/art/config.json', 'utf8')) as {
   directions: string[];
 };
 const assets = loadAssets('art');
+const out = mkdtempSync(join(tmpdir(), 'atlas-'));
+packAll(process.cwd(), out);
 
 function pngSize(path: string): { w: number; h: number } {
   const buf = readFileSync(path);
@@ -34,11 +40,11 @@ function pngSize(path: string): { w: number; h: number } {
 }
 
 describe.each(assets)('atlas $id', (asset) => {
-  const atlas = JSON.parse(readFileSync(`public/art/${asset.id}.json`, 'utf8')) as Atlas;
+  const atlas = JSON.parse(readFileSync(join(out, `${asset.id}.json`), 'utf8')) as Atlas;
   const directions = asset.directions ?? config.directions;
 
   it('la imagen existe y mide lo que dice el JSON', () => {
-    expect(pngSize(`public/art/${atlas.meta.image}`)).toEqual(atlas.meta.size);
+    expect(pngSize(join(out, atlas.meta.image))).toEqual(atlas.meta.size);
   });
 
   it('tiene todas las animaciones, direcciones y fotogramas, con su capa de equipo', () => {

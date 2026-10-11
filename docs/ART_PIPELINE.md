@@ -10,20 +10,25 @@
 
 ## Cómo se ejecuta
 
-Requisitos: Python 3.13 y los paquetes de `tools/art/requirements.txt` (`bpy` es Blender como módulo de Python; no hace falta instalar Blender aparte).
+Hay dos pasos, y el segundo no necesita Python:
+
+1. **Render** (solo cuando cambia un modelo): de `art/<id>/` a las hojas de sprites `art/<id>/render/<animación>-<dirección>.png`. Necesita Python 3.13 y los paquetes de `tools/art/requirements.txt` (`bpy` es Blender como módulo de Python; no hace falta instalar Blender aparte).
+2. **Empaquetado** (automático): de las hojas a los atlas del juego `public/art/<id>.png` + `.json`. Lo hace `npm run art` (`tools/art/pack.ts`, en Node) y se ejecuta solo antes de `npm run dev` y de `npm run build`, también al publicar. Los atlas no se guardan en git.
 
 ```bash
 python -m venv .venv-art
 .venv-art/bin/pip install -r tools/art/requirements.txt     # Windows: .venv-art\Scripts\pip
-.venv-art/bin/python tools/art/build.py                      # render + posprocesado -> public/art/
+.venv-art/bin/python tools/art/build.py                      # render + posprocesado -> art/<id>/render/
+npm run art                                                  # hojas -> public/art/ (también lo hace npm run dev)
 ```
 
 Por partes:
 
 - Cada asset tiene su carpeta `art/<id>/` con su ficha `asset.json` (ver `art/README.md`); `tools/art/config.json` solo guarda lo común (tamaño de casilla, direcciones, supermuestreo).
 - `tools/art/render.py`: renderiza con Cycles en CPU (EEVEE y Workbench necesitan GPU) cada asset de `art/`, por animación, dirección y fotograma, a 4 veces la resolución final. Para cada fotograma saca el color y una máscara del equipo. Salida en `art-source/renders/` (ignorado por git). También funciona dentro de Blender: `blender -b -P tools/art/render.py -- --only soldado`.
-- `tools/art/postprocess.py`: reduce la resolución con media por bloques, cuantiza a la paleta en OKLab, separa la capa de equipo (rampa de 4 grises que el juego tiñe) y añade el contorno de 1 px. Empaqueta en `public/art/<asset>.png` + `.json` (spritesheet de PixiJS con ancla por fotograma y animaciones).
-- `tools/art/preview.py`: compone una escena de muestra con un atlas, para comparar estilos sin abrir el juego.
+- `tools/art/postprocess.py`: reduce la resolución con media por bloques, cuantiza a la paleta en OKLab, pinta el color de equipo en magenta (una rampa de 4 tonos) y añade el contorno de 1 px. Guarda una tira por animación y dirección, con los fotogramas de izquierda a derecha, en `art/<id>/render/`.
+- `tools/art/pack.ts`: separa el magenta en una capa gris que el juego tiñe y monta un atlas por asset (spritesheet de PixiJS con ancla por fotograma y animaciones). Si falta una hoja o mide mal, dice cuál y cuánto debería medir.
+- `tools/art/preview.py`: compone una escena de muestra con un atlas (después de `npm run art`), para comparar estilos sin abrir el juego.
 - Opciones de estilo: `--scale` (tamaño de celda: 1 = casilla de 64 px) y `--outline negro|sombra|ninguno`.
 
 ## Convenciones
@@ -31,7 +36,7 @@ Por partes:
 - Escala: 1 casilla = 1 unidad de Blender = 64 px de ancho en pantalla. Cámara inclinada 60° y girada 45° (isométrica 2:1 exacta).
 - Los modelos miran hacia -Y. Los edificios no giran (`fixedFacing: 0`) y se alinean con la rejilla.
 - Direcciones guardadas: S, SO, O, NO y N. SE, E y NE se dibujan reflejando SO, O y NO en el juego (`meta.mirrored` del atlas).
-- Color de equipo: las piezas con material de equipo se renderizan en gris neutro. El juego dibuja la capa `…/equipo` encima de la base y la tiñe con el color del jugador (`src/data/teams.json`).
+- Color de equipo: en las hojas de sprites va en magenta (rojo y azul iguales, sin verde), en 4 tonos. El empaquetado lo pasa a una capa gris aparte (`…/equipo`) que el juego dibuja encima de la base y tiñe con el color del jugador (`src/data/teams.json`).
 - Luz: sol principal desde arriba a la izquierda, con sombras, y relleno frontal sin sombras ni luz ambiente. Así cada cara queda de un tono plano y la paleta no produce bandas.
 - Nombres de fotograma: `<asset>/<animación>/<dirección>/<n>` y `<asset>/<animación>/<dirección>/<n>/equipo`.
 

@@ -77,3 +77,7 @@
 | 2026-10-11 | Botones de grupos 1 a 4 y de todo el ejército encima del minimapa; mantener pulsado guarda (con dedo y con ratón) | Al alcance del pulgar izquierdo en el iPad, sin tapar el centro de la pantalla |
 | 2026-10-11 | Cuando el juego usa una tecla (Ctrl+1, Espacio…), se anula lo que haría el navegador | Ctrl+1 cambiaría de pestaña y Espacio desplazaría la página |
 | 2026-10-11 | Una carpeta por asset en `art/<id>/` con su ficha `asset.json`, validada con zod y con errores que dicen la carpeta y el campo | Un colaborador sin experiencia toca solo su carpeta; el render y el empaquetado leen la misma ficha |
+| 2026-10-11 | El render deja hojas de sprites (una tira por animación y dirección) en `art/<id>/render/`, guardadas en git; los atlas los monta `tools/art/pack.ts` en Node antes de `dev` y `build` y no se guardan en git | Retocar o sustituir una hoja no exige instalar Python ni Blender; lo que se edita y lo que se publica no pueden desincronizarse |
+| 2026-10-11 | Color de equipo pintado en magenta en las hojas (4 tonos) | Lo mismo para el render y para lo pintado a mano: cualquier editor de píxeles sirve |
+| 2026-10-11 | Dependencia `pngjs` (MIT, sin dependencias propias) solo para las herramientas | Leer y escribir PNG en Node sin reinventar un decodificador; no llega al juego publicado |
+| 2026-10-11 | Herramientas en TypeScript ejecutadas directamente con Node 22 (sin compilar) | Mismo lenguaje que el juego, con tipos comprobados y sin paso de compilación |

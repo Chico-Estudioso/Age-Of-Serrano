@@ -1,17 +1,17 @@
-"""Convierte los renders en sprites retro y los empaqueta en atlas para PixiJS.
+"""Convierte los renders en sprites retro: una hoja por animación y dirección.
 
 Por fotograma: reduce la resolución (media por bloques), cuantiza a la paleta
-fija, separa la capa de equipo (gris que el juego tiñe) y añade un contorno de
-1 px. Después empaqueta todo en <asset>.png + <asset>.json (formato de
-spritesheet de PixiJS, con ancla por fotograma y animaciones).
+fija, marca el color de equipo en magenta (rampa de 4 tonos) y añade un contorno
+de 1 px. Guarda art/<asset>/render/<animación>-<dirección>.png, una tira con los
+fotogramas de izquierda a derecha. Los atlas del juego los hace después
+`npm run art` (tools/art/pack.ts), que no necesita Python.
 
-Uso: python tools/art/postprocess.py [--renders art-source/renders] [--out public/art]
+Uso: python tools/art/postprocess.py [--renders art-source/renders] [--out art]
        [--scale 1] [--outline negro|sombra|ninguno]
 """
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -116,75 +116,48 @@ def process_frame(color_png: Path, mask_png: Path, ss: int, outline: str):
     return base_img, team_img
 
 
-def build_asset(asset: dict, renders: Path, out_dir: Path, scale: float, outline: str) -> dict:
+def to_sheet_pixels(base: np.ndarray, team: np.ndarray) -> np.ndarray:
+    """Une base y equipo en una sola imagen: el equipo va en magenta (R = B = gris, G = 0)."""
+    out = base.copy()
+    mask = team[..., 3] > 0
+    out[mask, 0] = team[mask, 0]
+    out[mask, 1] = 0
+    out[mask, 2] = team[mask, 0]
+    out[mask, 3] = 255
+    return out
+
+
+def build_asset(asset: dict, renders: Path, out_root: Path, scale: float, outline: str) -> dict:
     ss = CONFIG["supersample"]
     cell_w, cell_h = (round(v * scale) for v in asset["cell"])
     directions = asset.get("directions", CONFIG["directions"])
-    anchor = {"x": asset["anchor"][0], "y": asset["anchor"][1]}
-
-    cells = []  # (nombre, imagen)
-    animations: dict[str, list[str]] = {}
+    out_dir = out_root / asset["id"] / "render"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sheets = 0
     for anim, spec in asset["animations"].items():
         for direction in directions:
             key = f"{asset['id']}/{anim}/{direction}"
-            animations[key] = []
-            animations[f"{key}/equipo"] = []
+            sheet = np.zeros((cell_h, cell_w * spec["frames"], 4), dtype=np.uint8)
             for frame in range(spec["frames"]):
                 folder = renders / asset["id"] / anim / direction
                 base, team = process_frame(folder / f"{frame}.color.png", folder / f"{frame}.mask.png", ss, outline)
                 assert base.shape[:2] == (cell_h, cell_w), f"{key}: celda {base.shape} != {(cell_h, cell_w)}"
-                cells.append((f"{key}/{frame}", base))
-                cells.append((f"{key}/{frame}/equipo", team))
-                animations[key].append(f"{key}/{frame}")
-                animations[f"{key}/equipo"].append(f"{key}/{frame}/equipo")
-
-    cols = max(1, min(len(cells), 2048 // cell_w, math.ceil(math.sqrt(len(cells) * cell_h / cell_w))))
-    rows = math.ceil(len(cells) / cols)
-    atlas = Image.new("RGBA", (cols * cell_w, rows * cell_h), (0, 0, 0, 0))
-    frames = {}
-    for i, (name, pixels) in enumerate(cells):
-        x, y = (i % cols) * cell_w, (i // cols) * cell_h
-        atlas.paste(Image.fromarray(pixels, "RGBA"), (x, y))
-        frames[name] = {
-            "frame": {"x": x, "y": y, "w": cell_w, "h": cell_h},
-            "rotated": False,
-            "trimmed": False,
-            "spriteSourceSize": {"x": 0, "y": 0, "w": cell_w, "h": cell_h},
-            "sourceSize": {"w": cell_w, "h": cell_h},
-            "anchor": anchor,
-        }
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    image_name = f"{asset['id']}.png"
-    atlas.save(out_dir / image_name, optimize=True)
-    data = {
-        "frames": frames,
-        "animations": animations,
-        "meta": {
-            "app": "Age of Serrano tools/art",
-            "image": image_name,
-            "format": "RGBA8888",
-            "size": {"w": atlas.width, "h": atlas.height},
-            "scale": "1",
-            "directions": directions,
-            "mirrored": {k: v for k, v in CONFIG["mirrored"].items() if v in directions},
-            "fps": {anim: spec["fps"] for anim, spec in asset["animations"].items()},
-        },
-    }
-    (out_dir / f"{asset['id']}.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
-    return {"id": asset["id"], "frames": len(cells), "size": atlas.size}
+                sheet[:, frame * cell_w : (frame + 1) * cell_w] = to_sheet_pixels(base, team)
+            Image.fromarray(sheet, "RGBA").save(out_dir / f"{anim}-{direction}.png", optimize=True)
+            sheets += 1
+    return {"id": asset["id"], "sheets": sheets, "dir": out_dir}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--renders", default=str(ROOT / "art-source/renders"))
-    parser.add_argument("--out", default=str(ROOT / "public/art"))
+    parser.add_argument("--out", default=str(ROOT / "art"))
     parser.add_argument("--scale", type=float, default=1.0)
     parser.add_argument("--outline", choices=["negro", "sombra", "ninguno"], default="negro")
     args = parser.parse_args()
     for asset in load_assets():
         info = build_asset(asset, Path(args.renders), Path(args.out), args.scale, args.outline)
-        print(f"{info['id']}: {info['frames']} sprites en un atlas de {info['size'][0]}x{info['size'][1]}")
+        print(f"{info['id']}: {info['sheets']} hojas en {info['dir']}")
 
 
 if __name__ == "__main__":

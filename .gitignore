@@ -12,3 +12,5 @@ coverage/
 dev-dist/
 __pycache__/
 .venv-art/
+# Atlas generados por `npm run art` a partir de art/
+public/art/
