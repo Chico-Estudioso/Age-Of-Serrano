@@ -50,3 +50,6 @@
 | 2026-10-11 | Terreno como mallas de color por vértice (shader propio de PixiJS), en trozos de 32 x 32 casillas | Relieve con pendientes reales en una sola llamada de dibujo por trozo; rápido en iPad |
 | 2026-10-11 | Cada nivel de altura sube 12 px; tono plano por triángulo en escalones de 0,1 según la pendiente | Relieve legible y coherente con el estilo de los sprites |
 | 2026-10-11 | Orden de dibujo por la posición en el suelo (x + y), sin contar la altura | Pintor isométrico clásico; las unidades sobre colinas se ordenan bien |
+| 2026-10-11 | Entrada con Pointer Events y un reconocedor de gestos puro (`src/input/gestures.ts`) | Un solo código para ratón, dedo y lápiz, probado sin navegador |
+| 2026-10-11 | Zoom por niveles 0,5 / 1 / 2 / 3 / 4; el pellizco acumula hasta saltar de nivel | El pixel art solo se ve nítido a escalas enteras |
+| 2026-10-11 | Zoom inicial con la misma escala física en todas las pantallas (zoom 1 en iPad, cuya pantalla ya es x2; zoom 2 en pantallas normales) | Las unidades se ven del mismo tamaño en iPad y en el ordenador |

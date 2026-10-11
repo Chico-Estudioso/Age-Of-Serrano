@@ -30,3 +30,6 @@ Formato: Keep a Changelog. Versionado semántico.
 - El juego arranca una partida en el mapa de prueba: terreno con relieve (sombreado por pendiente), agua y orilla, y soldados de dos equipos que andan con animación e interpolación sobre las colinas.
 - Proyección isométrica con alturas, selección de punto bajo el cursor que tiene en cuenta el relieve, y orden de dibujo por profundidad.
 - Bucle de juego de paso fijo conectado a la simulación. Mientras no hay controles, órdenes de demostración mueven unidades al azar.
+- Capa de entrada abstracta: ratón, dedo y Apple Pencil producen las mismas acciones (toque, doble toque, mantener pulsado, caja, orden, mover cámara, zoom) según `docs/CONTROLS.md`.
+- Cámara: dos dedos la mueven y pellizcar hace zoom en iPad; en ordenador, ratón en el borde, botón central, flechas y rueda. Zoom por niveles enteros para que el pixel art se vea nítido.
+- Caja de selección visible al arrastrar con un dedo o con el ratón (seleccionar llega en la Fase 2).

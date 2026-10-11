@@ -32,9 +32,9 @@ Siempre debe haber algo jugable desplegado.
 - [x] Mapa isométrico 2:1 con alturas (relieve) y agua, proyección y ordenación de profundidad
 - [x] Formato de mapa versionado (JSON + zod) desde el principio
 - [x] Estado de simulación serializable (base de guardar/cargar partida)
-- [ ] Cámara (ratón y táctil)
+- [x] Cámara (ratón y táctil)
 - [ ] Niebla de guerra (oculto/explorado/visible)
-- [ ] Capa de entrada abstracta
+- [x] Capa de entrada abstracta
 - [ ] Test de estrés 300 unidades + presupuesto de rendimiento
 
 ## Fase 2: Órdenes, pathfinding e interfaz
