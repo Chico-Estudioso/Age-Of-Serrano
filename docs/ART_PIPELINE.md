@@ -29,6 +29,9 @@ Por partes:
 - `tools/art/postprocess.py`: reduce la resolución con media por bloques, cuantiza a la paleta en OKLab, pinta el color de equipo en magenta (una rampa de 4 tonos) y añade el contorno de 1 px. Guarda una tira por animación y dirección, con los fotogramas de izquierda a derecha, en `art/<id>/render/`.
 - Retoque a mano: una hoja en `art/<id>/sprites/` (mismo nombre que en `render/`) sustituye a la del render. Si alguien dibuja una dirección que normalmente se refleja (SE, E o NE), se guarda y deja de reflejarse. Los assets sin modelo (`"source": { "kind": "sprites" }`) solo usan `sprites/`.
 - `tools/art/pack.ts`: separa el magenta en una capa gris que el juego tiñe y monta un atlas por asset (spritesheet de PixiJS con ancla por fotograma y animaciones). Si falta una hoja o mide mal, dice cuál y cuánto debería medir.
+- Comprobaciones (`tools/art/check.ts`), cada vez que se empaqueta:
+  - errores, que impiden publicar: hoja que falta, exportada al 200 % o más, alto incorrecto, ancho que no es múltiplo de la celda o número de fotogramas distinto del de `asset.json`;
+  - avisos, que solo se muestran: colores fuera de la paleta (con un ejemplo y su posición), píxeles semitransparentes, fotogramas vacíos y dibujos que tocan el borde de la celda.
 - `tools/art/preview.py`: compone una escena de muestra con un atlas (después de `npm run art`), para comparar estilos sin abrir el juego.
 - Opciones de estilo: `--scale` (tamaño de celda: 1 = casilla de 64 px) y `--outline negro|sombra|ninguno`.
 

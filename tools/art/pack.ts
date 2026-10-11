@@ -12,55 +12,18 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { PNG } from 'pngjs';
 import { type Asset, loadAssets } from './asset.ts';
+import { checkSheet, paletteSet } from './check.ts';
+import { blank, encodePng, isTeamColor, readPng, type Rgba, teamShade } from './image.ts';
 
-export interface ArtConfig {
-  directions: string[];
-  mirrored: Record<string, string>;
-}
-
-/** Imagen RGBA en memoria. */
-export interface Rgba {
-  width: number;
-  height: number;
-  data: Uint8Array;
-}
+export { encodePng, isTeamColor, readPng, type Rgba, teamShade } from './image.ts';
 
 /** Tamaño máximo de un atlas (textura segura en el iPad). */
 const MAX_ATLAS = 2048;
 
-export function readPng(path: string): Rgba {
-  const png = PNG.sync.read(readFileSync(path));
-  return { width: png.width, height: png.height, data: new Uint8Array(png.data) };
-}
-
-export function encodePng(image: Rgba): Buffer {
-  const png = new PNG({ width: image.width, height: image.height });
-  png.data = Buffer.from(image.data.buffer, image.data.byteOffset, image.data.byteLength);
-  return PNG.sync.write(png, { deflateLevel: 9 });
-}
-
-function blank(width: number, height: number): Rgba {
-  return { width, height, data: new Uint8Array(width * height * 4) };
-}
-
-/**
- * ¿Es un píxel de color de equipo? Magenta con algo de margen para lo pintado a
- * mano: rojo y azul parecidos y casi nada de verde.
- */
-export function isTeamColor(r: number, g: number, b: number): boolean {
-  const high = Math.max(r, b);
-  const low = Math.min(r, b);
-  return high >= 48 && g <= low * 0.35 && high - low <= high * 0.25;
-}
-
-/** Tono de gris de la capa de equipo más cercano a un magenta, según la rampa de la paleta. */
-export function teamShade(r: number, b: number, ramp: readonly number[]): number {
-  const level = (r + b) / 2 / 255;
-  let best = ramp[0] ?? 1;
-  for (const value of ramp) if (Math.abs(value - level) < Math.abs(best - level)) best = value;
-  return Math.floor(best * 255);
+export interface ArtConfig {
+  directions: string[];
+  mirrored: Record<string, string>;
 }
 
 /** Separa un fotograma de la hoja en base y capa de equipo (gris). */
@@ -135,6 +98,8 @@ export interface PackedAsset {
   json: Record<string, unknown>;
   /** Hojas que venían retocadas a mano (art/<id>/sprites/). */
   drawn: number;
+  /** Avisos de las comprobaciones (colores fuera de paleta, bordes…). */
+  warnings: string[];
 }
 
 /** Monta el atlas de un asset con todas sus animaciones y direcciones. */
@@ -143,12 +108,15 @@ export function packAsset(
   config: ArtConfig,
   ramp: readonly number[],
   artDir: string,
+  /** Colores permitidos (paleta y contorno); sin ella no se comprueban los colores. */
+  palette?: ReadonlySet<number>,
 ): PackedAsset {
   const [cellW, cellH] = asset.cell;
   const directions = storedDirections(asset, config, artDir);
   const anchor = { x: asset.anchor[0], y: asset.anchor[1] };
   const cells: [string, Rgba][] = [];
   let drawn = 0;
+  const warnings: string[] = [];
   const animations: Record<string, string[]> = {};
 
   for (const [anim, spec] of Object.entries(asset.animations)) {
@@ -159,12 +127,15 @@ export function packAsset(
       }
       if (byHand) drawn++;
       const sheet = readPng(file);
-      if (sheet.width !== cellW * spec.frames || sheet.height !== cellH) {
-        throw new Error(
-          `${asset.id}: ${relative(process.cwd(), file)} mide ${sheet.width}x${sheet.height}, ` +
-            `pero debería medir ${cellW * spec.frames}x${cellH} (${spec.frames} fotogramas de ${cellW}x${cellH})`,
-        );
-      }
+      const report = checkSheet(
+        sheet,
+        relative(process.cwd(), file),
+        asset.cell,
+        spec.frames,
+        palette,
+      );
+      if (report.errors.length > 0) throw new Error(report.errors.join('\n'));
+      warnings.push(...report.warnings);
       const key = `${asset.id}/${anim}/${direction}`;
       const baseFrames: string[] = [];
       const teamFrames: string[] = [];
@@ -223,6 +194,7 @@ export function packAsset(
   return {
     image: atlas,
     drawn,
+    warnings,
     json: {
       frames,
       animations,
@@ -241,15 +213,29 @@ export function packAsset(
 }
 
 /** Empaqueta todos los assets de `root/art` en `outDir`. Devuelve un resumen por asset. */
-export function packAll(root: string, outDir: string): string[] {
+export function packAll(
+  root: string,
+  outDir: string,
+  warn: (message: string) => void = () => {},
+): string[] {
   const config = JSON.parse(readFileSync(join(root, 'tools/art/config.json'), 'utf8')) as ArtConfig;
   const palette = JSON.parse(readFileSync(join(root, 'tools/art/palette.json'), 'utf8')) as {
     teamRamp: number[];
+    colors: string[];
+    outline: string;
   };
+  const allowed = paletteSet([...palette.colors, palette.outline]);
   const artDir = join(root, 'art');
   mkdirSync(outDir, { recursive: true });
   return loadAssets(artDir).map((asset) => {
-    const { image, json, drawn } = packAsset(asset, config, palette.teamRamp, artDir);
+    const { image, json, drawn, warnings } = packAsset(
+      asset,
+      config,
+      palette.teamRamp,
+      artDir,
+      allowed,
+    );
+    for (const message of warnings) warn(message);
     writeFileSync(join(outDir, `${asset.id}.png`), encodePng(image));
     writeFileSync(join(outDir, `${asset.id}.json`), `${JSON.stringify(json)}\n`);
     const count = Object.keys(json.frames as object).length;
@@ -261,9 +247,13 @@ export function packAll(root: string, outDir: string): string[] {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    for (const line of packAll(process.cwd(), join(process.cwd(), 'public/art'))) {
+    const warnings: string[] = [];
+    for (const line of packAll(process.cwd(), join(process.cwd(), 'public/art'), (w) =>
+      warnings.push(w),
+    )) {
       console.log(line);
     }
+    for (const message of warnings) console.warn(`Aviso: ${message}`);
   } catch (error) {
     console.error(`\nNo se han podido empaquetar los atlas:\n${(error as Error).message}\n`);
     process.exit(1);
