@@ -2,16 +2,18 @@ import { expect, test } from '@playwright/test';
 import { fingerDrag, startGame } from './helpers';
 
 test.describe('HUD', () => {
-  test('aparece al empezar con los recursos y la población', async ({ page }) => {
+  test('aparece al empezar con los recursos iniciales y la población ocupada y máxima', async ({
+    page,
+  }) => {
     await page.goto('/');
     await expect(page.locator('#hud')).toBeHidden();
     await startGame(page);
     const resources = page.getByRole('status', { name: 'Recursos' });
     await expect(resources).toBeVisible();
-    for (const name of ['Oro', 'Madera', 'Comida']) {
-      await expect(resources.getByLabel(new RegExp(`^${name}:`))).toBeVisible();
-    }
-    await expect(resources.getByLabel('Población: 5')).toBeVisible();
+    await expect(resources.getByLabel('Oro: 100')).toBeVisible();
+    await expect(resources.getByLabel('Madera: 200')).toBeVisible();
+    await expect(resources.getByLabel('Comida: 200')).toBeVisible();
+    await expect(resources.getByLabel('Población: 5 de 10')).toBeVisible();
   });
 
   test('panel de selección y botonera; el botón Parar detiene al grupo', async ({ page }) => {

@@ -55,8 +55,8 @@ Siempre debe haber algo jugable desplegado.
 - [x] Comprobación automática de tamaño, cuadrícula y paleta, con avisos claros
 
 ## Fase 3: Economía y edificios
-- [ ] Oro, madera, comida (estilo Age of Mythology), población
-- [ ] Recolección y almacenes
+- [x] Oro, madera, comida (estilo Age of Mythology), población
+- [ ] Recolección y almacenes (comida al estilo Age of Mythology: bayas, caza, ganado que engorda, pesca y granjas infinitas; se deja en el centro urbano o en edificios especializados)
 - [ ] Construcción y producción con cola
 - [ ] Árbol tecnológico por datos
 - [ ] Avance de edades por datos (nombres provisionales)

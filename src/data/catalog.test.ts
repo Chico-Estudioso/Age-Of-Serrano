@@ -14,7 +14,9 @@ describe('catálogo', () => {
       sight: 5,
       radius: 0.3,
       domain: 'land',
+      population: 1,
     });
+    expect(rulesFrom(CATALOG).economy?.basePopulationCap).toBe(10);
   });
 
   it('rechaza datos inválidos', () => {
@@ -64,5 +66,13 @@ describe('catálogo', () => {
     expect(() =>
       buildCatalog(CATALOG_UNITS, undefined, [{ id: 'a', name: 'A', key: 'P' }]),
     ).toThrow();
+  });
+
+  it('valida la economía y sus recursos', () => {
+    expect(CATALOG.economy.startingResources).toEqual({ oro: 100, madera: 200, comida: 200 });
+    const economy = { startingResources: { plata: 5 }, basePopulationCap: 10, maxPopulation: 200 };
+    expect(() => buildCatalog(CATALOG_UNITS, undefined, undefined, undefined, economy)).toThrow(
+      /recursos que no existen: plata/,
+    );
   });
 });

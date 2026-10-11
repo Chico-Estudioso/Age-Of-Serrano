@@ -87,3 +87,8 @@
 | 2026-10-11 | Plantilla de personaje con la skin de Minecraft (64 x 64) y la UV de caja estándar, mirando al norte como en Blockbench | El colaborador ya sabe pintar skins de Minecraft y puede usar las que tenga; lo que exporte desde Blockbench encaja sin tocar nada |
 | 2026-10-11 | Cuantización a la paleta "coherente": si una cara lisa cae a medias entre dos colores, se decide con su color medio y por mayoría de vecinos | El ruido mínimo del render alternaba los dos colores al azar (moteado) |
 | 2026-10-11 | Guía para artistas con tres caminos (skin, retoque de hojas, modelo en Blockbench) y la paleta en formato GIMP (`art/paleta.gpl`) | Empezar por lo que el colaborador ya sabe hacer; la paleta se importa en cualquier editor de píxeles |
+| 2026-10-11 | Comida al estilo Age of Mythology: bayas, caza, ganado que engorda, pesca con barcos y granjas infinitas con un aldeano por granja | Decisión del autor |
+| 2026-10-11 | Los recolectores dejan lo recogido en el centro urbano (todo) o en edificios especializados (almacén: madera y oro; granero: comida) | Decisión del autor |
+| 2026-10-11 | Los recursos de cada jugador son parte del estado de la partida; la economía general (recursos iniciales, población base y máxima) va en `src/data/economy.json` y cada mapa puede dar otros recursos iniciales | Contenido por datos y misiones que empiezan con lo que diga el mapa |
+| 2026-10-11 | Población máxima base provisional de 10 hasta que haya edificios que la den; máximo absoluto 200 | Que se pueda jugar ya; los valores se equilibran al final de la Fase 4 |
+| 2026-10-11 | Partida guardada en versión 3 (recursos de cada jugador), con migración desde la 2 | Las partidas antiguas siguen cargando |

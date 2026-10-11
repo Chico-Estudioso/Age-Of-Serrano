@@ -17,6 +17,8 @@ const PlayerSchema = z.object({
   id: z.number().int().min(1).max(8),
   name: z.string().min(1).max(40),
   team: z.string().min(1),
+  /** Recursos al empezar; si no se dan, los de src/data/economy.json. */
+  resources: z.record(z.string(), z.number().int().min(0)).optional(),
 });
 
 const UnitSpawnSchema = z.object({
@@ -117,6 +119,11 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
   for (const p of map.players) {
     if (!TEAMS.some((t) => t.id === p.team))
       problems.push(`Color de equipo desconocido: ${p.team}`);
+    for (const id of Object.keys(p.resources ?? {})) {
+      if (!catalog.resources.some((r) => r.id === id)) {
+        problems.push(`Jugador ${p.id}: recurso desconocido "${id}"`);
+      }
+    }
   }
   const rules = rulesFrom(catalog);
   const state = toMapState(map);

@@ -71,4 +71,26 @@ describe('guardar y cargar el estado', () => {
     );
     expect(() => restoreWorld({ ...snapshot, version: 999 })).toThrow(/más nueva/);
   });
+
+  it('una partida de la versión 2 se carga con los recursos a cero', () => {
+    const world = newWorld();
+    const v2 = {
+      format: 'age-of-serrano/partida',
+      version: 2,
+      world: {
+        ...serializeWorld(world).world,
+        players: world.players.map((player) => {
+          const old: Record<string, unknown> = { ...player };
+          delete old.resources;
+          return old;
+        }),
+      },
+    } as unknown as WorldSnapshot;
+    expect(restoreWorld(v2).players[0]).toEqual({
+      id: 1,
+      name: 'Jugador',
+      team: 'azul',
+      resources: {},
+    });
+  });
 });

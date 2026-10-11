@@ -31,21 +31,25 @@ function world(): World {
 const onlyStop = (id: string): boolean => id === 'parar';
 
 describe('modelo del HUD', () => {
-  it('muestra los recursos del catálogo y la población propia', () => {
-    const model = hudModel(world(), CATALOG, 1, [], onlyStop);
-    expect(model.resources.map((r) => r.name)).toEqual(['Oro', 'Madera', 'Comida']);
-    expect(model.population).toBe(3);
+  it('muestra los recursos del jugador y su población ocupada y máxima', () => {
+    const model = hudModel(world(), CATALOG, rules, 1, [], onlyStop);
+    expect(model.resources.map((r) => [r.name, r.amount])).toEqual([
+      ['Oro', 100],
+      ['Madera', 200],
+      ['Comida', 200],
+    ]);
+    expect(model.population).toEqual({ used: 3, cap: 10 });
   });
 
   it('sin selección no hay panel ni órdenes', () => {
-    const model = hudModel(world(), CATALOG, 1, [], onlyStop);
+    const model = hudModel(world(), CATALOG, rules, 1, [], onlyStop);
     expect(model.selection).toEqual({ type: 'none' });
     expect(model.commands).toHaveLength(12);
     expect(model.commands.every((c) => c === null)).toBe(true);
   });
 
   it('una unidad: nombre y características con coma decimal', () => {
-    const model = hudModel(world(), CATALOG, 1, [1], onlyStop);
+    const model = hudModel(world(), CATALOG, rules, 1, [1], onlyStop);
     expect(model.selection).toMatchObject({
       type: 'single',
       id: 1,
@@ -58,7 +62,7 @@ describe('modelo del HUD', () => {
   });
 
   it('varias unidades: un grupo por tipo con su número', () => {
-    const model = hudModel(world(), CATALOG, 1, [1, 2, 3], onlyStop);
+    const model = hudModel(world(), CATALOG, rules, 1, [1, 2, 3], onlyStop);
     expect(model.selection).toEqual({
       type: 'group',
       total: 3,
@@ -67,7 +71,7 @@ describe('modelo del HUD', () => {
   });
 
   it('cada orden va en el hueco de su tecla y sale desactivada si aún no funciona', () => {
-    const model = hudModel(world(), CATALOG, 1, [1, 2], onlyStop);
+    const model = hudModel(world(), CATALOG, rules, 1, [1, 2], onlyStop);
     const keys = model.commands.map((c) => c?.key ?? '·').join('');
     expect(keys).toBe('····AS······');
     expect(model.commands[4]).toMatchObject({ id: 'atacar-mover', enabled: false });
@@ -115,7 +119,7 @@ describe('modelo del HUD', () => {
       },
       rulesFrom(catalog),
     );
-    const model = hudModel(w, catalog, 1, [1, 2], () => true);
+    const model = hudModel(w, catalog, rulesFrom(catalog), 1, [1, 2], () => true);
     expect(model.commands[0]?.id).toBe('x');
     expect(model.commands[11]?.id).toBe('y');
     expect(model.selection).toMatchObject({ groups: [{ kind: 'a' }, { kind: 'b' }] });

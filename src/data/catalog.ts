@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Rules } from '../sim/rules';
 import rawCommands from './commands.json';
+import rawEconomy from './economy.json';
 import rawResources from './resources.json';
 import rawTerrains from './terrains.json';
 import rawUnits from './units.json';
@@ -20,6 +21,8 @@ export const UnitTypeSchema = z.object({
   sprite: z.string().min(1),
   /** Órdenes de su botonera (ids de commands.json). */
   commands: z.array(z.string()).default([]),
+  /** Plazas de población que ocupa. */
+  population: z.number().int().min(0).max(20).default(1),
 });
 
 /** Teclas de la botonera de 4 x 3 (docs/CONTROLS.md), en orden de lectura. */
@@ -42,6 +45,16 @@ export const ResourceTypeSchema = z.object({
   color: HEX_COLOR,
 });
 
+/** Economía general (valores provisionales hasta el equilibrado). */
+export const EconomySchema = z.object({
+  /** Recursos de cada jugador al empezar, por id de recurso. */
+  startingResources: z.record(z.string(), z.number().int().min(0)),
+  /** Población máxima sin edificios que den más. */
+  basePopulationCap: z.number().int().min(0),
+  /** Población máxima absoluta. */
+  maxPopulation: z.number().int().positive(),
+});
+
 export const TerrainTypeSchema = z.object({
   id: z.string().min(1),
   /** Carácter que lo representa en los archivos de mapa. */
@@ -57,6 +70,7 @@ export type UnitType = z.infer<typeof UnitTypeSchema>;
 export type TerrainType = z.infer<typeof TerrainTypeSchema>;
 export type CommandType = z.infer<typeof CommandTypeSchema>;
 export type ResourceType = z.infer<typeof ResourceTypeSchema>;
+export type Economy = z.infer<typeof EconomySchema>;
 
 function unique<T>(items: T[], key: (item: T) => string): boolean {
   return new Set(items.map(key)).size === items.length;
@@ -89,6 +103,7 @@ export interface Catalog {
   commands: Readonly<Record<string, CommandType>>;
   /** En el orden en que se muestran en la barra de recursos. */
   resources: readonly ResourceType[];
+  economy: Economy;
 }
 
 export function buildCatalog(
@@ -96,6 +111,7 @@ export function buildCatalog(
   terrains: unknown = rawTerrains,
   commands: unknown = rawCommands,
   resources: unknown = rawResources,
+  economy: unknown = rawEconomy,
 ): Catalog {
   const unitList = UnitListSchema.parse(units);
   const terrainList = TerrainListSchema.parse(terrains);
@@ -111,16 +127,31 @@ export function buildCatalog(
       throw new Error(`La unidad ${unit.id} tiene dos órdenes en la misma tecla`);
     }
   }
+  const resourceList = ResourceListSchema.parse(resources);
+  const economyData = EconomySchema.parse(economy);
+  const unknownResources = Object.keys(economyData.startingResources).filter(
+    (id) => !resourceList.some((r) => r.id === id),
+  );
+  if (unknownResources.length > 0) {
+    throw new Error(`economy.json usa recursos que no existen: ${unknownResources.join(', ')}`);
+  }
   return {
     units: Object.fromEntries(unitList.map((u) => [u.id, u])),
     terrains: Object.fromEntries(terrainList.map((t) => [t.char, t])),
     commands: byId,
-    resources: ResourceListSchema.parse(resources),
+    resources: resourceList,
+    economy: economyData,
   };
 }
 
 /** Catálogo del juego, validado al cargar. */
-export const CATALOG: Catalog = buildCatalog(rawUnits, rawTerrains, rawCommands, rawResources);
+export const CATALOG: Catalog = buildCatalog(
+  rawUnits,
+  rawTerrains,
+  rawCommands,
+  rawResources,
+  rawEconomy,
+);
 
 /** Las reglas que necesita la simulación salen del catálogo. */
 export function rulesFrom(catalog: Catalog): Rules {
@@ -128,7 +159,14 @@ export function rulesFrom(catalog: Catalog): Rules {
     units: Object.fromEntries(
       Object.values(catalog.units).map((u) => [
         u.id,
-        { id: u.id, speed: u.speed, sight: u.sight, radius: u.radius, domain: u.domain },
+        {
+          id: u.id,
+          speed: u.speed,
+          sight: u.sight,
+          radius: u.radius,
+          domain: u.domain,
+          population: u.population,
+        },
       ]),
     ),
     terrains: Object.fromEntries(
@@ -137,5 +175,6 @@ export function rulesFrom(catalog: Catalog): Rules {
         { id: t.id, land: t.land, water: t.water },
       ]),
     ),
+    economy: catalog.economy,
   };
 }

@@ -94,13 +94,19 @@ export class Hud {
       item.append(icon, amount);
       return item;
     });
+    const { used, cap } = model.population;
+    const limited = Number.isFinite(cap);
     const population = element('span', 'hud-resource hud-population');
-    population.title = 'Población';
-    population.setAttribute('aria-label', `Población: ${model.population}`);
+    population.title = 'Población (ocupada / máxima)';
+    population.classList.toggle('hud-population-full', limited && used >= cap);
+    population.setAttribute(
+      'aria-label',
+      limited ? `Población: ${used} de ${cap}` : `Población: ${used}`,
+    );
     population.dataset.resource = 'poblacion';
     const icon = element('i', 'hud-resource-icon');
     const amount = element('b');
-    amount.textContent = String(model.population);
+    amount.textContent = limited ? `${used}/${cap}` : String(used);
     population.append(icon, amount);
     this.resources.replaceChildren(...items, population);
   }

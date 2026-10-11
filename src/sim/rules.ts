@@ -13,6 +13,17 @@ export interface UnitRules {
   /** Radio del cuerpo en casillas: dos unidades no se solapan más que la suma de sus radios. */
   radius: number;
   domain: Domain;
+  /** Plazas de población que ocupa (1 si no se indica). */
+  population?: number;
+}
+
+export interface EconomyRules {
+  /** Recursos de cada jugador al empezar, por id de recurso. */
+  startingResources: Readonly<Record<string, number>>;
+  /** Población máxima sin edificios que den más. */
+  basePopulationCap: number;
+  /** Población máxima absoluta. */
+  maxPopulation: number;
 }
 
 export interface TerrainRules {
@@ -27,4 +38,6 @@ export interface Rules {
   units: Readonly<Record<string, UnitRules>>;
   /** Por carácter del mapa. */
   terrains: Readonly<Record<string, TerrainRules>>;
+  /** Economía; sin ella (tests), los jugadores empiezan sin recursos. */
+  economy?: EconomyRules;
 }

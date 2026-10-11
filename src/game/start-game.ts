@@ -302,7 +302,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     for (const n of QUICK_GROUPS) groupSizes.set(n, controller.groupSize(n));
     quick.render(groupSizes);
     hud.render(
-      hudModel(session.world, CATALOG, viewer, controller.selection.list(), (id) =>
+      hudModel(session.world, CATALOG, rules, viewer, controller.selection.list(), (id) =>
         controller.supports(id),
       ),
     );
