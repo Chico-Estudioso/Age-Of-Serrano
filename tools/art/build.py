@@ -2,7 +2,7 @@
 
 Deja art/<asset>/render/*.png; los atlas del juego los hace `npm run art`.
 
-Uso: python tools/art/build.py [--scale 1] [--outline negro|sombra|ninguno]
+Uso: python tools/art/build.py [--only aldeano] [--scale 1] [--outline negro|sombra|ninguno]
        [--renders art-source/renders] [--out art]
 """
 
@@ -21,10 +21,12 @@ def main() -> None:
     parser.add_argument("--outline", default="negro")
     parser.add_argument("--renders", default=str(ROOT / "art-source/renders"))
     parser.add_argument("--out", default=str(ROOT / "art"))
+    parser.add_argument("--only", default=None, help="id de un único asset")
     args = parser.parse_args()
+    only = ["--only", args.only] if args.only else []
 
     py = sys.executable
-    subprocess.run([py, str(HERE / "render.py"), "--out", args.renders, "--scale", args.scale], check=True)
+    subprocess.run([py, str(HERE / "render.py"), "--out", args.renders, "--scale", args.scale, *only], check=True)
     subprocess.run(
         [
             py,
@@ -37,6 +39,7 @@ def main() -> None:
             args.scale,
             "--outline",
             args.outline,
+            *only,
         ],
         check=True,
     )

@@ -18,15 +18,22 @@ Hay dos pasos, y el segundo no necesita Python:
 ```bash
 python -m venv .venv-art
 .venv-art/bin/pip install -r tools/art/requirements.txt     # Windows: .venv-art\Scripts\pip
-.venv-art/bin/python tools/art/build.py                      # render + posprocesado -> art/<id>/render/
+.venv-art/bin/python tools/art/build.py                      # render + posprocesado -> art/<id>/render/ (--only aldeano: solo uno)
 npm run art                                                  # hojas -> public/art/ (también lo hace npm run dev)
 ```
 
 Por partes:
 
 - Cada asset tiene su carpeta `art/<id>/` con su ficha `asset.json` (ver `art/README.md`); `tools/art/config.json` solo guarda lo común (tamaño de casilla, direcciones, supermuestreo).
+- Modelos glTF (`"source": { "kind": "gltf" }`), por ejemplo exportados de Blockbench (`tools/art/gltf.py`):
+  - la textura se ve nítida (pixel art) y lo pintado en magenta pasa a gris para el color, con su máscara de equipo;
+  - cada animación del glTF se reproduce por su nombre, el mismo que en `asset.json` o el que diga `source.animations`;
+  - lo que no se mueve en una animación vuelve a su pose de reposo;
+  - `scale` ajusta el tamaño (en Blockbench, 16 píxeles = 1 unidad) y `rotation` gira el modelo si no mira hacia el frente (los de Blockbench miran al norte: 180);
+  - se renderizan solo con luz directa, para que las caras grandes de una textura plana no salgan moteadas.
+- `tools/art/make_template.py`: genera la plantilla de personaje `art/aldeano/` (humano de cajas con skin de Minecraft), en Blockbench (`.bbmodel`) y en glTF.
 - `tools/art/render.py`: renderiza con Cycles en CPU (EEVEE y Workbench necesitan GPU) cada asset de `art/`, por animación, dirección y fotograma, a 4 veces la resolución final. Para cada fotograma saca el color y una máscara del equipo. Salida en `art-source/renders/` (ignorado por git). También funciona dentro de Blender: `blender -b -P tools/art/render.py -- --only soldado`.
-- `tools/art/postprocess.py`: reduce la resolución con media por bloques, cuantiza a la paleta en OKLab, pinta el color de equipo en magenta (una rampa de 4 tonos) y añade el contorno de 1 px. Guarda una tira por animación y dirección, con los fotogramas de izquierda a derecha, en `art/<id>/render/`.
+- `tools/art/postprocess.py`: reduce la resolución con media por bloques, cuantiza a la paleta en OKLab sin moteado (si una cara queda a medias entre dos colores, se decide con su color medio y por mayoría de vecinos), pinta el color de equipo en magenta (una rampa de 4 tonos) y añade el contorno de 1 px. Guarda una tira por animación y dirección, con los fotogramas de izquierda a derecha, en `art/<id>/render/`.
 - Retoque a mano: una hoja en `art/<id>/sprites/` (mismo nombre que en `render/`) sustituye a la del render. Si alguien dibuja una dirección que normalmente se refleja (SE, E o NE), se guarda y deja de reflejarse. Los assets sin modelo (`"source": { "kind": "sprites" }`) solo usan `sprites/`.
 - `tools/art/pack.ts`: separa el magenta en una capa gris que el juego tiñe y monta un atlas por asset (spritesheet de PixiJS con ancla por fotograma y animaciones). Si falta una hoja o mide mal, dice cuál y cuánto debería medir.
 - Comprobaciones (`tools/art/check.ts`), cada vez que se empaqueta:

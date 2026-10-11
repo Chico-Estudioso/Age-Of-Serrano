@@ -68,6 +68,8 @@ export default defineConfig(
       'playwright-report/',
       'test-results/',
       'art-source/',
+      'public/art/',
+      '.venv-art/',
     ],
   },
   js.configs.recommended,

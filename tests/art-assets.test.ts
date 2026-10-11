@@ -29,7 +29,7 @@ const VALID = {
 describe('fichas de arte (art/<id>/asset.json)', () => {
   it('las del repositorio son válidas', () => {
     const assets = loadAssets('art');
-    expect(assets.map((a) => a.id)).toEqual(['casa', 'soldado']);
+    expect(assets.map((a) => a.id)).toEqual(['aldeano', 'casa', 'soldado']);
   });
 
   it('acepta una ficha correcta', () => {
@@ -51,5 +51,21 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
 
   it('rechaza campos desconocidos (erratas)', () => {
     expect(() => loadAssets(artWith({ arquero: { ...VALID, celda: [1, 1] } }))).toThrow();
+  });
+
+  it('acepta modelos glTF (Blockbench) con escala, giro y nombres de animación', () => {
+    const gltf = {
+      ...VALID,
+      source: {
+        kind: 'gltf',
+        file: 'modelo/arquero.gltf',
+        scale: 0.42,
+        rotation: 180,
+        animations: { andar: 'walk' },
+      },
+    };
+    expect(loadAssets(artWith({ arquero: gltf }))[0]?.source).toMatchObject({ kind: 'gltf' });
+    const wrong = { ...gltf, source: { ...gltf.source, file: 'modelo/arquero.obj' } };
+    expect(() => loadAssets(artWith({ arquero: wrong }))).toThrow(/\.gltf o \.glb/);
   });
 });

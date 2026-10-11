@@ -7,7 +7,7 @@ fotogramas de izquierda a derecha. Los atlas del juego los hace después
 `npm run art` (tools/art/pack.ts), que no necesita Python.
 
 Uso: python tools/art/postprocess.py [--renders art-source/renders] [--out art]
-       [--scale 1] [--outline negro|sombra|ninguno]
+       [--scale 1] [--outline negro|sombra|ninguno] [--only soldado]
 """
 
 import argparse
@@ -63,6 +63,57 @@ def nearest_palette(rgb: np.ndarray) -> np.ndarray:
     return PAL_RGB[dist.argmin(axis=1)].reshape(rgb.shape)
 
 
+# Diferencia de distancias (OKLab) por debajo de la cual un color está "a medias" entre dos.
+AMBIGUITY = 0.015
+# Dos píxeles vecinos cuyo color difiere menos que esto (0-255 por canal) son la misma cara.
+SAME_FACE = 6.0
+
+
+def smooth_faces(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    """Media 3x3 solo entre vecinos de casi el mismo color: quita el ruido del render
+    dentro de cada cara sin mezclar caras distintas ni bordes."""
+    h, w, _ = rgb.shape
+    padded = np.pad(rgb, ((1, 1), (1, 1), (0, 0)))
+    padded_mask = np.pad(mask, 1)
+    total = np.zeros_like(rgb)
+    count = np.zeros((h, w, 1))
+    for dy in range(3):
+        for dx in range(3):
+            neighbour = padded[dy : dy + h, dx : dx + w]
+            near = padded_mask[dy : dy + h, dx : dx + w] & (np.abs(neighbour - rgb).max(axis=2) <= SAME_FACE)
+            total += neighbour * near[..., None]
+            count += near[..., None]
+    return np.divide(total, count, out=rgb.copy(), where=count > 0)
+
+
+def coherent_palette(rgb: np.ndarray, mask: np.ndarray, passes: int = 3) -> np.ndarray:
+    """Cuantiza a la paleta sin moteado. Una cara lisa cuyo tono cae casi a medias entre
+    dos colores de la paleta no debe alternarlos al azar por el ruido del render: se
+    decide con el color medio de la cara y, si aún queda a medias, por mayoría de vecinos."""
+    h, w, _ = rgb.shape
+    lab = to_oklab(smooth_faces(rgb, mask).reshape(-1, 3))
+    dist = np.sqrt(((lab[:, None, :] - PAL_LAB[None, :, :]) ** 2).sum(axis=2))
+    order = np.argsort(dist, axis=1)
+    rows = np.arange(len(order))
+    first = order[:, 0].reshape(h, w)
+    second = order[:, 1].reshape(h, w)
+    ambiguous = ((dist[rows, order[:, 1]] - dist[rows, order[:, 0]]) < AMBIGUITY).reshape(h, w) & mask
+    chosen = first.copy()
+    for _ in range(passes):
+        padded = np.pad(np.where(mask, chosen, -1), 1, constant_values=-1)
+        votes_first = np.zeros((h, w), dtype=int)
+        votes_second = np.zeros((h, w), dtype=int)
+        for dy in range(3):
+            for dx in range(3):
+                if dy == 1 and dx == 1:
+                    continue
+                neighbour = padded[dy : dy + h, dx : dx + w]
+                votes_first += neighbour == first
+                votes_second += neighbour == second
+        chosen = np.where(ambiguous & (votes_second > votes_first), second, np.where(ambiguous, first, chosen))
+    return PAL_RGB[chosen]
+
+
 def downsample(img: np.ndarray, ss: int) -> np.ndarray:
     h, w = img.shape[0] // ss, img.shape[1] // ss
     return img[: h * ss, : w * ss].reshape(h, ss, w, ss, -1).mean(axis=(1, 3))
@@ -84,7 +135,7 @@ def process_frame(color_png: Path, mask_png: Path, ss: int, outline: str):
 
     base_img = np.zeros((h, w, 4), dtype=np.uint8)
     team_img = np.zeros((h, w, 4), dtype=np.uint8)
-    base_img[base, :3] = nearest_palette(rgb[base]).astype(np.uint8)
+    base_img[base, :3] = coherent_palette(rgb, base)[base].astype(np.uint8)
     base_img[base, 3] = 255
 
     # Capa de equipo: luminancia cuantizada a una rampa de grises que el juego tiñe.
@@ -154,9 +205,10 @@ def main() -> None:
     parser.add_argument("--out", default=str(ROOT / "art"))
     parser.add_argument("--scale", type=float, default=1.0)
     parser.add_argument("--outline", choices=["negro", "sombra", "ninguno"], default="negro")
+    parser.add_argument("--only", default=None, help="id de un único asset")
     args = parser.parse_args()
     for asset in load_assets():
-        if asset["source"]["kind"] != "procedural":
+        if asset["source"]["kind"] == "sprites" or (args.only and asset["id"] != args.only):
             continue
         info = build_asset(asset, Path(args.renders), Path(args.out), args.scale, args.outline)
         print(f"{info['id']}: {info['sheets']} hojas en {info['dir']}")

@@ -6,7 +6,7 @@ Una carpeta por asset (unidad, edificio u objeto). El nombre de la carpeta es el
 art/
   soldado/
     asset.json      ficha: nombre, tipo, tamaño de celda, punto de apoyo, animaciones
-    modelo/         (pronto) modelo de Blockbench (.bbmodel) y su exportación glTF con la skin
+    modelo/         modelo de Blockbench (.bbmodel), su exportación glTF y la skin (skin.png)
     sprites/        hojas retocadas o dibujadas a mano: tienen prioridad sobre las del render
     render/         hojas que genera el render a partir del modelo: no se tocan a mano
 ```
@@ -19,4 +19,5 @@ art/
 - Al empaquetar se comprueban las hojas: si algo está mal (tamaño, número de fotogramas, exportada al 200 %…) el mensaje dice qué hoja, qué pasa y cómo arreglarlo. Los colores fuera de la paleta y los píxeles semitransparentes dan un aviso.
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.
 - Los modelos de la prueba de concepto (soldado y casa) están hechos por código: `"source": { "kind": "procedural" }`.
+- `aldeano/` es la plantilla de personaje: un humano de cajas con skin de Minecraft (64 x 64, color de equipo en magenta) y las animaciones "andar" y "reposo", en Blockbench (`aldeano.bbmodel`) y en glTF. Su ficha usa `"source": { "kind": "gltf", "file": "modelo/aldeano.gltf", "scale": 0.42, "rotation": 180 }`.
 - Cómo se renderiza y se empaqueta: `docs/ART_PIPELINE.md`. Guía paso a paso para artistas: llegará en `docs/ARTISTAS.md`.
