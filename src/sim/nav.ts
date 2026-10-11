@@ -1,0 +1,117 @@
+import type { Domain, Rules } from './rules';
+import { tileAt, type MapState } from './terrain';
+
+/**
+ * Rejilla de navegación de un dominio (tierra o agua), derivada del mapa y las
+ * reglas. No forma parte del estado de la partida: se recalcula cuando hace falta.
+ */
+export interface NavGrid {
+  width: number;
+  height: number;
+  /** 1 si la casilla (i, j), en el índice i + j * width, es transitable. */
+  passable: Uint8Array;
+  /**
+   * Lo mismo con un borde de casillas bloqueadas alrededor, en el índice
+   * (i + 1) + (j + 1) * (width + 2): el A* no tiene que comprobar los límites.
+   */
+  framed: Uint8Array;
+  /**
+   * Zona conexa de cada casilla (0 = no transitable). Dos casillas con la misma
+   * zona están unidas por algún camino; si no, no hace falta buscarlo.
+   */
+  zone: Int32Array;
+}
+
+interface CacheEntry {
+  rows: readonly string[];
+  terrains: Rules['terrains'];
+  grids: Partial<Record<Domain, NavGrid>>;
+}
+
+const cache = new WeakMap<MapState, CacheEntry>();
+
+/** Rejilla de navegación del mapa para un dominio, cacheada mientras el terreno no cambie. */
+export function navGrid(map: MapState, rules: Rules, domain: Domain): NavGrid {
+  let entry = cache.get(map);
+  if (!entry || entry.terrains !== rules.terrains || !sameRows(entry.rows, map.terrain)) {
+    entry = { rows: [...map.terrain], terrains: rules.terrains, grids: {} };
+    cache.set(map, entry);
+  }
+  let grid = entry.grids[domain];
+  if (!grid) {
+    grid = buildNavGrid(map, rules, domain);
+    entry.grids[domain] = grid;
+  }
+  return grid;
+}
+
+export function buildNavGrid(map: MapState, rules: Rules, domain: Domain): NavGrid {
+  const { width, height } = map;
+  const passable = new Uint8Array(width * height);
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      const terrain = rules.terrains[tileAt(map, i, j)];
+      const ok = terrain ? (domain === 'land' ? terrain.land : terrain.water) : false;
+      passable[i + j * width] = ok ? 1 : 0;
+    }
+  }
+  const framed = new Uint8Array((width + 2) * (height + 2));
+  for (let j = 0; j < height; j++) {
+    framed.set(passable.subarray(j * width, (j + 1) * width), (j + 1) * (width + 2) + 1);
+  }
+  return { width, height, passable, framed, zone: labelZones(width, height, passable) };
+}
+
+/** ¿Es transitable la casilla (i, j)? Fuera del mapa, no. */
+export function passableTile(grid: NavGrid, i: number, j: number): boolean {
+  if (i < 0 || j < 0 || i >= grid.width || j >= grid.height) return false;
+  return grid.passable[i + j * grid.width] === 1;
+}
+
+/** Zona de la casilla que contiene el punto (x, y); 0 si no es transitable o está fuera. */
+export function zoneAt(grid: NavGrid, x: number, y: number): number {
+  const i = Math.floor(x);
+  const j = Math.floor(y);
+  if (i < 0 || j < 0 || i >= grid.width || j >= grid.height) return 0;
+  return grid.zone[i + j * grid.width] ?? 0;
+}
+
+/**
+ * Zonas por relleno con vecindad de 4. Basta con 4 porque el movimiento en
+ * diagonal solo se permite si las dos casillas laterales son transitables.
+ */
+function labelZones(width: number, height: number, passable: Uint8Array): Int32Array {
+  const zone = new Int32Array(width * height);
+  const stack = new Int32Array(width * height);
+  let next = 0;
+  for (let start = 0; start < zone.length; start++) {
+    if (passable[start] !== 1 || zone[start] !== 0) continue;
+    next++;
+    zone[start] = next;
+    let top = 0;
+    stack[top++] = start;
+    while (top > 0) {
+      const n = stack[--top]!;
+      const i = n % width;
+      const j = (n - i) / width;
+      if (i > 0) top = visit(n - 1, top);
+      if (i < width - 1) top = visit(n + 1, top);
+      if (j > 0) top = visit(n - width, top);
+      if (j < height - 1) top = visit(n + width, top);
+    }
+  }
+  return zone;
+
+  function visit(n: number, top: number): number {
+    if (passable[n] !== 1 || zone[n] !== 0) return top;
+    zone[n] = next;
+    stack[top] = n;
+    return top + 1;
+  }
+}
+
+function sameRows(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return false;
+  return true;
+}

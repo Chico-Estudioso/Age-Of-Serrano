@@ -12,6 +12,8 @@ export const UnitTypeSchema = z.object({
   domain: z.enum(['land', 'water']),
   speed: z.number().positive().max(10),
   sight: z.number().positive().max(20),
+  /** Radio del cuerpo en casillas (los soldados, 0,3). */
+  radius: z.number().positive().max(2),
   /** Id del atlas en public/art. */
   sprite: z.string().min(1),
 });
@@ -69,7 +71,7 @@ export function rulesFrom(catalog: Catalog): Rules {
     units: Object.fromEntries(
       Object.values(catalog.units).map((u) => [
         u.id,
-        { id: u.id, speed: u.speed, sight: u.sight, domain: u.domain },
+        { id: u.id, speed: u.speed, sight: u.sight, radius: u.radius, domain: u.domain },
       ]),
     ),
     terrains: Object.fromEntries(

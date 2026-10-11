@@ -39,3 +39,10 @@ Formato: Keep a Changelog. Versionado semántico.
 - Fase 2: selección con toque, clic, caja (un dedo o ratón), doble toque (todas las del tipo en pantalla), mantener pulsado o mayúsculas (añadir o quitar) y Esc.
 - Órdenes de mover con toque contextual en iPad o clic derecho, en formación de rejilla con cada hueco para la unidad más cercana, y parar con S. Anillo de selección y marca de destino.
 - Las órdenes de demostración solo quedan en el modo de estrés.
+- Caminos: las unidades rodean agua, roca y muros por el camino más corto (A* con línea recta cuando se puede). Si el destino no es alcanzable, van al punto más cercano de la orilla.
+- Los barcos tienen sus propios caminos por el agua (agua somera y profunda).
+- Las órdenes de grupo comparten un único camino y forman al llegar mirando hacia donde marchaban, con las primeras en llegar delante.
+- Evitación: las unidades no se amontonan, las paradas se apartan al paso de las que se mueven y dos que van de frente se cruzan.
+- Las búsquedas caras se reparten entre varios ticks con un presupuesto fijo, para que el juego no dé tirones.
+- El panel de depuración muestra cuántas unidades esperan su camino.
+- Test de estrés también en un mapa con lagos y muros.

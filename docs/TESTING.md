@@ -26,11 +26,12 @@ La emulación de WebKit no sustituye a un iPad real.
 | Qué | Límite | Dónde se comprueba |
 |---|---|---|
 | Tamaño total del build (`dist/`) | 30 MB | `npm run check:size`, en CI y antes de cada despliegue |
-| Coste por tick con 300 unidades (mapa 128 x 128, niebla, órdenes continuas) | Media < 2 ms y p95 < 5 ms | `tests/stress.test.ts`, en CI. Medido: 0,14 ms de media en un contenedor de 4 núcleos |
+| Coste por tick con 300 unidades (mapa 128 x 128, niebla, órdenes continuas, caminos y evitación) | Media < 2 ms y p95 < 5 ms | `tests/stress.test.ts`, en CI, en dos mapas. Medido en un contenedor de 4 núcleos: campo abierto 0,29 ms de media; con lagos y muros 0,74 ms de media y 2,5 ms de p95 |
+| Búsqueda de caminos por tick | 4000 casillas expandidas (unos 1,2 ms); lo que no cabe espera al tick siguiente | `PATH_BUDGET_PER_TICK` en `src/sim/movement.ts`; la cola no debe crecer (`tests/stress.test.ts`) |
 | FPS con 300 unidades | Objetivo 60, mínimo 30 | A mano en el iPad con `?estres=300` (panel de depuración) |
 
 ## Panel de depuración y modo de estrés
 
-- `?debug` en la URL (o la tecla F3) muestra FPS, coste medio del tick, número de unidades y número de tick.
+- `?debug` en la URL (o la tecla F3) muestra FPS, coste medio del tick, número de unidades, unidades esperando su camino y número de tick.
 - `?estres=N` añade N soldados (hasta 1000) repartidos entre los jugadores, con órdenes continuas, y activa el panel. Ejemplo: https://age-of-serrano.web.app/?estres=300
-- El presupuesto del tick es muy holgado a propósito (unas 15 veces lo medido) para que el test no falle en máquinas de CI lentas; si algún día se acerca, hay que optimizar antes de seguir.
+- El presupuesto del tick es holgado a propósito (unas 2,5 veces lo medido en el peor mapa) para que el test no falle en máquinas de CI lentas; si algún día se acerca, hay que optimizar antes de seguir.

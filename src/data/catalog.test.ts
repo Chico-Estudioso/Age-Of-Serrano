@@ -11,6 +11,7 @@ describe('catálogo', () => {
       id: 'soldado',
       speed: 1.2,
       sight: 5,
+      radius: 0.3,
       domain: 'land',
     });
   });
@@ -21,7 +22,15 @@ describe('catálogo', () => {
   });
 
   it('rechaza ids repetidos', () => {
-    const unit = { id: 'x', name: 'X', domain: 'land', speed: 1, sight: 1, sprite: 'x' };
+    const unit = {
+      id: 'x',
+      name: 'X',
+      domain: 'land',
+      speed: 1,
+      sight: 1,
+      radius: 0.3,
+      sprite: 'x',
+    };
     expect(() => buildCatalog([unit, unit])).toThrow(/repetidos/);
   });
 });

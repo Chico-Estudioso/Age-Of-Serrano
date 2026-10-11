@@ -7,7 +7,7 @@ import { hashWorld } from './snapshot';
 import { type Command, createWorld, spawnUnit, step, type World } from './world';
 
 const RULES: Rules = {
-  units: { soldado: { id: 'soldado', speed: 1, sight: 5, domain: 'land' } },
+  units: { soldado: { id: 'soldado', speed: 1, sight: 5, radius: 0.3, domain: 'land' } },
   terrains: {
     h: { id: 'hierba', land: true, water: false },
     p: { id: 'profunda', land: false, water: true },
@@ -91,7 +91,7 @@ describe('simulación', () => {
     expect(() => spawnUnit(world, RULES, { owner: 9, kind: 'soldado', x: 1, y: 1 })).toThrow();
   });
 
-  it('una unidad de tierra se detiene antes de entrar en agua profunda', () => {
+  it('una unidad de tierra mandada al agua profunda se queda en la orilla', () => {
     const map = flatMap(10, 4);
     map.terrain = map.terrain.map((row) => 'hhhhhppppp'.slice(0, row.length));
     const world = createWorld(

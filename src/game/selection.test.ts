@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  assignSlots,
-  formationSlots,
-  Selection,
-  UNIT_HIT,
-  unitAt,
-  type UnitPick,
-  unitsInRect,
-} from './selection';
+import { Selection, UNIT_HIT, unitAt, type UnitPick, unitsInRect } from './selection';
 
 function pick(id: number, wx: number, wy: number, extra: Partial<UnitPick> = {}): UnitPick {
   return { id, owner: 1, kind: 'soldado', wx, wy, depth: wy, visible: true, ...extra };
@@ -56,34 +48,5 @@ describe('Selection', () => {
     expect(s.list()).toEqual([1, 3]);
     s.clear();
     expect(s.size).toBe(0);
-  });
-});
-
-describe('formación', () => {
-  it('una unidad va justo al destino', () => {
-    expect(formationSlots(1, { x: 5, y: 5 })).toEqual([{ x: 5, y: 5 }]);
-  });
-
-  it('los huecos son distintos y están centrados en el destino', () => {
-    const slots = formationSlots(5, { x: 10, y: 10 }, 1);
-    expect(new Set(slots.map((s) => `${s.x},${s.y}`)).size).toBe(5);
-    const cx = slots.reduce((sum, s) => sum + s.x, 0) / slots.length;
-    const cy = slots.reduce((sum, s) => sum + s.y, 0) / slots.length;
-    expect(cx).toBeCloseTo(10);
-    expect(cy).toBeCloseTo(10, 0);
-  });
-
-  it('cada hueco va a la unidad más cercana', () => {
-    const units = [
-      { id: 1, x: 0, y: 0 },
-      { id: 2, x: 10, y: 0 },
-    ];
-    const slots = [
-      { x: 9, y: 1 },
-      { x: 1, y: 1 },
-    ];
-    const assigned = assignSlots(units, slots);
-    expect(assigned.get(2)).toEqual({ x: 9, y: 1 });
-    expect(assigned.get(1)).toEqual({ x: 1, y: 1 });
   });
 });

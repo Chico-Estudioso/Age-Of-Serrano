@@ -60,4 +60,22 @@ test.describe('selección', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('#game')).toHaveAttribute('data-selection', '0');
   });
+
+  test('las unidades seleccionadas van adonde se les manda y se paran al llegar', async ({
+    page,
+  }) => {
+    await startGame(page);
+    const vp = page.viewportSize()!;
+    await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.8);
+    await expect(page.locator('#game')).toHaveAttribute('data-selection', '5');
+    // Orden en el borde derecho de la pantalla: con toque en iPad, con clic derecho con ratón.
+    const x = vp.width * 0.95;
+    const y = vp.height * 0.5;
+    if (test.info().project.use.hasTouch) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y, { button: 'right' });
+    const game = page.locator('#game');
+    await expect(game).not.toHaveAttribute('data-moving', '0');
+    await expect(game).toHaveAttribute('data-moving', '0', { timeout: 20_000 });
+    await expect(game).toHaveAttribute('data-selection', '5');
+  });
 });

@@ -15,6 +15,15 @@ export interface MapState {
 
 export const MAX_HEIGHT = 9;
 
+/** Las coordenadas válidas van de 0 a justo antes del borde (la última casilla es size - 1). */
+export const MAP_EDGE = 1e-3;
+
+/** Ajusta una coordenada al mapa (`size` es el ancho o el alto). */
+export function clampToMap(value: number, size: number): number {
+  const max = size - MAP_EDGE;
+  return value < 0 ? 0 : value > max ? max : value;
+}
+
 /** Mapa plano de un único terreno (útil para tests y escenas de prueba). */
 export function flatMap(width: number, height: number, terrainChar = 'h', level = 0): MapState {
   return {
