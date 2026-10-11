@@ -44,7 +44,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Formaciones simples
 - [x] HUD: barra de recursos, panel de selección y botonera de órdenes
 - [x] Minimapa
-- [ ] Grupos de control y botones rápidos (táctil y teclado) según docs/CONTROLS.md
+- [x] Grupos de control y botones rápidos (táctil y teclado) según docs/CONTROLS.md
 
 ## Fase 2.5: Kit de arte para colaboradores
 - [ ] Carpeta `art/` con una carpeta por asset: modelo, skin, hojas de sprites y ficha `asset.json`

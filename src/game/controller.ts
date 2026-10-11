@@ -4,6 +4,7 @@ import { depthOf, mapToWorld, pickMap } from '../render/iso';
 import { isVisibleTo } from '../sim/fog';
 import { heightAt } from '../sim/terrain';
 import type { Point } from '../sim/world';
+import { ControlGroups, DOUBLE_RECALL_MS } from './control-groups';
 import { Selection, unitAt, type UnitPick, unitsInRect } from './selection';
 import type { GameSession } from './session';
 
@@ -25,6 +26,8 @@ export class Controller {
   /** Caja de selección en curso, en píxeles de pantalla. */
   box: { x0: number; y0: number; x1: number; y1: number } | null = null;
   readonly markers: MoveMarker[] = [];
+  readonly groups = new ControlGroups();
+  private lastRecall = { group: 0, at: -Infinity };
 
   constructor(
     private readonly session: GameSession,
@@ -84,11 +87,56 @@ export class Controller {
     if (commandId === 'parar') this.stop();
   }
 
+  /** Guarda la selección actual en el grupo `n`. */
+  saveGroup(n: number): void {
+    this.groups.save(n, this.selection.list());
+  }
+
+  /**
+   * Selecciona el grupo `n`. Si se pide dos veces seguidas (en menos de
+   * DOUBLE_RECALL_MS), además centra la cámara en él. `now` en ms.
+   */
+  recallGroup(n: number, now: number): void {
+    const ids = this.groups.get(n, this.aliveIds());
+    if (ids.length === 0) return;
+    const again = this.lastRecall.group === n && now - this.lastRecall.at < DOUBLE_RECALL_MS;
+    this.lastRecall = { group: n, at: again ? -Infinity : now };
+    this.selection.set(ids);
+    if (again) this.centerOnSelection();
+  }
+
+  /** Número de unidades vivas del grupo `n`. */
+  groupSize(n: number): number {
+    return this.groups.get(n, this.aliveIds()).length;
+  }
+
+  /** Selecciona todo el ejército propio. */
+  selectArmy(): void {
+    this.selection.set(
+      this.session.world.units.filter((u) => u.owner === this.viewer).map((u) => u.id),
+    );
+  }
+
+  /** Centra la cámara en el centro de la selección. */
+  centerOnSelection(): void {
+    const ids = new Set(this.selection.list());
+    const units = this.session.world.units.filter((u) => ids.has(u.id));
+    if (units.length === 0) return;
+    const x = units.reduce((sum, u) => sum + u.x, 0) / units.length;
+    const y = units.reduce((sum, u) => sum + u.y, 0) / units.length;
+    const p = mapToWorld(x, y, heightAt(this.session.world.map, x, y));
+    this.camera.centerOn(p.x, p.y);
+  }
+
   /** Deja seleccionadas solo las unidades de ese tipo o, con `remove`, quita ese tipo. */
   filterKind(kind: string, remove = false): void {
     const byId = new Map(this.session.world.units.map((u) => [u.id, u]));
     const keep = this.selection.list().filter((id) => (byId.get(id)?.kind === kind) !== remove);
     this.selection.set(keep);
+  }
+
+  private aliveIds(): Set<number> {
+    return new Set(this.session.world.units.map((u) => u.id));
   }
 
   update(deltaMs: number): void {

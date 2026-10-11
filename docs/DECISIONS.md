@@ -73,3 +73,6 @@
 | 2026-10-11 | Retratos del HUD sacados del propio sprite en reposo con el color del dueño | Sin arte extra; cuando haya retratos dibujados se sustituyen |
 | 2026-10-11 | Minimapa en un lienzo 2D del HUD que dibuja la vista isométrica en pequeño (rombo 2:1): una imagen de una casilla por píxel, transformada | El rectángulo de la cámara sale recto y la conversión de puntos es trivial; el terreno solo se repinta con la niebla (5 veces por segundo) |
 | 2026-10-11 | En el minimapa, el toque con el dedo mueve la cámara al soltar y mantener pulsado ordena sin moverla; con ratón, la cámara salta al pulsar y el clic derecho ordena | Mantener pulsado para ordenar no debe hacer perder de vista lo que se estaba mirando |
+| 2026-10-11 | Grupos de control como estado de la interfaz (`src/game`), igual que la selección | No afectan a la simulación ni al determinismo; las unidades muertas se olvidan solas |
+| 2026-10-11 | Botones de grupos 1 a 4 y de todo el ejército encima del minimapa; mantener pulsado guarda (con dedo y con ratón) | Al alcance del pulgar izquierdo en el iPad, sin tapar el centro de la pantalla |
+| 2026-10-11 | Cuando el juego usa una tecla (Ctrl+1, Espacio…), se anula lo que haría el navegador | Ctrl+1 cambiaría de pestaña y Espacio desplazaría la página |

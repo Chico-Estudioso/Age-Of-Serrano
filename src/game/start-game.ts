@@ -20,6 +20,7 @@ import { createWorld } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
+import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { hudModel } from './hud-model';
@@ -163,6 +164,12 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       controller.orderMoveTo({ x: clampToMap(p.x, map.width), y: clampToMap(p.y, map.height) });
     },
   });
+  const quick = new QuickBar(byIdOrThrow('hud'), {
+    onSaveGroup: (n) => controller.saveGroup(n),
+    onRecallGroup: (n) => controller.recallGroup(n, performance.now()),
+    onArmy: () => controller.selectArmy(),
+  });
+  const groupSizes = new Map<number, number>();
   const terrainRgb = Object.fromEntries(
     Object.values(CATALOG.terrains).map((t) => [
       t.char,
@@ -187,14 +194,31 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     (event) => {
       for (const action of gestures.handle(event)) controller.handle(action);
     },
-    (key) => {
+    (key, mods) => {
+      // Atajos de docs/CONTROLS.md.
       if (key === 'Escape') {
         controller.selection.clear();
-        return;
+        return true;
       }
-      // Las letras son las teclas de la botonera (docs/CONTROLS.md).
+      if (/^[1-9]$/.test(key)) {
+        const n = Number(key);
+        if (mods.ctrl || mods.meta) controller.saveGroup(n);
+        else controller.recallGroup(n, performance.now());
+        return true;
+      }
+      if (key === ' ') {
+        controller.centerOnSelection();
+        return true;
+      }
+      if (key === ',') {
+        controller.selectArmy();
+        return true;
+      }
+      if (mods.ctrl || mods.meta || mods.alt) return false;
+      // Las letras son las teclas de la botonera.
       const command = key.length === 1 ? hud.commandForKey(key) : null;
       if (command) controller.command(command);
+      return command !== null;
     },
   );
 
@@ -275,6 +299,8 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     const corner0 = camera.screenToWorld(0, 0);
     const corner1 = camera.screenToWorld(camera.viewWidth, camera.viewHeight);
     minimap.draw(minimapDots, { x0: corner0.x, y0: corner0.y, x1: corner1.x, y1: corner1.y });
+    for (const n of QUICK_GROUPS) groupSizes.set(n, controller.groupSize(n));
+    quick.render(groupSizes);
     hud.render(
       hudModel(session.world, CATALOG, viewer, controller.selection.list(), (id) =>
         controller.supports(id),
