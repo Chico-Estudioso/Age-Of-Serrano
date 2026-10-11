@@ -21,7 +21,8 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 Botones grandes (al menos 44 puntos) siempre a mano:
 
 - Grupos 1 a 4: mantener pulsado guarda la selección en el grupo, tocar lo selecciona y un doble toque centra la cámara en él.
-- Todo el ejército, aldeanos ociosos, atacar-mover (tocar el botón y después el destino), parar.
+- Todo el ejército. Más adelante, aldeanos ociosos (con los aldeanos, Fase 3) y atacar-mover (tocar el botón y después el destino, con el combate). Parar está en la botonera.
+- Los grupos y el ejército van en una fila de botones encima del minimapa.
 - Panel de órdenes de la selección (construir, entrenar, habilidades…).
 
 Opción en ajustes: "un dedo mueve la cámara". En ese esquema, la caja de selección se dibuja manteniendo pulsado medio segundo en el suelo y arrastrando después.

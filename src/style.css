@@ -287,6 +287,48 @@ body.started .version {
   cursor: pointer;
 }
 
+.hud-quick {
+  left: max(env(safe-area-inset-left), var(--gap));
+  /* Encima del minimapa (112 px de lienzo + relleno + borde). */
+  bottom: calc(max(env(safe-area-inset-bottom), var(--gap)) + 140px);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+}
+
+.hud-quick-button {
+  position: relative;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 8px;
+  border: 2px solid var(--ink-dim);
+  border-radius: 6px;
+  background: #2a2f3d;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.hud-quick-empty {
+  opacity: 0.55;
+}
+
+.hud-quick-count {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 0.7rem;
+}
+
+.hud-quick-army {
+  font-size: 0.85rem;
+}
+
+.hud-quick-button:active {
+  background: var(--accent-dark);
+}
+
 .hud-commands {
   right: max(env(safe-area-inset-right), var(--gap));
   bottom: max(env(safe-area-inset-bottom), var(--gap));

@@ -176,4 +176,39 @@ describe('Controller', () => {
     controller.filterKind('soldado', true);
     expect(controller.selection.size).toBe(0);
   });
+
+  it('grupos de control: guardar, recuperar y centrar con dos pulsaciones', () => {
+    const { controller, camera } = setup();
+    controller.selection.set([1, 3]);
+    controller.saveGroup(2);
+    controller.selection.clear();
+    expect(controller.groupSize(2)).toBe(2);
+
+    camera.centerOn(5000, 5000);
+    const far = { x: camera.x, y: camera.y };
+    controller.recallGroup(2, 1000);
+    expect(controller.selection.list()).toEqual([1, 3]);
+    expect({ x: camera.x, y: camera.y }).toEqual(far);
+    controller.recallGroup(2, 1200);
+    expect({ x: camera.x, y: camera.y }).not.toEqual(far);
+  });
+
+  it('un grupo vacío no cambia la selección y las pulsaciones lentas no centran', () => {
+    const { controller, camera } = setup();
+    controller.selection.set([2]);
+    controller.recallGroup(5, 0);
+    expect(controller.selection.list()).toEqual([2]);
+    controller.saveGroup(1);
+    camera.centerOn(5000, 5000);
+    const far = { x: camera.x, y: camera.y };
+    controller.recallGroup(1, 0);
+    controller.recallGroup(1, 1000);
+    expect({ x: camera.x, y: camera.y }).toEqual(far);
+  });
+
+  it('todo el ejército selecciona solo las unidades propias', () => {
+    const { controller } = setup();
+    controller.selectArmy();
+    expect(controller.selection.list()).toEqual([1, 2, 3]);
+  });
 });

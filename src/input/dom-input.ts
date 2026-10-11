@@ -1,5 +1,13 @@
 import type { PointerInput, WheelInput } from './types';
 
+/** Teclas modificadoras pulsadas junto con un atajo. */
+export interface KeyModifiers {
+  ctrl: boolean;
+  shift: boolean;
+  alt: boolean;
+  meta: boolean;
+}
+
 export interface DomInput {
   /** Última posición del ratón sobre el lienzo (para mover la cámara en el borde). */
   readonly mouse: { x: number; y: number; inside: boolean };
@@ -15,8 +23,8 @@ export interface DomInput {
 export function attachDomInput(
   element: HTMLElement,
   onEvent: (event: PointerInput | WheelInput) => void,
-  /** Teclas pulsadas una vez (atajos), sin repetición automática. */
-  onKey?: (key: string) => void,
+  /** Teclas pulsadas una vez (atajos), sin repetición automática. Devuelve true si la usa. */
+  onKey?: (key: string, modifiers: KeyModifiers) => boolean,
 ): DomInput {
   const mouse = { x: 0, y: 0, inside: false };
   const keys = new Set<string>();
@@ -76,7 +84,9 @@ export function attachDomInput(
 
   const keydown = (e: KeyboardEvent): void => {
     keys.add(e.key);
-    if (!e.repeat) onKey?.(e.key);
+    const modifiers = { ctrl: e.ctrlKey, shift: e.shiftKey, alt: e.altKey, meta: e.metaKey };
+    // Si el juego usa la tecla, el navegador no hace lo suyo (Ctrl+1 cambia de pestaña…).
+    if (e.repeat ? onKey && isShortcut(e.key) : onKey?.(e.key, modifiers)) e.preventDefault();
   };
   const keyup = (e: KeyboardEvent): void => {
     keys.delete(e.key);
@@ -96,4 +106,9 @@ export function attachDomInput(
       window.removeEventListener('blur', blur);
     },
   };
+}
+
+/** Grupos y Espacio: si se mantienen pulsados, tampoco se deja al navegador repetirlos. */
+function isShortcut(key: string): boolean {
+  return /^[1-9 ]$/.test(key);
 }

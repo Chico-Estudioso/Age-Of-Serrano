@@ -50,3 +50,5 @@ Formato: Keep a Changelog. Versionado semántico.
 - Las órdenes de la botonera (`src/data/commands.json`) y los recursos (`src/data/resources.json`) son datos validados.
 - La tecla de cada botón ejecuta su orden; Parar (S) ya funciona y Atacar y mover (A) llegará con el combate.
 - Minimapa con el terreno, la niebla, las unidades y el rectángulo de la cámara. Tocar o hacer clic lleva la cámara; mantener pulsado o hacer clic derecho manda la selección.
+- Grupos de control: botones 1 a 4 encima del minimapa (mantener pulsado guarda, tocar elige, dos veces lleva la cámara) y, con teclado, Ctrl+1…9 y 1…9.
+- Botón y tecla (coma) para seleccionar todo el ejército; Espacio centra la cámara en la selección.
