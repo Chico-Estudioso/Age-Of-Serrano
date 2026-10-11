@@ -1,4 +1,4 @@
-"""Renderiza los modelos de tools/art/config.json a PNG por dirección y fotograma.
+"""Renderiza los assets de art/<id>/asset.json a PNG por dirección y fotograma.
 
 Cámara ortográfica fija en isométrica 2:1 (inclinación 60°, giro 45°). Para cada
 fotograma saca dos imágenes a resolución x`supersample`:
@@ -21,6 +21,7 @@ from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import models  # noqa: E402
+from assets import load_assets  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = json.loads((ROOT / "tools/art/config.json").read_text(encoding="utf-8"))
@@ -119,7 +120,10 @@ def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
     cell_w, cell_h = asset["cell"]
     setup_camera(scene, cell_w, cell_h, asset["anchor"], ss, scale)
     root = models.empty("root", (0, 0, 0), None)
-    pose = models.MODELS[asset["model"]](root)
+    source = asset["source"]
+    if source["kind"] != "procedural":
+        raise SystemExit(f"{asset['id']}: origen {source['kind']} no soportado todavía")
+    pose = models.MODELS[source["model"]](root)
     directions = asset.get("directions", CONFIG["directions"])
 
     jobs = []
@@ -155,7 +159,7 @@ def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
 def main() -> None:
     args = parse_args()
     out_dir = Path(args.out)
-    for asset in CONFIG["assets"]:
+    for asset in load_assets():
         if args.only and asset["id"] != args.only:
             continue
         count = render_asset(asset, out_dir, args.scale)

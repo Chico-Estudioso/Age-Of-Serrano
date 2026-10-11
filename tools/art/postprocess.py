@@ -12,10 +12,14 @@ Uso: python tools/art/postprocess.py [--renders art-source/renders] [--out publi
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from assets import load_assets  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = json.loads((ROOT / "tools/art/config.json").read_text(encoding="utf-8"))
@@ -178,7 +182,7 @@ def main() -> None:
     parser.add_argument("--scale", type=float, default=1.0)
     parser.add_argument("--outline", choices=["negro", "sombra", "ninguno"], default="negro")
     args = parser.parse_args()
-    for asset in CONFIG["assets"]:
+    for asset in load_assets():
         info = build_asset(asset, Path(args.renders), Path(args.out), args.scale, args.outline)
         print(f"{info['id']}: {info['frames']} sprites en un atlas de {info['size'][0]}x{info['size'][1]}")
 

@@ -47,7 +47,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Grupos de control y botones rápidos (táctil y teclado) según docs/CONTROLS.md
 
 ## Fase 2.5: Kit de arte para colaboradores
-- [ ] Carpeta `art/` con una carpeta por asset: modelo, skin, hojas de sprites y ficha `asset.json`
+- [x] Carpeta `art/` con una carpeta por asset: modelo, skin, hojas de sprites y ficha `asset.json`
 - [ ] Modelos y skins con Blockbench (gratis, estilo Minecraft): importar glTF con su textura y animaciones y renderizar las 8 direcciones automáticamente
 - [ ] Retoque directo de sprites en PNG (Piskel, LibreSprite o Aseprite), con prioridad sobre el render; color de equipo pintado en magenta
 - [ ] Empaquetado automático de los atlas al publicar (retocar en 2D no exige instalar Python)

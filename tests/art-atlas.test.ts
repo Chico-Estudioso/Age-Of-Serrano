@@ -1,15 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// Comprueba que los atlas de public/art coinciden con tools/art/config.json.
-interface AssetConfig {
-  id: string;
-  cell: [number, number];
-  anchor: [number, number];
-  directions?: string[];
-  animations: Record<string, { frames: number; fps: number }>;
-}
+import { loadAssets } from '../tools/art/asset';
 
+// Comprueba que los atlas de public/art coinciden con las fichas de art/<id>/asset.json.
 interface Rect {
   x: number;
   y: number;
@@ -31,15 +25,15 @@ interface Atlas {
 
 const config = JSON.parse(readFileSync('tools/art/config.json', 'utf8')) as {
   directions: string[];
-  assets: AssetConfig[];
 };
+const assets = loadAssets('art');
 
 function pngSize(path: string): { w: number; h: number } {
   const buf = readFileSync(path);
   return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
 }
 
-describe.each(config.assets)('atlas $id', (asset) => {
+describe.each(assets)('atlas $id', (asset) => {
   const atlas = JSON.parse(readFileSync(`public/art/${asset.id}.json`, 'utf8')) as Atlas;
   const directions = asset.directions ?? config.directions;
 
