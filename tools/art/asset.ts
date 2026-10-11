@@ -18,6 +18,19 @@ const Source = z.discriminatedUnion('kind', [
     /** Sin modelo: todas las hojas están dibujadas a mano en art/<id>/sprites/. */
     kind: z.literal('sprites'),
   }),
+  z
+    .object({
+      /** Modelo glTF (por ejemplo, exportado de Blockbench), relativo a la carpeta del asset. */
+      kind: z.literal('gltf'),
+      file: z.string().regex(/\.(gltf|glb)$/, 'Tiene que ser un archivo .gltf o .glb'),
+      /** Escala del modelo (Blockbench: 16 píxeles = 1 unidad = 1 casilla). */
+      scale: z.number().positive().optional(),
+      /** Giro en grados si el modelo no mira hacia el frente. */
+      rotation: z.number().optional(),
+      /** Nombre de la animación en el glTF para cada animación del asset, si no coinciden. */
+      animations: z.record(z.string(), z.string()).optional(),
+    })
+    .strict(),
 ]);
 
 export const AssetSchema = z

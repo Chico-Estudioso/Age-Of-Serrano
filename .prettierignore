@@ -8,3 +8,4 @@ package-lock.json
 docs/prompts/
 *.md
 public/art/
+.venv-art/

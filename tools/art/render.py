@@ -20,8 +20,9 @@ import bpy
 from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gltf  # noqa: E402
 import models  # noqa: E402
-from assets import load_assets  # noqa: E402
+from assets import ART, load_assets  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = json.loads((ROOT / "tools/art/config.json").read_text(encoding="utf-8"))
@@ -120,7 +121,14 @@ def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
     cell_w, cell_h = asset["cell"]
     setup_camera(scene, cell_w, cell_h, asset["anchor"], ss, scale)
     root = models.empty("root", (0, 0, 0), None)
-    pose = models.MODELS[asset["source"]["model"]](root)
+    source = asset["source"]
+    if source["kind"] == "gltf":
+        pose = gltf.load(asset, ART, root)
+        # Solo luz directa: las caras grandes de una textura plana quedan de un tono
+        # sin el grano de los rebotes, que la paleta convertiría en moteado.
+        scene.cycles.max_bounces = 0
+    else:
+        pose = models.MODELS[source["model"]](root)
     directions = asset.get("directions", CONFIG["directions"])
 
     jobs = []
@@ -144,9 +152,13 @@ def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
     # Segunda pasada: máscara del equipo con materiales emisivos y sin luz.
     on, off = mask_materials()
     for obj in scene.objects:
-        if obj.type == "MESH":
-            team = bool(obj.data.materials[0].get("team"))
-            obj.data.materials[0] = on if team else off
+        if obj.type != "MESH":
+            continue
+        for slot, mat in enumerate(obj.data.materials):
+            if mat is not None and mat.get("team_mask"):
+                obj.data.materials[slot] = gltf.mask_material(mat, off)
+            else:
+                obj.data.materials[slot] = on if mat is not None and mat.get("team") else off
     scene.cycles.samples = 4
     scene.cycles.use_denoising = False
     run("mask")
@@ -159,8 +171,8 @@ def main() -> None:
     for asset in load_assets():
         if args.only and asset["id"] != args.only:
             continue
-        if asset["source"]["kind"] != "procedural":
-            # Los assets dibujados a mano (kind "sprites") no se renderizan.
+        if asset["source"]["kind"] == "sprites":
+            # Los assets dibujados a mano no se renderizan.
             continue
         count = render_asset(asset, out_dir, args.scale)
         print(f"{asset['id']}: {count} fotogramas x 2 pasadas -> {out_dir / asset['id']}")

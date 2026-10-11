@@ -48,7 +48,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 2.5: Kit de arte para colaboradores
 - [x] Carpeta `art/` con una carpeta por asset: modelo, skin, hojas de sprites y ficha `asset.json`
-- [ ] Modelos y skins con Blockbench (gratis, estilo Minecraft): importar glTF con su textura y animaciones y renderizar las 8 direcciones automáticamente
+- [x] Modelos y skins con Blockbench (gratis, estilo Minecraft): importar glTF con su textura y animaciones y renderizar las 8 direcciones automáticamente
 - [x] Retoque directo de sprites en PNG (Piskel, LibreSprite o Aseprite), con prioridad sobre el render; color de equipo pintado en magenta
 - [x] Empaquetado automático de los atlas al publicar (retocar en 2D no exige instalar Python)
 - [ ] Guía para artistas paso a paso (docs/ARTISTAS.md) con plantillas de ejemplo
@@ -116,6 +116,10 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Guardado e IndexedDB tras reiniciar
 - [ ] Instalación como PWA y modo offline
 - [ ] Rotación y zonas seguras
+
+## Pendiente de validar con Blockbench real
+- [ ] Abrir `art/aldeano/modelo/aldeano.bbmodel` en Blockbench (generado por script, sin probar en Blockbench)
+- [ ] Exportar a glTF desde Blockbench y renderizar: orientación (`rotation`), escala (`scale`) y nombres de animación
 
 ## Pendiente del autor
 - Nombres definitivos de las edades (ahora provisionales, estilo Age of Mythology)
