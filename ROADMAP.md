@@ -43,7 +43,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Pathfinding para muchas unidades (tierra y agua) + evitación
 - [x] Formaciones simples
 - [x] HUD: barra de recursos, panel de selección y botonera de órdenes
-- [ ] Minimapa
+- [x] Minimapa
 - [ ] Grupos de control y botones rápidos (táctil y teclado) según docs/CONTROLS.md
 
 ## Fase 2.5: Kit de arte para colaboradores

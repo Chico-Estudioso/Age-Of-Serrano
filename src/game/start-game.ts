@@ -6,18 +6,20 @@ import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import { edgePan, GestureRecognizer } from '../input/gestures';
 import { Camera, mapBounds } from '../render/camera';
-import { mapToWorld } from '../render/iso';
+import { mapToWorld, worldToMap } from '../render/iso';
+import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
 import { SelectionBox } from '../render/selection-box';
 import { LayeredSprite } from '../render/layered-sprite';
 import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
-import { visibilityAt } from '../sim/fog';
-import { heightAt } from '../sim/terrain';
+import { isVisibleTo, visibilityAt } from '../sim/fog';
+import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
 import { createWorld } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
 import { Hud } from '../ui/hud';
+import { Minimap, type MinimapDot } from '../ui/minimap';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { hudModel } from './hud-model';
@@ -152,6 +154,33 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     portraitOf,
   );
   hud.visible = true;
+
+  const minimap = new Minimap(byIdOrThrow('hud'), map.width, map.height, {
+    onCenter: (wx, wy) => camera.centerOn(wx, wy),
+    onOrder: (wx, wy) => {
+      // El minimapa es la proyección a altura 0.
+      const p = worldToMap(wx, wy, 0);
+      controller.orderMoveTo({ x: clampToMap(p.x, map.width), y: clampToMap(p.y, map.height) });
+    },
+  });
+  const terrainRgb = Object.fromEntries(
+    Object.values(CATALOG.terrains).map((t) => [
+      t.char,
+      hexToRgb(t.color).map((c) => c * 255) as [number, number, number],
+    ]),
+  );
+  const minimapPixels = new Uint8ClampedArray(map.width * map.height * 4);
+  const tileHeight = (i: number, j: number): number => {
+    const m = session.world.map;
+    return (
+      (vertexHeight(m, i, j) +
+        vertexHeight(m, i + 1, j) +
+        vertexHeight(m, i, j + 1) +
+        vertexHeight(m, i + 1, j + 1)) /
+      4
+    );
+  };
+  const minimapDots: MinimapDot[] = [];
   const gestures = new GestureRecognizer();
   const input = attachDomInput(
     app.canvas,
@@ -179,6 +208,16 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       }
     }
     terrain.applyFog(levels);
+    minimap.setTerrain(
+      terrainPixels(
+        map.width,
+        map.height,
+        (i, j) => terrainRgb[tileAt(session.world.map, i, j)] ?? [0, 0, 0],
+        tileHeight,
+        levels,
+        minimapPixels,
+      ),
+    );
   };
 
   // Sin órdenes de demostración salvo en el modo de estrés.
@@ -222,6 +261,20 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       refreshFog();
     }
 
+    minimapDots.length = 0;
+    for (const u of session.world.units) {
+      if (u.owner !== viewer && !isVisibleTo(session.world, viewer, u.x, u.y)) continue;
+      const p = mapToWorld(u.x, u.y);
+      minimapDots.push({
+        wx: p.x,
+        wy: p.y,
+        color: colorOf[u.owner] ?? '#ffffff',
+        selected: controller.selection.has(u.id),
+      });
+    }
+    const corner0 = camera.screenToWorld(0, 0);
+    const corner1 = camera.screenToWorld(camera.viewWidth, camera.viewHeight);
+    minimap.draw(minimapDots, { x0: corner0.x, y0: corner0.y, x1: corner1.x, y1: corner1.y });
     hud.render(
       hudModel(session.world, CATALOG, viewer, controller.selection.list(), (id) =>
         controller.supports(id),

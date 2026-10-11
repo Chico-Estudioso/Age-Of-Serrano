@@ -40,6 +40,8 @@ La cámara se mueve con el ratón y las letras del teclado son atajos.
 | Llevar el ratón al borde de la pantalla | Mover la cámara |
 | Arrastrar con el botón central (rueda pulsada) | Mover la cámara |
 | Rueda | Zoom |
+| Clic o arrastrar en el minimapa | Llevar la cámara a ese punto |
+| Clic derecho en el minimapa | Ordenar ir a ese punto |
 
 Atajos de teclado:
 
@@ -60,6 +62,7 @@ Atajos de teclado:
 - Abajo en el centro, el panel de selección:
   - con una unidad, su retrato, su nombre y sus características;
   - con varias, un botón por tipo con su número. Tocarlo deja solo ese tipo; mayúsculas + clic lo quita.
+- Abajo a la izquierda, el minimapa: el mapa entero en pequeño con la niebla, las unidades (las seleccionadas en blanco) y el rectángulo de lo que ve la cámara. Con el dedo, tocar lleva la cámara al soltar, arrastrar la va moviendo y mantener pulsado manda la selección sin mover la cámara.
 - Abajo a la derecha, la botonera de 4 x 3. Cada orden de `src/data/commands.json` ocupa la tecla que indica y cada unidad lista las suyas en `src/data/units.json`. Las que aún no funcionan salen desactivadas.
 - Todos los botones miden al menos 44 puntos y respetan las zonas seguras del iPad.
 
