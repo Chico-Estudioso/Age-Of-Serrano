@@ -10,10 +10,13 @@ import { advanceClock } from './fixed-step';
 export class GameSession {
   private pending: Command[] = [];
   private accumulator = 0;
+  /** Media móvil del coste de un tick de simulación (ms), para el panel de depuración. */
+  tickMs = 0;
 
   constructor(
     readonly world: World,
     readonly rules: Rules,
+    private readonly now: () => number = () => performance.now(),
   ) {}
 
   queue(command: Command): void {
@@ -27,7 +30,9 @@ export class GameSession {
     for (let k = 0; k < clock.steps; k++) {
       const commands = this.pending;
       this.pending = [];
+      const start = this.now();
       step(this.world, this.rules, commands);
+      this.tickMs += (this.now() - start - this.tickMs) * 0.1;
     }
     return clock.alpha;
   }

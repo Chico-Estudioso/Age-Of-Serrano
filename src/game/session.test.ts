@@ -27,6 +27,18 @@ describe('GameSession', () => {
     expect(unit.target).not.toBeNull();
   });
 
+  it('mide el coste de los ticks con el reloj que se le dé', () => {
+    const rules = rulesFrom(CATALOG);
+    let t = 0;
+    const session = new GameSession(
+      createWorld(mapToWorldOptions(parseMap(prueba), 1), rules),
+      rules,
+      () => (t += 2),
+    );
+    for (let k = 0; k < 50; k++) session.advance(50);
+    expect(session.tickMs).toBeCloseTo(2, 1);
+  });
+
   it('devuelve la fracción para interpolar el dibujo', () => {
     const session = newSession();
     expect(session.advance(25)).toBeCloseTo(0.5);

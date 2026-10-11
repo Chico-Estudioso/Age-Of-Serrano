@@ -109,6 +109,26 @@ body.started .title {
   font: inherit;
 }
 
+.debug {
+  position: fixed;
+  left: max(env(safe-area-inset-left), 8px);
+  top: max(env(safe-area-inset-top), 8px);
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 60%);
+  color: var(--ink);
+  font:
+    12px/1.4 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  pointer-events: none;
+}
+
+.debug[hidden] {
+  display: none;
+}
+
 .version {
   position: fixed;
   right: max(env(safe-area-inset-right), 12px);

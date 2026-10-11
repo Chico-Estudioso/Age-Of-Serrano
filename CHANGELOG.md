@@ -34,3 +34,5 @@ Formato: Keep a Changelog. Versionado semántico.
 - Cámara: dos dedos la mueven y pellizcar hace zoom en iPad; en ordenador, ratón en el borde, botón central, flechas y rueda. Zoom por niveles enteros para que el pixel art se vea nítido.
 - Caja de selección visible al arrastrar con un dedo o con el ratón (seleccionar llega en la Fase 2).
 - Niebla de guerra calculada en la simulación por jugador (oculto, explorado, visible), activable por mapa y guardada con la partida. En pantalla oscurece el terreno con bordes suaves y oculta las unidades enemigas que no ves.
+- Test de estrés con 300 unidades y presupuesto de rendimiento por tick (media < 2 ms, p95 < 5 ms; medido 0,14 ms).
+- Panel de depuración (`?debug` o F3) con FPS, coste del tick y unidades, y modo `?estres=N` para medir el rendimiento en el iPad.
