@@ -7,7 +7,9 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "predev": "npm run art",
     "dev": "vite",
+    "prebuild": "npm run art",
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "lint": "eslint . && prettier --check .",
@@ -16,7 +18,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "check:size": "node tools/check-build-size.mjs",
-    "icons": "node tools/make-icons.mjs"
+    "icons": "node tools/make-icons.mjs",
+    "art": "node tools/art/pack.ts"
   },
   "dependencies": {
     "pixi.js": "^8.22.0",
@@ -26,9 +29,11 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.56.1",
     "@types/node": "^22.20.5",
+    "@types/pngjs": "6.0.5",
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.8",
     "globals": "^17.13.0",
+    "pngjs": "7.0.0",
     "prettier": "^3.9.10",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.1",
