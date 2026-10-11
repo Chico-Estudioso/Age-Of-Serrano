@@ -81,3 +81,4 @@
 | 2026-10-11 | Color de equipo pintado en magenta en las hojas (4 tonos) | Lo mismo para el render y para lo pintado a mano: cualquier editor de píxeles sirve |
 | 2026-10-11 | Dependencia `pngjs` (MIT, sin dependencias propias) solo para las herramientas | Leer y escribir PNG en Node sin reinventar un decodificador; no llega al juego publicado |
 | 2026-10-11 | Herramientas en TypeScript ejecutadas directamente con Node 22 (sin compilar) | Mismo lenguaje que el juego, con tipos comprobados y sin paso de compilación |
+| 2026-10-11 | Una hoja en `art/<id>/sprites/` sustituye a la del render con el mismo nombre; las direcciones reflejadas dibujadas a mano se guardan y dejan de reflejarse; puede haber assets sin modelo | Retocar es copiar una hoja y editarla, y deshacerlo es borrarla; quien dibuja a mano decide cada dirección |

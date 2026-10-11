@@ -54,3 +54,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Botón y tecla (coma) para seleccionar todo el ejército; Espacio centra la cámara en la selección.
 - Fase 2.5: carpeta `art/` con una carpeta por asset y su ficha `asset.json` validada (sustituye a la lista de assets de `tools/art/config.json`).
 - Los atlas se empaquetan solos en Node (`npm run art`, antes de `dev` y `build`) a partir de las hojas de `art/<id>/render/`: retocar arte ya no exige Python. El color de equipo va en magenta en las hojas.
+- Retoque a mano: una hoja de `art/<id>/sprites/` tiene prioridad sobre la del render, se pueden dibujar a mano las direcciones que antes se reflejaban y puede haber assets solo dibujados.

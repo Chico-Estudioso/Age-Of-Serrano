@@ -14,6 +14,10 @@ const Source = z.discriminatedUnion('kind', [
     kind: z.literal('procedural'),
     model: z.string().min(1),
   }),
+  z.object({
+    /** Sin modelo: todas las hojas están dibujadas a mano en art/<id>/sprites/. */
+    kind: z.literal('sprites'),
+  }),
 ]);
 
 export const AssetSchema = z

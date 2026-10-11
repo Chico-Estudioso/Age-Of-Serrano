@@ -156,6 +156,8 @@ def main() -> None:
     parser.add_argument("--outline", choices=["negro", "sombra", "ninguno"], default="negro")
     args = parser.parse_args()
     for asset in load_assets():
+        if asset["source"]["kind"] != "procedural":
+            continue
         info = build_asset(asset, Path(args.renders), Path(args.out), args.scale, args.outline)
         print(f"{info['id']}: {info['sheets']} hojas en {info['dir']}")
 

@@ -7,11 +7,14 @@ art/
   soldado/
     asset.json      ficha: nombre, tipo, tamaño de celda, punto de apoyo, animaciones
     modelo/         (pronto) modelo de Blockbench (.bbmodel) y su exportación glTF con la skin
-    sprites/        (pronto) hojas de sprites retocadas a mano: tienen prioridad sobre el render
+    sprites/        hojas retocadas o dibujadas a mano: tienen prioridad sobre las del render
     render/         hojas que genera el render a partir del modelo: no se tocan a mano
 ```
 
 - Cada hoja es una tira con los fotogramas de izquierda a derecha, una por animación y dirección: `andar-S.png`, `andar-SO.png`… El color de equipo se pinta en magenta.
+- Para retocar una hoja: copia `render/andar-S.png` a `sprites/andar-S.png` y edítala con Piskel, LibreSprite o Aseprite. Se usa la de `sprites/` en lugar de la del render; para volver atrás, bórrala.
+- Las direcciones SE, E y NE normalmente se dibujan reflejando SO, O y NO. Si dibujas `sprites/andar-E.png`, se usa tal cual y deja de reflejarse.
+- Un asset sin modelo (`"source": { "kind": "sprites" }`) tiene todas sus hojas en `sprites/`.
 - Los atlas del juego (`public/art/`) se generan solos con `npm run art`, que también se ejecuta antes de `npm run dev` y `npm run build`: no hace falta Python para eso.
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.
 - Los modelos de la prueba de concepto (soldado y casa) están hechos por código: `"source": { "kind": "procedural" }`.
