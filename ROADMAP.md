@@ -33,7 +33,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Formato de mapa versionado (JSON + zod) desde el principio
 - [x] Estado de simulación serializable (base de guardar/cargar partida)
 - [x] Cámara (ratón y táctil)
-- [ ] Niebla de guerra (oculto/explorado/visible)
+- [x] Niebla de guerra (oculto/explorado/visible)
 - [x] Capa de entrada abstracta
 - [ ] Test de estrés 300 unidades + presupuesto de rendimiento
 

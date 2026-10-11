@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { flatMap, type MapState } from '../sim/terrain';
 import { mapToWorld } from './iso';
-import { buildTerrainChunk, hexToRgb, shadeOf, type TerrainLook } from './terrain-geometry';
+import {
+  buildTerrainChunk,
+  fogAtCorner,
+  hexToRgb,
+  shadeOf,
+  type TerrainLook,
+} from './terrain-geometry';
 
 const LOOKS: Record<string, TerrainLook> = {
   h: { color: [0.4, 0.6, 0.3], water: false },
@@ -55,6 +61,22 @@ describe('geometría del terreno', () => {
     const map: MapState = { width: 1, height: 1, terrain: ['p'], heights: ['03', '00'] };
     const data = buildTerrainChunk(map, LOOKS, 0, 0);
     for (let k = 0; k < data.colors.length; k += 3) expect(data.colors[k]).toBe(data.colors[0]);
+  });
+
+  it('cada vértice sabe a qué esquina de la rejilla pertenece', () => {
+    const data = buildTerrainChunk(flatMap(2, 2), LOOKS, 0, 0);
+    expect([data.corners[0], data.corners[1]]).toEqual([0, 0]);
+    const last = data.corners.length - 2;
+    expect(data.corners[last]! + data.corners[last + 1]!).toBeGreaterThan(0);
+  });
+
+  it('la niebla en una esquina es la media de sus cuatro casillas', () => {
+    // 2 x 2: visible, explorado / oculto, visible.
+    const levels = Uint8Array.from([2, 1, 0, 2]);
+    expect(fogAtCorner(levels, 2, 2, 1, 1)).toBeCloseTo((1 + 0.42 + 0 + 1) / 4);
+    expect(fogAtCorner(levels, 2, 2, 0, 0)).toBe(1);
+    expect(fogAtCorner(levels, 2, 2, 0, 2)).toBe(0);
+    expect(fogAtCorner(levels, 2, 2, 5, 5)).toBe(0);
   });
 
   it('hexToRgb convierte colores', () => {

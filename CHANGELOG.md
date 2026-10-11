@@ -33,3 +33,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Capa de entrada abstracta: ratón, dedo y Apple Pencil producen las mismas acciones (toque, doble toque, mantener pulsado, caja, orden, mover cámara, zoom) según `docs/CONTROLS.md`.
 - Cámara: dos dedos la mueven y pellizcar hace zoom en iPad; en ordenador, ratón en el borde, botón central, flechas y rueda. Zoom por niveles enteros para que el pixel art se vea nítido.
 - Caja de selección visible al arrastrar con un dedo o con el ratón (seleccionar llega en la Fase 2).
+- Niebla de guerra calculada en la simulación por jugador (oculto, explorado, visible), activable por mapa y guardada con la partida. En pantalla oscurece el terreno con bordes suaves y oculta las unidades enemigas que no ves.

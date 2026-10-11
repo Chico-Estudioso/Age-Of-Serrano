@@ -53,3 +53,5 @@
 | 2026-10-11 | Entrada con Pointer Events y un reconocedor de gestos puro (`src/input/gestures.ts`) | Un solo código para ratón, dedo y lápiz, probado sin navegador |
 | 2026-10-11 | Zoom por niveles 0,5 / 1 / 2 / 3 / 4; el pellizco acumula hasta saltar de nivel | El pixel art solo se ve nítido a escalas enteras |
 | 2026-10-11 | Zoom inicial con la misma escala física en todas las pantallas (zoom 1 en iPad, cuya pantalla ya es x2; zoom 2 en pantallas normales) | Las unidades se ven del mismo tamaño en iPad y en el ordenador |
+| 2026-10-11 | Niebla con "sellos" de revisión por casilla y jugador (visible = vista en la revisión actual, explorada = vista alguna vez) | No hay que borrar nada en cada tick; barato con muchas unidades y fácil de guardar |
+| 2026-10-11 | La niebla se dibuja oscureciendo los colores del terreno por esquina (media de 4 casillas), 5 veces por segundo y solo en los trozos que cambian | Sigue el relieve exactamente, bordes suaves y poco trabajo para la GPU del iPad |

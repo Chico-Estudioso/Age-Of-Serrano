@@ -12,6 +12,7 @@ import { SelectionBox } from '../render/selection-box';
 import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
+import { visibilityAt } from '../sim/fog';
 import { heightAt } from '../sim/terrain';
 import { createWorld } from '../sim/world';
 import { DemoOrders } from './demo-orders';
@@ -20,6 +21,7 @@ import { GameSession } from './session';
 const BACKGROUND = 0x1b1f2a;
 /** Velocidad de la cámara con el ratón en el borde o con las flechas (px de pantalla/s). */
 const SCROLL_SPEED = 900;
+const FOG_REFRESH_MS = 200;
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -116,6 +118,19 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
   const gestures = new GestureRecognizer();
   const input = attachDomInput(app.canvas, (event) => handle(gestures.handle(event)));
 
+  // El jugador que mira es el primero del mapa; la niebla se repinta 5 veces por segundo.
+  const viewer = session.world.players[0]?.id ?? 1;
+  const levels = new Uint8Array(map.width * map.height);
+  let fogTimer = 0;
+  const refreshFog = (): void => {
+    for (let j = 0; j < map.height; j++) {
+      for (let i = 0; i < map.width; i++) {
+        levels[j * map.width + i] = visibilityAt(session.world, viewer, i, j);
+      }
+    }
+    terrain.applyFog(levels);
+  };
+
   const demo = new DemoOrders(7);
   let shownCamera = '';
   app.ticker.add((ticker) => {
@@ -141,7 +156,12 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     const order = demo.update(ticker.deltaMS, session.world, session.rules);
     if (order) session.queue(order);
     const alpha = session.advance(ticker.deltaMS);
-    units.sync(session.world, alpha);
+    units.sync(session.world, alpha, viewer);
+    fogTimer += ticker.deltaMS;
+    if (fogTimer >= FOG_REFRESH_MS) {
+      fogTimer = 0;
+      refreshFog();
+    }
 
     const t = camera.transform();
     world.scale.set(t.scale);
@@ -153,7 +173,8 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       host.dataset.camera = label;
     }
   });
-  units.sync(session.world, 0);
+  units.sync(session.world, 0, viewer);
+  refreshFog();
 
   return session;
 }
