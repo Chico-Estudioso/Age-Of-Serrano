@@ -35,13 +35,28 @@ const ASSET: Asset = {
   animations: { andar: { frames: 3, fps: 8 } },
 };
 
+/** Carpeta de arte temporal; las claves son rutas dentro de art/prueba/ (por defecto, render/). */
 function artDir(sheets: Record<string, Rgba>): string {
   const dir = mkdtempSync(join(tmpdir(), 'pack-'));
   mkdirSync(join(dir, 'prueba', 'render'), { recursive: true });
+  mkdirSync(join(dir, 'prueba', 'sprites'), { recursive: true });
   for (const [name, image] of Object.entries(sheets)) {
-    writeFileSync(join(dir, 'prueba', 'render', name), encodePng(image));
+    const path = name.includes('/') ? name : `render/${name}`;
+    writeFileSync(join(dir, 'prueba', path), encodePng(image));
   }
   return dir;
+}
+
+/** Hoja de un solo color (sin magenta). */
+function solid(frames: number, rgb: [number, number, number]): Rgba {
+  const image = sheet(frames);
+  for (let i = 0; i < image.data.length; i += 4) image.data.set([...rgb, 255], i);
+  return image;
+}
+
+function pixel(image: Rgba, x: number, y: number): number[] {
+  const i = (y * image.width + x) * 4;
+  return [...image.data.slice(i, i + 4)];
 }
 
 describe('color de equipo en magenta', () => {
@@ -97,5 +112,37 @@ describe('empaquetado de un asset', () => {
     expect(() => packAsset(ASSET, CONFIG, RAMP, dir)).toThrow(
       /mide 4x2.*6x2 \(3 fotogramas de 2x2\)/,
     );
+  });
+
+  it('una hoja retocada a mano en sprites/ tiene prioridad sobre el render', () => {
+    const dir = artDir({
+      'andar-S.png': solid(3, [10, 200, 10]),
+      'andar-N.png': solid(3, [10, 200, 10]),
+      'sprites/andar-N.png': solid(3, [20, 40, 220]),
+    });
+    const { image, json, drawn } = packAsset(ASSET, CONFIG, RAMP, dir);
+    expect(drawn).toBe(1);
+    const frames = json.frames as Record<string, { frame: { x: number; y: number } }>;
+    const south = frames['prueba/andar/S/0']!.frame;
+    const north = frames['prueba/andar/N/0']!.frame;
+    expect(pixel(image, south.x, south.y)).toEqual([10, 200, 10, 255]);
+    expect(pixel(image, north.x, north.y)).toEqual([20, 40, 220, 255]);
+  });
+
+  it('una dirección reflejada dibujada a mano se guarda y deja de reflejarse', () => {
+    const dir = artDir({
+      'andar-S.png': sheet(3),
+      'andar-N.png': sheet(3),
+      'sprites/andar-SE.png': sheet(3),
+    });
+    const { json } = packAsset(ASSET, CONFIG, RAMP, dir);
+    expect(json.meta).toMatchObject({ directions: ['S', 'N', 'SE'], mirrored: { NE: 'N' } });
+    expect((json.meta as { mirrored: object }).mirrored).not.toHaveProperty('SE');
+  });
+
+  it('un asset sin modelo solo usa sprites/ y avisa de esa ruta si falta una hoja', () => {
+    const drawnOnly: Asset = { ...ASSET, source: { kind: 'sprites' } };
+    const dir = artDir({ 'sprites/andar-S.png': sheet(3), 'andar-N.png': sheet(3) });
+    expect(() => packAsset(drawnOnly, CONFIG, RAMP, dir)).toThrow(/sprites[\\/]andar-N\.png/);
   });
 });

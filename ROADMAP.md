@@ -49,7 +49,7 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 2.5: Kit de arte para colaboradores
 - [x] Carpeta `art/` con una carpeta por asset: modelo, skin, hojas de sprites y ficha `asset.json`
 - [ ] Modelos y skins con Blockbench (gratis, estilo Minecraft): importar glTF con su textura y animaciones y renderizar las 8 direcciones automáticamente
-- [ ] Retoque directo de sprites en PNG (Piskel, LibreSprite o Aseprite), con prioridad sobre el render; color de equipo pintado en magenta
+- [x] Retoque directo de sprites en PNG (Piskel, LibreSprite o Aseprite), con prioridad sobre el render; color de equipo pintado en magenta
 - [x] Empaquetado automático de los atlas al publicar (retocar en 2D no exige instalar Python)
 - [ ] Guía para artistas paso a paso (docs/ARTISTAS.md) con plantillas de ejemplo
 - [ ] Comprobación automática de tamaño, cuadrícula y paleta, con avisos claros

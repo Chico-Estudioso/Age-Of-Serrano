@@ -120,10 +120,7 @@ def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
     cell_w, cell_h = asset["cell"]
     setup_camera(scene, cell_w, cell_h, asset["anchor"], ss, scale)
     root = models.empty("root", (0, 0, 0), None)
-    source = asset["source"]
-    if source["kind"] != "procedural":
-        raise SystemExit(f"{asset['id']}: origen {source['kind']} no soportado todavía")
-    pose = models.MODELS[source["model"]](root)
+    pose = models.MODELS[asset["source"]["model"]](root)
     directions = asset.get("directions", CONFIG["directions"])
 
     jobs = []
@@ -161,6 +158,9 @@ def main() -> None:
     out_dir = Path(args.out)
     for asset in load_assets():
         if args.only and asset["id"] != args.only:
+            continue
+        if asset["source"]["kind"] != "procedural":
+            # Los assets dibujados a mano (kind "sprites") no se renderizan.
             continue
         count = render_asset(asset, out_dir, args.scale)
         print(f"{asset['id']}: {count} fotogramas x 2 pasadas -> {out_dir / asset['id']}")

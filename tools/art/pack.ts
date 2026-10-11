@@ -6,6 +6,8 @@
  *
  * Cada hoja es una tira con los fotogramas de izquierda a derecha. El color de
  * equipo va pintado en magenta: se separa en una capa gris que el juego tiñe.
+ * Una hoja retocada a mano en art/<id>/sprites/ tiene prioridad sobre la del
+ * render (art/<id>/render/).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -94,14 +96,45 @@ export function splitFrame(
   return { base, team };
 }
 
-/** Hoja de una animación en una dirección: `art/<id>/render/<anim>-<dir>.png`. */
-export function sheetPath(artDir: string, asset: Asset, anim: string, direction: string): string {
-  return join(artDir, asset.id, 'render', `${anim}-${direction}.png`);
+/**
+ * Hoja de una animación en una dirección: la retocada a mano
+ * (`art/<id>/sprites/<anim>-<dir>.png`) si existe; si no, la del render.
+ */
+export function findSheet(
+  artDir: string,
+  asset: Asset,
+  anim: string,
+  direction: string,
+): { file: string; drawn: boolean } {
+  const name = `${anim}-${direction}.png`;
+  const drawn = join(artDir, asset.id, 'sprites', name);
+  // Un asset sin modelo solo tiene hojas dibujadas: si falta, se avisa de esa ruta.
+  if (existsSync(drawn) || asset.source.kind === 'sprites') return { file: drawn, drawn: true };
+  return { file: join(artDir, asset.id, 'render', name), drawn: false };
+}
+
+/**
+ * Direcciones que se guardan en el atlas: las de la ficha y, además, las que
+ * normalmente se dibujan reflejadas si alguien las ha dibujado a mano (por
+ * ejemplo, para que el escudo siga en el brazo izquierdo mirando al este).
+ */
+export function storedDirections(asset: Asset, config: ArtConfig, artDir: string): string[] {
+  const base = asset.directions ?? config.directions;
+  const extra = Object.keys(config.mirrored).filter(
+    (direction) =>
+      !base.includes(direction) &&
+      Object.keys(asset.animations).some((anim) =>
+        existsSync(join(artDir, asset.id, 'sprites', `${anim}-${direction}.png`)),
+      ),
+  );
+  return [...base, ...extra];
 }
 
 export interface PackedAsset {
   image: Rgba;
   json: Record<string, unknown>;
+  /** Hojas que venían retocadas a mano (art/<id>/sprites/). */
+  drawn: number;
 }
 
 /** Monta el atlas de un asset con todas sus animaciones y direcciones. */
@@ -112,17 +145,19 @@ export function packAsset(
   artDir: string,
 ): PackedAsset {
   const [cellW, cellH] = asset.cell;
-  const directions = asset.directions ?? config.directions;
+  const directions = storedDirections(asset, config, artDir);
   const anchor = { x: asset.anchor[0], y: asset.anchor[1] };
   const cells: [string, Rgba][] = [];
+  let drawn = 0;
   const animations: Record<string, string[]> = {};
 
   for (const [anim, spec] of Object.entries(asset.animations)) {
     for (const direction of directions) {
-      const file = sheetPath(artDir, asset, anim, direction);
+      const { file, drawn: byHand } = findSheet(artDir, asset, anim, direction);
       if (!existsSync(file)) {
         throw new Error(`${asset.id}: falta la hoja ${relative(process.cwd(), file)}`);
       }
+      if (byHand) drawn++;
       const sheet = readPng(file);
       if (sheet.width !== cellW * spec.frames || sheet.height !== cellH) {
         throw new Error(
@@ -181,10 +216,13 @@ export function packAsset(
   });
 
   const mirrored = Object.fromEntries(
-    Object.entries(config.mirrored).filter(([, source]) => directions.includes(source)),
+    Object.entries(config.mirrored).filter(
+      ([target, source]) => !directions.includes(target) && directions.includes(source),
+    ),
   );
   return {
     image: atlas,
+    drawn,
     json: {
       frames,
       animations,
@@ -211,11 +249,13 @@ export function packAll(root: string, outDir: string): string[] {
   const artDir = join(root, 'art');
   mkdirSync(outDir, { recursive: true });
   return loadAssets(artDir).map((asset) => {
-    const { image, json } = packAsset(asset, config, palette.teamRamp, artDir);
+    const { image, json, drawn } = packAsset(asset, config, palette.teamRamp, artDir);
     writeFileSync(join(outDir, `${asset.id}.png`), encodePng(image));
     writeFileSync(join(outDir, `${asset.id}.json`), `${JSON.stringify(json)}\n`);
     const count = Object.keys(json.frames as object).length;
-    return `${asset.id}: ${count} sprites en un atlas de ${image.width}x${image.height}`;
+    const hand =
+      drawn > 0 ? ` (${drawn} ${drawn === 1 ? 'hoja retocada' : 'hojas retocadas'} a mano)` : '';
+    return `${asset.id}: ${count} sprites en un atlas de ${image.width}x${image.height}${hand}`;
   });
 }
 
