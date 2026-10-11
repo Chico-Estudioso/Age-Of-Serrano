@@ -46,3 +46,6 @@ Formato: Keep a Changelog. Versionado semántico.
 - Las búsquedas caras se reparten entre varios ticks con un presupuesto fijo, para que el juego no dé tirones.
 - El panel de depuración muestra cuántas unidades esperan su camino.
 - Test de estrés también en un mapa con lagos y muros.
+- HUD: barra de recursos (oro, madera, comida y población), panel de selección con retrato y características, o un botón por tipo con su número, y botonera de 4 x 3 con la letra de cada tecla.
+- Las órdenes de la botonera (`src/data/commands.json`) y los recursos (`src/data/resources.json`) son datos validados.
+- La tecla de cada botón ejecuta su orden; Parar (S) ya funciona y Atacar y mover (A) llegará con el combate.

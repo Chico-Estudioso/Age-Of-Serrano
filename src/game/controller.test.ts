@@ -154,4 +154,26 @@ describe('Controller', () => {
     controller.update(MARKER_LIFETIME_MS + 1);
     expect(controller.markers).toHaveLength(0);
   });
+
+  it('la botonera: parar funciona y atacar-mover aún no', () => {
+    const { controller, session, camera } = setup();
+    const s = focus(camera, session, 1);
+    controller.handle(tap(s.x, s.y));
+    controller.handle({ type: 'command', x: s.x + 100, y: s.y });
+    session.advance(50);
+    expect(controller.supports('parar')).toBe(true);
+    expect(controller.supports('atacar-mover')).toBe(false);
+    controller.command('parar');
+    session.advance(50);
+    expect(session.world.units[0]!.target).toBeNull();
+  });
+
+  it('filtrar por tipo deja o quita las unidades de ese tipo', () => {
+    const { controller } = setup();
+    controller.selection.set([1, 2, 3]);
+    controller.filterKind('soldado');
+    expect(controller.selection.list()).toEqual([1, 2, 3]);
+    controller.filterKind('soldado', true);
+    expect(controller.selection.size).toBe(0);
+  });
 });

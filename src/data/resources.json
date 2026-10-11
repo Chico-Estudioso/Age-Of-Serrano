@@ -1,0 +1,5 @@
+[
+  { "id": "oro", "name": "Oro", "color": "#e8c34a" },
+  { "id": "madera", "name": "Madera", "color": "#a8743f" },
+  { "id": "comida", "name": "Comida", "color": "#d9604a" }
+]
