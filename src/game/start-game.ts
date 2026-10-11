@@ -9,6 +9,7 @@ import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld } from '../render/iso';
 import { MoveMarkers } from '../render/move-markers';
 import { SelectionBox } from '../render/selection-box';
+import { LayeredSprite } from '../render/layered-sprite';
 import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
@@ -16,8 +17,10 @@ import { visibilityAt } from '../sim/fog';
 import { heightAt } from '../sim/terrain';
 import { createWorld } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
+import { Hud } from '../ui/hud';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
+import { hudModel } from './hud-model';
 import { GameSession } from './session';
 import { stressCountFrom, stressSpawns } from './stress';
 
@@ -85,16 +88,14 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     ]),
   );
   const teamColor = Object.fromEntries(TEAMS.map((t) => [t.id, t.color]));
+  const spriteOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.sprite]));
+  const colorOf = Object.fromEntries(
+    session.world.players.map((p) => [p.id, teamColor[p.team] ?? '#ffffff']),
+  );
 
   const world = new Container();
   const terrain = new TerrainView(session.world.map, looks);
-  const units = new UnitsView({
-    sheets,
-    spriteOf: Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.sprite])),
-    colorOf: Object.fromEntries(
-      session.world.players.map((p) => [p.id, teamColor[p.team] ?? '#ffffff']),
-    ),
-  });
+  const units = new UnitsView({ sheets, spriteOf, colorOf });
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
   world.addChild(terrain, markers, units);
   const box = new SelectionBox();
@@ -122,6 +123,35 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
   // El jugador que mira es el primero del mapa.
   const viewer = session.world.players[0]?.id ?? 1;
   const controller = new Controller(session, camera, viewer);
+
+  // Retratos del HUD: el propio sprite en reposo, con el color del dueño, pintado una vez.
+  const portraits = new Map<string, string | null>();
+  const portraitOf = (kind: string, owner: number): string | null => {
+    const key = `${kind}/${owner}`;
+    if (!portraits.has(key)) {
+      const spriteId = spriteOf[kind] ?? kind;
+      const sheet = sheets[spriteId];
+      let url: string | null = null;
+      if (sheet) {
+        const sprite = new LayeredSprite(sheet, spriteId, colorOf[owner] ?? '#ffffff');
+        sprite.play('reposo', 'S');
+        const canvas = app.renderer.extract.canvas(sprite) as HTMLCanvasElement;
+        url = canvas.toDataURL();
+        sprite.destroy({ children: true });
+      }
+      portraits.set(key, url);
+    }
+    return portraits.get(key) ?? null;
+  };
+  const hud = new Hud(
+    byIdOrThrow('hud'),
+    {
+      onCommand: (id) => controller.command(id),
+      onSelectKind: (kind, remove) => controller.filterKind(kind, remove),
+    },
+    portraitOf,
+  );
+  hud.visible = true;
   const gestures = new GestureRecognizer();
   const input = attachDomInput(
     app.canvas,
@@ -129,8 +159,13 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       for (const action of gestures.handle(event)) controller.handle(action);
     },
     (key) => {
-      if (key === 's' || key === 'S') controller.stop();
-      else if (key === 'Escape') controller.selection.clear();
+      if (key === 'Escape') {
+        controller.selection.clear();
+        return;
+      }
+      // Las letras son las teclas de la botonera (docs/CONTROLS.md).
+      const command = key.length === 1 ? hud.commandForKey(key) : null;
+      if (command) controller.command(command);
     },
   );
 
@@ -187,6 +222,11 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       refreshFog();
     }
 
+    hud.render(
+      hudModel(session.world, CATALOG, viewer, controller.selection.list(), (id) =>
+        controller.supports(id),
+      ),
+    );
     debug.update(ticker.deltaMS, {
       fps: ticker.FPS,
       tickMs: session.tickMs,

@@ -112,7 +112,8 @@ body.started .title {
 .debug {
   position: fixed;
   left: max(env(safe-area-inset-left), 8px);
-  top: max(env(safe-area-inset-top), 8px);
+  /* Debajo de la barra de recursos. */
+  top: calc(max(env(safe-area-inset-top), 8px) + 48px);
   padding: 4px 8px;
   border-radius: 4px;
   background: rgb(0 0 0 / 60%);
@@ -136,6 +137,195 @@ body.started .title {
   color: var(--ink-dim);
   font-size: 0.8rem;
   pointer-events: none;
+}
+
+/* En partida la versión sube arriba a la derecha: abajo está la botonera. */
+body.started .version {
+  top: max(env(safe-area-inset-top), 8px);
+  bottom: auto;
+}
+
+/* HUD: paneles oscuros con borde de pergamino; botones de al menos 44 puntos. */
+/* Sin caja propia (display: contents): cada panel es una capa fija pequeña, no hay
+   una capa transparente a pantalla completa encima del lienzo. */
+.hud {
+  --panel: rgb(20 23 32 / 88%);
+  --edge: #6b5d3f;
+  --gap: 12px;
+  display: contents;
+}
+
+.hud[hidden],
+.hud [hidden] {
+  display: none;
+}
+
+.hud > * {
+  position: fixed;
+  border: 2px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.hud-resources {
+  left: max(env(safe-area-inset-left), var(--gap));
+  top: max(env(safe-area-inset-top), 8px);
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 1.05rem;
+}
+
+.hud-resource {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 3.5em;
+}
+
+.hud-resource-icon {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #000;
+  background: var(--color, var(--ink));
+  transform: rotate(45deg);
+}
+
+.hud-population .hud-resource-icon {
+  border-radius: 50% 50% 2px 2px;
+  transform: none;
+}
+
+.hud-selection {
+  left: 50%;
+  bottom: max(env(safe-area-inset-bottom), var(--gap));
+  transform: translateX(-50%);
+  width: min(420px, 42vw);
+  min-height: 112px;
+  padding: 10px 14px;
+}
+
+.hud-name {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: normal;
+  letter-spacing: 0.03em;
+}
+
+.hud-single {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.hud-stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 12px;
+  margin: 0;
+  color: var(--ink-dim);
+}
+
+.hud-stats dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.hud-portrait {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  font-size: 1.6rem;
+}
+
+.hud-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hud-group {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border: 2px solid var(--ink-dim);
+  border-radius: 6px;
+  background: #2a2f3d;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hud-group .hud-portrait {
+  width: 100%;
+  height: 100%;
+}
+
+.hud-group-count {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 0.85rem;
+  text-shadow: 0 1px 0 #000;
+}
+
+.hud-commands {
+  right: max(env(safe-area-inset-right), var(--gap));
+  bottom: max(env(safe-area-inset-bottom), var(--gap));
+  display: grid;
+  grid-template-columns: repeat(4, 60px);
+  grid-auto-rows: 60px;
+  gap: 6px;
+  padding: 8px;
+}
+
+.hud-command {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 2px solid var(--ink-dim);
+  border-radius: 6px;
+  background: #2a2f3d;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.72rem;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+}
+
+.hud-command:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.hud-command-empty {
+  border-style: dashed;
+  opacity: 0.15 !important;
+}
+
+.hud-command kbd {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: var(--ink-dim);
+  font:
+    0.7rem/1 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.hud-command:not(:disabled):active,
+.hud-group:active {
+  background: var(--accent-dark);
 }
 
 /* Brillo en lugar de escala: el botón no cambia de tamaño mientras late. */

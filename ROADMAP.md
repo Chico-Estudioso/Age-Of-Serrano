@@ -42,7 +42,7 @@ Siempre debe haber algo jugable desplegado.
 - [~] Órdenes mover/atacar-mover/parar (mover y parar hechos; atacar-mover llega con el combate)
 - [x] Pathfinding para muchas unidades (tierra y agua) + evitación
 - [x] Formaciones simples
-- [ ] HUD: barra de recursos, panel de selección y botonera de órdenes
+- [x] HUD: barra de recursos, panel de selección y botonera de órdenes
 - [ ] Minimapa
 - [ ] Grupos de control y botones rápidos (táctil y teclado) según docs/CONTROLS.md
 

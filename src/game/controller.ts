@@ -74,6 +74,23 @@ export class Controller {
     if (units.length > 0) this.session.queue({ type: 'stop', player: this.viewer, units });
   }
 
+  /** ¿Funciona ya esta orden de la botonera? (atacar-mover llega con el combate). */
+  supports(commandId: string): boolean {
+    return commandId === 'parar';
+  }
+
+  /** Ejecuta una orden de la botonera sobre la selección. */
+  command(commandId: string): void {
+    if (commandId === 'parar') this.stop();
+  }
+
+  /** Deja seleccionadas solo las unidades de ese tipo o, con `remove`, quita ese tipo. */
+  filterKind(kind: string, remove = false): void {
+    const byId = new Map(this.session.world.units.map((u) => [u.id, u]));
+    const keep = this.selection.list().filter((id) => (byId.get(id)?.kind === kind) !== remove);
+    this.selection.set(keep);
+  }
+
   update(deltaMs: number): void {
     for (const marker of this.markers) marker.age += deltaMs;
     while (this.markers.length > 0 && this.markers[0]!.age >= MARKER_LIFETIME_MS) {

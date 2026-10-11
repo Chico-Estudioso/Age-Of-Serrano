@@ -54,4 +54,13 @@ Atajos de teclado:
 | Esc | Cancelar la orden en curso o deseleccionar |
 | Flechas | Mover la cámara (alternativa al ratón) |
 
+## Interfaz (HUD)
+
+- Arriba a la izquierda, la barra de recursos: oro, madera, comida y población. Los recursos están definidos en `src/data/resources.json`; las cantidades llegan con la economía (Fase 3).
+- Abajo en el centro, el panel de selección:
+  - con una unidad, su retrato, su nombre y sus características;
+  - con varias, un botón por tipo con su número. Tocarlo deja solo ese tipo; mayúsculas + clic lo quita.
+- Abajo a la derecha, la botonera de 4 x 3. Cada orden de `src/data/commands.json` ocupa la tecla que indica y cada unidad lista las suyas en `src/data/units.json`. Las que aún no funcionan salen desactivadas.
+- Todos los botones miden al menos 44 puntos y respetan las zonas seguras del iPad.
+
 El editor de niveles es solo para ordenador y tiene sus propios atajos (Fase 5).

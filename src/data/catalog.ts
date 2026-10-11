@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import type { Rules } from '../sim/rules';
+import rawCommands from './commands.json';
+import rawResources from './resources.json';
 import rawTerrains from './terrains.json';
 import rawUnits from './units.json';
 
@@ -16,6 +18,28 @@ export const UnitTypeSchema = z.object({
   radius: z.number().positive().max(2),
   /** Id del atlas en public/art. */
   sprite: z.string().min(1),
+  /** Órdenes de su botonera (ids de commands.json). */
+  commands: z.array(z.string()).default([]),
+});
+
+/** Teclas de la botonera de 4 x 3 (docs/CONTROLS.md), en orden de lectura. */
+export const COMMAND_KEYS = ['Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'] as const;
+export type CommandKey = (typeof COMMAND_KEYS)[number];
+
+export const CommandTypeSchema = z.object({
+  id: z.string().min(1),
+  /** Texto del botón (español). */
+  name: z.string().min(1),
+  /** Posición en la botonera, que es también su atajo de teclado. */
+  key: z.enum(COMMAND_KEYS),
+  /** Explicación corta para la ayuda del botón. */
+  help: z.string().default(''),
+});
+
+export const ResourceTypeSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  color: HEX_COLOR,
 });
 
 export const TerrainTypeSchema = z.object({
@@ -31,6 +55,8 @@ export const TerrainTypeSchema = z.object({
 
 export type UnitType = z.infer<typeof UnitTypeSchema>;
 export type TerrainType = z.infer<typeof TerrainTypeSchema>;
+export type CommandType = z.infer<typeof CommandTypeSchema>;
+export type ResourceType = z.infer<typeof ResourceTypeSchema>;
 
 function unique<T>(items: T[], key: (item: T) => string): boolean {
   return new Set(items.map(key)).size === items.length;
@@ -47,23 +73,54 @@ const TerrainListSchema = z
   .refine((terrains) => unique(terrains, (t) => t.id), 'ids de terreno repetidos')
   .refine((terrains) => unique(terrains, (t) => t.char), 'caracteres de terreno repetidos');
 
+const CommandListSchema = z
+  .array(CommandTypeSchema)
+  .refine((commands) => unique(commands, (c) => c.id), 'ids de orden repetidos');
+
+const ResourceListSchema = z
+  .array(ResourceTypeSchema)
+  .min(1)
+  .refine((resources) => unique(resources, (r) => r.id), 'ids de recurso repetidos');
+
 export interface Catalog {
   units: Readonly<Record<string, UnitType>>;
   /** Por carácter del mapa. */
   terrains: Readonly<Record<string, TerrainType>>;
+  commands: Readonly<Record<string, CommandType>>;
+  /** En el orden en que se muestran en la barra de recursos. */
+  resources: readonly ResourceType[];
 }
 
-export function buildCatalog(units: unknown, terrains: unknown = rawTerrains): Catalog {
+export function buildCatalog(
+  units: unknown,
+  terrains: unknown = rawTerrains,
+  commands: unknown = rawCommands,
+  resources: unknown = rawResources,
+): Catalog {
   const unitList = UnitListSchema.parse(units);
   const terrainList = TerrainListSchema.parse(terrains);
+  const commandList = CommandListSchema.parse(commands);
+  const byId = Object.fromEntries(commandList.map((c) => [c.id, c]));
+  for (const unit of unitList) {
+    const unknown = unit.commands.filter((id) => !byId[id]);
+    if (unknown.length > 0) {
+      throw new Error(`La unidad ${unit.id} usa órdenes que no existen: ${unknown.join(', ')}`);
+    }
+    const keys = unit.commands.map((id) => byId[id]!.key);
+    if (new Set(keys).size !== keys.length) {
+      throw new Error(`La unidad ${unit.id} tiene dos órdenes en la misma tecla`);
+    }
+  }
   return {
     units: Object.fromEntries(unitList.map((u) => [u.id, u])),
     terrains: Object.fromEntries(terrainList.map((t) => [t.char, t])),
+    commands: byId,
+    resources: ResourceListSchema.parse(resources),
   };
 }
 
 /** Catálogo del juego, validado al cargar. */
-export const CATALOG: Catalog = buildCatalog(rawUnits, rawTerrains);
+export const CATALOG: Catalog = buildCatalog(rawUnits, rawTerrains, rawCommands, rawResources);
 
 /** Las reglas que necesita la simulación salen del catálogo. */
 export function rulesFrom(catalog: Catalog): Rules {

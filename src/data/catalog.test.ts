@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildCatalog, CATALOG, rulesFrom } from './catalog';
+import CATALOG_UNITS from './units.json';
 
 describe('catálogo', () => {
   it('carga las unidades del juego', () => {
@@ -32,5 +33,36 @@ describe('catálogo', () => {
       sprite: 'x',
     };
     expect(() => buildCatalog([unit, unit])).toThrow(/repetidos/);
+  });
+
+  it('carga recursos y órdenes', () => {
+    expect(CATALOG.resources.map((r) => r.id)).toEqual(['oro', 'madera', 'comida']);
+    expect(CATALOG.commands.parar?.key).toBe('S');
+    expect(CATALOG.units.soldado?.commands).toEqual(['atacar-mover', 'parar']);
+  });
+
+  it('rechaza unidades con órdenes desconocidas o en la misma tecla', () => {
+    const unit = (commands: string[]) => ({
+      id: 'x',
+      name: 'X',
+      domain: 'land',
+      speed: 1,
+      sight: 1,
+      radius: 0.3,
+      sprite: 'x',
+      commands,
+    });
+    expect(() => buildCatalog([unit(['volar'])])).toThrow(/no existen/);
+    const commands = [
+      { id: 'a', name: 'A', key: 'Q' },
+      { id: 'b', name: 'B', key: 'Q' },
+    ];
+    expect(() => buildCatalog([unit(['a', 'b'])], undefined, commands)).toThrow(/misma tecla/);
+  });
+
+  it('rechaza órdenes en teclas fuera de la botonera', () => {
+    expect(() =>
+      buildCatalog(CATALOG_UNITS, undefined, [{ id: 'a', name: 'A', key: 'P' }]),
+    ).toThrow();
   });
 });

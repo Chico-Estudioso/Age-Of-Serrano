@@ -1,0 +1,14 @@
+[
+  {
+    "id": "atacar-mover",
+    "name": "Atacar y mover",
+    "key": "A",
+    "help": "Ir a un punto atacando a los enemigos que encuentre por el camino."
+  },
+  {
+    "id": "parar",
+    "name": "Parar",
+    "key": "S",
+    "help": "Detener lo que esté haciendo."
+  }
+]
