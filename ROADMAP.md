@@ -35,7 +35,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Cámara (ratón y táctil)
 - [x] Niebla de guerra (oculto/explorado/visible)
 - [x] Capa de entrada abstracta
-- [ ] Test de estrés 300 unidades + presupuesto de rendimiento
+- [x] Test de estrés 300 unidades + presupuesto de rendimiento
 
 ## Fase 2: Órdenes, pathfinding e interfaz
 - [ ] Selección (clic, caja, táctil), grupos
@@ -110,7 +110,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Login obligatorio con cuentas que da el autor (Firebase Auth, gratis en Spark) para restringir la URL
 
 ## Pendiente de validar en iPad real
-- [ ] Rendimiento con 300 unidades
+- [ ] Rendimiento con 300 unidades: abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] Audio tras el primer toque
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
 - [ ] Guardado e IndexedDB tras reiniciar

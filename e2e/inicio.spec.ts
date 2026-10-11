@@ -64,3 +64,16 @@ test.describe('PWA', () => {
     expect(state).toBe('activated');
   });
 });
+
+test.describe('modo de estrés', () => {
+  test('?estres=300 añade 300 unidades y muestra el panel de depuración', async ({ page }) => {
+    await page.goto('/?estres=300');
+    const start = page.getByRole('button', { name: 'Toca para empezar' });
+    if (test.info().project.use.hasTouch) await start.tap();
+    else await start.click();
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+    await expect(page.locator('#debug')).toBeVisible();
+    await expect(page.locator('#debug')).toContainText('unidades 310', { timeout: 5000 });
+    await expect(page.locator('#debug')).toContainText(/FPS \d+/);
+  });
+});

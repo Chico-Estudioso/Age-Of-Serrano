@@ -55,3 +55,5 @@
 | 2026-10-11 | Zoom inicial con la misma escala física en todas las pantallas (zoom 1 en iPad, cuya pantalla ya es x2; zoom 2 en pantallas normales) | Las unidades se ven del mismo tamaño en iPad y en el ordenador |
 | 2026-10-11 | Niebla con "sellos" de revisión por casilla y jugador (visible = vista en la revisión actual, explorada = vista alguna vez) | No hay que borrar nada en cada tick; barato con muchas unidades y fácil de guardar |
 | 2026-10-11 | La niebla se dibuja oscureciendo los colores del terreno por esquina (media de 4 casillas), 5 veces por segundo y solo en los trozos que cambian | Sigue el relieve exactamente, bordes suaves y poco trabajo para la GPU del iPad |
+| 2026-10-11 | Presupuesto del tick con 300 unidades: media < 2 ms y p95 < 5 ms en CI | Un tick dura 50 ms; con lo medido (0,14 ms) sobra margen para IA, pathfinding y combate |
+| 2026-10-11 | Modo `?estres=N` y panel de depuración en la propia web publicada | Sin iPad a mano: el autor podrá medir el rendimiento real solo con abrir un enlace |

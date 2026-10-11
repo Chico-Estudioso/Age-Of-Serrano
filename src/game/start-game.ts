@@ -15,8 +15,10 @@ import { UnitsView } from '../render/units-view';
 import { visibilityAt } from '../sim/fog';
 import { heightAt } from '../sim/terrain';
 import { createWorld } from '../sim/world';
+import { DebugOverlay } from '../ui/debug-overlay';
 import { DemoOrders } from './demo-orders';
 import { GameSession } from './session';
+import { stressCountFrom, stressSpawns } from './stress';
 
 const BACKGROUND = 0x1b1f2a;
 /** Velocidad de la cámara con el ratón en el borde o con las flechas (px de pantalla/s). */
@@ -28,6 +30,12 @@ const ARROWS: Record<string, [number, number]> = {
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
 };
+
+function byIdOrThrow(id: string): HTMLElement {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`Falta el elemento #${id}`);
+  return el;
+}
 
 /** Arranca una partida en el mapa de prueba y la dibuja en `host`. */
 export async function startGame(host: HTMLElement): Promise<GameSession> {
@@ -45,7 +53,21 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
 
   const map = parseMap(prueba);
   const rules = rulesFrom(CATALOG);
-  const session = new GameSession(createWorld(mapToWorldOptions(map, 2026), rules), rules);
+  const options = mapToWorldOptions(map, 2026);
+  // ?estres=N añade N unidades para medir el rendimiento (docs/IPAD_CHECKLIST.md).
+  const stress = stressCountFrom(location.search);
+  if (stress > 0) {
+    const players = options.players.map((p) => p.id);
+    options.units = [
+      ...(options.units ?? []),
+      ...stressSpawns(options.map, rules, players, stress),
+    ];
+  }
+  const session = new GameSession(createWorld(options, rules), rules);
+  const debug = new DebugOverlay(
+    byIdOrThrow('debug'),
+    stress > 0 || new URLSearchParams(location.search).has('debug'),
+  );
 
   const spriteIds = [...new Set(Object.values(CATALOG.units).map((u) => u.sprite))];
   const sheets: Record<string, Spritesheet> = {};
@@ -131,7 +153,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     terrain.applyFog(levels);
   };
 
-  const demo = new DemoOrders(7);
+  const demo = new DemoOrders(7, stress > 0 ? 30 : 1500);
   let shownCamera = '';
   app.ticker.add((ticker) => {
     handle(gestures.tick(performance.now()));
@@ -162,6 +184,13 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       fogTimer = 0;
       refreshFog();
     }
+
+    debug.update(ticker.deltaMS, {
+      fps: ticker.FPS,
+      tickMs: session.tickMs,
+      units: session.world.units.length,
+      tick: session.world.tick,
+    });
 
     const t = camera.transform();
     world.scale.set(t.scale);
