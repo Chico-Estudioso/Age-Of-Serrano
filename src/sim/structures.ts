@@ -136,6 +136,8 @@ export function placeBuilding(
     kind: spawn.kind,
     x: f.x,
     y: f.y,
+    queue: [],
+    progress: 0,
   };
   world.buildings.push(building);
   mark(grid, world.map.width, world.map.height, f, building.id);

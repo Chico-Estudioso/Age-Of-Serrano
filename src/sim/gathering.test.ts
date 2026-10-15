@@ -129,7 +129,15 @@ describe('recolección', () => {
 
   it('la comida va al edificio más cercano que la admite', () => {
     const world = newWorld();
-    world.buildings.push({ id: 99, owner: 1, kind: 'granero', x: 12, y: 9 });
+    world.buildings.push({
+      id: 99,
+      owner: 1,
+      kind: 'granero',
+      x: 12,
+      y: 9,
+      queue: [],
+      progress: 0,
+    });
     world.obstacleRevision++;
     const villager = world.units[2]!;
     run(world, 1, [{ type: 'gather', player: 1, units: [villager.id], node: 5 }]);

@@ -19,6 +19,10 @@ export interface UnitRules {
   gatherer?: GathererRules;
   /** Si es un animal que se caza (ciervo) o ganado (cabra). */
   animal?: AnimalRules;
+  /** Lo que cuesta entrenarla, por id de recurso. */
+  cost?: Readonly<Record<string, number>>;
+  /** Segundos que tarda en entrenarse. */
+  trainTime?: number;
 }
 
 export interface AnimalRules {
@@ -68,6 +72,8 @@ export interface BuildingRules {
   population: number;
   /** Recursos que se pueden dejar en él (ids de recurso). */
   dropSite: readonly string[];
+  /** Unidades que entrena (ids de unidad), en el orden de la botonera. */
+  trains?: readonly string[];
 }
 
 /** Nodo de recurso fijo en el mapa: árbol, mina, arbusto de bayas… */

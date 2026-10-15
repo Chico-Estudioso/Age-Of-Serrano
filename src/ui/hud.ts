@@ -1,10 +1,12 @@
-import type { CommandView, HudModel, SelectionView } from '../game/hud-model';
+import type { CommandView, HudModel, QueueItemView, SelectionView } from '../game/hud-model';
 
 export interface HudCallbacks {
   /** Se ha pulsado un botón de la botonera. */
   onCommand(commandId: string): void;
   /** Se ha tocado un tipo del panel de grupo: dejar solo ese tipo o, con `remove`, quitarlo. */
   onSelectKind(kind: string, remove: boolean): void;
+  /** Se ha tocado una unidad de la cola del edificio: quitarla (se devuelve lo que costó). */
+  onCancelTrain(index: number): void;
 }
 
 /** Retrato de un tipo de unidad con el color de su dueño (URL de imagen), o null. */
@@ -133,7 +135,8 @@ export class Hud {
       }
       info.append(name, stats);
       header.append(info);
-      this.selection.replaceChildren(header);
+      if (view.queue) this.selection.replaceChildren(header, this.queueRow(view.owner, view.queue));
+      else this.selection.replaceChildren(header);
       return;
     }
     const title = element('h2', 'hud-name');
@@ -175,7 +178,47 @@ export class Hud {
       const key = element('kbd');
       key.textContent = command.key;
       button.append(name, key);
+      if (command.detail) {
+        const detail = element('small', 'hud-command-detail');
+        detail.textContent = command.detail;
+        button.append(detail);
+      }
     });
+  }
+
+  /** Cola de entrenamiento: un botón por unidad (tocarlo la quita) y la barra de la primera. */
+  private queueRow(owner: number, queue: QueueItemView[]): HTMLElement {
+    const row = element('div', 'hud-queue');
+    row.setAttribute('aria-label', 'Cola de entrenamiento');
+    if (queue.length === 0) {
+      const empty = element('span', 'hud-queue-empty');
+      empty.textContent = 'Nada en la cola';
+      row.append(empty);
+      return row;
+    }
+    queue.forEach((item, index) => {
+      const button = element('button', 'hud-queue-item');
+      button.type = 'button';
+      const state =
+        index > 0
+          ? 'en espera'
+          : item.waiting
+            ? 'falta población'
+            : `${Math.round(item.progress * 100)} %`;
+      button.title = `${item.name} (${state}): tocar para quitarlo de la cola`;
+      button.setAttribute('aria-label', `${item.name}, ${state}`);
+      button.addEventListener('mousedown', (e) => e.preventDefault());
+      button.addEventListener('click', () => this.callbacks.onCancelTrain(index));
+      button.append(this.portraitImage(item.kind, owner, item.name));
+      if (index === 0) {
+        const bar = element('span', 'hud-queue-bar');
+        bar.classList.toggle('hud-queue-waiting', item.waiting);
+        bar.style.setProperty('--progress', String(item.progress));
+        button.append(bar);
+      }
+      row.append(button);
+    });
+    return row;
   }
 
   private portraitImage(kind: string, owner: number, name: string): HTMLElement {

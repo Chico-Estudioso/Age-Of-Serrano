@@ -76,7 +76,7 @@ describe('modelo del HUD', () => {
     });
   });
 
-  it('un edificio: la población que da y lo que se deja en él, sin órdenes', () => {
+  it('un edificio: la población que da, lo que se deja en él y su cola', () => {
     const model = hudModel(world(), CATALOG, rules, 1, [5], onlyStop);
     expect(model.selection).toEqual({
       type: 'single',
@@ -88,8 +88,37 @@ describe('modelo del HUD', () => {
         { label: 'Población', value: '+15' },
         { label: 'Se deja', value: 'Oro, madera, comida' },
       ],
+      queue: [],
     });
-    expect(model.commands.every((c) => c === null)).toBe(true);
+  });
+
+  it('la botonera del centro urbano entrena aldeanos y dice lo que cuestan', () => {
+    const w = world();
+    expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[0]).toMatchObject({
+      key: 'Q',
+      id: 'entrenar:aldeano',
+      name: 'Aldeano',
+      detail: '50 comida',
+      enabled: true,
+    });
+    w.players[0]!.resources.comida = 20;
+    expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[0]?.enabled).toBe(false);
+  });
+
+  it('la cola: la primera con su progreso y aviso si falta población', () => {
+    const w = world();
+    const center = w.buildings[0]!;
+    center.queue = ['aldeano', 'aldeano'];
+    center.progress = 6;
+    const queue = (m: ReturnType<typeof hudModel>) =>
+      m.selection.type === 'single' ? m.selection.queue : undefined;
+    expect(queue(hudModel(w, CATALOG, rules, 1, [5], onlyStop))).toEqual([
+      { kind: 'aldeano', name: 'Aldeano', progress: 0.5, waiting: false },
+      { kind: 'aldeano', name: 'Aldeano', progress: 0, waiting: false },
+    ]);
+    // Sin plazas: 15 de población y 15 ocupadas.
+    for (let k = 0; k < 12; k++) w.units.push({ ...w.units[0]!, id: 100 + k });
+    expect(queue(hudModel(w, CATALOG, rules, 1, [5], onlyStop))?.[0]?.waiting).toBe(true);
   });
 
   it('un aldeano: qué hace y lo que lleva', () => {
@@ -188,7 +217,7 @@ describe('modelo del HUD', () => {
       { id: 'x', name: 'X', key: 'Q' },
       { id: 'y', name: 'Y', key: 'V' },
     ];
-    const catalog = buildCatalog({ units, commands });
+    const catalog = buildCatalog({ units, commands, buildings: [] });
     const w = createWorld(
       {
         seed: 1,

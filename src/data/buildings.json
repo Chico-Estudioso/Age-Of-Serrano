@@ -6,7 +6,8 @@
     "sight": 8,
     "population": 15,
     "dropSite": ["oro", "madera", "comida"],
-    "sprite": "centro-urbano"
+    "sprite": "centro-urbano",
+    "trains": ["aldeano"]
   },
   {
     "id": "casa",

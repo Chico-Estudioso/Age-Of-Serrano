@@ -32,6 +32,10 @@ export const UnitTypeSchema = z.object({
       rates: z.record(z.string(), z.number().positive().max(10)),
     })
     .optional(),
+  /** Lo que cuesta entrenarla, por id de recurso. */
+  cost: z.record(z.string(), z.number().int().min(0)).optional(),
+  /** Segundos que tarda en entrenarse. */
+  trainTime: z.number().positive().max(300).optional(),
   /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
   animal: z
     .object({
@@ -90,6 +94,8 @@ export const BuildingTypeSchema = z.object({
   population: z.number().int().min(0).max(200).default(0),
   /** Recursos que se pueden dejar en él. */
   dropSite: z.array(z.string()).default([]),
+  /** Unidades que entrena, en el orden de la botonera (como mucho 12). */
+  trains: z.array(z.string()).max(12).default([]),
   /** Id del atlas en public/art. */
   sprite: z.string().min(1),
 });
@@ -207,6 +213,12 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
     if (unknown.length > 0) {
       throw new Error(`La unidad ${unit.id} recoge recursos que no existen: ${unknown.join(', ')}`);
     }
+    const unknownCost = Object.keys(unit.cost ?? {}).filter((id) => !isResource(id));
+    if (unknownCost.length > 0) {
+      throw new Error(
+        `La unidad ${unit.id} cuesta recursos que no existen: ${unknownCost.join(', ')}`,
+      );
+    }
   }
   const economyData = EconomySchema.parse(data.economy ?? rawEconomy);
   const unknownResources = Object.keys(economyData.startingResources).filter(
@@ -217,6 +229,16 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   }
   const buildingList = BuildingListSchema.parse(data.buildings ?? rawBuildings);
   for (const building of buildingList) {
+    for (const id of building.trains) {
+      const unit = unitList.find((u) => u.id === id);
+      if (!unit)
+        throw new Error(`El edificio ${building.id} entrena una unidad que no existe: ${id}`);
+      if (!unit.trainTime) {
+        throw new Error(
+          `El edificio ${building.id} entrena ${id}, que no tiene tiempo de entrenamiento`,
+        );
+      }
+    }
     const unknown = building.dropSite.filter((id) => !isResource(id));
     if (unknown.length > 0) {
       throw new Error(
@@ -281,6 +303,8 @@ export function rulesFrom(catalog: Catalog): Rules {
           population: u.population,
           ...(u.gatherer ? { gatherer: u.gatherer } : {}),
           ...(u.animal ? { animal: u.animal } : {}),
+          ...(u.cost ? { cost: u.cost } : {}),
+          ...(u.trainTime ? { trainTime: u.trainTime } : {}),
         },
       ]),
     ),
@@ -300,6 +324,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           sight: b.sight,
           population: b.population,
           dropSite: b.dropSite,
+          trains: b.trains,
         },
       ]),
     ),

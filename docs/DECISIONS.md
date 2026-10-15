@@ -116,3 +116,7 @@
 | 2026-10-15 | Razas: Sergones (humanos), Lohloboh (hombres lobo), Querberos (cultistas del infierno) y Sevix (extraterrestres); las dos primeras en la Fase 4 y las otras dos en la Fase 8 | Decisión del autor; el orden de llegada sigue el de su lista |
 | 2026-10-15 | Los guiños familiares van en nombres de algunos héroes y, sobre todo, en la historia que el autor creará con el editor; hay que avisarle cuando el editor permita crear | Decisión del autor |
 | 2026-10-15 | Los modelos de Blockbench generados por script abren bien en Blockbench | Comprobado por el autor |
+| 2026-10-15 | Producción como en Age of Empires: se paga al poner en la cola (hasta 5), la primera solo avanza si hay plazas de población y cancelar devuelve todo | Lo que espera quien conoce la saga; "necesitas más casas" sin bloquear la cola |
+| 2026-10-15 | Cada unidad tiene coste y tiempo de entrenamiento en `units.json`; cada edificio lista lo que entrena en `buildings.json` (en el orden de la botonera) | Contenido por datos; las razas añadirán sus unidades sin código |
+| 2026-10-15 | Las unidades salen por la casilla libre más cercana al frente del edificio (la esquina de abajo en pantalla); el punto de reunión llegará con la construcción | Que se vean salir; la siguiente PR añade dónde se reúnen |
+| 2026-10-15 | Partida guardada en versión 7 (cola de cada edificio), con migración desde la 6 | Las partidas antiguas siguen cargando |

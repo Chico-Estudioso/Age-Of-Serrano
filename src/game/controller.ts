@@ -11,6 +11,7 @@ import {
 import { heightAt } from '../sim/terrain';
 import type { Point } from '../sim/world';
 import { ControlGroups, DOUBLE_RECALL_MS } from './control-groups';
+import { TRAIN_PREFIX } from './hud-model';
 import {
   Selection,
   type SpriteBounds,
@@ -96,12 +97,36 @@ export class Controller {
 
   /** ¿Funciona ya esta orden de la botonera? (atacar-mover llega con el combate). */
   supports(commandId: string): boolean {
-    return commandId === 'parar';
+    return commandId === 'parar' || commandId.startsWith(TRAIN_PREFIX);
   }
 
   /** Ejecuta una orden de la botonera sobre la selección. */
   command(commandId: string): void {
     if (commandId === 'parar') this.stop();
+    else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
+  }
+
+  /** Entrena una unidad en el edificio elegido que la entrena y tiene menos cola. */
+  train(kind: string): void {
+    const { world, rules } = this.session;
+    const candidates = world.buildings.filter(
+      (b) =>
+        b.owner === this.viewer &&
+        this.selection.has(b.id) &&
+        rules.buildings?.[b.kind]?.trains?.includes(kind),
+    );
+    if (candidates.length === 0) return;
+    const building = candidates.reduce((a, b) => (b.queue.length < a.queue.length ? b : a));
+    this.session.queue({ type: 'train', player: this.viewer, building: building.id, unit: kind });
+  }
+
+  /** Quita una unidad de la cola del edificio elegido (el primero, si hay varios). */
+  cancelTrain(index: number): void {
+    const building = this.session.world.buildings.find(
+      (b) => b.owner === this.viewer && this.selection.has(b.id),
+    );
+    if (!building) return;
+    this.session.queue({ type: 'cancelTrain', player: this.viewer, building: building.id, index });
   }
 
   /** Guarda la selección actual en el grupo `n`. */

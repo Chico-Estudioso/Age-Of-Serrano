@@ -180,6 +180,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     {
       onCommand: (id) => controller.command(id),
       onSelectKind: (kind, remove) => controller.filterKind(kind, remove),
+      onCancelTrain: (index) => controller.cancelTrain(index),
     },
     portraitOf,
   );

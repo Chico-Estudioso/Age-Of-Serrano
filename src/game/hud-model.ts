@@ -1,5 +1,6 @@
 import { type Catalog, COMMAND_KEYS, type CommandKey, kindName } from '../data/catalog';
 import { populationCap, populationUsed, stock } from '../sim/economy';
+import { hasRoomFor, trainProblem } from '../sim/production';
 import type { Rules } from '../sim/rules';
 import type { World } from '../sim/world';
 
@@ -24,7 +25,16 @@ export interface UnitGroupView {
 
 export type SelectionView =
   | { type: 'none' }
-  | { type: 'single'; id: number; kind: string; name: string; owner: number; stats: StatView[] }
+  | {
+      type: 'single';
+      id: number;
+      kind: string;
+      name: string;
+      owner: number;
+      stats: StatView[];
+      /** Cola de entrenamiento, si es un edificio propio que entrena. */
+      queue?: QueueItemView[];
+    }
   | { type: 'group'; total: number; onlyUnits: boolean; groups: UnitGroupView[] };
 
 export interface CommandView {
@@ -33,7 +43,22 @@ export interface CommandView {
   name: string;
   help: string;
   enabled: boolean;
+  /** Texto pequeño bajo el nombre (lo que cuesta), si hace falta. */
+  detail?: string;
 }
+
+/** Una unidad en la cola de un edificio. */
+export interface QueueItemView {
+  kind: string;
+  name: string;
+  /** De 0 a 1, solo la primera (las demás esperan). */
+  progress: number;
+  /** La primera no avanza porque no hay población para ella. */
+  waiting: boolean;
+}
+
+/** Prefijo de las órdenes de entrenar de la botonera de un edificio: `entrenar:<unidad>`. */
+export const TRAIN_PREFIX = 'entrenar:';
 
 /** Lo que muestra el HUD: datos planos, sin DOM, para poder probarlo sin navegador. */
 export interface HudModel {
@@ -73,12 +98,53 @@ export function hudModel(
       used: populationUsed(world, rules, viewer),
       cap: populationCap(world, rules, viewer),
     },
-    selection: selectionView(units, buildings, nodes, catalog),
-    commands: commandSlots(units, catalog, available),
+    selection: selectionView(world, rules, viewer, units, buildings, nodes, catalog),
+    commands:
+      units.length > 0
+        ? commandSlots(units, catalog, available)
+        : trainSlots(world, rules, viewer, buildings, catalog),
   };
 }
 
+/** Botonera de un edificio propio: un botón por unidad que entrena, con lo que cuesta. */
+function trainSlots(
+  world: World,
+  rules: Rules,
+  viewer: number,
+  buildings: World['buildings'],
+  catalog: Catalog,
+): (CommandView | null)[] {
+  const building = buildings.find((b) => b.owner === viewer);
+  const trains = building ? (catalog.buildings[building.kind]?.trains ?? []) : [];
+  return COMMAND_KEYS.map((key, slot) => {
+    const kind = trains[slot];
+    const unit = kind ? catalog.units[kind] : undefined;
+    if (!building || !kind || !unit) return null;
+    const cost = costText(unit.cost ?? {}, catalog);
+    return {
+      key,
+      id: `${TRAIN_PREFIX}${kind}`,
+      name: unit.name,
+      help: `entrenar (${cost}, ${decimal.format(unit.trainTime ?? 0)} s)`,
+      detail: cost,
+      enabled: trainProblem(world, rules, viewer, building, kind) === null,
+    };
+  });
+}
+
+/** "50 comida", "60 comida y 20 oro"… */
+function costText(cost: Readonly<Record<string, number>>, catalog: Catalog): string {
+  const parts = catalog.resources
+    .filter((r) => (cost[r.id] ?? 0) > 0)
+    .map((r) => `${cost[r.id]} ${r.name.toLowerCase()}`);
+  if (parts.length === 0) return 'gratis';
+  return parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}`;
+}
+
 function selectionView(
+  world: World,
+  rules: Rules,
+  viewer: number,
   units: World['units'],
   buildings: World['buildings'],
   nodes: World['nodes'],
@@ -98,6 +164,7 @@ function selectionView(
       const list = names.map((name, k) => (k === 0 ? name : name.toLowerCase())).join(', ');
       stats.push({ label: 'Se deja', value: list });
     }
+    const trains = (catalog.buildings[building.kind]?.trains.length ?? 0) > 0;
     return {
       type: 'single',
       id: building.id,
@@ -105,6 +172,9 @@ function selectionView(
       name: kindName(catalog, building.kind),
       owner: building.owner,
       stats,
+      ...(trains && building.owner === viewer
+        ? { queue: queueView(world, rules, building, catalog) }
+        : {}),
     };
   }
   if (total === 1 && nodes.length === 1) {
@@ -169,6 +239,24 @@ function selectionView(
     onlyUnits: units.length === total,
     groups: [...groups.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)),
   };
+}
+
+function queueView(
+  world: World,
+  rules: Rules,
+  building: World['buildings'][number],
+  catalog: Catalog,
+): QueueItemView[] {
+  return building.queue.map((kind, index) => {
+    const time = catalog.units[kind]?.trainTime ?? 1;
+    return {
+      kind,
+      name: kindName(catalog, kind),
+      // A décimas: el panel no tiene que redibujarse en cada tick.
+      progress: index === 0 ? Math.floor((building.progress / time) * 10) / 10 : 0,
+      waiting: index === 0 && !hasRoomFor(world, rules, building),
+    };
+  });
 }
 
 const WORK: Record<NonNullable<World['units'][number]['task']>['phase'], string> = {
