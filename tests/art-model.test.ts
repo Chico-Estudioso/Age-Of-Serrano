@@ -49,10 +49,13 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'aldeano',
       'arbol',
       'arbusto-bayas',
+      'barco-pesquero',
       'cabra',
       'carne',
       'ciervo',
       'mina-oro',
+      'muelle',
+      'pez',
       'soldado',
     ]);
     for (const asset of lowPoly) {

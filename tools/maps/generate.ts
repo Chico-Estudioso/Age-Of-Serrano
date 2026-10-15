@@ -275,6 +275,18 @@ export function generateMap({ size, seed, name }: MapOptions): GeneratedMap {
     placeNode('mina-oro', x, y);
   }
 
+  // Bancos de peces en el agua profunda de cada lago (el del otro jugador es el reflejo).
+  for (const [dx, dy] of [
+    [-1.5, -1],
+    [1.5, 0.5],
+    [0, 2],
+  ] as const) {
+    const i = Math.floor(lake.x + dx);
+    const j = Math.floor(lake.y + dy);
+    const free = (x: number, y: number) => grid.get(x, y) === 'p' && !grid.taken[x + y * n];
+    if (free(i, j) && free(n - 1 - i, n - 1 - j)) mirrorNode('pez', i, j, 1, 1);
+  }
+
   // Animales: ciervos algo lejos y cabras cerca, de nadie (dueño 0).
   const herd = { x: base.x + 9, y: base.y + 11 };
   for (const [dx, dy] of [

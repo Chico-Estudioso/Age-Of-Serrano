@@ -90,6 +90,11 @@ export interface BuildingRules {
   farm?: FarmRules;
   /** Edad desde la que se puede construir (id); sin ella, desde la primera. */
   age?: string;
+  /**
+   * Muelle: se pone en el agua junto a la orilla. Lo que admite (`dropSite`) solo
+   * lo dejan en él los barcos, y los barcos solo dejan en muelles.
+   */
+  dock?: boolean;
 }
 
 export interface FarmRules {
@@ -108,6 +113,8 @@ export interface NodeRules {
   size: readonly [number, number];
   /** false: se puede pisar (la carne de un animal cazado); si no se dice, cierra el paso. */
   blocking?: boolean;
+  /** Está en el agua (los peces): solo lo alcanzan los barcos. */
+  water?: boolean;
 }
 
 /** Tecnología que un jugador investiga en un edificio; al acabar, cambia sus números. */

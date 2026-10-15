@@ -23,7 +23,7 @@
     "radius": 0.25,
     "sprite": "aldeano",
     "commands": ["parar"],
-    "builds": ["casa", "almacen", "granero", "granja"],
+    "builds": ["casa", "almacen", "granero", "granja", "muelle"],
     "gatherer": {
       "capacity": 10,
       "rates": {
@@ -36,6 +36,26 @@
       "comida": 50
     },
     "trainTime": 12
+  },
+  {
+    "id": "barco-pesquero",
+    "name": "Barco pesquero",
+    "domain": "water",
+    "speed": 1.4,
+    "sight": 5,
+    "radius": 0.45,
+    "sprite": "barco-pesquero",
+    "commands": ["parar"],
+    "gatherer": {
+      "capacity": 15,
+      "rates": {
+        "comida": 0.5
+      }
+    },
+    "cost": {
+      "madera": 75
+    },
+    "trainTime": 30
   },
   {
     "id": "ciervo",

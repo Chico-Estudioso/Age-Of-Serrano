@@ -63,6 +63,9 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Soldado | `soldado` | andar y reposo |
 | Ciervo | `ciervo` | andar y reposo |
 | Cabra | `cabra` | andar y reposo |
+| Barco pesquero | `barco-pesquero` | andar, reposo y trabajar (la pértiga con la red) |
+| Muelle | `muelle` | quieto (un edificio low poly) |
+| Banco de peces | `pez` | quieto |
 | Árbol | `arbol` | quieto (sin huesos) |
 | Mina de oro | `mina-oro` | quieto |
 | Arbusto de bayas | `arbusto-bayas` | quieto |

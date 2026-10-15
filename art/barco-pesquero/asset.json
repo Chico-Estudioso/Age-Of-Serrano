@@ -1,0 +1,19 @@
+{
+  "id": "barco-pesquero",
+  "name": "Barco pesquero",
+  "type": "unit",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/barco-pesquero.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "fishing_boat"
+  },
+  "cell": [96, 96],
+  "anchor": [0.5, 0.72],
+  "animations": {
+    "andar": { "frames": 8, "fps": 10 },
+    "reposo": { "frames": 4, "fps": 4 },
+    "trabajar": { "frames": 6, "fps": 8 }
+  }
+}

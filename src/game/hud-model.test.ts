@@ -330,7 +330,7 @@ describe('modelo del HUD', () => {
       'construir:almacen',
       'construir:granero',
       'construir:granja',
-      '·',
+      'construir:muelle',
       'parar',
       '·',
       '·',

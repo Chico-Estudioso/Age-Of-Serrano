@@ -1,0 +1,17 @@
+{
+  "id": "pez",
+  "name": "Banco de peces",
+  "type": "prop",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/pez.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "fish"
+  },
+  "cell": [84, 60],
+  "anchor": [0.5, 0.6],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}
