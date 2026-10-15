@@ -25,7 +25,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Pipeline Blender headless a 8 direcciones
 - [x] Postproceso: baja resolución, paleta, contorno, color de equipo, atlas
 - [x] 1 unidad animada + 1 edificio en el motor
-- [x] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md: la resolución de B (casilla de 96 px) con el contorno negro de A
+- [x] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md: la resolución de B (casilla de 96 px) con el contorno negro de A; modelos low poly (como Age of Mythology) salvo los edificios ya hechos, que siguen de cajas
 
 ## Fase 1: Núcleo
 - [x] Simulación determinista (tick fijo, RNG con semilla)
@@ -125,6 +125,8 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Exportar a glTF desde Blockbench y renderizar: orientación (`rotation`), escala (`scale`) y nombres de animación
 
 ## Pendiente del autor
+- Cómo quiere editar su hermano el arte low poly (unidades, animales y recursos)
+- Si los edificios nuevos (muelle, edificios de las razas…) se hacen de cajas, como los de ahora, o low poly
 - Cómo es cada raza (unidades, héroes, edificios): Sergones y Lohloboh antes de la Fase 4
 - Guiños familiares: en nombres de héroes y en la historia que hará con el editor (docs/FAMILY_EASTER_EGGS.md)
 
@@ -135,5 +137,5 @@ Siempre debe haber algo jugable desplegado.
 - Relieve y agua navegable: más coste de render, pathfinding y arte
 - Grupos muy dispersos por el mapa tardan unos segundos en arrancar todos (cada parte busca su camino dentro del presupuesto); mejora posible: búsqueda jerárquica
 - Edificios (Fase 3): ya bloquean casillas y la rejilla se rehace al cambiar; con la construcción habrá que recalcular los caminos que atraviesen un edificio nuevo
-- Arte de colaboradores sin experiencia: se empieza por skins y retoques sobre plantillas
+- Arte de colaboradores sin experiencia: se empieza por skins de los edificios y retoques de sprites; falta decidir cómo se edita lo low poly
 - Transferencia diaria limitada de Firebase Hosting en Spark: el juego se cachea como PWA y el build tiene presupuesto de tamaño

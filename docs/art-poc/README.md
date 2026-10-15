@@ -39,3 +39,9 @@ La misma escena con el arte actual (centro urbano, casa, árboles, bayas, aldean
 - Atlas unas 2,25 veces más grandes. En pantalla se ve más grande con el mismo zoom, así que cabe menos mapa.
 
 En ambos casos la paleta es la misma: "Serrano 32" (`tools/art/palette.json`). Se puede mezclar: por ejemplo, la resolución de A con el contorno de B, o al revés.
+
+## Decisión de modelos: low poly (salvo los edificios)
+
+![Cúbico, low poly y mezcla](estilos-low-poly.png)
+
+Con la casilla de 96 px y el contorno negro ya elegidos, el autor comparó tres formas de hacer los modelos: todo de cajas (como en Minecraft), todo low poly (como en Age of Mythology) o una mezcla. Eligió **low poly para todo menos los edificios que ya estaban hechos de cajas** (centro urbano, casa, almacén, granero y granja), porque están muy detallados.

@@ -1,19 +1,24 @@
 # Guía para artistas
 
-Esta guía es para quien quiera dibujar para Age of Serrano sin saber programar. Si alguna vez has pintado una skin de Minecraft, ya sabes lo más difícil.
+Esta guía es para quien quiera dibujar para Age of Serrano sin saber programar.
+
+El arte del juego tiene dos estilos:
+
+- **Low poly**, como en Age of Mythology: personajes, animales y recursos (árboles, minas, bayas). Están hechos por código (`tools/art/models.py`). **Cómo se van a editar está por decidir**: de momento se pueden retocar sus sprites (camino 2) o pedirle a Mauro que cambie colores o formas.
+- **Cajas con skin**, como en Minecraft: los edificios.
 
 Hay tres caminos, de más fácil a más completo:
 
-1. **Pintar la skin de algo del juego** (como en Minecraft): personajes, animales, árboles, minas y edificios. Sin instalar nada raro.
-2. **Retocar a mano una hoja de sprites** (los dibujos pequeños que se ven en el juego). Sin instalar Python.
-3. **Hacer un modelo nuevo en Blockbench** (cajas, como en Minecraft) con sus animaciones.
+1. **Pintar la skin de un edificio** (como en Minecraft). Sin instalar nada raro.
+2. **Retocar a mano una hoja de sprites** (los dibujos pequeños que se ven en el juego): sirve para todo, también para lo low poly. Sin instalar Python.
+3. **Hacer un edificio nuevo en Blockbench** (cajas, como en Minecraft).
 
 ## Lo que necesitas
 
 | Para | Programa (gratis) |
 |---|---|
 | Pintar skins y retocar sprites | [Piskel](https://www.piskelapp.com) (en el navegador, sin instalar), LibreSprite o Aseprite |
-| Modelos de cajas y animaciones | [Blockbench](https://www.blockbench.net) (en el navegador o instalado) |
+| Edificios de cajas | [Blockbench](https://www.blockbench.net) (en el navegador o instalado) |
 | Ver el juego con tus cambios | El proyecto en el ordenador de Mauro (o en el tuyo con Node instalado): `npm run dev` |
 | Convertir un modelo en sprites | Python con Blender (`docs/ART_PIPELINE.md`). Si no lo tienes, pásale el modelo a Mauro |
 
@@ -30,9 +35,9 @@ Cada cosa del juego (un soldado, una casa…) tiene su carpeta en `art/`:
 
 ```
 art/
-  aldeano/
+  casa/
     asset.json      la ficha: nombre, tamaño de cada dibujo, animaciones
-    modelo/         el modelo de Blockbench y su skin (skin.png)
+    modelo/         el modelo de Blockbench y su skin (skin.png); solo en los edificios
     render/         los sprites que se sacan del modelo (no los toques)
     sprites/        tus retoques a mano (mandan sobre los de render/)
 ```
@@ -41,41 +46,30 @@ art/
 
 Lo que pintes en **magenta** (rosa fuerte: mucho rojo y mucho azul, nada de verde) el juego lo pinta del color de cada jugador: azul, rojo, verde… Usa los 4 tonos de magenta de la paleta, del oscuro al claro, para las sombras y las luces de esas partes (túnica, banderas, escudos…).
 
-## Camino 1: pintar una skin
+## Camino 1: pintar la skin de un edificio
 
-Casi todo lo que se ve en el juego es un muñeco de cajas con su **skin**, igual que en Minecraft. Cada caja se despliega en una cruz: arriba y abajo en la fila de encima; delante, los lados y detrás, debajo.
+Los edificios son muñecos de cajas con su **skin**, igual que en Minecraft. Cada caja se despliega en una cruz: arriba y abajo en la fila de encima; delante, los lados y detrás, debajo.
 
-El aldeano tiene una skin de **64 x 64 con la misma distribución que las de Minecraft** (cabeza, cuerpo, brazos y piernas en el mismo sitio). Puedes partir de una skin tuya de Minecraft: solo la capa de abajo, sin la capa del sombrero ni transparencias.
+Cada edificio tiene, en su carpeta `modelo/`, la skin (`skin.png`) y una **guía** (`guia.png`): la skin en grande con el nombre de cada caja y de cada cara. Lo que sale oscurecido en la guía no se ve nunca en el juego: no hace falta pintarlo.
 
-![Dónde va cada parte en la skin del aldeano](artistas/skin-plantilla.png)
-
-Cada plantilla tiene, en su carpeta `modelo/`, la skin (`skin.png`) y una **guía** (`guia.png`): la skin en grande con el nombre de cada caja y de cada cara. En los edificios, árboles, minas y arbustos, lo que sale oscurecido en la guía no se ve nunca en el juego: no hace falta pintarlo.
-
-| Plantilla | Skin | Guía |
+| Edificio | Skin | Guía |
 |---|---|---|
-| Aldeano | 64 x 64 | [`art/aldeano/modelo/guia.png`](../art/aldeano/modelo/guia.png) |
-| Ciervo | 64 x 64 | [`art/ciervo/modelo/guia.png`](../art/ciervo/modelo/guia.png) |
-| Cabra | 64 x 32 | [`art/cabra/modelo/guia.png`](../art/cabra/modelo/guia.png) |
-| Árbol | 64 x 64 | [`art/arbol/modelo/guia.png`](../art/arbol/modelo/guia.png) |
-| Arbusto de bayas | 64 x 32 | [`art/arbusto-bayas/modelo/guia.png`](../art/arbusto-bayas/modelo/guia.png) |
-| Carne (de un animal cazado) | 64 x 32 | [`art/carne/modelo/guia.png`](../art/carne/modelo/guia.png) |
-| Mina de oro | 128 x 64 | [`art/mina-oro/modelo/guia.png`](../art/mina-oro/modelo/guia.png) |
 | Centro urbano | 256 x 128 | [`art/centro-urbano/modelo/guia.png`](../art/centro-urbano/modelo/guia.png) |
 | Casa | 128 x 128 | [`art/casa/modelo/guia.png`](../art/casa/modelo/guia.png) |
 | Almacén | 128 x 128 | [`art/almacen/modelo/guia.png`](../art/almacen/modelo/guia.png) |
 | Granero | 128 x 128 | [`art/granero/modelo/guia.png`](../art/granero/modelo/guia.png) |
 | Granja | 128 x 128 | [`art/granja/modelo/guia.png`](../art/granja/modelo/guia.png) |
 
-Por ejemplo, la guía del ciervo:
+Por ejemplo, la guía de la casa:
 
-![Guía de la skin del ciervo](../art/ciervo/modelo/guia.png)
+![Guía de la skin de la casa](../art/casa/modelo/guia.png)
 
-1. Abre la skin (por ejemplo `art/ciervo/modelo/skin.png`) en Piskel ("Import" → la imagen) o en tu editor, con la guía al lado.
+1. Abre la skin (por ejemplo `art/casa/modelo/skin.png`) en Piskel ("Import" → la imagen) o en tu editor, con la guía al lado.
 2. Píntala con la paleta. Lo que quieras que lleve el color del jugador (banderas, túnicas…), en magenta.
 3. Guárdala con el mismo nombre, en PNG y al mismo tamaño (100 %).
 4. Quien tenga Python instalado convierte el modelo en sprites:
    ```bash
-   python tools/art/build.py --only ciervo
+   python tools/art/build.py --only casa
    ```
 5. `npm run dev`: el juego se abre en el navegador con tu skin.
 
@@ -92,7 +86,7 @@ Una **hoja** es una tira de dibujos (fotogramas) de izquierda a derecha: los pas
 
 Reglas de las hojas:
 
-- Cada fotograma mide lo que dice `cell` en `asset.json` (el soldado y el aldeano, 72 x 72). La hoja mide eso multiplicado por el número de fotogramas de la animación (`frames`): `andar` del soldado tiene 8, así que 576 x 72.
+- Cada fotograma mide lo que dice `cell` en `asset.json` (el soldado, 72 x 72; el aldeano, 72 x 84). La hoja mide eso multiplicado por el número de fotogramas de la animación (`frames`): `andar` del soldado tiene 8, así que 576 x 72.
 - Todos los fotogramas en **una sola fila**.
 - Cada píxel, o se ve entero o es transparente: nada de semitransparencias ni bordes suavizados.
 - Deja al menos un píxel libre alrededor del dibujo y pon los pies en el punto de apoyo (`anchor`):
@@ -111,26 +105,23 @@ Los iconos de la barra de recursos y de los costes de los botones son PNG suelto
 
 Si hay un recurso nuevo, su icono se llama como el id del recurso (`src/data/resources.json`). Un test avisa si falta alguno.
 
-## Camino 3: un modelo nuevo en Blockbench
+## Camino 3: un edificio nuevo en Blockbench
 
-1. Abre Blockbench y carga como punto de partida la plantilla más parecida (`art/<plantilla>/modelo/<plantilla>.bbmodel`): el aldeano para personajes, el ciervo para animales, la casa para edificios. También puedes empezar con "Archivo → Nuevo → Modelo genérico (Generic Model)" con UV de caja (Box UV).
+1. Abre Blockbench y carga como punto de partida el edificio más parecido (`art/<edificio>/modelo/<edificio>.bbmodel`), por ejemplo la casa. También puedes empezar con "Archivo → Nuevo → Modelo genérico (Generic Model)" con UV de caja (Box UV).
 2. Construye con cajas. Medidas de referencia:
-   - el aldeano mide 32 píxeles de alto;
-   - 16 píxeles de Blockbench son 1 casilla del juego (antes de la escala de `asset.json`): una casa de 2 x 2 casillas mide 32 x 32 píxeles de base;
-   - que mire al **norte**, como en Minecraft. En los edificios, la puerta delante (al norte): en el juego se ven delante, su lado izquierdo y el tejado.
-3. Pinta la textura en Blockbench o en tu editor (skin.png). El color de equipo, en magenta.
-4. Animaciones: crea una llamada `andar` y otra `reposo`, en bucle (Loop).
-5. Exporta: "Archivo → Exportar → Exportar modelo glTF". Guárdalo en la carpeta del asset, por ejemplo `art/arquero/modelo/arquero.gltf`.
-6. Copia el `asset.json` de la plantilla de la que partiste a la carpeta nueva y cambia `id` (igual que el nombre de la carpeta), `name` y `file`.
-7. Convierte el modelo en sprites (`python tools/art/build.py --only arquero`) y mira el juego con `npm run dev`.
+   - 16 píxeles de Blockbench son 1 casilla del juego: una casa de 2 x 2 casillas mide 32 x 32 píxeles de base;
+   - la puerta delante, al **norte** (como en Minecraft): en el juego se ven delante, su lado izquierdo y el tejado.
+3. Pinta la textura en Blockbench o en tu editor (skin.png). Lo que lleve el color del jugador (la bandera), en magenta.
+4. Exporta: "Archivo → Exportar → Exportar modelo glTF". Guárdalo en la carpeta del asset, por ejemplo `art/torre/modelo/torre.gltf`.
+5. Copia el `asset.json` del edificio del que partiste a la carpeta nueva y cambia `id` (igual que el nombre de la carpeta), `name` y `file`.
+6. Convierte el modelo en sprites (`python tools/art/build.py --only torre`) y mira el juego con `npm run dev`.
 
 Si algo no sale bien:
 
 | Pasa esto | Arréglalo así |
 |---|---|
 | Sale de espaldas | En `asset.json`, `"rotation": 180` (o 0 si ya lo tenía) |
-| Sale muy grande o muy pequeño, o cortado arriba | Ajusta `"scale"` en `asset.json` (el aldeano usa 0,42) |
-| "El glTF no tiene la animación «andar»" | Ponle ese nombre en Blockbench o indícalo en `asset.json`: `"animations": { "andar": "caminar" }` |
+| Sale muy grande o muy pequeño, o cortado arriba | Ajusta `"scale"` en `asset.json` (los edificios usan 1) o el tamaño de la celda (`cell`) |
 | El color de equipo no cambia | Tiene que ser magenta: mucho rojo y mucho azul, nada de verde |
 | Se ve borroso | Exporta a tamaño real (100 %) y sin suavizado |
 

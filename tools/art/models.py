@@ -1,4 +1,4 @@
-"""Modelos low-poly propios, construidos por código en Blender.
+"""Modelos low poly propios, construidos por código en Blender: unidades, animales y recursos.
 
 Cada modelo es una función que crea los objetos bajo un "root" y devuelve
 una función pose(animación, fotograma, total) que coloca las piezas.
@@ -160,4 +160,279 @@ def soldier(root):
     return pose
 
 
-MODELS = {"soldier": soldier}
+def _hide(objects, hidden: bool) -> None:
+    for obj in objects:
+        obj.hide_render = hidden
+
+
+def villager(root):
+    """Aldeano con sombrero de paja y túnica del color del equipo (unos 0,84 de alto)."""
+    skin = material("piel", srgb("#f0c8a0"))
+    tunic = material("tunica_equipo", (1, 1, 1), team=True)
+    trousers = material("calzas_aldeano", srgb("#8a5a35"))
+    belt = material("cinto", srgb("#3b2416"))
+    hair = material("pelo", srgb("#5c3a22"))
+    straw = material("paja", srgb("#d4a86a"))
+    boots = material("botas", srgb("#3b2416"))
+    wood = material("madera", srgb("#8a5a35"))
+    metal = material("metal", srgb("#a3a9b8"))
+
+    hips = empty("cadera", (0, 0, 0.36), root)
+    legs = []
+    for side, x in (("izq", -0.055), ("der", 0.055)):
+        pivot = empty(f"pierna_{side}", (x, 0, 0.36), root)
+        cylinder(f"pierna_{side}_m", 0.045, 0.3, (0, 0, -0.15), trousers, pivot, segments=6, radius_top=0.05)
+        box(f"pie_{side}", (0.08, 0.12, 0.06), (0, -0.02, -0.32), boots, pivot)
+        legs.append(pivot)
+    cylinder("faldon", 0.15, 0.16, (0, 0, 0.0), tunic, hips, segments=7, radius_top=0.12)
+    cylinder("torso", 0.115, 0.24, (0, 0, 0.19), tunic, hips, segments=7, radius_top=0.135)
+    cylinder("cinto", 0.125, 0.035, (0, 0, 0.08), belt, hips, segments=7)
+    head = empty("cabeza", (0, 0, 0.33), hips)
+    ico("cara", 0.08, (0, 0, 0.06), skin, head)
+    ico("pelo", 0.083, (0, 0.012, 0.075), hair, head)
+    cylinder("ala", 0.16, 0.025, (0, 0, 0.12), straw, head, segments=8)
+    cylinder("copa", 0.08, 0.07, (0, 0, 0.16), straw, head, segments=8, radius_top=0.05)
+    arms = []
+    # Mira hacia -Y, así que su izquierda queda en +X.
+    for side, x in (("izq", 0.15), ("der", -0.15)):
+        pivot = empty(f"brazo_{side}", (x, 0, 0.27), hips)
+        cylinder(f"manga_{side}", 0.04, 0.24, (0, 0, -0.12), tunic, pivot, segments=6, radius_top=0.045)
+        ico(f"mano_{side}", 0.038, (0, 0, -0.26), skin, pivot)
+        arms.append(pivot)
+    # Azada en la mano derecha: solo se ve trabajando.
+    tool = [
+        cylinder("mango", 0.018, 0.34, (0, 0, -0.3), wood, arms[1], segments=5),
+        box("hoja_azada", (0.05, 0.11, 0.03), (0, -0.055, -0.46), metal, arms[1]),
+    ]
+
+    def pose(anim: str, frame: int, total: int) -> None:
+        phase = 2 * math.pi * frame / total
+        _hide(tool, anim != "trabajar")
+        head.rotation_euler = (0, 0, 0)
+        if anim == "andar":
+            swing = math.radians(26) * math.sin(phase)
+            legs[0].rotation_euler = (swing, 0, 0)
+            legs[1].rotation_euler = (-swing, 0, 0)
+            arms[0].rotation_euler = (-swing * 0.7, 0, math.radians(-6))
+            arms[1].rotation_euler = (swing * 0.7, 0, math.radians(6))
+            hips.location.z = 0.36 + 0.015 * abs(math.sin(phase))
+        elif anim == "trabajar":
+            # Los dos brazos levantan la azada por delante y la bajan de golpe.
+            t = (math.cos(phase) + 1) / 2
+            lift = -math.radians(25 + 80 * t)
+            for leg in legs:
+                leg.rotation_euler = (0, 0, 0)
+            arms[0].rotation_euler = (lift, 0, math.radians(-25))
+            arms[1].rotation_euler = (lift, 0, math.radians(25))
+            head.rotation_euler = (math.radians(8 + 6 * (1 - t)), 0, 0)
+            hips.location.z = 0.36
+        else:
+            for limb in legs:
+                limb.rotation_euler = (0, 0, 0)
+            breath = math.radians(4) * math.sin(phase)
+            arms[0].rotation_euler = (breath, 0, math.radians(-6))
+            arms[1].rotation_euler = (breath, 0, math.radians(6))
+            head.rotation_euler = (math.radians(3) * max(0.0, math.sin(phase)), 0, 0)
+            hips.location.z = 0.36 + 0.004 * math.sin(phase)
+
+    return pose
+
+
+def _quadruped_legs(root, hip_z, length, spread, front, back, mat, hoof):
+    """Cuatro patas finas con pezuña; devuelve los pivotes (delantera der/izq, trasera der/izq)."""
+    pivots = []
+    for name, y in (("delantera", front), ("trasera", back)):
+        for side, x in (("der", -spread), ("izq", spread)):
+            pivot = empty(f"pata_{name}_{side}", (x, y, hip_z), root)
+            cylinder(f"pata_{name}_{side}_m", 0.024, length, (0, 0, -length / 2), mat, pivot, segments=5, radius_top=0.03)
+            box(f"pezuna_{name}_{side}", (0.035, 0.04, 0.03), (0, -0.005, -length), hoof, pivot)
+            pivots.append(pivot)
+    return pivots
+
+
+def _walk_legs(legs, phase, angle):
+    swing = math.radians(angle) * math.sin(phase)
+    fr, fl, br, bl = legs
+    fr.rotation_euler = (swing, 0, 0)
+    bl.rotation_euler = (swing, 0, 0)
+    fl.rotation_euler = (-swing, 0, 0)
+    br.rotation_euler = (-swing, 0, 0)
+
+
+def deer(root):
+    """Ciervo con cuerna (unos 0,8 de alto con la cuerna)."""
+    hide = material("pelaje_ciervo", srgb("#b07d4a"))
+    dark = material("pelaje_oscuro", srgb("#8d5a40"))
+    light = material("pelaje_claro", srgb("#d4a86a"))
+    antler = material("cuerna", srgb("#d5d9e0"))
+    hoof = material("pezuna", srgb("#3b2416"))
+    nose = material("hocico", srgb("#1b1f2a"))
+
+    body = ico("cuerpo", 1.0, (0, 0, 0.36), hide, root)
+    body.scale = (0.09, 0.22, 0.1)
+    belly = ico("vientre", 1.0, (0, 0.01, 0.31), light, root)
+    belly.scale = (0.07, 0.17, 0.06)
+    legs = _quadruped_legs(root, 0.3, 0.28, 0.045, -0.14, 0.15, dark, hoof)
+    neck = empty("cuello", (0, -0.17, 0.41), root)
+    cylinder("cuello_m", 0.04, 0.2, (0, -0.04, 0.09), hide, neck, segments=6, radius_top=0.03)
+    head = empty("cabeza", (0, -0.08, 0.19), neck)
+    skull = ico("craneo", 1.0, (0, -0.05, 0.02), hide, head)
+    skull.scale = (0.045, 0.085, 0.045)
+    ico("nariz", 0.018, (0, -0.13, 0.01), nose, head)
+    for side, x in (("der", -0.04), ("izq", 0.04)):
+        ear = cylinder(f"oreja_{side}", 0.018, 0.06, (x * 1.4, 0.0, 0.06), dark, head, segments=4, radius_top=0.004)
+        ear.rotation_euler = (0, math.copysign(math.radians(40), -x), 0)
+        main = cylinder(f"cuerna_{side}", 0.008, 0.2, (x, 0.0, 0.15), antler, head, segments=4, radius_top=0.005)
+        main.rotation_euler = (math.radians(-12), math.copysign(math.radians(20), -x), 0)
+        for k, (z, dy) in enumerate(((0.12, -0.04), (0.19, -0.03))):
+            tine = cylinder(f"punta_{side}_{k}", 0.006, 0.07, (x * 1.6, dy, z), antler, head, segments=4, radius_top=0.003)
+            tine.rotation_euler = (math.radians(-50), 0, 0)
+    tail = empty("cola", (0, 0.21, 0.42), root)
+    ico("cola_m", 0.03, (0, 0.02, -0.01), light, tail)
+
+    def pose(anim: str, frame: int, total: int) -> None:
+        phase = 2 * math.pi * frame / total
+        if anim == "andar":
+            _walk_legs(legs, phase, 28)
+            neck.rotation_euler = (math.radians(4) * math.sin(phase * 2), 0, 0)
+            tail.rotation_euler = (0, 0, 0)
+        else:
+            for leg in legs:
+                leg.rotation_euler = (0, 0, 0)
+            neck.rotation_euler = (math.radians(6) * (1 - math.cos(phase)) / 2, 0, 0)
+            tail.rotation_euler = (math.radians(-20) * (1 - math.cos(phase)) / 2, 0, 0)
+
+    return pose
+
+
+def goat(root):
+    """Cabra blanca con cuernos y barba (unos 0,47 de alto)."""
+    wool = material("lana", srgb("#f4f1e8"))
+    grey = material("lana_gris", srgb("#d5d9e0"))
+    horn = material("cuerno", srgb("#4a5162"))
+    hoof = material("pezuna", srgb("#3b2416"))
+    nose = material("hocico", srgb("#1b1f2a"))
+
+    body = ico("cuerpo", 1.0, (0, 0, 0.26), wool, root)
+    body.scale = (0.08, 0.16, 0.08)
+    legs = _quadruped_legs(root, 0.21, 0.19, 0.04, -0.1, 0.1, grey, hoof)
+    head = empty("cabeza", (0, -0.15, 0.3), root)
+    skull = ico("craneo", 1.0, (0, -0.04, 0.02), wool, head)
+    skull.scale = (0.045, 0.07, 0.05)
+    ico("nariz", 0.016, (0, -0.11, 0.0), nose, head)
+    beard = cylinder("barba", 0.018, 0.05, (0, -0.08, -0.04), grey, head, segments=4, radius_top=0.004)
+    beard.rotation_euler = (math.pi, 0, 0)
+    for side, x in (("der", -0.025), ("izq", 0.025)):
+        h = cylinder(f"cuerno_{side}", 0.012, 0.08, (x, 0.02, 0.08), horn, head, segments=4, radius_top=0.004)
+        h.rotation_euler = (math.radians(35), 0, 0)
+        ear = cylinder(f"oreja_{side}", 0.015, 0.05, (x * 2.2, 0.0, 0.04), grey, head, segments=4, radius_top=0.004)
+        ear.rotation_euler = (0, math.copysign(math.radians(70), -x), 0)
+    tail = empty("cola", (0, 0.16, 0.3), root)
+    ico("cola_m", 0.022, (0, 0.01, 0.0), wool, tail)
+
+    def pose(anim: str, frame: int, total: int) -> None:
+        phase = 2 * math.pi * frame / total
+        if anim == "andar":
+            _walk_legs(legs, phase, 25)
+            head.rotation_euler = (math.radians(3) * math.sin(phase * 2), 0, 0)
+        else:
+            for leg in legs:
+                leg.rotation_euler = (0, 0, 0)
+            # Pasta: baja la cabeza y la vuelve a subir.
+            graze = (1 - math.cos(phase)) / 2
+            head.rotation_euler = (math.radians(35) * graze, 0, 0)
+
+    return pose
+
+
+def _still(anim: str, frame: int, total: int) -> None:
+    """Lo que no se mueve."""
+
+
+def tree(root):
+    """Árbol de hoja: tronco y una copa de varias bolas facetadas (unos 1,7 de alto)."""
+    bark = material("corteza", srgb("#5c3a22"))
+    leaf_a = material("hoja", srgb("#4a7f3a"))
+    leaf_b = material("hoja_oscura", srgb("#2f5a2e"))
+    cylinder("tronco", 0.085, 0.8, (0, 0, 0.4), bark, root, segments=6, radius_top=0.05)
+    crown = [
+        (0.40, 0, 0, 0.95),
+        (0.3, -0.27, -0.05, 1.02),
+        (0.3, 0.28, 0.12, 1.0),
+        (0.31, 0.2, -0.1, 1.22),
+        (0.29, -0.17, 0.13, 1.25),
+        (0.26, 0.02, 0.02, 1.47),
+    ]
+    for k, (r, x, y, z) in enumerate(crown):
+        ico(f"copa_{k}", r, (x, y, z), leaf_a if k % 2 == 0 else leaf_b, root)
+    return _still
+
+
+def gold_mine(root):
+    """Mina de oro de 2 x 2: un montón de rocas con pepitas de oro."""
+    # Grises neutros: con la luz, uno azulado acabaría en el azul claro de la paleta.
+    rock = material("roca", srgb("#787878"))
+    rock_light = material("roca_clara", srgb("#9a9a9a"))
+    rock_dark = material("roca_oscura", srgb("#555555"))
+    gold = material("oro", srgb("#f0d870"))
+    gold_dark = material("oro_oscuro", srgb("#c9a032"))
+    rocks = [
+        (0.42, -0.35, -0.3, 0.2, rock), (0.38, 0.4, -0.25, 0.18, rock_dark), (0.4, -0.3, 0.4, 0.2, rock_dark),
+        (0.36, 0.35, 0.38, 0.18, rock), (0.45, 0.0, 0.05, 0.38, rock_light), (0.3, -0.05, -0.5, 0.12, rock_light),
+    ]
+    for k, (r, x, y, z, mat) in enumerate(rocks):
+        obj = ico(f"roca_{k}", r, (x, y, z), mat, root)
+        obj.scale = (1.0, 0.9, 0.65)
+        obj.rotation_euler = (k * 0.6, k * 0.9, k * 0.3)
+    nuggets = [
+        (0.1, -0.25, -0.55, 0.32), (0.09, 0.3, -0.48, 0.28), (0.11, -0.05, -0.2, 0.62), (0.08, -0.55, -0.1, 0.35),
+        (0.09, 0.15, 0.1, 0.66), (0.08, 0.55, 0.05, 0.3),
+    ]
+    for k, (r, x, y, z) in enumerate(nuggets):
+        ico(f"pepita_{k}", r, (x, y, z), gold if k % 2 == 0 else gold_dark, root)
+    return _still
+
+
+def berry_bush(root):
+    """Arbusto de bayas: bolas verdes facetadas con bayas rojas."""
+    leaf = material("hoja_arbusto", srgb("#4a7f3a"))
+    leaf_dark = material("hoja_arbusto_oscura", srgb("#2f5a2e"))
+    berry = material("baya", srgb("#d0503a"))
+    berry_dark = material("baya_oscura", srgb("#9b2c2c"))
+    big = 1.3
+    for k, (r, x, y, z) in enumerate([(0.24, -0.12, 0.05, 0.2), (0.22, 0.14, 0.08, 0.2), (0.22, 0.0, -0.14, 0.2), (0.2, 0.0, 0.02, 0.36)]):
+        ico(f"mata_{k}", r * big, (x * big, y * big, z * big), leaf if k % 2 == 0 else leaf_dark, root)
+    spots = [
+        (-0.2, -0.15, 0.3), (0.05, -0.33, 0.25), (0.28, -0.1, 0.27), (-0.32, 0.0, 0.18), (0.2, -0.25, 0.12),
+        (-0.08, -0.28, 0.4), (0.15, -0.08, 0.48), (-0.18, 0.12, 0.4), (0.33, 0.15, 0.2), (0.0, -0.36, 0.1),
+    ]
+    for k, (x, y, z) in enumerate(spots):
+        ico(f"baya_{k}", 0.045, (x * big, y * big, z * big), berry if k % 3 else berry_dark, root)
+    return _still
+
+
+def meat(root):
+    """Carne de un animal cazado: un trozo rojo con su hueso."""
+    flesh = material("carne", srgb("#9b2c2c"))
+    fat = material("grasa", srgb("#f0c8a0"))
+    bone = material("hueso", srgb("#f4f1e8"))
+    chunk = ico("trozo", 1.0, (0, 0, 0.1), flesh, root)
+    chunk.scale = (0.22, 0.16, 0.1)
+    ico("grasa", 0.07, (-0.1, -0.06, 0.17), fat, root)
+    stick = cylinder("hueso", 0.025, 0.3, (0.22, 0, 0.1), bone, root, segments=5, axis="Y")
+    stick.rotation_euler = (0, 0, math.radians(90))
+    for k, y in enumerate((-0.03, 0.03)):
+        ico(f"rotula_{k}", 0.035, (0.37, y, 0.1), bone, root)
+    return _still
+
+
+MODELS = {
+    "soldier": soldier,
+    "villager": villager,
+    "deer": deer,
+    "goat": goat,
+    "tree": tree,
+    "gold_mine": gold_mine,
+    "berry_bush": berry_bush,
+    "meat": meat,
+}
