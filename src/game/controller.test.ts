@@ -269,6 +269,19 @@ describe('Controller', () => {
       expect(controller.idleGatherers()).toEqual([8]);
     });
 
+    it('el botón de entrenar pone un aldeano en la cola del centro urbano; cancelar lo quita', () => {
+      const { controller, session } = withStructures();
+      controller.selection.set([6]);
+      expect(controller.supports('entrenar:aldeano')).toBe(true);
+      controller.command('entrenar:aldeano');
+      session.advance(50);
+      const center = session.world.buildings.find((b) => b.id === 6)!;
+      expect(center.queue).toEqual(['aldeano']);
+      controller.cancelTrain(0);
+      session.advance(50);
+      expect(center.queue).toEqual([]);
+    });
+
     it('con el dedo y sin unidades elegidas, tocar un recurso lo selecciona', () => {
       const { controller, session, camera } = withStructures();
       const tree = focusTiles(camera, session, 12.5, 5.5);

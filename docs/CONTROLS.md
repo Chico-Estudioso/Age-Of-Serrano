@@ -66,9 +66,10 @@ Atajos de teclado:
 - Abajo en el centro, el panel de selección:
   - con una unidad, su retrato, su nombre y sus características; un aldeano dice además qué recoge y cuánto lleva;
   - con un edificio, la población que da y los recursos que se dejan en él; con un recurso (árbol, mina, arbusto), lo que le queda;
+  - con un edificio que entrena (el centro urbano), su cola: la primera unidad con su barra (en rojo si falta población) y las que esperan. Tocar una la quita de la cola y devuelve lo que costó;
   - con varias, un botón por tipo con su número. Tocarlo deja solo ese tipo; mayúsculas + clic lo quita.
 - Abajo a la izquierda, el minimapa: el mapa entero en pequeño con la niebla, los recursos (bosques, oro y bayas con su color), los edificios (cuadrados más grandes), las unidades (lo seleccionado en blanco) y el rectángulo de lo que ve la cámara. Con el dedo, tocar lleva la cámara al soltar, arrastrar la va moviendo y mantener pulsado manda la selección sin mover la cámara.
-- Abajo a la derecha, la botonera de 4 x 3. Cada orden de `src/data/commands.json` ocupa la tecla que indica y cada unidad lista las suyas en `src/data/units.json`. Las que aún no funcionan salen desactivadas.
+- Abajo a la derecha, la botonera de 4 x 3. Cada orden de `src/data/commands.json` ocupa la tecla que indica y cada unidad lista las suyas en `src/data/units.json`. Las que aún no funcionan salen desactivadas. Con un edificio elegido, la botonera entrena: un botón por unidad (en el orden de `trains` de `src/data/buildings.json`, desde la Q) con lo que cuesta; se desactiva si faltan recursos o la cola está llena.
 - Todos los botones miden al menos 44 puntos y respetan las zonas seguras del iPad.
 
 El editor de niveles es solo para ordenador y tiene sus propios atajos (Fase 5).

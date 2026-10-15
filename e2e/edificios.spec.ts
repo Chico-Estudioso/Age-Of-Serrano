@@ -64,4 +64,24 @@ test.describe('edificios y recursos', () => {
     else await page.mouse.click(mine.x, mine.y - 8, { button: 'right' });
     await expect(game).not.toHaveAttribute('data-gathering', '0', { timeout: 20_000 });
   });
+
+  test('el centro urbano entrena un aldeano con la botonera', async ({ page }) => {
+    await startGame(page);
+    const touch = !!test.info().project.use.hasTouch;
+    const center = await screenOf(page, 4.5, 9.5, 1);
+    await tapAt(page, center.x, center.y - 20);
+    const panel = page.getByRole('region', { name: 'Selección' });
+    await expect(panel.getByRole('heading', { name: 'Centro urbano' })).toBeVisible();
+
+    const train = page
+      .getByRole('toolbar', { name: 'Órdenes' })
+      .getByRole('button', { name: /Aldeano/ });
+    if (touch) await train.tap();
+    else await train.click();
+    const resources = page.getByRole('status', { name: 'Recursos' });
+    await expect(resources.getByLabel('Comida: 150')).toBeVisible();
+    await expect(panel.getByRole('button', { name: /^Aldeano, \d+ %/ })).toBeVisible();
+    // 12 segundos de entrenamiento: sale y la población sube.
+    await expect(resources.getByLabel('Población: 9 de 15')).toBeVisible({ timeout: 20_000 });
+  });
 });

@@ -1,0 +1,144 @@
+import { describe, expect, it } from 'vitest';
+import { hasRoomFor, MAX_QUEUE, trainProblem } from './production';
+import type { Rules } from './rules';
+import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
+import { flatMap } from './terrain';
+import { type Command, createWorld, step, type World } from './world';
+
+const RULES: Rules = {
+  units: {
+    aldeano: {
+      id: 'aldeano',
+      speed: 1,
+      sight: 4,
+      radius: 0.25,
+      domain: 'land',
+      cost: { comida: 50 },
+      trainTime: 2,
+    },
+  },
+  terrains: { h: { id: 'hierba', land: true, water: false } },
+  economy: { startingResources: { comida: 200 }, basePopulationCap: 0, maxPopulation: 200 },
+  buildings: {
+    'centro-urbano': {
+      id: 'centro-urbano',
+      size: [3, 3],
+      sight: 6,
+      population: 3,
+      dropSite: [],
+      trains: ['aldeano'],
+    },
+    casa: { id: 'casa', size: [2, 2], sight: 2, population: 10, dropSite: [] },
+  },
+};
+
+/** Centro urbano 1 y casa 2 del jugador 1; un aldeano 3. Población 1 de 3. */
+function newWorld(): World {
+  return createWorld(
+    {
+      seed: 1,
+      map: flatMap(16, 16),
+      players: [
+        { id: 1, name: 'Jugador', team: 'azul' },
+        { id: 2, name: 'Rival', team: 'rojo' },
+      ],
+      buildings: [
+        { owner: 1, kind: 'centro-urbano', x: 4, y: 4 },
+        { owner: 2, kind: 'casa', x: 12, y: 12 },
+      ],
+      units: [{ owner: 1, kind: 'aldeano', x: 1.5, y: 1.5 }],
+      fog: false,
+    },
+    RULES,
+  );
+}
+
+function run(world: World, ticks: number, commands: Command[] = []): void {
+  step(world, RULES, commands);
+  for (let t = 1; t < ticks; t++) step(world, RULES);
+}
+
+const train = (n = 1): Command[] =>
+  Array.from({ length: n }, () => ({
+    type: 'train',
+    player: 1,
+    building: 1,
+    unit: 'aldeano',
+  }));
+const food = (world: World) => world.players[0]!.resources.comida;
+
+describe('producción con cola', () => {
+  it('cobra al poner en la cola y la unidad sale junto al edificio al acabar', () => {
+    const world = newWorld();
+    run(world, 1, train());
+    expect(food(world)).toBe(150);
+    expect(world.buildings[0]!.queue).toEqual(['aldeano']);
+    // 2 segundos son 40 ticks: el primero ya contó.
+    run(world, 38);
+    expect(world.units).toHaveLength(1);
+    run(world, 1);
+    expect(world.units).toHaveLength(2);
+    const unit = world.units[1]!;
+    expect(unit).toMatchObject({ owner: 1, kind: 'aldeano' });
+    // Por el frente: la esquina de abajo en pantalla (x e y mayores), fuera de sus casillas.
+    expect(unit.x + unit.y).toBeGreaterThan(4 + 4 + 3 + 3 - 1);
+    expect(world.buildings[0]!.queue).toEqual([]);
+  });
+
+  it('entrena una detrás de otra y no deja pasar de la cola máxima ni sin recursos', () => {
+    const world = newWorld();
+    world.players[0]!.resources.comida = 1000;
+    run(world, 1, train(MAX_QUEUE + 2));
+    expect(world.buildings[0]!.queue).toHaveLength(MAX_QUEUE);
+    expect(food(world)).toBe(1000 - 50 * MAX_QUEUE);
+    expect(trainProblem(world, RULES, 1, world.buildings[0]!, 'aldeano')).toMatch(/llena/);
+    world.players[0]!.resources.comida = 10;
+    world.buildings[0]!.queue.length = 1;
+    expect(trainProblem(world, RULES, 1, world.buildings[0]!, 'aldeano')).toMatch(/recursos/);
+    expect(trainProblem(world, RULES, 2, world.buildings[0]!, 'aldeano')).toMatch(/no es tuyo/);
+  });
+
+  it('espera si no hay población y sigue cuando hay una casa', () => {
+    const world = newWorld();
+    world.players[0]!.resources.comida = 1000;
+    run(world, 1, train(4));
+    run(world, 20 * 10);
+    // Población máxima 3: el aldeano que había y dos más.
+    expect(world.units).toHaveLength(3);
+    expect(world.buildings[0]!.queue).toHaveLength(2);
+    expect(hasRoomFor(world, RULES, world.buildings[0]!)).toBe(false);
+    const progress = world.buildings[0]!.progress;
+    run(world, 40);
+    expect(world.buildings[0]!.progress).toBe(progress);
+    world.buildings.push({ id: 50, owner: 1, kind: 'casa', x: 8, y: 12, queue: [], progress: 0 });
+    world.obstacleRevision++;
+    run(world, 20 * 5);
+    expect(world.units).toHaveLength(5);
+  });
+
+  it('cancelar devuelve lo que costó; la primera empieza de cero', () => {
+    const world = newWorld();
+    run(world, 1, train(2));
+    run(world, 10);
+    expect(food(world)).toBe(100);
+    run(world, 1, [{ type: 'cancelTrain', player: 1, building: 1, index: 0 }]);
+    expect(food(world)).toBe(150);
+    expect(world.buildings[0]!.queue).toEqual(['aldeano']);
+    expect(world.buildings[0]!.progress).toBeLessThan(0.1);
+    // El rival no puede cancelar lo mío.
+    run(world, 1, [{ type: 'cancelTrain', player: 2, building: 1, index: 0 }]);
+    expect(world.buildings[0]!.queue).toEqual(['aldeano']);
+  });
+
+  it('se guarda con la cola a medias y sigue igual al cargar', () => {
+    const straight = newWorld();
+    run(straight, 1, train(3));
+    run(straight, 199);
+    const saved = newWorld();
+    run(saved, 1, train(3));
+    run(saved, 59);
+    const loaded = restoreWorld(JSON.parse(JSON.stringify(serializeWorld(saved))));
+    run(loaded, 140);
+    expect(hashWorld(loaded)).toBe(hashWorld(straight));
+  });
+});

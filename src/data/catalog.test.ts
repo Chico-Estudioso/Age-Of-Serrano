@@ -15,6 +15,8 @@ describe('catálogo', () => {
       radius: 0.3,
       domain: 'land',
       population: 1,
+      cost: { comida: 60, oro: 20 },
+      trainTime: 18,
     });
     expect(rulesFrom(CATALOG).economy?.basePopulationCap).toBe(0);
   });
@@ -85,6 +87,7 @@ describe('catálogo', () => {
       sight: 4,
       population: 0,
       dropSite: ['madera', 'oro'],
+      trains: [],
     });
     expect(rules.nodes?.['mina-oro']?.size).toEqual([2, 2]);
   });

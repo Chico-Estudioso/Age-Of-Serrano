@@ -1,6 +1,7 @@
 import { separateUnits } from './avoidance';
 import { createFog, type FogState, updateFog } from './fog';
 import { updateAnimals } from './animals';
+import { cancelTraining, queueTraining, updateProduction } from './production';
 import { orderGather, orderHunt, updateGathering } from './gathering';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
 import { navGrid, passableTile } from './nav';
@@ -91,6 +92,10 @@ export interface Building {
   /** Casilla de la esquina superior (la de menor x e y). */
   x: number;
   y: number;
+  /** Unidades que va a entrenar, en orden (ids de unidad); la primera es la que está en marcha. */
+  queue: string[];
+  /** Segundos que lleva entrenando la primera de la cola. */
+  progress: number;
 }
 
 /** Nodo de recurso (árbol, mina, arbusto…). Ocupa casillas enteras desde (x, y). */
@@ -143,7 +148,9 @@ export type Command =
   | { type: 'move'; player: number; units: number[]; x: number; y: number }
   | { type: 'stop'; player: number; units: number[] }
   | { type: 'gather'; player: number; units: number[]; node: number }
-  | { type: 'hunt'; player: number; units: number[]; animal: number };
+  | { type: 'hunt'; player: number; units: number[]; animal: number }
+  | { type: 'train'; player: number; building: number; unit: string }
+  | { type: 'cancelTrain'; player: number; building: number; index: number };
 
 export interface UnitSpawn {
   owner: number;
@@ -235,6 +242,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   detectStalls(world, rules);
   updateAnimals(world, rules);
   updateGathering(world, rules);
+  updateProduction(world, rules);
   updateFog(world, rules);
   world.tick++;
 }
@@ -242,6 +250,14 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
 function applyCommands(world: World, rules: Rules, commands: readonly Command[]): void {
   const byId = new Map(world.units.map((u) => [u.id, u]));
   for (const command of commands) {
+    if (command.type === 'train') {
+      queueTraining(world, rules, command.player, command.building, command.unit);
+      continue;
+    }
+    if (command.type === 'cancelTrain') {
+      cancelTraining(world, rules, command.player, command.building, command.index);
+      continue;
+    }
     const units: Unit[] = [];
     for (const id of command.units) {
       const unit = byId.get(id);

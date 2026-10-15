@@ -7,7 +7,12 @@
     "sight": 5,
     "radius": 0.3,
     "sprite": "soldado",
-    "commands": ["atacar-mover", "parar"]
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 60,
+      "oro": 20
+    },
+    "trainTime": 18
   },
   {
     "id": "aldeano",
@@ -25,7 +30,11 @@
         "oro": 0.45,
         "comida": 0.6
       }
-    }
+    },
+    "cost": {
+      "comida": 50
+    },
+    "trainTime": 12
   },
   {
     "id": "ciervo",

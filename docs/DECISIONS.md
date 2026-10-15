@@ -112,3 +112,7 @@
 | 2026-10-15 | Valores provisionales: ciervo 100 de comida; cabra de 50 a 150, +10 por minuto | Se equilibran al final de la Fase 4 |
 | 2026-10-15 | El ganado propio no entra en la caja de selección si hay otras unidades dentro, ni en "Ejército" | Que mover el ejército o los aldeanos no arrastre a las cabras |
 | 2026-10-15 | Partida guardada en versión 6 (comida de los animales y caza), con migración desde la 5 | Las partidas antiguas siguen cargando |
+| 2026-10-15 | Producción como en Age of Empires: se paga al poner en la cola (hasta 5), la primera solo avanza si hay plazas de población y cancelar devuelve todo | Lo que espera quien conoce la saga; "necesitas más casas" sin bloquear la cola |
+| 2026-10-15 | Cada unidad tiene coste y tiempo de entrenamiento en `units.json`; cada edificio lista lo que entrena en `buildings.json` (en el orden de la botonera) | Contenido por datos; las razas añadirán sus unidades sin código |
+| 2026-10-15 | Las unidades salen por la casilla libre más cercana al frente del edificio (la esquina de abajo en pantalla); el punto de reunión llegará con la construcción | Que se vean salir; la siguiente PR añade dónde se reúnen |
+| 2026-10-15 | Partida guardada en versión 7 (cola de cada edificio), con migración desde la 6 | Las partidas antiguas siguen cargando |

@@ -382,7 +382,62 @@ body.started .version {
     monospace;
 }
 
+.hud-command-detail {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  right: 0;
+  color: var(--ink-dim);
+  font-size: 0.6rem;
+}
+
+.hud-queue {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.hud-queue-empty {
+  color: var(--ink-dim);
+  font-size: 0.8rem;
+}
+
+.hud-queue-item {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--ink-dim);
+  border-radius: 6px;
+  background: #2a2f3d;
+  cursor: pointer;
+}
+
+.hud-queue-item .hud-portrait {
+  width: 100%;
+  height: 100%;
+}
+
+/* Barra de progreso de la primera de la cola; en rojo si falta población. */
+.hud-queue-bar {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    var(--accent) calc(var(--progress) * 100%),
+    rgb(0 0 0 / 50%) calc(var(--progress) * 100%)
+  );
+}
+
+.hud-queue-waiting {
+  background: #d0503a;
+}
+
 .hud-command:not(:disabled):active,
+.hud-queue-item:active,
 .hud-group:active {
   background: var(--accent-dark);
 }
