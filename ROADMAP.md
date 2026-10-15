@@ -118,6 +118,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Guardado e IndexedDB tras reiniciar
 - [ ] Instalación como PWA y modo offline
 - [ ] Rotación y zonas seguras
+- [ ] Tamaño del zoom inicial (0,5: un píxel del arte por píxel de la pantalla): que unidades y edificios se distingan bien sin acercar
 
 ## Pendiente de validar con Blockbench real
 - [x] Abrir los `.bbmodel` de `art/*/modelo/` en Blockbench (generados por script): el autor confirma que funcionan
