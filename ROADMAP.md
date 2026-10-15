@@ -53,6 +53,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Empaquetado automático de los atlas al publicar (retocar en 2D no exige instalar Python)
 - [x] Guía para artistas paso a paso (docs/ARTISTAS.md) con plantillas de ejemplo
 - [x] Comprobación automática de tamaño, cuadrícula y paleta, con avisos claros
+- [x] Plantillas con skin también para el arte de la Fase 3 (árbol, mina, bayas, ciervo, cabra y edificios), con guía de dónde va cada parte
 
 ## Fase 3: Economía y edificios
 - [x] Oro, madera, comida (estilo Age of Mythology), población
@@ -118,7 +119,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Rotación y zonas seguras
 
 ## Pendiente de validar con Blockbench real
-- [ ] Abrir `art/aldeano/modelo/aldeano.bbmodel` en Blockbench (generado por script, sin probar en Blockbench)
+- [ ] Abrir los `.bbmodel` de `art/*/modelo/` en Blockbench (generados por script, sin probar en Blockbench), en especial los de piezas que cuelgan de otras (ciervo y cabra)
 - [ ] Exportar a glTF desde Blockbench y renderizar: orientación (`rotation`), escala (`scale`) y nombres de animación
 
 ## Pendiente del autor

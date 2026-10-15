@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -29,7 +29,30 @@ const VALID = {
 describe('fichas de arte (art/<id>/asset.json)', () => {
   it('las del repositorio son válidas', () => {
     const assets = loadAssets('art');
-    expect(assets.map((a) => a.id)).toEqual(['aldeano', 'casa', 'soldado']);
+    expect(assets.map((a) => a.id)).toEqual([
+      'aldeano',
+      'almacen',
+      'arbol',
+      'arbusto-bayas',
+      'cabra',
+      'casa',
+      'centro-urbano',
+      'ciervo',
+      'granero',
+      'mina-oro',
+      'soldado',
+    ]);
+  });
+
+  it('las plantillas traen su modelo, su skin y la guía de la skin', () => {
+    for (const asset of loadAssets('art')) {
+      if (asset.source.kind !== 'gltf') continue;
+      const folder = join('art', asset.id);
+      expect(existsSync(join(folder, asset.source.file)), asset.id).toBe(true);
+      expect(existsSync(join(folder, 'modelo', 'skin.png')), asset.id).toBe(true);
+      expect(existsSync(join(folder, 'modelo', 'guia.png')), asset.id).toBe(true);
+      expect(existsSync(join(folder, 'modelo', `${asset.id}.bbmodel`)), asset.id).toBe(true);
+    }
   });
 
   it('acepta una ficha correcta', () => {
