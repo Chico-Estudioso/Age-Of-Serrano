@@ -7,7 +7,7 @@ interface CameraState {
 }
 
 async function startGame(page: Page): Promise<void> {
-  await page.goto('/');
+  await page.goto('/?mapa=prueba');
   const start = page.getByRole('button', { name: 'Toca para empezar' });
   if (test.info().project.use.hasTouch) await start.tap();
   else await start.click();

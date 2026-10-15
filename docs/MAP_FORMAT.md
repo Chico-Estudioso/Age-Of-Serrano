@@ -2,6 +2,11 @@
 
 Los mapas son archivos JSON legibles. El editor (Fase 5) los creará por ti, pero también se pueden editar a mano. Ejemplo completo: `src/data/maps/prueba.json`.
 
+Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la dirección:
+
+- `valle` (por defecto): 96 x 96 casillas, para dos jugadores. Lo hace `tools/maps/generate.ts` y es simétrico respecto al centro: colinas, dos lagos con orilla, un camino entre las bases, bosques, minas de oro, arbustos de bayas, ciervos y cabras. Para rehacerlo o sacar otro: `node tools/maps/generate.ts --size 96 --seed 2026 --name Valle --out src/data/maps/valle.json` y después `npx prettier --write` sobre el archivo. Un test comprueba que el archivo es lo que sale del generador.
+- `prueba` (`?mapa=prueba`): 32 x 32, hecho a mano. Lo usan los tests e2e porque sus posiciones no cambian.
+
 ```json
 {
   "format": "age-of-serrano/mapa",
