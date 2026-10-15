@@ -52,11 +52,19 @@ body {
   text-shadow: 0 3px 0 #000;
 }
 
-.start {
+/* Botones de la portada: empezar y, si hay partidas guardadas, continuar la última. */
+.start-menu {
   position: fixed;
   left: 50%;
   top: 62%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -2.25rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+}
+
+.start {
   min-width: 18rem;
   min-height: 4.5rem;
   padding: 1rem 2rem;
@@ -75,9 +83,34 @@ body {
   outline-offset: 4px;
 }
 
-body.started .start,
+body.started .start-menu,
 body.started .title {
   display: none;
+}
+
+.continue {
+  min-width: 14rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.continue[hidden],
+.start-notice[hidden] {
+  display: none;
+}
+
+.start-notice {
+  max-width: min(28rem, calc(100vw - 32px));
+  margin: 0;
+  color: #f08a6c;
+  text-align: center;
 }
 
 .update {
@@ -139,10 +172,136 @@ body.started .title {
   pointer-events: none;
 }
 
-/* En partida la versión sube arriba a la derecha: abajo está la botonera. */
+/* En partida la versión sube arriba a la derecha, debajo del botón del menú: abajo
+   está la botonera. */
 body.started .version {
-  top: max(env(safe-area-inset-top), 8px);
+  top: calc(max(env(safe-area-inset-top), 8px) + 52px);
   bottom: auto;
+}
+
+/* Menú de la partida: botón arriba a la derecha y diálogo en el centro. */
+.menu {
+  display: contents;
+}
+
+.menu[hidden],
+.menu [hidden] {
+  display: none;
+}
+
+.menu-open {
+  position: fixed;
+  right: max(env(safe-area-inset-right), 12px);
+  top: max(env(safe-area-inset-top), 8px);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid #6b5d3f;
+  border-radius: 8px;
+  background: rgb(20 23 32 / 88%);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+
+.menu-dialog {
+  width: min(34rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px 24px 24px;
+  border: 2px solid #6b5d3f;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  overflow: auto;
+}
+
+.menu-dialog::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.menu-dialog h2 {
+  margin: 0 0 16px;
+  font-size: 1.6rem;
+  text-align: center;
+}
+
+.menu-dialog h3 {
+  margin: 20px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #6b5d3f;
+  font-size: 1.15rem;
+}
+
+.menu-dialog button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--accent-dark);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.menu-dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-status {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
+.menu-saves {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-save {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.menu-save-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.menu-save-text span {
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.menu-dialog .menu-remove {
+  background: transparent;
+}
+
+.menu-dialog .menu-remove-confirm {
+  background: #8a2f22;
+}
+
+.menu-empty {
+  margin: 0;
+  color: var(--ink-dim);
 }
 
 /* HUD: paneles oscuros con borde de pergamino; botones de al menos 44 puntos. */

@@ -1,0 +1,185 @@
+import { saveDetail, saveErrorText, type SaveInfo } from '../game/saves';
+
+export interface GameMenuCallbacks {
+  /** Se ha abierto o cerrado el menú: mientras está abierto, la partida va en pausa. */
+  onToggle(open: boolean): void;
+  /** Guarda la partida tal y como está; si falla, lanza el motivo. */
+  save(): Promise<void>;
+  /** Las partidas guardadas, la más reciente primero. */
+  list(): Promise<SaveInfo[]>;
+  /** Carga la partida `id` (deja la de ahora). */
+  load(id: string): void;
+  remove(id: string): Promise<void>;
+}
+
+/**
+ * Menú de la partida: un botón arriba a la derecha (o F10) que la pone en pausa y
+ * abre un diálogo para volver, guardar y cargar o borrar las partidas guardadas.
+ */
+export class GameMenu {
+  private readonly dialog: HTMLDialogElement;
+  private readonly status: HTMLElement;
+  private readonly saveButton: HTMLButtonElement;
+  private readonly saves: HTMLUListElement;
+  private readonly empty: HTMLElement;
+  private shown: SaveInfo[] = [];
+  /** Partida a la que se le ha pulsado "Borrar" una vez: la segunda la borra. */
+  private confirming: string | null = null;
+
+  /** `unavailable`: por qué no se puede guardar en este navegador, o null si se puede. */
+  constructor(
+    root: HTMLElement,
+    private readonly callbacks: GameMenuCallbacks,
+    private readonly unavailable: string | null,
+  ) {
+    root.replaceChildren();
+    const opener = button('Menú', 'menu-open');
+    opener.title = 'Pausa, guardar y cargar (F10)';
+    opener.setAttribute('aria-haspopup', 'dialog');
+    opener.setAttribute('aria-keyshortcuts', 'F10');
+    // Sin foco: si no, Espacio lo volvería a pulsar al volver a la partida.
+    opener.addEventListener('mousedown', (e) => e.preventDefault());
+    opener.addEventListener('click', () => this.open());
+
+    this.dialog = element('dialog', 'menu-dialog');
+    this.dialog.setAttribute('aria-labelledby', 'menu-title');
+    const title = element('h2');
+    title.id = 'menu-title';
+    title.textContent = 'Partida en pausa';
+    const back = button('Volver a la partida');
+    back.addEventListener('click', () => this.close());
+    this.saveButton = button('Guardar partida');
+    this.saveButton.addEventListener('click', () => void this.save());
+    const actions = element('div', 'menu-actions');
+    actions.append(back, this.saveButton);
+    this.status = element('p', 'menu-status');
+    this.status.setAttribute('role', 'status');
+    const heading = element('h3');
+    heading.id = 'menu-saves-title';
+    heading.textContent = 'Partidas guardadas';
+    this.saves = element('ul', 'menu-saves');
+    this.saves.setAttribute('aria-labelledby', heading.id);
+    this.empty = element('p', 'menu-empty');
+    this.empty.textContent = 'No hay partidas guardadas.';
+    this.dialog.append(title, actions, this.status, heading, this.saves, this.empty);
+    // Esc cierra el diálogo por su cuenta; venga de donde venga, la partida sigue.
+    this.dialog.addEventListener('close', () => {
+      this.confirming = null;
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      this.callbacks.onToggle(false);
+    });
+
+    root.append(opener, this.dialog);
+    root.hidden = false;
+  }
+
+  get isOpen(): boolean {
+    return this.dialog.open;
+  }
+
+  open(): void {
+    if (this.dialog.open) return;
+    this.say(this.unavailable ? `No se pueden guardar partidas: ${this.unavailable}.` : '');
+    this.saveButton.disabled = this.unavailable !== null;
+    this.dialog.showModal();
+    this.callbacks.onToggle(true);
+    void this.refresh();
+  }
+
+  close(): void {
+    if (this.dialog.open) this.dialog.close();
+  }
+
+  toggle(): void {
+    if (this.dialog.open) this.close();
+    else this.open();
+  }
+
+  private async save(): Promise<void> {
+    this.saveButton.disabled = true;
+    this.say('Guardando…');
+    try {
+      await this.callbacks.save();
+      this.say('Partida guardada.');
+    } catch (error) {
+      this.say(`No se ha podido guardar: ${saveErrorText(error)}.`);
+    }
+    this.saveButton.disabled = false;
+    await this.refresh();
+  }
+
+  private async remove(id: string): Promise<void> {
+    if (this.confirming !== id) {
+      this.confirming = id;
+      this.renderSaves();
+      return;
+    }
+    this.confirming = null;
+    try {
+      await this.callbacks.remove(id);
+      this.say('Partida borrada.');
+    } catch (error) {
+      this.say(`No se ha podido borrar: ${saveErrorText(error)}.`);
+    }
+    await this.refresh();
+  }
+
+  private async refresh(): Promise<void> {
+    if (this.unavailable) {
+      this.shown = [];
+    } else {
+      try {
+        this.shown = await this.callbacks.list();
+      } catch (error) {
+        this.shown = [];
+        this.say(`No se pueden leer las partidas guardadas: ${saveErrorText(error)}.`);
+      }
+    }
+    this.renderSaves();
+  }
+
+  private renderSaves(): void {
+    const items = this.shown.map((info) => {
+      const item = element('li', 'menu-save');
+      const text = element('div', 'menu-save-text');
+      const name = element('strong');
+      name.textContent = info.name;
+      const detail = element('span');
+      detail.textContent = saveDetail(info);
+      text.append(name, detail);
+      const load = button('Cargar');
+      load.addEventListener('click', () => {
+        this.say('Cargando…');
+        this.callbacks.load(info.id);
+      });
+      const confirming = this.confirming === info.id;
+      const remove = button(confirming ? 'Sí, borrar' : 'Borrar', 'menu-remove');
+      remove.classList.toggle('menu-remove-confirm', confirming);
+      remove.addEventListener('click', () => void this.remove(info.id));
+      item.append(text, load, remove);
+      return item;
+    });
+    this.saves.replaceChildren(...items);
+    this.empty.hidden = items.length > 0;
+  }
+
+  private say(text: string): void {
+    this.status.textContent = text;
+  }
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  return el;
+}
+
+function button(text: string, className?: string): HTMLButtonElement {
+  const el = element('button', className);
+  el.type = 'button';
+  el.textContent = text;
+  return el;
+}
