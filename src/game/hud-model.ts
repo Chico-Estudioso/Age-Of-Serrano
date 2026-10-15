@@ -1,4 +1,6 @@
 import { type Catalog, COMMAND_KEYS, type CommandKey } from '../data/catalog';
+import { populationCap, populationUsed, stock } from '../sim/economy';
+import type { Rules } from '../sim/rules';
 import type { World } from '../sim/world';
 
 export interface ResourceView {
@@ -36,7 +38,8 @@ export interface CommandView {
 /** Lo que muestra el HUD: datos planos, sin DOM, para poder probarlo sin navegador. */
 export interface HudModel {
   resources: ResourceView[];
-  population: number;
+  /** Plazas ocupadas y límite (Infinity si no hay límite). */
+  population: { used: number; cap: number };
   selection: SelectionView;
   /** Los 12 huecos de la botonera en orden de lectura (Q W E R / A S D F / Z X C V). */
   commands: (CommandView | null)[];
@@ -51,17 +54,23 @@ const decimal = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
 export function hudModel(
   world: World,
   catalog: Catalog,
+  rules: Rules,
   viewer: number,
   selected: readonly number[],
   available: (commandId: string) => boolean,
 ): HudModel {
   const ids = new Set(selected);
   const units = world.units.filter((u) => ids.has(u.id));
-  const own = world.units.filter((u) => u.owner === viewer);
+  const player = world.players.find((p) => p.id === viewer);
   return {
-    // Las cantidades llegan con la economía (Fase 3).
-    resources: catalog.resources.map((r) => ({ ...r, amount: 0 })),
-    population: own.length,
+    resources: catalog.resources.map((r) => ({
+      ...r,
+      amount: player ? Math.floor(stock(player, r.id)) : 0,
+    })),
+    population: {
+      used: populationUsed(world, rules, viewer),
+      cap: populationCap(rules),
+    },
     selection: selectionView(units, catalog),
     commands: commandSlots(units, catalog, available),
   };

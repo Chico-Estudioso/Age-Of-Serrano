@@ -1,4 +1,5 @@
 export * from './constants';
+export * from './economy';
 export * from './fog';
 export * from './rng';
 export * from './rules';

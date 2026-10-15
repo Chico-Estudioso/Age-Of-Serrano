@@ -60,3 +60,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Plantilla de personaje `art/aldeano/`: humano de cajas con skin de Minecraft, en Blockbench (`.bbmodel`) y en glTF, con "andar" y "reposo".
 - Las hojas de sprites ya no salen moteadas cuando una cara queda a medias entre dos colores de la paleta.
 - Guía para artistas (`docs/ARTISTAS.md`): pintar la skin, retocar hojas de sprites y modelos de Blockbench, con imágenes de la plantilla y la paleta para los editores de píxeles (`art/paleta.gpl`).
+- Fase 3: cada jugador tiene oro, madera y comida (iniciales en `src/data/economy.json` o en el mapa) y la población cuenta plazas ocupadas y máximas. El HUD muestra las cantidades reales y la población como "5/10", en rojo al llegar al máximo.

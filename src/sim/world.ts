@@ -19,7 +19,12 @@ export interface Player {
   name: string;
   /** Id del color de equipo (src/data/teams.json). */
   team: string;
+  /** Recursos que tiene, por id de recurso (src/data/resources.json). */
+  resources: Record<string, number>;
 }
+
+/** Jugador al crear la partida; sin `resources`, empieza con los de las reglas. */
+export type PlayerSetup = Omit<Player, 'resources'> & { resources?: Record<string, number> };
 
 export interface Unit {
   id: number;
@@ -84,7 +89,7 @@ export interface UnitSpawn {
 export interface WorldOptions {
   seed: number;
   map: MapState;
-  players: Player[];
+  players: PlayerSetup[];
   units?: UnitSpawn[];
   /** Niebla de guerra (activada por defecto). */
   fog?: boolean;
@@ -95,7 +100,10 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
     tick: 0,
     rng: seedRng(options.seed),
     map: { ...options.map, terrain: [...options.map.terrain], heights: [...options.map.heights] },
-    players: options.players.map((p) => ({ ...p })),
+    players: options.players.map((p) => ({
+      ...p,
+      resources: { ...(p.resources ?? rules.economy?.startingResources ?? {}) },
+    })),
     units: [],
     nextId: 1,
     fog: null,

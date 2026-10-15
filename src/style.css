@@ -193,6 +193,11 @@ body.started .version {
   transform: rotate(45deg);
 }
 
+/* Población al máximo: no se pueden entrenar más unidades. */
+.hud-population-full b {
+  color: #e07a5f;
+}
+
 .hud-population .hud-resource-icon {
   border-radius: 50% 50% 2px 2px;
   transform: none;
