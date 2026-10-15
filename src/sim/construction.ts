@@ -99,6 +99,7 @@ export function orderConstruct(
   const building = world.buildings.find((b) => b.id === buildingId);
   if (!building || building.built) return;
   const f = buildingFootprint(rules, building);
+  const center = footprintCenter(f);
   const others: Unit[] = [];
   for (const unit of units) {
     if (unit.owner !== building.owner || !canBuild(rules, unit.kind)) {
@@ -108,6 +109,8 @@ export function orderConstruct(
     const task: BuildTask = {
       type: 'build',
       building: building.id,
+      x: center.x,
+      y: center.y,
       phase: 'toSite',
       spot: -1,
       retries: 0,
@@ -117,7 +120,7 @@ export function orderConstruct(
   }
   if (others.length > 0) {
     for (const unit of others) unit.task = null;
-    orderMove(world, rules, others, footprintCenter(f));
+    orderMove(world, rules, others, center);
   }
 }
 

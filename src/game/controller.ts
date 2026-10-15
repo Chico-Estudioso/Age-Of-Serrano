@@ -1,6 +1,7 @@
 import type { InputAction } from '../input/types';
 import type { Camera } from '../render/camera';
 import { depthOf, mapToWorld, pickMap, TILE_HEIGHT, TILE_WIDTH } from '../render/iso';
+import { buildProblem, canBuild } from '../sim/construction';
 import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/fog';
 import {
   buildingFootprint,
@@ -11,7 +12,13 @@ import {
 import { heightAt } from '../sim/terrain';
 import type { Point } from '../sim/world';
 import { ControlGroups, DOUBLE_RECALL_MS } from './control-groups';
-import { TRAIN_PREFIX } from './hud-model';
+import {
+  BUILD_PREFIX,
+  CANCEL_COMMAND,
+  PLACE_COMMAND,
+  type PlacingState,
+  TRAIN_PREFIX,
+} from './hud-model';
 import {
   Selection,
   type SpriteBounds,
@@ -32,6 +39,13 @@ export interface MoveMarker {
 
 export const MARKER_LIFETIME_MS = 600;
 
+/** Edificio que se está colocando: tipo y casilla de su esquina superior. */
+export interface Placement {
+  kind: string;
+  x: number;
+  y: number;
+}
+
 /**
  * Traduce las acciones de entrada (docs/CONTROLS.md) a cámara, selección y
  * órdenes para la simulación. No dibuja nada: el render lee su estado.
@@ -44,6 +58,10 @@ export class Controller {
   readonly groups = new ControlGroups();
   private lastRecall = { group: 0, at: -Infinity };
   private lastIdle = 0;
+  /** Edificio que se está colocando (el fantasma), o null. */
+  placing: Placement | null = null;
+  /** La última acción fue con el dedo: cambia las instrucciones de colocar. */
+  private touch = false;
 
   constructor(
     private readonly session: GameSession,
@@ -54,6 +72,9 @@ export class Controller {
   ) {}
 
   handle(action: InputAction): void {
+    if (action.type === 'tap') this.touch = action.contextual;
+    else if (action.type === 'command') this.touch = false;
+    if (this.placing && this.handlePlacing(action)) return;
     switch (action.type) {
       case 'pan':
         this.camera.pan(action.dx, action.dy);
@@ -97,13 +118,137 @@ export class Controller {
 
   /** ¿Funciona ya esta orden de la botonera? (atacar-mover llega con el combate). */
   supports(commandId: string): boolean {
-    return commandId === 'parar' || commandId.startsWith(TRAIN_PREFIX);
+    return (
+      commandId === 'parar' ||
+      commandId === PLACE_COMMAND ||
+      commandId === CANCEL_COMMAND ||
+      commandId.startsWith(TRAIN_PREFIX) ||
+      commandId.startsWith(BUILD_PREFIX)
+    );
   }
 
   /** Ejecuta una orden de la botonera sobre la selección. */
   command(commandId: string): void {
     if (commandId === 'parar') this.stop();
+    else if (commandId === PLACE_COMMAND) this.confirmPlacing(false);
+    else if (commandId === CANCEL_COMMAND) this.cancelPlacing();
     else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
+    else if (commandId.startsWith(BUILD_PREFIX)) {
+      this.startPlacing(commandId.slice(BUILD_PREFIX.length));
+    }
+  }
+
+  /** Aldeanos propios elegidos que saben construir ese edificio (o cualquiera). */
+  private selectedBuilders(kind?: string): number[] {
+    const { world, rules } = this.session;
+    return world.units
+      .filter(
+        (u) => u.owner === this.viewer && this.selection.has(u.id) && canBuild(rules, u.kind, kind),
+      )
+      .map((u) => u.id);
+  }
+
+  /** Empieza a colocar un edificio: el fantasma sale en el centro de la pantalla. */
+  startPlacing(kind: string): void {
+    if (this.selectedBuilders(kind).length === 0) return;
+    this.placing = { kind, x: 0, y: 0 };
+    this.movePlacing(this.camera.viewWidth / 2, this.camera.viewHeight / 2);
+  }
+
+  /** Mueve el fantasma para que quede centrado en ese punto de pantalla. */
+  movePlacing(sx: number, sy: number): void {
+    if (!this.placing) return;
+    const f = this.footprintAt(this.placing.kind, sx, sy);
+    this.placing.x = f.x;
+    this.placing.y = f.y;
+  }
+
+  /** El ratón se mueve sobre el mapa sin pulsar: el fantasma lo sigue. */
+  hover(sx: number, sy: number): void {
+    if (!this.placing) return;
+    this.touch = false;
+    this.movePlacing(sx, sy);
+  }
+
+  /** Casillas del edificio centrado en un punto de pantalla. */
+  private footprintAt(kind: string, sx: number, sy: number): Footprint {
+    const p = this.mapPointAt(sx, sy);
+    const f = buildingFootprint(this.session.rules, { kind, x: 0, y: 0 });
+    return { ...f, x: Math.floor(p.x - f.w / 2 + 0.5), y: Math.floor(p.y - f.h / 2 + 0.5) };
+  }
+
+  /** Por qué no se puede construir donde está el fantasma (o null). */
+  placementProblem(): string | null {
+    const p = this.placing;
+    if (!p) return null;
+    const { world, rules } = this.session;
+    return buildProblem(world, rules, this.viewer, p.kind, p.x, p.y);
+  }
+
+  /** Lo que el HUD necesita saber del fantasma, o null si no se está colocando nada. */
+  placingState(): PlacingState | null {
+    if (!this.placing) return null;
+    return { kind: this.placing.kind, problem: this.placementProblem(), touch: this.touch };
+  }
+
+  /**
+   * Pone los cimientos donde está el fantasma y manda a construirlos a los
+   * aldeanos elegidos. Con `keep` sigue colocando otro igual. Devuelve si se pudo.
+   */
+  confirmPlacing(keep: boolean): boolean {
+    const p = this.placing;
+    if (!p || this.placementProblem()) return false;
+    const units = this.selectedBuilders(p.kind);
+    if (units.length === 0) {
+      this.placing = null;
+      return false;
+    }
+    this.session.queue({ type: 'build', player: this.viewer, units, kind: p.kind, x: p.x, y: p.y });
+    const c = footprintCenter(buildingFootprint(this.session.rules, p));
+    this.markers.push({ x: c.x, y: c.y, age: 0 });
+    if (!keep) this.placing = null;
+    return true;
+  }
+
+  cancelPlacing(): void {
+    this.placing = null;
+  }
+
+  /**
+   * Entrada mientras se coloca un edificio. Ratón: el fantasma sigue al ratón,
+   * clic construye y clic derecho cancela. Dedo: tocar o arrastrar mueve el
+   * fantasma y tocarlo otra vez construye. Devuelve si la acción era suya.
+   */
+  private handlePlacing(action: InputAction): boolean {
+    const p = this.placing!;
+    switch (action.type) {
+      case 'tap': {
+        if (!action.contextual) {
+          this.movePlacing(action.x, action.y);
+          this.confirmPlacing(action.additive);
+          return true;
+        }
+        const point = this.mapPointAt(action.x, action.y);
+        const f = buildingFootprint(this.session.rules, p);
+        const inside =
+          point.x >= f.x && point.x < f.x + f.w && point.y >= f.y && point.y < f.y + f.h;
+        if (inside) this.confirmPlacing(false);
+        else this.movePlacing(action.x, action.y);
+        return true;
+      }
+      case 'box':
+        this.movePlacing(action.x1, action.y1);
+        return true;
+      case 'command':
+        this.cancelPlacing();
+        return true;
+      case 'boxCancel':
+      case 'doubleTap':
+      case 'longPress':
+        return true;
+      default:
+        return false;
+    }
   }
 
   /** Entrena una unidad en el edificio elegido que la entrena y tiene menos cola. */
@@ -231,6 +376,8 @@ export class Controller {
       this.markers.shift();
     }
     this.selection.prune(this.aliveIds());
+    // Sin aldeanos elegidos que sepan construirlo, no hay nada que colocar.
+    if (this.placing && this.selectedBuilders(this.placing.kind).length === 0) this.placing = null;
   }
 
   /** Cómo se ven ahora las unidades: pies en píxeles de mundo y si el jugador las ve. */
@@ -349,9 +496,31 @@ export class Controller {
       return;
     }
     const structure = this.structureAt(sx, sy);
-    const node = structure && this.session.world.nodes.find((n) => n.id === structure.id);
+    const world = this.session.world;
+    const node = structure && world.nodes.find((n) => n.id === structure.id);
+    const site =
+      structure &&
+      world.buildings.find((b) => b.id === structure.id && b.owner === this.viewer && !b.built);
     if (node) this.orderGather(node.id);
+    else if (site && this.selectedBuilders().length > 0) this.orderConstruct(site.id);
     else this.orderMoveTo(this.mapPointAt(sx, sy));
+  }
+
+  /** Manda la selección propia a construir unos cimientos propios (los que no saben, van hasta ellos). */
+  orderConstruct(buildingId: number): void {
+    const { world, rules } = this.session;
+    const building = world.buildings.find((b) => b.id === buildingId);
+    const ids = new Set(this.selection.list());
+    const units = world.units.filter((u) => ids.has(u.id) && u.owner === this.viewer);
+    if (!building || units.length === 0) return;
+    this.session.queue({
+      type: 'construct',
+      player: this.viewer,
+      units: units.map((u) => u.id),
+      building: building.id,
+    });
+    const center = footprintCenter(buildingFootprint(rules, building));
+    this.markers.push({ x: center.x, y: center.y, age: 0 });
   }
 
   /** ¿Hay en la selección alguna unidad propia que sepa recoger (y, por tanto, cazar)? */

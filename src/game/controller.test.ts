@@ -282,6 +282,116 @@ describe('Controller', () => {
       expect(center.queue).toEqual([]);
     });
 
+    it('construir con el ratón: el fantasma sigue al ratón y el clic pone los cimientos', () => {
+      const { controller, session, camera } = withStructures();
+      controller.selection.set([7]);
+      expect(controller.supports('construir:casa')).toBe(true);
+      controller.command('construir:casa');
+      expect(controller.placing).toMatchObject({ kind: 'casa' });
+      const s = focusTiles(camera, session, 10, 12);
+      controller.hover(s.x, s.y);
+      // La casa (2 x 2) queda centrada en el ratón.
+      expect(controller.placing).toEqual({ kind: 'casa', x: 9, y: 11 });
+      expect(controller.placingState()).toEqual({ kind: 'casa', problem: null, touch: false });
+      controller.handle(tap(s.x, s.y));
+      expect(controller.placing).toBeNull();
+      session.advance(50);
+      const site = session.world.buildings.at(-1)!;
+      expect(site).toMatchObject({ kind: 'casa', x: 9, y: 11, built: false, owner: 1 });
+      expect(session.world.units.find((u) => u.id === 7)?.task).toMatchObject({
+        type: 'build',
+        building: site.id,
+      });
+      expect(session.world.players[0]!.resources.madera).toBe(200 - 25);
+    });
+
+    it('con mayúsculas se siguen poniendo; clic derecho deja de colocar', () => {
+      const { controller, session, camera } = withStructures();
+      controller.selection.set([7]);
+      controller.command('construir:casa');
+      const s = focusTiles(camera, session, 10, 12);
+      controller.handle(tap(s.x, s.y, false, true));
+      expect(controller.placing).not.toBeNull();
+      controller.handle({ type: 'command', x: s.x, y: s.y });
+      expect(controller.placing).toBeNull();
+      session.advance(50);
+      // El clic derecho solo canceló: el aldeano sigue con la casa.
+      expect(session.world.units.find((u) => u.id === 7)?.task).toMatchObject({ type: 'build' });
+    });
+
+    it('construir con el dedo: tocar mueve el fantasma y tocarlo otra vez construye', () => {
+      const { controller, session, camera } = withStructures();
+      controller.selection.set([7]);
+      focusTiles(camera, session, 10, 12);
+      controller.command('construir:casa');
+      // Sale en el centro de la pantalla.
+      expect(controller.placing).toEqual({ kind: 'casa', x: 9, y: 11 });
+      const far = camera.worldToScreen(mapToWorld(14.5, 14.5).x, mapToWorld(14.5, 14.5).y);
+      controller.handle(tap(far.x, far.y, true));
+      expect(controller.placing).toEqual({ kind: 'casa', x: 14, y: 14 });
+      expect(controller.placingState()?.touch).toBe(true);
+      // Arrastrar también lo mueve, sin hacer caja de selección.
+      const near = camera.worldToScreen(mapToWorld(13, 15).x, mapToWorld(13, 15).y);
+      controller.handle({
+        type: 'box',
+        x0: far.x,
+        y0: far.y,
+        x1: near.x,
+        y1: near.y,
+        additive: false,
+        final: false,
+      });
+      expect(controller.box).toBeNull();
+      expect(controller.placing).toEqual({ kind: 'casa', x: 12, y: 14 });
+      controller.handle(tap(near.x, near.y, true));
+      expect(controller.placing).toBeNull();
+      session.advance(50);
+      expect(session.world.buildings.at(-1)).toMatchObject({ kind: 'casa', x: 12, y: 14 });
+    });
+
+    it('encima del centro urbano no se puede: dice por qué y no pone nada', () => {
+      const { controller, session, camera } = withStructures();
+      controller.selection.set([7]);
+      controller.command('construir:casa');
+      const s = focusTiles(camera, session, 3.5, 10.5);
+      controller.hover(s.x, s.y);
+      expect(controller.placementProblem()).toMatch(/pisa otro edificio/);
+      controller.handle(tap(s.x, s.y));
+      expect(controller.placing).not.toBeNull();
+      session.advance(50);
+      expect(session.world.buildings).toHaveLength(1);
+    });
+
+    it('sin aldeanos elegidos no se coloca nada', () => {
+      const { controller } = withStructures();
+      controller.selection.set([1]);
+      controller.command('construir:casa');
+      expect(controller.placing).toBeNull();
+      controller.selection.set([7]);
+      controller.command('construir:casa');
+      controller.selection.clear();
+      controller.update(16);
+      expect(controller.placing).toBeNull();
+    });
+
+    it('clic derecho en unos cimientos propios con un aldeano: a construirlos', () => {
+      const { controller, session, camera } = withStructures();
+      session.queue({ type: 'build', player: 1, units: [7], kind: 'casa', x: 9, y: 11 });
+      session.advance(50);
+      const site = session.world.buildings.at(-1)!;
+      const helper = spawnUnit(session.world, session.rules, {
+        owner: 1,
+        kind: 'aldeano',
+        x: 6.5,
+        y: 12.5,
+      });
+      controller.selection.set([helper.id]);
+      const s = focusTiles(camera, session, 10, 12);
+      controller.handle({ type: 'command', x: s.x, y: s.y });
+      session.advance(50);
+      expect(helper.task).toMatchObject({ type: 'build', building: site.id });
+    });
+
     it('con el dedo y sin unidades elegidas, tocar un recurso lo selecciona', () => {
       const { controller, session, camera } = withStructures();
       const tree = focusTiles(camera, session, 12.5, 5.5);

@@ -1,4 +1,5 @@
 import { Container, Graphics, type Spritesheet } from 'pixi.js';
+import { workNeeded } from '../sim/construction';
 import { EXPLORED, HIDDEN, VISIBLE, visibilityAt } from '../sim/fog';
 import type { Rules } from '../sim/rules';
 import {
@@ -23,12 +24,26 @@ export interface StructureLooks {
 }
 
 const RING_COLOR = 0xf1e6c4;
+/** Tierra removida bajo unos cimientos. */
+const SITE_COLOR = 0x7a5a3a;
 /** Lo explorado que no se ve ahora, oscurecido como el terreno. */
 const FOGGED = Math.round(FOG_BRIGHTNESS[EXPLORED] * 255) * 0x010101;
 
 interface Tracked {
   node: Container;
   ring: Graphics;
+  sprite: LayeredSprite;
+  /** Mientras son cimientos: el edificio en transparente y lo construido que va subiendo. */
+  site: Site | null;
+}
+
+interface Site {
+  ground: Graphics;
+  faded: LayeredSprite;
+  mask: Graphics;
+  /** Lo que se ve del sprite respecto a sus pies (px). */
+  bounds: { x: number; y: number; w: number; h: number };
+  progress: number;
 }
 
 /**
@@ -50,7 +65,14 @@ export class StructuresView {
    */
   sync(world: World, rules: Rules, viewer?: number, selected?: { has(id: number): boolean }): void {
     const alive = new Set<number>();
-    const show = (id: number, kind: string, owner: number, f: Footprint): void => {
+    /** `progress`: de 0 a 1 mientras son cimientos; undefined si está acabado o es un nodo. */
+    const show = (
+      id: number,
+      kind: string,
+      owner: number,
+      f: Footprint,
+      progress?: number,
+    ): void => {
       alive.add(id);
       let entry = this.tracked.get(id);
       if (!entry) {
@@ -69,8 +91,12 @@ export class StructuresView {
       entry.node.visible = seen !== HIDDEN;
       entry.node.tint = seen === EXPLORED ? FOGGED : 0xffffff;
       entry.ring.visible = selected?.has(id) ?? false;
+      this.updateSite(entry, kind, owner, f, progress);
     };
-    for (const b of world.buildings) show(b.id, b.kind, b.owner, buildingFootprint(rules, b));
+    for (const b of world.buildings) {
+      const progress = b.built ? undefined : b.work / workNeeded(rules, b.kind);
+      show(b.id, b.kind, b.owner, buildingFootprint(rules, b), progress);
+    }
     for (const n of world.nodes) show(n.id, n.kind, 0, nodeFootprint(rules, n));
 
     for (const [id, entry] of this.tracked) {
@@ -95,7 +121,68 @@ export class StructuresView {
     ring.visible = false;
     const node = new Container();
     node.addChild(ring, sprite);
-    return { node, ring };
+    return { node, ring, sprite, site: null };
+  }
+
+  /**
+   * Cimientos: tierra en sus casillas, el edificio en transparente y la parte
+   * construida en color, que sube desde el suelo con el trabajo hecho.
+   */
+  private updateSite(
+    entry: Tracked,
+    kind: string,
+    owner: number,
+    f: Footprint,
+    progress: number | undefined,
+  ): void {
+    if (progress === undefined) {
+      if (entry.site) {
+        entry.sprite.mask = null;
+        entry.sprite.visible = true;
+        entry.site.ground.destroy();
+        entry.site.faded.destroy({ children: true });
+        entry.site.mask.destroy();
+        entry.site = null;
+      }
+      return;
+    }
+    if (!entry.site) {
+      const spriteId = this.looks.spriteOf[kind] ?? kind;
+      const sheet = this.looks.sheets[spriteId]!;
+      const corner = (x: number, y: number) => mapToWorld(x - f.w / 2, y - f.h / 2);
+      const points = [corner(0, 0), corner(f.w, 0), corner(f.w, f.h), corner(0, f.h)];
+      const ground = new Graphics()
+        .poly(points.flatMap((p) => [p.x, p.y]))
+        .fill({ color: SITE_COLOR, alpha: 0.55 });
+      const faded = new LayeredSprite(sheet, spriteId, this.looks.colorOf[owner] ?? '#ffffff');
+      faded.play(Object.keys(atlasMeta(sheet).fps)[0] ?? 'quieto', 'S');
+      faded.alpha = 0.3;
+      const mask = new Graphics();
+      const local = entry.sprite.getLocalBounds();
+      const bounds = atlasMeta(sheet).bounds ?? {
+        x: local.x,
+        y: local.y,
+        w: local.width,
+        h: local.height,
+      };
+      entry.node.addChildAt(ground, 0);
+      entry.node.addChildAt(faded, entry.node.getChildIndex(entry.sprite));
+      entry.node.addChild(mask);
+      entry.sprite.mask = mask;
+      entry.site = { ground, faded, mask, bounds, progress: -1 };
+    }
+    const site = entry.site;
+    // A centésimas: no hace falta redibujar la máscara en cada tick.
+    const shown = Math.floor(Math.min(progress, 1) * 100) / 100;
+    if (shown === site.progress) return;
+    site.progress = shown;
+    const b = site.bounds;
+    const h = Math.max(1, Math.round(b.h * shown));
+    site.mask
+      .clear()
+      .rect(b.x - 1, b.y + b.h - h, b.w + 2, h + 1)
+      .fill(0xffffff);
+    entry.sprite.visible = shown > 0;
   }
 }
 

@@ -178,6 +178,27 @@ body.started .version {
   font-size: 1.05rem;
 }
 
+/* Instrucciones al colocar un edificio: arriba en el centro, debajo de la barra de recursos. */
+.hud-hint {
+  left: 50%;
+  top: calc(max(env(safe-area-inset-top), 8px) + 52px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  max-width: calc(100vw - 2 * var(--gap));
+  padding: 6px 14px;
+  font-size: 0.95rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hud-hint-reason {
+  color: #f08a6c;
+  font-size: 0.85rem;
+}
+
 .hud-resource {
   display: inline-flex;
   gap: 6px;

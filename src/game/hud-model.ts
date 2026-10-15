@@ -1,5 +1,6 @@
 import { type Catalog, COMMAND_KEYS, type CommandKey, kindName } from '../data/catalog';
-import { populationCap, populationUsed, stock } from '../sim/economy';
+import { canBuild, workNeeded } from '../sim/construction';
+import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
 import { hasRoomFor, trainProblem } from '../sim/production';
 import type { Rules } from '../sim/rules';
 import type { BuildTask, GatherTask, World } from '../sim/world';
@@ -59,6 +60,25 @@ export interface QueueItemView {
 
 /** Prefijo de las órdenes de entrenar de la botonera de un edificio: `entrenar:<unidad>`. */
 export const TRAIN_PREFIX = 'entrenar:';
+/** Prefijo de las órdenes de construir de la botonera de un aldeano: `construir:<edificio>`. */
+export const BUILD_PREFIX = 'construir:';
+/** Mientras se elige dónde construir: poner los cimientos donde está el fantasma, o no construir. */
+export const PLACE_COMMAND = 'colocar';
+export const CANCEL_COMMAND = 'cancelar';
+
+/** Edificio que se está colocando: tipo, por qué no se puede ahí (o null) y si se usa el dedo. */
+export interface PlacingState {
+  kind: string;
+  problem: string | null;
+  touch: boolean;
+}
+
+/** Aviso de arriba mientras se coloca un edificio. */
+export interface PlacementHint {
+  text: string;
+  /** Por qué no se puede construir donde está ahora, o null. */
+  problem: string | null;
+}
 
 /** Lo que muestra el HUD: datos planos, sin DOM, para poder probarlo sin navegador. */
 export interface HudModel {
@@ -68,6 +88,8 @@ export interface HudModel {
   selection: SelectionView;
   /** Los 12 huecos de la botonera en orden de lectura (Q W E R / A S D F / Z X C V). */
   commands: (CommandView | null)[];
+  /** Instrucciones mientras se coloca un edificio; null si no. */
+  placement: PlacementHint | null;
 }
 
 const decimal = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
@@ -83,6 +105,7 @@ export function hudModel(
   viewer: number,
   selected: readonly number[],
   available: (commandId: string) => boolean,
+  placing: PlacingState | null = null,
 ): HudModel {
   const ids = new Set(selected);
   const units = world.units.filter((u) => ids.has(u.id));
@@ -99,11 +122,86 @@ export function hudModel(
       cap: populationCap(world, rules, viewer),
     },
     selection: selectionView(world, rules, viewer, units, buildings, nodes, catalog),
-    commands:
-      units.length > 0
-        ? commandSlots(units, catalog, available)
+    commands: placing
+      ? placingSlots(placing)
+      : units.length > 0
+        ? withBuildSlots(
+            world,
+            rules,
+            viewer,
+            units,
+            catalog,
+            commandSlots(units, catalog, available),
+          )
         : trainSlots(world, rules, viewer, buildings, catalog),
+    placement: placing ? placementHint(placing, catalog) : null,
   };
+}
+
+function placementHint(placing: PlacingState, catalog: Catalog): PlacementHint {
+  const name = kindName(catalog, placing.kind);
+  const how = placing.touch
+    ? 'toca donde la quieras y otra vez encima para construir'
+    : 'clic para construir (con mayúsculas, varias); clic derecho o Esc para cancelar';
+  return { text: `${name}: ${how}`, problem: placing.problem };
+}
+
+/** Botonera mientras se coloca: construir aquí (Q) y cancelar (V). */
+function placingSlots(placing: PlacingState): (CommandView | null)[] {
+  return COMMAND_KEYS.map((key, slot) => {
+    if (slot === 0) {
+      return {
+        key,
+        id: PLACE_COMMAND,
+        name: 'Construir aquí',
+        help: 'poner los cimientos donde está el edificio',
+        enabled: placing.problem === null,
+      };
+    }
+    if (slot === COMMAND_KEYS.length - 1) {
+      return { key, id: CANCEL_COMMAND, name: 'Cancelar', help: 'no construir', enabled: true };
+    }
+    return null;
+  });
+}
+
+/**
+ * Añade a la botonera de unas unidades propias un botón por edificio que saben
+ * construir, con lo que cuesta, en los huecos libres desde la Q.
+ */
+function withBuildSlots(
+  world: World,
+  rules: Rules,
+  viewer: number,
+  units: World['units'],
+  catalog: Catalog,
+  slots: (CommandView | null)[],
+): (CommandView | null)[] {
+  const kinds: string[] = [];
+  for (const unit of units) {
+    if (unit.owner !== viewer || !canBuild(rules, unit.kind)) continue;
+    for (const kind of catalog.units[unit.kind]?.builds ?? []) {
+      if (!kinds.includes(kind)) kinds.push(kind);
+    }
+  }
+  const player = world.players.find((p) => p.id === viewer);
+  const out = [...slots];
+  let slot = 0;
+  for (const kind of kinds) {
+    while (slot < out.length && out[slot]) slot++;
+    const building = catalog.buildings[kind];
+    if (slot >= out.length || !building) break;
+    const cost = costText(building.cost ?? {}, catalog);
+    out[slot] = {
+      key: COMMAND_KEYS[slot]!,
+      id: `${BUILD_PREFIX}${kind}`,
+      name: building.name,
+      help: `construir (${cost}, ${decimal.format(building.buildTime ?? 0)} s)`,
+      detail: cost,
+      enabled: player !== undefined && canAfford(player, building.cost ?? {}),
+    };
+  }
+  return out;
 }
 
 /** Botonera de un edificio propio: un botón por unidad que entrena, con lo que cuesta. */
@@ -114,7 +212,7 @@ function trainSlots(
   buildings: World['buildings'],
   catalog: Catalog,
 ): (CommandView | null)[] {
-  const building = buildings.find((b) => b.owner === viewer);
+  const building = buildings.find((b) => b.owner === viewer && b.built);
   const trains = building ? (catalog.buildings[building.kind]?.trains ?? []) : [];
   return COMMAND_KEYS.map((key, slot) => {
     const kind = trains[slot];
@@ -156,6 +254,18 @@ function selectionView(
     const building = buildings[0]!;
     const type = catalog.buildings[building.kind];
     const stats: StatView[] = [];
+    if (!building.built) {
+      const done = Math.floor((building.work / workNeeded(rules, building.kind)) * 100);
+      stats.push({ label: 'Construcción', value: `${Math.min(done, 99)} %` });
+      return {
+        type: 'single',
+        id: building.id,
+        kind: building.kind,
+        name: kindName(catalog, building.kind),
+        owner: building.owner,
+        stats,
+      };
+    }
     if (type?.population) stats.push({ label: 'Población', value: `+${type.population}` });
     if (type?.dropSite.length) {
       const names = type.dropSite.map(

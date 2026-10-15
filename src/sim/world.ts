@@ -87,6 +87,9 @@ export interface GatherTask {
 export interface BuildTask {
   type: 'build';
   building: number;
+  /** Centro del edificio (para mirar hacia él). */
+  x: number;
+  y: number;
   /** Yendo a los cimientos o construyendo. */
   phase: 'toSite' | 'building';
   /** Casilla junto al edificio a la que va (i + j * ancho del mapa), o -1. */
