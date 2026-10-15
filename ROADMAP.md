@@ -71,7 +71,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] IA básica con dificultades
 - [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo)
 - [ ] Efectos de sonido y música básicos, con volumen
-- [ ] Menú de escaramuza contra la IA, con victoria y derrota
+- [ ] Menú de escaramuza contra la IA, con victoria y derrota (mapas del generador `tools/maps/generate.ts`, con tamaño y semilla)
 - [ ] Simulaciones IA vs IA de equilibrio
 
 ## Fase 5: Datos y editor de niveles (escritorio)
@@ -112,7 +112,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Login obligatorio con cuentas que da el autor (Firebase Auth, gratis en Spark) para restringir la URL
 
 ## Pendiente de validar en iPad real
-- [ ] Rendimiento con 300 unidades: abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
+- [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] Audio tras el primer toque
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
 - [ ] Guardado e IndexedDB tras reiniciar

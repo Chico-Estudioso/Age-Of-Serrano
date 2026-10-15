@@ -34,4 +34,5 @@ La emulación de WebKit no sustituye a un iPad real.
 
 - `?debug` en la URL (o la tecla F3) muestra FPS, coste medio del tick, número de unidades, unidades esperando su camino y número de tick.
 - `?estres=N` añade N soldados (hasta 1000) repartidos entre los jugadores, con órdenes continuas, y activa el panel. Ejemplo: https://age-of-serrano.web.app/?estres=300
+- `?mapa=prueba` usa el mapa pequeño de 32 x 32 en lugar del grande (Valle, 96 x 96). Los tests e2e lo usan siempre, salvo el de arranque, que comprueba que sin `?mapa=` sale Valle.
 - El presupuesto del tick es holgado a propósito (unas 2,5 veces lo medido en el peor mapa) para que el test no falle en máquinas de CI lentas; si algún día se acerca, hay que optimizar antes de seguir.

@@ -5,7 +5,7 @@ test.describe('HUD', () => {
   test('aparece al empezar con los recursos iniciales y la población ocupada y máxima', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/?mapa=prueba');
     await expect(page.locator('#hud')).toBeHidden();
     await startGame(page);
     const resources = page.getByRole('status', { name: 'Recursos' });

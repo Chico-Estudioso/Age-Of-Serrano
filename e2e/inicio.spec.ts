@@ -8,7 +8,10 @@ test.describe('pantalla de inicio', () => {
     await expect(page.locator('#version')).toHaveText(/^v\d+\.\d+\.\d+ · /);
   });
 
-  test('al tocar arranca la partida y desbloquea el audio', async ({ page, browserName }) => {
+  test('al tocar arranca la partida en Valle y desbloquea el audio', async ({
+    page,
+    browserName,
+  }) => {
     await page.goto('/');
     const start = page.getByRole('button', { name: 'Toca para empezar' });
     if (test.info().project.use.hasTouch) await start.tap();
@@ -21,6 +24,8 @@ test.describe('pantalla de inicio', () => {
     const box = await canvas.boundingBox();
     expect(box?.width).toBeGreaterThan(300);
     expect(box?.height).toBeGreaterThan(300);
+    // Sin ?mapa=, el mapa grande (los demás tests usan el de prueba, de 32 x 32).
+    await expect(page.locator('#game')).toHaveAttribute('data-map', 'valle');
 
     // El audio real en iPad se valida a mano (docs/IPAD_CHECKLIST.md).
     // En Linux sin tarjeta de sonido, WebKit puede no llegar a "running".
@@ -52,7 +57,7 @@ test.describe('PWA', () => {
       browserName !== 'chromium',
       'Playwright solo inspecciona service workers en Chromium',
     );
-    await page.goto('/');
+    await page.goto('/?mapa=prueba');
     // "ready" se resuelve con el worker aún activándose: esperamos a que termine.
     const state = await page.evaluate(async () => {
       const reg = await navigator.serviceWorker.ready;
@@ -67,7 +72,7 @@ test.describe('PWA', () => {
 
 test.describe('modo de estrés', () => {
   test('?estres=300 añade 300 unidades y muestra el panel de depuración', async ({ page }) => {
-    await page.goto('/?estres=300');
+    await page.goto('/?mapa=prueba&estres=300');
     const start = page.getByRole('button', { name: 'Toca para empezar' });
     if (test.info().project.use.hasTouch) await start.tap();
     else await start.click();

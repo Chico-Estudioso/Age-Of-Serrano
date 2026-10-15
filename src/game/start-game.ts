@@ -1,7 +1,7 @@
 import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
 import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
 import { mapToWorldOptions, parseMap } from '../data/map-format';
-import prueba from '../data/maps/prueba.json';
+import { MAPS, mapIdFrom } from '../data/maps';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import { edgePan, GestureRecognizer } from '../input/gestures';
@@ -49,7 +49,7 @@ function byIdOrThrow(id: string): HTMLElement {
   return el;
 }
 
-/** Arranca una partida en el mapa de prueba y la dibuja en `host`. */
+/** Arranca una partida en el mapa que pide la dirección (`?mapa=`) y la dibuja en `host`. */
 export async function startGame(host: HTMLElement): Promise<GameSession> {
   const app = new Application();
   await app.init({
@@ -63,7 +63,9 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
   });
   host.appendChild(app.canvas);
 
-  const map = parseMap(prueba);
+  const mapId = mapIdFrom(location.search);
+  const map = parseMap(MAPS[mapId]);
+  host.dataset.map = mapId;
   const rules = rulesFrom(CATALOG);
   const created = createWorld(mapToWorldOptions(map, 2026), rules);
   // ?estres=N añade N unidades para medir el rendimiento (docs/IPAD_CHECKLIST.md).
