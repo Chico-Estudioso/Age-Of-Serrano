@@ -1,5 +1,7 @@
 import './style.css';
 import { unlockAudio } from './audio/unlock';
+import { openIndexedDbSaves } from './game/idb-saves';
+import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
 import { startGame } from './game/start-game';
 import { setupUpdatePrompt } from './ui/update-prompt';
 
@@ -13,20 +15,82 @@ const body = document.body;
 byId('version').textContent = __APP_VERSION__;
 setupUpdatePrompt(byId('update'));
 
-byId<HTMLButtonElement>('start').addEventListener(
-  'click',
-  () => {
-    // El audio se desbloquea dentro del propio toque (requisito de Safari).
-    const audio = unlockAudio();
-    body.dataset.audio = audio?.state ?? 'no-disponible';
-    audio?.addEventListener('statechange', () => {
-      body.dataset.audio = audio.state;
-    });
+const start = byId<HTMLButtonElement>('start');
+const resume = byId<HTMLButtonElement>('continue');
+const notice = byId('start-notice');
+const saves = openIndexedDbSaves();
 
-    body.classList.add('started');
-    void startGame(byId('game')).then(() => {
-      body.dataset.scene = 'partida';
-    });
-  },
-  { once: true },
-);
+// `?cargar=<id>` (lo pone el menú de la partida al cargar) sigue esa partida; si no,
+// "Continuar partida" sigue la última que se guardó.
+let loadId = new URLSearchParams(location.search).get('cargar');
+let latestId: string | null = null;
+const wanted = loadId !== null;
+if (wanted) start.textContent = 'Toca para cargar la partida';
+const ready = saves
+  .then((store) => store.list())
+  .then(
+    (list) => {
+      if (loadId && !list.some((s) => s.id === loadId)) forget('Esa partida ya no está guardada.');
+      latestId = wanted ? null : (list[0]?.id ?? null);
+      resume.hidden = latestId === null;
+    },
+    (error: unknown) => {
+      if (loadId) forget(`No se pueden cargar partidas: ${saveErrorText(error)}.`);
+    },
+  );
+
+/** Deja de cargar la partida de `?cargar=`: el botón vuelve a empezar una nueva. */
+function forget(why: string): void {
+  loadId = null;
+  start.textContent = 'Toca para empezar';
+  say(why);
+  history.replaceState(null, '', loadUrl(location.href, null));
+}
+
+let starting = false;
+
+/** Empieza una partida nueva o, con `pick`, la guardada que diga. */
+function begin(pick: () => string | null): void {
+  if (starting) return;
+  starting = true;
+  // El audio se desbloquea dentro del propio toque (requisito de Safari).
+  const audio = unlockAudio();
+  body.dataset.audio = audio?.state ?? 'no-disponible';
+  audio?.addEventListener('statechange', () => {
+    body.dataset.audio = audio.state;
+  });
+
+  void (async () => {
+    await ready;
+    const id = pick();
+    let load: SavedGame | null = null;
+    try {
+      if (id) load = await (await saves).get(id);
+      if (id && !load) throw new Error('ya no está guardada');
+      body.classList.add('started');
+      await startGame(byId('game'), { saves, load });
+    } catch (error) {
+      // Lo que falla al cargar falla antes de dibujar nada: se vuelve a la portada.
+      if (!id) throw error;
+      body.classList.remove('started');
+      if (id === latestId) {
+        latestId = null;
+        resume.hidden = true;
+      }
+      forget(`No se ha podido cargar la partida: ${saveErrorText(error)}.`);
+      starting = false;
+      return;
+    }
+    // La dirección vuelve a ser la de siempre: recargar no carga otra vez la partida.
+    if (wanted) history.replaceState(null, '', loadUrl(location.href, null));
+    body.dataset.scene = 'partida';
+  })();
+}
+
+function say(text: string): void {
+  notice.textContent = text;
+  notice.hidden = false;
+}
+
+start.addEventListener('click', () => begin(() => loadId));
+resume.addEventListener('click', () => begin(() => latestId));

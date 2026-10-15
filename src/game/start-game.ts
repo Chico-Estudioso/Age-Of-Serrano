@@ -21,8 +21,9 @@ import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/fog';
 import { navGrid, passableTile } from '../sim/nav';
 import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
 import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
-import { createWorld, spawnUnit } from '../sim/world';
+import { createWorld, spawnUnit, type World } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
+import { GameMenu } from '../ui/game-menu';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
 import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
@@ -30,6 +31,14 @@ import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { hudModel } from './hud-model';
 import type { SpriteBounds } from './selection';
+import {
+  loadSavedWorld,
+  loadUrl,
+  newSave,
+  type SavedGame,
+  type SaveStore,
+  saveErrorText,
+} from './saves';
 import { GameSession } from './session';
 import { stressCountFrom, stressSpawns } from './stress';
 
@@ -50,8 +59,35 @@ function byIdOrThrow(id: string): HTMLElement {
   return el;
 }
 
-/** Arranca una partida en el mapa que pide la dirección (`?mapa=`) y la dibuja en `host`. */
-export async function startGame(host: HTMLElement): Promise<GameSession> {
+export interface StartOptions {
+  /** Dónde se guardan las partidas; si falla, el menú dice por qué no se puede guardar. */
+  saves: Promise<SaveStore>;
+  /** Partida guardada que seguir; si no hay, una nueva en el mapa de `?mapa=`. */
+  load?: SavedGame | null;
+}
+
+/**
+ * Arranca una partida y la dibuja en `host`: la guardada que se pida o una nueva en el
+ * mapa que pide la dirección (`?mapa=`). Si la guardada no se puede cargar, falla
+ * antes de tocar la pantalla.
+ */
+export async function startGame(host: HTMLElement, options: StartOptions): Promise<GameSession> {
+  const rules = rulesFrom(CATALOG);
+  const load = options.load ?? null;
+  let created: World;
+  let mapInfo: { id: string; name: string };
+  if (load) {
+    created = loadSavedWorld(load, rules);
+    mapInfo = { id: load.mapId, name: load.name };
+  } else {
+    const mapId = mapIdFrom(location.search);
+    const parsed = parseMap(MAPS[mapId]);
+    created = createWorld(mapToWorldOptions(parsed, 2026), rules);
+    mapInfo = { id: mapId, name: parsed.name };
+  }
+  const map = created.map;
+  host.dataset.map = mapInfo.id;
+
   const app = new Application();
   await app.init({
     resizeTo: window,
@@ -64,13 +100,8 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
   });
   host.appendChild(app.canvas);
 
-  const mapId = mapIdFrom(location.search);
-  const map = parseMap(MAPS[mapId]);
-  host.dataset.map = mapId;
-  const rules = rulesFrom(CATALOG);
-  const created = createWorld(mapToWorldOptions(map, 2026), rules);
   // ?estres=N añade N unidades para medir el rendimiento (docs/IPAD_CHECKLIST.md).
-  const stress = stressCountFrom(location.search);
+  const stress = load ? 0 : stressCountFrom(location.search);
   if (stress > 0) {
     const grid = navGrid(created, rules, 'land');
     const free = (x: number, y: number) => passableTile(grid, Math.floor(x), Math.floor(y));
@@ -141,10 +172,12 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     app.screen.height,
     mapBounds(map),
     undefined,
-    dpr >= 2 ? 0.5 : 1,
+    load?.view?.zoom ?? (dpr >= 2 ? 0.5 : 1),
   );
   const home = session.world.units.filter((u) => u.owner === session.world.players[0]?.id);
-  if (home.length > 0) {
+  if (load?.view) {
+    camera.centerOn(load.view.x, load.view.y);
+  } else if (home.length > 0) {
     const cx = home.reduce((sum, u) => sum + u.x, 0) / home.length;
     const cy = home.reduce((sum, u) => sum + u.y, 0) / home.length;
     const p = mapToWorld(cx, cy, heightAt(session.world.map, cx, cy));
@@ -192,6 +225,34 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     portraitOf,
   );
   hud.visible = true;
+
+  // Menú de la partida (pausa, guardar y cargar). Cargar abre la página otra vez con
+  // `?cargar=`: así se empieza de cero, sin restos de la partida de ahora.
+  const saves = await options.saves.then(
+    (store) => ({ store, problem: null }),
+    (error: unknown) => ({ store: null, problem: saveErrorText(error) }),
+  );
+  const menu = new GameMenu(
+    byIdOrThrow('menu'),
+    {
+      onToggle: (open) => {
+        session.paused = open;
+        host.dataset.paused = String(open);
+      },
+      save: async () => {
+        if (!saves.store) throw new Error(saves.problem ?? 'no hay dónde guardar');
+        const view = { x: camera.x, y: camera.y, zoom: camera.zoom };
+        await saves.store.put(newSave(session.world, mapInfo, Date.now(), view));
+        // Que el navegador no borre las partidas por falta de espacio (Safari, sobre todo).
+        void navigator.storage?.persist?.().catch(() => false);
+      },
+      list: () => saves.store?.list() ?? Promise.resolve([]),
+      load: (id) => location.assign(loadUrl(location.href, id)),
+      remove: (id) => saves.store?.remove(id) ?? Promise.resolve(),
+    },
+    saves.problem,
+  );
+  host.dataset.paused = 'false';
 
   const minimap = new Minimap(byIdOrThrow('hud'), map.width, map.height, {
     onCenter: (wx, wy) => camera.centerOn(wx, wy),
@@ -251,6 +312,12 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     },
     (key, mods) => {
       // Atajos de docs/CONTROLS.md.
+      if (key === 'F10') {
+        menu.toggle();
+        return true;
+      }
+      // Con el menú abierto las teclas son del diálogo (Esc lo cierra él solo).
+      if (menu.isOpen) return false;
       if (key === 'Escape') {
         // Primero deja de colocar o de elegir un sitio; si no, quita la selección.
         if (controller.placing || controller.targeting) controller.cancelPlacing();
@@ -325,12 +392,12 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     const seconds = ticker.deltaMS / 1000;
     let sx = 0;
     let sy = 0;
-    if (input.mouse.inside) {
+    if (input.mouse.inside && !menu.isOpen) {
       const edge = edgePan(input.mouse.x, input.mouse.y, app.screen.width, app.screen.height);
       sx += edge.dx;
       sy += edge.dy;
     }
-    for (const key of input.keys) {
+    for (const key of menu.isOpen ? [] : input.keys) {
       const dir = ARROWS[key];
       if (dir) {
         sx += dir[0];

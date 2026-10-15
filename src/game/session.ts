@@ -12,6 +12,8 @@ export class GameSession {
   private accumulator = 0;
   /** Media móvil del coste de un tick de simulación (ms), para el panel de depuración. */
   tickMs = 0;
+  /** En pausa (con el menú abierto) el tiempo de la partida no corre. */
+  paused = false;
 
   constructor(
     readonly world: World,
@@ -25,6 +27,7 @@ export class GameSession {
 
   /** Avanza `elapsedMs` de tiempo real. Devuelve cuánto interpolar el dibujo (0-1). */
   advance(elapsedMs: number): number {
+    if (this.paused) return this.accumulator / SIM_TICK_MS;
     const clock = advanceClock(this.accumulator, elapsedMs, SIM_TICK_MS);
     this.accumulator = clock.accumulator;
     for (let k = 0; k < clock.steps; k++) {

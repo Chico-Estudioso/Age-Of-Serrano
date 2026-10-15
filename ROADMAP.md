@@ -63,7 +63,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Árbol tecnológico por datos (el sistema, con cinco tecnologías de economía provisionales; el árbol de verdad, con el autor)
 - [x] Avance de edades por datos: Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano (en el centro urbano, como una investigación; costes provisionales)
 - [x] Muelles y pesca con barcos (muelle en la orilla, barco pesquero y bancos de peces, en low poly; las unidades navales de combate llegan en la Fase 4)
-- [ ] Guardar y cargar partida en IndexedDB
+- [x] Guardar y cargar partida en IndexedDB (menú de la partida con pausa, "Continuar partida" en la portada)
 
 ## Fase 4: Combate, IA y razas 1 y 2
 - [ ] Combate, armaduras, contadores
@@ -116,7 +116,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] Audio tras el primer toque
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
-- [ ] Guardado e IndexedDB tras reiniciar
+- [ ] Guardado e IndexedDB tras reiniciar: guardar en la PWA instalada, cerrarla del todo, abrirla otra vez y "Continuar partida"; y que las partidas sigan ahí pasados unos días
 - [ ] Instalación como PWA y modo offline
 - [ ] Rotación y zonas seguras
 - [ ] Tamaño del zoom inicial (0,5: un píxel del arte por píxel de la pantalla): que unidades y edificios se distingan bien sin acercar

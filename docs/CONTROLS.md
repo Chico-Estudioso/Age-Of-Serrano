@@ -67,7 +67,8 @@ Atajos de teclado:
 | Espacio | Centrar la cámara en la selección |
 | `.` | Siguiente aldeano ocioso |
 | `,` | Todo el ejército (sin los aldeanos) |
-| Esc | Dejar de colocar un edificio o de elegir el punto de reunión; si no, deseleccionar |
+| Esc | Dejar de colocar un edificio o de elegir el punto de reunión; si no, deseleccionar. Con el menú abierto, cerrarlo |
+| F10 | Abrir o cerrar el menú de la partida (pausa, guardar y cargar) |
 | Flechas | Mover la cámara (alternativa al ratón) |
 
 ## Interfaz (HUD)
@@ -81,6 +82,8 @@ Atajos de teclado:
 - Abajo a la izquierda, el minimapa: el mapa entero en pequeño con la niebla, los recursos (bosques, oro y bayas con su color), los edificios (cuadrados más grandes), las unidades (lo seleccionado en blanco) y el rectángulo de lo que ve la cámara. Con el dedo, tocar lleva la cámara al soltar, arrastrar la va moviendo y mantener pulsado manda la selección sin mover la cámara.
 - Abajo a la derecha, la botonera de 4 x 3. Cada orden de `src/data/commands.json` ocupa la tecla que indica y cada unidad lista las suyas en `src/data/units.json`. Las que aún no funcionan salen desactivadas. Con un edificio elegido, la botonera entrena e investiga: arriba, un botón por unidad (en el orden de `trains` de `src/data/buildings.json`, desde la Q) con lo que cuesta; abajo, desde la A, un botón por tecnología de ese edificio (en el orden de `src/data/technologies.json`, siempre en el mismo hueco), con lo que cuesta y, en su ayuda, lo que hace. La tecnología ya investigada deja su hueco vacío; la que necesita otra antes sale desactivada y su ayuda dice cuál. En el centro urbano, la R avanza a la siguiente edad (su ayuda dice lo que llega con ella); lo que aún no se puede por la edad sale desactivado y su ayuda dice desde qué edad. Un botón se desactiva si faltan recursos, si la cola está llena o si eso ya está en la cola; en la V, "Reunión" elige el punto de reunión, que se ve como una bandera del color del jugador mientras el edificio está elegido. Con aldeanos elegidos, además de sus órdenes sale un botón por edificio que saben construir (en el orden de `builds` de `src/data/units.json`, en los huecos libres desde la Q) con lo que cuesta.
 - Mientras se coloca un edificio, arriba en el centro sale qué hacer y, si no se puede construir donde está el fantasma, por qué.
+- Arriba a la derecha, el botón "Menú" (o F10): pone la partida en pausa y abre un diálogo para volver a la partida, guardarla y cargar o borrar las guardadas (borrar pide tocar dos veces). Debajo del botón va la versión del juego.
+- En la portada, "Continuar partida" sigue la última partida guardada.
 - Todos los botones miden al menos 44 puntos y respetan las zonas seguras del iPad.
 
 El editor de niveles es solo para ordenador y tiene sus propios atajos (Fase 5).

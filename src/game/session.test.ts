@@ -43,4 +43,19 @@ describe('GameSession', () => {
     const session = newSession();
     expect(session.advance(25)).toBeCloseTo(0.5);
   });
+
+  it('en pausa no corre el tiempo ni se aplican las órdenes, y sigue al quitarla', () => {
+    const session = newSession();
+    session.advance(75);
+    session.paused = true;
+    const unit = session.world.units[0]!;
+    session.queue({ type: 'move', player: 1, units: [unit.id], x: unit.x + 5, y: unit.y });
+    expect(session.advance(1000)).toBeCloseTo(0.5);
+    expect(session.world.tick).toBe(1);
+    expect(unit.target).toBeNull();
+    session.paused = false;
+    session.advance(25);
+    expect(session.world.tick).toBe(2);
+    expect(unit.target).not.toBeNull();
+  });
 });
