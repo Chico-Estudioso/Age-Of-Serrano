@@ -60,7 +60,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Recolección y almacenes (comida al estilo Age of Mythology: bayas, caza y ganado que engorda; se deja en el centro urbano o en edificios especializados). Las granjas infinitas llegan con la construcción y la pesca con los muelles
 - [~] Construcción y producción con cola (producción hecha; faltan la construcción y las granjas infinitas, con un aldeano por granja)
 - [ ] Árbol tecnológico por datos
-- [ ] Avance de edades por datos (nombres provisionales)
+- [ ] Avance de edades por datos: Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano
 - [ ] Muelles y pesca con barcos
 - [ ] Guardar y cargar partida en IndexedDB
 
@@ -69,7 +69,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Héroes con habilidades
 - [ ] Unidades navales
 - [ ] IA básica con dificultades
-- [ ] Razas 1 y 2 completas por datos
+- [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo)
 - [ ] Efectos de sonido y música básicos, con volumen
 - [ ] Menú de escaramuza contra la IA, con victoria y derrota
 - [ ] Simulaciones IA vs IA de equilibrio
@@ -79,6 +79,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Editor: terreno y alturas, agua, objetos, regiones, jugadores, objetivos
 - [ ] Deshacer/rehacer, guardar/cargar, exportar/importar JSON
 - [ ] Probar misión desde el editor
+- [ ] Avisar al autor en cuanto se pueda empezar a crear con el editor (escribirá la historia con los guiños familiares)
 
 ## Fase 6: Triggers, diálogos y cinemáticas
 - [ ] Triggers (eventos, condiciones, acciones) + editor visual
@@ -94,7 +95,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] docs/IPAD_CHECKLIST.md
 
 ## Fase 8: Razas 3 y 4 y campaña
-- [ ] Razas 3 y 4 por datos y arte
+- [ ] Razas 3 y 4 por datos y arte: Querberos (cultistas del infierno) y Sevix (extraterrestres)
 - [ ] Equilibrio de las 4 razas
 - [ ] Estructura de campaña + campaña de ejemplo (3 misiones)
 
@@ -119,13 +120,13 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Rotación y zonas seguras
 
 ## Pendiente de validar con Blockbench real
-- [ ] Abrir los `.bbmodel` de `art/*/modelo/` en Blockbench (generados por script, sin probar en Blockbench), en especial los de piezas que cuelgan de otras (ciervo y cabra)
+- [x] Abrir los `.bbmodel` de `art/*/modelo/` en Blockbench (generados por script): el autor confirma que funcionan
 - [ ] Exportar a glTF desde Blockbench y renderizar: orientación (`rotation`), escala (`scale`) y nombres de animación
 
 ## Pendiente del autor
-- Nombres definitivos de las edades (ahora provisionales, estilo Age of Mythology)
-- Nombres y ambientación de las razas (antes de la Fase 4)
-- Guiños familiares (docs/FAMILY_EASTER_EGGS.md)
+- Estilo de arte A o B (docs/art-poc/README.md, con una comparación con el arte de la Fase 3)
+- Cómo es cada raza (unidades, héroes, edificios): Sergones y Lohloboh antes de la Fase 4
+- Guiños familiares: en nombres de héroes y en la historia que hará con el editor (docs/FAMILY_EASTER_EGGS.md)
 
 ## Riesgos abiertos
 - Coste de arte isométrico de 8 direcciones x 4 razas
