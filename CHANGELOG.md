@@ -61,3 +61,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Las hojas de sprites ya no salen moteadas cuando una cara queda a medias entre dos colores de la paleta.
 - Guía para artistas (`docs/ARTISTAS.md`): pintar la skin, retocar hojas de sprites y modelos de Blockbench, con imágenes de la plantilla y la paleta para los editores de píxeles (`art/paleta.gpl`).
 - Fase 3: cada jugador tiene oro, madera y comida (iniciales en `src/data/economy.json` o en el mapa) y la población cuenta plazas ocupadas y máximas. El HUD muestra las cantidades reales y la población como "5/10", en rojo al llegar al máximo.
+- Plantillas de cajas con skin al estilo Minecraft para el árbol, la mina de oro, el arbusto de bayas, el ciervo, la cabra, el centro urbano, la casa, el almacén y el granero, en Blockbench y en glTF. Cada una trae una guía (`guia.png`) con el nombre de cada caja y cara; en lo que no gira, oscurece lo que no se ve en el juego.

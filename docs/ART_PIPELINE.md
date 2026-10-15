@@ -31,7 +31,11 @@ Por partes:
   - lo que no se mueve en una animación vuelve a su pose de reposo;
   - `scale` ajusta el tamaño (en Blockbench, 16 píxeles = 1 unidad) y `rotation` gira el modelo si no mira hacia el frente (los de Blockbench miran al norte: 180);
   - se renderizan solo con luz directa, para que las caras grandes de una textura plana no salgan moteadas.
-- `tools/art/make_template.py`: genera la plantilla de personaje `art/aldeano/` (humano de cajas con skin de Minecraft), en Blockbench (`.bbmodel`) y en glTF.
+- Plantillas de cajas con skin al estilo Minecraft (`tools/art/templates.py`): el aldeano, el árbol, la mina de oro, el arbusto de bayas, el ciervo, la cabra, el centro urbano, la casa, el almacén y el granero.
+  - Cada plantilla es una lista de cajas en píxeles de Blockbench, mirando al norte, con sus animaciones y una skin de ejemplo. La UV de cada caja es la de Minecraft (una cruz) y se coloca sola en la skin; el aldeano usa la distribución exacta de una skin de Minecraft.
+  - Edificios y recursos: 16 píxeles = 1 casilla (`"scale": 1`). Personajes y animales: la escala del aldeano (`"scale": 0.42`).
+  - `tools/art/make_template.py` (con bpy; `--id arbol` para una sola) escribe en `art/<id>/modelo/` el proyecto de Blockbench (`.bbmodel`), el glTF que lee el render, la skin de ejemplo (`skin.png`, solo si no existe: nunca pisa lo pintado) y `guia.png`, la skin en grande con el nombre de cada caja y cara. En lo que no gira, la guía oscurece las caras que nunca se ven.
+  - Después hay que formatear los glTF: `npx prettier --write "art/**/*.gltf"`.
 - `tools/art/render.py`: renderiza con Cycles en CPU (EEVEE y Workbench necesitan GPU) cada asset de `art/`, por animación, dirección y fotograma, a 4 veces la resolución final. Para cada fotograma saca el color y una máscara del equipo. Salida en `art-source/renders/` (ignorado por git). También funciona dentro de Blender: `blender -b -P tools/art/render.py -- --only soldado`.
 - `tools/art/postprocess.py`: reduce la resolución con media por bloques, cuantiza a la paleta en OKLab sin moteado (si una cara queda a medias entre dos colores, se decide con su color medio y por mayoría de vecinos), pinta el color de equipo en magenta (una rampa de 4 tonos) y añade el contorno de 1 px. Guarda una tira por animación y dirección, con los fotogramas de izquierda a derecha, en `art/<id>/render/`.
 - Retoque a mano: una hoja en `art/<id>/sprites/` (mismo nombre que en `render/`) sustituye a la del render. Si alguien dibuja una dirección que normalmente se refleja (SE, E o NE), se guarda y deja de reflejarse. Los assets sin modelo (`"source": { "kind": "sprites" }`) solo usan `sprites/`.
@@ -54,4 +58,4 @@ Por partes:
 
 ## Modelos de la prueba de concepto
 
-El soldado y la casa son modelos propios construidos por código (`tools/art/models.py`): no tienen licencias de terceros. Desde las sesiones en la nube no se puede descargar de Kenney ni de Quaternius; los modelos externos se añadirán desde el PC del autor. El siguiente paso del pipeline es importar glTF con animaciones.
+El soldado es un modelo propio construido por código (`tools/art/models.py`). La casa y el resto del arte de la Fase 3 son plantillas de cajas propias (`tools/art/templates.py`). Nada de esto tiene licencias de terceros. Desde las sesiones en la nube no se puede descargar de Kenney ni de Quaternius; los modelos externos se añadirán desde el PC del autor. El siguiente paso del pipeline es importar glTF con animaciones.

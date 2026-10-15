@@ -160,43 +160,4 @@ def soldier(root):
     return pose
 
 
-def house(root):
-    """Casa de 2 x 2 casillas con tejado a dos aguas y bandera del equipo."""
-    stone = material("piedra", srgb("#737a8c"))
-    plaster = material("enlucido", srgb("#d4a86a"))
-    roof = material("tejado", srgb("#9b2c2c"))
-    wood = material("madera_oscura", srgb("#5c3a22"))
-    dark = material("hueco", srgb("#1b1f2a"))
-    flag = material("bandera_equipo", (1, 1, 1), team=True)
-
-    box("zocalo", (1.5, 1.5, 0.12), (0, 0, 0.06), stone, root)
-    box("muros", (1.36, 1.36, 0.56), (0, 0, 0.40), plaster, root)
-    z0, apex, half = 0.68, 1.18, 0.8
-    poly(
-        "tejado",
-        [(-half, -half, z0), (half, -half, z0), (half, half, z0), (-half, half, z0), (-half, 0, apex), (half, 0, apex)],
-        [(0, 1, 5, 4), (2, 3, 4, 5)],
-        roof,
-        root,
-    )
-    poly(
-        "hastiales",
-        [(-0.68, -0.68, z0), (-0.68, 0.68, z0), (-0.68, 0, apex - 0.06), (0.68, -0.68, z0), (0.68, 0.68, z0), (0.68, 0, apex - 0.06)],
-        [(0, 1, 2), (3, 5, 4)],
-        plaster,
-        root,
-    )
-    box("puerta", (0.26, 0.04, 0.36), (0.28, -0.69, 0.30), wood, root)
-    box("ventana", (0.04, 0.22, 0.18), (0.69, -0.25, 0.46), dark, root)
-    box("ventana2", (0.04, 0.22, 0.18), (0.69, 0.3, 0.46), dark, root)
-    box("chimenea", (0.16, 0.16, 0.36), (-0.35, 0.3, 1.0), stone, root)
-    cylinder("mastil", 0.02, 0.9, (0.78, -0.78, 0.7), wood, root, segments=6)
-    box("bandera", (0.03, 0.34, 0.2), (0.78, -0.6, 1.02), flag, root)
-
-    def pose(anim: str, frame: int, total: int) -> None:  # noqa: ARG001 - estática
-        return None
-
-    return pose
-
-
-MODELS = {"soldier": soldier, "house": house}
+MODELS = {"soldier": soldier}

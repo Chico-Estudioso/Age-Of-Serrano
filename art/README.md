@@ -18,6 +18,10 @@ art/
 - Los atlas del juego (`public/art/`) se generan solos con `npm run art`, que también se ejecuta antes de `npm run dev` y `npm run build`: no hace falta Python para eso.
 - Al empaquetar se comprueban las hojas: si algo está mal (tamaño, número de fotogramas, exportada al 200 %…) el mensaje dice qué hoja, qué pasa y cómo arreglarlo. Los colores fuera de la paleta y los píxeles semitransparentes dan un aviso.
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.
-- Los modelos de la prueba de concepto (soldado y casa) están hechos por código: `"source": { "kind": "procedural" }`.
-- `aldeano/` es la plantilla de personaje: un humano de cajas con skin de Minecraft (64 x 64, color de equipo en magenta) y las animaciones "andar" y "reposo", en Blockbench (`aldeano.bbmodel`) y en glTF. Su ficha usa `"source": { "kind": "gltf", "file": "modelo/aldeano.gltf", "scale": 0.42, "rotation": 180 }`.
+- El soldado de la prueba de concepto está hecho por código: `"source": { "kind": "procedural" }`.
+- Plantillas de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`:
+  - `aldeano/`: humano con skin de Minecraft (64 x 64) y las animaciones "andar" y "reposo". Su ficha usa `"source": { "kind": "gltf", "file": "modelo/aldeano.gltf", "scale": 0.42, "rotation": 180 }`;
+  - `ciervo/` y `cabra/`: animales con "andar" y "reposo", a la escala del aldeano;
+  - `arbol/`, `arbusto-bayas/` y `mina-oro/`: recursos (16 píxeles = 1 casilla, `"scale": 1`);
+  - `centro-urbano/`, `casa/`, `almacen/` y `granero/`: edificios (16 píxeles = 1 casilla; la bandera, en magenta).
 - Cómo se renderiza y se empaqueta: `docs/ART_PIPELINE.md`. Guía paso a paso para artistas: `docs/ARTISTAS.md`. Paleta para los editores de píxeles: `art/paleta.gpl`.
