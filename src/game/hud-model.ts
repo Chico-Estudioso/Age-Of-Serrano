@@ -82,6 +82,14 @@ export const BUILD_PREFIX = 'construir:';
 /** Mientras se elige dónde construir: poner los cimientos donde está el fantasma, o no construir. */
 export const PLACE_COMMAND = 'colocar';
 export const CANCEL_COMMAND = 'cancelar';
+/** Botón de un edificio que entrena: elegir su punto de reunión. */
+export const RALLY_COMMAND = 'reunion';
+
+/** Se está eligiendo un sitio del mapa para algo (por ahora, el punto de reunión). */
+export interface TargetingState {
+  kind: 'rally';
+  touch: boolean;
+}
 
 /** Edificio que se está colocando: tipo, por qué no se puede ahí (o null) y si se usa el dedo. */
 export interface PlacingState {
@@ -123,6 +131,7 @@ export function hudModel(
   selected: readonly number[],
   available: (commandId: string) => boolean,
   placing: PlacingState | null = null,
+  targeting: TargetingState | null = null,
 ): HudModel {
   const ids = new Set(selected);
   const units = world.units.filter((u) => ids.has(u.id));
@@ -140,20 +149,42 @@ export function hudModel(
       cap: populationCap(world, rules, viewer),
     },
     selection: selectionView(world, rules, viewer, units, buildings, nodes, catalog),
-    commands: placing
-      ? placingSlots(placing)
-      : units.length > 0
-        ? withBuildSlots(
-            world,
-            rules,
-            viewer,
-            units,
-            catalog,
-            commandSlots(units, catalog, available),
-          )
-        : trainSlots(world, rules, viewer, buildings, catalog),
-    placement: placing ? placementHint(placing, catalog) : null,
+    commands: targeting
+      ? cancelOnlySlots()
+      : placing
+        ? placingSlots(placing)
+        : units.length > 0
+          ? withBuildSlots(
+              world,
+              rules,
+              viewer,
+              units,
+              catalog,
+              commandSlots(units, catalog, available),
+            )
+          : trainSlots(world, rules, viewer, buildings, catalog),
+    placement: targeting
+      ? targetingHint(targeting)
+      : placing
+        ? placementHint(placing, catalog)
+        : null,
   };
+}
+
+function targetingHint(targeting: TargetingState): PlacementHint {
+  const how = targeting.touch
+    ? 'toca dónde deben ir las unidades nuevas (sobre un recurso, se ponen a recogerlo)'
+    : 'clic dónde deben ir las unidades nuevas (sobre un recurso, a recogerlo); clic derecho o Esc para cancelar';
+  return { text: `Punto de reunión: ${how}`, problem: null };
+}
+
+/** Botonera mientras se elige un sitio: solo cancelar (V). */
+function cancelOnlySlots(): (CommandView | null)[] {
+  return COMMAND_KEYS.map((key, slot) =>
+    slot === COMMAND_KEYS.length - 1
+      ? { key, id: CANCEL_COMMAND, name: 'Cancelar', help: 'no elegir nada', enabled: true }
+      : null,
+  );
 }
 
 function placementHint(placing: PlacingState, catalog: Catalog): PlacementHint {
@@ -234,6 +265,15 @@ function trainSlots(
   const building = buildings.find((b) => b.owner === viewer && b.built);
   const trains = building ? (catalog.buildings[building.kind]?.trains ?? []) : [];
   return COMMAND_KEYS.map((key, slot) => {
+    if (slot === COMMAND_KEYS.length - 1 && trains.length > 0) {
+      return {
+        key,
+        id: RALLY_COMMAND,
+        name: 'Reunión',
+        help: 'elegir adónde van las unidades nuevas (con ratón, también clic derecho)',
+        enabled: true,
+      };
+    }
     const kind = trains[slot];
     const unit = kind ? catalog.units[kind] : undefined;
     if (!building || !kind || !unit) return null;

@@ -2,12 +2,17 @@ import type { RngState } from './rng';
 import type { World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 8;
+export const SNAPSHOT_VERSION = 9;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v9: punto de reunión de cada edificio (las partidas antiguas no tenían).
+  8: (world) => ({
+    ...world,
+    buildings: (world.buildings as Doc[]).map((b) => ({ ...b, rally: null })),
+  }),
   // v8: construcción. Los edificios de antes ya estaban acabados; los trabajos eran de recoger.
   7: (world) => ({
     ...world,
@@ -111,7 +116,11 @@ function structuredCloneWorld(world: World): World {
       task: u.task ? { ...u.task } : null,
       carry: u.carry ? { ...u.carry } : null,
     })),
-    buildings: world.buildings.map((b) => ({ ...b, queue: [...b.queue] })),
+    buildings: world.buildings.map((b) => ({
+      ...b,
+      queue: [...b.queue],
+      rally: b.rally ? { ...b.rally } : null,
+    })),
     nodes: world.nodes.map((n) => ({ ...n })),
     obstacleRevision: world.obstacleRevision,
     nextId: world.nextId,

@@ -17,6 +17,8 @@ import {
   CANCEL_COMMAND,
   PLACE_COMMAND,
   type PlacingState,
+  RALLY_COMMAND,
+  type TargetingState,
   TRAIN_PREFIX,
 } from './hud-model';
 import {
@@ -60,6 +62,8 @@ export class Controller {
   private lastIdle = 0;
   /** Edificio que se está colocando (el fantasma), o null. */
   placing: Placement | null = null;
+  /** Se está eligiendo un sitio del mapa: el punto de reunión de los edificios elegidos. */
+  targeting: 'rally' | null = null;
   /** La última acción fue con el dedo: cambia las instrucciones de colocar. */
   private touch = false;
 
@@ -74,6 +78,7 @@ export class Controller {
   handle(action: InputAction): void {
     if (action.type === 'tap') this.touch = action.contextual;
     else if (action.type === 'command') this.touch = false;
+    if (this.targeting && this.handleTargeting(action)) return;
     if (this.placing && this.handlePlacing(action)) return;
     switch (action.type) {
       case 'pan':
@@ -122,6 +127,7 @@ export class Controller {
       commandId === 'parar' ||
       commandId === PLACE_COMMAND ||
       commandId === CANCEL_COMMAND ||
+      commandId === RALLY_COMMAND ||
       commandId.startsWith(TRAIN_PREFIX) ||
       commandId.startsWith(BUILD_PREFIX)
     );
@@ -132,6 +138,7 @@ export class Controller {
     if (commandId === 'parar') this.stop();
     else if (commandId === PLACE_COMMAND) this.confirmPlacing(false);
     else if (commandId === CANCEL_COMMAND) this.cancelPlacing();
+    else if (commandId === RALLY_COMMAND) this.startRally();
     else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
     else if (commandId.startsWith(BUILD_PREFIX)) {
       this.startPlacing(commandId.slice(BUILD_PREFIX.length));
@@ -210,8 +217,78 @@ export class Controller {
     return true;
   }
 
+  /** Deja de colocar un edificio o de elegir un sitio. */
   cancelPlacing(): void {
     this.placing = null;
+    this.targeting = null;
+  }
+
+  /** Edificios propios elegidos que entrenan (los que tienen punto de reunión). */
+  private selectedTrainers(): number[] {
+    const { world, rules } = this.session;
+    return world.buildings
+      .filter(
+        (b) =>
+          b.owner === this.viewer &&
+          b.built &&
+          this.selection.has(b.id) &&
+          (rules.buildings?.[b.kind]?.trains?.length ?? 0) > 0,
+      )
+      .map((b) => b.id);
+  }
+
+  /** Empieza a elegir el punto de reunión: el siguiente toque o clic lo pone. */
+  startRally(): void {
+    if (this.selectedTrainers().length > 0) this.targeting = 'rally';
+  }
+
+  /** Lo que el HUD necesita saber mientras se elige un sitio, o null. */
+  targetingState(): TargetingState | null {
+    return this.targeting ? { kind: this.targeting, touch: this.touch } : null;
+  }
+
+  /**
+   * Pone el punto de reunión de los edificios elegidos en un punto de pantalla:
+   * sobre un recurso que se ve, en su centro y para recogerlo.
+   */
+  rallyAt(sx: number, sy: number): void {
+    const buildings = this.selectedTrainers();
+    if (buildings.length === 0) return;
+    const { world, rules } = this.session;
+    const structure = this.structureAt(sx, sy);
+    const node = structure ? world.nodes.find((n) => n.id === structure.id) : undefined;
+    const point = node ? footprintCenter(nodeFootprint(rules, node)) : this.mapPointAt(sx, sy);
+    for (const building of buildings) {
+      this.session.queue({
+        type: 'rally',
+        player: this.viewer,
+        building,
+        x: point.x,
+        y: point.y,
+        node: node?.id ?? 0,
+      });
+    }
+    this.markers.push({ x: point.x, y: point.y, age: 0 });
+  }
+
+  /** Entrada mientras se elige el punto de reunión: tocar o clic lo pone; clic derecho cancela. */
+  private handleTargeting(action: InputAction): boolean {
+    switch (action.type) {
+      case 'tap':
+        this.rallyAt(action.x, action.y);
+        this.targeting = null;
+        return true;
+      case 'command':
+        this.targeting = null;
+        return true;
+      case 'box':
+      case 'boxCancel':
+      case 'doubleTap':
+      case 'longPress':
+        return true;
+      default:
+        return false;
+    }
   }
 
   /**
@@ -378,6 +455,7 @@ export class Controller {
     this.selection.prune(this.aliveIds());
     // Sin aldeanos elegidos que sepan construirlo, no hay nada que colocar.
     if (this.placing && this.selectedBuilders(this.placing.kind).length === 0) this.placing = null;
+    if (this.targeting && this.selectedTrainers().length === 0) this.targeting = null;
   }
 
   /** Cómo se ven ahora las unidades: pies en píxeles de mundo y si el jugador las ve. */
@@ -490,6 +568,11 @@ export class Controller {
 
   /** Orden inteligente en un punto de pantalla: recoger si hay un recurso, si no, mover. */
   private moveSelectionTo(sx: number, sy: number): void {
+    // Solo edificios propios elegidos: el clic derecho pone su punto de reunión.
+    if (!this.commandsUnits() && this.selectedTrainers().length > 0) {
+      this.rallyAt(sx, sy);
+      return;
+    }
     const animal = this.huntsAnimals() ? this.animalAt(sx, sy) : null;
     if (animal) {
       this.orderHunt(animal.id);

@@ -158,7 +158,7 @@ describe('guardar y cargar el estado', () => {
       world: { ...old, units, buildings },
     } as unknown as WorldSnapshot;
     const world = restoreWorld(v7);
-    expect(world.buildings[0]).toMatchObject({ id: 50, built: true, work: 0 });
+    expect(world.buildings[0]).toMatchObject({ id: 50, built: true, work: 0, rally: null });
     expect(world.units[0]!.task).toEqual({ type: 'gather', node: 4, phase: 'gathering', spot: -1 });
     expect(world.units[1]!.task).toBeNull();
   });

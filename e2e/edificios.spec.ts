@@ -87,6 +87,33 @@ test.describe('edificios y recursos', () => {
     await expect(resources.getByLabel('Población: 9 de 15')).toBeVisible({ timeout: 20_000 });
   });
 
+  test('con el punto de reunión en la mina, el aldeano nuevo se pone a sacar oro', async ({
+    page,
+  }) => {
+    await startGame(page);
+    const touch = !!test.info().project.use.hasTouch;
+    const game = page.locator('#game');
+    const center = await screenOf(page, 4.5, 9.5, 1);
+    await tapAt(page, center.x, center.y - 20);
+    const toolbar = page.getByRole('toolbar', { name: 'Órdenes' });
+    const rally = toolbar.getByRole('button', { name: /^Reunión/ });
+    if (touch) await rally.tap();
+    else await rally.click();
+    await expect(page.getByText(/^Punto de reunión: /)).toBeVisible();
+
+    // Mina de oro en las casillas (10, 4) a (11, 5), centro (11, 5).
+    const mine = await screenOf(page, 11, 5, 1);
+    await tapAt(page, mine.x, mine.y - 8);
+    await expect(page.getByText(/^Punto de reunión: /)).toBeHidden();
+    await expect(game).toHaveAttribute('data-selection', '1');
+
+    const train = toolbar.getByRole('button', { name: /^Aldeano/ });
+    if (touch) await train.tap();
+    else await train.click();
+    // 12 segundos de entrenamiento, el camino hasta la mina y a recoger.
+    await expect(game).not.toHaveAttribute('data-gathering', '0', { timeout: 30_000 });
+  });
+
   test('los aldeanos construyen una casa con la botonera y da población', async ({ page }) => {
     await startGame(page);
     const vp = page.viewportSize()!;

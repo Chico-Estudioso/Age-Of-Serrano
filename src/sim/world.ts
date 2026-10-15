@@ -2,7 +2,7 @@ import { separateUnits } from './avoidance';
 import { createFog, type FogState, updateFog } from './fog';
 import { updateAnimals } from './animals';
 import { orderBuild, orderConstruct, updateConstruction } from './construction';
-import { cancelTraining, queueTraining, updateProduction } from './production';
+import { cancelTraining, queueTraining, setRally, updateProduction } from './production';
 import { orderGather, orderHunt, updateGathering } from './gathering';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
 import { navGrid, passableTile } from './nav';
@@ -119,6 +119,15 @@ export interface Building {
   built: boolean;
   /** Trabajo de construcción hecho, en ticks de un aldeano (acaba en buildTime segundos). */
   work: number;
+  /** Adónde van las unidades que entrena, o null (se quedan en la puerta). */
+  rally: RallyPoint | null;
+}
+
+/** Punto de reunión: un sitio del mapa y, si se marcó sobre un recurso, su nodo (si no, 0). */
+export interface RallyPoint {
+  x: number;
+  y: number;
+  node: number;
 }
 
 /** Nodo de recurso (árbol, mina, arbusto…). Ocupa casillas enteras desde (x, y). */
@@ -177,7 +186,9 @@ export type Command =
   /** Poner los cimientos de un edificio (casilla de su esquina superior) y construirlo. */
   | { type: 'build'; player: number; units: number[]; kind: string; x: number; y: number }
   /** Ayudar a construir unos cimientos propios. */
-  | { type: 'construct'; player: number; units: number[]; building: number };
+  | { type: 'construct'; player: number; units: number[]; building: number }
+  /** Punto de reunión de un edificio que entrena (`node`: recurso marcado, o 0). */
+  | { type: 'rally'; player: number; building: number; x: number; y: number; node: number };
 
 export interface UnitSpawn {
   owner: number;
@@ -284,6 +295,10 @@ function applyCommands(world: World, rules: Rules, commands: readonly Command[])
     }
     if (command.type === 'cancelTrain') {
       cancelTraining(world, rules, command.player, command.building, command.index);
+      continue;
+    }
+    if (command.type === 'rally') {
+      setRally(world, rules, command.player, command.building, command);
       continue;
     }
     const units: Unit[] = [];

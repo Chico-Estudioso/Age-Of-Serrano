@@ -1,9 +1,12 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
 import { canAfford, earn, populationCap, populationUsed, spend } from './economy';
+import { orderGather } from './gathering';
+import { orderMove } from './movement';
 import { navGrid, passableTile } from './nav';
 import type { Rules } from './rules';
 import { buildingFootprint, footprintCenter } from './structures';
-import { type Building, spawnUnit, type World } from './world';
+import { clampToMap } from './terrain';
+import { type Building, type RallyPoint, spawnUnit, type Unit, type World } from './world';
 
 /** Unidades que caben en la cola de un edificio. */
 export const MAX_QUEUE = 5;
@@ -61,6 +64,36 @@ export function cancelTraining(
   }
 }
 
+/**
+ * Pone el punto de reunión de un edificio propio que entrena. Si se marcó un
+ * recurso que ya no existe, queda solo el sitio.
+ */
+export function setRally(
+  world: World,
+  rules: Rules,
+  player: number,
+  buildingId: number,
+  point: RallyPoint,
+): void {
+  const building = world.buildings.find((b) => b.id === buildingId);
+  if (!building || building.owner !== player) return;
+  if (!rules.buildings?.[building.kind]?.trains?.length) return;
+  building.rally = {
+    x: clampToMap(point.x, world.map.width),
+    y: clampToMap(point.y, world.map.height),
+    node: world.nodes.some((n) => n.id === point.node) ? point.node : 0,
+  };
+}
+
+/** La unidad recién entrenada va al punto de reunión: a recoger si es un recurso, si no, hasta él. */
+function sendToRally(world: World, rules: Rules, unit: Unit, rally: RallyPoint): void {
+  if (rally.node !== 0 && world.nodes.some((n) => n.id === rally.node)) {
+    orderGather(world, rules, [unit], rally.node);
+  } else {
+    orderMove(world, rules, [unit], { x: rally.x, y: rally.y });
+  }
+}
+
 /** ¿Hay plazas de población para la primera unidad de la cola? */
 export function hasRoomFor(world: World, rules: Rules, building: Building): boolean {
   const kind = building.queue[0];
@@ -92,7 +125,8 @@ export function updateProduction(world: World, rules: Rules): void {
     if (building.progress + 1e-9 < type.trainTime) continue;
     const exit = exitPoint(world, rules, building, type.domain);
     if (!exit) continue;
-    spawnUnit(world, rules, { owner: building.owner, kind, x: exit.x, y: exit.y });
+    const unit = spawnUnit(world, rules, { owner: building.owner, kind, x: exit.x, y: exit.y });
+    if (building.rally) sendToRally(world, rules, unit, building.rally);
     building.queue.shift();
     building.progress = 0;
   }

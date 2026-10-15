@@ -107,6 +107,22 @@ describe('modelo del HUD', () => {
     expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[0]?.enabled).toBe(false);
   });
 
+  it('un edificio que entrena tiene el botón de punto de reunión en la V', () => {
+    const model = hudModel(world(), CATALOG, rules, 1, [5], onlyStop);
+    expect(model.commands[11]).toMatchObject({ key: 'V', id: 'reunion', enabled: true });
+    const targeting = hudModel(world(), CATALOG, rules, 1, [5], onlyStop, null, {
+      kind: 'rally',
+      touch: true,
+    });
+    expect(targeting.commands.map((c) => c?.id ?? '·').join(',')).toBe(
+      '·,·,·,·,·,·,·,·,·,·,·,cancelar',
+    );
+    expect(targeting.placement).toEqual({
+      text: 'Punto de reunión: toca dónde deben ir las unidades nuevas (sobre un recurso, se ponen a recogerlo)',
+      problem: null,
+    });
+  });
+
   it('la cola: la primera con su progreso y aviso si falta población', () => {
     const w = world();
     const center = w.buildings[0]!;
