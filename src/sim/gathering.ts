@@ -41,6 +41,11 @@ export function orderGather(
   units: readonly Unit[],
   nodeId: number,
 ): void {
+  const farm = world.buildings.find((b) => b.id === nodeId);
+  if (farm) {
+    orderFarm(world, rules, units, farm);
+    return;
+  }
   const node = world.nodes.find((n) => n.id === nodeId);
   const type = node ? rules.nodes?.[node.kind] : undefined;
   if (!node || !type) return;
@@ -75,6 +80,66 @@ export function orderGather(
     for (const unit of others) unit.task = null;
     orderMove(world, rules, others, center);
   }
+}
+
+/** ¿Hay ya alguien (que no sea de `except`) trabajando esa granja o yendo a ella? */
+export function farmTaken(world: World, farmId: number, except: readonly Unit[] = []): boolean {
+  return world.units.some(
+    (u) => u.task?.type === 'gather' && u.task.node === farmId && !except.includes(u),
+  );
+}
+
+/**
+ * Orden de cultivar una granja propia: solo trabaja en ella un aldeano. El
+ * primero que sepa recoger su recurso se queda con ella si está libre; los
+ * demás van hasta ella sin más.
+ */
+function orderFarm(world: World, rules: Rules, units: readonly Unit[], farm: Building): void {
+  const type = rules.buildings?.[farm.kind]?.farm;
+  const center = footprintCenter(buildingFootprint(rules, farm));
+  let taken = !type || !farm.built || farmTaken(world, farm.id, units);
+  const others: Unit[] = [];
+  for (const unit of units) {
+    const gatherer = rules.units[unit.kind]?.gatherer;
+    if (taken || !type || unit.owner !== farm.owner || !gatherer?.rates[type.resource]) {
+      others.push(unit);
+      continue;
+    }
+    taken = true;
+    if (unit.carry && unit.carry.resource !== type.resource) unit.carry = null;
+    const task: GatherTask = {
+      type: 'gather',
+      node: farm.id,
+      animal: 0,
+      kind: farm.kind,
+      resource: type.resource,
+      x: center.x,
+      y: center.y,
+      phase: 'toNode',
+      spot: -1,
+      dropSite: 0,
+      progress: 0,
+      retries: 0,
+    };
+    unit.task = task;
+    if (unit.carry && unit.carry.amount >= gatherer.capacity) startDrop(world, rules, unit, task);
+    else approachFarm(world, rules, unit, farm);
+  }
+  if (others.length > 0) {
+    for (const unit of others) unit.task = null;
+    orderMove(world, rules, others, center);
+  }
+}
+
+/** El granjero trabaja dentro de la granja, un poco por delante del centro (mirando hacia él). */
+function approachFarm(world: World, rules: Rules, unit: Unit, farm: Building): void {
+  const c = footprintCenter(buildingFootprint(rules, farm));
+  orderMove(world, rules, [unit], { x: c.x - 0.25, y: c.y - 0.25 });
+}
+
+/** ¿Está la unidad dentro de las casillas de la granja (con margen `slack`)? */
+function onFarm(rules: Rules, unit: Unit, farm: Building, slack = 0): boolean {
+  return distanceToFootprint(unit, buildingFootprint(rules, farm)) <= slack;
 }
 
 /**
@@ -129,6 +194,10 @@ export function updateGathering(world: World, rules: Rules): void {
   if (!world.units.some((u) => u.task?.type === 'gather')) return;
   const nodes = new Map(world.nodes.map((n) => [n.id, n]));
   const buildings = new Map(world.buildings.map((b) => [b.id, b]));
+  // Granjas acabadas: se recoge de ellas como de un nodo que no se acaba.
+  const farms = new Map<number, Building>();
+  for (const b of world.buildings)
+    if (b.built && rules.buildings?.[b.kind]?.farm) farms.set(b.id, b);
   const animals = new Map<number, Unit>();
   if (world.units.some((u) => u.task?.type === 'gather' && u.task.animal !== 0)) {
     for (const u of world.units) if (rules.units[u.kind]?.animal) animals.set(u.id, u);
@@ -146,6 +215,38 @@ export function updateGathering(world: World, rules: Rules): void {
 
     if (task.phase === 'toNode' && task.animal !== 0) {
       hunt(world, rules, unit, task, animals, nodes, dead);
+      continue;
+    }
+
+    const farm = farms.get(task.node);
+    if (farm && farm.owner === unit.owner && task.phase === 'toNode') {
+      if (onFarm(rules, unit, farm)) {
+        cancelPath(world, unit);
+        stopUnit(unit);
+        task.phase = 'gathering';
+        task.retries = 0;
+      } else if (!unit.target) {
+        if (++task.retries > MAX_RETRIES) unit.task = null;
+        else approachFarm(world, rules, unit, farm);
+      }
+      continue;
+    }
+    if (farm && farm.owner === unit.owner && task.phase === 'gathering') {
+      if (!onFarm(rules, unit, farm, DRIFT)) {
+        task.phase = 'toNode';
+        approachFarm(world, rules, unit, farm);
+        continue;
+      }
+      const carry =
+        unit.carry?.resource === task.resource
+          ? unit.carry
+          : (unit.carry = { resource: task.resource, amount: 0 });
+      task.progress += (rules.buildings?.[farm.kind]?.farm?.rate ?? 0) / SIM_TICKS_PER_SECOND;
+      while (task.progress >= 1 && carry.amount < gatherer.capacity) {
+        task.progress -= 1;
+        carry.amount += 1;
+      }
+      if (carry.amount >= gatherer.capacity) startDrop(world, rules, unit, task);
       continue;
     }
 
@@ -212,7 +313,12 @@ export function updateGathering(world: World, rules: Rules): void {
       cancelPath(world, unit);
       stopUnit(unit);
       const node = nodes.get(task.node);
-      if (node) {
+      const back = farms.get(task.node);
+      if (back && back.owner === unit.owner) {
+        task.phase = 'toNode';
+        task.retries = 0;
+        approachFarm(world, rules, unit, back);
+      } else if (node) {
         task.phase = 'toNode';
         task.retries = 0;
         approachNode(world, rules, unit, task, node);

@@ -584,8 +584,18 @@ export class Controller {
     const site =
       structure &&
       world.buildings.find((b) => b.id === structure.id && b.owner === this.viewer && !b.built);
+    const farm =
+      structure &&
+      world.buildings.find(
+        (b) =>
+          b.id === structure.id &&
+          b.owner === this.viewer &&
+          b.built &&
+          this.session.rules.buildings?.[b.kind]?.farm,
+      );
     if (node) this.orderGather(node.id);
     else if (site && this.selectedBuilders().length > 0) this.orderConstruct(site.id);
+    else if (farm && this.huntsAnimals()) this.orderGather(farm.id);
     else this.orderMoveTo(this.mapPointAt(sx, sy));
   }
 
@@ -647,16 +657,20 @@ export class Controller {
   orderGather(nodeId: number): void {
     const { world, rules } = this.session;
     const node = world.nodes.find((n) => n.id === nodeId);
+    // Una granja propia también se "recoge": la cultiva un aldeano.
+    const farm = node ? undefined : world.buildings.find((b) => b.id === nodeId);
     const ids = new Set(this.selection.list());
     const units = world.units.filter((u) => ids.has(u.id) && u.owner === this.viewer);
-    if (!node || units.length === 0) return;
+    if ((!node && !farm) || units.length === 0) return;
     this.session.queue({
       type: 'gather',
       player: this.viewer,
       units: units.map((u) => u.id),
-      node: node.id,
+      node: nodeId,
     });
-    const center = footprintCenter(nodeFootprint(rules, node));
+    const center = footprintCenter(
+      node ? nodeFootprint(rules, node) : buildingFootprint(rules, farm!),
+    );
     this.markers.push({ x: center.x, y: center.y, age: 0 });
   }
 

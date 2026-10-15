@@ -631,6 +631,36 @@ def paint_granero(s: Skin) -> None:
     _paint_flag(s)
 
 
+GRANJA = Template(
+    fixed=True,
+    parts=[
+        Part("tierra", (-14, 0, -14), (14, 1, 14)),
+        *[Part(f"trigo_{k}", (-11, 1, z), (11, 4, z + 3)) for k, z in enumerate((-11, -5, 1, 7))],
+        *[
+            Part(f"poste_{k}", (x, 0, z), (x + 2, 5, z + 2))
+            for k, (x, z) in enumerate(((-15, -15), (13, -15), (-15, 13), (13, 13)))
+        ],
+        Part("valla_delante", (-13, 3, -15), (13, 4, -14)),
+        Part("valla_izquierda", (-15, 3, -13), (-14, 4, 13)),
+    ],
+)
+
+
+def paint_granja(s: Skin) -> None:
+    s.part("tierra", WOOD)
+    s.rows("tierra", ("up",), WOOD_DARK, 3, 1)
+    s.speckle("tierra", ("up",), [WOOD_DARKEST, WOOD_LIGHT], 0.08)
+    for k in range(4):
+        part = f"trigo_{k}"
+        s.part(part, GOLD)
+        s.columns(part, FACES, GOLD_DARK, 2, 1)
+        s.speckle(part, ("up",), [GOLD_LIGHT, LEAF_LIGHT], 0.25)
+    for k in range(4):
+        s.part(f"poste_{k}", WOOD_DARK)
+    for part in ("valla_delante", "valla_izquierda"):
+        s.part(part, WOOD_LIGHT)
+
+
 TEMPLATES: dict[str, tuple[Template, callable]] = {
     "aldeano": (ALDEANO, paint_aldeano),
     "arbol": (ARBOL, paint_arbol),
@@ -643,6 +673,7 @@ TEMPLATES: dict[str, tuple[Template, callable]] = {
     "casa": (CASA, paint_casa),
     "almacen": (ALMACEN, paint_almacen),
     "granero": (GRANERO, paint_granero),
+    "granja": (GRANJA, paint_granja),
 }
 
 

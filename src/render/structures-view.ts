@@ -65,6 +65,11 @@ export class StructuresView {
    */
   sync(world: World, rules: Rules, viewer?: number, selected?: { has(id: number): boolean }): void {
     const alive = new Set<number>();
+    const walkable = new Set(
+      Object.values(rules.buildings ?? {})
+        .filter((b) => b.blocking === false)
+        .map((b) => b.id),
+    );
     /** `progress`: de 0 a 1 mientras son cimientos; undefined si está acabado o es un nodo. */
     const show = (
       id: number,
@@ -83,7 +88,8 @@ export class StructuresView {
         const center = footprintCenter(f);
         const p = mapToWorld(center.x, center.y, heightAt(world.map, center.x, center.y));
         entry.node.position.set(Math.round(p.x), Math.round(p.y));
-        entry.node.zIndex = depthOf(center.x, center.y);
+        // Lo que se pisa (la granja) va por debajo de quien está encima: profundidad de su esquina de arriba.
+        entry.node.zIndex = walkable.has(kind) ? depthOf(f.x, f.y) : depthOf(center.x, center.y);
         this.layer.addChild(entry.node);
       }
       const seen =

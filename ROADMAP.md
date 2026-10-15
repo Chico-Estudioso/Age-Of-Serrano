@@ -57,8 +57,8 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 3: Economía y edificios
 - [x] Oro, madera, comida (estilo Age of Mythology), población
-- [x] Recolección y almacenes (comida al estilo Age of Mythology: bayas, caza y ganado que engorda; se deja en el centro urbano o en edificios especializados). Las granjas infinitas llegan con la construcción y la pesca con los muelles
-- [~] Construcción y producción con cola (producción, construcción y punto de reunión hechos; faltan las granjas infinitas, con un aldeano por granja)
+- [x] Recolección y almacenes (comida al estilo Age of Mythology: bayas, caza y ganado que engorda; se deja en el centro urbano o en edificios especializados). Las granjas infinitas llegaron con la construcción; la pesca llega con los muelles
+- [x] Construcción y producción con cola (con punto de reunión y granjas infinitas, un aldeano por granja)
 - [ ] Árbol tecnológico por datos
 - [ ] Avance de edades por datos: Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano
 - [ ] Muelles y pesca con barcos

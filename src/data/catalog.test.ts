@@ -92,10 +92,32 @@ describe('catálogo', () => {
       buildTime: 35,
     });
     expect(rules.nodes?.['mina-oro']?.size).toEqual([2, 2]);
+    // La granja se pisa y da comida sin fin.
+    expect(rules.buildings?.granja).toMatchObject({
+      blocking: false,
+      farm: { resource: 'comida', rate: 0.4 },
+    });
+    expect(rules.buildings?.casa?.blocking).toBeUndefined();
+    const farm = {
+      id: 'g',
+      name: 'G',
+      size: [2, 2],
+      sight: 1,
+      sprite: 'g',
+      farm: { resource: 'plata', rate: 1 },
+    };
+    expect(() => buildCatalog({ buildings: [...Object.values(CATALOG.buildings), farm] })).toThrow(
+      /granja g da un recurso que no existe: plata/,
+    );
   });
 
-  it('el aldeano construye casas, almacenes y graneros; lo que se construye necesita tiempo', () => {
-    expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual(['casa', 'almacen', 'granero']);
+  it('el aldeano construye casas, almacenes, graneros y granjas; lo que se construye necesita tiempo', () => {
+    expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
+      'casa',
+      'almacen',
+      'granero',
+      'granja',
+    ]);
     expect(rulesFrom(CATALOG).units.soldado?.builds).toBeUndefined();
     expect(rulesFrom(CATALOG).buildings?.['centro-urbano']?.buildTime).toBeUndefined();
     const builder = {

@@ -82,6 +82,15 @@ export interface BuildingRules {
   cost?: Readonly<Record<string, number>>;
   /** Segundos que tarda un aldeano en construirlo; sin él, no se puede construir. */
   buildTime?: number;
+  /** false: se puede pisar (la granja); si no se dice, cierra el paso. */
+  blocking?: boolean;
+  /** Granja: un aldeano saca de ella sin fin ese recurso, a ese ritmo por segundo. */
+  farm?: FarmRules;
+}
+
+export interface FarmRules {
+  resource: string;
+  rate: number;
 }
 
 /** Nodo de recurso fijo en el mapa: árbol, mina, arbusto de bayas… */

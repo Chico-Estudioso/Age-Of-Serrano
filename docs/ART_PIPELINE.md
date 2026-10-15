@@ -31,7 +31,7 @@ Por partes:
   - lo que no se mueve en una animación vuelve a su pose de reposo;
   - `scale` ajusta el tamaño (en Blockbench, 16 píxeles = 1 unidad) y `rotation` gira el modelo si no mira hacia el frente (los de Blockbench miran al norte: 180);
   - se renderizan solo con luz directa, para que las caras grandes de una textura plana no salgan moteadas.
-- Plantillas de cajas con skin al estilo Minecraft (`tools/art/templates.py`): el aldeano, el árbol, la mina de oro, el arbusto de bayas, el ciervo, la cabra, el centro urbano, la casa, el almacén y el granero.
+- Plantillas de cajas con skin al estilo Minecraft (`tools/art/templates.py`): el aldeano, el árbol, la mina de oro, el arbusto de bayas, el ciervo, la cabra, el centro urbano, la casa, el almacén, el granero y la granja.
   - Cada plantilla es una lista de cajas en píxeles de Blockbench, mirando al norte, con sus animaciones y una skin de ejemplo. La UV de cada caja es la de Minecraft (una cruz) y se coloca sola en la skin; el aldeano usa la distribución exacta de una skin de Minecraft.
   - Edificios y recursos: 16 píxeles = 1 casilla (`"scale": 1`). Personajes y animales: la escala del aldeano (`"scale": 0.42`).
   - `tools/art/make_template.py` (con bpy; `--id arbol` para una sola) escribe en `art/<id>/modelo/` el proyecto de Blockbench (`.bbmodel`), el glTF que lee el render, la skin de ejemplo (`skin.png`, solo si no existe: nunca pisa lo pintado) y `guia.png`, la skin en grande con el nombre de cada caja y cara. En lo que no gira, la guía oscurece las caras que nunca se ven.

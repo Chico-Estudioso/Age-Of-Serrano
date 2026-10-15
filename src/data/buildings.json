@@ -44,5 +44,21 @@
       "madera": 100
     },
     "buildTime": 35
+  },
+  {
+    "id": "granja",
+    "name": "Granja",
+    "size": [2, 2],
+    "sight": 2,
+    "sprite": "granja",
+    "cost": {
+      "madera": 60
+    },
+    "buildTime": 15,
+    "blocking": false,
+    "farm": {
+      "resource": "comida",
+      "rate": 0.4
+    }
   }
 ]

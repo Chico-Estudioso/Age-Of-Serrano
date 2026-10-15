@@ -444,6 +444,26 @@ describe('Controller', () => {
       expect(controller.targeting).toBeNull();
     });
 
+    it('clic derecho en una granja propia con un aldeano: a cultivarla', () => {
+      const { controller, session, camera } = withStructures();
+      const farm = placeBuilding(session.world, session.rules, {
+        owner: 1,
+        kind: 'granja',
+        x: 9,
+        y: 11,
+      });
+      controller.selection.set([7]);
+      const s = focusTiles(camera, session, 10, 12);
+      controller.handle({ type: 'command', x: s.x, y: s.y });
+      session.advance(50);
+      expect(session.world.units.find((u) => u.id === 7)?.task).toMatchObject({
+        type: 'gather',
+        node: farm.id,
+        resource: 'comida',
+      });
+      expect(controller.markers).toHaveLength(1);
+    });
+
     it('con el dedo y sin unidades elegidas, tocar un recurso lo selecciona', () => {
       const { controller, session, camera } = withStructures();
       const tree = focusTiles(camera, session, 12.5, 5.5);

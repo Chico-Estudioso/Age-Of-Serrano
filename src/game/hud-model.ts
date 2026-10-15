@@ -334,6 +334,14 @@ function selectionView(
       };
     }
     if (type?.population) stats.push({ label: 'Población', value: `+${type.population}` });
+    if (type?.farm) {
+      const resource = catalog.resources.find((r) => r.id === type.farm?.resource);
+      stats.push({ label: resource?.name ?? type.farm.resource, value: 'Sin fin' });
+      const farmer = world.units.some(
+        (u) => u.task?.type === 'gather' && u.task.node === building.id,
+      );
+      stats.push({ label: 'Granjero', value: farmer ? 'Trabajando' : 'Nadie' });
+    }
     if (type?.dropSite.length) {
       const names = type.dropSite.map(
         (id) => catalog.resources.find((r) => r.id === id)?.name ?? id,

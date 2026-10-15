@@ -102,6 +102,10 @@ export const BuildingTypeSchema = z.object({
   cost: z.record(z.string(), z.number().int().min(0)).optional(),
   /** Segundos que tarda un aldeano en construirlo; sin él, no se puede construir. */
   buildTime: z.number().positive().max(600).optional(),
+  /** false: se puede pisar (la granja). */
+  blocking: z.boolean().default(true),
+  /** Granja: un aldeano saca de ella sin fin ese recurso, a ese ritmo por segundo. */
+  farm: z.object({ resource: z.string().min(1), rate: z.number().positive().max(10) }).optional(),
   /** Id del atlas en public/art. */
   sprite: z.string().min(1),
 });
@@ -251,6 +255,11 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
         `El edificio ${building.id} recoge recursos que no existen: ${unknown.join(', ')}`,
       );
     }
+    if (building.farm && !isResource(building.farm.resource)) {
+      throw new Error(
+        `La granja ${building.id} da un recurso que no existe: ${building.farm.resource}`,
+      );
+    }
     const unknownCost = Object.keys(building.cost ?? {}).filter((id) => !isResource(id));
     if (unknownCost.length > 0) {
       throw new Error(
@@ -352,6 +361,8 @@ export function rulesFrom(catalog: Catalog): Rules {
           trains: b.trains,
           ...(b.cost ? { cost: b.cost } : {}),
           ...(b.buildTime ? { buildTime: b.buildTime } : {}),
+          ...(b.blocking ? {} : { blocking: false }),
+          ...(b.farm ? { farm: b.farm } : {}),
         },
       ]),
     ),
