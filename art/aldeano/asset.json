@@ -2,21 +2,18 @@
   "id": "aldeano",
   "name": "Aldeano",
   "type": "unit",
-  "source": { "kind": "procedural", "model": "villager" },
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/aldeano.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "villager"
+  },
   "cell": [72, 84],
   "anchor": [0.5, 0.87],
   "animations": {
-    "andar": {
-      "frames": 8,
-      "fps": 10
-    },
-    "reposo": {
-      "frames": 4,
-      "fps": 4
-    },
-    "trabajar": {
-      "frames": 6,
-      "fps": 10
-    }
+    "andar": { "frames": 8, "fps": 10 },
+    "reposo": { "frames": 4, "fps": 4 },
+    "trabajar": { "frames": 6, "fps": 10 }
   }
 }

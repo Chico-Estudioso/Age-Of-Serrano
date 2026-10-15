@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -46,14 +46,17 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
     ]);
   });
 
-  it('las plantillas traen su modelo, su skin y la guía de la skin', () => {
+  it('los modelos traen su proyecto de Blockbench; los de cajas, su skin y la guía', () => {
     for (const asset of loadAssets('art')) {
       if (asset.source.kind !== 'gltf') continue;
       const folder = join('art', asset.id);
+      const project = join(folder, 'modelo', `${asset.id}.bbmodel`);
       expect(existsSync(join(folder, asset.source.file)), asset.id).toBe(true);
-      expect(existsSync(join(folder, 'modelo', 'skin.png')), asset.id).toBe(true);
-      expect(existsSync(join(folder, 'modelo', 'guia.png')), asset.id).toBe(true);
-      expect(existsSync(join(folder, 'modelo', `${asset.id}.bbmodel`)), asset.id).toBe(true);
+      expect(existsSync(project), asset.id).toBe(true);
+      const boxes = (JSON.parse(readFileSync(project, 'utf8')) as { meta: { box_uv: boolean } })
+        .meta.box_uv;
+      expect(existsSync(join(folder, 'modelo', 'skin.png')), asset.id).toBe(boxes);
+      expect(existsSync(join(folder, 'modelo', 'guia.png')), asset.id).toBe(boxes);
     }
   });
 

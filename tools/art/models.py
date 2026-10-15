@@ -1,7 +1,11 @@
 """Modelos low poly propios, construidos por código en Blender: unidades, animales y recursos.
 
+Son el punto de partida: export_lowpoly.py los pasa a Blockbench (art/<id>/modelo/) y desde
+ahí se editan a mano; el render lee lo que se exporta de Blockbench.
+
 Cada modelo es una función que crea los objetos bajo un "root" y devuelve
-una función pose(animación, fotograma, total) que coloca las piezas.
+una función pose(animación, fotograma, total) que coloca las piezas. Solo se mueven
+los vacíos (huesos); para esconder algo, se pone su vacío a escala 0.
 Unidades: 1 casilla = 1 unidad de Blender. El modelo mira hacia -Y.
 Los materiales con la propiedad "team" se pintan con el color del equipo.
 """
@@ -160,11 +164,6 @@ def soldier(root):
     return pose
 
 
-def _hide(objects, hidden: bool) -> None:
-    for obj in objects:
-        obj.hide_render = hidden
-
-
 def villager(root):
     """Aldeano con sombrero de paja y túnica del color del equipo (unos 0,84 de alto)."""
     skin = material("piel", srgb("#f0c8a0"))
@@ -199,15 +198,14 @@ def villager(root):
         cylinder(f"manga_{side}", 0.04, 0.24, (0, 0, -0.12), tunic, pivot, segments=6, radius_top=0.045)
         ico(f"mano_{side}", 0.038, (0, 0, -0.26), skin, pivot)
         arms.append(pivot)
-    # Azada en la mano derecha: solo se ve trabajando.
-    tool = [
-        cylinder("mango", 0.018, 0.34, (0, 0, -0.3), wood, arms[1], segments=5),
-        box("hoja_azada", (0.05, 0.11, 0.03), (0, -0.055, -0.46), metal, arms[1]),
-    ]
+    # Azada en la mano derecha: solo se ve trabajando (en las demás animaciones, a escala 0).
+    tool = empty("azada", (0, 0, -0.26), arms[1])
+    cylinder("mango", 0.018, 0.34, (0, 0, -0.04), wood, tool, segments=5)
+    box("hoja_azada", (0.05, 0.11, 0.03), (0, -0.055, -0.2), metal, tool)
 
     def pose(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
-        _hide(tool, anim != "trabajar")
+        tool.scale = (1, 1, 1) if anim == "trabajar" else (0, 0, 0)
         head.rotation_euler = (0, 0, 0)
         if anim == "andar":
             swing = math.radians(26) * math.sin(phase)

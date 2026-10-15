@@ -2,15 +2,16 @@
   "id": "arbusto-bayas",
   "name": "Arbusto de bayas",
   "type": "prop",
-  "source": { "kind": "procedural", "model": "berry_bush" },
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/arbusto-bayas.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "berry_bush"
+  },
   "cell": [84, 72],
   "anchor": [0.5, 0.72],
   "directions": ["S"],
   "fixedFacing": 0,
-  "animations": {
-    "quieto": {
-      "frames": 1,
-      "fps": 1
-    }
-  }
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
 }
