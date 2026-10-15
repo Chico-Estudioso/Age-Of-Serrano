@@ -120,3 +120,4 @@
 | 2026-10-15 | Cada unidad tiene coste y tiempo de entrenamiento en `units.json`; cada edificio lista lo que entrena en `buildings.json` (en el orden de la botonera) | Contenido por datos; las razas añadirán sus unidades sin código |
 | 2026-10-15 | Las unidades salen por la casilla libre más cercana al frente del edificio (la esquina de abajo en pantalla); el punto de reunión llegará con la construcción | Que se vean salir; la siguiente PR añade dónde se reúnen |
 | 2026-10-15 | Partida guardada en versión 7 (cola de cada edificio), con migración desde la 6 | Las partidas antiguas siguen cargando |
+| 2026-10-15 | Estilo de arte: la resolución del estilo B (casilla de 96 px) con el contorno negro del estilo A; al empezar, cada píxel del arte ocupa un píxel físico de la pantalla (zoom 0,5 en el iPad, 1 en el ordenador) | Decisión del autor: que quepa mucho mapa sin saturar y que se vea el detalle |

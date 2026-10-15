@@ -3,7 +3,7 @@
   "name": "Carne",
   "type": "prop",
   "source": { "kind": "gltf", "file": "modelo/carne.gltf", "scale": 0.6, "rotation": 180 },
-  "cell": [40, 32],
+  "cell": [60, 48],
   "anchor": [0.5, 0.7],
   "directions": ["S"],
   "fixedFacing": 0,

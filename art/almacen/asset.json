@@ -3,7 +3,7 @@
   "name": "Almacén",
   "type": "building",
   "source": { "kind": "gltf", "file": "modelo/almacen.gltf", "scale": 1, "rotation": 180 },
-  "cell": [128, 128],
+  "cell": [192, 192],
   "anchor": [0.5, 0.72],
   "directions": ["S"],
   "fixedFacing": 0,

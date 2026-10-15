@@ -3,7 +3,7 @@
   "name": "Mina de oro",
   "type": "prop",
   "source": { "kind": "gltf", "file": "modelo/mina-oro.gltf", "scale": 1, "rotation": 180 },
-  "cell": [128, 104],
+  "cell": [192, 156],
   "anchor": [0.5, 0.66],
   "directions": ["S"],
   "fixedFacing": 0,

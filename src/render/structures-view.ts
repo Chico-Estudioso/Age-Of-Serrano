@@ -91,7 +91,7 @@ export class StructuresView {
     const points = [corner(0, 0), corner(f.w, 0), corner(f.w, f.h), corner(0, f.h)];
     const ring = new Graphics()
       .poly(points.flatMap((p) => [p.x, p.y]))
-      .stroke({ width: 1.5, color: RING_COLOR });
+      .stroke({ width: 2, color: RING_COLOR });
     ring.visible = false;
     const node = new Container();
     node.addChild(ring, sprite);

@@ -3,7 +3,7 @@
   "name": "Árbol",
   "type": "prop",
   "source": { "kind": "gltf", "file": "modelo/arbol.gltf", "scale": 1, "rotation": 180 },
-  "cell": [64, 112],
+  "cell": [96, 168],
   "anchor": [0.5, 0.82],
   "directions": ["S"],
   "fixedFacing": 0,

@@ -22,9 +22,9 @@ export class MoveMarkers extends Graphics {
     for (const m of markers) {
       const t = Math.min(1, m.age / this.lifetimeMs);
       const p = mapToWorld(m.x, m.y, heightAt(m.x, m.y));
-      const rx = 14 - 9 * t;
+      const rx = 21 - 13 * t;
       this.poly([p.x, p.y - rx / 2, p.x + rx, p.y, p.x, p.y + rx / 2, p.x - rx, p.y]).stroke({
-        width: 2,
+        width: 3,
         color: COLOR,
         alpha: 1 - t,
       });

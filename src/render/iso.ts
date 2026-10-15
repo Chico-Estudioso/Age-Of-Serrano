@@ -1,8 +1,11 @@
-/** Tamaño de una casilla isométrica 2:1 en píxeles de mundo. */
-export const TILE_WIDTH = 64;
+/**
+ * Tamaño de una casilla isométrica 2:1 en píxeles de mundo: el del arte
+ * (tools/art/config.json, `tileWidth`). Un píxel de mundo es un píxel del arte.
+ */
+export const TILE_WIDTH = 96;
 export const TILE_HEIGHT = TILE_WIDTH / 2;
 /** Píxeles que sube en pantalla cada nivel de altura del terreno. */
-export const HEIGHT_STEP = 12;
+export const HEIGHT_STEP = 18;
 
 export interface WorldPoint {
   x: number;

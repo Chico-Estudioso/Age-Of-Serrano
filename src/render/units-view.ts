@@ -69,9 +69,7 @@ export class UnitsView {
           this.looks.colorOf[unit.owner] ?? '#ffffff',
         );
         // Anillo de selección: una elipse isométrica a los pies, debajo del sprite.
-        const ring = new Graphics()
-          .ellipse(0, 0, 13, 6.5)
-          .stroke({ width: 1.5, color: RING_COLOR });
+        const ring = new Graphics().ellipse(0, 0, 20, 10).stroke({ width: 2, color: RING_COLOR });
         ring.visible = false;
         const node = new Container();
         node.addChild(ring, sprite);

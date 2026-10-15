@@ -50,7 +50,7 @@ def main() -> None:
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     atlas = Path(args.atlas)
-    tw = round(64 * args.scale)
+    tw = round(json.loads((ROOT / 'tools/art/config.json').read_text())['tileWidth'] * args.scale)
     th = tw // 2
     soldier = load(atlas, "soldado")
     house = load(atlas, "casa")

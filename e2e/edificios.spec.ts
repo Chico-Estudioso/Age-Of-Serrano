@@ -6,8 +6,9 @@ async function screenOf(page: Page, x: number, y: number, h: number) {
   const camera = await page.locator('#game').getAttribute('data-camera');
   const [cx, cy, zoom] = camera!.split(',').map(Number) as [number, number, number];
   const vp = page.viewportSize()!;
-  const wx = (x - y) * 32;
-  const wy = (x + y) * 16 - h * 12;
+  // Casilla de 96 x 48 píxeles de mundo; cada nivel de altura sube 18.
+  const wx = (x - y) * 48;
+  const wy = (x + y) * 24 - h * 18;
   return { x: (wx - cx) * zoom + vp.width / 2, y: (wy - cy) * zoom + vp.height / 2 };
 }
 
@@ -49,11 +50,12 @@ test.describe('edificios y recursos', () => {
     else await villagers.click();
     await expect(game).toHaveAttribute('data-selection', '3');
 
-    // La cámara a la mina (casillas (10, 4) a (11, 5)) tocando el minimapa:
-    // el mapa de 32 x 32 ocupa el minimapa entero, a 0,109375 puntos por píxel de mundo.
+    // La cámara a la mina (casillas (10, 4) a (11, 5)), centro (11, 5) en el mundo (288, 384),
+    // tocando el minimapa: el mapa de 32 x 32 lo ocupa entero, a 224 / 3072 puntos por píxel.
     const minimap = page.getByRole('img', { name: 'Minimapa' });
     const box = (await minimap.boundingBox())!;
-    const at = { x: box.x + (192 + 1024) * 0.109375, y: box.y + 256 * 0.109375 };
+    const scale = 224 / 3072;
+    const at = { x: box.x + (288 + 1536) * scale, y: box.y + 384 * scale };
     const before = await game.getAttribute('data-camera');
     if (touch) await page.touchscreen.tap(at.x, at.y);
     else await page.mouse.click(at.x, at.y);

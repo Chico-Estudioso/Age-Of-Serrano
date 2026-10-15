@@ -8,7 +8,11 @@ Pipeline completo de modelo 3D a sprites isométricos, sin dibujar a mano: un so
 
 Captura de la prueba de concepto. Desde la Fase 1, el juego muestra ya una partida en el mapa de prueba; la casa volverá con los edificios en la Fase 3.
 
-## Propuestas de estilo (elige una)
+## Decisión
+
+El autor eligió **la resolución de B con el estilo de A**: casilla de 96 px y contorno negro de 1 px. Al empezar la partida, cada píxel del arte ocupa un píxel físico de la pantalla (zoom 0,5 en el iPad, 1 en una pantalla normal): se ve nítido y cabe mucho mapa.
+
+## Propuestas de estilo
 
 ### Con el arte de la Fase 3
 
