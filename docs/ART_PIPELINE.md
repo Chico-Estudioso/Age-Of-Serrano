@@ -28,21 +28,27 @@ Por partes:
 - Modelos glTF (`"source": { "kind": "gltf" }`), por ejemplo exportados de Blockbench (`tools/art/gltf.py`):
   - la textura se ve nítida (pixel art) y lo pintado en magenta pasa a gris para el color, con su máscara de equipo;
   - cada animación del glTF se reproduce por su nombre, el mismo que en `asset.json` o el que diga `source.animations`;
-  - lo que no se mueve en una animación vuelve a su pose de reposo;
-  - `scale` ajusta el tamaño (en Blockbench, 16 píxeles = 1 unidad) y `rotation` gira el modelo si no mira hacia el frente (los de Blockbench miran al norte: 180);
+  - lo que no se mueve en una animación vuelve a su pose de reposo, la del propio glTF (un gancho del importador de Blender la guarda antes de que cree las animaciones, que dejan los objetos en la pose de una de ellas);
+  - `scale` ajusta el tamaño (Blockbench exporta 16 píxeles por unidad: los de cajas usan 16 píxeles por casilla, `1`; los low poly, 64, `0.25`) y `rotation` gira el modelo si no mira hacia el frente (los de Blockbench miran al norte: 180);
+  - los materiales salen siempre mates (Blockbench los exporta a medio metal);
   - se renderizan solo con luz directa, para que las caras grandes de una textura plana no salgan moteadas.
+- Low poly: proyectos de Blockbench (modelo genérico con mallas) en `art/<id>/modelo/<id>.bbmodel` y su glTF, que es lo que se renderiza.
+  - Los huesos son grupos (carpetas) y solo ellos se animan; cada color es una textura de 16 x 16 de un solo color (la magenta, el color de equipo); 1 casilla = 64 píxeles, mirando al norte.
+  - `tools/art/export_lowpoly.py` (con bpy; `--id aldeano`, `--all` o `--plantilla`) pasa a Blockbench un modelo hecho por código en `tools/art/models.py`: muestrea cada fotograma de cada animación de `asset.json` y lo guarda como fotogramas clave (el último repite el primero), convierte cada material en su textura, escribe el `.bbmodel`, monta en Blender lo mismo que exportaría Blockbench y lo guarda como un `.gltf` con todo dentro (a 120 fotogramas por segundo, para que las claves a 4, 6, 8, 10 o 12 fps caigan justas), y apunta `asset.json` al glTF (`source.model` dice de qué modelo salió). No pisa un modelo que ya exista salvo con `--force`. Con `--plantilla` rehace `docs/artistas/plantilla-low-poly.bbmodel`, el punto de partida de los modelos nuevos.
+  - Comprobado con Blockbench 5.2.2: abre los `.bbmodel` y lo que exporta se renderiza igual que el glTF del script.
 - Edificios: plantillas de cajas con skin al estilo Minecraft (`tools/art/templates.py`): el centro urbano, la casa, el almacén, el granero y la granja.
   - Cada plantilla es una lista de cajas en píxeles de Blockbench, mirando al norte, con una skin de ejemplo. La UV de cada caja es la de Minecraft (una cruz) y se coloca sola en la skin.
   - 16 píxeles = 1 casilla (`"scale": 1`).
   - `tools/art/make_template.py` (con bpy; `--id casa` para una sola) escribe en `art/<id>/modelo/` el proyecto de Blockbench (`.bbmodel`), el glTF que lee el render, la skin de ejemplo (`skin.png`, solo si no existe: nunca pisa lo pintado) y `guia.png`, la skin en grande con el nombre de cada caja y cara. En lo que no gira, la guía oscurece las caras que nunca se ven.
-  - Después hay que formatear los glTF: `npx prettier --write "art/**/*.gltf"`.
+  - Los `.gltf` no pasan por Prettier (`.prettierignore`): Blockbench los exporta en una sola línea.
 - `tools/art/render.py`: renderiza con Cycles en CPU (EEVEE y Workbench necesitan GPU) cada asset de `art/`, por animación, dirección y fotograma, a 4 veces la resolución final. Para cada fotograma saca el color y una máscara del equipo. Salida en `art-source/renders/` (ignorado por git). También funciona dentro de Blender: `blender -b -P tools/art/render.py -- --only soldado`.
 - `tools/art/postprocess.py`: reduce la resolución con media por bloques, cuantiza a la paleta en OKLab sin moteado (si una cara queda a medias entre dos colores, se decide con su color medio y por mayoría de vecinos), pinta el color de equipo en magenta (una rampa de 4 tonos) y añade el contorno de 1 px. Guarda una tira por animación y dirección, con los fotogramas de izquierda a derecha, en `art/<id>/render/`.
 - Retoque a mano: una hoja en `art/<id>/sprites/` (mismo nombre que en `render/`) sustituye a la del render. Si alguien dibuja una dirección que normalmente se refleja (SE, E o NE), se guarda y deja de reflejarse. Los assets sin modelo (`"source": { "kind": "sprites" }`) solo usan `sprites/`.
 - `tools/art/pack.ts`: separa el magenta en una capa gris que el juego tiñe y monta un atlas por asset (spritesheet de PixiJS con ancla por fotograma y animaciones). Si falta una hoja o mide mal, dice cuál y cuánto debería medir.
 - Comprobaciones (`tools/art/check.ts`), cada vez que se empaqueta:
   - errores, que impiden publicar: hoja que falta, exportada al 200 % o más, alto incorrecto, ancho que no es múltiplo de la celda o número de fotogramas distinto del de `asset.json`;
-  - avisos, que solo se muestran: colores fuera de la paleta (con un ejemplo y su posición), píxeles semitransparentes, fotogramas vacíos y dibujos que tocan el borde de la celda.
+  - avisos, que solo se muestran: colores fuera de la paleta (con un ejemplo y su posición), píxeles semitransparentes, fotogramas vacíos y dibujos que tocan el borde de la celda;
+  - avisos de los modelos glTF (`tools/art/model.ts`): falta el glTF o un archivo al que apunta, le falta una animación de `asset.json`, el `.bbmodel` tiene caras que Blockbench no admite, o el glTF no coincide con su `.bbmodel` (otro número de piezas u otras animaciones: guardado sin volver a exportar).
 - `tools/art/palette.ts`: genera `art/paleta.gpl` (la paleta y los 4 magentas de equipo) para Piskel, Aseprite y LibreSprite. Un test comprueba que está al día.
 - Iconos del HUD (`art/iconos/<id>.png`, 24 x 24): uno por recurso de `src/data/resources.json` y otro para la población (`poblacion`).
   - `tools/art/make_icons.py` (con bpy; `--only oro` para uno, `--force` para rehacerlos) renderiza un modelo pequeño por icono con la misma luz, paleta y contorno que los sprites. Solo escribe los que faltan, para no pisar los retocados a mano.
@@ -54,7 +60,7 @@ Por partes:
 
 - Escala: 1 casilla = 1 unidad de Blender = 96 px de ancho en el arte (`tileWidth` en `tools/art/config.json`). Cámara inclinada 60° y girada 45° (isométrica 2:1 exacta). En el juego, un píxel del arte es un píxel de mundo.
 - Estilo elegido: la resolución de la propuesta B (casilla de 96 px) con el contorno negro de la A. Las celdas de `asset.json` están ya en esos píxeles.
-- Modelos: low poly, como en Age of Mythology, para unidades, animales y recursos (por código, en `tools/art/models.py`); los edificios son de cajas con skin (`tools/art/templates.py`).
+- Modelos: low poly, como en Age of Mythology, para unidades, animales, recursos y los edificios nuevos, en Blockbench; los cinco edificios ya hechos son de cajas con skin (`tools/art/templates.py`).
 - Los modelos miran hacia -Y. Los edificios no giran (`fixedFacing: 0`) y se alinean con la rejilla.
 - Direcciones guardadas: S, SO, O, NO y N. SE, E y NE se dibujan reflejando SO, O y NO en el juego (`meta.mirrored` del atlas).
 - Color de equipo: en las hojas de sprites va en magenta (rojo y azul iguales, sin verde), en 4 tonos. El empaquetado lo pasa a una capa gris aparte (`…/equipo`) que el juego dibuja encima de la base y tiñe con el color del jugador (`src/data/teams.json`).
@@ -63,4 +69,4 @@ Por partes:
 
 ## Modelos propios
 
-Unidades, animales y recursos son modelos low poly construidos por código (`tools/art/models.py`): el soldado, el aldeano (con su azada para trabajar), el ciervo, la cabra, el árbol, la mina de oro, el arbusto de bayas y la carne. Cada uno es una función que crea las piezas con formas sencillas (cajas, conos, bolas facetadas) y devuelve cómo colocarlas en cada fotograma de cada animación. Los edificios son plantillas de cajas propias (`tools/art/templates.py`). Nada de esto tiene licencias de terceros. Desde las sesiones en la nube no se puede descargar de Kenney ni de Quaternius; los modelos externos se añadirán desde el PC del autor.
+Unidades, animales y recursos empezaron como modelos low poly construidos por código (`tools/art/models.py`): el soldado, el aldeano (con su azada para trabajar), el ciervo, la cabra, el árbol, la mina de oro, el arbusto de bayas y la carne. Cada uno es una función que crea las piezas con formas sencillas (cajas, conos, bolas facetadas) y devuelve cómo colocarlas en cada fotograma de cada animación; solo se animan los vacíos (huesos), y para esconder algo se pone su hueso a escala 0. Ahora viven en Blockbench (`export_lowpoly.py`) y se editan ahí. Los edificios de cajas son plantillas propias (`tools/art/templates.py`). Nada de esto tiene licencias de terceros. Desde las sesiones en la nube no se puede descargar de Kenney ni de Quaternius; los modelos externos se añadirán desde el PC del autor.

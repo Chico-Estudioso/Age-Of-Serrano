@@ -9,3 +9,5 @@ docs/prompts/
 *.md
 public/art/
 .venv-art/
+# Modelos exportados (Blockbench o tools/art): no se formatean a mano.
+*.gltf

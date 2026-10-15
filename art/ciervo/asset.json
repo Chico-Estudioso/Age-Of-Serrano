@@ -2,17 +2,14 @@
   "id": "ciervo",
   "name": "Ciervo",
   "type": "unit",
-  "source": { "kind": "procedural", "model": "deer" },
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/ciervo.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "deer"
+  },
   "cell": [72, 84],
   "anchor": [0.5, 0.85],
-  "animations": {
-    "andar": {
-      "frames": 8,
-      "fps": 10
-    },
-    "reposo": {
-      "frames": 4,
-      "fps": 4
-    }
-  }
+  "animations": { "andar": { "frames": 8, "fps": 10 }, "reposo": { "frames": 4, "fps": 4 } }
 }

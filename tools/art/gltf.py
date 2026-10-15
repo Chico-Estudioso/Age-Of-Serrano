@@ -67,6 +67,8 @@ def _prepare_materials(objects) -> None:
                     mat["team_mask"] = images[1].name
             bsdf = mat.node_tree.nodes.get("Principled BSDF")
             if bsdf:
+                # Mate y sin brillo, aunque el glTF diga otra cosa (Blockbench exporta a medio metal).
+                bsdf.inputs["Metallic"].default_value = 0.0
                 bsdf.inputs["Roughness"].default_value = 1.0
                 if "Specular IOR Level" in bsdf.inputs:
                     bsdf.inputs["Specular IOR Level"].default_value = 0.0
@@ -97,6 +99,37 @@ def mask_material(mat: bpy.types.Material, off: bpy.types.Material) -> bpy.types
     return masked
 
 
+# Pose de reposo de cada objeto importado, tal como viene en el glTF.
+_rest: dict = {}
+
+
+class glTF2ImportUserExtension:  # noqa: N801 (nombre que busca el importador de Blender)
+    """Ganchos del importador de glTF de Blender para quedarse con la pose de reposo.
+
+    Al crear las animaciones, el importador deja los objetos en la pose de una de ellas.
+    Si se tomara esa como reposo, lo que no se anima en otra animación (la azada escondida,
+    por ejemplo) se quedaría como en la primera. Los ganchos se llaman con el glTF al final.
+    """
+
+    is_critical = True  # si un gancho falla, que falle la importación y no se ignore
+
+    def gather_import_scene_after_nodes_hook(self, gltf_scene, blender_scene, gltf) -> None:
+        for vnode in gltf.vnodes.values():
+            obj = getattr(vnode, "blender_object", None)
+            if obj is not None:
+                _rest[obj.name] = obj.matrix_basis.copy()
+
+    def gather_import_animations(self, animations, options, gltf) -> None:
+        options.restore_first_anim = False
+
+
+def _register_import_hook() -> None:
+    """El importador busca los ganchos en los complementos activos: este módulo se apunta como uno."""
+    addons = bpy.context.preferences.addons
+    if __name__ not in addons:
+        addons.new().module = __name__
+
+
 def load(asset: dict, art_dir: Path, root):
     """Importa el glTF del asset bajo `root` y devuelve pose(animación, fotograma, total)."""
     source = asset["source"]
@@ -109,6 +142,8 @@ def load(asset: dict, art_dir: Path, root):
     holder.scale = (scale, scale, scale)
 
     before = set(bpy.data.objects)
+    _register_import_hook()
+    _rest.clear()
     bpy.ops.import_scene.gltf(filepath=str(path))
     imported = [obj for obj in bpy.data.objects if obj not in before]
     for obj in imported:
@@ -116,8 +151,9 @@ def load(asset: dict, art_dir: Path, root):
             obj.parent = holder
     _prepare_materials(imported)
 
-    # Recién importado, cada objeto está en su pose de reposo.
-    rest = {obj.name: obj.matrix_basis.copy() for obj in imported}
+    if imported and not _rest:
+        raise SystemExit(f"{asset['id']}: el importador de glTF no ha llamado al gancho de la pose de reposo")
+    rest = {obj.name: _rest.get(obj.name, obj.matrix_basis).copy() for obj in imported}
     ranges: dict[str, tuple[float, float]] = {}
     for obj in imported:
         data = obj.animation_data

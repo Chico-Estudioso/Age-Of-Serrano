@@ -6,7 +6,8 @@ Una carpeta por asset (unidad, edificio u objeto). El nombre de la carpeta es el
 art/
   soldado/
     asset.json      ficha: nombre, tipo, tamaño de celda, punto de apoyo, animaciones
-    modelo/         modelo de Blockbench (.bbmodel), su exportación glTF y la skin (skin.png)
+    modelo/         proyecto de Blockbench (.bbmodel) y su exportación glTF, que es lo que se renderiza;
+                    en los edificios de cajas, también la skin (skin.png) y su guía (guia.png)
     sprites/        hojas retocadas o dibujadas a mano: tienen prioridad sobre las del render
     render/         hojas que genera el render a partir del modelo: no se tocan a mano
 ```
@@ -16,13 +17,14 @@ art/
 - Las direcciones SE, E y NE normalmente se dibujan reflejando SO, O y NO. Si dibujas `sprites/andar-E.png`, se usa tal cual y deja de reflejarse.
 - Un asset sin modelo (`"source": { "kind": "sprites" }`) tiene todas sus hojas en `sprites/`.
 - Los atlas del juego (`public/art/`) se generan solos con `npm run art`, que también se ejecuta antes de `npm run dev` y `npm run build`: no hace falta Python para eso.
-- Al empaquetar se comprueban las hojas: si algo está mal (tamaño, número de fotogramas, exportada al 200 %…) el mensaje dice qué hoja, qué pasa y cómo arreglarlo. Los colores fuera de la paleta y los píxeles semitransparentes dan un aviso.
+- Al empaquetar se comprueban las hojas: si algo está mal (tamaño, número de fotogramas, exportada al 200 %…) el mensaje dice qué hoja, qué pasa y cómo arreglarlo. Los colores fuera de la paleta y los píxeles semitransparentes dan un aviso. También los modelos de Blockbench: avisa si falta el glTF, si le falta una animación de `asset.json` o si no coincide con su `.bbmodel` (`tools/art/model.ts`).
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.
-- Estilo: low poly, como en Age of Mythology, salvo los edificios, que son de cajas con skin.
-- Low poly, hechos por código en `tools/art/models.py` (`"source": { "kind": "procedural", "model": … }`):
+- Estilo: low poly, como en Age of Mythology (también los edificios nuevos), salvo los cinco edificios ya hechos, que son de cajas con skin.
+- Low poly, en Blockbench (`modelo/<id>.bbmodel`: mallas, huesos, animaciones y una textura de un color por material; 1 casilla = 64 píxeles, `"scale": 0.25`). Salieron de los modelos hechos por código en `tools/art/models.py` (`source.model`) con `tools/art/export_lowpoly.py`:
   - `soldado/` y `aldeano/` (el aldeano con "andar", "reposo" y "trabajar", con su azada);
   - `ciervo/` y `cabra/`, con "andar" y "reposo";
   - `arbol/`, `arbusto-bayas/`, `mina-oro/` y `carne/` (lo que queda de un animal cazado).
+- Para un modelo low poly nuevo: `docs/artistas/plantilla-low-poly.bbmodel` (los colores de la paleta como texturas y una base de 2 x 2 casillas).
 - Edificios de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`: `centro-urbano/`, `casa/`, `almacen/`, `granero/` y `granja/` (16 píxeles = 1 casilla; la bandera, en magenta; la granja no tiene).
 - `iconos/`: los iconos de la barra de recursos y de los costes (`oro.png`, `madera.png`, `comida.png`, `poblacion.png`), PNG de 24 x 24 que se retocan directamente. No es un asset: no lleva `asset.json`.
 - Cómo se renderiza y se empaqueta: `docs/ART_PIPELINE.md`. Guía paso a paso para artistas: `docs/ARTISTAS.md`. Paleta para los editores de píxeles: `art/paleta.gpl`.

@@ -29,6 +29,8 @@ const Source = z.discriminatedUnion('kind', [
       rotation: z.number().optional(),
       /** Nombre de la animación en el glTF para cada animación del asset, si no coinciden. */
       animations: z.record(z.string(), z.string()).optional(),
+      /** Modelo de tools/art/models.py del que salió (export_lowpoly.py --force lo rehace). */
+      model: z.string().min(1).optional(),
     })
     .strict(),
 ]);

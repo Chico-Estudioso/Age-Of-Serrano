@@ -2,15 +2,16 @@
   "id": "mina-oro",
   "name": "Mina de oro",
   "type": "prop",
-  "source": { "kind": "procedural", "model": "gold_mine" },
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/mina-oro.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "gold_mine"
+  },
   "cell": [192, 156],
   "anchor": [0.5, 0.66],
   "directions": ["S"],
   "fixedFacing": 0,
-  "animations": {
-    "quieto": {
-      "frames": 1,
-      "fps": 1
-    }
-  }
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
 }

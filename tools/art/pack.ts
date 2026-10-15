@@ -22,6 +22,7 @@ import { pathToFileURL } from 'node:url';
 import { type Asset, ICONS_FOLDER, loadAssets } from './asset.ts';
 import { checkSheet, paletteSet } from './check.ts';
 import { blank, encodePng, isTeamColor, readPng, type Rgba, teamShade } from './image.ts';
+import { checkModel } from './model.ts';
 
 export { encodePng, isTeamColor, readPng, type Rgba, teamShade } from './image.ts';
 
@@ -271,7 +272,7 @@ export function packAll(
       artDir,
       allowed,
     );
-    for (const message of warnings) warn(message);
+    for (const message of [...warnings, ...checkModel(asset, artDir)]) warn(message);
     writeFileSync(join(outDir, `${asset.id}.png`), encodePng(image));
     writeFileSync(join(outDir, `${asset.id}.json`), `${JSON.stringify(json)}\n`);
     const count = Object.keys(json.frames as object).length;
