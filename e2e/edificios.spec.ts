@@ -114,6 +114,40 @@ test.describe('edificios y recursos', () => {
     await expect(game).not.toHaveAttribute('data-gathering', '0', { timeout: 30_000 });
   });
 
+  test('los aldeanos construyen una granja y uno se queda a cultivarla', async ({ page }) => {
+    await startGame(page);
+    const vp = page.viewportSize()!;
+    const touch = !!test.info().project.use.hasTouch;
+    const game = page.locator('#game');
+    await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.6);
+    const villagers = page
+      .getByRole('region', { name: 'Selección' })
+      .getByRole('button', { name: 'Aldeano, 3' });
+    if (touch) await villagers.tap();
+    else await villagers.click();
+    const farm = page.getByRole('toolbar', { name: 'Órdenes' }).getByRole('button', {
+      name: /^Granja/,
+    });
+    if (touch) await farm.tap();
+    else await farm.click();
+    await expect(game).toHaveAttribute('data-placing', 'granja');
+    // Casillas libres (8, 7) a (9, 8), centro (9, 8).
+    const spot = await screenOf(page, 9, 8, 1);
+    if (touch) {
+      await page.touchscreen.tap(spot.x, spot.y);
+      await page.touchscreen.tap(spot.x, spot.y);
+    } else {
+      await page.mouse.move(spot.x, spot.y);
+      await page.mouse.click(spot.x, spot.y);
+    }
+    await expect(
+      page.getByRole('status', { name: 'Recursos' }).getByLabel('Madera: 140'),
+    ).toBeVisible();
+    // 15 segundos de trabajo entre tres; al acabar, uno se pone a cultivar.
+    await expect(game).toHaveAttribute('data-buildings', '2', { timeout: 30_000 });
+    await expect(game).toHaveAttribute('data-gathering', '1', { timeout: 10_000 });
+  });
+
   test('los aldeanos construyen una casa con la botonera y da población', async ({ page }) => {
     await startGame(page);
     const vp = page.viewportSize()!;

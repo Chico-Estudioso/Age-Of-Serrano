@@ -1,5 +1,5 @@
 import type { Domain, Rules } from './rules';
-import { occupancy } from './structures';
+import { blockedTiles } from './structures';
 import { tileAt, type MapState } from './terrain';
 import type { World } from './world';
 
@@ -58,7 +58,7 @@ export function navGrid(world: World, rules: Rules, domain: Domain): NavGrid {
   let grid = entry.grids[domain];
   if (!grid) {
     const blocked =
-      world.buildings.length + world.nodes.length > 0 ? occupancy(world, rules) : null;
+      world.buildings.length + world.nodes.length > 0 ? blockedTiles(world, rules) : null;
     grid = buildNavGrid(map, rules, domain, blocked);
     entry.grids[domain] = grid;
   }

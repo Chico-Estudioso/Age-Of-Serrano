@@ -50,6 +50,8 @@ export function footprintCenter(f: Footprint): Point {
 interface CacheEntry {
   revision: number;
   owners: Int32Array;
+  /** Como `owners`, sin lo que se puede pisar (granjas): lo que usa la navegación. */
+  blocked: Int32Array;
 }
 
 const cache = new WeakMap<World['map'], CacheEntry>();
@@ -60,17 +62,40 @@ const cache = new WeakMap<World['map'], CacheEntry>();
  * `obstacleRevision`.
  */
 export function occupancy(world: World, rules: Rules): Int32Array {
+  return occupancyEntry(world, rules).owners;
+}
+
+/** Como `occupancy`, pero sin los edificios que se pueden pisar: lo que cierra el paso. */
+export function blockedTiles(world: World, rules: Rules): Int32Array {
+  return occupancyEntry(world, rules).blocked;
+}
+
+function occupancyEntry(world: World, rules: Rules): CacheEntry {
   const entry = cache.get(world.map);
-  if (entry && entry.revision === world.obstacleRevision) return entry.owners;
+  if (entry && entry.revision === world.obstacleRevision) return entry;
   const { width, height } = world.map;
   const owners = new Int32Array(width * height);
-  for (const b of world.buildings) mark(owners, width, height, buildingFootprint(rules, b), b.id);
+  let walkable = false;
+  for (const b of world.buildings) {
+    mark(owners, width, height, buildingFootprint(rules, b), b.id);
+    if (rules.buildings?.[b.kind]?.blocking === false) walkable = true;
+  }
   for (const n of world.nodes) {
     if (rules.nodes?.[n.kind]?.blocking === false) continue;
     mark(owners, width, height, nodeFootprint(rules, n), n.id);
   }
-  cache.set(world.map, { revision: world.obstacleRevision, owners });
-  return owners;
+  let blocked = owners;
+  if (walkable) {
+    blocked = Int32Array.from(owners);
+    for (const b of world.buildings) {
+      if (rules.buildings?.[b.kind]?.blocking === false) {
+        mark(blocked, width, height, buildingFootprint(rules, b), 0);
+      }
+    }
+  }
+  const fresh = { revision: world.obstacleRevision, owners, blocked };
+  cache.set(world.map, fresh);
+  return fresh;
 }
 
 function mark(owners: Int32Array, width: number, height: number, f: Footprint, id: number): void {

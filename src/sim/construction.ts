@@ -1,7 +1,7 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
 import { canAfford, spend } from './economy';
 import { HIDDEN, visibilityAt } from './fog';
-import { orderGather, SEARCH_RADIUS } from './gathering';
+import { farmTaken, orderGather, SEARCH_RADIUS } from './gathering';
 import { cancelPath, orderMove, stopUnit } from './movement';
 import { approach, distance, distanceToFootprint, DRIFT, MAX_RETRIES, REACH } from './reach';
 import type { Rules } from './rules';
@@ -169,14 +169,19 @@ export function updateConstruction(world: World, rules: Rules): void {
 }
 
 /**
- * Edificio acabado: el aldeano deja de construir. Si es un sitio donde dejar
- * recursos (almacén, granero), se pone a recoger lo que haya cerca, como en Age
- * of Empires.
+ * Edificio acabado: el aldeano deja de construir. Si es una granja, se pone a
+ * cultivarla (si nadie lo hace); si es un sitio donde dejar recursos (almacén,
+ * granero), a recoger lo que haya cerca, como en Age of Empires.
  */
 function finish(world: World, rules: Rules, unit: Unit, building: Building): void {
   unit.task = null;
   cancelPath(world, unit);
   stopUnit(unit);
+  // Una granja: el primero que acaba se queda a cultivarla.
+  if (rules.buildings?.[building.kind]?.farm) {
+    if (!farmTaken(world, building.id)) orderGather(world, rules, [unit], building.id);
+    return;
+  }
   const accepts = rules.buildings?.[building.kind]?.dropSite ?? [];
   const rates = rules.units[unit.kind]?.gatherer?.rates ?? {};
   const resources = accepts.filter((r) => (rates[r] ?? 0) > 0);

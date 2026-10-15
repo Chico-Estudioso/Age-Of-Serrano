@@ -20,9 +20,10 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 | Tocar el minimapa | Llevar la cámara a ese punto |
 | Mantener pulsado el minimapa con algo seleccionado | Ordenar ir a ese punto |
 | Tocar unos cimientos propios con aldeanos seleccionados | Ayudar a construirlos |
+| Tocar una granja propia con aldeanos seleccionados | Cultivarla (uno por granja) |
 | Con un edificio que entrena elegido, botón "Reunión" (V) y tocar el mapa | Punto de reunión: las unidades nuevas van allí (sobre un recurso, se ponen a recogerlo) |
 
-Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero). Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
+Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero, granja). Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
 
 Botones grandes (al menos 44 puntos) siempre a mano:
 
@@ -51,9 +52,10 @@ La cámara se mueve con el ratón y las letras del teclado son atajos.
 | Clic o arrastrar en el minimapa | Llevar la cámara a ese punto |
 | Clic derecho en el minimapa | Ordenar ir a ese punto |
 | Clic derecho en unos cimientos propios con aldeanos seleccionados | Ayudar a construirlos |
+| Clic derecho en una granja propia con aldeanos seleccionados | Cultivarla (uno por granja) |
 | Clic derecho con un edificio que entrena elegido (sin unidades) | Punto de reunión (sobre un recurso, las unidades nuevas lo recogen) |
 
-Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla: `Q` casa, `W` almacén, `E` granero). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo.
+Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla: `Q` casa, `W` almacén, `E` granero, `R` granja). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo.
 
 Atajos de teclado:
 

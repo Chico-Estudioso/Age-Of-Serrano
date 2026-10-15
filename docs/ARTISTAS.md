@@ -64,6 +64,7 @@ Cada plantilla tiene, en su carpeta `modelo/`, la skin (`skin.png`) y una **guí
 | Casa | 128 x 128 | [`art/casa/modelo/guia.png`](../art/casa/modelo/guia.png) |
 | Almacén | 128 x 128 | [`art/almacen/modelo/guia.png`](../art/almacen/modelo/guia.png) |
 | Granero | 128 x 128 | [`art/granero/modelo/guia.png`](../art/granero/modelo/guia.png) |
+| Granja | 128 x 128 | [`art/granja/modelo/guia.png`](../art/granja/modelo/guia.png) |
 
 Por ejemplo, la guía del ciervo:
 

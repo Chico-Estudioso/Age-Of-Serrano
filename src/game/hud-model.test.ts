@@ -107,6 +107,34 @@ describe('modelo del HUD', () => {
     expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[0]?.enabled).toBe(false);
   });
 
+  it('una granja: comida sin fin y si alguien la trabaja', () => {
+    const w = world();
+    const farm = placeBuilding(w, rules, { owner: 1, kind: 'granja', x: 1, y: 6 });
+    const stats = () => {
+      const m = hudModel(w, CATALOG, rules, 1, [farm.id], onlyStop);
+      return m.selection.type === 'single' ? m.selection.stats : [];
+    };
+    expect(stats()).toEqual([
+      { label: 'Comida', value: 'Sin fin' },
+      { label: 'Granjero', value: 'Nadie' },
+    ]);
+    w.units[0]!.task = {
+      type: 'gather',
+      node: farm.id,
+      animal: 0,
+      kind: 'granja',
+      resource: 'comida',
+      x: 2,
+      y: 7,
+      phase: 'gathering',
+      spot: -1,
+      dropSite: 0,
+      progress: 0,
+      retries: 0,
+    };
+    expect(stats()[1]).toEqual({ label: 'Granjero', value: 'Trabajando' });
+  });
+
   it('un edificio que entrena tiene el botón de punto de reunión en la V', () => {
     const model = hudModel(world(), CATALOG, rules, 1, [5], onlyStop);
     expect(model.commands[11]).toMatchObject({ key: 'V', id: 'reunion', enabled: true });
@@ -209,7 +237,7 @@ describe('modelo del HUD', () => {
       'construir:casa',
       'construir:almacen',
       'construir:granero',
-      '·',
+      'construir:granja',
       '·',
       'parar',
       '·',

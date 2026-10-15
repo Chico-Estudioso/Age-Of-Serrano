@@ -60,6 +60,7 @@ Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con 
 | `casa` | Casa | 2 x 2 | +10 de población |
 | `almacen` | Almacén | 2 x 2 | se deja madera y oro |
 | `granero` | Granero | 2 x 2 | se deja comida |
+| `granja` | Granja | 2 x 2 | comida sin fin para un aldeano; se pisa |
 | `arbol` | Árbol | 1 x 1 | 100 de madera |
 | `mina-oro` | Mina de oro | 2 x 2 | 1500 de oro |
 | `arbusto-bayas` | Arbusto de bayas | 1 x 1 | 200 de comida |

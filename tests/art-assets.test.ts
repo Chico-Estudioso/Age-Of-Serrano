@@ -40,6 +40,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'centro-urbano',
       'ciervo',
       'granero',
+      'granja',
       'mina-oro',
       'soldado',
     ]);
