@@ -61,12 +61,15 @@ export const AssetSchema = z
 
 export type Asset = z.infer<typeof AssetSchema>;
 
+/** Carpeta de `art/` con los iconos del HUD (PNG sueltos, sin ficha). */
+export const ICONS_FOLDER = 'iconos';
+
 /** Lee y valida todas las fichas de `artDir`, ordenadas por id. Los errores dicen qué carpeta falla. */
 export function loadAssets(artDir: string): Asset[] {
   const assets: Asset[] = [];
   for (const name of readdirSync(artDir).sort()) {
     const folder = join(artDir, name);
-    if (!statSync(folder).isDirectory()) continue;
+    if (!statSync(folder).isDirectory() || name === ICONS_FOLDER) continue;
     const file = join(folder, 'asset.json');
     let raw: unknown;
     try {

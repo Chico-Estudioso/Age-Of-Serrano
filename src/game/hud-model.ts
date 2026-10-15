@@ -10,6 +10,21 @@ export interface ResourceView {
   name: string;
   color: string;
   amount: number;
+  /** URL de su icono (art/iconos/<id>.png). */
+  icon: string;
+}
+
+/** URL del icono de un recurso o de la población (`poblacion`), que copia `npm run art`. */
+export function iconUrl(id: string): string {
+  return `art/iconos/${id}.png`;
+}
+
+/** Una parte de lo que cuesta algo: cantidad de un recurso, con su icono. */
+export interface CostView {
+  id: string;
+  name: string;
+  amount: number;
+  icon: string;
 }
 
 export interface StatView {
@@ -46,6 +61,8 @@ export interface CommandView {
   enabled: boolean;
   /** Texto pequeño bajo el nombre (lo que cuesta), si hace falta. */
   detail?: string;
+  /** Lo que cuesta, recurso a recurso, para dibujarlo con iconos. */
+  costs?: CostView[];
 }
 
 /** Una unidad en la cola de un edificio. */
@@ -116,6 +133,7 @@ export function hudModel(
     resources: catalog.resources.map((r) => ({
       ...r,
       amount: player ? Math.floor(stock(player, r.id)) : 0,
+      icon: iconUrl(r.id),
     })),
     population: {
       used: populationUsed(world, rules, viewer),
@@ -198,6 +216,7 @@ function withBuildSlots(
       name: building.name,
       help: `construir (${cost}, ${decimal.format(building.buildTime ?? 0)} s)`,
       detail: cost,
+      costs: costViews(building.cost ?? {}, catalog),
       enabled: player !== undefined && canAfford(player, building.cost ?? {}),
     };
   }
@@ -225,12 +244,20 @@ function trainSlots(
       name: unit.name,
       help: `entrenar (${cost}, ${decimal.format(unit.trainTime ?? 0)} s)`,
       detail: cost,
+      costs: costViews(unit.cost ?? {}, catalog),
       enabled: trainProblem(world, rules, viewer, building, kind) === null,
     };
   });
 }
 
 /** "50 comida", "60 comida y 20 oro"… */
+/** Lo que cuesta, recurso a recurso en el orden de la barra de recursos. */
+function costViews(cost: Readonly<Record<string, number>>, catalog: Catalog): CostView[] {
+  return catalog.resources
+    .filter((r) => (cost[r.id] ?? 0) > 0)
+    .map((r) => ({ id: r.id, name: r.name, amount: cost[r.id]!, icon: iconUrl(r.id) }));
+}
+
 function costText(cost: Readonly<Record<string, number>>, catalog: Catalog): string {
   const parts = catalog.resources
     .filter((r) => (cost[r.id] ?? 0) > 0)

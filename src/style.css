@@ -207,21 +207,14 @@ body.started .version {
 }
 
 .hud-resource-icon {
-  width: 14px;
-  height: 14px;
-  border: 1px solid #000;
-  background: var(--color, var(--ink));
-  transform: rotate(45deg);
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
 }
 
 /* Población al máximo: no se pueden entrenar más unidades. */
 .hud-population-full b {
   color: #e07a5f;
-}
-
-.hud-population .hud-resource-icon {
-  border-radius: 50% 50% 2px 2px;
-  transform: none;
 }
 
 .hud-selection {
@@ -408,8 +401,23 @@ body.started .version {
   bottom: 2px;
   left: 0;
   right: 0;
+  display: flex;
+  gap: 4px;
+  justify-content: center;
   color: var(--ink-dim);
   font-size: 0.6rem;
+}
+
+.hud-cost {
+  display: inline-flex;
+  gap: 1px;
+  align-items: center;
+}
+
+/* A 12 puntos el icono de 24 px se reduce suave: en el iPad (x2) sale a su tamaño real. */
+.hud-cost-icon {
+  width: 12px;
+  height: 12px;
 }
 
 .hud-queue {
