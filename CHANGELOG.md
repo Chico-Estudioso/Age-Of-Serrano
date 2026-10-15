@@ -68,3 +68,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Cada jugador empieza con 3 aldeanos. El panel de un aldeano dice qué recoge y cuánto lleva.
 - Botón "Ocioso" y tecla `.`: el siguiente aldeano sin trabajo. "Ejército" y la coma ya no eligen a los aldeanos.
 - Caza y ganado al estilo Age of Mythology: ciervos que dan vueltas y cabras que son del jugador que se les acerca y engordan con el tiempo (de 50 a 150 de comida). Tocar un animal con aldeanos elegidos lo caza: se convierte en carne (se puede pisar) y la recogen como cualquier recurso.
+- Documentación: nombres de las cuatro edades (Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano) y de las cuatro razas (Sergones, Lohloboh, Querberos y Sevix); comparación de los estilos de arte A y B con el arte de la Fase 3.

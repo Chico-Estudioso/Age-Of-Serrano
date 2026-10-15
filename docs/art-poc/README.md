@@ -10,6 +10,14 @@ Captura de la prueba de concepto. Desde la Fase 1, el juego muestra ya una parti
 
 ## Propuestas de estilo (elige una)
 
+### Con el arte de la Fase 3
+
+La misma escena con el arte actual (centro urbano, casa, árboles, bayas, aldeanos y un ciervo), con el mismo zoom que en el juego:
+
+![Estilo A a la izquierda y estilo B a la derecha, con el arte de la Fase 3](estilos-fase-3.png)
+
+### Las de la prueba de concepto
+
 ### A. 48 px por unidad, contorno negro (la actual)
 
 ![Estilo A](estilo-a.png)
