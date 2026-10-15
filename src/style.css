@@ -212,6 +212,14 @@ body.started .version {
   image-rendering: pixelated;
 }
 
+/* Edad del jugador, al final de la barra de recursos. */
+.hud-age {
+  padding-left: 14px;
+  border-left: 1px solid var(--edge);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
 /* Población al máximo: no se pueden entrenar más unidades. */
 .hud-population-full b {
   color: #e07a5f;

@@ -61,7 +61,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Recolección y almacenes (comida al estilo Age of Mythology: bayas, caza y ganado que engorda; se deja en el centro urbano o en edificios especializados). Las granjas infinitas llegaron con la construcción; la pesca llega con los muelles
 - [x] Construcción y producción con cola (con punto de reunión y granjas infinitas, un aldeano por granja)
 - [x] Árbol tecnológico por datos (el sistema, con cinco tecnologías de economía provisionales; el árbol de verdad, con el autor)
-- [ ] Avance de edades por datos: Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano
+- [x] Avance de edades por datos: Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano (en el centro urbano, como una investigación; costes provisionales)
 - [ ] Muelles y pesca con barcos
 - [ ] Guardar y cargar partida en IndexedDB
 

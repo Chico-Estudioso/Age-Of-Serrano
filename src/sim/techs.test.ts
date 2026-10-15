@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { researchProblem } from './production';
+import { buildProblem } from './construction';
+import { researchProblem, trainProblem } from './production';
 import type { Rules } from './rules';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
-import { carryCapacity, farmRate, gatherRate, missingRequirements, unitSpeed } from './techs';
+import {
+  carryCapacity,
+  currentAge,
+  farmRate,
+  gatherRate,
+  missingRequirements,
+  nextAge,
+  unitSpeed,
+} from './techs';
 import { flatMap } from './terrain';
 import { type Command, createWorld, type PlayerSetup, step, type World } from './world';
 
@@ -217,5 +226,69 @@ describe('tecnologías', () => {
     run(loaded, 40);
     expect(hashWorld(loaded)).toBe(hashWorld(straight));
     expect(loaded.players[0]!.techs).toEqual(['hacha']);
+  });
+});
+
+describe('edades', () => {
+  const AGES: Rules = {
+    ...RULES,
+    units: { ...RULES.units, soldado: { ...RULES.units.aldeano!, id: 'soldado', age: 'segunda' } },
+    buildings: {
+      ...RULES.buildings,
+      'centro-urbano': { ...RULES.buildings!['centro-urbano']!, trains: ['aldeano', 'soldado'] },
+      torre: {
+        id: 'torre',
+        size: [1, 1],
+        sight: 1,
+        population: 0,
+        dropSite: [],
+        buildTime: 5,
+        age: 'segunda',
+      },
+    },
+    techs: {
+      ...RULES.techs,
+      hacha: { ...RULES.techs!.hacha!, age: 'segunda' },
+      segunda: {
+        id: 'segunda',
+        building: 'centro-urbano',
+        researchTime: 1,
+        cost: { comida: 100 },
+        effects: [],
+      },
+      tercera: {
+        id: 'tercera',
+        building: 'centro-urbano',
+        researchTime: 1,
+        requires: ['segunda'],
+        effects: [],
+      },
+    },
+    ages: [{ id: 'primera' }, { id: 'segunda' }, { id: 'tercera' }],
+  };
+
+  it('lo de otra edad no se puede hasta llegar; avanzar se investiga en el centro urbano', () => {
+    const world = newWorld();
+    const center = building(world, 1);
+    expect(currentAge(world, AGES, 1)).toBe('primera');
+    expect(nextAge(world, AGES, 1)).toBe('segunda');
+    expect(trainProblem(world, AGES, 1, center, 'soldado')).toBe('hace falta otra edad');
+    expect(researchProblem(world, AGES, 1, building(world, 2), 'hacha')).toBe(
+      'hace falta otra edad',
+    );
+    expect(buildProblem(world, AGES, 1, 'torre', 14, 2)).toBe('hace falta otra edad');
+    expect(researchProblem(world, AGES, 1, center, 'tercera')).toBe('antes hace falta otra');
+
+    step(world, AGES, [research('segunda', 1)]);
+    expect(player(world).resources.comida).toBe(100);
+    for (let t = 0; t < 20; t++) step(world, AGES);
+    expect(currentAge(world, AGES, 1)).toBe('segunda');
+    expect(currentAge(world, AGES, 2)).toBe('primera');
+    expect(nextAge(world, AGES, 1)).toBe('tercera');
+    expect(trainProblem(world, AGES, 1, center, 'soldado')).toBeNull();
+    expect(researchProblem(world, AGES, 1, building(world, 2), 'hacha')).toBeNull();
+    expect(buildProblem(world, AGES, 1, 'torre', 14, 2)).toBeNull();
+    player(world).techs.push('tercera');
+    expect(nextAge(world, AGES, 1)).toBeUndefined();
   });
 });

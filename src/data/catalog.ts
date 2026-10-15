@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Rules } from '../sim/rules';
+import rawAges from './ages.json';
 import rawBuildings from './buildings.json';
 import rawCommands from './commands.json';
 import rawEconomy from './economy.json';
@@ -39,6 +40,8 @@ export const UnitTypeSchema = z.object({
   trainTime: z.number().positive().max(300).optional(),
   /** Edificios que sabe construir, en el orden de su botonera (como mucho 12). */
   builds: z.array(z.string()).max(12).default([]),
+  /** Edad desde la que se puede entrenar (id de ages.json); sin ella, desde la primera. */
+  age: z.string().min(1).optional(),
   /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
   animal: z
     .object({
@@ -107,6 +110,8 @@ export const BuildingTypeSchema = z.object({
   blocking: z.boolean().default(true),
   /** Granja: un aldeano saca de ella sin fin ese recurso, a ese ritmo por segundo. */
   farm: z.object({ resource: z.string().min(1), rate: z.number().positive().max(10) }).optional(),
+  /** Edad desde la que se puede construir (id de ages.json); sin ella, desde la primera. */
+  age: z.string().min(1).optional(),
   /** Id del atlas en public/art. */
   sprite: z.string().min(1),
 });
@@ -183,8 +188,27 @@ export const TechTypeSchema = z.object({
   researchTime: z.number().positive().max(600),
   /** Tecnologías que hay que tener antes. */
   requires: z.array(z.string()).default([]),
+  /** Edad desde la que se puede investigar (id de ages.json); sin ella, desde la primera. */
+  age: z.string().min(1).optional(),
   effects: z.array(TechEffectSchema).min(1),
 });
+
+/**
+ * Edad. Se empieza en la primera; avanzar a las demás se investiga en un edificio
+ * (el centro urbano), con su coste y su tiempo (valores provisionales).
+ */
+export const AgeTypeSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1),
+    building: z.string().min(1).optional(),
+    cost: z.record(z.string(), z.number().int().min(0)).optional(),
+    researchTime: z.number().positive().max(600).optional(),
+  })
+  .strict();
+
+/** Hueco de la botonera del botón de avanzar de edad: la R (la fila de arriba es de unidades). */
+export const AGE_SLOT = 3;
 
 /** Huecos de la botonera de un edificio para sus tecnologías: de la A a la C (la V es Reunión). */
 export const TECH_SLOTS = 7;
@@ -197,6 +221,7 @@ export type Economy = z.infer<typeof EconomySchema>;
 export type BuildingType = z.infer<typeof BuildingTypeSchema>;
 export type NodeType = z.infer<typeof NodeTypeSchema>;
 export type TechType = z.infer<typeof TechTypeSchema>;
+export type AgeType = z.infer<typeof AgeTypeSchema>;
 export type TechEffectType = z.infer<typeof TechEffectSchema>;
 
 function unique<T>(items: T[], key: (item: T) => string): boolean {
@@ -226,6 +251,11 @@ const NodeListSchema = z
   .array(NodeTypeSchema)
   .refine((nodes) => unique(nodes, (n) => n.id), 'ids de nodo repetidos');
 
+const AgeListSchema = z
+  .array(AgeTypeSchema)
+  .min(1)
+  .refine((ages) => unique(ages, (a) => a.id), 'ids de edad repetidos');
+
 const TechListSchema = z
   .array(TechTypeSchema)
   .refine((techs) => unique(techs, (t) => t.id), 'ids de tecnología repetidos');
@@ -247,6 +277,8 @@ export interface Catalog {
   nodes: Readonly<Record<string, NodeType>>;
   /** En el orden de technologies.json, que es el de la botonera de cada edificio. */
   techs: Readonly<Record<string, TechType>>;
+  /** En orden: se empieza en la primera. */
+  ages: readonly AgeType[];
 }
 
 /** Datos sin validar de cada archivo; lo que no se da es el del juego. */
@@ -259,6 +291,7 @@ export interface CatalogData {
   buildings?: unknown;
   nodes?: unknown;
   techs?: unknown;
+  ages?: unknown;
 }
 
 export function buildCatalog(data: CatalogData = {}): Catalog {
@@ -353,13 +386,17 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   }
   const techList = TechListSchema.parse(data.techs ?? rawTechs);
   checkTechs(techList, unitList, buildingList, isResource);
-  // Un mismo id no puede ser a la vez unidad, edificio, nodo o tecnología: la selección,
-  // los retratos y las colas de los edificios los mezclan.
-  const kinds = [...unitList, ...buildingList, ...nodeList, ...techList].map((k) => k.id);
+  const ageList = AgeListSchema.parse(data.ages ?? rawAges);
+  checkAges(ageList, unitList, buildingList, techList, isResource);
+  // Un mismo id no puede ser a la vez unidad, edificio, nodo, tecnología o edad: la
+  // selección, los retratos y las colas de los edificios los mezclan.
+  const kinds = [...unitList, ...buildingList, ...nodeList, ...techList, ...ageList].map(
+    (k) => k.id,
+  );
   const repeated = kinds.filter((id, k) => kinds.indexOf(id) !== k);
   if (repeated.length > 0) {
     throw new Error(
-      `Ids repetidos entre unidades, edificios, nodos y tecnologías: ${repeated.join(', ')}`,
+      `Ids repetidos entre unidades, edificios, nodos, tecnologías y edades: ${repeated.join(', ')}`,
     );
   }
   return {
@@ -371,7 +408,54 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
     buildings: Object.fromEntries(buildingList.map((b) => [b.id, b])),
     nodes: Object.fromEntries(nodeList.map((n) => [n.id, n])),
     techs: Object.fromEntries(techList.map((t) => [t.id, t])),
+    ages: ageList,
   };
+}
+
+/**
+ * Comprueba las edades: la primera es donde se empieza (sin coste); las demás se
+ * investigan en un edificio que existe; y lo que pide una edad pide una que existe.
+ */
+function checkAges(
+  ages: AgeType[],
+  units: UnitType[],
+  buildings: BuildingType[],
+  techs: TechType[],
+  isResource: (id: string) => boolean,
+): void {
+  const [first, ...rest] = ages;
+  if (first && (first.building || first.cost || first.researchTime)) {
+    throw new Error(`La primera edad (${first.id}) es la de partida: no se investiga`);
+  }
+  for (const age of rest) {
+    const where = `La edad ${age.id}`;
+    if (!age.building || !age.researchTime) {
+      throw new Error(`${where} necesita el edificio donde se avanza y su tiempo (researchTime)`);
+    }
+    const building = buildings.find((b) => b.id === age.building);
+    if (!building) {
+      throw new Error(`${where} se investiga en un edificio que no existe: ${age.building}`);
+    }
+    if (building.trains.length > AGE_SLOT) {
+      throw new Error(
+        `El edificio ${building.id} avanza de edad y entrena más de ${AGE_SLOT} unidades: el botón de la edad va en la R`,
+      );
+    }
+    const unknownCost = Object.keys(age.cost ?? {}).filter((id) => !isResource(id));
+    if (unknownCost.length > 0) {
+      throw new Error(`${where} cuesta recursos que no existen: ${unknownCost.join(', ')}`);
+    }
+  }
+  const things = [
+    ...units.map((u) => ({ what: `La unidad ${u.id}`, age: u.age })),
+    ...buildings.map((b) => ({ what: `El edificio ${b.id}`, age: b.age })),
+    ...techs.map((t) => ({ what: `La tecnología ${t.id}`, age: t.age })),
+  ];
+  for (const { what, age } of things) {
+    if (age && !ages.some((a) => a.id === age)) {
+      throw new Error(`${what} pide una edad que no existe: ${age}`);
+    }
+  }
 }
 
 /** Comprueba que cada tecnología apunta a cosas que existen y que no hay requisitos en círculo. */
@@ -443,11 +527,16 @@ function checkTechs(
 /** Catálogo del juego, validado al cargar. */
 export const CATALOG: Catalog = buildCatalog();
 
-/** Nombre visible de un tipo de unidad, edificio o nodo, o de una tecnología. */
+/** Nombre visible de un tipo de unidad, edificio o nodo, o de una tecnología o edad. */
 export function kindName(catalog: Catalog, kind: string): string {
   return (
-    (catalog.units[kind] ?? catalog.buildings[kind] ?? catalog.nodes[kind] ?? catalog.techs[kind])
-      ?.name ?? kind
+    (
+      catalog.units[kind] ??
+      catalog.buildings[kind] ??
+      catalog.nodes[kind] ??
+      catalog.techs[kind] ??
+      catalog.ages.find((a) => a.id === kind)
+    )?.name ?? kind
   );
 }
 
@@ -474,6 +563,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.cost ? { cost: u.cost } : {}),
           ...(u.trainTime ? { trainTime: u.trainTime } : {}),
           ...(u.builds.length > 0 ? { builds: u.builds } : {}),
+          ...(u.age ? { age: u.age } : {}),
         },
       ]),
     ),
@@ -498,6 +588,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(b.buildTime ? { buildTime: b.buildTime } : {}),
           ...(b.blocking ? {} : { blocking: false }),
           ...(b.farm ? { farm: b.farm } : {}),
+          ...(b.age ? { age: b.age } : {}),
         },
       ]),
     ),
@@ -507,8 +598,8 @@ export function rulesFrom(catalog: Catalog): Rules {
         { id: n.id, resource: n.resource, amount: n.amount, size: n.size, blocking: n.blocking },
       ]),
     ),
-    techs: Object.fromEntries(
-      Object.values(catalog.techs).map((t) => [
+    techs: Object.fromEntries([
+      ...Object.values(catalog.techs).map((t) => [
         t.id,
         {
           id: t.id,
@@ -517,8 +608,22 @@ export function rulesFrom(catalog: Catalog): Rules {
           effects: t.effects,
           ...(t.cost ? { cost: t.cost } : {}),
           ...(t.requires.length > 0 ? { requires: t.requires } : {}),
+          ...(t.age ? { age: t.age } : {}),
         },
       ]),
-    ),
+      // Avanzar de edad es una tecnología sin efectos que necesita la edad anterior.
+      ...catalog.ages.slice(1).map((a, k) => [
+        a.id,
+        {
+          id: a.id,
+          building: a.building ?? '',
+          researchTime: a.researchTime ?? 0,
+          effects: [],
+          ...(a.cost ? { cost: a.cost } : {}),
+          ...(k > 0 ? { requires: [catalog.ages[k]!.id] } : {}),
+        },
+      ]),
+    ]),
+    ages: catalog.ages.map((a) => ({ id: a.id })),
   };
 }
