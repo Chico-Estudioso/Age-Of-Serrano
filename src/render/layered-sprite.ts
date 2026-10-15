@@ -41,6 +41,11 @@ export class LayeredSprite extends Container {
     this.addChild(this.base, this.team);
   }
 
+  /** ¿Tiene el atlas esta animación? */
+  has(anim: string): boolean {
+    return anim in this.meta.fps;
+  }
+
   /** Reproduce una animación mirando hacia `direction` (8 direcciones de pantalla). */
   play(anim: string, direction: Direction): void {
     const resolved = resolveDirection(direction, this.meta.directions, this.meta.mirrored);

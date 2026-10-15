@@ -197,6 +197,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     onSaveGroup: (n) => controller.saveGroup(n),
     onRecallGroup: (n) => controller.recallGroup(n, performance.now()),
     onArmy: () => controller.selectArmy(),
+    onIdle: () => controller.selectIdle(),
   });
   const groupSizes = new Map<number, number>();
   const terrainRgb = Object.fromEntries(
@@ -258,6 +259,10 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       }
       if (key === ',') {
         controller.selectArmy();
+        return true;
+      }
+      if (key === '.') {
+        controller.selectIdle();
         return true;
       }
       if (mods.ctrl || mods.meta || mods.alt) return false;
@@ -372,7 +377,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     const corner1 = camera.screenToWorld(camera.viewWidth, camera.viewHeight);
     minimap.draw(minimapDots, { x0: corner0.x, y0: corner0.y, x1: corner1.x, y1: corner1.y });
     for (const n of QUICK_GROUPS) groupSizes.set(n, controller.groupSize(n));
-    quick.render(groupSizes);
+    quick.render(groupSizes, controller.idleGatherers().length);
     hud.render(
       hudModel(session.world, CATALOG, rules, viewer, controller.selection.list(), (id) =>
         controller.supports(id),
@@ -398,8 +403,14 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     const selected = String(controller.selection.size);
     if (host.dataset.selection !== selected) host.dataset.selection = selected;
     let moving = 0;
-    for (const u of session.world.units) if (u.owner === viewer && u.target) moving++;
+    let gathering = 0;
+    for (const u of session.world.units) {
+      if (u.owner !== viewer) continue;
+      if (u.target) moving++;
+      if (u.task?.phase === 'gathering') gathering++;
+    }
     if (host.dataset.moving !== String(moving)) host.dataset.moving = String(moving);
+    if (host.dataset.gathering !== String(gathering)) host.dataset.gathering = String(gathering);
   });
   units.sync(session.world, 0, viewer, controller.selection);
   structures.sync(session.world, rules, viewer, controller.selection);

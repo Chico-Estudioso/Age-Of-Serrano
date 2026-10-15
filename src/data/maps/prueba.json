@@ -147,6 +147,42 @@
       "kind": "soldado",
       "x": 22.9,
       "y": 28.5
+    },
+    {
+      "owner": 1,
+      "kind": "aldeano",
+      "x": 4.4,
+      "y": 7.2
+    },
+    {
+      "owner": 1,
+      "kind": "aldeano",
+      "x": 5.3,
+      "y": 7.2
+    },
+    {
+      "owner": 1,
+      "kind": "aldeano",
+      "x": 6.2,
+      "y": 7.2
+    },
+    {
+      "owner": 2,
+      "kind": "aldeano",
+      "x": 23.8,
+      "y": 26.8
+    },
+    {
+      "owner": 2,
+      "kind": "aldeano",
+      "x": 24.7,
+      "y": 26.8
+    },
+    {
+      "owner": 2,
+      "kind": "aldeano",
+      "x": 25.6,
+      "y": 26.8
     }
   ],
   "buildings": [

@@ -15,23 +15,25 @@ test.describe('grupos de control', () => {
     const vp = page.viewportSize()!;
     const game = page.locator('#game');
     await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.6);
-    await expect(game).toHaveAttribute('data-selection', '5');
+    await expect(game).toHaveAttribute('data-selection', '8');
 
     const group = page.getByRole('toolbar', { name: 'Grupos' }).getByRole('button', {
       name: /^Grupo 1/,
     });
     await hold(group);
-    await expect(group).toHaveAccessibleName('Grupo 1, 5 unidades');
+    await expect(group).toHaveAccessibleName('Grupo 1, 8 unidades');
 
     // Una caja en una esquina vacía deja la selección vacía.
     await fingerDrag(page, vp.width * 0.9, vp.height * 0.12, vp.width * 0.97, vp.height * 0.2);
     await expect(game).toHaveAttribute('data-selection', '0');
     if (test.info().project.use.hasTouch) await group.tap();
     else await group.click();
-    await expect(game).toHaveAttribute('data-selection', '5');
+    await expect(game).toHaveAttribute('data-selection', '8');
   });
 
-  test('el botón Ejército selecciona todas mis unidades', async ({ page }) => {
+  test('el botón Ejército selecciona mis unidades militares (sin los aldeanos)', async ({
+    page,
+  }) => {
     await startGame(page);
     const army = page.getByRole('button', { name: 'Ejército' });
     if (test.info().project.use.hasTouch) await army.tap();
@@ -49,7 +51,7 @@ test.describe('grupos de control', () => {
     await page.keyboard.press('Escape');
     await expect(game).toHaveAttribute('data-selection', '0');
     await page.keyboard.press('1');
-    await expect(game).toHaveAttribute('data-selection', '5');
+    await expect(game).toHaveAttribute('data-selection', '8');
 
     // Se aleja la cámara y dos pulsaciones seguidas la traen de vuelta.
     const home = await game.getAttribute('data-camera');

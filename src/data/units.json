@@ -8,5 +8,19 @@
     "radius": 0.3,
     "sprite": "soldado",
     "commands": ["atacar-mover", "parar"]
+  },
+  {
+    "id": "aldeano",
+    "name": "Aldeano",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 4,
+    "radius": 0.25,
+    "sprite": "aldeano",
+    "commands": ["parar"],
+    "gatherer": {
+      "capacity": 10,
+      "rates": { "madera": 0.5, "oro": 0.45, "comida": 0.6 }
+    }
   }
 ]

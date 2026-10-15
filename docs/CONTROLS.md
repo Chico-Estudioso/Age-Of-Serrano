@@ -9,7 +9,7 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 | Gesto | Acción |
 |---|---|
 | Tocar una unidad o edificio propio | Seleccionarlo (sustituye la selección) |
-| Tocar el suelo, un recurso o un enemigo con unidades seleccionadas | Orden inteligente: mover, recolectar o atacar según lo que haya debajo (por ahora, mover) |
+| Tocar el suelo, un recurso o un enemigo con unidades seleccionadas | Orden inteligente: mover, recolectar o atacar según lo que haya debajo (por ahora, mover o recolectar) |
 | Tocar un recurso sin unidades seleccionadas | Seleccionarlo para ver lo que le queda |
 | Doble toque en una unidad | Seleccionar todas las de ese tipo que se ven en pantalla |
 | Mantener pulsada una unidad | Añadirla a la selección o quitarla |
@@ -22,7 +22,8 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 Botones grandes (al menos 44 puntos) siempre a mano:
 
 - Grupos 1 a 4: mantener pulsado guarda la selección en el grupo, tocar lo selecciona y un doble toque centra la cámara en él.
-- Todo el ejército. Más adelante, aldeanos ociosos (con los aldeanos, Fase 3) y atacar-mover (tocar el botón y después el destino, con el combate). Parar está en la botonera.
+- Ejército: todas las unidades militares (sin los aldeanos).
+- Ocioso: el siguiente aldeano sin trabajo, con la cámara en él; el número dice cuántos hay. Más adelante, atacar-mover (tocar el botón y después el destino, con el combate). Parar está en la botonera.
 - Los grupos y el ejército van en una fila de botones encima del minimapa.
 - Panel de órdenes de la selección (construir, entrenar, habilidades…).
 
@@ -54,7 +55,7 @@ Atajos de teclado:
 | Ctrl + 1…9 / 1…9 | Guardar grupo / seleccionar grupo (doble pulsación: centrar cámara) |
 | Espacio | Centrar la cámara en la selección |
 | `.` | Siguiente aldeano ocioso |
-| `,` | Todo el ejército |
+| `,` | Todo el ejército (sin los aldeanos) |
 | Esc | Cancelar la orden en curso o deseleccionar |
 | Flechas | Mover la cámara (alternativa al ratón) |
 
@@ -62,7 +63,7 @@ Atajos de teclado:
 
 - Arriba a la izquierda, la barra de recursos: oro, madera, comida y población. Los recursos están definidos en `src/data/resources.json`; las cantidades llegan con la economía (Fase 3).
 - Abajo en el centro, el panel de selección:
-  - con una unidad, su retrato, su nombre y sus características;
+  - con una unidad, su retrato, su nombre y sus características; un aldeano dice además qué recoge y cuánto lleva;
   - con un edificio, la población que da y los recursos que se dejan en él; con un recurso (árbol, mina, arbusto), lo que le queda;
   - con varias, un botón por tipo con su número. Tocarlo deja solo ese tipo; mayúsculas + clic lo quita.
 - Abajo a la izquierda, el minimapa: el mapa entero en pequeño con la niebla, los recursos (bosques, oro y bayas con su color), los edificios (cuadrados más grandes), las unidades (lo seleccionado en blanco) y el rectángulo de lo que ve la cámara. Con el dedo, tocar lleva la cámara al soltar, arrastrar la va moviendo y mantener pulsado manda la selección sin mover la cámara.

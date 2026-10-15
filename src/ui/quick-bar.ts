@@ -5,6 +5,8 @@ export interface QuickBarCallbacks {
   onRecallGroup(n: number): void;
   /** Seleccionar todo el ejército. */
   onArmy(): void;
+  /** Seleccionar el siguiente aldeano sin trabajo (y llevar la cámara a él). */
+  onIdle(): void;
 }
 
 /** Grupos con botón en pantalla (con teclado hay del 1 al 9). */
@@ -18,6 +20,8 @@ const LONG_PRESS_MS = 500;
 export class QuickBar {
   private readonly counts = new Map<number, HTMLElement>();
   private readonly buttons = new Map<number, HTMLButtonElement>();
+  private readonly idle: HTMLButtonElement;
+  private readonly idleCount: HTMLElement;
   private shown = '';
 
   constructor(parent: HTMLElement, callbacks: QuickBarCallbacks) {
@@ -53,15 +57,31 @@ export class QuickBar {
     army.setAttribute('aria-keyshortcuts', ',');
     army.addEventListener('mousedown', (e) => e.preventDefault());
     army.addEventListener('click', () => callbacks.onArmy());
-    bar.append(army);
+    const idle = document.createElement('button');
+    idle.type = 'button';
+    idle.className = 'hud-quick-button hud-quick-army hud-quick-empty';
+    idle.title = 'Siguiente aldeano sin trabajo (.)';
+    idle.setAttribute('aria-keyshortcuts', '.');
+    const idleLabel = document.createElement('span');
+    idleLabel.textContent = 'Ocioso';
+    this.idleCount = document.createElement('span');
+    this.idleCount.className = 'hud-quick-count';
+    idle.append(idleLabel, this.idleCount);
+    idle.addEventListener('mousedown', (e) => e.preventDefault());
+    idle.addEventListener('click', () => callbacks.onIdle());
+    this.idle = idle;
+    bar.append(army, idle);
     parent.append(bar);
   }
 
-  /** Número de unidades de cada grupo (para mostrarlo en su botón). */
-  render(sizes: ReadonlyMap<number, number>): void {
-    const key = QUICK_GROUPS.map((n) => sizes.get(n) ?? 0).join(',');
+  /** Número de unidades de cada grupo y de aldeanos sin trabajo (para mostrarlo en sus botones). */
+  render(sizes: ReadonlyMap<number, number>, idle = 0): void {
+    const key = `${QUICK_GROUPS.map((n) => sizes.get(n) ?? 0).join(',')}/${idle}`;
     if (key === this.shown) return;
     this.shown = key;
+    this.idleCount.textContent = idle > 0 ? `×${idle}` : '';
+    this.idle.classList.toggle('hud-quick-empty', idle === 0);
+    this.idle.setAttribute('aria-label', `Aldeanos sin trabajo, ${idle}`);
     for (const n of QUICK_GROUPS) {
       const size = sizes.get(n) ?? 0;
       this.counts.get(n)!.textContent = size > 0 ? `×${size}` : '';

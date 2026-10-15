@@ -115,4 +115,23 @@ describe('catálogo', () => {
     const building = { id: 'soldado', name: 'X', size: [1, 1], sight: 1, sprite: 'x' };
     expect(() => buildCatalog({ buildings: [building] })).toThrow(/repetidos.*soldado/);
   });
+
+  it('el aldeano recoge y una unidad no puede recoger recursos que no existen', () => {
+    expect(rulesFrom(CATALOG).units.aldeano?.gatherer).toEqual({
+      capacity: 10,
+      rates: { madera: 0.5, oro: 0.45, comida: 0.6 },
+    });
+    expect(rulesFrom(CATALOG).units.soldado?.gatherer).toBeUndefined();
+    const unit = {
+      id: 'x',
+      name: 'X',
+      domain: 'land',
+      speed: 1,
+      sight: 1,
+      radius: 0.3,
+      sprite: 'x',
+      gatherer: { capacity: 5, rates: { plata: 1 } },
+    };
+    expect(() => buildCatalog({ units: [unit] })).toThrow(/recoge recursos que no existen: plata/);
+  });
 });

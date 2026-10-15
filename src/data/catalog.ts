@@ -25,6 +25,13 @@ export const UnitTypeSchema = z.object({
   commands: z.array(z.string()).default([]),
   /** Plazas de población que ocupa. */
   population: z.number().int().min(0).max(20).default(1),
+  /** Si recoge recursos: cuánto lleva encima y cuánto recoge por segundo de cada uno. */
+  gatherer: z
+    .object({
+      capacity: z.number().int().positive().max(100),
+      rates: z.record(z.string(), z.number().positive().max(10)),
+    })
+    .optional(),
 });
 
 /** Teclas de la botonera de 4 x 3 (docs/CONTROLS.md), en orden de lectura. */
@@ -180,6 +187,12 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   }
   const resourceList = ResourceListSchema.parse(data.resources ?? rawResources);
   const isResource = (id: string): boolean => resourceList.some((r) => r.id === id);
+  for (const unit of unitList) {
+    const unknown = Object.keys(unit.gatherer?.rates ?? {}).filter((id) => !isResource(id));
+    if (unknown.length > 0) {
+      throw new Error(`La unidad ${unit.id} recoge recursos que no existen: ${unknown.join(', ')}`);
+    }
+  }
   const economyData = EconomySchema.parse(data.economy ?? rawEconomy);
   const unknownResources = Object.keys(economyData.startingResources).filter(
     (id) => !isResource(id),
@@ -245,6 +258,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           radius: u.radius,
           domain: u.domain,
           population: u.population,
+          ...(u.gatherer ? { gatherer: u.gatherer } : {}),
         },
       ]),
     ),

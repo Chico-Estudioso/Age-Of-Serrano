@@ -15,6 +15,14 @@ export interface UnitRules {
   domain: Domain;
   /** Plazas de población que ocupa (1 si no se indica). */
   population?: number;
+  /** Si recoge recursos: cuánto lleva encima como mucho y cuánto recoge por segundo de cada uno. */
+  gatherer?: GathererRules;
+}
+
+export interface GathererRules {
+  capacity: number;
+  /** Por id de recurso. */
+  rates: Readonly<Record<string, number>>;
 }
 
 export interface EconomyRules {

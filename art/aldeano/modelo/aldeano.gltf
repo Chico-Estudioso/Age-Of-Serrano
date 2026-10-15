@@ -14,16 +14,19 @@
     {
       "mesh": 0,
       "name": "brazo_der",
+      "rotation": [0.843391478061676, 0, 0, 0.5372995734214783],
       "translation": [0.375, 1.375, 0]
     },
     {
       "mesh": 1,
       "name": "brazo_izq",
+      "rotation": [0.843391478061676, 0, 0, 0.5372995734214783],
       "translation": [-0.375, 1.375, 0]
     },
     {
       "mesh": 2,
       "name": "cabeza",
+      "rotation": [0.06975648552179337, 0, 0, 0.9975640773773193],
       "translation": [0, 1.5, 0]
     },
     {
@@ -144,6 +147,49 @@
           "input": 24,
           "interpolation": "LINEAR",
           "output": 26
+        }
+      ]
+    },
+    {
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 0,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 1,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 2,
+          "target": {
+            "node": 2,
+            "path": "rotation"
+          }
+        }
+      ],
+      "name": "trabajar",
+      "samplers": [
+        {
+          "input": 27,
+          "interpolation": "LINEAR",
+          "output": 28
+        },
+        {
+          "input": 27,
+          "interpolation": "LINEAR",
+          "output": 28
+        },
+        {
+          "input": 27,
+          "interpolation": "LINEAR",
+          "output": 29
         }
       ]
     }
@@ -437,6 +483,26 @@
       "componentType": 5126,
       "count": 25,
       "type": "VEC4"
+    },
+    {
+      "bufferView": 27,
+      "componentType": 5126,
+      "count": 15,
+      "max": [0.625],
+      "min": [0.041666666666666664],
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 28,
+      "componentType": 5126,
+      "count": 15,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 29,
+      "componentType": 5126,
+      "count": 15,
+      "type": "VEC4"
     }
   ],
   "bufferViews": [
@@ -593,6 +659,21 @@
       "buffer": 0,
       "byteLength": 400,
       "byteOffset": 6540
+    },
+    {
+      "buffer": 0,
+      "byteLength": 60,
+      "byteOffset": 6940
+    },
+    {
+      "buffer": 0,
+      "byteLength": 240,
+      "byteOffset": 7000
+    },
+    {
+      "buffer": 0,
+      "byteLength": 240,
+      "byteOffset": 7240
     }
   ],
   "samplers": [
@@ -603,7 +684,7 @@
   ],
   "buffers": [
     {
-      "byteLength": 6940,
+      "byteLength": 7480,
       "uri": "aldeano.bin"
     }
   ]

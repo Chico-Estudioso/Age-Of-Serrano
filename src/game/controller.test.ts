@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG, rulesFrom } from '../data/catalog';
 import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld } from '../render/iso';
+import { placeBuilding, placeNode } from '../sim/structures';
 import { flatMap, heightAt } from '../sim/terrain';
-import { createWorld } from '../sim/world';
+import { createWorld, spawnUnit } from '../sim/world';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { GameSession } from './session';
 
@@ -210,5 +211,74 @@ describe('Controller', () => {
     const { controller } = setup();
     controller.selectArmy();
     expect(controller.selection.list()).toEqual([1, 2, 3]);
+  });
+
+  describe('edificios y recursos', () => {
+    /** Árbol 5 en (12, 5), centro urbano 6 en (2, 9) y aldeano 7 en (8.5, 5.5). */
+    function withStructures() {
+      const { controller, session, camera } = setup();
+      const { world, rules } = session;
+      placeNode(world, rules, { kind: 'arbol', x: 12, y: 5 });
+      placeBuilding(world, rules, { owner: 1, kind: 'centro-urbano', x: 2, y: 9 });
+      spawnUnit(world, rules, { owner: 1, kind: 'aldeano', x: 8.5, y: 5.5 });
+      return { controller, session, camera };
+    }
+
+    /** Centra la cámara en el centro de unas casillas y devuelve ese punto en pantalla. */
+    function focusTiles(camera: Camera, session: GameSession, x: number, y: number) {
+      const p = mapToWorld(x, y, heightAt(session.world.map, x, y));
+      camera.centerOn(p.x, p.y);
+      return camera.worldToScreen(p.x, p.y);
+    }
+
+    it('clic derecho en un recurso con un aldeano elegido: a recoger', () => {
+      const { controller, session, camera } = withStructures();
+      controller.selection.set([7]);
+      const s = focusTiles(camera, session, 12.5, 5.5);
+      controller.handle({ type: 'command', x: s.x, y: s.y });
+      session.advance(50);
+      expect(session.world.units.find((u) => u.id === 7)?.task).toMatchObject({ node: 5 });
+      expect(controller.markers).toHaveLength(1);
+    });
+
+    it('clic en un edificio propio lo selecciona; en un recurso, también', () => {
+      const { controller, session, camera } = withStructures();
+      const center = focusTiles(camera, session, 3.5, 10.5);
+      controller.handle(tap(center.x, center.y));
+      expect(controller.selection.list()).toEqual([6]);
+      const tree = focusTiles(camera, session, 12.5, 5.5);
+      controller.handle(tap(tree.x, tree.y));
+      expect(controller.selection.list()).toEqual([5]);
+    });
+
+    it('Ejército no incluye a los aldeanos; el aldeano ocioso sí se elige aparte', () => {
+      const { controller, session } = withStructures();
+      spawnUnit(session.world, session.rules, { owner: 1, kind: 'aldeano', x: 9.5, y: 5.5 });
+      controller.selectArmy();
+      expect(controller.selection.list()).toEqual([1, 2, 3]);
+      expect(controller.idleGatherers()).toEqual([7, 8]);
+      controller.selectIdle();
+      expect(controller.selection.list()).toEqual([7]);
+      controller.selectIdle();
+      expect(controller.selection.list()).toEqual([8]);
+      controller.selectIdle();
+      expect(controller.selection.list()).toEqual([7]);
+      // Uno que recoge ya no está ocioso.
+      controller.orderGather(5);
+      session.advance(50);
+      expect(controller.idleGatherers()).toEqual([8]);
+    });
+
+    it('con el dedo y sin unidades elegidas, tocar un recurso lo selecciona', () => {
+      const { controller, session, camera } = withStructures();
+      const tree = focusTiles(camera, session, 12.5, 5.5);
+      controller.handle(tap(tree.x, tree.y, true));
+      expect(controller.selection.list()).toEqual([5]);
+      // Con un aldeano elegido, tocar el recurso es la orden de recoger.
+      controller.selection.set([7]);
+      controller.handle(tap(tree.x, tree.y, true));
+      session.advance(50);
+      expect(session.world.units.find((u) => u.id === 7)?.task?.node).toBe(5);
+    });
   });
 });

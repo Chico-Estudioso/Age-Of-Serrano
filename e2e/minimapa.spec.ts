@@ -48,7 +48,7 @@ test.describe('minimapa', () => {
     const vp = page.viewportSize()!;
     await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.6);
     const game = page.locator('#game');
-    await expect(game).toHaveAttribute('data-selection', '5');
+    await expect(game).toHaveAttribute('data-selection', '8');
     const before = await game.getAttribute('data-camera');
     await longPressMinimap(page, 150, 70, 700);
     await expect(game).not.toHaveAttribute('data-moving', '0');

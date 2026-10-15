@@ -233,6 +233,15 @@ ALDEANO = Template(
                 (1.0, {"brazo_der": 0, "brazo_izq": 0, "cabeza": 0}),
             ],
         },
+        # Recoger: los dos brazos suben por delante y bajan de golpe (talar, picar, coger bayas).
+        "trabajar": {
+            "length": 0.6,
+            "keys": [
+                (0.0, {"brazo_der": 115, "brazo_izq": 115, "cabeza": 8}),
+                (0.35, {"brazo_der": 25, "brazo_izq": 25, "cabeza": 14}),
+                (0.6, {"brazo_der": 115, "brazo_izq": 115, "cabeza": 8}),
+            ],
+        },
     },
 )
 

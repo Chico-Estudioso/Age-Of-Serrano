@@ -7,7 +7,7 @@ test.describe('selección', () => {
     const vp = page.viewportSize()!;
     // La cámara empieza centrada en mis unidades: una caja grande alrededor del centro.
     await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.8);
-    await expect(page.locator('#game')).toHaveAttribute('data-selection', '5');
+    await expect(page.locator('#game')).toHaveAttribute('data-selection', '8');
   });
 
   test('con ratón: caja para seleccionar y clic en el suelo para deseleccionar', async ({
@@ -20,7 +20,7 @@ test.describe('selección', () => {
     await page.mouse.down();
     await page.mouse.move(vp.width * 0.8, vp.height * 0.8, { steps: 6 });
     await page.mouse.up();
-    await expect(page.locator('#game')).toHaveAttribute('data-selection', '5');
+    await expect(page.locator('#game')).toHaveAttribute('data-selection', '8');
     // Escape deselecciona.
     await page.keyboard.press('Escape');
     await expect(page.locator('#game')).toHaveAttribute('data-selection', '0');
@@ -32,7 +32,7 @@ test.describe('selección', () => {
     await startGame(page);
     const vp = page.viewportSize()!;
     await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.8);
-    await expect(page.locator('#game')).toHaveAttribute('data-selection', '5');
+    await expect(page.locator('#game')).toHaveAttribute('data-selection', '8');
     // Orden en el borde derecho de la pantalla: con toque en iPad, con clic derecho con ratón.
     const x = vp.width * 0.95;
     const y = vp.height * 0.5;
@@ -41,6 +41,6 @@ test.describe('selección', () => {
     const game = page.locator('#game');
     await expect(game).not.toHaveAttribute('data-moving', '0');
     await expect(game).toHaveAttribute('data-moving', '0', { timeout: 20_000 });
-    await expect(game).toHaveAttribute('data-selection', '5');
+    await expect(game).toHaveAttribute('data-selection', '8');
   });
 });
