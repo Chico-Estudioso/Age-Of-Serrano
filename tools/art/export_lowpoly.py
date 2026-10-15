@@ -81,6 +81,16 @@ def bb_rotation(euler: Euler) -> list[float]:
     return [math.degrees(a) for a in matrix.to_euler("XYZ")]
 
 
+def planar(face) -> bool:
+    """¿Están todos los vértices de la cara en el mismo plano?"""
+    a, b, c = (v.co for v in face.verts[:3])
+    normal = (b - a).cross(c - a)
+    if normal.length < 1e-9:
+        return False
+    normal.normalize()
+    return all(abs((v.co - a).dot(normal)) < 1e-4 for v in face.verts[3:])
+
+
 def bones_of(root) -> list:
     """Los huesos (vacíos de models.py) de padres a hijos, en orden alfabético."""
     out = []
@@ -123,8 +133,9 @@ def capture(asset: dict, model: str) -> dict:
     for obj in meshes:
         bm = bmesh.new()
         bm.from_mesh(obj.data)
-        # Blockbench solo tiene caras de 3 y 4 vértices.
-        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+        # Blockbench solo tiene caras de 3 y 4 vértices. Las de 4 que no son planas se
+        # parten aquí: si no, Blockbench y Blender las partirían por diagonales distintas.
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4 or not planar(f)])
         bm.verts.index_update()
         origin = bb_point(obj.matrix_world.translation)
         world = obj.matrix_world
