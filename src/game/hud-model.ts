@@ -2,7 +2,7 @@ import { type Catalog, COMMAND_KEYS, type CommandKey, kindName } from '../data/c
 import { populationCap, populationUsed, stock } from '../sim/economy';
 import { hasRoomFor, trainProblem } from '../sim/production';
 import type { Rules } from '../sim/rules';
-import type { World } from '../sim/world';
+import type { BuildTask, GatherTask, World } from '../sim/world';
 
 export interface ResourceView {
   id: string;
@@ -207,7 +207,7 @@ function selectionView(
         ? [
             { label: 'Velocidad', value: decimal.format(type.speed) },
             { label: 'Visión', value: decimal.format(type.sight) },
-            ...workStats(unit, catalog),
+            ...workStats(world, unit, catalog),
             ...(type.animal ? [{ label: 'Comida', value: String(Math.floor(unit.food)) }] : []),
           ]
         : [],
@@ -259,19 +259,25 @@ function queueView(
   });
 }
 
-const WORK: Record<NonNullable<World['units'][number]['task']>['phase'], string> = {
+const WORK: Record<GatherTask['phase'] | BuildTask['phase'], string> = {
   toNode: 'Va a por',
   gathering: 'Recoge',
   toDrop: 'Lleva a dejar',
+  toSite: 'Va a construir',
+  building: 'Construye',
 };
 
-/** Qué hace y qué lleva encima una unidad que recoge. */
-function workStats(unit: World['units'][number], catalog: Catalog): StatView[] {
+/** Qué hace y qué lleva encima una unidad que trabaja. */
+function workStats(world: World, unit: World['units'][number], catalog: Catalog): StatView[] {
   const name = (id: string) =>
     (catalog.resources.find((r) => r.id === id)?.name ?? id).toLowerCase();
   const stats: StatView[] = [];
-  if (unit.task) {
-    stats.push({ label: 'Trabajo', value: `${WORK[unit.task.phase]} ${name(unit.task.resource)}` });
+  const task = unit.task;
+  if (task?.type === 'gather') {
+    stats.push({ label: 'Trabajo', value: `${WORK[task.phase]} ${name(task.resource)}` });
+  } else if (task?.type === 'build') {
+    const kind = world.buildings.find((b) => b.id === task.building)?.kind ?? '';
+    stats.push({ label: WORK[task.phase], value: kindName(catalog, kind) });
   }
   if (unit.carry && unit.carry.amount > 0) {
     stats.push({ label: 'Lleva', value: `${unit.carry.amount} de ${name(unit.carry.resource)}` });

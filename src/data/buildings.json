@@ -15,7 +15,11 @@
     "size": [2, 2],
     "sight": 3,
     "population": 10,
-    "sprite": "casa"
+    "sprite": "casa",
+    "cost": {
+      "madera": 25
+    },
+    "buildTime": 25
   },
   {
     "id": "almacen",
@@ -23,7 +27,11 @@
     "size": [2, 2],
     "sight": 4,
     "dropSite": ["madera", "oro"],
-    "sprite": "almacen"
+    "sprite": "almacen",
+    "cost": {
+      "madera": 100
+    },
+    "buildTime": 35
   },
   {
     "id": "granero",
@@ -31,6 +39,10 @@
     "size": [2, 2],
     "sight": 4,
     "dropSite": ["comida"],
-    "sprite": "granero"
+    "sprite": "granero",
+    "cost": {
+      "madera": 100
+    },
+    "buildTime": 35
   }
 ]

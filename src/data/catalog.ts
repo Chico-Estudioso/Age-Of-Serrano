@@ -36,6 +36,8 @@ export const UnitTypeSchema = z.object({
   cost: z.record(z.string(), z.number().int().min(0)).optional(),
   /** Segundos que tarda en entrenarse. */
   trainTime: z.number().positive().max(300).optional(),
+  /** Edificios que sabe construir, en el orden de su botonera (como mucho 12). */
+  builds: z.array(z.string()).max(12).default([]),
   /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
   animal: z
     .object({
@@ -96,6 +98,10 @@ export const BuildingTypeSchema = z.object({
   dropSite: z.array(z.string()).default([]),
   /** Unidades que entrena, en el orden de la botonera (como mucho 12). */
   trains: z.array(z.string()).max(12).default([]),
+  /** Lo que cuesta construirlo, por id de recurso. */
+  cost: z.record(z.string(), z.number().int().min(0)).optional(),
+  /** Segundos que tarda un aldeano en construirlo; sin él, no se puede construir. */
+  buildTime: z.number().positive().max(600).optional(),
   /** Id del atlas en public/art. */
   sprite: z.string().min(1),
 });
@@ -245,6 +251,24 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
         `El edificio ${building.id} recoge recursos que no existen: ${unknown.join(', ')}`,
       );
     }
+    const unknownCost = Object.keys(building.cost ?? {}).filter((id) => !isResource(id));
+    if (unknownCost.length > 0) {
+      throw new Error(
+        `El edificio ${building.id} cuesta recursos que no existen: ${unknownCost.join(', ')}`,
+      );
+    }
+  }
+  for (const unit of unitList) {
+    for (const id of unit.builds) {
+      const building = buildingList.find((b) => b.id === id);
+      if (!building)
+        throw new Error(`La unidad ${unit.id} construye un edificio que no existe: ${id}`);
+      if (!building.buildTime) {
+        throw new Error(
+          `La unidad ${unit.id} construye ${id}, que no tiene tiempo de construcción`,
+        );
+      }
+    }
   }
   const nodeList = NodeListSchema.parse(data.nodes ?? rawNodes);
   for (const node of nodeList) {
@@ -305,13 +329,14 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.animal ? { animal: u.animal } : {}),
           ...(u.cost ? { cost: u.cost } : {}),
           ...(u.trainTime ? { trainTime: u.trainTime } : {}),
+          ...(u.builds.length > 0 ? { builds: u.builds } : {}),
         },
       ]),
     ),
     terrains: Object.fromEntries(
       Object.values(catalog.terrains).map((t) => [
         t.char,
-        { id: t.id, land: t.land, water: t.water },
+        { id: t.id, land: t.land, water: t.water, buildable: t.buildable },
       ]),
     ),
     economy: catalog.economy,
@@ -325,6 +350,8 @@ export function rulesFrom(catalog: Catalog): Rules {
           population: b.population,
           dropSite: b.dropSite,
           trains: b.trains,
+          ...(b.cost ? { cost: b.cost } : {}),
+          ...(b.buildTime ? { buildTime: b.buildTime } : {}),
         },
       ]),
     ),

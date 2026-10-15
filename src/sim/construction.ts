@@ -1,0 +1,208 @@
+import { SIM_TICKS_PER_SECOND } from './constants';
+import { canAfford, spend } from './economy';
+import { HIDDEN, visibilityAt } from './fog';
+import { orderGather, SEARCH_RADIUS } from './gathering';
+import { cancelPath, orderMove, stopUnit } from './movement';
+import { approach, distance, distanceToFootprint, DRIFT, MAX_RETRIES, REACH } from './reach';
+import type { Rules } from './rules';
+import {
+  buildingFootprint,
+  type Footprint,
+  footprintCenter,
+  nodeFootprint,
+  placeBuilding,
+  placementProblem,
+} from './structures';
+import { tileAt } from './terrain';
+import type { Building, BuildTask, ResourceNode, Unit, World } from './world';
+
+/** Trabajo que necesita un edificio, en ticks de un aldeano. */
+export function workNeeded(rules: Rules, kind: string): number {
+  return Math.max(1, Math.round((rules.buildings?.[kind]?.buildTime ?? 0) * SIM_TICKS_PER_SECOND));
+}
+
+/** ¿Sabe la unidad construir (algo, o ese edificio)? */
+export function canBuild(rules: Rules, unitKind: string, buildingKind?: string): boolean {
+  const builds = rules.units[unitKind]?.builds ?? [];
+  return buildingKind === undefined ? builds.length > 0 : builds.includes(buildingKind);
+}
+
+/**
+ * ¿Por qué no puede `player` poner los cimientos de `kind` con su esquina en
+ * (x, y)? (en español), o null si puede. Tiene que caber en terreno edificable
+ * que haya explorado, sin pisar nada ni a nadie, y poder pagarlo.
+ */
+export function buildProblem(
+  world: World,
+  rules: Rules,
+  player: number,
+  kind: string,
+  x: number,
+  y: number,
+): string | null {
+  const type = rules.buildings?.[kind];
+  if (!type?.buildTime) return 'no se puede construir';
+  const owner = world.players.find((p) => p.id === player);
+  if (!owner) return 'jugador desconocido';
+  const f = buildingFootprint(rules, { kind, x, y });
+  const problem = placementProblem(world, rules, f);
+  if (problem) return problem;
+  for (let j = f.y; j < f.y + f.h; j++) {
+    for (let i = f.x; i < f.x + f.w; i++) {
+      if (visibilityAt(world, player, i, j) === HIDDEN) return 'sin explorar';
+      if (rules.terrains[tileAt(world.map, i, j)]?.buildable === false) {
+        return 'no se puede construir en este terreno';
+      }
+    }
+  }
+  for (const unit of world.units) {
+    if (distanceToFootprint(unit, f) < (rules.units[unit.kind]?.radius ?? 0)) {
+      return 'hay unidades en medio';
+    }
+  }
+  if (!canAfford(owner, type.cost ?? {})) return 'faltan recursos';
+  return null;
+}
+
+/**
+ * Pone los cimientos (cobrándolos) y manda a construirlos a las unidades que
+ * saben. Si ninguna sabe o no se puede, no hace nada.
+ */
+export function orderBuild(
+  world: World,
+  rules: Rules,
+  player: number,
+  units: readonly Unit[],
+  kind: string,
+  x: number,
+  y: number,
+): void {
+  const builders = units.filter((u) => canBuild(rules, u.kind, kind));
+  if (builders.length === 0 || buildProblem(world, rules, player, kind, x, y)) return;
+  const owner = world.players.find((p) => p.id === player)!;
+  spend(owner, rules.buildings?.[kind]?.cost ?? {});
+  const building = placeBuilding(world, rules, { owner: player, kind, x, y });
+  building.built = false;
+  orderConstruct(world, rules, builders, building.id);
+}
+
+/**
+ * Orden de construir unos cimientos propios: los que saben construir van a
+ * ayudar; los demás van hasta ellos sin más.
+ */
+export function orderConstruct(
+  world: World,
+  rules: Rules,
+  units: readonly Unit[],
+  buildingId: number,
+): void {
+  const building = world.buildings.find((b) => b.id === buildingId);
+  if (!building || building.built) return;
+  const f = buildingFootprint(rules, building);
+  const others: Unit[] = [];
+  for (const unit of units) {
+    if (unit.owner !== building.owner || !canBuild(rules, unit.kind)) {
+      others.push(unit);
+      continue;
+    }
+    const task: BuildTask = {
+      type: 'build',
+      building: building.id,
+      phase: 'toSite',
+      spot: -1,
+      retries: 0,
+    };
+    unit.task = task;
+    approachSite(world, rules, unit, task, f);
+  }
+  if (others.length > 0) {
+    for (const unit of others) unit.task = null;
+    orderMove(world, rules, others, footprintCenter(f));
+  }
+}
+
+/** Avanza el trabajo de los que construyen: ir a los cimientos y construir hasta acabar. */
+export function updateConstruction(world: World, rules: Rules): void {
+  if (!world.units.some((u) => u.task?.type === 'build')) return;
+  const buildings = new Map(world.buildings.map((b) => [b.id, b]));
+  for (const unit of world.units) {
+    const task = unit.task;
+    if (task?.type !== 'build') continue;
+    const building = buildings.get(task.building);
+    if (!building || building.owner !== unit.owner) {
+      unit.task = null;
+      continue;
+    }
+    if (building.built) {
+      finish(world, rules, unit, building);
+      continue;
+    }
+    const f = buildingFootprint(rules, building);
+    const d = distanceToFootprint(unit, f);
+    if (task.phase === 'toSite') {
+      if (d <= REACH) {
+        cancelPath(world, unit);
+        stopUnit(unit);
+        task.phase = 'building';
+        task.retries = 0;
+      } else if (!unit.target) {
+        // Ya no va a ningún sitio y no ha llegado: otro intento o lo deja.
+        if (++task.retries > MAX_RETRIES) unit.task = null;
+        else approachSite(world, rules, unit, task, f);
+      }
+      continue;
+    }
+    if (d > REACH + DRIFT) {
+      task.phase = 'toSite';
+      approachSite(world, rules, unit, task, f);
+      continue;
+    }
+    building.work += 1;
+    if (building.work >= workNeeded(rules, building.kind)) {
+      building.built = true;
+      finish(world, rules, unit, building);
+    }
+  }
+}
+
+/**
+ * Edificio acabado: el aldeano deja de construir. Si es un sitio donde dejar
+ * recursos (almacén, granero), se pone a recoger lo que haya cerca, como en Age
+ * of Empires.
+ */
+function finish(world: World, rules: Rules, unit: Unit, building: Building): void {
+  unit.task = null;
+  cancelPath(world, unit);
+  stopUnit(unit);
+  const accepts = rules.buildings?.[building.kind]?.dropSite ?? [];
+  const rates = rules.units[unit.kind]?.gatherer?.rates ?? {};
+  const resources = accepts.filter((r) => (rates[r] ?? 0) > 0);
+  if (resources.length === 0) return;
+  const center = footprintCenter(buildingFootprint(rules, building));
+  let best: ResourceNode | null = null;
+  let bestDistance = Infinity;
+  for (const node of world.nodes) {
+    const type = rules.nodes?.[node.kind];
+    if (!type || node.amount <= 0 || !resources.includes(type.resource)) continue;
+    const c = footprintCenter(nodeFootprint(rules, node));
+    const d = distance(c.x, c.y, center.x, center.y);
+    if (d <= SEARCH_RADIUS && d < bestDistance) {
+      bestDistance = d;
+      best = node;
+    }
+  }
+  if (best) orderGather(world, rules, [unit], best.id);
+}
+
+/** Va a una casilla libre junto a los cimientos, repartiéndose con los demás que construyen. */
+function approachSite(world: World, rules: Rules, unit: Unit, task: BuildTask, f: Footprint): void {
+  const claims = new Map<number, number>();
+  for (const other of world.units) {
+    const t = other.task;
+    if (other === unit || t?.type !== 'build' || t.building !== task.building || t.spot < 0) {
+      continue;
+    }
+    claims.set(t.spot, (claims.get(t.spot) ?? 0) + 1);
+  }
+  task.spot = approach(world, rules, unit, f, claims);
+}

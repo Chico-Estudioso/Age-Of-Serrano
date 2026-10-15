@@ -110,7 +110,17 @@ describe('producción con cola', () => {
     const progress = world.buildings[0]!.progress;
     run(world, 40);
     expect(world.buildings[0]!.progress).toBe(progress);
-    world.buildings.push({ id: 50, owner: 1, kind: 'casa', x: 8, y: 12, queue: [], progress: 0 });
+    world.buildings.push({
+      id: 50,
+      owner: 1,
+      kind: 'casa',
+      x: 8,
+      y: 12,
+      queue: [],
+      progress: 0,
+      built: true,
+      work: 0,
+    });
     world.obstacleRevision++;
     run(world, 20 * 5);
     expect(world.units).toHaveLength(5);

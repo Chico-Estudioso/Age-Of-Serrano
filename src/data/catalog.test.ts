@@ -88,8 +88,45 @@ describe('catálogo', () => {
       population: 0,
       dropSite: ['madera', 'oro'],
       trains: [],
+      cost: { madera: 100 },
+      buildTime: 35,
     });
     expect(rules.nodes?.['mina-oro']?.size).toEqual([2, 2]);
+  });
+
+  it('el aldeano construye casas, almacenes y graneros; lo que se construye necesita tiempo', () => {
+    expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual(['casa', 'almacen', 'granero']);
+    expect(rulesFrom(CATALOG).units.soldado?.builds).toBeUndefined();
+    expect(rulesFrom(CATALOG).buildings?.['centro-urbano']?.buildTime).toBeUndefined();
+    const builder = {
+      id: 'x',
+      name: 'X',
+      domain: 'land',
+      speed: 1,
+      sight: 1,
+      radius: 0.3,
+      sprite: 'x',
+    };
+    expect(() =>
+      buildCatalog({ units: [{ ...builder, builds: ['torre'] }], buildings: [] }),
+    ).toThrow(/construye un edificio que no existe: torre/);
+    expect(() =>
+      buildCatalog({
+        units: [{ ...builder, builds: ['y'] }],
+        buildings: [{ id: 'y', name: 'Y', size: [1, 1], sight: 1, sprite: 'y' }],
+      }),
+    ).toThrow(/no tiene tiempo de construcción/);
+    const building = {
+      id: 'y',
+      name: 'Y',
+      size: [1, 1],
+      sight: 1,
+      sprite: 'y',
+      cost: { plata: 5 },
+    };
+    expect(() =>
+      buildCatalog({ buildings: [...Object.values(CATALOG.buildings), building] }),
+    ).toThrow(/cuesta recursos que no existen: plata/);
   });
 
   it('rechaza edificios y nodos con recursos desconocidos', () => {
@@ -116,7 +153,9 @@ describe('catálogo', () => {
 
   it('rechaza el mismo id en una unidad y un edificio', () => {
     const building = { id: 'soldado', name: 'X', size: [1, 1], sight: 1, sprite: 'x' };
-    expect(() => buildCatalog({ buildings: [building] })).toThrow(/repetidos.*soldado/);
+    expect(() =>
+      buildCatalog({ buildings: [...Object.values(CATALOG.buildings), building] }),
+    ).toThrow(/repetidos.*soldado/);
   });
 
   it('el aldeano recoge y una unidad no puede recoger recursos que no existen', () => {

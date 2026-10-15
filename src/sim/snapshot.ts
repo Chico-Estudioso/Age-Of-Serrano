@@ -2,12 +2,21 @@ import type { RngState } from './rng';
 import type { World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 7;
+export const SNAPSHOT_VERSION = 8;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v8: construcción. Los edificios de antes ya estaban acabados; los trabajos eran de recoger.
+  7: (world) => ({
+    ...world,
+    units: (world.units as Doc[]).map((u) => ({
+      ...u,
+      task: u.task ? { type: 'gather', ...(u.task as Doc) } : null,
+    })),
+    buildings: (world.buildings as Doc[]).map((b) => ({ ...b, built: true, work: 0 })),
+  }),
   // v7: cola de entrenamiento de cada edificio.
   6: (world) => ({
     ...world,

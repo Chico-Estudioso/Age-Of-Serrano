@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { distanceToFootprint } from './gathering';
+import { distanceToFootprint } from './reach';
 import type { Rules } from './rules';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
 import { flatMap } from './terrain';
@@ -110,7 +110,7 @@ describe('recolección', () => {
     for (let t = 0; t < 1500 && world.nodes.some((n) => n.id === 2); t++) step(world, RULES);
     expect(world.nodes.some((n) => n.id === 2)).toBe(false);
     run(world, 100);
-    expect(villager.task?.node).toBe(3);
+    expect(villager.task).toMatchObject({ node: 3 });
     run(world, 1200);
     expect(wood(world)).toBeGreaterThan(25);
   });
@@ -137,12 +137,14 @@ describe('recolección', () => {
       y: 9,
       queue: [],
       progress: 0,
+      built: true,
+      work: 0,
     });
     world.obstacleRevision++;
     const villager = world.units[2]!;
     run(world, 1, [{ type: 'gather', player: 1, units: [villager.id], node: 5 }]);
     for (let t = 0; t < 600 && villager.task?.phase !== 'toDrop'; t++) step(world, RULES);
-    expect(villager.task?.dropSite).toBe(99);
+    expect(villager.task).toMatchObject({ dropSite: 99 });
   });
 
   it('el soldado no sabe recoger: solo va hasta el recurso', () => {

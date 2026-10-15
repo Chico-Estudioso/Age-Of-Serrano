@@ -23,6 +23,8 @@ export interface UnitRules {
   cost?: Readonly<Record<string, number>>;
   /** Segundos que tarda en entrenarse. */
   trainTime?: number;
+  /** Edificios que sabe construir (ids), en el orden de su botonera. */
+  builds?: readonly string[];
 }
 
 export interface AnimalRules {
@@ -60,6 +62,8 @@ export interface TerrainRules {
   land: boolean;
   /** Lo navegan los barcos. */
   water: boolean;
+  /** Se puede construir encima (si no se dice, sí cuando es tierra). */
+  buildable?: boolean;
 }
 
 export interface BuildingRules {
@@ -74,6 +78,10 @@ export interface BuildingRules {
   dropSite: readonly string[];
   /** Unidades que entrena (ids de unidad), en el orden de la botonera. */
   trains?: readonly string[];
+  /** Lo que cuesta construirlo, por id de recurso. */
+  cost?: Readonly<Record<string, number>>;
+  /** Segundos que tarda un aldeano en construirlo; sin él, no se puede construir. */
+  buildTime?: number;
 }
 
 /** Nodo de recurso fijo en el mapa: árbol, mina, arbusto de bayas… */

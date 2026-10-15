@@ -291,7 +291,10 @@ describe('Controller', () => {
       controller.selection.set([7]);
       controller.handle(tap(tree.x, tree.y, true));
       session.advance(50);
-      expect(session.world.units.find((u) => u.id === 7)?.task?.node).toBe(5);
+      expect(session.world.units.find((u) => u.id === 7)?.task).toMatchObject({
+        type: 'gather',
+        node: 5,
+      });
     });
   });
 

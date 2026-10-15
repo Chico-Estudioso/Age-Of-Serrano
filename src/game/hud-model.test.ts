@@ -126,6 +126,7 @@ describe('modelo del HUD', () => {
     const unit = w.units[0]!;
     unit.carry = { resource: 'madera', amount: 7 };
     unit.task = {
+      type: 'gather',
       node: 6,
       animal: 0,
       kind: 'arbol',
