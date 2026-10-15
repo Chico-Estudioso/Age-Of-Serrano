@@ -23,7 +23,8 @@ art/
 - Low poly, en Blockbench (`modelo/<id>.bbmodel`: mallas, huesos, animaciones y una textura de un color por material; 1 casilla = 64 píxeles, `"scale": 0.25`). Salieron de los modelos hechos por código en `tools/art/models.py` (`source.model`) con `tools/art/export_lowpoly.py`:
   - `soldado/` y `aldeano/` (el aldeano con "andar", "reposo" y "trabajar", con su azada);
   - `ciervo/` y `cabra/`, con "andar" y "reposo";
-  - `arbol/`, `arbusto-bayas/`, `mina-oro/` y `carne/` (lo que queda de un animal cazado).
+  - `arbol/`, `arbusto-bayas/`, `mina-oro/` y `carne/` (lo que queda de un animal cazado);
+  - `barco-pesquero/` (con "andar", "reposo" y "trabajar", con su red), `muelle/` (el primer edificio low poly) y `pez/` (banco de peces).
 - Para un modelo low poly nuevo: `docs/artistas/plantilla-low-poly.bbmodel` (los colores de la paleta como texturas y una base de 2 x 2 casillas).
 - Edificios de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`: `centro-urbano/`, `casa/`, `almacen/`, `granero/` y `granja/` (16 píxeles = 1 casilla; la bandera, en magenta; la granja no tiene).
 - `iconos/`: los iconos de la barra de recursos y de los costes (`oro.png`, `madera.png`, `comida.png`, `poblacion.png`), PNG de 24 x 24 que se retocan directamente. No es un asset: no lleva `asset.json`.

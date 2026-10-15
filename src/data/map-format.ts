@@ -160,7 +160,8 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
     size: readonly [number, number],
     x: number,
     y: number,
-    buildable: boolean,
+    // Edificios, en lo que se puede construir; nodos, en tierra; muelles y peces, en el agua.
+    where: 'build' | 'land' | 'water',
   ): void => {
     const [w, h] = size;
     if (x < 0 || y < 0 || x + w > map.width || y + h > map.height) {
@@ -170,7 +171,13 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
     for (let j = y; j < y + h; j++) {
       for (let i = x; i < x + w; i++) {
         const terrain = catalog.terrains[map.terrain[j]?.[i] ?? ''];
-        if (terrain && (buildable ? !terrain.buildable : !terrain.land)) {
+        const fits =
+          where === 'build'
+            ? terrain?.buildable
+            : where === 'land'
+              ? terrain?.land
+              : terrain?.water;
+        if (terrain && !fits) {
           problems.push(`${label} está sobre ${terrain.name.toLowerCase()} (${i}, ${j})`);
           return;
         }
@@ -188,12 +195,12 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
   map.buildings.forEach((b, k) => {
     const type = catalog.buildings[b.kind];
     if (!type) problems.push(`Edificio ${k}: tipo desconocido "${b.kind}"`);
-    else occupy(`Edificio ${k} (${b.kind})`, type.size, b.x, b.y, true);
+    else occupy(`Edificio ${k} (${b.kind})`, type.size, b.x, b.y, type.dock ? 'water' : 'build');
   });
   map.nodes.forEach((n, k) => {
     const type = catalog.nodes[n.kind];
     if (!type) problems.push(`Nodo ${k}: tipo desconocido "${n.kind}"`);
-    else occupy(`Nodo ${k} (${n.kind})`, type.size, n.x, n.y, false);
+    else occupy(`Nodo ${k} (${n.kind})`, type.size, n.x, n.y, type.water ? 'water' : 'land');
   });
   map.units.forEach((u, k) => {
     const type = catalog.units[u.kind];

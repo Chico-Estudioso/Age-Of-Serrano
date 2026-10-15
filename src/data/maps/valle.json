@@ -933,6 +933,12 @@
     { "kind": "mina-oro", "x": 40, "y": 29 },
     { "kind": "mina-oro", "x": 54, "y": 65 },
     { "kind": "mina-oro", "x": 29, "y": 40 },
-    { "kind": "mina-oro", "x": 65, "y": 54 }
+    { "kind": "mina-oro", "x": 65, "y": 54 },
+    { "kind": "pez", "x": 24, "y": 68 },
+    { "kind": "pez", "x": 71, "y": 27 },
+    { "kind": "pez", "x": 27, "y": 69 },
+    { "kind": "pez", "x": 68, "y": 26 },
+    { "kind": "pez", "x": 25, "y": 71 },
+    { "kind": "pez", "x": 70, "y": 24 }
   ]
 }

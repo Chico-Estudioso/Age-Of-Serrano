@@ -35,5 +35,15 @@
     "sprite": "carne",
     "color": "#9b2c2c",
     "blocking": false
+  },
+  {
+    "id": "pez",
+    "name": "Banco de peces",
+    "resource": "comida",
+    "amount": 250,
+    "size": [1, 1],
+    "sprite": "pez",
+    "color": "#8cc0e8",
+    "water": true
   }
 ]

@@ -60,5 +60,19 @@
       "resource": "comida",
       "rate": 0.4
     }
+  },
+  {
+    "id": "muelle",
+    "name": "Muelle",
+    "size": [2, 2],
+    "sight": 5,
+    "dropSite": ["comida"],
+    "dock": true,
+    "sprite": "muelle",
+    "trains": ["barco-pesquero"],
+    "cost": {
+      "madera": 100
+    },
+    "buildTime": 35
   }
 ]

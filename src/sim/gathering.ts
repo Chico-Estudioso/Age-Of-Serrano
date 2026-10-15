@@ -477,9 +477,12 @@ function startDrop(world: World, rules: Rules, unit: Unit, task: GatherTask): vo
   task.progress = 0;
   let best: Building | null = null;
   let bestDistance = Infinity;
+  // Los barcos dejan en los muelles, y solo en ellos; lo demás, en tierra.
+  const boat = rules.units[unit.kind]?.domain === 'water';
   for (const building of world.buildings) {
     if (building.owner !== unit.owner || !building.built) continue;
-    if (!rules.buildings?.[building.kind]?.dropSite.includes(task.resource)) continue;
+    const type = rules.buildings?.[building.kind];
+    if (!type?.dropSite.includes(task.resource) || Boolean(type.dock) !== boat) continue;
     const d = distanceToFootprint(unit, buildingFootprint(rules, building));
     if (d < bestDistance) {
       bestDistance = d;

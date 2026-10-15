@@ -424,7 +424,129 @@ def meat(root):
     return _still
 
 
+def _prism(name, outline, z0, z1, mat, parent):
+    """Prisma: el contorno (x, y) en el suelo, de la altura z0 a la z1."""
+    n = len(outline)
+    verts = [(x, y, z0) for x, y in outline] + [(x, y, z1) for x, y in outline]
+    faces = [list(range(n)), list(range(2 * n - 1, n - 1, -1))]
+    faces += [[k, (k + 1) % n, n + (k + 1) % n, n + k] for k in range(n)]
+    return poly(name, verts, faces, mat, parent)
+
+
+def fishing_boat(root):
+    """Barco pesquero: casco de madera, mástil con vela del color del equipo y una pértiga con red."""
+    hull_dark = material("casco", srgb("#5c3a22"))
+    plank = material("cubierta", srgb("#b07d4a"))
+    wood = material("madera", srgb("#8a5a35"))
+    sail = material("vela_equipo", (1, 1, 1), team=True)
+    rope = material("red", srgb("#d4a86a"))
+
+    boat = empty("casco", (0, 0, 0), root)
+    w = 0.2
+    top = [(0, -0.48), (w, -0.22), (w, 0.32), (w * 0.8, 0.42), (-w * 0.8, 0.42), (-w, 0.32), (-w, -0.22)]
+    bottom = [(0, -0.36), (w * 0.55, -0.16), (w * 0.55, 0.28), (w * 0.45, 0.36), (-w * 0.45, 0.36), (-w * 0.55, 0.28),
+              (-w * 0.55, -0.16)]
+    n = len(top)
+    verts = [(x, y, 0.0) for x, y in bottom] + [(x, y, 0.2) for x, y in top]
+    faces = [list(range(n - 1, -1, -1)), list(range(n, 2 * n))]
+    faces += [[k, (k + 1) % n, n + (k + 1) % n, n + k] for k in range(n)]
+    poly("casco_m", verts, faces, hull_dark, boat)
+    inner = [(x * 0.85, y * 0.88) for x, y in top]
+    _prism("cubierta", inner, 0.16, 0.2, plank, boat)
+    cylinder("mastil", 0.016, 0.62, (0, -0.06, 0.5), wood, boat, segments=5)
+    # Vela triangular con grosor, en el plano del mástil (mira hacia delante).
+    poly(
+        "vela",
+        [(-0.006, -0.05, 0.78), (0.006, -0.05, 0.78), (-0.006, -0.05, 0.27), (0.006, -0.05, 0.27),
+         (-0.006, 0.28, 0.3), (0.006, 0.28, 0.3)],
+        [[0, 2, 4], [1, 5, 3], [0, 1, 3, 2], [2, 3, 5, 4], [4, 5, 1, 0]],
+        sail,
+        boat,
+    )
+    box("botavara", (0.02, 0.34, 0.02), (0, 0.11, 0.28), wood, boat)
+    # Pértiga con la red a babor (+X): se mueve al pescar.
+    pole = empty("pertiga", (0.12, 0.3, 0.22), boat)
+    box("pertiga_m", (0.34, 0.025, 0.025), (0.17, 0, 0.08), wood, pole)
+    net = ico("red_m", 0.07, (0.34, 0, 0.02), rope, pole)
+    net.scale = (1.0, 1.0, 0.8)
+
+    def pose(anim: str, frame: int, total: int) -> None:
+        phase = 2 * math.pi * frame / total
+        pole.rotation_euler = (0, 0, 0)
+        if anim == "andar":
+            boat.rotation_euler = (math.radians(4) * math.sin(phase), 0, 0)
+            boat.location.z = 0.012 * math.sin(phase * 2)
+        elif anim == "trabajar":
+            # Baja la red al agua y la sube.
+            t = (1 - math.cos(phase)) / 2
+            pole.rotation_euler = (0, math.radians(10 + 40 * t), 0)
+            boat.rotation_euler = (0, math.radians(3) * t, 0)
+            boat.location.z = 0.008 * math.sin(phase)
+        else:
+            boat.rotation_euler = (math.radians(2) * math.sin(phase), 0, 0)
+            boat.location.z = 0.008 * math.sin(phase)
+
+    return pose
+
+
+def dock(root):
+    """Muelle de 2 x 2: tarima de tablas sobre postes, una caseta, barriles y la bandera."""
+    plank = material("tablas", srgb("#b07d4a"))
+    plank_dark = material("tablas_oscuras", srgb("#8a5a35"))
+    post = material("postes", srgb("#5c3a22"))
+    wall = material("pared", srgb("#d4a86a"))
+    roof = material("tejado", srgb("#9b2c2c"))
+    flag = material("bandera_equipo", (1, 1, 1), team=True)
+    metal = material("aros", srgb("#4a5162"))
+
+    # Cabe en sus 2 x 2 casillas con margen: los postes de las esquinas no se salen del dibujo.
+    for k, x in enumerate((-0.62, -0.31, 0.0, 0.31, 0.62)):
+        box(f"tabla_{k}", (0.3, 1.6, 0.06), (x, 0, 0.14), plank if k % 2 == 0 else plank_dark, root)
+    for k, (x, y) in enumerate([(-0.74, -0.74), (0.74, -0.74), (-0.74, 0.74), (0.74, 0.74), (0, -0.74), (0, 0.74)]):
+        cylinder(f"poste_{k}", 0.055, 0.32, (x, y, 0.06), post, root, segments=6)
+    # Caseta en la esquina de atrás a la izquierda (en pantalla, al fondo).
+    box("caseta", (0.62, 0.62, 0.42), (-0.5, 0.5, 0.38), wall, root)
+    poly(
+        "tejado_caseta",
+        [(-0.86, 0.14, 0.59), (-0.14, 0.14, 0.59), (-0.14, 0.86, 0.59), (-0.86, 0.86, 0.59), (-0.5, 0.5, 0.86)],
+        [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [3, 2, 1, 0]],
+        roof,
+        root,
+    )
+    box("puerta_caseta", (0.18, 0.02, 0.28), (-0.5, 0.19, 0.31), post, root)
+    for k, (x, y) in enumerate([(0.45, 0.55), (0.62, 0.32), (0.3, 0.3)]):
+        cylinder(f"barril_{k}", 0.1, 0.2, (x, y, 0.27), plank_dark, root, segments=7)
+        cylinder(f"aro_{k}", 0.104, 0.03, (x, y, 0.3), metal, root, segments=7)
+    cylinder("mastil_bandera", 0.022, 0.95, (0.72, -0.72, 0.62), post, root, segments=5)
+    box("bandera", (0.02, 0.3, 0.18), (0.72, -0.57, 0.98), flag, root)
+    box("noray", (0.12, 0.12, 0.1), (0.75, -0.2, 0.22), post, root)
+    return _still
+
+
+def fish(root):
+    """Banco de peces: ondas en el agua y unos peces saltando."""
+    ripple = material("onda", srgb("#8cc0e8"))
+    ripple_dark = material("onda_oscura", srgb("#4a7fb5"))
+    scale = material("escamas", srgb("#d5d9e0"))
+    back = material("lomo", srgb("#4a5162"))
+    cylinder("onda_1", 0.36, 0.02, (0, 0, 0.01), ripple_dark, root, segments=10)
+    cylinder("onda_2", 0.26, 0.03, (0, 0, 0.02), ripple, root, segments=10)
+    cylinder("onda_3", 0.16, 0.04, (0, 0, 0.03), ripple_dark, root, segments=8)
+    for k, (x, y, z, turn, tilt) in enumerate([(-0.14, -0.04, 0.2, 30, -35), (0.15, 0.1, 0.3, -50, 25),
+                                               (0.02, -0.2, 0.12, 100, -15)]):
+        body = ico(f"pez_{k}", 1.0, (x, y, z), scale, root)
+        body.scale = (0.06, 0.17, 0.075)
+        body.rotation_euler = (math.radians(tilt), 0, math.radians(turn))
+        top = ico(f"aleta_{k}", 1.0, (x, y, z + 0.05), back, root)
+        top.scale = (0.035, 0.1, 0.04)
+        top.rotation_euler = (math.radians(tilt), 0, math.radians(turn))
+    return _still
+
+
 MODELS = {
+    "fishing_boat": fishing_boat,
+    "dock": dock,
+    "fish": fish,
     "soldier": soldier,
     "villager": villager,
     "deer": deer,

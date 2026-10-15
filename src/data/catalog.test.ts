@@ -111,12 +111,13 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros y granjas; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas y muelles; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
       'granero',
       'granja',
+      'muelle',
     ]);
     expect(rulesFrom(CATALOG).units.soldado?.builds).toBeUndefined();
     expect(rulesFrom(CATALOG).buildings?.['centro-urbano']?.buildTime).toBeUndefined();

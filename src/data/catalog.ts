@@ -112,6 +112,8 @@ export const BuildingTypeSchema = z.object({
   farm: z.object({ resource: z.string().min(1), rate: z.number().positive().max(10) }).optional(),
   /** Edad desde la que se puede construir (id de ages.json); sin ella, desde la primera. */
   age: z.string().min(1).optional(),
+  /** Muelle: va en el agua junto a la orilla; lo que admite solo lo dejan los barcos. */
+  dock: z.boolean().default(false),
   /** Id del atlas en public/art. */
   sprite: z.string().min(1),
 });
@@ -131,6 +133,8 @@ export const NodeTypeSchema = z.object({
   color: HEX_COLOR,
   /** false: se puede pisar (la carne de un animal cazado). */
   blocking: z.boolean().default(true),
+  /** Está en el agua (los peces): solo lo alcanzan los barcos. */
+  water: z.boolean().default(false),
 });
 
 export const TerrainTypeSchema = z.object({
@@ -589,13 +593,21 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(b.blocking ? {} : { blocking: false }),
           ...(b.farm ? { farm: b.farm } : {}),
           ...(b.age ? { age: b.age } : {}),
+          ...(b.dock ? { dock: true } : {}),
         },
       ]),
     ),
     nodes: Object.fromEntries(
       Object.values(catalog.nodes).map((n) => [
         n.id,
-        { id: n.id, resource: n.resource, amount: n.amount, size: n.size, blocking: n.blocking },
+        {
+          id: n.id,
+          resource: n.resource,
+          amount: n.amount,
+          size: n.size,
+          blocking: n.blocking,
+          ...(n.water ? { water: true } : {}),
+        },
       ]),
     ),
     techs: Object.fromEntries([

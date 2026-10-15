@@ -119,24 +119,58 @@ export function structureAt(
 }
 
 /**
+ * Dónde se pone algo: en tierra (casi todo), en el agua (los peces) o en el agua
+ * junto a la orilla (el muelle: se construye desde tierra y los barcos llegan a él).
+ */
+export type Placement = 'land' | 'water' | 'shore';
+
+/** Dónde va un edificio o un nodo según sus reglas. */
+export function placementOf(rules: Rules, kind: string): Placement {
+  if (rules.buildings?.[kind]?.dock) return 'shore';
+  if (rules.nodes?.[kind]?.water) return 'water';
+  return 'land';
+}
+
+/**
  * Por qué no se puede poner algo en esas casillas (en español), o null si se
- * puede: tiene que caber en el mapa, en tierra y sin pisar otro edificio o nodo.
+ * puede: tiene que caber en el mapa, en tierra (o en el agua, según `where`) y
+ * sin pisar otro edificio o nodo.
  */
 export function placementProblem(
   world: World,
   rules: Rules,
   f: Footprint,
   owners: Int32Array = occupancy(world, rules),
+  where: Placement = 'land',
 ): string | null {
   const { width, height } = world.map;
   if (f.x < 0 || f.y < 0 || f.x + f.w > width || f.y + f.h > height) return 'se sale del mapa';
+  const domain = where === 'land' ? 'land' : 'water';
   for (let j = f.y; j < f.y + f.h; j++) {
     for (let i = f.x; i < f.x + f.w; i++) {
-      if (!isPassable(world.map, rules, 'land', i + 0.5, j + 0.5)) return 'no está en tierra';
+      if (!isPassable(world.map, rules, domain, i + 0.5, j + 0.5)) {
+        return domain === 'land' ? 'no está en tierra' : 'no está en el agua';
+      }
       if (owners[i + j * width] !== 0) return 'pisa otro edificio o nodo';
     }
   }
+  if (where === 'shore' && !touchesLand(world, rules, f, owners))
+    return 'no está junto a la orilla';
   return null;
+}
+
+/** ¿Hay alguna casilla de tierra libre pegada al borde (de lado, no en diagonal)? */
+function touchesLand(world: World, rules: Rules, f: Footprint, owners: Int32Array): boolean {
+  const { width } = world.map;
+  const free = (i: number, j: number) =>
+    isPassable(world.map, rules, 'land', i + 0.5, j + 0.5) && owners[i + j * width] === 0;
+  for (let i = f.x; i < f.x + f.w; i++) {
+    if (free(i, f.y - 1) || free(i, f.y + f.h)) return true;
+  }
+  for (let j = f.y; j < f.y + f.h; j++) {
+    if (free(f.x - 1, j) || free(f.x + f.w, j)) return true;
+  }
+  return false;
 }
 
 /** Pone un edificio en el mapa. `owners` sirve para colocar muchos seguidos sin recalcular. */
@@ -153,7 +187,7 @@ export function placeBuilding(
   }
   const f = buildingFootprint(rules, spawn);
   const grid = owners ?? occupancy(world, rules);
-  const problem = placementProblem(world, rules, f, grid);
+  const problem = placementProblem(world, rules, f, grid, placementOf(rules, spawn.kind));
   if (problem) throw new Error(`No se puede poner ${spawn.kind} en (${f.x}, ${f.y}): ${problem}`);
   const building: Building = {
     id: world.nextId++,
@@ -184,7 +218,7 @@ export function placeNode(
   if (!type) throw new Error(`Tipo de nodo desconocido: ${spawn.kind}`);
   const f = nodeFootprint(rules, spawn);
   const grid = owners ?? occupancy(world, rules);
-  const problem = placementProblem(world, rules, f, grid);
+  const problem = placementProblem(world, rules, f, grid, placementOf(rules, spawn.kind));
   if (problem) throw new Error(`No se puede poner ${spawn.kind} en (${f.x}, ${f.y}): ${problem}`);
   const node: ResourceNode = {
     id: world.nextId++,

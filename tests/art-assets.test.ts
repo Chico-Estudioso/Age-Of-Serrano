@@ -34,6 +34,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'almacen',
       'arbol',
       'arbusto-bayas',
+      'barco-pesquero',
       'cabra',
       'carne',
       'casa',
@@ -42,6 +43,8 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'granero',
       'granja',
       'mina-oro',
+      'muelle',
+      'pez',
       'soldado',
     ]);
   });

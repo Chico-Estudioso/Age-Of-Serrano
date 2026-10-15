@@ -62,7 +62,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Construcción y producción con cola (con punto de reunión y granjas infinitas, un aldeano por granja)
 - [x] Árbol tecnológico por datos (el sistema, con cinco tecnologías de economía provisionales; el árbol de verdad, con el autor)
 - [x] Avance de edades por datos: Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano (en el centro urbano, como una investigación; costes provisionales)
-- [ ] Muelles y pesca con barcos
+- [x] Muelles y pesca con barcos (muelle en la orilla, barco pesquero y bancos de peces, en low poly; las unidades navales de combate llegan en la Fase 4)
 - [ ] Guardar y cargar partida en IndexedDB
 
 ## Fase 4: Combate, IA y razas 1 y 2

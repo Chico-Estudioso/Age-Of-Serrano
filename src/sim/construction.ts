@@ -12,6 +12,7 @@ import {
   footprintCenter,
   nodeFootprint,
   placeBuilding,
+  placementOf,
   placementProblem,
 } from './structures';
 import { tileAt } from './terrain';
@@ -47,12 +48,14 @@ export function buildProblem(
   if (!owner) return 'jugador desconocido';
   if (!reachedAge(world, rules, player, type.age)) return 'hace falta otra edad';
   const f = buildingFootprint(rules, { kind, x, y });
-  const problem = placementProblem(world, rules, f);
+  const where = placementOf(rules, kind);
+  const problem = placementProblem(world, rules, f, undefined, where);
   if (problem) return problem;
   for (let j = f.y; j < f.y + f.h; j++) {
     for (let i = f.x; i < f.x + f.w; i++) {
       if (visibilityAt(world, player, i, j) === HIDDEN) return 'sin explorar';
-      if (rules.terrains[tileAt(world.map, i, j)]?.buildable === false) {
+      // En el agua (el muelle) vale cualquier agua navegable; en tierra, lo que se puede construir.
+      if (where === 'land' && rules.terrains[tileAt(world.map, i, j)]?.buildable === false) {
         return 'no se puede construir en este terreno';
       }
     }

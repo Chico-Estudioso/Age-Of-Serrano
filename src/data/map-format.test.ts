@@ -65,6 +65,25 @@ describe('formato de mapa', () => {
     expect(world.nodes[0]).toMatchObject({ kind: 'arbol', amount: 30 });
   });
 
+  it('los muelles y los peces van en el agua; lo demás, no', () => {
+    // Columnas 6 y 7 de agua profunda: el muelle de 2 x 2 toca la orilla en la 5.
+    const map = parseMap(
+      smallMap({
+        buildings: [{ owner: 1, kind: 'muelle', x: 6, y: 2 }],
+        nodes: [{ kind: 'pez', x: 7, y: 6 }],
+      }),
+    );
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.buildings[0]).toMatchObject({ kind: 'muelle', x: 6, y: 2 });
+    expect(world.nodes[0]).toMatchObject({ kind: 'pez' });
+    expect(() => parseMap(smallMap({ nodes: [{ kind: 'pez', x: 1, y: 6 }] }))).toThrow(
+      /Nodo 0 \(pez\) está sobre hierba/,
+    );
+    expect(() => parseMap(smallMap({ nodes: [{ kind: 'arbusto-bayas', x: 7, y: 6 }] }))).toThrow(
+      /está sobre agua profunda/,
+    );
+  });
+
   it('ida y vuelta: JSON -> mapa -> JSON da lo mismo', () => {
     const map = parseMap(prueba);
     expect(parseMap(JSON.parse(JSON.stringify(map)))).toEqual(map);
