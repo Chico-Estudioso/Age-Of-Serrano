@@ -18,11 +18,11 @@ art/
 - Los atlas del juego (`public/art/`) se generan solos con `npm run art`, que también se ejecuta antes de `npm run dev` y `npm run build`: no hace falta Python para eso.
 - Al empaquetar se comprueban las hojas: si algo está mal (tamaño, número de fotogramas, exportada al 200 %…) el mensaje dice qué hoja, qué pasa y cómo arreglarlo. Los colores fuera de la paleta y los píxeles semitransparentes dan un aviso.
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.
-- El soldado de la prueba de concepto está hecho por código: `"source": { "kind": "procedural" }`.
-- Plantillas de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`:
-  - `aldeano/`: humano con skin de Minecraft (64 x 64) y las animaciones "andar", "reposo" y "trabajar" (recoger). Su ficha usa `"source": { "kind": "gltf", "file": "modelo/aldeano.gltf", "scale": 0.42, "rotation": 180 }`;
-  - `ciervo/` y `cabra/`: animales con "andar" y "reposo", a la escala del aldeano;
-  - `arbol/`, `arbusto-bayas/` y `mina-oro/`: recursos (16 píxeles = 1 casilla, `"scale": 1`); `carne/`: lo que queda de un animal cazado (`"scale": 0.6`);
-  - `centro-urbano/`, `casa/`, `almacen/`, `granero/` y `granja/`: edificios (16 píxeles = 1 casilla; la bandera, en magenta; la granja no tiene).
+- Estilo: low poly, como en Age of Mythology, salvo los edificios, que son de cajas con skin.
+- Low poly, hechos por código en `tools/art/models.py` (`"source": { "kind": "procedural", "model": … }`):
+  - `soldado/` y `aldeano/` (el aldeano con "andar", "reposo" y "trabajar", con su azada);
+  - `ciervo/` y `cabra/`, con "andar" y "reposo";
+  - `arbol/`, `arbusto-bayas/`, `mina-oro/` y `carne/` (lo que queda de un animal cazado).
+- Edificios de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`: `centro-urbano/`, `casa/`, `almacen/`, `granero/` y `granja/` (16 píxeles = 1 casilla; la bandera, en magenta; la granja no tiene).
 - `iconos/`: los iconos de la barra de recursos y de los costes (`oro.png`, `madera.png`, `comida.png`, `poblacion.png`), PNG de 24 x 24 que se retocan directamente. No es un asset: no lleva `asset.json`.
 - Cómo se renderiza y se empaqueta: `docs/ART_PIPELINE.md`. Guía paso a paso para artistas: `docs/ARTISTAS.md`. Paleta para los editores de píxeles: `art/paleta.gpl`.

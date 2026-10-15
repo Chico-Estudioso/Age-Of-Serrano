@@ -31,10 +31,10 @@ Por partes:
   - lo que no se mueve en una animación vuelve a su pose de reposo;
   - `scale` ajusta el tamaño (en Blockbench, 16 píxeles = 1 unidad) y `rotation` gira el modelo si no mira hacia el frente (los de Blockbench miran al norte: 180);
   - se renderizan solo con luz directa, para que las caras grandes de una textura plana no salgan moteadas.
-- Plantillas de cajas con skin al estilo Minecraft (`tools/art/templates.py`): el aldeano, el árbol, la mina de oro, el arbusto de bayas, el ciervo, la cabra, el centro urbano, la casa, el almacén, el granero y la granja.
-  - Cada plantilla es una lista de cajas en píxeles de Blockbench, mirando al norte, con sus animaciones y una skin de ejemplo. La UV de cada caja es la de Minecraft (una cruz) y se coloca sola en la skin; el aldeano usa la distribución exacta de una skin de Minecraft.
-  - Edificios y recursos: 16 píxeles = 1 casilla (`"scale": 1`). Personajes y animales: la escala del aldeano (`"scale": 0.42`).
-  - `tools/art/make_template.py` (con bpy; `--id arbol` para una sola) escribe en `art/<id>/modelo/` el proyecto de Blockbench (`.bbmodel`), el glTF que lee el render, la skin de ejemplo (`skin.png`, solo si no existe: nunca pisa lo pintado) y `guia.png`, la skin en grande con el nombre de cada caja y cara. En lo que no gira, la guía oscurece las caras que nunca se ven.
+- Edificios: plantillas de cajas con skin al estilo Minecraft (`tools/art/templates.py`): el centro urbano, la casa, el almacén, el granero y la granja.
+  - Cada plantilla es una lista de cajas en píxeles de Blockbench, mirando al norte, con una skin de ejemplo. La UV de cada caja es la de Minecraft (una cruz) y se coloca sola en la skin.
+  - 16 píxeles = 1 casilla (`"scale": 1`).
+  - `tools/art/make_template.py` (con bpy; `--id casa` para una sola) escribe en `art/<id>/modelo/` el proyecto de Blockbench (`.bbmodel`), el glTF que lee el render, la skin de ejemplo (`skin.png`, solo si no existe: nunca pisa lo pintado) y `guia.png`, la skin en grande con el nombre de cada caja y cara. En lo que no gira, la guía oscurece las caras que nunca se ven.
   - Después hay que formatear los glTF: `npx prettier --write "art/**/*.gltf"`.
 - `tools/art/render.py`: renderiza con Cycles en CPU (EEVEE y Workbench necesitan GPU) cada asset de `art/`, por animación, dirección y fotograma, a 4 veces la resolución final. Para cada fotograma saca el color y una máscara del equipo. Salida en `art-source/renders/` (ignorado por git). También funciona dentro de Blender: `blender -b -P tools/art/render.py -- --only soldado`.
 - `tools/art/postprocess.py`: reduce la resolución con media por bloques, cuantiza a la paleta en OKLab sin moteado (si una cara queda a medias entre dos colores, se decide con su color medio y por mayoría de vecinos), pinta el color de equipo en magenta (una rampa de 4 tonos) y añade el contorno de 1 px. Guarda una tira por animación y dirección, con los fotogramas de izquierda a derecha, en `art/<id>/render/`.
@@ -54,12 +54,13 @@ Por partes:
 
 - Escala: 1 casilla = 1 unidad de Blender = 96 px de ancho en el arte (`tileWidth` en `tools/art/config.json`). Cámara inclinada 60° y girada 45° (isométrica 2:1 exacta). En el juego, un píxel del arte es un píxel de mundo.
 - Estilo elegido: la resolución de la propuesta B (casilla de 96 px) con el contorno negro de la A. Las celdas de `asset.json` están ya en esos píxeles.
+- Modelos: low poly, como en Age of Mythology, para unidades, animales y recursos (por código, en `tools/art/models.py`); los edificios son de cajas con skin (`tools/art/templates.py`).
 - Los modelos miran hacia -Y. Los edificios no giran (`fixedFacing: 0`) y se alinean con la rejilla.
 - Direcciones guardadas: S, SO, O, NO y N. SE, E y NE se dibujan reflejando SO, O y NO en el juego (`meta.mirrored` del atlas).
 - Color de equipo: en las hojas de sprites va en magenta (rojo y azul iguales, sin verde), en 4 tonos. El empaquetado lo pasa a una capa gris aparte (`…/equipo`) que el juego dibuja encima de la base y tiñe con el color del jugador (`src/data/teams.json`).
 - Luz: sol principal desde arriba a la izquierda, con sombras, y relleno frontal sin sombras ni luz ambiente. Así cada cara queda de un tono plano y la paleta no produce bandas.
 - Nombres de fotograma: `<asset>/<animación>/<dirección>/<n>` y `<asset>/<animación>/<dirección>/<n>/equipo`.
 
-## Modelos de la prueba de concepto
+## Modelos propios
 
-El soldado es un modelo propio construido por código (`tools/art/models.py`). La casa y el resto del arte de la Fase 3 son plantillas de cajas propias (`tools/art/templates.py`). Nada de esto tiene licencias de terceros. Desde las sesiones en la nube no se puede descargar de Kenney ni de Quaternius; los modelos externos se añadirán desde el PC del autor. El siguiente paso del pipeline es importar glTF con animaciones.
+Unidades, animales y recursos son modelos low poly construidos por código (`tools/art/models.py`): el soldado, el aldeano (con su azada para trabajar), el ciervo, la cabra, el árbol, la mina de oro, el arbusto de bayas y la carne. Cada uno es una función que crea las piezas con formas sencillas (cajas, conos, bolas facetadas) y devuelve cómo colocarlas en cada fotograma de cada animación. Los edificios son plantillas de cajas propias (`tools/art/templates.py`). Nada de esto tiene licencias de terceros. Desde las sesiones en la nube no se puede descargar de Kenney ni de Quaternius; los modelos externos se añadirán desde el PC del autor.
