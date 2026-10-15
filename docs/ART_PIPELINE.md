@@ -45,11 +45,12 @@ Por partes:
   - avisos, que solo se muestran: colores fuera de la paleta (con un ejemplo y su posición), píxeles semitransparentes, fotogramas vacíos y dibujos que tocan el borde de la celda.
 - `tools/art/palette.ts`: genera `art/paleta.gpl` (la paleta y los 4 magentas de equipo) para Piskel, Aseprite y LibreSprite. Un test comprueba que está al día.
 - `tools/art/preview.py`: compone una escena de muestra con un atlas (después de `npm run art`), para comparar estilos sin abrir el juego.
-- Opciones de estilo: `--scale` (tamaño de celda: 1 = casilla de 64 px) y `--outline negro|sombra|ninguno`.
+- Opciones de estilo: `--scale` (multiplica la resolución: 1 = casilla de 96 px) y `--outline negro|sombra|ninguno` (el del juego es negro).
 
 ## Convenciones
 
-- Escala: 1 casilla = 1 unidad de Blender = 64 px de ancho en pantalla. Cámara inclinada 60° y girada 45° (isométrica 2:1 exacta).
+- Escala: 1 casilla = 1 unidad de Blender = 96 px de ancho en el arte (`tileWidth` en `tools/art/config.json`). Cámara inclinada 60° y girada 45° (isométrica 2:1 exacta). En el juego, un píxel del arte es un píxel de mundo.
+- Estilo elegido: la resolución de la propuesta B (casilla de 96 px) con el contorno negro de la A. Las celdas de `asset.json` están ya en esos píxeles.
 - Los modelos miran hacia -Y. Los edificios no giran (`fixedFacing: 0`) y se alinean con la rejilla.
 - Direcciones guardadas: S, SO, O, NO y N. SE, E y NE se dibujan reflejando SO, O y NO en el juego (`meta.mirrored` del atlas).
 - Color de equipo: en las hojas de sprites va en magenta (rojo y azul iguales, sin verde), en 4 tonos. El empaquetado lo pasa a una capa gris aparte (`…/equipo`) que el juego dibuja encima de la base y tiñe con el color del jugador (`src/data/teams.json`).

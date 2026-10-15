@@ -25,7 +25,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Pipeline Blender headless a 8 direcciones
 - [x] Postproceso: baja resolución, paleta, contorno, color de equipo, atlas
 - [x] 1 unidad animada + 1 edificio en el motor
-- [ ] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md (esperando al autor: docs/art-poc/README.md)
+- [x] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md: la resolución de B (casilla de 96 px) con el contorno negro de A
 
 ## Fase 1: Núcleo
 - [x] Simulación determinista (tick fijo, RNG con semilla)
@@ -124,7 +124,6 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Exportar a glTF desde Blockbench y renderizar: orientación (`rotation`), escala (`scale`) y nombres de animación
 
 ## Pendiente del autor
-- Estilo de arte A o B (docs/art-poc/README.md, con una comparación con el arte de la Fase 3)
 - Cómo es cada raza (unidades, héroes, edificios): Sergones y Lohloboh antes de la Fase 4
 - Guiños familiares: en nombres de héroes y en la historia que hará con el editor (docs/FAMILY_EASTER_EGGS.md)
 

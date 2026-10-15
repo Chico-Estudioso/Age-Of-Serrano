@@ -91,12 +91,12 @@ Una **hoja** es una tira de dibujos (fotogramas) de izquierda a derecha: los pas
 
 Reglas de las hojas:
 
-- Cada fotograma mide lo que dice `cell` en `asset.json` (el soldado y el aldeano, 48 x 48). La hoja mide eso multiplicado por el número de fotogramas de la animación (`frames`): `andar` del soldado tiene 8, así que 384 x 48.
+- Cada fotograma mide lo que dice `cell` en `asset.json` (el soldado y el aldeano, 72 x 72). La hoja mide eso multiplicado por el número de fotogramas de la animación (`frames`): `andar` del soldado tiene 8, así que 576 x 72.
 - Todos los fotogramas en **una sola fila**.
 - Cada píxel, o se ve entero o es transparente: nada de semitransparencias ni bordes suavizados.
 - Deja al menos un píxel libre alrededor del dibujo y pon los pies en el punto de apoyo (`anchor`):
 
-  ![Celda de 48 x 48 con el punto de apoyo](artistas/celda-48.png)
+  ![Celda de 72 x 72 con el punto de apoyo](artistas/celda-72.png)
 
 - Las direcciones SE, E y NE no hace falta dibujarlas: el juego refleja SO, O y NO. Pero si dibujas por ejemplo `andar-E.png`, se usa la tuya.
 

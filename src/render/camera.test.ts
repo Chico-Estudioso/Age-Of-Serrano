@@ -71,9 +71,10 @@ describe('cámara', () => {
 
   it('los límites del mapa cubren todo el rombo y el relieve', () => {
     const b = mapBounds({ width: 32, height: 32 });
-    expect(b.minX).toBe(-32 * 32);
-    expect(b.maxX).toBe(32 * 32);
-    expect(b.maxY).toBe(32 * 32);
+    // 32 casillas de 48 píxeles (medio ancho) a cada lado; 32 de 24 (medio alto) por cada eje hacia abajo.
+    expect(b.minX).toBe(-32 * 48);
+    expect(b.maxX).toBe(32 * 48);
+    expect(b.maxY).toBe(32 * 48);
     expect(b.minY).toBeLessThan(0);
   });
 });

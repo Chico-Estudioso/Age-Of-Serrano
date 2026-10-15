@@ -20,8 +20,9 @@ describe('proyección isométrica', () => {
   });
 
   it('avanzar en x baja a la derecha y en y baja a la izquierda', () => {
-    expect(mapToWorld(1, 0)).toEqual({ x: 32, y: 16 });
-    expect(mapToWorld(0, 1)).toEqual({ x: -32, y: 16 });
+    // Casilla de 96 x 48 píxeles: medio ancho y medio alto por paso.
+    expect(mapToWorld(1, 0)).toEqual({ x: 48, y: 24 });
+    expect(mapToWorld(0, 1)).toEqual({ x: -48, y: 24 });
   });
 
   it('la altura sube el punto en pantalla', () => {

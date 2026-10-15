@@ -10,7 +10,7 @@ export interface UnitPick {
 }
 
 /** Zona que se puede tocar de una unidad, en píxeles de mundo alrededor de sus pies. */
-export const UNIT_HIT = { halfWidth: 12, height: 38, below: 6 };
+export const UNIT_HIT = { halfWidth: 18, height: 57, below: 9 };
 
 /** La unidad visible bajo el punto (wx, wy); si se solapan varias, la de delante. */
 export function unitAt(units: readonly UnitPick[], wx: number, wy: number): UnitPick | null {

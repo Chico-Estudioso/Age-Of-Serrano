@@ -127,14 +127,15 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
   box.hide();
   app.stage.addChild(world, box);
 
-  // Misma escala en píxeles físicos en iPad (x2) y en pantallas normales.
+  // Al empezar, cada píxel del arte ocupa un píxel físico de la pantalla: en el iPad
+  // (x2) es zoom 0,5 y en una pantalla normal, 1. Se ve nítido y cabe mucho mapa.
   const dpr = window.devicePixelRatio || 1;
   const camera = new Camera(
     app.screen.width,
     app.screen.height,
     mapBounds(map),
     undefined,
-    dpr >= 2 ? 1 : 2,
+    dpr >= 2 ? 0.5 : 1,
   );
   const home = session.world.units.filter((u) => u.owner === session.world.players[0]?.id);
   if (home.length > 0) {

@@ -1,5 +1,5 @@
 {
-  "tileWidth": 64,
+  "tileWidth": 96,
   "supersample": 4,
   "directions": ["S", "SO", "O", "NO", "N"],
   "mirrored": {

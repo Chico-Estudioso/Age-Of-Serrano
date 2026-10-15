@@ -3,7 +3,7 @@
   "name": "Centro urbano",
   "type": "building",
   "source": { "kind": "gltf", "file": "modelo/centro-urbano.gltf", "scale": 1, "rotation": 180 },
-  "cell": [192, 208],
+  "cell": [288, 312],
   "anchor": [0.5, 0.74],
   "directions": ["S"],
   "fixedFacing": 0,
