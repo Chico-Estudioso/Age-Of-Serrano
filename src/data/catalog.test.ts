@@ -198,4 +198,57 @@ describe('catálogo', () => {
     };
     expect(() => buildCatalog({ units: [unit] })).toThrow(/recoge recursos que no existen: plata/);
   });
+
+  it('carga las tecnologías y las pasa a la simulación', () => {
+    expect(CATALOG.techs.arado?.name).toBe('Arado');
+    expect(rulesFrom(CATALOG).techs?.['sierra-arco']).toEqual({
+      id: 'sierra-arco',
+      building: 'almacen',
+      researchTime: 35,
+      cost: { comida: 150, madera: 100 },
+      requires: ['hacha-doble'],
+      effects: [{ type: 'gatherRate', resource: 'madera', multiply: 1.15 }],
+    });
+  });
+
+  it('rechaza tecnologías que apuntan a cosas que no existen', () => {
+    const tech = {
+      id: 't',
+      name: 'T',
+      building: 'almacen',
+      researchTime: 10,
+      effects: [{ type: 'farmRate', multiply: 1.2 }],
+    };
+    const bad = (change: object) => () => buildCatalog({ techs: [{ ...tech, ...change }] });
+    expect(bad({})).not.toThrow();
+    expect(bad({ building: 'torre' })).toThrow(/edificio que no existe: torre/);
+    expect(bad({ cost: { piedra: 5 } })).toThrow(/recursos que no existen: piedra/);
+    expect(bad({ requires: ['nada'] })).toThrow(/tecnologías que no existen: nada/);
+    expect(bad({ icon: 'estrella' })).toThrow(/icono que no existe: estrella/);
+    expect(bad({ effects: [{ type: 'gatherRate', resource: 'piedra', multiply: 2 }] })).toThrow(
+      /recurso que no existe: piedra/,
+    );
+    expect(bad({ effects: [{ type: 'speed', multiply: 2, units: ['dragon'] }] })).toThrow(
+      /unidades que no existen: dragon/,
+    );
+    expect(bad({ effects: [{ type: 'volar', multiply: 2 }] })).toThrow();
+    expect(bad({ effects: [{ type: 'farmRate', multipy: 2 }] })).toThrow();
+    expect(bad({ id: 'aldeano' })).toThrow(/Ids repetidos.*aldeano/);
+  });
+
+  it('rechaza requisitos en círculo y más tecnologías de las que caben en la botonera', () => {
+    const tech = (id: string, requires: string[] = []) => ({
+      id,
+      name: id,
+      building: 'almacen',
+      researchTime: 10,
+      requires,
+      effects: [{ type: 'farmRate', multiply: 1.2 }],
+    });
+    expect(() => buildCatalog({ techs: [tech('a', ['b']), tech('b', ['a'])] })).toThrow(
+      /en círculo: a → b → a/,
+    );
+    const many = Array.from({ length: 8 }, (_, k) => tech(`t${k}`));
+    expect(() => buildCatalog({ techs: many })).toThrow(/investiga 8 tecnologías; caben 7/);
+  });
 });

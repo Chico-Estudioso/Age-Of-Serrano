@@ -2,12 +2,17 @@ import type { RngState } from './rng';
 import type { World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 9;
+export const SNAPSHOT_VERSION = 10;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v10: tecnologías investigadas de cada jugador (las partidas antiguas no tenían).
+  9: (world) => ({
+    ...world,
+    players: (world.players as Doc[]).map((p) => ({ ...p, techs: [] })),
+  }),
   // v9: punto de reunión de cada edificio (las partidas antiguas no tenían).
   8: (world) => ({
     ...world,
@@ -108,7 +113,11 @@ function structuredCloneWorld(world: World): World {
     tick: world.tick,
     rng: [...world.rng] as RngState,
     map: { ...world.map, terrain: [...world.map.terrain], heights: [...world.map.heights] },
-    players: world.players.map((p) => ({ ...p, resources: { ...p.resources } })),
+    players: world.players.map((p) => ({
+      ...p,
+      resources: { ...p.resources },
+      techs: [...p.techs],
+    })),
     units: world.units.map((u) => ({
       ...u,
       target: u.target ? { ...u.target } : null,

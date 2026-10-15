@@ -60,7 +60,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Oro, madera, comida (estilo Age of Mythology), población
 - [x] Recolección y almacenes (comida al estilo Age of Mythology: bayas, caza y ganado que engorda; se deja en el centro urbano o en edificios especializados). Las granjas infinitas llegaron con la construcción; la pesca llega con los muelles
 - [x] Construcción y producción con cola (con punto de reunión y granjas infinitas, un aldeano por granja)
-- [ ] Árbol tecnológico por datos
+- [x] Árbol tecnológico por datos (el sistema, con cinco tecnologías de economía provisionales; el árbol de verdad, con el autor)
 - [ ] Avance de edades por datos: Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano
 - [ ] Muelles y pesca con barcos
 - [ ] Guardar y cargar partida en IndexedDB
@@ -127,6 +127,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Que el hermano del autor haga el recorrido del guion (`docs/ARTISTAS.md`, caminos 1 y 2) en su Blockbench
 
 ## Pendiente del autor
+- Qué tecnologías habrá en el árbol de cada raza (las cinco de ahora son de prueba)
 - Cómo es cada raza (unidades, héroes, edificios): Sergones y Lohloboh antes de la Fase 4
 - Guiños familiares: en nombres de héroes y en la historia que hará con el editor (docs/FAMILY_EASTER_EGGS.md)
 

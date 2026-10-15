@@ -107,6 +107,60 @@ describe('modelo del HUD', () => {
     expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[0]?.enabled).toBe(false);
   });
 
+  it('las tecnologías van en la fila de abajo, con lo que hacen, lo que cuestan y lo que falta', () => {
+    const w = world();
+    placeBuilding(w, rules, { owner: 1, kind: 'almacen', x: 0, y: 0 });
+    const store = w.buildings.at(-1)!.id;
+    const model = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
+    expect(model.commands.map((c) => c?.id ?? '·').join(',')).toBe(
+      '·,·,·,·,investigar:hacha-doble,investigar:sierra-arco,investigar:pico-minero,·,·,·,·,·',
+    );
+    expect(model.commands[4]).toMatchObject({
+      key: 'A',
+      name: 'Hacha de doble filo',
+      help: 'investigar (50 madera y 100 comida, 25 s): recoger madera +15 %',
+      detail: '50 madera y 100 comida',
+      enabled: true,
+    });
+    expect(model.commands[5]).toMatchObject({
+      key: 'S',
+      enabled: false,
+      help: 'investigar (100 madera y 150 comida, 35 s): recoger madera +15 %; antes hace falta Hacha de doble filo',
+    });
+    // Investigada, su botón desaparece (las demás no se mueven) y la siguiente ya se puede.
+    w.players[0]!.techs.push('hacha-doble');
+    const after = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
+    expect(after.commands[4]).toBeNull();
+    expect(after.commands[5]).toMatchObject({ id: 'investigar:sierra-arco', enabled: true });
+  });
+
+  it('el centro urbano entrena arriba e investiga abajo; la cola enseña el icono de la tecnología', () => {
+    const w = world();
+    const model = hudModel(w, CATALOG, rules, 1, [5], onlyStop);
+    expect(model.commands[0]).toMatchObject({ id: 'entrenar:aldeano' });
+    expect(model.commands[4]).toMatchObject({
+      key: 'A',
+      id: 'investigar:carretilla',
+      help: 'investigar (50 madera y 175 comida, 45 s): velocidad de aldeano +10 %, carga de aldeano +3',
+    });
+    const center = w.buildings[0]!;
+    center.queue = ['carretilla', 'aldeano'];
+    center.progress = 9;
+    const view = hudModel(w, CATALOG, rules, 1, [5], onlyStop).selection;
+    expect(view.type === 'single' ? view.queue : undefined).toEqual([
+      {
+        kind: 'carretilla',
+        name: 'Carretilla',
+        icon: 'art/iconos/poblacion.png',
+        progress: 0.2,
+        waiting: false,
+      },
+      { kind: 'aldeano', name: 'Aldeano', progress: 0, waiting: false },
+    ]);
+    // Ya en la cola: el botón sigue, pero no se puede pedir otra vez.
+    expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[4]?.enabled).toBe(false);
+  });
+
   it('una granja: comida sin fin y si alguien la trabaja', () => {
     const w = world();
     const farm = placeBuilding(w, rules, { owner: 1, kind: 'granja', x: 1, y: 6 });
@@ -332,7 +386,7 @@ describe('modelo del HUD', () => {
       { id: 'x', name: 'X', key: 'Q' },
       { id: 'y', name: 'Y', key: 'V' },
     ];
-    const catalog = buildCatalog({ units, commands, buildings: [] });
+    const catalog = buildCatalog({ units, commands, buildings: [], techs: [] });
     const w = createWorld(
       {
         seed: 1,

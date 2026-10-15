@@ -5,6 +5,7 @@ import rawCommands from './commands.json';
 import rawEconomy from './economy.json';
 import rawNodes from './nodes.json';
 import rawResources from './resources.json';
+import rawTechs from './technologies.json';
 import rawTerrains from './terrains.json';
 import rawUnits from './units.json';
 
@@ -138,6 +139,56 @@ export const TerrainTypeSchema = z.object({
   buildable: z.boolean(),
 });
 
+/** Para qué unidades vale un efecto; sin él, para todas. */
+const EffectUnits = z.array(z.string().min(1)).min(1).optional();
+
+/** Lo que cambia una tecnología (ver TechEffect en src/sim/rules.ts). */
+export const TechEffectSchema = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('gatherRate'),
+      resource: z.string().min(1),
+      multiply: z.number().positive().max(10),
+      units: EffectUnits,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('carryCapacity'),
+      add: z.number().int().min(-50).max(100),
+      units: EffectUnits,
+    })
+    .strict(),
+  z.object({ type: z.literal('farmRate'), multiply: z.number().positive().max(10) }).strict(),
+  z
+    .object({
+      type: z.literal('speed'),
+      multiply: z.number().positive().max(10),
+      units: EffectUnits,
+    })
+    .strict(),
+]);
+
+/** Tecnología que se investiga en un edificio (valores provisionales hasta el equilibrado). */
+export const TechTypeSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  /** Edificio donde se investiga. */
+  building: z.string().min(1),
+  /** Icono del botón y de la cola: el de un recurso o `poblacion` (art/iconos). */
+  icon: z.string().min(1).optional(),
+  /** Lo que cuesta, por id de recurso. */
+  cost: z.record(z.string(), z.number().int().min(0)).optional(),
+  /** Segundos que tarda. */
+  researchTime: z.number().positive().max(600),
+  /** Tecnologías que hay que tener antes. */
+  requires: z.array(z.string()).default([]),
+  effects: z.array(TechEffectSchema).min(1),
+});
+
+/** Huecos de la botonera de un edificio para sus tecnologías: de la A a la C (la V es Reunión). */
+export const TECH_SLOTS = 7;
+
 export type UnitType = z.infer<typeof UnitTypeSchema>;
 export type TerrainType = z.infer<typeof TerrainTypeSchema>;
 export type CommandType = z.infer<typeof CommandTypeSchema>;
@@ -145,6 +196,8 @@ export type ResourceType = z.infer<typeof ResourceTypeSchema>;
 export type Economy = z.infer<typeof EconomySchema>;
 export type BuildingType = z.infer<typeof BuildingTypeSchema>;
 export type NodeType = z.infer<typeof NodeTypeSchema>;
+export type TechType = z.infer<typeof TechTypeSchema>;
+export type TechEffectType = z.infer<typeof TechEffectSchema>;
 
 function unique<T>(items: T[], key: (item: T) => string): boolean {
   return new Set(items.map(key)).size === items.length;
@@ -173,6 +226,10 @@ const NodeListSchema = z
   .array(NodeTypeSchema)
   .refine((nodes) => unique(nodes, (n) => n.id), 'ids de nodo repetidos');
 
+const TechListSchema = z
+  .array(TechTypeSchema)
+  .refine((techs) => unique(techs, (t) => t.id), 'ids de tecnología repetidos');
+
 const ResourceListSchema = z
   .array(ResourceTypeSchema)
   .min(1)
@@ -188,6 +245,8 @@ export interface Catalog {
   economy: Economy;
   buildings: Readonly<Record<string, BuildingType>>;
   nodes: Readonly<Record<string, NodeType>>;
+  /** En el orden de technologies.json, que es el de la botonera de cada edificio. */
+  techs: Readonly<Record<string, TechType>>;
 }
 
 /** Datos sin validar de cada archivo; lo que no se da es el del juego. */
@@ -199,6 +258,7 @@ export interface CatalogData {
   economy?: unknown;
   buildings?: unknown;
   nodes?: unknown;
+  techs?: unknown;
 }
 
 export function buildCatalog(data: CatalogData = {}): Catalog {
@@ -291,11 +351,16 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
       throw new Error(`El animal ${unit.id} se convierte en un nodo que no existe: ${carcass}`);
     }
   }
-  // Un mismo id no puede ser a la vez unidad, edificio o nodo: la selección y los retratos los mezclan.
-  const kinds = [...unitList, ...buildingList, ...nodeList].map((k) => k.id);
+  const techList = TechListSchema.parse(data.techs ?? rawTechs);
+  checkTechs(techList, unitList, buildingList, isResource);
+  // Un mismo id no puede ser a la vez unidad, edificio, nodo o tecnología: la selección,
+  // los retratos y las colas de los edificios los mezclan.
+  const kinds = [...unitList, ...buildingList, ...nodeList, ...techList].map((k) => k.id);
   const repeated = kinds.filter((id, k) => kinds.indexOf(id) !== k);
   if (repeated.length > 0) {
-    throw new Error(`Ids repetidos entre unidades, edificios y nodos: ${repeated.join(', ')}`);
+    throw new Error(
+      `Ids repetidos entre unidades, edificios, nodos y tecnologías: ${repeated.join(', ')}`,
+    );
   }
   return {
     units: Object.fromEntries(unitList.map((u) => [u.id, u])),
@@ -305,15 +370,85 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
     economy: economyData,
     buildings: Object.fromEntries(buildingList.map((b) => [b.id, b])),
     nodes: Object.fromEntries(nodeList.map((n) => [n.id, n])),
+    techs: Object.fromEntries(techList.map((t) => [t.id, t])),
   };
+}
+
+/** Comprueba que cada tecnología apunta a cosas que existen y que no hay requisitos en círculo. */
+function checkTechs(
+  techs: TechType[],
+  units: UnitType[],
+  buildings: BuildingType[],
+  isResource: (id: string) => boolean,
+): void {
+  const byId = new Map(techs.map((t) => [t.id, t]));
+  for (const tech of techs) {
+    const where = `La tecnología ${tech.id}`;
+    if (!buildings.some((b) => b.id === tech.building)) {
+      throw new Error(`${where} se investiga en un edificio que no existe: ${tech.building}`);
+    }
+    const unknownCost = Object.keys(tech.cost ?? {}).filter((id) => !isResource(id));
+    if (unknownCost.length > 0) {
+      throw new Error(`${where} cuesta recursos que no existen: ${unknownCost.join(', ')}`);
+    }
+    if (tech.icon && tech.icon !== 'poblacion' && !isResource(tech.icon)) {
+      throw new Error(`${where} usa un icono que no existe: ${tech.icon} (un recurso o poblacion)`);
+    }
+    const unknownRequires = tech.requires.filter((id) => !byId.has(id));
+    if (unknownRequires.length > 0) {
+      throw new Error(
+        `${where} necesita tecnologías que no existen: ${unknownRequires.join(', ')}`,
+      );
+    }
+    for (const effect of tech.effects) {
+      if (effect.type === 'gatherRate' && !isResource(effect.resource)) {
+        throw new Error(`${where} cambia un recurso que no existe: ${effect.resource}`);
+      }
+      const unknownUnits = ('units' in effect ? (effect.units ?? []) : []).filter(
+        (id) => !units.some((u) => u.id === id),
+      );
+      if (unknownUnits.length > 0) {
+        throw new Error(`${where} cambia unidades que no existen: ${unknownUnits.join(', ')}`);
+      }
+    }
+  }
+  for (const building of buildings) {
+    const count = techs.filter((t) => t.building === building.id).length;
+    // Las unidades van en la fila de arriba y las tecnologías en las de abajo.
+    if (count > 0 && building.trains.length > 4) {
+      throw new Error(
+        `El edificio ${building.id} investiga y entrena más de 4 unidades: no caben en la fila de arriba`,
+      );
+    }
+    if (count > TECH_SLOTS) {
+      throw new Error(
+        `El edificio ${building.id} investiga ${count} tecnologías; caben ${TECH_SLOTS} en su botonera`,
+      );
+    }
+  }
+  // Requisitos en círculo: nadie podría investigar ninguna de ellas.
+  const state = new Map<string, 'visiting' | 'done'>();
+  const visit = (id: string, path: string[]): void => {
+    if (state.get(id) === 'done') return;
+    if (state.get(id) === 'visiting') {
+      throw new Error(`Tecnologías que se necesitan en círculo: ${[...path, id].join(' → ')}`);
+    }
+    state.set(id, 'visiting');
+    for (const next of byId.get(id)?.requires ?? []) visit(next, [...path, id]);
+    state.set(id, 'done');
+  };
+  for (const tech of techs) visit(tech.id, []);
 }
 
 /** Catálogo del juego, validado al cargar. */
 export const CATALOG: Catalog = buildCatalog();
 
-/** Nombre visible de un tipo de unidad, edificio o nodo. */
+/** Nombre visible de un tipo de unidad, edificio o nodo, o de una tecnología. */
 export function kindName(catalog: Catalog, kind: string): string {
-  return (catalog.units[kind] ?? catalog.buildings[kind] ?? catalog.nodes[kind])?.name ?? kind;
+  return (
+    (catalog.units[kind] ?? catalog.buildings[kind] ?? catalog.nodes[kind] ?? catalog.techs[kind])
+      ?.name ?? kind
+  );
 }
 
 /** Id del atlas de un tipo de unidad, edificio o nodo. */
@@ -370,6 +505,19 @@ export function rulesFrom(catalog: Catalog): Rules {
       Object.values(catalog.nodes).map((n) => [
         n.id,
         { id: n.id, resource: n.resource, amount: n.amount, size: n.size, blocking: n.blocking },
+      ]),
+    ),
+    techs: Object.fromEntries(
+      Object.values(catalog.techs).map((t) => [
+        t.id,
+        {
+          id: t.id,
+          building: t.building,
+          researchTime: t.researchTime,
+          effects: t.effects,
+          ...(t.cost ? { cost: t.cost } : {}),
+          ...(t.requires.length > 0 ? { requires: t.requires } : {}),
+        },
       ]),
     ),
   };

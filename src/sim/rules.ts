@@ -106,6 +106,34 @@ export interface NodeRules {
   blocking?: boolean;
 }
 
+/** Tecnología que un jugador investiga en un edificio; al acabar, cambia sus números. */
+export interface TechRules {
+  id: string;
+  /** Edificio donde se investiga (id). */
+  building: string;
+  /** Lo que cuesta, por id de recurso. */
+  cost?: Readonly<Record<string, number>>;
+  /** Segundos que tarda. */
+  researchTime: number;
+  /** Tecnologías que hay que tener antes (ids). */
+  requires?: readonly string[];
+  effects: readonly TechEffect[];
+}
+
+/**
+ * Lo que cambia una tecnología. `units` limita el efecto a esos tipos de unidad;
+ * sin él, vale para todas.
+ */
+export type TechEffect =
+  /** Recoger de los nodos (árboles, minas, bayas, caza) ese recurso: el ritmo se multiplica. */
+  | { type: 'gatherRate'; resource: string; multiply: number; units?: readonly string[] }
+  /** Lo que se lleva encima como mucho: se suma. */
+  | { type: 'carryCapacity'; add: number; units?: readonly string[] }
+  /** Lo que da por segundo cada granja del jugador: se multiplica. */
+  | { type: 'farmRate'; multiply: number }
+  /** Velocidad al andar: se multiplica. */
+  | { type: 'speed'; multiply: number; units?: readonly string[] };
+
 export interface Rules {
   units: Readonly<Record<string, UnitRules>>;
   /** Por carácter del mapa. */
@@ -116,4 +144,6 @@ export interface Rules {
   buildings?: Readonly<Record<string, BuildingRules>>;
   /** Tipos de nodo de recurso; sin ellos (tests), no hay nodos. */
   nodes?: Readonly<Record<string, NodeRules>>;
+  /** Tecnologías; sin ellas (tests), no se investiga nada. */
+  techs?: Readonly<Record<string, TechRules>>;
 }

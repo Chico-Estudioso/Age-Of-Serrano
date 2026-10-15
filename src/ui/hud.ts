@@ -229,10 +229,10 @@ export class Hud {
     });
   }
 
-  /** Cola de entrenamiento: un botón por unidad (tocarlo la quita) y la barra de la primera. */
+  /** Cola del edificio: un botón por unidad o tecnología (tocarlo la quita) y la barra de la primera. */
   private queueRow(owner: number, queue: QueueItemView[]): HTMLElement {
     const row = element('div', 'hud-queue');
-    row.setAttribute('aria-label', 'Cola de entrenamiento');
+    row.setAttribute('aria-label', 'Cola del edificio');
     if (queue.length === 0) {
       const empty = element('span', 'hud-queue-empty');
       empty.textContent = 'Nada en la cola';
@@ -252,7 +252,11 @@ export class Hud {
       button.setAttribute('aria-label', `${item.name}, ${state}`);
       button.addEventListener('mousedown', (e) => e.preventDefault());
       button.addEventListener('click', () => this.callbacks.onCancelTrain(index));
-      button.append(this.portraitImage(item.kind, owner, item.name));
+      button.append(
+        item.icon
+          ? icon(item.icon, 'hud-portrait hud-portrait-icon')
+          : this.portraitImage(item.kind, owner, item.name),
+      );
       if (index === 0) {
         const bar = element('span', 'hud-queue-bar');
         bar.classList.toggle('hud-queue-waiting', item.waiting);

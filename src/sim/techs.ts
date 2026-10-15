@@ -1,0 +1,86 @@
+import type { Rules, TechEffect } from './rules';
+import type { Building, Unit, World } from './world';
+
+/**
+ * Lo que cambian las tecnologías investigadas de cada jugador. Las reglas no se
+ * tocan: los valores de cada jugador salen de multiplicar o sumar los efectos de
+ * lo que ha investigado a los de las reglas.
+ */
+
+/** Efectos de lo que ha investigado un jugador (el dueño 0, la naturaleza, no tiene). */
+function effectsOf(world: World, rules: Rules, owner: number): TechEffect[] {
+  if (owner === 0 || !rules.techs) return [];
+  const player = world.players.find((p) => p.id === owner);
+  if (!player || player.techs.length === 0) return [];
+  const out: TechEffect[] = [];
+  for (const id of player.techs) out.push(...(rules.techs[id]?.effects ?? []));
+  return out;
+}
+
+function appliesTo(effect: { units?: readonly string[] }, kind: string): boolean {
+  return !effect.units || effect.units.includes(kind);
+}
+
+/** Lo que recoge por segundo una unidad de un nodo de ese recurso (0 si no sabe). */
+export function gatherRate(world: World, rules: Rules, unit: Unit, resource: string): number {
+  let rate = rules.units[unit.kind]?.gatherer?.rates[resource] ?? 0;
+  if (rate === 0) return 0;
+  for (const effect of effectsOf(world, rules, unit.owner)) {
+    if (
+      effect.type === 'gatherRate' &&
+      effect.resource === resource &&
+      appliesTo(effect, unit.kind)
+    ) {
+      rate *= effect.multiply;
+    }
+  }
+  return rate;
+}
+
+/** Lo que puede llevar encima una unidad como mucho (0 si no recoge). */
+export function carryCapacity(world: World, rules: Rules, unit: Unit): number {
+  let capacity = rules.units[unit.kind]?.gatherer?.capacity ?? 0;
+  if (capacity === 0) return 0;
+  for (const effect of effectsOf(world, rules, unit.owner)) {
+    if (effect.type === 'carryCapacity' && appliesTo(effect, unit.kind)) capacity += effect.add;
+  }
+  return capacity;
+}
+
+/** Lo que da por segundo una granja a su granjero. */
+export function farmRate(world: World, rules: Rules, farm: Building): number {
+  let rate = rules.buildings?.[farm.kind]?.farm?.rate ?? 0;
+  for (const effect of effectsOf(world, rules, farm.owner)) {
+    if (effect.type === 'farmRate') rate *= effect.multiply;
+  }
+  return rate;
+}
+
+/** Casillas por segundo al andar. */
+export function unitSpeed(world: World, rules: Rules, unit: Unit): number {
+  let speed = rules.units[unit.kind]?.speed ?? 0;
+  for (const effect of effectsOf(world, rules, unit.owner)) {
+    if (effect.type === 'speed' && appliesTo(effect, unit.kind)) speed *= effect.multiply;
+  }
+  return speed;
+}
+
+/** ¿Tiene ya investigada esa tecnología? */
+export function hasTech(world: World, owner: number, tech: string): boolean {
+  return world.players.find((p) => p.id === owner)?.techs.includes(tech) ?? false;
+}
+
+/** ¿Está esa tecnología en la cola de algún edificio del jugador? */
+export function isResearching(world: World, owner: number, tech: string): boolean {
+  return world.buildings.some((b) => b.owner === owner && b.queue.includes(tech));
+}
+
+/** Tecnologías previas que le faltan al jugador para investigar esa (ids). */
+export function missingRequirements(
+  world: World,
+  rules: Rules,
+  owner: number,
+  tech: string,
+): string[] {
+  return (rules.techs?.[tech]?.requires ?? []).filter((id) => !hasTech(world, owner, id));
+}

@@ -2,7 +2,13 @@ import { separateUnits } from './avoidance';
 import { createFog, type FogState, updateFog } from './fog';
 import { updateAnimals } from './animals';
 import { orderBuild, orderConstruct, updateConstruction } from './construction';
-import { cancelTraining, queueTraining, setRally, updateProduction } from './production';
+import {
+  cancelTraining,
+  queueResearch,
+  queueTraining,
+  setRally,
+  updateProduction,
+} from './production';
 import { orderGather, orderHunt, updateGathering } from './gathering';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
 import { navGrid, passableTile } from './nav';
@@ -28,10 +34,18 @@ export interface Player {
   team: string;
   /** Recursos que tiene, por id de recurso (src/data/resources.json). */
   resources: Record<string, number>;
+  /** Tecnologías investigadas (ids de src/data/technologies.json), en el orden en que acabaron. */
+  techs: string[];
 }
 
-/** Jugador al crear la partida; sin `resources`, empieza con los de las reglas. */
-export type PlayerSetup = Omit<Player, 'resources'> & { resources?: Record<string, number> };
+/**
+ * Jugador al crear la partida; sin `resources`, empieza con los de las reglas, y
+ * sin `techs`, sin nada investigado.
+ */
+export type PlayerSetup = Omit<Player, 'resources' | 'techs'> & {
+  resources?: Record<string, number>;
+  techs?: string[];
+};
 
 export interface Unit {
   id: number;
@@ -111,9 +125,12 @@ export interface Building {
   /** Casilla de la esquina superior (la de menor x e y). */
   x: number;
   y: number;
-  /** Unidades que va a entrenar, en orden (ids de unidad); la primera es la que está en marcha. */
+  /**
+   * Lo que va a entrenar o investigar, en orden (ids de unidad o de tecnología);
+   * lo primero es lo que está en marcha.
+   */
   queue: string[];
-  /** Segundos que lleva entrenando la primera de la cola. */
+  /** Segundos que lleva con lo primero de la cola. */
   progress: number;
   /** false mientras son cimientos: no da población, no entrena y no se deja nada en él. */
   built: boolean;
@@ -182,6 +199,9 @@ export type Command =
   | { type: 'gather'; player: number; units: number[]; node: number }
   | { type: 'hunt'; player: number; units: number[]; animal: number }
   | { type: 'train'; player: number; building: number; unit: string }
+  /** Investigar una tecnología en un edificio propio (va a su cola, como las unidades). */
+  | { type: 'research'; player: number; building: number; tech: string }
+  /** Quitar algo de la cola (unidad o tecnología) y devolver lo que costó. */
   | { type: 'cancelTrain'; player: number; building: number; index: number }
   /** Poner los cimientos de un edificio (casilla de su esquina superior) y construirlo. */
   | { type: 'build'; player: number; units: number[]; kind: string; x: number; y: number }
@@ -216,6 +236,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
     players: options.players.map((p) => ({
       ...p,
       resources: { ...(p.resources ?? rules.economy?.startingResources ?? {}) },
+      techs: [...(p.techs ?? [])],
     })),
     units: [],
     buildings: [],
@@ -291,6 +312,10 @@ function applyCommands(world: World, rules: Rules, commands: readonly Command[])
   for (const command of commands) {
     if (command.type === 'train') {
       queueTraining(world, rules, command.player, command.building, command.unit);
+      continue;
+    }
+    if (command.type === 'research') {
+      queueResearch(world, rules, command.player, command.building, command.tech);
       continue;
     }
     if (command.type === 'cancelTrain') {

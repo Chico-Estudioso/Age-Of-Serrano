@@ -19,6 +19,7 @@ import {
   type PlacingState,
   RALLY_COMMAND,
   type TargetingState,
+  RESEARCH_PREFIX,
   TRAIN_PREFIX,
 } from './hud-model';
 import {
@@ -129,6 +130,7 @@ export class Controller {
       commandId === CANCEL_COMMAND ||
       commandId === RALLY_COMMAND ||
       commandId.startsWith(TRAIN_PREFIX) ||
+      commandId.startsWith(RESEARCH_PREFIX) ||
       commandId.startsWith(BUILD_PREFIX)
     );
   }
@@ -140,7 +142,9 @@ export class Controller {
     else if (commandId === CANCEL_COMMAND) this.cancelPlacing();
     else if (commandId === RALLY_COMMAND) this.startRally();
     else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
-    else if (commandId.startsWith(BUILD_PREFIX)) {
+    else if (commandId.startsWith(RESEARCH_PREFIX)) {
+      this.research(commandId.slice(RESEARCH_PREFIX.length));
+    } else if (commandId.startsWith(BUILD_PREFIX)) {
       this.startPlacing(commandId.slice(BUILD_PREFIX.length));
     }
   }
@@ -342,7 +346,19 @@ export class Controller {
     this.session.queue({ type: 'train', player: this.viewer, building: building.id, unit: kind });
   }
 
-  /** Quita una unidad de la cola del edificio elegido (el primero, si hay varios). */
+  /** Investiga una tecnología en el edificio elegido que la investiga y tiene menos cola. */
+  research(tech: string): void {
+    const { world, rules } = this.session;
+    const kind = rules.techs?.[tech]?.building;
+    const candidates = world.buildings.filter(
+      (b) => b.owner === this.viewer && this.selection.has(b.id) && b.built && b.kind === kind,
+    );
+    if (candidates.length === 0) return;
+    const building = candidates.reduce((a, b) => (b.queue.length < a.queue.length ? b : a));
+    this.session.queue({ type: 'research', player: this.viewer, building: building.id, tech });
+  }
+
+  /** Quita una unidad o una tecnología de la cola del edificio elegido (el primero, si hay varios). */
   cancelTrain(index: number): void {
     const building = this.session.world.buildings.find(
       (b) => b.owner === this.viewer && this.selection.has(b.id),

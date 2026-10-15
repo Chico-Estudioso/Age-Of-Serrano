@@ -82,6 +82,7 @@ describe('guardar y cargar el estado', () => {
         players: world.players.map((player) => {
           const old: Record<string, unknown> = { ...player };
           delete old.resources;
+          delete old.techs;
           return old;
         }),
       },
@@ -91,6 +92,7 @@ describe('guardar y cargar el estado', () => {
       name: 'Jugador',
       team: 'azul',
       resources: {},
+      techs: [],
     });
   });
 
@@ -161,5 +163,29 @@ describe('guardar y cargar el estado', () => {
     expect(world.buildings[0]).toMatchObject({ id: 50, built: true, work: 0, rally: null });
     expect(world.units[0]!.task).toEqual({ type: 'gather', node: 4, phase: 'gathering', spot: -1 });
     expect(world.units[1]!.task).toBeNull();
+  });
+
+  it('una partida de la versión 9 se carga sin nada investigado', () => {
+    const old = serializeWorld(newWorld()).world as unknown as Record<string, unknown>;
+    const players = (old.players as Record<string, unknown>[]).map((player) => {
+      const copy = { ...player };
+      delete copy.techs;
+      return copy;
+    });
+    const v9 = {
+      format: 'age-of-serrano/partida',
+      version: 9,
+      world: { ...old, players },
+    } as unknown as WorldSnapshot;
+    expect(restoreWorld(v9).players.map((p) => p.techs)).toEqual([[]]);
+  });
+
+  it('lo investigado se guarda sin compartir la lista con el mundo vivo', () => {
+    const world = newWorld();
+    world.players[0]!.techs.push('arado');
+    const snapshot = serializeWorld(world);
+    world.players[0]!.techs.push('carretilla');
+    expect(snapshot.world.players[0]!.techs).toEqual(['arado']);
+    expect(restoreWorld(snapshot).players[0]!.techs).toEqual(['arado']);
   });
 });

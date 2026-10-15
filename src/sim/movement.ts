@@ -10,6 +10,7 @@ import {
   reachableGoal,
 } from './path';
 import type { Domain, Rules } from './rules';
+import { unitSpeed } from './techs';
 import type { Point, Unit, World } from './world';
 
 /** Coste máximo de búsqueda de caminos por tick (casillas expandidas); el resto espera al siguiente. */
@@ -279,7 +280,7 @@ export function moveUnits(world: World, rules: Rules): void {
       if (!hasLineOfSight(grid, x, y, next.x, next.y)) break;
       reached++;
     }
-    let left = type.speed * dt;
+    let left = unitSpeed(world, rules, unit) * dt;
     while (left > 0 && reached < unit.path.length) {
       const wp = unit.path[reached]!;
       const dx = wp.x - x;
@@ -324,7 +325,7 @@ export function detectStalls(world: World, rules: Rules): void {
     if (!type) continue;
     const mx = unit.x - unit.px;
     const my = unit.y - unit.py;
-    const expected = type.speed * dt * STALL_FRACTION;
+    const expected = unitSpeed(world, rules, unit) * dt * STALL_FRACTION;
     unit.stall = mx * mx + my * my < expected * expected ? unit.stall + 1 : 0;
     if (unit.stall < STALL_TICKS) continue;
     const tx = unit.target.x - unit.x;
