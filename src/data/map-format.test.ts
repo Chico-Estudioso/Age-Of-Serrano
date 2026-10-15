@@ -32,6 +32,31 @@ describe('formato de mapa', () => {
     const map = parseMap(smallMap());
     expect(map.fog).toBe(true);
     expect(map.description).toBe('');
+    expect(map.buildings).toEqual([]);
+    expect(map.nodes).toEqual([]);
+  });
+
+  it('el mapa de prueba tiene un centro urbano por jugador y recursos', () => {
+    const map = parseMap(prueba);
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.buildings.map((b) => [b.owner, b.kind])).toEqual([
+      [1, 'centro-urbano'],
+      [2, 'centro-urbano'],
+    ]);
+    const kinds = new Set(world.nodes.map((n) => n.kind));
+    expect(kinds).toEqual(new Set(['arbol', 'mina-oro', 'arbusto-bayas']));
+  });
+
+  it('acepta edificios y nodos con cantidad propia', () => {
+    const map = parseMap(
+      smallMap({
+        buildings: [{ owner: 1, kind: 'casa', x: 2, y: 3 }],
+        nodes: [{ kind: 'arbol', x: 0, y: 6, amount: 30 }],
+      }),
+    );
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.buildings[0]).toMatchObject({ owner: 1, kind: 'casa', x: 2, y: 3 });
+    expect(world.nodes[0]).toMatchObject({ kind: 'arbol', amount: 30 });
   });
 
   it('ida y vuelta: JSON -> mapa -> JSON da lo mismo', () => {
@@ -49,6 +74,29 @@ describe('formato de mapa', () => {
     ['unidad en el agua', { units: [{ owner: 1, kind: 'soldado', x: 7.5, y: 1 }] }, /transitable/],
     ['unidad fuera del mapa', { units: [{ owner: 1, kind: 'soldado', x: 9, y: 1 }] }, /fuera/],
     ['dueño desconocido', { units: [{ owner: 5, kind: 'soldado', x: 1, y: 1 }] }, /Jugador 5/],
+    [
+      'edificio de un jugador desconocido',
+      { buildings: [{ owner: 3, kind: 'casa', x: 1, y: 1 }] },
+      /Jugador 3/,
+    ],
+    [
+      'edificio desconocido',
+      { buildings: [{ owner: 1, kind: 'castillo', x: 1, y: 1 }] },
+      /castillo/,
+    ],
+    ['edificio en el agua', { buildings: [{ owner: 1, kind: 'casa', x: 5, y: 1 }] }, /agua/],
+    ['edificio fuera del mapa', { buildings: [{ owner: 1, kind: 'casa', x: 7, y: 7 }] }, /se sale/],
+    [
+      'nodos que se pisan',
+      {
+        nodes: [
+          { kind: 'mina-oro', x: 3, y: 3 },
+          { kind: 'arbol', x: 4, y: 4 },
+        ],
+      },
+      /Nodo 1 \(arbol\) pisa Nodo 0 \(mina-oro\)/,
+    ],
+    ['unidad encima de un árbol', { nodes: [{ kind: 'arbol', x: 1, y: 1 }] }, /encima de Nodo 0/],
     ['versión futura', { version: 2 }, /más nueva/],
     ['otro tipo de archivo', { format: 'otra-cosa' }, /format/],
   ])('rechaza: %s', (_, overrides, message) => {

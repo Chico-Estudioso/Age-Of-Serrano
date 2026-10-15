@@ -1,0 +1,29 @@
+[
+  {
+    "id": "arbol",
+    "name": "Árbol",
+    "resource": "madera",
+    "amount": 100,
+    "size": [1, 1],
+    "sprite": "arbol",
+    "color": "#2f5a2e"
+  },
+  {
+    "id": "mina-oro",
+    "name": "Mina de oro",
+    "resource": "oro",
+    "amount": 1500,
+    "size": [2, 2],
+    "sprite": "mina-oro",
+    "color": "#e8c34a"
+  },
+  {
+    "id": "arbusto-bayas",
+    "name": "Arbusto de bayas",
+    "resource": "comida",
+    "amount": 200,
+    "size": [1, 1],
+    "sprite": "arbusto-bayas",
+    "color": "#d0503a"
+  }
+]

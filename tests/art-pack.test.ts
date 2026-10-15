@@ -102,6 +102,25 @@ describe('empaquetado de un asset', () => {
     });
   });
 
+  it('guarda lo que se ve respecto al punto de apoyo, también reflejado', () => {
+    // Píxeles en (0, 0) y (1, 0) de una celda de 2 x 2 con el apoyo abajo en el centro (1, 2).
+    const dir = artDir({ 'andar-S.png': sheet(3), 'andar-N.png': sheet(3) });
+    expect(packAsset(ASSET, CONFIG, RAMP, dir).json.meta).toMatchObject({
+      bounds: { x: -1, y: -2, w: 2, h: 1 },
+    });
+    const left = sheet(3);
+    for (let f = 0; f < 3; f++) left.data.fill(0, (f * 2 + 1) * 4, (f * 2 + 2) * 4);
+    const lopsided = artDir({ 'andar-S.png': left, 'andar-N.png': left });
+    // Solo el píxel de la izquierda; reflejado, ocupa también el de la derecha.
+    expect(packAsset(ASSET, CONFIG, RAMP, lopsided).json.meta).toMatchObject({
+      bounds: { x: -1, y: -2, w: 2, h: 1 },
+    });
+    const still = artDir({ 'andar-S.png': left, 'andar-N.png': left });
+    expect(packAsset(ASSET, { ...CONFIG, mirrored: {} }, RAMP, still).json.meta).toMatchObject({
+      bounds: { x: -1, y: -2, w: 1, h: 1 },
+    });
+  });
+
   it('dice qué hoja falta', () => {
     const dir = artDir({ 'andar-S.png': sheet(3) });
     expect(() => packAsset(ASSET, CONFIG, RAMP, dir)).toThrow(/falta la hoja .*andar-N\.png/);

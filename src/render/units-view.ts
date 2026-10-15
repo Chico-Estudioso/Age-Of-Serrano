@@ -24,13 +24,18 @@ interface Tracked {
   facing: Direction;
 }
 
-/** Dibuja las unidades de la simulación, interpolando entre el tick anterior y el actual. */
-export class UnitsView extends Container {
+/**
+ * Dibuja las unidades de la simulación, interpolando entre el tick anterior y
+ * el actual, en una capa ordenada por profundidad (`layer`) que pueden
+ * compartir con los edificios.
+ */
+export class UnitsView {
   private readonly tracked = new Map<number, Tracked>();
 
-  constructor(private readonly looks: UnitLooks) {
-    super({ sortableChildren: true });
-  }
+  constructor(
+    private readonly looks: UnitLooks,
+    private readonly layer: Container,
+  ) {}
 
   /**
    * `alpha` en [0, 1): fracción del tick actual ya transcurrida.
@@ -65,7 +70,7 @@ export class UnitsView extends Container {
         node.addChild(ring, sprite);
         entry = { node, ring, sprite, facing: 'S' };
         this.tracked.set(unit.id, entry);
-        this.addChild(node);
+        this.layer.addChild(node);
       }
 
       const x = unit.px + (unit.x - unit.px) * alpha;

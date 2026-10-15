@@ -1,5 +1,6 @@
-import type { Rules } from './rules';
-import { clampToMap, isPassable } from './terrain';
+import { type NavGrid, navGrid, passableTile } from './nav';
+import type { Domain, Rules } from './rules';
+import { clampToMap } from './terrain';
 import type { World } from './world';
 
 /** Parte del solape entre dos unidades que se corrige en cada tick. */
@@ -113,6 +114,9 @@ export function separateUnits(world: World, rules: Rules): void {
     }
   }
 
+  const grids: Partial<Record<Domain, NavGrid>> = {};
+  const free = (grid: NavGrid, x: number, y: number): boolean =>
+    passableTile(grid, Math.floor(x), Math.floor(y));
   for (let k = 0; k < n; k++) {
     let px = pushX[k]!;
     let py = pushY[k]!;
@@ -120,6 +124,7 @@ export function separateUnits(world: World, rules: Rules): void {
     const unit = units[k]!;
     const type = rules.units[unit.kind];
     if (!type) continue;
+    const grid = (grids[type.domain] ??= navGrid(world, rules, type.domain));
     const len = Math.sqrt(px * px + py * py);
     if (len > MAX_PUSH) {
       px = (px / len) * MAX_PUSH;
@@ -127,13 +132,13 @@ export function separateUnits(world: World, rules: Rules): void {
     }
     const nx = clampToMap(unit.x + px, width);
     const ny = clampToMap(unit.y + py, height);
-    // Nunca empuja hacia terreno no transitable: prueba entero, solo en x o solo en y.
-    if (isPassable(world.map, rules, type.domain, nx, ny)) {
+    // Nunca empuja hacia una casilla no transitable: prueba entero, solo en x o solo en y.
+    if (free(grid, nx, ny)) {
       unit.x = nx;
       unit.y = ny;
-    } else if (isPassable(world.map, rules, type.domain, nx, unit.y)) {
+    } else if (free(grid, nx, unit.y)) {
       unit.x = nx;
-    } else if (isPassable(world.map, rules, type.domain, unit.x, ny)) {
+    } else if (free(grid, unit.x, ny)) {
       unit.y = ny;
     }
   }

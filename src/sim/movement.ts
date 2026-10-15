@@ -10,7 +10,6 @@ import {
   reachableGoal,
 } from './path';
 import type { Domain, Rules } from './rules';
-import { isPassable } from './terrain';
 import type { Point, Unit, World } from './world';
 
 /** Coste máximo de búsqueda de caminos por tick (casillas expandidas); el resto espera al siguiente. */
@@ -44,7 +43,7 @@ export function orderMove(world: World, rules: Rules, units: readonly Unit[], ta
     else byDomain.set(domain, [unit]);
   }
   for (const [domain, group] of byDomain) {
-    const grid = navGrid(world.map, rules, domain);
+    const grid = navGrid(world, rules, domain);
     const leader = nearestTo(group, centroid(group));
     const zone = zoneAt(grid, leader.x, leader.y);
     const center = zone !== 0 ? reachableGoal(grid, zone, target) : { ...target };
@@ -111,7 +110,7 @@ export function planPaths(world: World, rules: Rules): void {
       world.pathQueue.shift();
       continue;
     }
-    const grid = navGrid(world.map, rules, rules.units[leader.kind]!.domain);
+    const grid = navGrid(world, rules, rules.units[leader.kind]!.domain);
     const center = { x: request.x, y: request.y };
     const shared = findPath(grid, leader, center);
     spent += PATH_REQUEST_COST + (shared?.expanded ?? 0);
@@ -269,6 +268,7 @@ export function moveUnits(world: World, rules: Rules): void {
     if (!type) continue;
     let x = unit.x;
     let y = unit.y;
+    const grid = (grids[type.domain] ??= navGrid(world, rules, type.domain));
     let reached = 0;
     while (reached < unit.path.length - 1) {
       const wp = unit.path[reached]!;
@@ -276,7 +276,6 @@ export function moveUnits(world: World, rules: Rules): void {
       const dx = wp.x - x;
       const dy = wp.y - y;
       if (dx * dx + dy * dy > WAYPOINT_RADIUS * WAYPOINT_RADIUS) break;
-      const grid = (grids[type.domain] ??= navGrid(world.map, rules, type.domain));
       if (!hasLineOfSight(grid, x, y, next.x, next.y)) break;
       reached++;
     }
@@ -298,7 +297,7 @@ export function moveUnits(world: World, rules: Rules): void {
       }
     }
     // Un empujón la ha sacado de su camino y el tramo recto ya no vale: recalcula.
-    if (!isPassable(world.map, rules, type.domain, x, y)) {
+    if (!passableTile(grid, Math.floor(x), Math.floor(y))) {
       retryPath(world, unit);
       continue;
     }

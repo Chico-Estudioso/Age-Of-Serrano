@@ -16,12 +16,12 @@ describe('catálogo', () => {
       domain: 'land',
       population: 1,
     });
-    expect(rulesFrom(CATALOG).economy?.basePopulationCap).toBe(10);
+    expect(rulesFrom(CATALOG).economy?.basePopulationCap).toBe(0);
   });
 
   it('rechaza datos inválidos', () => {
     const bad = { id: 'x', name: 'X', domain: 'aire', speed: 1, sight: 1, sprite: 'x' };
-    expect(() => buildCatalog([bad])).toThrow();
+    expect(() => buildCatalog({ units: [bad] })).toThrow();
   });
 
   it('rechaza ids repetidos', () => {
@@ -34,7 +34,7 @@ describe('catálogo', () => {
       radius: 0.3,
       sprite: 'x',
     };
-    expect(() => buildCatalog([unit, unit])).toThrow(/repetidos/);
+    expect(() => buildCatalog({ units: [unit, unit] })).toThrow(/repetidos/);
   });
 
   it('carga recursos y órdenes', () => {
@@ -54,25 +54,65 @@ describe('catálogo', () => {
       sprite: 'x',
       commands,
     });
-    expect(() => buildCatalog([unit(['volar'])])).toThrow(/no existen/);
+    expect(() => buildCatalog({ units: [unit(['volar'])] })).toThrow(/no existen/);
     const commands = [
       { id: 'a', name: 'A', key: 'Q' },
       { id: 'b', name: 'B', key: 'Q' },
     ];
-    expect(() => buildCatalog([unit(['a', 'b'])], undefined, commands)).toThrow(/misma tecla/);
+    expect(() => buildCatalog({ units: [unit(['a', 'b'])], commands })).toThrow(/misma tecla/);
   });
 
   it('rechaza órdenes en teclas fuera de la botonera', () => {
     expect(() =>
-      buildCatalog(CATALOG_UNITS, undefined, [{ id: 'a', name: 'A', key: 'P' }]),
+      buildCatalog({ units: CATALOG_UNITS, commands: [{ id: 'a', name: 'A', key: 'P' }] }),
     ).toThrow();
   });
 
   it('valida la economía y sus recursos', () => {
     expect(CATALOG.economy.startingResources).toEqual({ oro: 100, madera: 200, comida: 200 });
     const economy = { startingResources: { plata: 5 }, basePopulationCap: 10, maxPopulation: 200 };
-    expect(() => buildCatalog(CATALOG_UNITS, undefined, undefined, undefined, economy)).toThrow(
-      /recursos que no existen: plata/,
-    );
+    expect(() => buildCatalog({ economy })).toThrow(/recursos que no existen: plata/);
+  });
+
+  it('carga edificios y nodos de recursos', () => {
+    expect(CATALOG.buildings['centro-urbano']?.dropSite).toEqual(['oro', 'madera', 'comida']);
+    expect(CATALOG.buildings.casa?.population).toBe(10);
+    expect(CATALOG.nodes.arbol?.resource).toBe('madera');
+    const rules = rulesFrom(CATALOG);
+    expect(rules.buildings?.almacen).toEqual({
+      id: 'almacen',
+      size: [2, 2],
+      sight: 4,
+      population: 0,
+      dropSite: ['madera', 'oro'],
+    });
+    expect(rules.nodes?.['mina-oro']?.size).toEqual([2, 2]);
+  });
+
+  it('rechaza edificios y nodos con recursos desconocidos', () => {
+    const building = {
+      id: 'x',
+      name: 'X',
+      size: [1, 1],
+      sight: 1,
+      dropSite: ['plata'],
+      sprite: 'x',
+    };
+    expect(() => buildCatalog({ buildings: [building] })).toThrow(/no existen: plata/);
+    const node = {
+      id: 'x',
+      name: 'X',
+      resource: 'plata',
+      amount: 1,
+      size: [1, 1],
+      sprite: 'x',
+      color: '#000000',
+    };
+    expect(() => buildCatalog({ nodes: [node] })).toThrow(/no existe: plata/);
+  });
+
+  it('rechaza el mismo id en una unidad y un edificio', () => {
+    const building = { id: 'soldado', name: 'X', size: [1, 1], sight: 1, sprite: 'x' };
+    expect(() => buildCatalog({ buildings: [building] })).toThrow(/repetidos.*soldado/);
   });
 });

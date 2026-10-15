@@ -57,7 +57,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 3: Economía y edificios
 - [x] Oro, madera, comida (estilo Age of Mythology), población
-- [ ] Recolección y almacenes (comida al estilo Age of Mythology: bayas, caza, ganado que engorda, pesca y granjas infinitas; se deja en el centro urbano o en edificios especializados)
+- [~] Recolección y almacenes (edificios y recursos en el mapa hechos; falta recoger y dejar) (comida al estilo Age of Mythology: bayas, caza, ganado que engorda, pesca y granjas infinitas; se deja en el centro urbano o en edificios especializados)
 - [ ] Construcción y producción con cola
 - [ ] Árbol tecnológico por datos
 - [ ] Avance de edades por datos (nombres provisionales)
@@ -133,6 +133,6 @@ Siempre debe haber algo jugable desplegado.
 - Alcance de aldea/respeto
 - Relieve y agua navegable: más coste de render, pathfinding y arte
 - Grupos muy dispersos por el mapa tardan unos segundos en arrancar todos (cada parte busca su camino dentro del presupuesto); mejora posible: búsqueda jerárquica
-- Edificios (Fase 3): bloquean casillas y obligan a recalcular la rejilla de navegación y los caminos afectados
+- Edificios (Fase 3): ya bloquean casillas y la rejilla se rehace al cambiar; con la construcción habrá que recalcular los caminos que atraviesen un edificio nuevo
 - Arte de colaboradores sin experiencia: se empieza por skins y retoques sobre plantillas
 - Transferencia diaria limitada de Firebase Hosting en Spark: el juego se cachea como PWA y el build tiene presupuesto de tamaño

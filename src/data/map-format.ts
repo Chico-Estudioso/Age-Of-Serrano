@@ -28,6 +28,22 @@ const UnitSpawnSchema = z.object({
   y: z.number(),
 });
 
+/** Edificio: (x, y) es la casilla de su esquina superior (la de menor x e y). */
+const BuildingSpawnSchema = z.object({
+  owner: z.number().int(),
+  kind: z.string().min(1),
+  x: z.number().int(),
+  y: z.number().int(),
+});
+
+/** Nodo de recurso: (x, y) es la casilla de su esquina superior; `amount`, si no es la del tipo. */
+const NodeSpawnSchema = z.object({
+  kind: z.string().min(1),
+  x: z.number().int(),
+  y: z.number().int(),
+  amount: z.number().int().positive().optional(),
+});
+
 export const MapFileSchema = z
   .object({
     format: z.literal(MAP_FORMAT),
@@ -44,6 +60,8 @@ export const MapFileSchema = z
     fog: z.boolean().default(true),
     players: z.array(PlayerSchema).min(1).max(8),
     units: z.array(UnitSpawnSchema).default([]),
+    buildings: z.array(BuildingSpawnSchema).default([]),
+    nodes: z.array(NodeSpawnSchema).default([]),
   })
   .superRefine((map, ctx) => {
     const issue = (message: string, path: (string | number)[]): void => {
@@ -70,6 +88,11 @@ export const MapFileSchema = z
       if (!ids.includes(u.owner)) issue(`Jugador ${u.owner} desconocido`, ['units', k, 'owner']);
       if (u.x < 0 || u.y < 0 || u.x >= map.width || u.y >= map.height) {
         issue('La unidad está fuera del mapa', ['units', k]);
+      }
+    });
+    map.buildings.forEach((b, k) => {
+      if (!ids.includes(b.owner)) {
+        issue(`Jugador ${b.owner} desconocido`, ['buildings', k, 'owner']);
       }
     });
   });
@@ -127,11 +150,56 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
   }
   const rules = rulesFrom(catalog);
   const state = toMapState(map);
+  // Casillas ocupadas por edificios y nodos, con el nombre de lo que las ocupa.
+  const taken = new Map<number, string>();
+  const occupy = (
+    label: string,
+    size: readonly [number, number],
+    x: number,
+    y: number,
+    buildable: boolean,
+  ): void => {
+    const [w, h] = size;
+    if (x < 0 || y < 0 || x + w > map.width || y + h > map.height) {
+      problems.push(`${label} se sale del mapa`);
+      return;
+    }
+    for (let j = y; j < y + h; j++) {
+      for (let i = x; i < x + w; i++) {
+        const terrain = catalog.terrains[map.terrain[j]?.[i] ?? ''];
+        if (terrain && (buildable ? !terrain.buildable : !terrain.land)) {
+          problems.push(`${label} está sobre ${terrain.name.toLowerCase()} (${i}, ${j})`);
+          return;
+        }
+        const other = taken.get(i + j * map.width);
+        if (other) {
+          problems.push(`${label} pisa ${other} en (${i}, ${j})`);
+          return;
+        }
+      }
+    }
+    for (let j = y; j < y + h; j++) {
+      for (let i = x; i < x + w; i++) taken.set(i + j * map.width, label);
+    }
+  };
+  map.buildings.forEach((b, k) => {
+    const type = catalog.buildings[b.kind];
+    if (!type) problems.push(`Edificio ${k}: tipo desconocido "${b.kind}"`);
+    else occupy(`Edificio ${k} (${b.kind})`, type.size, b.x, b.y, true);
+  });
+  map.nodes.forEach((n, k) => {
+    const type = catalog.nodes[n.kind];
+    if (!type) problems.push(`Nodo ${k}: tipo desconocido "${n.kind}"`);
+    else occupy(`Nodo ${k} (${n.kind})`, type.size, n.x, n.y, false);
+  });
   map.units.forEach((u, k) => {
     const type = catalog.units[u.kind];
     if (!type) problems.push(`Unidad ${k}: tipo desconocido "${u.kind}"`);
     else if (unknownChars.size === 0 && !isPassable(state, rules, type.domain, u.x, u.y)) {
       problems.push(`Unidad ${k} (${u.kind}) en terreno no transitable`);
+    } else {
+      const other = taken.get(Math.floor(u.x) + Math.floor(u.y) * map.width);
+      if (other) problems.push(`Unidad ${k} (${u.kind}) encima de ${other}`);
     }
   });
   if (problems.length > 0) throw new MapError('El mapa no es válido', problems);
@@ -154,6 +222,8 @@ export function mapToWorldOptions(map: MapFile, seed: number): WorldOptions {
     map: toMapState(map),
     players: map.players.map((p) => ({ ...p })),
     units: map.units.map((u) => ({ ...u })),
+    buildings: map.buildings.map((b) => ({ ...b })),
+    nodes: map.nodes.map((n) => ({ ...n })),
     fog: map.fog,
   };
 }

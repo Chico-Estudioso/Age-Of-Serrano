@@ -34,9 +34,13 @@ export function populationUsed(world: World, rules: Rules, player: number): numb
   return used;
 }
 
-/** Población máxima (sin edificios todavía: la base de las reglas, igual para todos). */
-export function populationCap(rules: Rules): number {
+/** Población máxima del jugador: la base de las reglas más la que dan sus edificios, sin pasar del máximo. */
+export function populationCap(world: World, rules: Rules, player: number): number {
   const economy = rules.economy;
   if (!economy) return Infinity;
-  return Math.min(economy.basePopulationCap, economy.maxPopulation);
+  let cap = economy.basePopulationCap;
+  for (const building of world.buildings) {
+    if (building.owner === player) cap += rules.buildings?.[building.kind]?.population ?? 0;
+  }
+  return Math.min(cap, economy.maxPopulation);
 }

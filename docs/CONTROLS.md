@@ -9,7 +9,8 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 | Gesto | Acción |
 |---|---|
 | Tocar una unidad o edificio propio | Seleccionarlo (sustituye la selección) |
-| Tocar el suelo, un recurso o un enemigo con algo seleccionado | Orden inteligente: mover, recolectar o atacar según lo que haya debajo |
+| Tocar el suelo, un recurso o un enemigo con unidades seleccionadas | Orden inteligente: mover, recolectar o atacar según lo que haya debajo (por ahora, mover) |
+| Tocar un recurso sin unidades seleccionadas | Seleccionarlo para ver lo que le queda |
 | Doble toque en una unidad | Seleccionar todas las de ese tipo que se ven en pantalla |
 | Mantener pulsada una unidad | Añadirla a la selección o quitarla |
 | **Arrastrar con un dedo por el suelo** | **Caja de selección** |
@@ -62,8 +63,9 @@ Atajos de teclado:
 - Arriba a la izquierda, la barra de recursos: oro, madera, comida y población. Los recursos están definidos en `src/data/resources.json`; las cantidades llegan con la economía (Fase 3).
 - Abajo en el centro, el panel de selección:
   - con una unidad, su retrato, su nombre y sus características;
+  - con un edificio, la población que da y los recursos que se dejan en él; con un recurso (árbol, mina, arbusto), lo que le queda;
   - con varias, un botón por tipo con su número. Tocarlo deja solo ese tipo; mayúsculas + clic lo quita.
-- Abajo a la izquierda, el minimapa: el mapa entero en pequeño con la niebla, las unidades (las seleccionadas en blanco) y el rectángulo de lo que ve la cámara. Con el dedo, tocar lleva la cámara al soltar, arrastrar la va moviendo y mantener pulsado manda la selección sin mover la cámara.
+- Abajo a la izquierda, el minimapa: el mapa entero en pequeño con la niebla, los recursos (bosques, oro y bayas con su color), los edificios (cuadrados más grandes), las unidades (lo seleccionado en blanco) y el rectángulo de lo que ve la cámara. Con el dedo, tocar lleva la cámara al soltar, arrastrar la va moviendo y mantener pulsado manda la selección sin mover la cámara.
 - Abajo a la derecha, la botonera de 4 x 3. Cada orden de `src/data/commands.json` ocupa la tecla que indica y cada unidad lista las suyas en `src/data/units.json`. Las que aún no funcionan salen desactivadas.
 - Todos los botones miden al menos 44 puntos y respetan las zonas seguras del iPad.
 

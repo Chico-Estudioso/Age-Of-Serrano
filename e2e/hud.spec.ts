@@ -13,7 +13,7 @@ test.describe('HUD', () => {
     await expect(resources.getByLabel('Oro: 100')).toBeVisible();
     await expect(resources.getByLabel('Madera: 200')).toBeVisible();
     await expect(resources.getByLabel('Comida: 200')).toBeVisible();
-    await expect(resources.getByLabel('Población: 5 de 10')).toBeVisible();
+    await expect(resources.getByLabel('Población: 5 de 15')).toBeVisible();
   });
 
   test('panel de selección y botonera; el botón Parar detiene al grupo', async ({ page }) => {

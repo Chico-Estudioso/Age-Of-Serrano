@@ -1,4 +1,5 @@
 import type { Rules } from './rules';
+import { buildingFootprint, footprintCenter } from './structures';
 import type { World } from './world';
 
 /** Estado de una casilla para un jugador. */
@@ -26,24 +27,28 @@ export function createFog(world: Pick<World, 'map' | 'players'>): FogState {
   };
 }
 
-/** Recalcula lo que ve cada jugador a partir de la visión de sus unidades. */
+/** Recalcula lo que ve cada jugador a partir de la visión de sus unidades y edificios. */
 export function updateFog(world: World, rules: Rules): void {
   const fog = world.fog;
   if (!fog) return;
   fog.revision++;
-  const { width, height } = world.map;
-  for (const unit of world.units) {
-    const seen = fog.seen[unit.owner];
-    const sight = rules.units[unit.kind]?.sight;
-    if (!seen || !sight) continue;
-    const ci = Math.floor(unit.x);
-    const cj = Math.floor(unit.y);
+  const reveal = (owner: number, x: number, y: number, sight: number | undefined): void => {
+    const seen = fog.seen[owner];
+    if (!seen || !sight) return;
+    const { width, height } = world.map;
+    const ci = Math.floor(x);
+    const cj = Math.floor(y);
     const offsets = circleOffsets(Math.round(sight));
     for (let k = 0; k < offsets.length; k += 2) {
       const i = ci + offsets[k]!;
       const j = cj + offsets[k + 1]!;
       if (i >= 0 && j >= 0 && i < width && j < height) seen[j * width + i] = fog.revision;
     }
+  };
+  for (const unit of world.units) reveal(unit.owner, unit.x, unit.y, rules.units[unit.kind]?.sight);
+  for (const building of world.buildings) {
+    const center = footprintCenter(buildingFootprint(rules, building));
+    reveal(building.owner, center.x, center.y, rules.buildings?.[building.kind]?.sight);
   }
 }
 

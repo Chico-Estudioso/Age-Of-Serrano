@@ -1,11 +1,25 @@
 import type { InputAction } from '../input/types';
 import type { Camera } from '../render/camera';
-import { depthOf, mapToWorld, pickMap } from '../render/iso';
-import { isVisibleTo } from '../sim/fog';
+import { depthOf, mapToWorld, pickMap, TILE_HEIGHT, TILE_WIDTH } from '../render/iso';
+import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/fog';
+import {
+  buildingFootprint,
+  type Footprint,
+  footprintCenter,
+  nodeFootprint,
+} from '../sim/structures';
 import { heightAt } from '../sim/terrain';
 import type { Point } from '../sim/world';
 import { ControlGroups, DOUBLE_RECALL_MS } from './control-groups';
-import { Selection, unitAt, type UnitPick, unitsInRect } from './selection';
+import {
+  Selection,
+  type SpriteBounds,
+  structureAt,
+  type StructurePick,
+  unitAt,
+  type UnitPick,
+  unitsInRect,
+} from './selection';
 import type { GameSession } from './session';
 
 /** Marca de destino de una orden, en coordenadas de mapa; `age` en ms. */
@@ -33,6 +47,8 @@ export class Controller {
     private readonly session: GameSession,
     private readonly camera: Camera,
     readonly viewer: number,
+    /** Lo que se ve del sprite de cada tipo de edificio o nodo, para saber qué se toca. */
+    private readonly boundsOf: (kind: string) => SpriteBounds | null = () => null,
   ) {}
 
   handle(action: InputAction): void {
@@ -117,26 +133,44 @@ export class Controller {
     );
   }
 
-  /** Centra la cámara en el centro de la selección. */
+  /** Centra la cámara en el centro de la selección (unidades, edificios o nodos). */
   centerOnSelection(): void {
     const ids = new Set(this.selection.list());
-    const units = this.session.world.units.filter((u) => ids.has(u.id));
-    if (units.length === 0) return;
-    const x = units.reduce((sum, u) => sum + u.x, 0) / units.length;
-    const y = units.reduce((sum, u) => sum + u.y, 0) / units.length;
+    const points: Point[] = this.session.world.units.filter((u) => ids.has(u.id));
+    for (const s of this.structures()) if (ids.has(s.id)) points.push(footprintCenter(s.f));
+    if (points.length === 0) return;
+    const x = points.reduce((sum, p) => sum + p.x, 0) / points.length;
+    const y = points.reduce((sum, p) => sum + p.y, 0) / points.length;
     const p = mapToWorld(x, y, heightAt(this.session.world.map, x, y));
     this.camera.centerOn(p.x, p.y);
   }
 
-  /** Deja seleccionadas solo las unidades de ese tipo o, con `remove`, quita ese tipo. */
+  /** Deja seleccionado solo lo de ese tipo o, con `remove`, quita ese tipo. */
   filterKind(kind: string, remove = false): void {
-    const byId = new Map(this.session.world.units.map((u) => [u.id, u]));
-    const keep = this.selection.list().filter((id) => (byId.get(id)?.kind === kind) !== remove);
+    const kinds = new Map<number, string>();
+    for (const u of this.session.world.units) kinds.set(u.id, u.kind);
+    for (const s of this.structures()) kinds.set(s.id, s.kind);
+    const keep = this.selection.list().filter((id) => (kinds.get(id) === kind) !== remove);
     this.selection.set(keep);
   }
 
+  /** Ids de todo lo que existe: unidades, edificios y nodos. */
   private aliveIds(): Set<number> {
-    return new Set(this.session.world.units.map((u) => u.id));
+    const world = this.session.world;
+    return new Set([
+      ...world.units.map((u) => u.id),
+      ...world.buildings.map((b) => b.id),
+      ...world.nodes.map((n) => n.id),
+    ]);
+  }
+
+  /** Edificios y nodos con sus casillas; `owner` 0 es la naturaleza. */
+  private structures(): { id: number; kind: string; owner: number; f: Footprint }[] {
+    const { world, rules } = this.session;
+    return [
+      ...world.buildings.map((b) => ({ ...b, f: buildingFootprint(rules, b) })),
+      ...world.nodes.map((n) => ({ id: n.id, kind: n.kind, owner: 0, f: nodeFootprint(rules, n) })),
+    ];
   }
 
   update(deltaMs: number): void {
@@ -144,7 +178,7 @@ export class Controller {
     while (this.markers.length > 0 && this.markers[0]!.age >= MARKER_LIFETIME_MS) {
       this.markers.shift();
     }
-    this.selection.prune(new Set(this.session.world.units.map((u) => u.id)));
+    this.selection.prune(this.aliveIds());
   }
 
   /** Cómo se ven ahora las unidades: pies en píxeles de mundo y si el jugador las ve. */
@@ -164,17 +198,69 @@ export class Controller {
     });
   }
 
+  /**
+   * Edificios propios y nodos que el jugador ha explorado, tal como se ven, para
+   * tocarlos. Los edificios del rival se podrán tocar con el combate.
+   */
+  structurePicks(): StructurePick[] {
+    const world = this.session.world;
+    const picks: StructurePick[] = [];
+    for (const s of this.structures()) {
+      if (s.owner !== this.viewer && (s.owner !== 0 || !this.explored(s.f))) continue;
+      const c = footprintCenter(s.f);
+      const p = mapToWorld(c.x, c.y, heightAt(world.map, c.x, c.y));
+      picks.push({
+        id: s.id,
+        wx: p.x,
+        wy: p.y,
+        depth: depthOf(c.x, c.y),
+        bounds: this.boundsOf(s.kind),
+        halfWidth: ((s.f.w + s.f.h) * TILE_WIDTH) / 4,
+        halfHeight: ((s.f.w + s.f.h) * TILE_HEIGHT) / 4,
+      });
+    }
+    return picks;
+  }
+
+  private explored(f: Footprint): boolean {
+    for (let j = f.y; j < f.y + f.h; j++) {
+      for (let i = f.x; i < f.x + f.w; i++) {
+        if (visibilityAt(this.session.world, this.viewer, i, j) !== HIDDEN) return true;
+      }
+    }
+    return false;
+  }
+
+  private structureAt(sx: number, sy: number): StructurePick | null {
+    const w = this.camera.screenToWorld(sx, sy);
+    return structureAt(this.structurePicks(), w.x, w.y);
+  }
+
+  /** ¿Hay unidades propias en la selección (a quienes mandar)? */
+  private commandsUnits(): boolean {
+    return this.session.world.units.some(
+      (u) => u.owner === this.viewer && this.selection.has(u.id),
+    );
+  }
+
   private tap(sx: number, sy: number, additive: boolean, contextual: boolean): void {
     const unit = this.ownUnitAt(sx, sy);
     if (contextual) {
-      // Táctil: tocar una unidad propia la selecciona; tocar otra cosa es una orden.
+      // Táctil: tocar una unidad propia la selecciona; con unidades elegidas, tocar otra
+      // cosa es una orden; si no, se elige el edificio o el recurso tocado.
       if (unit) this.selection.set([unit.id]);
-      else if (this.selection.size > 0) this.moveSelectionTo(sx, sy);
+      else if (this.commandsUnits()) this.moveSelectionTo(sx, sy);
+      else {
+        const structure = this.structureAt(sx, sy);
+        if (structure) this.selection.set([structure.id]);
+        else this.selection.clear();
+      }
       return;
     }
-    if (unit) {
-      if (additive) this.selection.toggle(unit.id);
-      else this.selection.set([unit.id]);
+    const target = unit ?? this.structureAt(sx, sy);
+    if (target) {
+      if (additive) this.selection.toggle(target.id);
+      else this.selection.set([target.id]);
     } else if (!additive) {
       this.selection.clear();
     }
