@@ -60,7 +60,17 @@ describe('edificios y nodos de recursos', () => {
   it('se colocan con ids comunes a las unidades y su cantidad inicial', () => {
     const world = newWorld();
     expect(world.buildings).toEqual([
-      { id: 1, owner: 1, kind: 'centro-urbano', x: 2, y: 2, queue: [], progress: 0 },
+      {
+        id: 1,
+        owner: 1,
+        kind: 'centro-urbano',
+        x: 2,
+        y: 2,
+        queue: [],
+        progress: 0,
+        built: true,
+        work: 0,
+      },
     ]);
     expect(world.nodes.map((n) => [n.id, n.kind, n.amount])).toEqual([
       [2, 'mina-oro', 1500],

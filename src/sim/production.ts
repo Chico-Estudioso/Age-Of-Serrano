@@ -17,6 +17,7 @@ export function trainProblem(
   kind: string,
 ): string | null {
   if (building.owner !== player) return 'el edificio no es tuyo';
+  if (!building.built) return 'aún está en construcción';
   if (!rules.buildings?.[building.kind]?.trains?.includes(kind)) return 'aquí no se entrena';
   if (building.queue.length >= MAX_QUEUE) return 'la cola está llena';
   const owner = world.players.find((p) => p.id === player);
@@ -79,7 +80,7 @@ export function hasRoomFor(world: World, rules: Rules, building: Building): bool
 export function updateProduction(world: World, rules: Rules): void {
   for (const building of world.buildings) {
     const kind = building.queue[0];
-    if (kind === undefined) continue;
+    if (kind === undefined || !building.built) continue;
     const type = rules.units[kind];
     if (!type?.trainTime) {
       building.queue.shift();

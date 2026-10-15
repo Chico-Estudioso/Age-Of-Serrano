@@ -9,6 +9,7 @@ import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
+import { PlacementGhost } from '../render/placement-ghost';
 import { SelectionBox } from '../render/selection-box';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
 import { StructuresView } from '../render/structures-view';
@@ -122,7 +123,8 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
   const units = new UnitsView({ sheets, spriteOf, colorOf }, objects);
   const structures = new StructuresView({ sheets, spriteOf, colorOf }, objects);
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
-  world.addChild(terrain, markers, objects);
+  const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });
+  world.addChild(terrain, markers, objects, ghost);
   const box = new SelectionBox();
   box.hide();
   app.stage.addChild(world, box);
@@ -246,7 +248,9 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     (key, mods) => {
       // Atajos de docs/CONTROLS.md.
       if (key === 'Escape') {
-        controller.selection.clear();
+        // Primero deja de colocar el edificio; si no se colocaba nada, quita la selección.
+        if (controller.placing) controller.cancelPlacing();
+        else controller.selection.clear();
         return true;
       }
       if (/^[1-9]$/.test(key)) {
@@ -332,6 +336,9 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     if (sx !== 0 || sy !== 0)
       camera.pan(-sx * SCROLL_SPEED * seconds, -sy * SCROLL_SPEED * seconds);
 
+    // Colocando un edificio con ratón: el fantasma sigue al puntero.
+    if (controller.placing && input.mouse.inside) controller.hover(input.mouse.x, input.mouse.y);
+
     const order = demo?.update(ticker.deltaMS, session.world, session.rules);
     if (order) session.queue(order);
     const alpha = session.advance(ticker.deltaMS);
@@ -339,6 +346,8 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     units.sync(session.world, alpha, viewer, controller.selection);
     structures.sync(session.world, rules, viewer, controller.selection);
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
+    const placing = controller.placingState();
+    ghost.update(session.world, rules, controller.placing, placing?.problem === null, viewer);
     if (controller.box) {
       const b = controller.box;
       box.show(b.x0, b.y0, b.x1, b.y1);
@@ -383,8 +392,14 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     for (const n of QUICK_GROUPS) groupSizes.set(n, controller.groupSize(n));
     quick.render(groupSizes, controller.idleGatherers().length);
     hud.render(
-      hudModel(session.world, CATALOG, rules, viewer, controller.selection.list(), (id) =>
-        controller.supports(id),
+      hudModel(
+        session.world,
+        CATALOG,
+        rules,
+        viewer,
+        controller.selection.list(),
+        (id) => controller.supports(id),
+        placing,
       ),
     );
     debug.update(ticker.deltaMS, {
@@ -413,8 +428,23 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       if (u.target) moving++;
       if (u.task?.phase === 'gathering') gathering++;
     }
-    if (host.dataset.moving !== String(moving)) host.dataset.moving = String(moving);
-    if (host.dataset.gathering !== String(gathering)) host.dataset.gathering = String(gathering);
+    let built = 0;
+    let sites = 0;
+    for (const b of session.world.buildings) {
+      if (b.owner !== viewer) continue;
+      if (b.built) built++;
+      else sites++;
+    }
+    const states: Record<string, string> = {
+      moving: String(moving),
+      gathering: String(gathering),
+      buildings: String(built),
+      sites: String(sites),
+      placing: controller.placing?.kind ?? '',
+    };
+    for (const [key, value] of Object.entries(states)) {
+      if (host.dataset[key] !== value) host.dataset[key] = value;
+    }
   });
   units.sync(session.world, 0, viewer, controller.selection);
   structures.sync(session.world, rules, viewer, controller.selection);

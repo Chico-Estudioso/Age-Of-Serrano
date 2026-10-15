@@ -1,42 +1,34 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
 import { earn } from './economy';
 import { cancelPath, orderMove, stopUnit } from './movement';
-import { navGrid, zoneAt } from './nav';
+import {
+  approach,
+  distance,
+  distanceToFootprint,
+  DRIFT,
+  MAX_RETRIES,
+  moveNextTo,
+  REACH,
+} from './reach';
 import type { Rules } from './rules';
 import {
   buildingFootprint,
-  type Footprint,
   footprintCenter,
   nodeFootprint,
   placementProblem,
   placeNode,
   removeNode,
 } from './structures';
-import type { Building, GatherTask, Point, ResourceNode, Unit, World } from './world';
+import type { Building, GatherTask, ResourceNode, Unit, World } from './world';
 
-/** Distancia (casillas) desde el borde de un nodo o edificio a la que se recoge o se deja. */
-export const REACH = 0.9;
-/** Si un empujón lo aleja más que esto mientras recoge, vuelve a acercarse. */
-const DRIFT = 0.4;
 /** Radio (casillas) en el que busca otro nodo igual cuando se agota el suyo. */
-const SEARCH_RADIUS = 8;
-/** Intentos de llegar a un sitio antes de dejar el trabajo. */
-const MAX_RETRIES = 3;
-/** Lo que penaliza ir a una casilla junto al nodo que ya ha elegido otro (casillas de rodeo). */
-const CROWD_PENALTY = 3;
+export const SEARCH_RADIUS = 8;
 /** Distancia (casillas) a la que un aldeano caza un animal. */
 const HUNT_REACH = 1.2;
 /** Si el animal se aleja más que esto del destino del cazador, este corrige su camino. */
 const HUNT_FOLLOW = 1;
 /** Intentos de alcanzar a un animal antes de dejarlo. */
 const MAX_CHASES = 8;
-
-/** Distancia de un punto al rectángulo de unas casillas (0 si está dentro). */
-export function distanceToFootprint(p: Point, f: Footprint): number {
-  const dx = Math.max(f.x - p.x, 0, p.x - (f.x + f.w));
-  const dy = Math.max(f.y - p.y, 0, p.y - (f.y + f.h));
-  return Math.sqrt(dx * dx + dy * dy);
-}
 
 /**
  * Orden de recoger de un nodo. Los que saben recoger ese recurso van a por él
@@ -62,6 +54,7 @@ export function orderGather(
     }
     if (unit.carry && unit.carry.resource !== type.resource) unit.carry = null;
     const task: GatherTask = {
+      type: 'gather',
       node: node.id,
       animal: 0,
       kind: node.kind,
@@ -108,6 +101,7 @@ export function orderHunt(
     }
     if (unit.carry && unit.carry.resource !== resource) unit.carry = null;
     const task: GatherTask = {
+      type: 'gather',
       node: 0,
       animal: animal.id,
       kind: carcass,
@@ -132,18 +126,18 @@ export function orderHunt(
 
 /** Avanza el trabajo de las unidades que recogen: ir (o cazar), recoger, llevar y volver. */
 export function updateGathering(world: World, rules: Rules): void {
-  if (!world.units.some((u) => u.task)) return;
+  if (!world.units.some((u) => u.task?.type === 'gather')) return;
   const nodes = new Map(world.nodes.map((n) => [n.id, n]));
   const buildings = new Map(world.buildings.map((b) => [b.id, b]));
   const animals = new Map<number, Unit>();
-  if (world.units.some((u) => u.task && u.task.animal !== 0)) {
+  if (world.units.some((u) => u.task?.type === 'gather' && u.task.animal !== 0)) {
     for (const u of world.units) if (rules.units[u.kind]?.animal) animals.set(u.id, u);
   }
   // Animales cazados en este tick: se quitan al final para no estorbar al recorrido.
   const dead = new Set<number>();
   for (const unit of world.units) {
     const task = unit.task;
-    if (!task) continue;
+    if (task?.type !== 'gather') continue;
     const gatherer = rules.units[unit.kind]?.gatherer;
     if (!gatherer) {
       unit.task = null;
@@ -370,7 +364,7 @@ function startDrop(world: World, rules: Rules, unit: Unit, task: GatherTask): vo
   let best: Building | null = null;
   let bestDistance = Infinity;
   for (const building of world.buildings) {
-    if (building.owner !== unit.owner) continue;
+    if (building.owner !== unit.owner || !building.built) continue;
     if (!rules.buildings?.[building.kind]?.dropSite.includes(task.resource)) continue;
     const d = distanceToFootprint(unit, buildingFootprint(rules, building));
     if (d < bestDistance) {
@@ -398,76 +392,12 @@ function approachNode(
   task: GatherTask,
   node: ResourceNode,
 ): void {
-  const f = nodeFootprint(rules, node);
-  if (distanceToFootprint(unit, f) <= REACH) {
-    task.spot = -1;
-    return;
-  }
   const claims = new Map<number, number>();
   for (const other of world.units) {
     const t = other.task;
-    if (other === unit || !t || t.node !== node.id || t.spot < 0 || t.phase === 'toDrop') continue;
+    if (other === unit || t?.type !== 'gather' || t.node !== node.id) continue;
+    if (t.spot < 0 || t.phase === 'toDrop') continue;
     claims.set(t.spot, (claims.get(t.spot) ?? 0) + 1);
   }
-  task.spot = bestSpot(world, rules, unit, f, (spot) => CROWD_PENALTY * (claims.get(spot) ?? 0));
-  goTo(world, rules, unit, task.spot, f);
-}
-
-/** Manda la unidad a la casilla libre más cercana junto a esas casillas. */
-function moveNextTo(world: World, rules: Rules, unit: Unit, f: Footprint): void {
-  if (distanceToFootprint(unit, f) <= REACH) return;
-  goTo(
-    world,
-    rules,
-    unit,
-    bestSpot(world, rules, unit, f, () => 0),
-    f,
-  );
-}
-
-function goTo(world: World, rules: Rules, unit: Unit, spot: number, f: Footprint): void {
-  const width = world.map.width;
-  const target =
-    spot >= 0 ? { x: (spot % width) + 0.5, y: Math.floor(spot / width) + 0.5 } : footprintCenter(f);
-  orderMove(world, rules, [unit], target);
-}
-
-/**
- * La casilla del anillo que rodea `f` (diagonales incluidas) más barata de
- * alcanzar: transitable, en la misma zona que la unidad, cerca y poco
- * concurrida. -1 si no hay ninguna.
- */
-function bestSpot(
-  world: World,
-  rules: Rules,
-  unit: Unit,
-  f: Footprint,
-  penalty: (spot: number) => number,
-): number {
-  const domain = rules.units[unit.kind]?.domain ?? 'land';
-  const grid = navGrid(world, rules, domain);
-  const zone = zoneAt(grid, unit.x, unit.y);
-  let best = -1;
-  let bestCost = Infinity;
-  for (let j = f.y - 1; j <= f.y + f.h; j++) {
-    for (let i = f.x - 1; i <= f.x + f.w; i++) {
-      const inside = i >= f.x && i < f.x + f.w && j >= f.y && j < f.y + f.h;
-      if (inside || i < 0 || j < 0 || i >= grid.width || j >= grid.height) continue;
-      const spot = i + j * grid.width;
-      if (zone === 0 || grid.zone[spot] !== zone) continue;
-      const cost = distance(i + 0.5, j + 0.5, unit.x, unit.y) + penalty(spot);
-      if (cost < bestCost) {
-        bestCost = cost;
-        best = spot;
-      }
-    }
-  }
-  return best;
-}
-
-/** Distancia entre dos puntos (raíz cuadrada exacta: igual en todos los navegadores). */
-function distance(ax: number, ay: number, bx: number, by: number): number {
-  const dx = ax - bx;
-  const dy = ay - by;
-  return Math.sqrt(dx * dx + dy * dy);
+  task.spot = approach(world, rules, unit, nodeFootprint(rules, node), claims);
 }

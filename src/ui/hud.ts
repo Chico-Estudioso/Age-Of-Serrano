@@ -1,4 +1,10 @@
-import type { CommandView, HudModel, QueueItemView, SelectionView } from '../game/hud-model';
+import type {
+  CommandView,
+  HudModel,
+  PlacementHint,
+  QueueItemView,
+  SelectionView,
+} from '../game/hud-model';
 
 export interface HudCallbacks {
   /** Se ha pulsado un botón de la botonera. */
@@ -20,8 +26,9 @@ export type PortraitSource = (kind: string, owner: number) => string | null;
 export class Hud {
   private readonly resources: HTMLElement;
   private readonly selection: HTMLElement;
+  private readonly hint: HTMLElement;
   private readonly buttons: HTMLButtonElement[] = [];
-  private shown = { resources: '', selection: '', commands: '' };
+  private shown = { resources: '', selection: '', commands: '', hint: '' };
   private commands: (CommandView | null)[] = [];
 
   constructor(
@@ -35,6 +42,9 @@ export class Hud {
     this.resources.setAttribute('aria-label', 'Recursos');
     this.selection = element('section', 'hud-selection');
     this.selection.setAttribute('aria-label', 'Selección');
+    this.hint = element('div', 'hud-hint');
+    this.hint.setAttribute('role', 'status');
+    this.hint.hidden = true;
     const grid = element('div', 'hud-commands');
     grid.setAttribute('role', 'toolbar');
     grid.setAttribute('aria-label', 'Órdenes');
@@ -51,7 +61,7 @@ export class Hud {
       this.buttons.push(button);
       grid.append(button);
     }
-    root.append(this.resources, this.selection, grid);
+    root.append(this.resources, this.selection, this.hint, grid);
   }
 
   set visible(value: boolean) {
@@ -75,11 +85,34 @@ export class Hud {
       this.shown.selection = selection;
       this.renderSelection(model.selection);
     }
+    const hint = JSON.stringify(model.placement);
+    if (hint !== this.shown.hint) {
+      this.shown.hint = hint;
+      this.renderHint(model.placement);
+    }
     const commands = JSON.stringify(model.commands);
     if (commands !== this.shown.commands) {
       this.shown.commands = commands;
       this.commands = model.commands;
       this.renderCommands(model.commands);
+    }
+  }
+
+  /** Instrucciones de arriba mientras se coloca un edificio, con el motivo si no se puede ahí. */
+  private renderHint(hint: PlacementHint | null): void {
+    this.hint.hidden = hint === null;
+    if (!hint) {
+      this.hint.replaceChildren();
+      return;
+    }
+    const text = element('span');
+    text.textContent = hint.text;
+    this.hint.replaceChildren(text);
+    this.hint.classList.toggle('hud-hint-problem', hint.problem !== null);
+    if (hint.problem) {
+      const problem = element('strong', 'hud-hint-reason');
+      problem.textContent = `Aquí no: ${hint.problem}`;
+      this.hint.append(problem);
     }
   }
 

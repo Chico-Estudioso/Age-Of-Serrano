@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildCatalog, CATALOG } from '../data/catalog';
 import { placeBuilding, placeNode } from '../sim/structures';
-import { createWorld, type World } from '../sim/world';
+import { createWorld, spawnUnit, type World } from '../sim/world';
 import { flatMap } from '../sim/terrain';
 import { rulesFrom } from '../data/catalog';
 import { hudModel } from './hud-model';
@@ -126,6 +126,7 @@ describe('modelo del HUD', () => {
     const unit = w.units[0]!;
     unit.carry = { resource: 'madera', amount: 7 };
     unit.task = {
+      type: 'gather',
       node: 6,
       animal: 0,
       kind: 'arbol',
@@ -180,6 +181,74 @@ describe('modelo del HUD', () => {
         { kind: 'centro-urbano', count: 1 },
       ],
     });
+  });
+
+  it('un aldeano: un botón por edificio que construye, con lo que cuesta', () => {
+    const w = world();
+    spawnUnit(w, rules, { owner: 1, kind: 'aldeano', x: 1.5, y: 3.5 });
+    const commands = hudModel(w, CATALOG, rules, 1, [7], onlyStop).commands;
+    expect(commands.map((c) => c?.id ?? '·')).toEqual([
+      'construir:casa',
+      'construir:almacen',
+      'construir:granero',
+      '·',
+      '·',
+      'parar',
+      '·',
+      '·',
+      '·',
+      '·',
+      '·',
+      '·',
+    ]);
+    expect(commands[0]).toMatchObject({
+      key: 'Q',
+      name: 'Casa',
+      detail: '25 madera',
+      enabled: true,
+    });
+    w.players[0]!.resources.madera = 50;
+    const poor = hudModel(w, CATALOG, rules, 1, [7], onlyStop).commands;
+    expect(poor[0]?.enabled).toBe(true);
+    expect(poor[1]?.enabled).toBe(false);
+  });
+
+  it('colocando un edificio: construir aquí, cancelar y el aviso con el motivo', () => {
+    const placing = { kind: 'casa', problem: 'hay unidades en medio', touch: true };
+    const model = hudModel(world(), CATALOG, rules, 1, [1], onlyStop, placing);
+    expect(model.commands[0]).toMatchObject({ key: 'Q', id: 'colocar', enabled: false });
+    expect(model.commands[11]).toMatchObject({ key: 'V', id: 'cancelar', enabled: true });
+    expect(model.commands.slice(1, 11).every((c) => c === null)).toBe(true);
+    expect(model.placement).toEqual({
+      text: 'Casa: toca donde la quieras y otra vez encima para construir',
+      problem: 'hay unidades en medio',
+    });
+    const mouse = hudModel(world(), CATALOG, rules, 1, [1], onlyStop, {
+      ...placing,
+      problem: null,
+      touch: false,
+    });
+    expect(mouse.commands[0]?.enabled).toBe(true);
+    expect(mouse.placement?.text).toMatch(/^Casa: clic para construir/);
+    expect(hudModel(world(), CATALOG, rules, 1, [1], onlyStop).placement).toBeNull();
+  });
+
+  it('unos cimientos: lo que lleva construido, sin cola ni botones', () => {
+    const w = world();
+    const site = placeBuilding(w, rules, { owner: 1, kind: 'casa', x: 1, y: 6 });
+    site.built = false;
+    // La casa son 25 s de un aldeano: 500 ticks.
+    site.work = 250;
+    const model = hudModel(w, CATALOG, rules, 1, [site.id], onlyStop);
+    expect(model.selection).toEqual({
+      type: 'single',
+      id: site.id,
+      kind: 'casa',
+      name: 'Casa',
+      owner: 1,
+      stats: [{ label: 'Construcción', value: '50 %' }],
+    });
+    expect(model.commands.every((c) => c === null)).toBe(true);
   });
 
   it('cada orden va en el hueco de su tecla y sale desactivada si aún no funciona', () => {

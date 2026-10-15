@@ -143,7 +143,7 @@ describe('animales', () => {
     expect(passableTile(navGrid(world, RULES, 'land'), meat.x, meat.y)).toBe(true);
     for (let t = 0; t < 1200 && food(world) === 0; t++) step(world, RULES);
     expect(food(world)).toBe(10);
-    expect(unit(world, 2)!.task?.node).toBe(meat.id);
+    expect(unit(world, 2)!.task).toMatchObject({ node: meat.id });
   });
 
   it('dos cazadores: el que no lo alcanzó va a por la carne', () => {
@@ -152,8 +152,8 @@ describe('animales', () => {
     for (let t = 0; t < 600 && unit(world, 5); t++) step(world, RULES);
     run(world, 5);
     const meat = world.nodes.find((n) => n.kind === 'carne')!;
-    expect(unit(world, 2)!.task?.node).toBe(meat.id);
-    expect(unit(world, 3)!.task?.node).toBe(meat.id);
+    expect(unit(world, 2)!.task).toMatchObject({ node: meat.id });
+    expect(unit(world, 3)!.task).toMatchObject({ node: meat.id });
   });
 
   it('la cabra cazada da la comida que haya engordado', () => {

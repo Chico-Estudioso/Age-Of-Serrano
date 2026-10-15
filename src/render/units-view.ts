@@ -1,7 +1,7 @@
 import { Container, Graphics, type Spritesheet } from 'pixi.js';
 import { isVisibleTo } from '../sim/fog';
 import { heightAt } from '../sim/terrain';
-import type { World } from '../sim/world';
+import type { Unit, World } from '../sim/world';
 import { type Direction, directionFromVector } from './directions';
 import { depthOf, mapToWorld } from './iso';
 import { LayeredSprite } from './layered-sprite';
@@ -95,9 +95,9 @@ export class UnitsView {
         const screen = mapToWorld(dx, dy);
         entry.facing = directionFromVector(screen.x, screen.y);
         entry.sprite.play('andar', entry.facing);
-      } else if (unit.task?.phase === 'gathering' && entry.sprite.has('trabajar')) {
-        // Recogiendo: mirando al recurso.
-        const screen = mapToWorld(unit.task.x - unit.x, unit.task.y - unit.y);
+      } else if (working(unit) && entry.sprite.has('trabajar')) {
+        // Recogiendo o construyendo: mirando al recurso o al edificio.
+        const screen = mapToWorld(unit.task!.x - unit.x, unit.task!.y - unit.y);
         entry.facing = directionFromVector(screen.x, screen.y);
         entry.sprite.play('trabajar', entry.facing);
       } else {
@@ -111,4 +111,10 @@ export class UnitsView {
       this.tracked.delete(id);
     }
   }
+}
+
+/** ¿Está trabajando en su sitio (recogiendo o construyendo)? */
+function working(unit: Unit): boolean {
+  const task = unit.task;
+  return task?.type === 'gather' ? task.phase === 'gathering' : task?.phase === 'building';
 }

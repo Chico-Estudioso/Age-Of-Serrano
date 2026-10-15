@@ -86,4 +86,45 @@ test.describe('edificios y recursos', () => {
     // 12 segundos de entrenamiento: sale y la población sube.
     await expect(resources.getByLabel('Población: 9 de 15')).toBeVisible({ timeout: 20_000 });
   });
+
+  test('los aldeanos construyen una casa con la botonera y da población', async ({ page }) => {
+    await startGame(page);
+    const vp = page.viewportSize()!;
+    const touch = !!test.info().project.use.hasTouch;
+    const game = page.locator('#game');
+    await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.6);
+    const villagers = page
+      .getByRole('region', { name: 'Selección' })
+      .getByRole('button', { name: 'Aldeano, 3' });
+    if (touch) await villagers.tap();
+    else await villagers.click();
+    await expect(game).toHaveAttribute('data-selection', '3');
+
+    const house = page.getByRole('toolbar', { name: 'Órdenes' }).getByRole('button', {
+      name: /^Casa/,
+    });
+    if (touch) await house.tap();
+    else await house.click();
+    await expect(game).toHaveAttribute('data-placing', 'casa');
+    await expect(page.getByText(/^Casa: (toca|clic)/)).toBeVisible();
+
+    // Casillas libres (8, 7) a (9, 8), centro (9, 8): con el ratón, el fantasma sigue al
+    // puntero y el clic construye; con el dedo, un toque lo lleva allí y otro construye.
+    const spot = await screenOf(page, 9, 8, 1);
+    if (touch) {
+      await page.touchscreen.tap(spot.x, spot.y);
+      await expect(game).toHaveAttribute('data-placing', 'casa');
+      await page.touchscreen.tap(spot.x, spot.y);
+    } else {
+      await page.mouse.move(spot.x, spot.y);
+      await page.mouse.click(spot.x, spot.y);
+    }
+    await expect(game).toHaveAttribute('data-placing', '');
+    await expect(game).toHaveAttribute('data-sites', '1');
+    const resources = page.getByRole('status', { name: 'Recursos' });
+    await expect(resources.getByLabel('Madera: 175')).toBeVisible();
+    // 25 segundos de trabajo entre tres aldeanos, más el camino.
+    await expect(game).toHaveAttribute('data-buildings', '2', { timeout: 30_000 });
+    await expect(resources.getByLabel('Población: 8 de 25')).toBeVisible();
+  });
 });

@@ -145,4 +145,21 @@ describe('guardar y cargar el estado', () => {
     expect(world.units.every((u) => u.food === 0)).toBe(true);
     step(world, RULES);
   });
+
+  it('una partida de la versión 7 se carga con los edificios acabados y los trabajos de recoger', () => {
+    const old = serializeWorld(newWorld()).world as unknown as Record<string, unknown>;
+    const units = (old.units as Record<string, unknown>[]).map((unit, k) =>
+      k === 0 ? { ...unit, task: { node: 4, phase: 'gathering', spot: -1 } } : unit,
+    );
+    const buildings = [{ id: 50, owner: 1, kind: 'casa', x: 5, y: 5, queue: [], progress: 0 }];
+    const v7 = {
+      format: 'age-of-serrano/partida',
+      version: 7,
+      world: { ...old, units, buildings },
+    } as unknown as WorldSnapshot;
+    const world = restoreWorld(v7);
+    expect(world.buildings[0]).toMatchObject({ id: 50, built: true, work: 0 });
+    expect(world.units[0]!.task).toEqual({ type: 'gather', node: 4, phase: 'gathering', spot: -1 });
+    expect(world.units[1]!.task).toBeNull();
+  });
 });

@@ -1,6 +1,7 @@
 import { separateUnits } from './avoidance';
 import { createFog, type FogState, updateFog } from './fog';
 import { updateAnimals } from './animals';
+import { orderBuild, orderConstruct, updateConstruction } from './construction';
 import { cancelTraining, queueTraining, updateProduction } from './production';
 import { orderGather, orderHunt, updateGathering } from './gathering';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
@@ -49,16 +50,19 @@ export interface Unit {
   stall: number;
   /** Caminos recalculados desde la última orden. */
   retries: number;
-  /** Trabajo en curso (recoger un recurso); null si solo obedece órdenes de mover. */
-  task: GatherTask | null;
+  /** Trabajo en curso (recoger, construir); null si solo obedece órdenes de mover. */
+  task: UnitTask | null;
   /** Lo que lleva encima para dejarlo en un almacén; null si nada. */
   carry: Carry | null;
   /** Animales: comida que dará al cazarlo (el ganado engorda); 0 en el resto. */
   food: number;
 }
 
+export type UnitTask = GatherTask | BuildTask;
+
 /** Recoger de un nodo y llevarlo al edificio más cercano donde se deja, una y otra vez. */
 export interface GatherTask {
+  type: 'gather';
   node: number;
   /** Animal al que va a cazar (id de unidad), o 0; al cazarlo, recoge de su carne. */
   animal: number;
@@ -75,6 +79,21 @@ export interface GatherTask {
   dropSite: number;
   /** Parte ya recogida de la siguiente unidad del recurso. */
   progress: number;
+  /** Intentos de llegar que no han salido bien. */
+  retries: number;
+}
+
+/** Construir un edificio (unos cimientos) propio hasta acabarlo. */
+export interface BuildTask {
+  type: 'build';
+  building: number;
+  /** Centro del edificio (para mirar hacia él). */
+  x: number;
+  y: number;
+  /** Yendo a los cimientos o construyendo. */
+  phase: 'toSite' | 'building';
+  /** Casilla junto al edificio a la que va (i + j * ancho del mapa), o -1. */
+  spot: number;
   /** Intentos de llegar que no han salido bien. */
   retries: number;
 }
@@ -96,6 +115,10 @@ export interface Building {
   queue: string[];
   /** Segundos que lleva entrenando la primera de la cola. */
   progress: number;
+  /** false mientras son cimientos: no da población, no entrena y no se deja nada en él. */
+  built: boolean;
+  /** Trabajo de construcción hecho, en ticks de un aldeano (acaba en buildTime segundos). */
+  work: number;
 }
 
 /** Nodo de recurso (árbol, mina, arbusto…). Ocupa casillas enteras desde (x, y). */
@@ -150,7 +173,11 @@ export type Command =
   | { type: 'gather'; player: number; units: number[]; node: number }
   | { type: 'hunt'; player: number; units: number[]; animal: number }
   | { type: 'train'; player: number; building: number; unit: string }
-  | { type: 'cancelTrain'; player: number; building: number; index: number };
+  | { type: 'cancelTrain'; player: number; building: number; index: number }
+  /** Poner los cimientos de un edificio (casilla de su esquina superior) y construirlo. */
+  | { type: 'build'; player: number; units: number[]; kind: string; x: number; y: number }
+  /** Ayudar a construir unos cimientos propios. */
+  | { type: 'construct'; player: number; units: number[]; building: number };
 
 export interface UnitSpawn {
   owner: number;
@@ -242,6 +269,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   detectStalls(world, rules);
   updateAnimals(world, rules);
   updateGathering(world, rules);
+  updateConstruction(world, rules);
   updateProduction(world, rules);
   updateFog(world, rules);
   world.tick++;
@@ -271,6 +299,14 @@ function applyCommands(world: World, rules: Rules, commands: readonly Command[])
     }
     if (command.type === 'hunt') {
       orderHunt(world, rules, units, command.animal);
+      continue;
+    }
+    if (command.type === 'build') {
+      orderBuild(world, rules, command.player, units, command.kind, command.x, command.y);
+      continue;
+    }
+    if (command.type === 'construct') {
+      orderConstruct(world, rules, units, command.building);
       continue;
     }
     // Mover o parar deja el trabajo que tuviera (lo que lleva encima no se pierde).
