@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { startGame } from './helpers';
+import { fingerDrag, startGame } from './helpers';
 
 /** Punto de pantalla de un punto del mapa (casillas) a altura `h`, según la cámara de la partida. */
 async function screenOf(page: Page, x: number, y: number, h: number) {
@@ -33,5 +33,35 @@ test.describe('edificios y recursos', () => {
     await tapAt(page, tree.x, tree.y - 16);
     await expect(panel.getByRole('heading', { name: 'Árbol' })).toBeVisible();
     await expect(panel.getByText('Madera')).toBeVisible();
+  });
+
+  test('los aldeanos van a la mina de oro y se ponen a recoger', async ({ page }) => {
+    await startGame(page);
+    const vp = page.viewportSize()!;
+    const touch = !!test.info().project.use.hasTouch;
+    const game = page.locator('#game');
+    await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.6);
+    await expect(game).toHaveAttribute('data-selection', '8');
+    const villagers = page
+      .getByRole('region', { name: 'Selección' })
+      .getByRole('button', { name: 'Aldeano, 3' });
+    if (touch) await villagers.tap();
+    else await villagers.click();
+    await expect(game).toHaveAttribute('data-selection', '3');
+
+    // La cámara a la mina (casillas (10, 4) a (11, 5)) tocando el minimapa:
+    // el mapa de 32 x 32 ocupa el minimapa entero, a 0,109375 puntos por píxel de mundo.
+    const minimap = page.getByRole('img', { name: 'Minimapa' });
+    const box = (await minimap.boundingBox())!;
+    const at = { x: box.x + (192 + 1024) * 0.109375, y: box.y + 256 * 0.109375 };
+    const before = await game.getAttribute('data-camera');
+    if (touch) await page.touchscreen.tap(at.x, at.y);
+    else await page.mouse.click(at.x, at.y);
+    await expect(game).not.toHaveAttribute('data-camera', before!);
+
+    const mine = await screenOf(page, 11, 5, 1);
+    if (touch) await page.touchscreen.tap(mine.x, mine.y - 8);
+    else await page.mouse.click(mine.x, mine.y - 8, { button: 'right' });
+    await expect(game).not.toHaveAttribute('data-gathering', '0', { timeout: 20_000 });
   });
 });

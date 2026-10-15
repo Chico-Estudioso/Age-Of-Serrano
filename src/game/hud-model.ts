@@ -137,6 +137,7 @@ function selectionView(
         ? [
             { label: 'Velocidad', value: decimal.format(type.speed) },
             { label: 'Visión', value: decimal.format(type.sight) },
+            ...workStats(unit, catalog),
           ]
         : [],
     };
@@ -167,6 +168,26 @@ function selectionView(
     onlyUnits: units.length === total,
     groups: [...groups.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)),
   };
+}
+
+const WORK: Record<NonNullable<World['units'][number]['task']>['phase'], string> = {
+  toNode: 'Va a por',
+  gathering: 'Recoge',
+  toDrop: 'Lleva a dejar',
+};
+
+/** Qué hace y qué lleva encima una unidad que recoge. */
+function workStats(unit: World['units'][number], catalog: Catalog): StatView[] {
+  const name = (id: string) =>
+    (catalog.resources.find((r) => r.id === id)?.name ?? id).toLowerCase();
+  const stats: StatView[] = [];
+  if (unit.task) {
+    stats.push({ label: 'Trabajo', value: `${WORK[unit.task.phase]} ${name(unit.task.resource)}` });
+  }
+  if (unit.carry && unit.carry.amount > 0) {
+    stats.push({ label: 'Lleva', value: `${unit.carry.amount} de ${name(unit.carry.resource)}` });
+  }
+  return stats;
 }
 
 /** Órdenes de todos los tipos seleccionados; si dos chocan en la misma tecla, gana el primero. */

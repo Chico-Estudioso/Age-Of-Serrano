@@ -24,7 +24,7 @@ describe('formato de mapa', () => {
     const map = parseMap(prueba);
     expect(map.name).toBe('Prueba');
     const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
-    expect(world.units).toHaveLength(10);
+    expect(world.units).toHaveLength(16);
     expect(world.map.terrain).toHaveLength(32);
   });
 

@@ -101,3 +101,9 @@
 | 2026-10-15 | Los edificios rivales y los recursos se ven donde el jugador ha explorado (oscurecidos si ahora no los ve) | Hasta que haya construcción y combate no cambian, así que no desvelan nada; la memoria de lo último visto llegará con ellos |
 | 2026-10-15 | Para tocar edificios y recursos se usa el rectángulo de lo que se ve de su sprite (`meta.bounds` del atlas) | Se toca donde se ve el dibujo (la torre del centro urbano, la copa del árbol) sin datos a mano |
 | 2026-10-15 | Partida guardada en versión 4 (edificios y nodos), con migración desde la 3 | Las partidas antiguas siguen cargando |
+| 2026-10-15 | Recolección como en Age of Empires: el aldeano lleva hasta 10 y lo deja en el edificio propio más cercano que admite ese recurso; si cambia de recurso, tira lo que llevaba; si el nodo se agota, busca otro igual a menos de 8 casillas | Lo que espera cualquiera que haya jugado a la saga |
+| 2026-10-15 | Ritmos provisionales por segundo: madera 0,5, oro 0,45 y comida 0,6; recursos y cargas en números enteros (se acumula la fracción en el trabajo) | Sin errores de redondeo y con la misma partida en todos los navegadores; se equilibran al final de la Fase 4 |
+| 2026-10-15 | Los aldeanos que van al mismo nodo se reparten las casillas libres de alrededor (cada casilla ya elegida cuenta como 3 casillas de rodeo) | Que no se amontonen en el mismo punto de una mina |
+| 2026-10-15 | La caza (ciervos) y el ganado que engorda (cabras) van en una PR aparte, con los animales como unidades de la naturaleza | PRs pequeñas; necesitan animales que se mueven y una forma de cazarlos |
+| 2026-10-15 | "Ejército" y la coma eligen solo las unidades militares; los aldeanos sin trabajo tienen su botón y la tecla del punto | Como en Age of Empires: el ejército no arrastra a los aldeanos |
+| 2026-10-15 | Partida guardada en versión 5 (trabajo y carga de cada unidad), con migración desde la 4 | Las partidas antiguas siguen cargando |

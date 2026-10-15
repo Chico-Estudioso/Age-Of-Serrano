@@ -42,6 +42,7 @@ export class Controller {
   readonly markers: MoveMarker[] = [];
   readonly groups = new ControlGroups();
   private lastRecall = { group: 0, at: -Infinity };
+  private lastIdle = 0;
 
   constructor(
     private readonly session: GameSession,
@@ -126,11 +127,34 @@ export class Controller {
     return this.groups.get(n, this.aliveIds()).length;
   }
 
-  /** Selecciona todo el ejército propio. */
+  /** Selecciona todo el ejército propio (sin los aldeanos ni los que recogen). */
   selectArmy(): void {
+    const { world, rules } = this.session;
     this.selection.set(
-      this.session.world.units.filter((u) => u.owner === this.viewer).map((u) => u.id),
+      world.units
+        .filter((u) => u.owner === this.viewer && !rules.units[u.kind]?.gatherer)
+        .map((u) => u.id),
     );
+  }
+
+  /** Aldeanos propios sin trabajo: saben recoger, no recogen y no van a ningún sitio. */
+  idleGatherers(): number[] {
+    const { world, rules } = this.session;
+    return world.units
+      .filter(
+        (u) => u.owner === this.viewer && rules.units[u.kind]?.gatherer && !u.task && !u.target,
+      )
+      .map((u) => u.id);
+  }
+
+  /** Selecciona el siguiente aldeano sin trabajo (por orden, dando la vuelta) y centra la cámara. */
+  selectIdle(): void {
+    const idle = this.idleGatherers();
+    if (idle.length === 0) return;
+    const next = idle.find((id) => id > this.lastIdle) ?? idle[0]!;
+    this.lastIdle = next;
+    this.selection.set([next]);
+    this.centerOnSelection();
   }
 
   /** Centra la cámara en el centro de la selección (unidades, edificios o nodos). */
@@ -285,8 +309,32 @@ export class Controller {
     this.selection.set(same.map((u) => u.id));
   }
 
+  /** Orden inteligente en un punto de pantalla: recoger si hay un recurso, si no, mover. */
   private moveSelectionTo(sx: number, sy: number): void {
-    this.orderMoveTo(this.mapPointAt(sx, sy));
+    const structure = this.structureAt(sx, sy);
+    const node = structure && this.session.world.nodes.find((n) => n.id === structure.id);
+    if (node) this.orderGather(node.id);
+    else this.orderMoveTo(this.mapPointAt(sx, sy));
+  }
+
+  /**
+   * Manda la selección propia a recoger de un nodo: los que saben, recogen; los
+   * demás van hasta él. Marca el centro del nodo.
+   */
+  orderGather(nodeId: number): void {
+    const { world, rules } = this.session;
+    const node = world.nodes.find((n) => n.id === nodeId);
+    const ids = new Set(this.selection.list());
+    const units = world.units.filter((u) => ids.has(u.id) && u.owner === this.viewer);
+    if (!node || units.length === 0) return;
+    this.session.queue({
+      type: 'gather',
+      player: this.viewer,
+      units: units.map((u) => u.id),
+      node: node.id,
+    });
+    const center = footprintCenter(nodeFootprint(rules, node));
+    this.markers.push({ x: center.x, y: center.y, age: 0 });
   }
 
   /** Manda la selección propia a un punto del mapa (casillas), con su marca de destino. */

@@ -64,3 +64,6 @@ Formato: Keep a Changelog. Versionado semántico.
 - Plantillas de cajas con skin al estilo Minecraft para el árbol, la mina de oro, el arbusto de bayas, el ciervo, la cabra, el centro urbano, la casa, el almacén y el granero, en Blockbench y en glTF. Cada una trae una guía (`guia.png`) con el nombre de cada caja y cara; en lo que no gira, oscurece lo que no se ve en el juego.
 - Edificios y recursos en el mapa: un centro urbano por jugador, bosques, minas de oro y arbustos de bayas en el mapa de prueba. Ocupan sus casillas (las unidades los rodean), dan visión y población (el centro urbano, 15; la casa, 10) y se ven en el minimapa.
 - Tocar un edificio propio o un recurso lo selecciona: el panel muestra la población que da y lo que se deja en él, o lo que le queda al recurso.
+- Aldeanos que recogen: tocar (o clic derecho en) un árbol, una mina de oro o un arbusto de bayas con aldeanos elegidos los manda a recoger. Se reparten alrededor, llenan su carga (10), la llevan al edificio más cercano que la admite (centro urbano, almacén o granero) y vuelven; si el recurso se agota, siguen con otro igual cerca. Animación de trabajar.
+- Cada jugador empieza con 3 aldeanos. El panel de un aldeano dice qué recoge y cuánto lleva.
+- Botón "Ocioso" y tecla `.`: el siguiente aldeano sin trabajo. "Ejército" y la coma ya no eligen a los aldeanos.

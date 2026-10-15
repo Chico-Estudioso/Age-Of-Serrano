@@ -88,6 +88,11 @@ export class UnitsView {
         const screen = mapToWorld(dx, dy);
         entry.facing = directionFromVector(screen.x, screen.y);
         entry.sprite.play('andar', entry.facing);
+      } else if (unit.task?.phase === 'gathering' && entry.sprite.has('trabajar')) {
+        // Recogiendo: mirando al recurso.
+        const screen = mapToWorld(unit.task.x - unit.x, unit.task.y - unit.y);
+        entry.facing = directionFromVector(screen.x, screen.y);
+        entry.sprite.play('trabajar', entry.facing);
       } else {
         entry.sprite.play('reposo', entry.facing);
       }

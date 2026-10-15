@@ -110,4 +110,22 @@ describe('guardar y cargar el estado', () => {
     expect(world.obstacleRevision).toBe(0);
     step(world, RULES);
   });
+
+  it('una partida de la versión 4 se carga con las unidades sin trabajo ni carga', () => {
+    const old = serializeWorld(newWorld()).world as unknown as Record<string, unknown>;
+    const units = (old.units as Record<string, unknown>[]).map((unit) => {
+      const copy = { ...unit };
+      delete copy.task;
+      delete copy.carry;
+      return copy;
+    });
+    const v4 = {
+      format: 'age-of-serrano/partida',
+      version: 4,
+      world: { ...old, units },
+    } as unknown as WorldSnapshot;
+    const world = restoreWorld(v4);
+    expect(world.units.every((u) => u.task === null && u.carry === null)).toBe(true);
+    step(world, RULES);
+  });
 });

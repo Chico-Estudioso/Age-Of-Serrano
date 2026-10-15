@@ -1,5 +1,6 @@
 import { separateUnits } from './avoidance';
 import { createFog, type FogState, updateFog } from './fog';
+import { orderGather, updateGathering } from './gathering';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
 import { navGrid, passableTile } from './nav';
 import { type RngState, seedRng } from './rng';
@@ -46,6 +47,35 @@ export interface Unit {
   stall: number;
   /** Caminos recalculados desde la última orden. */
   retries: number;
+  /** Trabajo en curso (recoger un recurso); null si solo obedece órdenes de mover. */
+  task: GatherTask | null;
+  /** Lo que lleva encima para dejarlo en un almacén; null si nada. */
+  carry: Carry | null;
+}
+
+/** Recoger de un nodo y llevarlo al edificio más cercano donde se deja, una y otra vez. */
+export interface GatherTask {
+  node: number;
+  /** Tipo y recurso del nodo, y su centro: si se agota, se busca otro igual cerca. */
+  kind: string;
+  resource: string;
+  x: number;
+  y: number;
+  /** Yendo al nodo, recogiendo o llevándolo a dejar. */
+  phase: 'toNode' | 'gathering' | 'toDrop';
+  /** Casilla junto al nodo a la que va (i + j * ancho del mapa), o -1. */
+  spot: number;
+  /** Edificio al que lo lleva, o 0. */
+  dropSite: number;
+  /** Parte ya recogida de la siguiente unidad del recurso. */
+  progress: number;
+  /** Intentos de llegar que no han salido bien. */
+  retries: number;
+}
+
+export interface Carry {
+  resource: string;
+  amount: number;
 }
 
 /** Edificio de un jugador. Ocupa casillas enteras desde (x, y). */
@@ -106,7 +136,8 @@ export interface PathRequest {
  */
 export type Command =
   | { type: 'move'; player: number; units: number[]; x: number; y: number }
-  | { type: 'stop'; player: number; units: number[] };
+  | { type: 'stop'; player: number; units: number[] }
+  | { type: 'gather'; player: number; units: number[]; node: number };
 
 export interface UnitSpawn {
   owner: number;
@@ -176,6 +207,8 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
     path: [],
     stall: 0,
     retries: 0,
+    task: null,
+    carry: null,
   };
   world.units.push(unit);
   return unit;
@@ -192,6 +225,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   moveUnits(world, rules);
   separateUnits(world, rules);
   detectStalls(world, rules);
+  updateGathering(world, rules);
   updateFog(world, rules);
   world.tick++;
 }
@@ -206,6 +240,12 @@ function applyCommands(world: World, rules: Rules, commands: readonly Command[])
       if (!unit || unit.owner !== command.player || units.includes(unit)) continue;
       units.push(unit);
     }
+    if (command.type === 'gather') {
+      orderGather(world, rules, units, command.node);
+      continue;
+    }
+    // Mover o parar deja el trabajo que tuviera (lo que lleva encima no se pierde).
+    for (const unit of units) unit.task = null;
     if (command.type === 'move') {
       const target = {
         x: clampToMap(command.x, world.map.width),

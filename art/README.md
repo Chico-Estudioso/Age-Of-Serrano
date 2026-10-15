@@ -20,7 +20,7 @@ art/
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.
 - El soldado de la prueba de concepto está hecho por código: `"source": { "kind": "procedural" }`.
 - Plantillas de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`:
-  - `aldeano/`: humano con skin de Minecraft (64 x 64) y las animaciones "andar" y "reposo". Su ficha usa `"source": { "kind": "gltf", "file": "modelo/aldeano.gltf", "scale": 0.42, "rotation": 180 }`;
+  - `aldeano/`: humano con skin de Minecraft (64 x 64) y las animaciones "andar", "reposo" y "trabajar" (recoger). Su ficha usa `"source": { "kind": "gltf", "file": "modelo/aldeano.gltf", "scale": 0.42, "rotation": 180 }`;
   - `ciervo/` y `cabra/`: animales con "andar" y "reposo", a la escala del aldeano;
   - `arbol/`, `arbusto-bayas/` y `mina-oro/`: recursos (16 píxeles = 1 casilla, `"scale": 1`);
   - `centro-urbano/`, `casa/`, `almacen/` y `granero/`: edificios (16 píxeles = 1 casilla; la bandera, en magenta).

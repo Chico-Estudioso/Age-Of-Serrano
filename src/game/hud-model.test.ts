@@ -92,6 +92,33 @@ describe('modelo del HUD', () => {
     expect(model.commands.every((c) => c === null)).toBe(true);
   });
 
+  it('un aldeano: qué hace y lo que lleva', () => {
+    const w = world();
+    const unit = w.units[0]!;
+    unit.carry = { resource: 'madera', amount: 7 };
+    unit.task = {
+      node: 6,
+      kind: 'arbol',
+      resource: 'madera',
+      x: 0.5,
+      y: 6.5,
+      phase: 'gathering',
+      spot: -1,
+      dropSite: 0,
+      progress: 0,
+      retries: 0,
+    };
+    const model = hudModel(w, CATALOG, rules, 1, [1], onlyStop);
+    expect(model.selection).toMatchObject({
+      stats: [
+        { label: 'Velocidad' },
+        { label: 'Visión' },
+        { label: 'Trabajo', value: 'Recoge madera' },
+        { label: 'Lleva', value: '7 de madera' },
+      ],
+    });
+  });
+
   it('un recurso: lo que le queda', () => {
     const model = hudModel(world(), CATALOG, rules, 1, [6], onlyStop);
     expect(model.selection).toMatchObject({

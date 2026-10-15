@@ -13,7 +13,7 @@ test.describe('HUD', () => {
     await expect(resources.getByLabel('Oro: 100')).toBeVisible();
     await expect(resources.getByLabel('Madera: 200')).toBeVisible();
     await expect(resources.getByLabel('Comida: 200')).toBeVisible();
-    await expect(resources.getByLabel('Población: 5 de 15')).toBeVisible();
+    await expect(resources.getByLabel('Población: 8 de 15')).toBeVisible();
   });
 
   test('panel de selección y botonera; el botón Parar detiene al grupo', async ({ page }) => {
@@ -21,11 +21,12 @@ test.describe('HUD', () => {
     const vp = page.viewportSize()!;
     const touch = !!test.info().project.use.hasTouch;
     await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.6);
-    await expect(page.locator('#game')).toHaveAttribute('data-selection', '5');
+    await expect(page.locator('#game')).toHaveAttribute('data-selection', '8');
 
     const panel = page.getByRole('region', { name: 'Selección' });
-    await expect(panel.getByText('5 unidades')).toBeVisible();
+    await expect(panel.getByText('8 unidades')).toBeVisible();
     await expect(panel.getByRole('button', { name: 'Soldado, 5' })).toBeVisible();
+    await expect(panel.getByRole('button', { name: 'Aldeano, 3' })).toBeVisible();
     const toolbar = page.getByRole('toolbar', { name: 'Órdenes' });
     const stop = toolbar.getByRole('button', { name: /Parar/ });
     await expect(stop).toBeEnabled();
