@@ -22,6 +22,8 @@ interface Tracked {
   ring: Graphics;
   sprite: LayeredSprite;
   facing: Direction;
+  /** Dueño con el que se pintó (el ganado puede cambiar de dueño). */
+  owner: number;
 }
 
 /**
@@ -52,6 +54,11 @@ export class UnitsView {
     for (const unit of world.units) {
       alive.add(unit.id);
       let entry = this.tracked.get(unit.id);
+      if (entry && entry.owner !== unit.owner) {
+        entry.node.destroy({ children: true });
+        this.tracked.delete(unit.id);
+        entry = undefined;
+      }
       if (!entry) {
         const spriteId = this.looks.spriteOf[unit.kind] ?? unit.kind;
         const sheet = this.looks.sheets[spriteId];
@@ -68,7 +75,9 @@ export class UnitsView {
         ring.visible = false;
         const node = new Container();
         node.addChild(ring, sprite);
-        entry = { node, ring, sprite, facing: 'S' };
+        // Al principio, de medio lado (unas a cada lado): de frente, un animal es solo un palo.
+        const facing: Direction = unit.id % 2 === 0 ? 'SO' : 'SE';
+        entry = { node, ring, sprite, facing, owner: unit.owner };
         this.tracked.set(unit.id, entry);
         this.layer.addChild(node);
       }

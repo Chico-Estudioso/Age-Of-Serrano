@@ -85,7 +85,10 @@ export const MapFileSchema = z
     const ids = map.players.map((p) => p.id);
     if (new Set(ids).size !== ids.length) issue('Hay jugadores con el mismo id', ['players']);
     map.units.forEach((u, k) => {
-      if (!ids.includes(u.owner)) issue(`Jugador ${u.owner} desconocido`, ['units', k, 'owner']);
+      // Dueño 0: la naturaleza (animales salvajes y ganado que aún no es de nadie).
+      if (u.owner !== 0 && !ids.includes(u.owner)) {
+        issue(`Jugador ${u.owner} desconocido`, ['units', k, 'owner']);
+      }
       if (u.x < 0 || u.y < 0 || u.x >= map.width || u.y >= map.height) {
         issue('La unidad está fuera del mapa', ['units', k]);
       }
@@ -195,7 +198,11 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
   map.units.forEach((u, k) => {
     const type = catalog.units[u.kind];
     if (!type) problems.push(`Unidad ${k}: tipo desconocido "${u.kind}"`);
-    else if (unknownChars.size === 0 && !isPassable(state, rules, type.domain, u.x, u.y)) {
+    else if (u.owner === 0 && !type.animal) {
+      problems.push(
+        `Unidad ${k} (${u.kind}): solo los animales pueden ser de la naturaleza (dueño 0)`,
+      );
+    } else if (unknownChars.size === 0 && !isPassable(state, rules, type.domain, u.x, u.y)) {
       problems.push(`Unidad ${k} (${u.kind}) en terreno no transitable`);
     } else {
       const other = taken.get(Math.floor(u.x) + Math.floor(u.y) * map.width);

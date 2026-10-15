@@ -22,6 +22,6 @@ art/
 - Plantillas de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`:
   - `aldeano/`: humano con skin de Minecraft (64 x 64) y las animaciones "andar", "reposo" y "trabajar" (recoger). Su ficha usa `"source": { "kind": "gltf", "file": "modelo/aldeano.gltf", "scale": 0.42, "rotation": 180 }`;
   - `ciervo/` y `cabra/`: animales con "andar" y "reposo", a la escala del aldeano;
-  - `arbol/`, `arbusto-bayas/` y `mina-oro/`: recursos (16 píxeles = 1 casilla, `"scale": 1`);
+  - `arbol/`, `arbusto-bayas/` y `mina-oro/`: recursos (16 píxeles = 1 casilla, `"scale": 1`); `carne/`: lo que queda de un animal cazado (`"scale": 0.6`);
   - `centro-urbano/`, `casa/`, `almacen/` y `granero/`: edificios (16 píxeles = 1 casilla; la bandera, en magenta).
 - Cómo se renderiza y se empaqueta: `docs/ART_PIPELINE.md`. Guía paso a paso para artistas: `docs/ARTISTAS.md`. Paleta para los editores de píxeles: `art/paleta.gpl`.

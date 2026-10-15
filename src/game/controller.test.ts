@@ -281,4 +281,64 @@ describe('Controller', () => {
       expect(session.world.units.find((u) => u.id === 7)?.task?.node).toBe(5);
     });
   });
+
+  describe('animales', () => {
+    /** Aldeano 5 en (8.5, 5.5), ciervo 6 en (12.5, 5.5) y cabra propia 7 en (6.5, 6.5). */
+    function withAnimals() {
+      const { controller, session, camera } = setup();
+      const { world, rules } = session;
+      spawnUnit(world, rules, { owner: 1, kind: 'aldeano', x: 8.5, y: 5.5 });
+      spawnUnit(world, rules, { owner: 0, kind: 'ciervo', x: 12.5, y: 5.5 });
+      spawnUnit(world, rules, { owner: 1, kind: 'cabra', x: 6.5, y: 6.5 });
+      return { controller, session, camera };
+    }
+
+    it('clic derecho en un ciervo con un aldeano elegido: a cazarlo', () => {
+      const { controller, session, camera } = withAnimals();
+      controller.selection.set([5]);
+      const s = focus(camera, session, 6);
+      controller.handle({ type: 'command', x: s.x, y: s.y - 10 });
+      session.advance(50);
+      expect(session.world.units.find((u) => u.id === 5)?.task).toMatchObject({ animal: 6 });
+    });
+
+    it('con solo soldados elegidos, el ciervo es un sitio al que ir', () => {
+      const { controller, session, camera } = withAnimals();
+      controller.selection.set([1]);
+      const s = focus(camera, session, 6);
+      controller.handle({ type: 'command', x: s.x, y: s.y - 10 });
+      session.advance(50);
+      const soldier = session.world.units.find((u) => u.id === 1)!;
+      expect(soldier.task).toBeNull();
+      expect(soldier.target).not.toBeNull();
+    });
+
+    it('la caja y Ejército no eligen el ganado propio si hay más unidades', () => {
+      const { controller, session, camera } = withAnimals();
+      const s = focus(camera, session, 7);
+      controller.handle({
+        type: 'box',
+        x0: s.x - 200,
+        y0: s.y - 150,
+        x1: s.x + 200,
+        y1: s.y + 150,
+        additive: false,
+        final: true,
+      });
+      expect(controller.selection.has(7)).toBe(false);
+      expect(controller.selection.size).toBeGreaterThan(0);
+      controller.handle({
+        type: 'box',
+        x0: s.x - 15,
+        y0: s.y - 30,
+        x1: s.x + 15,
+        y1: s.y + 10,
+        additive: false,
+        final: true,
+      });
+      expect(controller.selection.list()).toEqual([7]);
+      controller.selectArmy();
+      expect(controller.selection.list()).toEqual([1, 2, 3]);
+    });
+  });
 });

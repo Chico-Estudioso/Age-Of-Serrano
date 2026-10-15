@@ -364,6 +364,8 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       });
     }
     for (const u of session.world.units) {
+      // Los animales salvajes no salen en el minimapa; el ganado, con el color de su dueño.
+      if (u.owner === 0) continue;
       if (u.owner !== viewer && !isVisibleTo(session.world, viewer, u.x, u.y)) continue;
       const p = mapToWorld(u.x, u.y);
       minimapDots.push({

@@ -2,7 +2,7 @@
   "format": "age-of-serrano/mapa",
   "version": 1,
   "name": "Prueba",
-  "description": "Mapa de prueba: hierba, un lago con orilla, dos colinas, un camino, un centro urbano por jugador, bosques, minas de oro y arbustos de bayas.",
+  "description": "Mapa de prueba: hierba, un lago con orilla, dos colinas, un camino, un centro urbano por jugador, bosques, minas de oro, arbustos de bayas, ciervos y cabras.",
   "width": 32,
   "height": 32,
   "terrain": [
@@ -183,6 +183,78 @@
       "kind": "aldeano",
       "x": 25.6,
       "y": 26.8
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 11.5,
+      "y": 12.5
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 12.3,
+      "y": 13.2
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 11.2,
+      "y": 13.8
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 12.8,
+      "y": 12.0
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 22.5,
+      "y": 30.2
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 23.3,
+      "y": 30.8
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 21.8,
+      "y": 30.9
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 23.9,
+      "y": 30.0
+    },
+    {
+      "owner": 0,
+      "kind": "cabra",
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "owner": 0,
+      "kind": "cabra",
+      "x": 9.2,
+      "y": 12.2
+    },
+    {
+      "owner": 0,
+      "kind": "cabra",
+      "x": 29.5,
+      "y": 21.5
+    },
+    {
+      "owner": 0,
+      "kind": "cabra",
+      "x": 30.2,
+      "y": 22.2
     }
   ],
   "buildings": [

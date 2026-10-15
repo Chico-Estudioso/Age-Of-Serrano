@@ -58,6 +58,7 @@ Cada plantilla tiene, en su carpeta `modelo/`, la skin (`skin.png`) y una **guí
 | Cabra | 64 x 32 | [`art/cabra/modelo/guia.png`](../art/cabra/modelo/guia.png) |
 | Árbol | 64 x 64 | [`art/arbol/modelo/guia.png`](../art/arbol/modelo/guia.png) |
 | Arbusto de bayas | 64 x 32 | [`art/arbusto-bayas/modelo/guia.png`](../art/arbusto-bayas/modelo/guia.png) |
+| Carne (de un animal cazado) | 64 x 32 | [`art/carne/modelo/guia.png`](../art/carne/modelo/guia.png) |
 | Mina de oro | 128 x 64 | [`art/mina-oro/modelo/guia.png`](../art/mina-oro/modelo/guia.png) |
 | Centro urbano | 256 x 128 | [`art/centro-urbano/modelo/guia.png`](../art/centro-urbano/modelo/guia.png) |
 | Casa | 128 x 128 | [`art/casa/modelo/guia.png`](../art/casa/modelo/guia.png) |

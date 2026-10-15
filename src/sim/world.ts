@@ -1,6 +1,7 @@
 import { separateUnits } from './avoidance';
 import { createFog, type FogState, updateFog } from './fog';
-import { orderGather, updateGathering } from './gathering';
+import { updateAnimals } from './animals';
+import { orderGather, orderHunt, updateGathering } from './gathering';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
 import { navGrid, passableTile } from './nav';
 import { type RngState, seedRng } from './rng';
@@ -51,11 +52,15 @@ export interface Unit {
   task: GatherTask | null;
   /** Lo que lleva encima para dejarlo en un almacén; null si nada. */
   carry: Carry | null;
+  /** Animales: comida que dará al cazarlo (el ganado engorda); 0 en el resto. */
+  food: number;
 }
 
 /** Recoger de un nodo y llevarlo al edificio más cercano donde se deja, una y otra vez. */
 export interface GatherTask {
   node: number;
+  /** Animal al que va a cazar (id de unidad), o 0; al cazarlo, recoge de su carne. */
+  animal: number;
   /** Tipo y recurso del nodo, y su centro: si se agota, se busca otro igual cerca. */
   kind: string;
   resource: string;
@@ -137,7 +142,8 @@ export interface PathRequest {
 export type Command =
   | { type: 'move'; player: number; units: number[]; x: number; y: number }
   | { type: 'stop'; player: number; units: number[] }
-  | { type: 'gather'; player: number; units: number[]; node: number };
+  | { type: 'gather'; player: number; units: number[]; node: number }
+  | { type: 'hunt'; player: number; units: number[]; animal: number };
 
 export interface UnitSpawn {
   owner: number;
@@ -187,7 +193,8 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
 export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
   const type = rules.units[spawn.kind];
   if (!type) throw new Error(`Tipo de unidad desconocido: ${spawn.kind}`);
-  if (!world.players.some((p) => p.id === spawn.owner)) {
+  // El dueño 0 es la naturaleza: animales salvajes y ganado que aún no es de nadie.
+  if (spawn.owner !== 0 && !world.players.some((p) => p.id === spawn.owner)) {
     throw new Error(`Jugador desconocido: ${spawn.owner}`);
   }
   const x = clampToMap(spawn.x, world.map.width);
@@ -209,6 +216,7 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
     retries: 0,
     task: null,
     carry: null,
+    food: type.animal?.food ?? 0,
   };
   world.units.push(unit);
   return unit;
@@ -225,6 +233,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   moveUnits(world, rules);
   separateUnits(world, rules);
   detectStalls(world, rules);
+  updateAnimals(world, rules);
   updateGathering(world, rules);
   updateFog(world, rules);
   world.tick++;
@@ -242,6 +251,10 @@ function applyCommands(world: World, rules: Rules, commands: readonly Command[])
     }
     if (command.type === 'gather') {
       orderGather(world, rules, units, command.node);
+      continue;
+    }
+    if (command.type === 'hunt') {
+      orderHunt(world, rules, units, command.animal);
       continue;
     }
     // Mover o parar deja el trabajo que tuviera (lo que lleva encima no se pierde).

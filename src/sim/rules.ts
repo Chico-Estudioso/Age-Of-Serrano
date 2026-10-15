@@ -17,6 +17,22 @@ export interface UnitRules {
   population?: number;
   /** Si recoge recursos: cuánto lleva encima como mucho y cuánto recoge por segundo de cada uno. */
   gatherer?: GathererRules;
+  /** Si es un animal que se caza (ciervo) o ganado (cabra). */
+  animal?: AnimalRules;
+}
+
+export interface AnimalRules {
+  /** Comida que da al cazarlo (con la que empieza, si engorda). */
+  food: number;
+  /** Tipo de nodo en que se convierte al cazarlo (su carne). */
+  carcass: string;
+  /** Ganado: es del jugador que se le acerque y engorda con el tiempo. */
+  herdable?: boolean;
+  /** Comida que gana por minuto mientras engorda, hasta `maxFood`. */
+  fattenPerMinute?: number;
+  maxFood?: number;
+  /** Da vueltas por los alrededores cuando no es de nadie. */
+  wanders?: boolean;
 }
 
 export interface GathererRules {
@@ -63,6 +79,8 @@ export interface NodeRules {
   amount: number;
   /** Casillas que ocupa: ancho (eje x) y alto (eje y). */
   size: readonly [number, number];
+  /** false: se puede pisar (la carne de un animal cazado); si no se dice, cierra el paso. */
+  blocking?: boolean;
 }
 
 export interface Rules {

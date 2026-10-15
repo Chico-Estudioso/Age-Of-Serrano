@@ -336,6 +336,28 @@ def paint_arbusto_bayas(s: Skin) -> None:
         s.speckle(part, FACES, [RED_LIGHT, RED], 0.12)
 
 
+CARNE = Template(
+    fixed=True,
+    parts=[
+        Part("pieza", (-5, 0, -4), (5, 4, 4)),
+        Part("pieza_alta", (-3, 4, -2), (3, 6, 3)),
+        Part("hueso", (-8, 1, -1), (8, 3, 1)),
+        Part("punta_izquierda", (-9, 0, -2), (-7, 4, 2)),
+        Part("punta_derecha", (7, 0, -2), (9, 4, 2)),
+    ],
+)
+
+
+def paint_carne(s: Skin) -> None:
+    """Carne de un animal cazado: un trozo rojo con un hueso que lo atraviesa."""
+    for part in ("pieza", "pieza_alta"):
+        s.part(part, RED)
+        s.speckle(part, FACES, [RED_DARK, RED_LIGHT], 0.25)
+    for part in ("hueso", "punta_izquierda", "punta_derecha"):
+        s.part(part, WHITE)
+        s.speckle(part, FACES, [BONE], 0.2)
+
+
 # --- Animales (giran: tienen las 8 direcciones y la escala del aldeano) ---
 
 def _legs(top: int, front: int, back: int, side: int) -> list[Part]:
@@ -614,6 +636,7 @@ TEMPLATES: dict[str, tuple[Template, callable]] = {
     "arbol": (ARBOL, paint_arbol),
     "mina-oro": (MINA_ORO, paint_mina_oro),
     "arbusto-bayas": (ARBUSTO_BAYAS, paint_arbusto_bayas),
+    "carne": (CARNE, paint_carne),
     "ciervo": (CIERVO, paint_ciervo),
     "cabra": (CABRA, paint_cabra),
     "centro-urbano": (CENTRO_URBANO, paint_centro_urbano),

@@ -138,6 +138,7 @@ function selectionView(
             { label: 'Velocidad', value: decimal.format(type.speed) },
             { label: 'Visión', value: decimal.format(type.sight) },
             ...workStats(unit, catalog),
+            ...(type.animal ? [{ label: 'Comida', value: String(Math.floor(unit.food)) }] : []),
           ]
         : [],
     };
