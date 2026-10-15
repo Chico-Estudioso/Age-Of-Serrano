@@ -55,8 +55,9 @@ interface CacheEntry {
 const cache = new WeakMap<World['map'], CacheEntry>();
 
 /**
- * Qué ocupa cada casilla: el id del edificio o nodo (0 si está libre), en el
- * índice i + j * width. Se recalcula solo cuando cambia `obstacleRevision`.
+ * Qué ocupa cada casilla: el id del edificio o nodo que cierra el paso (0 si
+ * está libre), en el índice i + j * width. Se recalcula solo cuando cambia
+ * `obstacleRevision`.
  */
 export function occupancy(world: World, rules: Rules): Int32Array {
   const entry = cache.get(world.map);
@@ -64,7 +65,10 @@ export function occupancy(world: World, rules: Rules): Int32Array {
   const { width, height } = world.map;
   const owners = new Int32Array(width * height);
   for (const b of world.buildings) mark(owners, width, height, buildingFootprint(rules, b), b.id);
-  for (const n of world.nodes) mark(owners, width, height, nodeFootprint(rules, n), n.id);
+  for (const n of world.nodes) {
+    if (rules.nodes?.[n.kind]?.blocking === false) continue;
+    mark(owners, width, height, nodeFootprint(rules, n), n.id);
+  }
   cache.set(world.map, { revision: world.obstacleRevision, owners });
   return owners;
 }
@@ -160,7 +164,7 @@ export function placeNode(
     amount: spawn.amount ?? type.amount,
   };
   world.nodes.push(node);
-  mark(grid, world.map.width, world.map.height, f, node.id);
+  if (type.blocking !== false) mark(grid, world.map.width, world.map.height, f, node.id);
   world.obstacleRevision++;
   return node;
 }

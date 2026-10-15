@@ -20,7 +20,44 @@
     "commands": ["parar"],
     "gatherer": {
       "capacity": 10,
-      "rates": { "madera": 0.5, "oro": 0.45, "comida": 0.6 }
+      "rates": {
+        "madera": 0.5,
+        "oro": 0.45,
+        "comida": 0.6
+      }
+    }
+  },
+  {
+    "id": "ciervo",
+    "name": "Ciervo",
+    "domain": "land",
+    "speed": 1.4,
+    "sight": 3,
+    "radius": 0.25,
+    "sprite": "ciervo",
+    "population": 0,
+    "animal": {
+      "food": 100,
+      "carcass": "carne",
+      "wanders": true
+    }
+  },
+  {
+    "id": "cabra",
+    "name": "Cabra",
+    "domain": "land",
+    "speed": 0.8,
+    "sight": 2,
+    "radius": 0.25,
+    "sprite": "cabra",
+    "population": 0,
+    "commands": ["parar"],
+    "animal": {
+      "food": 50,
+      "carcass": "carne",
+      "herdable": true,
+      "fattenPerMinute": 10,
+      "maxFood": 150
     }
   }
 ]

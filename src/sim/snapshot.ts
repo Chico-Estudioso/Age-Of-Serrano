@@ -2,12 +2,21 @@ import type { RngState } from './rng';
 import type { World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 5;
+export const SNAPSHOT_VERSION = 6;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v6: animales (comida de cada unidad) y caza (animal de cada trabajo).
+  5: (world) => ({
+    ...world,
+    units: (world.units as Doc[]).map((u) => ({
+      ...u,
+      food: 0,
+      task: u.task ? { ...(u.task as Doc), animal: 0 } : null,
+    })),
+  }),
   // v5: trabajo y carga de cada unidad (las partidas antiguas no recogían nada).
   4: (world) => ({
     ...world,

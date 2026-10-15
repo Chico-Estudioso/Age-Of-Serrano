@@ -73,7 +73,7 @@ test.describe('modo de estrés', () => {
     else await start.click();
     await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
     await expect(page.locator('#debug')).toBeVisible();
-    await expect(page.locator('#debug')).toContainText('unidades 316', { timeout: 5000 });
+    await expect(page.locator('#debug')).toContainText('unidades 328', { timeout: 5000 });
     await expect(page.locator('#debug')).toContainText(/FPS \d+/);
   });
 });

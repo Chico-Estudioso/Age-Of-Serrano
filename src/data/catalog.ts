@@ -32,6 +32,19 @@ export const UnitTypeSchema = z.object({
       rates: z.record(z.string(), z.number().positive().max(10)),
     })
     .optional(),
+  /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
+  animal: z
+    .object({
+      food: z.number().int().positive(),
+      carcass: z.string().min(1),
+      /** Ganado: es del jugador que se acerque y engorda hasta `maxFood`. */
+      herdable: z.boolean().default(false),
+      fattenPerMinute: z.number().positive().optional(),
+      maxFood: z.number().int().positive().optional(),
+      /** Da vueltas por los alrededores cuando no es de nadie. */
+      wanders: z.boolean().default(false),
+    })
+    .optional(),
 });
 
 /** Teclas de la botonera de 4 x 3 (docs/CONTROLS.md), en orden de lectura. */
@@ -94,6 +107,8 @@ export const NodeTypeSchema = z.object({
   sprite: z.string().min(1),
   /** Color en el minimapa. */
   color: HEX_COLOR,
+  /** false: se puede pisar (la carne de un animal cazado). */
+  blocking: z.boolean().default(true),
 });
 
 export const TerrainTypeSchema = z.object({
@@ -215,6 +230,12 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
       throw new Error(`El nodo ${node.id} da un recurso que no existe: ${node.resource}`);
     }
   }
+  for (const unit of unitList) {
+    const carcass = unit.animal?.carcass;
+    if (carcass && !nodeList.some((n) => n.id === carcass)) {
+      throw new Error(`El animal ${unit.id} se convierte en un nodo que no existe: ${carcass}`);
+    }
+  }
   // Un mismo id no puede ser a la vez unidad, edificio o nodo: la selección y los retratos los mezclan.
   const kinds = [...unitList, ...buildingList, ...nodeList].map((k) => k.id);
   const repeated = kinds.filter((id, k) => kinds.indexOf(id) !== k);
@@ -259,6 +280,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           domain: u.domain,
           population: u.population,
           ...(u.gatherer ? { gatherer: u.gatherer } : {}),
+          ...(u.animal ? { animal: u.animal } : {}),
         },
       ]),
     ),
@@ -284,7 +306,7 @@ export function rulesFrom(catalog: Catalog): Rules {
     nodes: Object.fromEntries(
       Object.values(catalog.nodes).map((n) => [
         n.id,
-        { id: n.id, resource: n.resource, amount: n.amount, size: n.size },
+        { id: n.id, resource: n.resource, amount: n.amount, size: n.size, blocking: n.blocking },
       ]),
     ),
   };

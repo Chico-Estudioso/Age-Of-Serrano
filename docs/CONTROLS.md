@@ -11,9 +11,10 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 | Tocar una unidad o edificio propio | Seleccionarlo (sustituye la selección) |
 | Tocar el suelo, un recurso o un enemigo con unidades seleccionadas | Orden inteligente: mover, recolectar o atacar según lo que haya debajo (por ahora, mover o recolectar) |
 | Tocar un recurso sin unidades seleccionadas | Seleccionarlo para ver lo que le queda |
+| Tocar un ciervo o una cabra con aldeanos seleccionados | Cazarlo: se convierte en carne y la recogen |
 | Doble toque en una unidad | Seleccionar todas las de ese tipo que se ven en pantalla |
 | Mantener pulsada una unidad | Añadirla a la selección o quitarla |
-| **Arrastrar con un dedo por el suelo** | **Caja de selección** |
+| **Arrastrar con un dedo por el suelo** | **Caja de selección** (el ganado propio solo entra si no hay más unidades dentro) |
 | Arrastrar con dos dedos | Mover la cámara |
 | Pellizcar | Zoom |
 | Tocar el minimapa | Llevar la cámara a ese punto |

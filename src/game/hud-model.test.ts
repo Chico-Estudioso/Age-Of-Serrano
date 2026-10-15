@@ -98,6 +98,7 @@ describe('modelo del HUD', () => {
     unit.carry = { resource: 'madera', amount: 7 };
     unit.task = {
       node: 6,
+      animal: 0,
       kind: 'arbol',
       resource: 'madera',
       x: 0.5,
@@ -116,6 +117,16 @@ describe('modelo del HUD', () => {
         { label: 'Trabajo', value: 'Recoge madera' },
         { label: 'Lleva', value: '7 de madera' },
       ],
+    });
+  });
+
+  it('un animal propio: la comida que daría', () => {
+    const w = world();
+    w.units.push({ ...w.units[0]!, id: 50, kind: 'cabra', food: 73.6 });
+    const model = hudModel(w, CATALOG, rules, 1, [50], onlyStop);
+    expect(model.selection).toMatchObject({
+      name: 'Cabra',
+      stats: [{ label: 'Velocidad' }, { label: 'Visión' }, { label: 'Comida', value: '73' }],
     });
   });
 

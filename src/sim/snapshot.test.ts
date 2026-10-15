@@ -128,4 +128,21 @@ describe('guardar y cargar el estado', () => {
     expect(world.units.every((u) => u.task === null && u.carry === null)).toBe(true);
     step(world, RULES);
   });
+
+  it('una partida de la versión 5 se carga sin animales ni caza', () => {
+    const old = serializeWorld(newWorld()).world as unknown as Record<string, unknown>;
+    const units = (old.units as Record<string, unknown>[]).map((unit) => {
+      const copy = { ...unit };
+      delete copy.food;
+      return copy;
+    });
+    const v5 = {
+      format: 'age-of-serrano/partida',
+      version: 5,
+      world: { ...old, units },
+    } as unknown as WorldSnapshot;
+    const world = restoreWorld(v5);
+    expect(world.units.every((u) => u.food === 0)).toBe(true);
+    step(world, RULES);
+  });
 });

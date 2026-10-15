@@ -25,5 +25,15 @@
     "size": [1, 1],
     "sprite": "arbusto-bayas",
     "color": "#d0503a"
+  },
+  {
+    "id": "carne",
+    "name": "Carne",
+    "resource": "comida",
+    "amount": 100,
+    "size": [1, 1],
+    "sprite": "carne",
+    "color": "#9b2c2c",
+    "blocking": false
   }
 ]

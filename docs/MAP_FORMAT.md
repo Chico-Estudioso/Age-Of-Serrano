@@ -30,7 +30,7 @@ Los mapas son archivos JSON legibles. El editor (Fase 5) los creará por ti, per
 | `heights` | `height + 1` filas de `width + 1` dígitos (0-9): la altura de cada esquina de casilla. Así una casilla puede estar inclinada. |
 | `fog` | Niebla de guerra activada (`true`) o no. |
 | `players` | Hasta 8 jugadores: `id` (1-8), nombre y color de equipo (`src/data/teams.json`). Opcional: `resources`, los recursos con los que empieza (por ejemplo `{ "oro": 500 }`); si no se dan, los de `src/data/economy.json`. |
-| `units` | Unidades iniciales: dueño, tipo (`src/data/units.json`) y posición en casillas (pueden ser decimales; 3.5 es el centro de la casilla 3). No pueden empezar encima de un edificio o un recurso. |
+| `units` | Unidades iniciales: dueño, tipo (`src/data/units.json`) y posición en casillas (pueden ser decimales; 3.5 es el centro de la casilla 3). No pueden empezar encima de un edificio o un recurso. Los animales (`ciervo`, `cabra`) pueden tener dueño `0`: la naturaleza. |
 | `buildings` | Edificios iniciales (opcional): dueño, tipo (`src/data/buildings.json`) y la casilla de su esquina de arriba (`x`, `y` enteros; el centro urbano ocupa de ahí 3 x 3 casillas). Tienen que caber en el mapa, en terreno donde se pueda construir y sin pisar otra cosa. |
 | `nodes` | Recursos (opcional): árboles, minas de oro y arbustos de bayas (`src/data/nodes.json`), con la casilla de su esquina de arriba y, si se quiere, `amount` (lo que tienen, si no es lo normal del tipo). Van en tierra (también en agua somera) y sin pisar otra cosa. |
 
@@ -58,6 +58,14 @@ Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con 
 | `arbol` | Árbol | 1 x 1 | 100 de madera |
 | `mina-oro` | Mina de oro | 2 x 2 | 1500 de oro |
 | `arbusto-bayas` | Arbusto de bayas | 1 x 1 | 200 de comida |
+| `carne` | Carne de un animal cazado (se puede pisar; no suele ponerse en el mapa) | 1 x 1 | la comida del animal |
+
+Animales (en `units`, normalmente con dueño `0`):
+
+| Tipo | Qué es | Comida al cazarlo |
+|---|---|---|
+| `ciervo` | Caza: da vueltas por su zona | 100 |
+| `cabra` | Ganado: es del jugador que se le acerque y engorda 10 por minuto | de 50 a 150 |
 
 Los valores son provisionales hasta el equilibrado (final de la Fase 4).
 

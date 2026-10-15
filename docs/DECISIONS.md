@@ -107,3 +107,8 @@
 | 2026-10-15 | La caza (ciervos) y el ganado que engorda (cabras) van en una PR aparte, con los animales como unidades de la naturaleza | PRs pequeñas; necesitan animales que se mueven y una forma de cazarlos |
 | 2026-10-15 | "Ejército" y la coma eligen solo las unidades militares; los aldeanos sin trabajo tienen su botón y la tecla del punto | Como en Age of Empires: el ejército no arrastra a los aldeanos |
 | 2026-10-15 | Partida guardada en versión 5 (trabajo y carga de cada unidad), con migración desde la 4 | Las partidas antiguas siguen cargando |
+| 2026-10-15 | Los animales son unidades con dueño 0 (la naturaleza); el ganado pasa al jugador que tenga unidades a 2 casillas, y otro se lo queda si el dueño no tiene ninguna cerca | Como en Age of Mythology; sin un jugador "naturaleza" aparte en la partida |
+| 2026-10-15 | Cazar es instantáneo al alcanzar al animal (a 1,2 casillas); el animal se convierte en un nodo de carne que se puede pisar con la comida que tenga | El combate llega en la Fase 4; la carne no puede cerrar el paso porque los cazadores están encima |
+| 2026-10-15 | Valores provisionales: ciervo 100 de comida; cabra de 50 a 150, +10 por minuto | Se equilibran al final de la Fase 4 |
+| 2026-10-15 | El ganado propio no entra en la caja de selección si hay otras unidades dentro, ni en "Ejército" | Que mover el ejército o los aldeanos no arrastre a las cabras |
+| 2026-10-15 | Partida guardada en versión 6 (comida de los animales y caza), con migración desde la 5 | Las partidas antiguas siguen cargando |

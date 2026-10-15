@@ -24,7 +24,7 @@ describe('formato de mapa', () => {
     const map = parseMap(prueba);
     expect(map.name).toBe('Prueba');
     const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
-    expect(world.units).toHaveLength(16);
+    expect(world.units).toHaveLength(28);
     expect(world.map.terrain).toHaveLength(32);
   });
 
@@ -45,6 +45,12 @@ describe('formato de mapa', () => {
     ]);
     const kinds = new Set(world.nodes.map((n) => n.kind));
     expect(kinds).toEqual(new Set(['arbol', 'mina-oro', 'arbusto-bayas']));
+  });
+
+  it('los animales pueden ser de la naturaleza (dueño 0)', () => {
+    const map = parseMap(smallMap({ units: [{ owner: 0, kind: 'ciervo', x: 1.5, y: 1.5 }] }));
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.units[0]).toMatchObject({ owner: 0, kind: 'ciervo', food: 100 });
   });
 
   it('acepta edificios y nodos con cantidad propia', () => {
@@ -95,6 +101,11 @@ describe('formato de mapa', () => {
         ],
       },
       /Nodo 1 \(arbol\) pisa Nodo 0 \(mina-oro\)/,
+    ],
+    [
+      'un soldado de la naturaleza',
+      { units: [{ owner: 0, kind: 'soldado', x: 1.5, y: 1.5 }] },
+      /solo los animales/,
     ],
     ['unidad encima de un árbol', { nodes: [{ kind: 'arbol', x: 1, y: 1 }] }, /encima de Nodo 0/],
     ['versión futura', { version: 2 }, /más nueva/],

@@ -8,6 +8,8 @@ import {
   type Footprint,
   footprintCenter,
   nodeFootprint,
+  placementProblem,
+  placeNode,
   removeNode,
 } from './structures';
 import type { Building, GatherTask, Point, ResourceNode, Unit, World } from './world';
@@ -22,6 +24,12 @@ const SEARCH_RADIUS = 8;
 const MAX_RETRIES = 3;
 /** Lo que penaliza ir a una casilla junto al nodo que ya ha elegido otro (casillas de rodeo). */
 const CROWD_PENALTY = 3;
+/** Distancia (casillas) a la que un aldeano caza un animal. */
+const HUNT_REACH = 1.2;
+/** Si el animal se aleja más que esto del destino del cazador, este corrige su camino. */
+const HUNT_FOLLOW = 1;
+/** Intentos de alcanzar a un animal antes de dejarlo. */
+const MAX_CHASES = 8;
 
 /** Distancia de un punto al rectángulo de unas casillas (0 si está dentro). */
 export function distanceToFootprint(p: Point, f: Footprint): number {
@@ -55,6 +63,7 @@ export function orderGather(
     if (unit.carry && unit.carry.resource !== type.resource) unit.carry = null;
     const task: GatherTask = {
       node: node.id,
+      animal: 0,
       kind: node.kind,
       resource: type.resource,
       x: center.x,
@@ -75,17 +84,74 @@ export function orderGather(
   }
 }
 
-/** Avanza el trabajo de las unidades que recogen: ir, recoger, llevar y volver. */
+/**
+ * Orden de cazar un animal (o el ganado): los que saben recoger comida van a
+ * por él y, al alcanzarlo, recogen de su carne; los demás van hasta él sin más.
+ */
+export function orderHunt(
+  world: World,
+  rules: Rules,
+  units: readonly Unit[],
+  animalId: number,
+): void {
+  const animal = world.units.find((u) => u.id === animalId);
+  const carcass = animal ? rules.units[animal.kind]?.animal?.carcass : undefined;
+  const resource = carcass ? rules.nodes?.[carcass]?.resource : undefined;
+  if (!animal || !carcass || !resource) return;
+  const others: Unit[] = [];
+  for (const unit of units) {
+    if (unit === animal) continue;
+    const gatherer = rules.units[unit.kind]?.gatherer;
+    if (!gatherer?.rates[resource]) {
+      others.push(unit);
+      continue;
+    }
+    if (unit.carry && unit.carry.resource !== resource) unit.carry = null;
+    const task: GatherTask = {
+      node: 0,
+      animal: animal.id,
+      kind: carcass,
+      resource,
+      x: animal.x,
+      y: animal.y,
+      phase: 'toNode',
+      spot: -1,
+      dropSite: 0,
+      progress: 0,
+      retries: 0,
+    };
+    unit.task = task;
+    if (unit.carry && unit.carry.amount >= gatherer.capacity) startDrop(world, rules, unit, task);
+    else orderMove(world, rules, [unit], { x: animal.x, y: animal.y });
+  }
+  if (others.length > 0) {
+    for (const unit of others) unit.task = null;
+    orderMove(world, rules, others, { x: animal.x, y: animal.y });
+  }
+}
+
+/** Avanza el trabajo de las unidades que recogen: ir (o cazar), recoger, llevar y volver. */
 export function updateGathering(world: World, rules: Rules): void {
   if (!world.units.some((u) => u.task)) return;
   const nodes = new Map(world.nodes.map((n) => [n.id, n]));
   const buildings = new Map(world.buildings.map((b) => [b.id, b]));
+  const animals = new Map<number, Unit>();
+  if (world.units.some((u) => u.task && u.task.animal !== 0)) {
+    for (const u of world.units) if (rules.units[u.kind]?.animal) animals.set(u.id, u);
+  }
+  // Animales cazados en este tick: se quitan al final para no estorbar al recorrido.
+  const dead = new Set<number>();
   for (const unit of world.units) {
     const task = unit.task;
     if (!task) continue;
     const gatherer = rules.units[unit.kind]?.gatherer;
     if (!gatherer) {
       unit.task = null;
+      continue;
+    }
+
+    if (task.phase === 'toNode' && task.animal !== 0) {
+      hunt(world, rules, unit, task, animals, nodes, dead);
       continue;
     }
 
@@ -164,6 +230,91 @@ export function updateGathering(world: World, rules: Rules): void {
       else moveNextTo(world, rules, unit, f);
     }
   }
+  if (dead.size > 0) {
+    for (const id of dead) {
+      const animal = world.units.find((u) => u.id === id);
+      if (animal) cancelPath(world, animal);
+    }
+    for (let k = world.units.length - 1; k >= 0; k--) {
+      if (dead.has(world.units[k]!.id)) world.units.splice(k, 1);
+    }
+  }
+}
+
+/**
+ * Persigue al animal; al alcanzarlo, lo convierte en su carne y va a recogerla.
+ * Si otro lo cazó antes, va a por la carne que dejó.
+ */
+function hunt(
+  world: World,
+  rules: Rules,
+  unit: Unit,
+  task: GatherTask,
+  animals: Map<number, Unit>,
+  nodes: Map<number, ResourceNode>,
+  dead: Set<number>,
+): void {
+  const animal = animals.get(task.animal);
+  if (!animal) {
+    task.animal = 0;
+    lookForMore(world, rules, unit, task, nodes);
+    return;
+  }
+  task.x = animal.x;
+  task.y = animal.y;
+  if (distance(unit.x, unit.y, animal.x, animal.y) <= HUNT_REACH) {
+    const meat = carve(world, rules, animal);
+    animals.delete(animal.id);
+    dead.add(animal.id);
+    task.animal = 0;
+    if (!meat) {
+      cancelPath(world, unit);
+      stopUnit(unit);
+      unit.task = null;
+      return;
+    }
+    nodes.set(meat.id, meat);
+    task.node = meat.id;
+    task.kind = meat.kind;
+    task.retries = 0;
+    approachNode(world, rules, unit, task, meat);
+    return;
+  }
+  const target = unit.target;
+  if (!target && ++task.retries > MAX_CHASES) {
+    unit.task = null;
+    return;
+  }
+  // El animal se mueve: el cazador corrige su camino si se le ha ido lejos.
+  if (!target || distance(target.x, target.y, animal.x, animal.y) > HUNT_FOLLOW) {
+    orderMove(world, rules, [unit], { x: animal.x, y: animal.y });
+  }
+}
+
+/**
+ * Convierte un animal en su carne: un nodo de comida que se puede pisar, en su
+ * casilla o en la libre más cercana. El animal se quita al final del tick.
+ */
+function carve(world: World, rules: Rules, animal: Unit): ResourceNode | null {
+  const kind = rules.units[animal.kind]?.animal?.carcass;
+  if (!kind || !rules.nodes?.[kind]) return null;
+  const ci = Math.floor(animal.x);
+  const cj = Math.floor(animal.y);
+  for (let r = 0; r <= 2; r++) {
+    for (let j = cj - r; j <= cj + r; j++) {
+      for (let i = ci - r; i <= ci + r; i++) {
+        if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r) continue;
+        if (placementProblem(world, rules, { x: i, y: j, w: 1, h: 1 })) continue;
+        return placeNode(world, rules, {
+          kind,
+          x: i,
+          y: j,
+          amount: Math.max(1, Math.floor(animal.food)),
+        });
+      }
+    }
+  }
+  return null;
 }
 
 /** Se acabó el nodo: si lleva algo, a dejarlo; si no, a por otro igual cerca. */

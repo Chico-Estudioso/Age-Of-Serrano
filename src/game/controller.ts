@@ -132,7 +132,10 @@ export class Controller {
     const { world, rules } = this.session;
     this.selection.set(
       world.units
-        .filter((u) => u.owner === this.viewer && !rules.units[u.kind]?.gatherer)
+        .filter((u) => {
+          const type = rules.units[u.kind];
+          return u.owner === this.viewer && !type?.gatherer && !type?.animal;
+        })
         .map((u) => u.id),
     );
   }
@@ -293,7 +296,11 @@ export class Controller {
   private selectBox(x0: number, y0: number, x1: number, y1: number, additive: boolean): void {
     const a = this.camera.screenToWorld(x0, y0);
     const b = this.camera.screenToWorld(x1, y1);
-    const ids = unitsInRect(this.ownPicks(), a.x, a.y, b.x, b.y).map((u) => u.id);
+    const inside = unitsInRect(this.ownPicks(), a.x, a.y, b.x, b.y);
+    // El ganado propio solo se elige con la caja si no hay nada más dentro.
+    const rules = this.session.rules;
+    const people = inside.filter((u) => !rules.units[u.kind]?.animal);
+    const ids = (people.length > 0 ? people : inside).map((u) => u.id);
     if (additive) this.selection.add(ids);
     else this.selection.set(ids);
   }
@@ -311,10 +318,49 @@ export class Controller {
 
   /** Orden inteligente en un punto de pantalla: recoger si hay un recurso, si no, mover. */
   private moveSelectionTo(sx: number, sy: number): void {
+    const animal = this.huntsAnimals() ? this.animalAt(sx, sy) : null;
+    if (animal) {
+      this.orderHunt(animal.id);
+      return;
+    }
     const structure = this.structureAt(sx, sy);
     const node = structure && this.session.world.nodes.find((n) => n.id === structure.id);
     if (node) this.orderGather(node.id);
     else this.orderMoveTo(this.mapPointAt(sx, sy));
+  }
+
+  /** ¿Hay en la selección alguna unidad propia que sepa recoger (y, por tanto, cazar)? */
+  private huntsAnimals(): boolean {
+    const { world, rules } = this.session;
+    return world.units.some(
+      (u) => u.owner === this.viewer && this.selection.has(u.id) && rules.units[u.kind]?.gatherer,
+    );
+  }
+
+  /** Animal que el jugador ve bajo un punto de pantalla (salvaje, ganado propio o ajeno). */
+  private animalAt(sx: number, sy: number): UnitPick | null {
+    const rules = this.session.rules;
+    const animals = this.picks().filter(
+      (u) => u.visible && rules.units[u.kind]?.animal && !this.selection.has(u.id),
+    );
+    const w = this.camera.screenToWorld(sx, sy);
+    return unitAt(animals, w.x, w.y);
+  }
+
+  /** Manda la selección propia a cazar un animal (los que no saben, van hasta él). */
+  orderHunt(animalId: number): void {
+    const world = this.session.world;
+    const animal = world.units.find((u) => u.id === animalId);
+    const ids = new Set(this.selection.list());
+    const units = world.units.filter((u) => ids.has(u.id) && u.owner === this.viewer);
+    if (!animal || units.length === 0) return;
+    this.session.queue({
+      type: 'hunt',
+      player: this.viewer,
+      units: units.map((u) => u.id),
+      animal: animal.id,
+    });
+    this.markers.push({ x: animal.x, y: animal.y, age: 0 });
   }
 
   /**
