@@ -1,0 +1,24 @@
+[
+  { "id": "pasado-profundo", "name": "Pasado Profundo" },
+  {
+    "id": "nueva-era",
+    "name": "Nueva Era",
+    "building": "centro-urbano",
+    "cost": { "comida": 400 },
+    "researchTime": 60
+  },
+  {
+    "id": "etapa-serrana",
+    "name": "Etapa Serrana",
+    "building": "centro-urbano",
+    "cost": { "comida": 800, "oro": 200 },
+    "researchTime": 90
+  },
+  {
+    "id": "futuro-arcano",
+    "name": "Futuro Arcano",
+    "building": "centro-urbano",
+    "cost": { "comida": 1000, "oro": 800 },
+    "researchTime": 120
+  }
+]

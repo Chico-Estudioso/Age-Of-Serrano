@@ -76,7 +76,7 @@ export class Hud {
   }
 
   render(model: HudModel): void {
-    const resources = JSON.stringify([model.resources, model.population]);
+    const resources = JSON.stringify([model.resources, model.population, model.age]);
     if (resources !== this.shown.resources) {
       this.shown.resources = resources;
       this.renderResources(model);
@@ -141,7 +141,15 @@ export class Hud {
     const amount = element('b');
     amount.textContent = limited ? `${used}/${cap}` : String(used);
     population.append(icon(iconUrl('poblacion'), 'hud-resource-icon'), amount);
-    this.resources.replaceChildren(...items, population);
+    if (model.age === null) {
+      this.resources.replaceChildren(...items, population);
+      return;
+    }
+    const age = element('span', 'hud-age');
+    age.title = 'Edad';
+    age.setAttribute('aria-label', `Edad: ${model.age}`);
+    age.textContent = model.age;
+    this.resources.replaceChildren(...items, population, age);
   }
 
   private renderSelection(view: SelectionView): void {

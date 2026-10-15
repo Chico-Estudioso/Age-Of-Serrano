@@ -84,3 +84,24 @@ export function missingRequirements(
 ): string[] {
   return (rules.techs?.[tech]?.requires ?? []).filter((id) => !hasTech(world, owner, id));
 }
+
+/** ¿Ha llegado el jugador a esa edad? (a la primera, y si no se pide ninguna, siempre) */
+export function reachedAge(world: World, rules: Rules, owner: number, age?: string): boolean {
+  if (!age || rules.ages?.[0]?.id === age) return true;
+  return hasTech(world, owner, age);
+}
+
+/** Edad en la que está el jugador (id), o undefined si no hay edades. */
+export function currentAge(world: World, rules: Rules, owner: number): string | undefined {
+  const ages = rules.ages ?? [];
+  let current = ages[0]?.id;
+  for (const age of ages.slice(1)) if (hasTech(world, owner, age.id)) current = age.id;
+  return current;
+}
+
+/** Siguiente edad del jugador (id), o undefined si ya está en la última. */
+export function nextAge(world: World, rules: Rules, owner: number): string | undefined {
+  const ages = rules.ages ?? [];
+  const index = ages.findIndex((a) => a.id === currentAge(world, rules, owner));
+  return ages[index + 1]?.id;
+}

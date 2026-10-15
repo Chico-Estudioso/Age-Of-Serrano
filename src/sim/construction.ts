@@ -5,6 +5,7 @@ import { farmTaken, orderGather, SEARCH_RADIUS } from './gathering';
 import { cancelPath, orderMove, stopUnit } from './movement';
 import { approach, distance, distanceToFootprint, DRIFT, MAX_RETRIES, REACH } from './reach';
 import type { Rules } from './rules';
+import { reachedAge } from './techs';
 import {
   buildingFootprint,
   type Footprint,
@@ -44,6 +45,7 @@ export function buildProblem(
   if (!type?.buildTime) return 'no se puede construir';
   const owner = world.players.find((p) => p.id === player);
   if (!owner) return 'jugador desconocido';
+  if (!reachedAge(world, rules, player, type.age)) return 'hace falta otra edad';
   const f = buildingFootprint(rules, { kind, x, y });
   const problem = placementProblem(world, rules, f);
   if (problem) return problem;

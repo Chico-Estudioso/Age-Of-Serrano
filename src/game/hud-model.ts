@@ -1,4 +1,5 @@
 import {
+  AGE_SLOT,
   type Catalog,
   COMMAND_KEYS,
   type CommandKey,
@@ -9,7 +10,7 @@ import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
 import { hasRoomFor, researchProblem, trainProblem } from '../sim/production';
 import type { Rules } from '../sim/rules';
-import { hasTech, missingRequirements } from '../sim/techs';
+import { currentAge, hasTech, missingRequirements, nextAge, reachedAge } from '../sim/techs';
 import type { BuildTask, GatherTask, World } from '../sim/world';
 
 export interface ResourceView {
@@ -121,6 +122,8 @@ export interface HudModel {
   resources: ResourceView[];
   /** Plazas ocupadas y límite (Infinity si no hay límite). */
   population: { used: number; cap: number };
+  /** Edad en la que está el jugador (nombre), o null si el juego no tiene edades. */
+  age: string | null;
   selection: SelectionView;
   /** Los 12 huecos de la botonera en orden de lectura (Q W E R / A S D F / Z X C V). */
   commands: (CommandView | null)[];
@@ -159,6 +162,7 @@ export function hudModel(
       used: populationUsed(world, rules, viewer),
       cap: populationCap(world, rules, viewer),
     },
+    age: ageName(catalog, currentAge(world, rules, viewer)),
     selection: selectionView(world, rules, viewer, units, buildings, nodes, catalog),
     commands: targeting
       ? cancelOnlySlots()
@@ -180,6 +184,23 @@ export function hudModel(
         ? placementHint(placing, catalog)
         : null,
   };
+}
+
+function ageName(catalog: Catalog, age: string | undefined): string | null {
+  return age ? kindName(catalog, age) : null;
+}
+
+/** "; disponible desde la edad Nueva Era", si al jugador aún le falta esa edad; si no, nada. */
+function ageNote(
+  world: World,
+  rules: Rules,
+  catalog: Catalog,
+  viewer: number,
+  age: string | undefined,
+): string {
+  return reachedAge(world, rules, viewer, age)
+    ? ''
+    : `; disponible desde la edad ${kindName(catalog, age!)}`;
 }
 
 function targetingHint(targeting: TargetingState): PlacementHint {
@@ -256,10 +277,13 @@ function withBuildSlots(
       key: COMMAND_KEYS[slot]!,
       id: `${BUILD_PREFIX}${kind}`,
       name: building.name,
-      help: `construir (${cost}, ${decimal.format(building.buildTime ?? 0)} s)`,
+      help: `construir (${cost}, ${decimal.format(building.buildTime ?? 0)} s)${ageNote(world, rules, catalog, viewer, building.age)}`,
       detail: cost,
       costs: costViews(building.cost ?? {}, catalog),
-      enabled: player !== undefined && canAfford(player, building.cost ?? {}),
+      enabled:
+        player !== undefined &&
+        canAfford(player, building.cost ?? {}) &&
+        reachedAge(world, rules, viewer, building.age),
     };
   }
   return out;
@@ -270,8 +294,9 @@ const FIRST_TECH_SLOT = 4;
 
 /**
  * Botonera de un edificio propio: arriba (desde la Q), un botón por unidad que
- * entrena; abajo (desde la A), uno por tecnología, siempre en el mismo hueco
- * (las ya investigadas dejan el suyo vacío); en la V, el punto de reunión.
+ * entrena y, en la R, el de avanzar a la siguiente edad si se avanza en él;
+ * abajo (desde la A), uno por tecnología, siempre en el mismo hueco (las ya
+ * investigadas dejan el suyo vacío); en la V, el punto de reunión.
  */
 function buildingSlots(
   world: World,
@@ -296,6 +321,10 @@ function buildingSlots(
       };
     }
     if (!building) return null;
+    if (slot === AGE_SLOT) {
+      const age = ageButton(world, rules, viewer, building, catalog);
+      if (age) return { key, ...age };
+    }
     if (slot >= FIRST_TECH_SLOT) {
       const tech = techs[slot - FIRST_TECH_SLOT];
       if (!tech || hasTech(world, viewer, tech.id)) return null;
@@ -303,7 +332,9 @@ function buildingSlots(
       const missing = missingRequirements(world, rules, viewer, tech.id).map((id) =>
         kindName(catalog, id),
       );
-      const before = missing.length > 0 ? `; antes hace falta ${missing.join(' y ')}` : '';
+      const before =
+        (missing.length > 0 ? `; antes hace falta ${missing.join(' y ')}` : '') +
+        ageNote(world, rules, catalog, viewer, tech.age);
       return {
         key,
         id: `${RESEARCH_PREFIX}${tech.id}`,
@@ -322,12 +353,43 @@ function buildingSlots(
       key,
       id: `${TRAIN_PREFIX}${kind}`,
       name: unit.name,
-      help: `entrenar (${cost}, ${decimal.format(unit.trainTime ?? 0)} s)`,
+      help: `entrenar (${cost}, ${decimal.format(unit.trainTime ?? 0)} s)${ageNote(world, rules, catalog, viewer, unit.age)}`,
       detail: cost,
       costs: costViews(unit.cost ?? {}, catalog),
       enabled: trainProblem(world, rules, viewer, building, kind) === null,
     };
   });
+}
+
+/** Botón de avanzar a la siguiente edad, si se avanza en ese edificio (sin la tecla). */
+function ageButton(
+  world: World,
+  rules: Rules,
+  viewer: number,
+  building: World['buildings'][number],
+  catalog: Catalog,
+): Omit<CommandView, 'key'> | null {
+  const next = nextAge(world, rules, viewer);
+  const age = catalog.ages.find((a) => a.id === next);
+  if (!age || age.building !== building.kind) return null;
+  const cost = costText(age.cost ?? {}, catalog);
+  const unlocks = [
+    ...Object.values(catalog.units),
+    ...Object.values(catalog.buildings),
+    ...Object.values(catalog.techs),
+  ]
+    .filter((thing) => thing.age === age.id)
+    .map((thing) => thing.name);
+  const list =
+    unlocks.length > 1 ? `${unlocks.slice(0, -1).join(', ')} y ${unlocks.at(-1)}` : unlocks[0];
+  return {
+    id: `${RESEARCH_PREFIX}${age.id}`,
+    name: age.name,
+    help: `avanzar de edad (${cost}, ${decimal.format(age.researchTime ?? 0)} s)${list ? `: llegan ${list}` : ''}`,
+    detail: cost,
+    costs: costViews(age.cost ?? {}, catalog),
+    enabled: researchProblem(world, rules, viewer, building, age.id) === null,
+  };
 }
 
 /** Lo que hace una tecnología, en pocas palabras: "recoger madera +15 %, granjas +20 %"… */

@@ -111,10 +111,17 @@ describe('modelo del HUD', () => {
     const w = world();
     placeBuilding(w, rules, { owner: 1, kind: 'almacen', x: 0, y: 0 });
     const store = w.buildings.at(-1)!.id;
-    const model = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
-    expect(model.commands.map((c) => c?.id ?? '·').join(',')).toBe(
+    // En el Pasado Profundo, aún no se puede: el botón dice desde qué edad.
+    const early = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
+    expect(early.commands.map((c) => c?.id ?? '·').join(',')).toBe(
       '·,·,·,·,investigar:hacha-doble,investigar:sierra-arco,investigar:pico-minero,·,·,·,·,·',
     );
+    expect(early.commands[4]).toMatchObject({
+      enabled: false,
+      help: 'investigar (50 madera y 100 comida, 25 s): recoger madera +15 %; disponible desde la edad Nueva Era',
+    });
+    w.players[0]!.techs.push('nueva-era');
+    const model = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       name: 'Hacha de doble filo',
@@ -125,10 +132,10 @@ describe('modelo del HUD', () => {
     expect(model.commands[5]).toMatchObject({
       key: 'S',
       enabled: false,
-      help: 'investigar (100 madera y 150 comida, 35 s): recoger madera +15 %; antes hace falta Hacha de doble filo',
+      help: 'investigar (100 madera y 150 comida, 35 s): recoger madera +15 %; antes hace falta Hacha de doble filo; disponible desde la edad Etapa Serrana',
     });
     // Investigada, su botón desaparece (las demás no se mueven) y la siguiente ya se puede.
-    w.players[0]!.techs.push('hacha-doble');
+    w.players[0]!.techs.push('hacha-doble', 'etapa-serrana');
     const after = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
     expect(after.commands[4]).toBeNull();
     expect(after.commands[5]).toMatchObject({ id: 'investigar:sierra-arco', enabled: true });
@@ -136,6 +143,7 @@ describe('modelo del HUD', () => {
 
   it('el centro urbano entrena arriba e investiga abajo; la cola enseña el icono de la tecnología', () => {
     const w = world();
+    w.players[0]!.techs.push('nueva-era');
     const model = hudModel(w, CATALOG, rules, 1, [5], onlyStop);
     expect(model.commands[0]).toMatchObject({ id: 'entrenar:aldeano' });
     expect(model.commands[4]).toMatchObject({
@@ -159,6 +167,36 @@ describe('modelo del HUD', () => {
     ]);
     // Ya en la cola: el botón sigue, pero no se puede pedir otra vez.
     expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[4]?.enabled).toBe(false);
+  });
+
+  it('la edad se ve arriba y el centro urbano avanza a la siguiente en la R', () => {
+    const w = world();
+    w.players[0]!.resources.comida = 1000;
+    const model = hudModel(w, CATALOG, rules, 1, [5], onlyStop);
+    expect(model.age).toBe('Pasado Profundo');
+    expect(model.commands[3]).toMatchObject({
+      key: 'R',
+      id: 'investigar:nueva-era',
+      name: 'Nueva Era',
+      help: 'avanzar de edad (400 comida, 60 s): llegan Hacha de doble filo, Pico de minero, Arado y Carretilla',
+      enabled: true,
+    });
+    // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
+    w.buildings[0]!.queue = ['nueva-era'];
+    expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[3]?.enabled).toBe(false);
+    w.buildings[0]!.queue = [];
+    w.players[0]!.techs.push('nueva-era');
+    const later = hudModel(w, CATALOG, rules, 1, [5], onlyStop);
+    expect(later.age).toBe('Nueva Era');
+    expect(later.commands[3]).toMatchObject({
+      id: 'investigar:etapa-serrana',
+      help: 'avanzar de edad (200 oro y 800 comida, 90 s): llegan Sierra de arco',
+      enabled: false,
+    });
+    w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');
+    const last = hudModel(w, CATALOG, rules, 1, [5], onlyStop);
+    expect(last.age).toBe('Futuro Arcano');
+    expect(last.commands[3]).toBeNull();
   });
 
   it('una granja: comida sin fin y si alguien la trabaja', () => {
@@ -386,7 +424,13 @@ describe('modelo del HUD', () => {
       { id: 'x', name: 'X', key: 'Q' },
       { id: 'y', name: 'Y', key: 'V' },
     ];
-    const catalog = buildCatalog({ units, commands, buildings: [], techs: [] });
+    const catalog = buildCatalog({
+      units,
+      commands,
+      buildings: [],
+      techs: [],
+      ages: [{ id: 'unica', name: 'Única' }],
+    });
     const w = createWorld(
       {
         seed: 1,

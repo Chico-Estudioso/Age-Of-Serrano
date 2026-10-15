@@ -25,6 +25,8 @@ export interface UnitRules {
   trainTime?: number;
   /** Edificios que sabe construir (ids), en el orden de su botonera. */
   builds?: readonly string[];
+  /** Edad desde la que se puede entrenar (id); sin ella, desde la primera. */
+  age?: string;
 }
 
 export interface AnimalRules {
@@ -86,6 +88,8 @@ export interface BuildingRules {
   blocking?: boolean;
   /** Granja: un aldeano saca de ella sin fin ese recurso, a ese ritmo por segundo. */
   farm?: FarmRules;
+  /** Edad desde la que se puede construir (id); sin ella, desde la primera. */
+  age?: string;
 }
 
 export interface FarmRules {
@@ -117,7 +121,18 @@ export interface TechRules {
   researchTime: number;
   /** Tecnologías que hay que tener antes (ids). */
   requires?: readonly string[];
+  /** Edad desde la que se puede investigar (id); sin ella, desde la primera. */
+  age?: string;
   effects: readonly TechEffect[];
+}
+
+/**
+ * Una edad. Avanzar a ella es una tecnología más (`techs[id]`, sin efectos, que
+ * necesita la edad anterior): se investiga en la cola de su edificio y queda en
+ * la lista de lo investigado del jugador.
+ */
+export interface AgeRules {
+  id: string;
 }
 
 /**
@@ -144,6 +159,8 @@ export interface Rules {
   buildings?: Readonly<Record<string, BuildingRules>>;
   /** Tipos de nodo de recurso; sin ellos (tests), no hay nodos. */
   nodes?: Readonly<Record<string, NodeRules>>;
-  /** Tecnologías; sin ellas (tests), no se investiga nada. */
+  /** Tecnologías (también los avances de edad); sin ellas (tests), no se investiga nada. */
   techs?: Readonly<Record<string, TechRules>>;
+  /** Edades en orden; sin ellas (tests), no hay edades y nada las pide. */
+  ages?: readonly AgeRules[];
 }

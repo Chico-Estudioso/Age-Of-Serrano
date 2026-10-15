@@ -207,6 +207,7 @@ describe('catálogo', () => {
       researchTime: 35,
       cost: { comida: 150, madera: 100 },
       requires: ['hacha-doble'],
+      age: 'etapa-serrana',
       effects: [{ type: 'gatherRate', resource: 'madera', multiply: 1.15 }],
     });
   });
@@ -250,5 +251,59 @@ describe('catálogo', () => {
     );
     const many = Array.from({ length: 8 }, (_, k) => tech(`t${k}`));
     expect(() => buildCatalog({ techs: many })).toThrow(/investiga 8 tecnologías; caben 7/);
+  });
+
+  it('las edades: se empieza en la primera y avanzar a las demás es una tecnología', () => {
+    expect(CATALOG.ages.map((a) => a.name)).toEqual([
+      'Pasado Profundo',
+      'Nueva Era',
+      'Etapa Serrana',
+      'Futuro Arcano',
+    ]);
+    const rules = rulesFrom(CATALOG);
+    expect(rules.ages?.map((a) => a.id)).toEqual([
+      'pasado-profundo',
+      'nueva-era',
+      'etapa-serrana',
+      'futuro-arcano',
+    ]);
+    expect(rules.techs?.['nueva-era']).toEqual({
+      id: 'nueva-era',
+      building: 'centro-urbano',
+      researchTime: 60,
+      effects: [],
+      cost: { comida: 400 },
+    });
+    expect(rules.techs?.['futuro-arcano']?.requires).toEqual(['etapa-serrana']);
+    expect(rules.techs?.['pasado-profundo']).toBeUndefined();
+  });
+
+  it('rechaza edades mal hechas', () => {
+    const first = { id: 'a', name: 'A' };
+    const second = { id: 'b', name: 'B', building: 'centro-urbano', researchTime: 10 };
+    const ages =
+      (...list: object[]) =>
+      () =>
+        buildCatalog({ ages: list, techs: [] });
+    expect(ages(first, second)).not.toThrow();
+    expect(ages({ ...first, researchTime: 5 }, second)).toThrow(/es la de partida/);
+    expect(ages(first, { ...second, building: undefined })).toThrow(/necesita el edificio/);
+    expect(ages(first, { ...second, building: 'torre' })).toThrow(/edificio que no existe/);
+    expect(ages(first, { ...second, cost: { piedra: 1 } })).toThrow(/recursos que no existen/);
+    expect(ages(first, { ...second, id: 'aldeano' })).toThrow(/Ids repetidos.*aldeano/);
+    expect(() =>
+      buildCatalog({
+        techs: [
+          {
+            id: 't',
+            name: 'T',
+            building: 'almacen',
+            researchTime: 1,
+            age: 'edad-media',
+            effects: [{ type: 'farmRate', multiply: 1.1 }],
+          },
+        ],
+      }),
+    ).toThrow(/La tecnología t pide una edad que no existe: edad-media/);
   });
 });

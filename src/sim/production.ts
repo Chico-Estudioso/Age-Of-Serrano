@@ -5,7 +5,7 @@ import { orderMove } from './movement';
 import { navGrid, passableTile } from './nav';
 import type { Rules } from './rules';
 import { buildingFootprint, footprintCenter } from './structures';
-import { hasTech, isResearching, missingRequirements } from './techs';
+import { hasTech, isResearching, missingRequirements, reachedAge } from './techs';
 import { clampToMap } from './terrain';
 import { type Building, type RallyPoint, spawnUnit, type Unit, type World } from './world';
 
@@ -28,6 +28,7 @@ export function trainProblem(
   if (building.owner !== player) return 'el edificio no es tuyo';
   if (!building.built) return 'aún está en construcción';
   if (!rules.buildings?.[building.kind]?.trains?.includes(kind)) return 'aquí no se entrena';
+  if (!reachedAge(world, rules, player, rules.units[kind]?.age)) return 'hace falta otra edad';
   if (building.queue.length >= MAX_QUEUE) return 'la cola está llena';
   const owner = world.players.find((p) => p.id === player);
   if (!owner || !canAfford(owner, rules.units[kind]?.cost ?? {})) return 'faltan recursos';
@@ -62,6 +63,7 @@ export function researchProblem(
   const type = rules.techs?.[tech];
   if (!type || type.building !== building.kind) return 'aquí no se investiga';
   if (hasTech(world, player, tech)) return 'ya está investigada';
+  if (!reachedAge(world, rules, player, type.age)) return 'hace falta otra edad';
   if (isResearching(world, player, tech)) return 'ya se está investigando';
   if (missingRequirements(world, rules, player, tech).length > 0) return 'antes hace falta otra';
   if (building.queue.length >= MAX_QUEUE) return 'la cola está llena';

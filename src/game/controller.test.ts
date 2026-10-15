@@ -284,6 +284,7 @@ describe('Controller', () => {
 
     it('el botón de investigar pone la tecnología en la cola del centro urbano y se cobra', () => {
       const { controller, session } = withStructures();
+      session.world.players[0]!.techs.push('nueva-era');
       controller.selection.set([6]);
       expect(controller.supports('investigar:carretilla')).toBe(true);
       const food = session.world.players[0]!.resources.comida!;
