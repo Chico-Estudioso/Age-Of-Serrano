@@ -34,10 +34,37 @@ export interface TerrainRules {
   water: boolean;
 }
 
+export interface BuildingRules {
+  id: string;
+  /** Casillas que ocupa: ancho (eje x) y alto (eje y). */
+  size: readonly [number, number];
+  /** Radio de visión en casillas, desde el centro. */
+  sight: number;
+  /** Plazas de población que da a su dueño. */
+  population: number;
+  /** Recursos que se pueden dejar en él (ids de recurso). */
+  dropSite: readonly string[];
+}
+
+/** Nodo de recurso fijo en el mapa: árbol, mina, arbusto de bayas… */
+export interface NodeRules {
+  id: string;
+  /** Recurso que da (id de recurso). */
+  resource: string;
+  /** Cantidad con la que empieza. */
+  amount: number;
+  /** Casillas que ocupa: ancho (eje x) y alto (eje y). */
+  size: readonly [number, number];
+}
+
 export interface Rules {
   units: Readonly<Record<string, UnitRules>>;
   /** Por carácter del mapa. */
   terrains: Readonly<Record<string, TerrainRules>>;
   /** Economía; sin ella (tests), los jugadores empiezan sin recursos. */
   economy?: EconomyRules;
+  /** Tipos de edificio; sin ellos (tests), no hay edificios. */
+  buildings?: Readonly<Record<string, BuildingRules>>;
+  /** Tipos de nodo de recurso; sin ellos (tests), no hay nodos. */
+  nodes?: Readonly<Record<string, NodeRules>>;
 }

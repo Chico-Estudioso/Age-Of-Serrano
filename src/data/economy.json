@@ -1,5 +1,5 @@
 {
   "startingResources": { "oro": 100, "madera": 200, "comida": 200 },
-  "basePopulationCap": 10,
+  "basePopulationCap": 0,
   "maxPopulation": 200
 }

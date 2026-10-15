@@ -3,6 +3,7 @@ import { buildNavGrid, navGrid, zoneAt } from './nav';
 import { findPath, hasLineOfSight, type PathPoint, reachableGoal } from './path';
 import type { Rules } from './rules';
 import type { MapState } from './terrain';
+import { createWorld, type World } from './world';
 
 const RULES: Rules = {
   units: {},
@@ -23,6 +24,11 @@ function mapOf(rows: string[]): MapState {
     terrain: rows,
     heights: Array.from({ length: rows.length + 1 }, () => '0'.repeat(width + 1)),
   };
+}
+
+/** Partida vacía en ese mapa (la rejilla de navegación es de la partida). */
+function worldOf(map: MapState): World {
+  return createWorld({ seed: 1, map, players: [], fog: false }, RULES);
 }
 
 function land(rows: string[]) {
@@ -66,18 +72,18 @@ describe('rejilla de navegación', () => {
   });
 
   it('tierra y agua tienen rejillas distintas; el agua somera sirve a las dos', () => {
-    const map = mapOf(['hsp']);
-    const water = navGrid(map, RULES, 'water');
-    expect([...navGrid(map, RULES, 'land').passable]).toEqual([1, 1, 0]);
+    const world = worldOf(mapOf(['hsp']));
+    const water = navGrid(world, RULES, 'water');
+    expect([...navGrid(world, RULES, 'land').passable]).toEqual([1, 1, 0]);
     expect([...water.passable]).toEqual([0, 1, 1]);
   });
 
   it('se recalcula cuando cambia el terreno', () => {
-    const map = mapOf(['hhh']);
-    const before = navGrid(map, RULES, 'land');
-    expect(navGrid(map, RULES, 'land')).toBe(before);
-    map.terrain[0] = 'hrh';
-    expect([...navGrid(map, RULES, 'land').passable]).toEqual([1, 0, 1]);
+    const world = worldOf(mapOf(['hhh']));
+    const before = navGrid(world, RULES, 'land');
+    expect(navGrid(world, RULES, 'land')).toBe(before);
+    world.map.terrain[0] = 'hrh';
+    expect([...navGrid(world, RULES, 'land').passable]).toEqual([1, 0, 1]);
   });
 });
 
@@ -155,8 +161,7 @@ describe('A*', () => {
   });
 
   it('lleva a los barcos por el agua y no por la hierba', () => {
-    const map = mapOf(['pppppp', 'phhhhp', 'pppppp']);
-    const grid = navGrid(map, RULES, 'water');
+    const grid = navGrid(worldOf(mapOf(['pppppp', 'phhhhp', 'pppppp'])), RULES, 'water');
     const from = { x: 0.5, y: 1.5 };
     const path = findPath(grid, from, { x: 5.5, y: 1.5 })!;
     expectWalkable(grid, from, path.points);

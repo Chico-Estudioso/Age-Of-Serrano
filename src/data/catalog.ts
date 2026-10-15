@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import type { Rules } from '../sim/rules';
+import rawBuildings from './buildings.json';
 import rawCommands from './commands.json';
 import rawEconomy from './economy.json';
+import rawNodes from './nodes.json';
 import rawResources from './resources.json';
 import rawTerrains from './terrains.json';
 import rawUnits from './units.json';
@@ -55,6 +57,38 @@ export const EconomySchema = z.object({
   maxPopulation: z.number().int().positive(),
 });
 
+/** Casillas que ocupa: ancho (eje x) y alto (eje y). */
+const SizeSchema = z.tuple([z.number().int().min(1).max(8), z.number().int().min(1).max(8)]);
+
+export const BuildingTypeSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  size: SizeSchema,
+  /** Radio de visión en casillas. */
+  sight: z.number().positive().max(20),
+  /** Plazas de población que da a su dueño. */
+  population: z.number().int().min(0).max(200).default(0),
+  /** Recursos que se pueden dejar en él. */
+  dropSite: z.array(z.string()).default([]),
+  /** Id del atlas en public/art. */
+  sprite: z.string().min(1),
+});
+
+/** Nodo de recurso fijo en el mapa (árbol, mina, arbusto de bayas…). */
+export const NodeTypeSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  /** Recurso que da. */
+  resource: z.string().min(1),
+  /** Cantidad con la que empieza (valores provisionales hasta el equilibrado). */
+  amount: z.number().int().positive(),
+  size: SizeSchema,
+  /** Id del atlas en public/art. */
+  sprite: z.string().min(1),
+  /** Color en el minimapa. */
+  color: HEX_COLOR,
+});
+
 export const TerrainTypeSchema = z.object({
   id: z.string().min(1),
   /** Carácter que lo representa en los archivos de mapa. */
@@ -71,6 +105,8 @@ export type TerrainType = z.infer<typeof TerrainTypeSchema>;
 export type CommandType = z.infer<typeof CommandTypeSchema>;
 export type ResourceType = z.infer<typeof ResourceTypeSchema>;
 export type Economy = z.infer<typeof EconomySchema>;
+export type BuildingType = z.infer<typeof BuildingTypeSchema>;
+export type NodeType = z.infer<typeof NodeTypeSchema>;
 
 function unique<T>(items: T[], key: (item: T) => string): boolean {
   return new Set(items.map(key)).size === items.length;
@@ -91,6 +127,14 @@ const CommandListSchema = z
   .array(CommandTypeSchema)
   .refine((commands) => unique(commands, (c) => c.id), 'ids de orden repetidos');
 
+const BuildingListSchema = z
+  .array(BuildingTypeSchema)
+  .refine((buildings) => unique(buildings, (b) => b.id), 'ids de edificio repetidos');
+
+const NodeListSchema = z
+  .array(NodeTypeSchema)
+  .refine((nodes) => unique(nodes, (n) => n.id), 'ids de nodo repetidos');
+
 const ResourceListSchema = z
   .array(ResourceTypeSchema)
   .min(1)
@@ -104,18 +148,25 @@ export interface Catalog {
   /** En el orden en que se muestran en la barra de recursos. */
   resources: readonly ResourceType[];
   economy: Economy;
+  buildings: Readonly<Record<string, BuildingType>>;
+  nodes: Readonly<Record<string, NodeType>>;
 }
 
-export function buildCatalog(
-  units: unknown,
-  terrains: unknown = rawTerrains,
-  commands: unknown = rawCommands,
-  resources: unknown = rawResources,
-  economy: unknown = rawEconomy,
-): Catalog {
-  const unitList = UnitListSchema.parse(units);
-  const terrainList = TerrainListSchema.parse(terrains);
-  const commandList = CommandListSchema.parse(commands);
+/** Datos sin validar de cada archivo; lo que no se da es el del juego. */
+export interface CatalogData {
+  units?: unknown;
+  terrains?: unknown;
+  commands?: unknown;
+  resources?: unknown;
+  economy?: unknown;
+  buildings?: unknown;
+  nodes?: unknown;
+}
+
+export function buildCatalog(data: CatalogData = {}): Catalog {
+  const unitList = UnitListSchema.parse(data.units ?? rawUnits);
+  const terrainList = TerrainListSchema.parse(data.terrains ?? rawTerrains);
+  const commandList = CommandListSchema.parse(data.commands ?? rawCommands);
   const byId = Object.fromEntries(commandList.map((c) => [c.id, c]));
   for (const unit of unitList) {
     const unknown = unit.commands.filter((id) => !byId[id]);
@@ -127,13 +178,35 @@ export function buildCatalog(
       throw new Error(`La unidad ${unit.id} tiene dos órdenes en la misma tecla`);
     }
   }
-  const resourceList = ResourceListSchema.parse(resources);
-  const economyData = EconomySchema.parse(economy);
+  const resourceList = ResourceListSchema.parse(data.resources ?? rawResources);
+  const isResource = (id: string): boolean => resourceList.some((r) => r.id === id);
+  const economyData = EconomySchema.parse(data.economy ?? rawEconomy);
   const unknownResources = Object.keys(economyData.startingResources).filter(
-    (id) => !resourceList.some((r) => r.id === id),
+    (id) => !isResource(id),
   );
   if (unknownResources.length > 0) {
     throw new Error(`economy.json usa recursos que no existen: ${unknownResources.join(', ')}`);
+  }
+  const buildingList = BuildingListSchema.parse(data.buildings ?? rawBuildings);
+  for (const building of buildingList) {
+    const unknown = building.dropSite.filter((id) => !isResource(id));
+    if (unknown.length > 0) {
+      throw new Error(
+        `El edificio ${building.id} recoge recursos que no existen: ${unknown.join(', ')}`,
+      );
+    }
+  }
+  const nodeList = NodeListSchema.parse(data.nodes ?? rawNodes);
+  for (const node of nodeList) {
+    if (!isResource(node.resource)) {
+      throw new Error(`El nodo ${node.id} da un recurso que no existe: ${node.resource}`);
+    }
+  }
+  // Un mismo id no puede ser a la vez unidad, edificio o nodo: la selección y los retratos los mezclan.
+  const kinds = [...unitList, ...buildingList, ...nodeList].map((k) => k.id);
+  const repeated = kinds.filter((id, k) => kinds.indexOf(id) !== k);
+  if (repeated.length > 0) {
+    throw new Error(`Ids repetidos entre unidades, edificios y nodos: ${repeated.join(', ')}`);
   }
   return {
     units: Object.fromEntries(unitList.map((u) => [u.id, u])),
@@ -141,17 +214,23 @@ export function buildCatalog(
     commands: byId,
     resources: resourceList,
     economy: economyData,
+    buildings: Object.fromEntries(buildingList.map((b) => [b.id, b])),
+    nodes: Object.fromEntries(nodeList.map((n) => [n.id, n])),
   };
 }
 
 /** Catálogo del juego, validado al cargar. */
-export const CATALOG: Catalog = buildCatalog(
-  rawUnits,
-  rawTerrains,
-  rawCommands,
-  rawResources,
-  rawEconomy,
-);
+export const CATALOG: Catalog = buildCatalog();
+
+/** Nombre visible de un tipo de unidad, edificio o nodo. */
+export function kindName(catalog: Catalog, kind: string): string {
+  return (catalog.units[kind] ?? catalog.buildings[kind] ?? catalog.nodes[kind])?.name ?? kind;
+}
+
+/** Id del atlas de un tipo de unidad, edificio o nodo. */
+export function kindSprite(catalog: Catalog, kind: string): string {
+  return (catalog.units[kind] ?? catalog.buildings[kind] ?? catalog.nodes[kind])?.sprite ?? kind;
+}
 
 /** Las reglas que necesita la simulación salen del catálogo. */
 export function rulesFrom(catalog: Catalog): Rules {
@@ -176,5 +255,23 @@ export function rulesFrom(catalog: Catalog): Rules {
       ]),
     ),
     economy: catalog.economy,
+    buildings: Object.fromEntries(
+      Object.values(catalog.buildings).map((b) => [
+        b.id,
+        {
+          id: b.id,
+          size: b.size,
+          sight: b.sight,
+          population: b.population,
+          dropSite: b.dropSite,
+        },
+      ]),
+    ),
+    nodes: Object.fromEntries(
+      Object.values(catalog.nodes).map((n) => [
+        n.id,
+        { id: n.id, resource: n.resource, amount: n.amount, size: n.size },
+      ]),
+    ),
   };
 }

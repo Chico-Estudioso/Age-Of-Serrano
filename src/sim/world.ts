@@ -1,13 +1,16 @@
 import { separateUnits } from './avoidance';
 import { createFog, type FogState, updateFog } from './fog';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
+import { navGrid, passableTile } from './nav';
 import { type RngState, seedRng } from './rng';
 import type { Rules } from './rules';
-import { clampToMap, isPassable, type MapState } from './terrain';
+import { type BuildingSpawn, type NodeSpawn, placeBuilding, placeNode } from './structures';
+import { clampToMap, type MapState } from './terrain';
 
 export { PATH_BUDGET_PER_TICK } from './movement';
 
 export type { MapState } from './terrain';
+export type { BuildingSpawn, NodeSpawn } from './structures';
 
 export interface Point {
   x: number;
@@ -45,12 +48,38 @@ export interface Unit {
   retries: number;
 }
 
+/** Edificio de un jugador. Ocupa casillas enteras desde (x, y). */
+export interface Building {
+  id: number;
+  owner: number;
+  kind: string;
+  /** Casilla de la esquina superior (la de menor x e y). */
+  x: number;
+  y: number;
+}
+
+/** Nodo de recurso (árbol, mina, arbusto…). Ocupa casillas enteras desde (x, y). */
+export interface ResourceNode {
+  id: number;
+  kind: string;
+  /** Casilla de la esquina superior (la de menor x e y). */
+  x: number;
+  y: number;
+  /** Lo que le queda. */
+  amount: number;
+}
+
 export interface World {
   tick: number;
   rng: RngState;
   map: MapState;
   players: Player[];
   units: Unit[];
+  buildings: Building[];
+  nodes: ResourceNode[];
+  /** Cambia cada vez que se pone o se quita un edificio o nodo (las rejillas de navegación dependen de ellos). */
+  obstacleRevision: number;
+  /** Siguiente id libre, común a unidades, edificios y nodos. */
   nextId: number;
   /** Niebla de guerra; null si el mapa la tiene desactivada. */
   fog: FogState | null;
@@ -91,6 +120,8 @@ export interface WorldOptions {
   map: MapState;
   players: PlayerSetup[];
   units?: UnitSpawn[];
+  buildings?: BuildingSpawn[];
+  nodes?: NodeSpawn[];
   /** Niebla de guerra (activada por defecto). */
   fog?: boolean;
 }
@@ -105,11 +136,18 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
       resources: { ...(p.resources ?? rules.economy?.startingResources ?? {}) },
     })),
     units: [],
+    buildings: [],
+    nodes: [],
+    obstacleRevision: 0,
     nextId: 1,
     fog: null,
     pathQueue: [],
   };
   if (options.fog !== false) world.fog = createFog(world);
+  // Primero lo que ocupa casillas: las unidades no pueden empezar encima.
+  const owners = new Int32Array(world.map.width * world.map.height);
+  for (const spawn of options.buildings ?? []) placeBuilding(world, rules, spawn, owners);
+  for (const spawn of options.nodes ?? []) placeNode(world, rules, spawn, owners);
   for (const spawn of options.units ?? []) spawnUnit(world, rules, spawn);
   updateFog(world, rules);
   return world;
@@ -123,8 +161,8 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
   }
   const x = clampToMap(spawn.x, world.map.width);
   const y = clampToMap(spawn.y, world.map.height);
-  if (!isPassable(world.map, rules, type.domain, x, y)) {
-    throw new Error(`No se puede colocar ${spawn.kind} en (${x}, ${y}): terreno no transitable`);
+  if (!passableTile(navGrid(world, rules, type.domain), Math.floor(x), Math.floor(y))) {
+    throw new Error(`No se puede colocar ${spawn.kind} en (${x}, ${y}): casilla no transitable`);
   }
   const unit: Unit = {
     id: world.nextId++,

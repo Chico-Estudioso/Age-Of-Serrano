@@ -1,4 +1,4 @@
-import { type Catalog, COMMAND_KEYS, type CommandKey } from '../data/catalog';
+import { type Catalog, COMMAND_KEYS, type CommandKey, kindName } from '../data/catalog';
 import { populationCap, populationUsed, stock } from '../sim/economy';
 import type { Rules } from '../sim/rules';
 import type { World } from '../sim/world';
@@ -25,7 +25,7 @@ export interface UnitGroupView {
 export type SelectionView =
   | { type: 'none' }
   | { type: 'single'; id: number; kind: string; name: string; owner: number; stats: StatView[] }
-  | { type: 'group'; total: number; groups: UnitGroupView[] };
+  | { type: 'group'; total: number; onlyUnits: boolean; groups: UnitGroupView[] };
 
 export interface CommandView {
   key: CommandKey;
@@ -61,6 +61,8 @@ export function hudModel(
 ): HudModel {
   const ids = new Set(selected);
   const units = world.units.filter((u) => ids.has(u.id));
+  const buildings = world.buildings.filter((b) => ids.has(b.id));
+  const nodes = world.nodes.filter((n) => ids.has(n.id));
   const player = world.players.find((p) => p.id === viewer);
   return {
     resources: catalog.resources.map((r) => ({
@@ -69,16 +71,60 @@ export function hudModel(
     })),
     population: {
       used: populationUsed(world, rules, viewer),
-      cap: populationCap(rules),
+      cap: populationCap(world, rules, viewer),
     },
-    selection: selectionView(units, catalog),
+    selection: selectionView(units, buildings, nodes, catalog),
     commands: commandSlots(units, catalog, available),
   };
 }
 
-function selectionView(units: World['units'], catalog: Catalog): SelectionView {
-  if (units.length === 0) return { type: 'none' };
-  if (units.length === 1) {
+function selectionView(
+  units: World['units'],
+  buildings: World['buildings'],
+  nodes: World['nodes'],
+  catalog: Catalog,
+): SelectionView {
+  const total = units.length + buildings.length + nodes.length;
+  if (total === 0) return { type: 'none' };
+  if (total === 1 && buildings.length === 1) {
+    const building = buildings[0]!;
+    const type = catalog.buildings[building.kind];
+    const stats: StatView[] = [];
+    if (type?.population) stats.push({ label: 'Población', value: `+${type.population}` });
+    if (type?.dropSite.length) {
+      const names = type.dropSite.map(
+        (id) => catalog.resources.find((r) => r.id === id)?.name ?? id,
+      );
+      const list = names.map((name, k) => (k === 0 ? name : name.toLowerCase())).join(', ');
+      stats.push({ label: 'Se deja', value: list });
+    }
+    return {
+      type: 'single',
+      id: building.id,
+      kind: building.kind,
+      name: kindName(catalog, building.kind),
+      owner: building.owner,
+      stats,
+    };
+  }
+  if (total === 1 && nodes.length === 1) {
+    const node = nodes[0]!;
+    const resource = catalog.nodes[node.kind]?.resource ?? '';
+    return {
+      type: 'single',
+      id: node.id,
+      kind: node.kind,
+      name: kindName(catalog, node.kind),
+      owner: 0,
+      stats: [
+        {
+          label: catalog.resources.find((r) => r.id === resource)?.name ?? resource,
+          value: String(Math.floor(node.amount)),
+        },
+      ],
+    };
+  }
+  if (total === 1) {
     const unit = units[0]!;
     const type = catalog.units[unit.kind];
     return {
@@ -95,24 +141,30 @@ function selectionView(units: World['units'], catalog: Catalog): SelectionView {
         : [],
     };
   }
-  // Un grupo por tipo, en el orden del catálogo.
-  const order = Object.keys(catalog.units);
+  // Un grupo por tipo, en el orden del catálogo: unidades, edificios y nodos.
+  const order = [
+    ...Object.keys(catalog.units),
+    ...Object.keys(catalog.buildings),
+    ...Object.keys(catalog.nodes),
+  ];
   const groups = new Map<string, UnitGroupView>();
-  for (const unit of units) {
-    const group = groups.get(unit.kind);
+  const things = [...units, ...buildings, ...nodes.map((n) => ({ kind: n.kind, owner: 0 }))];
+  for (const thing of things) {
+    const group = groups.get(thing.kind);
     if (group) group.count++;
     else {
-      groups.set(unit.kind, {
-        kind: unit.kind,
-        name: catalog.units[unit.kind]?.name ?? unit.kind,
-        owner: unit.owner,
+      groups.set(thing.kind, {
+        kind: thing.kind,
+        name: kindName(catalog, thing.kind),
+        owner: thing.owner,
         count: 1,
       });
     }
   }
   return {
     type: 'group',
-    total: units.length,
+    total,
+    onlyUnits: units.length === total,
     groups: [...groups.values()].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind)),
   };
 }

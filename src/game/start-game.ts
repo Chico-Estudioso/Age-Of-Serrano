@@ -1,5 +1,5 @@
 import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
-import { CATALOG, rulesFrom } from '../data/catalog';
+import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
 import { mapToWorldOptions, parseMap } from '../data/map-format';
 import prueba from '../data/maps/prueba.json';
 import { TEAMS } from '../data/teams';
@@ -10,13 +10,16 @@ import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
 import { SelectionBox } from '../render/selection-box';
-import { LayeredSprite } from '../render/layered-sprite';
+import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
+import { StructuresView } from '../render/structures-view';
 import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
-import { isVisibleTo, visibilityAt } from '../sim/fog';
+import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/fog';
+import { navGrid, passableTile } from '../sim/nav';
+import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
 import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
-import { createWorld } from '../sim/world';
+import { createWorld, spawnUnit } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
@@ -24,6 +27,7 @@ import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { hudModel } from './hud-model';
+import type { SpriteBounds } from './selection';
 import { GameSession } from './session';
 import { stressCountFrom, stressSpawns } from './stress';
 
@@ -60,23 +64,32 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
 
   const map = parseMap(prueba);
   const rules = rulesFrom(CATALOG);
-  const options = mapToWorldOptions(map, 2026);
+  const created = createWorld(mapToWorldOptions(map, 2026), rules);
   // ?estres=N añade N unidades para medir el rendimiento (docs/IPAD_CHECKLIST.md).
   const stress = stressCountFrom(location.search);
   if (stress > 0) {
-    const players = options.players.map((p) => p.id);
-    options.units = [
-      ...(options.units ?? []),
-      ...stressSpawns(options.map, rules, players, stress),
-    ];
+    const grid = navGrid(created, rules, 'land');
+    const free = (x: number, y: number) => passableTile(grid, Math.floor(x), Math.floor(y));
+    const players = created.players.map((p) => p.id);
+    for (const spawn of stressSpawns(map.width, map.height, free, players, stress)) {
+      spawnUnit(created, rules, spawn);
+    }
   }
-  const session = new GameSession(createWorld(options, rules), rules);
+  const session = new GameSession(created, rules);
   const debug = new DebugOverlay(
     byIdOrThrow('debug'),
     stress > 0 || new URLSearchParams(location.search).has('debug'),
   );
 
-  const spriteIds = [...new Set(Object.values(CATALOG.units).map((u) => u.sprite))];
+  const spriteIds = [
+    ...new Set(
+      [
+        ...Object.values(CATALOG.units),
+        ...Object.values(CATALOG.buildings),
+        ...Object.values(CATALOG.nodes),
+      ].map((k) => k.sprite),
+    ),
+  ];
   const sheets: Record<string, Spritesheet> = {};
   for (const id of spriteIds) {
     const sheet = await Assets.load<Spritesheet>(`art/${id}.json`);
@@ -91,16 +104,25 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     ]),
   );
   const teamColor = Object.fromEntries(TEAMS.map((t) => [t.id, t.color]));
-  const spriteOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.sprite]));
+  const spriteOf = Object.fromEntries(
+    [
+      ...Object.values(CATALOG.units),
+      ...Object.values(CATALOG.buildings),
+      ...Object.values(CATALOG.nodes),
+    ].map((k) => [k.id, k.sprite]),
+  );
   const colorOf = Object.fromEntries(
     session.world.players.map((p) => [p.id, teamColor[p.team] ?? '#ffffff']),
   );
 
   const world = new Container();
   const terrain = new TerrainView(session.world.map, looks);
-  const units = new UnitsView({ sheets, spriteOf, colorOf });
+  // Unidades, edificios y recursos en la misma capa, ordenados por profundidad.
+  const objects = new Container({ sortableChildren: true });
+  const units = new UnitsView({ sheets, spriteOf, colorOf }, objects);
+  const structures = new StructuresView({ sheets, spriteOf, colorOf }, objects);
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
-  world.addChild(terrain, markers, units);
+  world.addChild(terrain, markers, objects);
   const box = new SelectionBox();
   box.hide();
   app.stage.addChild(world, box);
@@ -125,7 +147,13 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
 
   // El jugador que mira es el primero del mapa.
   const viewer = session.world.players[0]?.id ?? 1;
-  const controller = new Controller(session, camera, viewer);
+  // Lo que se ve de cada sprite (meta.bounds del atlas), para tocar edificios y recursos.
+  const boundsOf = (kind: string): SpriteBounds | null => {
+    const sheet = sheets[kindSprite(CATALOG, kind)];
+    const bounds = sheet ? (atlasMeta(sheet).bounds ?? null) : null;
+    return bounds && bounds.w > 0 ? bounds : null;
+  };
+  const controller = new Controller(session, camera, viewer, boundsOf);
 
   // Retratos del HUD: el propio sprite en reposo, con el color del dueño, pintado una vez.
   const portraits = new Map<string, string | null>();
@@ -137,7 +165,8 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       let url: string | null = null;
       if (sheet) {
         const sprite = new LayeredSprite(sheet, spriteId, colorOf[owner] ?? '#ffffff');
-        sprite.play('reposo', 'S');
+        const anims = Object.keys(atlasMeta(sheet).fps);
+        sprite.play(anims.includes('reposo') ? 'reposo' : (anims[0] ?? 'reposo'), 'S');
         const canvas = app.renderer.extract.canvas(sprite) as HTMLCanvasElement;
         url = canvas.toDataURL();
         sprite.destroy({ children: true });
@@ -187,6 +216,23 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       4
     );
   };
+  // Casillas de los recursos con su color en el minimapa; se rehace al cambiar los nodos.
+  let nodeColors = new Map<number, readonly [number, number, number]>();
+  let nodeRevision = -1;
+  const refreshNodeColors = (): void => {
+    if (nodeRevision === session.world.obstacleRevision) return;
+    nodeRevision = session.world.obstacleRevision;
+    nodeColors = new Map();
+    for (const node of session.world.nodes) {
+      const color = CATALOG.nodes[node.kind]?.color;
+      if (!color) continue;
+      const rgb = hexToRgb(color).map((c) => c * 255) as [number, number, number];
+      const f = nodeFootprint(rules, node);
+      for (let j = f.y; j < f.y + f.h; j++) {
+        for (let i = f.x; i < f.x + f.w; i++) nodeColors.set(i + j * map.width, rgb);
+      }
+    }
+  };
   const minimapDots: MinimapDot[] = [];
   const gestures = new GestureRecognizer();
   const input = attachDomInput(
@@ -222,6 +268,15 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     },
   );
 
+  const footprintExplored = (f: { x: number; y: number; w: number; h: number }): boolean => {
+    for (let j = f.y; j < f.y + f.h; j++) {
+      for (let i = f.x; i < f.x + f.w; i++) {
+        if (visibilityAt(session.world, viewer, i, j) !== HIDDEN) return true;
+      }
+    }
+    return false;
+  };
+
   // La niebla se repinta 5 veces por segundo.
   const levels = new Uint8Array(map.width * map.height);
   let fogTimer = 0;
@@ -232,11 +287,14 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       }
     }
     terrain.applyFog(levels);
+    refreshNodeColors();
     minimap.setTerrain(
       terrainPixels(
         map.width,
         map.height,
-        (i, j) => terrainRgb[tileAt(session.world.map, i, j)] ?? [0, 0, 0],
+        (i, j) =>
+          nodeColors.get(i + j * map.width) ??
+          terrainRgb[tileAt(session.world.map, i, j)] ?? [0, 0, 0],
         tileHeight,
         levels,
         minimapPixels,
@@ -272,6 +330,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     const alpha = session.advance(ticker.deltaMS);
     controller.update(ticker.deltaMS);
     units.sync(session.world, alpha, viewer, controller.selection);
+    structures.sync(session.world, rules, viewer, controller.selection);
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
     if (controller.box) {
       const b = controller.box;
@@ -286,6 +345,19 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     }
 
     minimapDots.length = 0;
+    for (const b of session.world.buildings) {
+      const f = buildingFootprint(rules, b);
+      if (b.owner !== viewer && !footprintExplored(f)) continue;
+      const c = footprintCenter(f);
+      const p = mapToWorld(c.x, c.y);
+      minimapDots.push({
+        wx: p.x,
+        wy: p.y,
+        color: colorOf[b.owner] ?? '#ffffff',
+        selected: controller.selection.has(b.id),
+        size: f.w + 2,
+      });
+    }
     for (const u of session.world.units) {
       if (u.owner !== viewer && !isVisibleTo(session.world, viewer, u.x, u.y)) continue;
       const p = mapToWorld(u.x, u.y);
@@ -330,6 +402,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     if (host.dataset.moving !== String(moving)) host.dataset.moving = String(moving);
   });
   units.sync(session.world, 0, viewer, controller.selection);
+  structures.sync(session.world, rules, viewer, controller.selection);
   refreshFog();
 
   return session;

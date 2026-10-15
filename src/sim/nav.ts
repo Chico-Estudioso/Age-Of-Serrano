@@ -1,9 +1,12 @@
 import type { Domain, Rules } from './rules';
+import { occupancy } from './structures';
 import { tileAt, type MapState } from './terrain';
+import type { World } from './world';
 
 /**
- * Rejilla de navegación de un dominio (tierra o agua), derivada del mapa y las
- * reglas. No forma parte del estado de la partida: se recalcula cuando hace falta.
+ * Rejilla de navegación de un dominio (tierra o agua), derivada del mapa, los
+ * edificios y nodos, y las reglas. No forma parte del estado de la partida: se
+ * recalcula cuando hace falta.
  */
 export interface NavGrid {
   width: number;
@@ -25,34 +28,58 @@ export interface NavGrid {
 interface CacheEntry {
   rows: readonly string[];
   terrains: Rules['terrains'];
+  obstacles: number;
   grids: Partial<Record<Domain, NavGrid>>;
 }
 
 const cache = new WeakMap<MapState, CacheEntry>();
 
-/** Rejilla de navegación del mapa para un dominio, cacheada mientras el terreno no cambie. */
-export function navGrid(map: MapState, rules: Rules, domain: Domain): NavGrid {
+/**
+ * Rejilla de navegación de la partida para un dominio, cacheada mientras no
+ * cambien el terreno ni los edificios y nodos.
+ */
+export function navGrid(world: World, rules: Rules, domain: Domain): NavGrid {
+  const map = world.map;
   let entry = cache.get(map);
-  if (!entry || entry.terrains !== rules.terrains || !sameRows(entry.rows, map.terrain)) {
-    entry = { rows: [...map.terrain], terrains: rules.terrains, grids: {} };
+  if (
+    !entry ||
+    entry.terrains !== rules.terrains ||
+    entry.obstacles !== world.obstacleRevision ||
+    !sameRows(entry.rows, map.terrain)
+  ) {
+    entry = {
+      rows: [...map.terrain],
+      terrains: rules.terrains,
+      obstacles: world.obstacleRevision,
+      grids: {},
+    };
     cache.set(map, entry);
   }
   let grid = entry.grids[domain];
   if (!grid) {
-    grid = buildNavGrid(map, rules, domain);
+    const blocked =
+      world.buildings.length + world.nodes.length > 0 ? occupancy(world, rules) : null;
+    grid = buildNavGrid(map, rules, domain, blocked);
     entry.grids[domain] = grid;
   }
   return grid;
 }
 
-export function buildNavGrid(map: MapState, rules: Rules, domain: Domain): NavGrid {
+/** Rejilla de un mapa; `blocked` marca (distinto de 0) las casillas ocupadas por edificios o nodos. */
+export function buildNavGrid(
+  map: MapState,
+  rules: Rules,
+  domain: Domain,
+  blocked: ArrayLike<number> | null = null,
+): NavGrid {
   const { width, height } = map;
   const passable = new Uint8Array(width * height);
   for (let j = 0; j < height; j++) {
     for (let i = 0; i < width; i++) {
+      const n = i + j * width;
       const terrain = rules.terrains[tileAt(map, i, j)];
       const ok = terrain ? (domain === 'land' ? terrain.land : terrain.water) : false;
-      passable[i + j * width] = ok ? 1 : 0;
+      passable[n] = ok && !blocked?.[n] ? 1 : 0;
     }
   }
   const framed = new Uint8Array((width + 2) * (height + 2));

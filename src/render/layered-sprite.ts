@@ -6,6 +6,8 @@ export interface AtlasMeta {
   directions: string[];
   mirrored: Record<string, string>;
   fps: Record<string, number>;
+  /** Lo que se ve en algún fotograma, respecto al punto de apoyo (px). */
+  bounds?: { x: number; y: number; w: number; h: number };
 }
 
 export function atlasMeta(sheet: Spritesheet): AtlasMeta {

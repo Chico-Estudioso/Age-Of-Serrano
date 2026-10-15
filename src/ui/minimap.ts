@@ -7,12 +7,14 @@ export interface MinimapCallbacks {
   onOrder(wx: number, wy: number): void;
 }
 
-/** Un punto del minimapa: una unidad, en píxeles de mundo. */
+/** Un punto del minimapa: una unidad o un edificio, en píxeles de mundo. */
 export interface MinimapDot {
   wx: number;
   wy: number;
   color: string;
   selected: boolean;
+  /** Lado en puntos (3 si no se da; más grande para los edificios). */
+  size?: number;
 }
 
 /** Rectángulo que ve la cámara, en píxeles de mundo. */
@@ -99,8 +101,10 @@ export class Minimap {
     ctx.setTransform(d, 0, 0, d, 0, 0);
     for (const dot of dots) {
       const p = this.geometry.toMinimap(dot.wx, dot.wy);
+      const size = dot.size ?? 3;
+      const half = Math.floor(size / 2);
       ctx.fillStyle = dot.selected ? '#ffffff' : dot.color;
-      ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 3, 3);
+      ctx.fillRect(Math.round(p.x) - half, Math.round(p.y) - half, size, size);
     }
     const p0 = this.geometry.toMinimap(view.x0, view.y0);
     const p1 = this.geometry.toMinimap(view.x1, view.y1);

@@ -137,7 +137,7 @@ export class Hud {
       return;
     }
     const title = element('h2', 'hud-name');
-    title.textContent = `${view.total} unidades`;
+    title.textContent = `${view.total} ${view.onlyUnits ? 'unidades' : 'seleccionados'}`;
     const groups = element('div', 'hud-groups');
     for (const group of view.groups) {
       const button = element('button', 'hud-group');

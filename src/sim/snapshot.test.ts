@@ -93,4 +93,21 @@ describe('guardar y cargar el estado', () => {
       resources: {},
     });
   });
+
+  it('una partida de la versión 3 se carga sin edificios ni nodos', () => {
+    const old: Record<string, unknown> = { ...serializeWorld(newWorld()).world };
+    delete old.buildings;
+    delete old.nodes;
+    delete old.obstacleRevision;
+    const v3 = {
+      format: 'age-of-serrano/partida',
+      version: 3,
+      world: old,
+    } as unknown as WorldSnapshot;
+    const world = restoreWorld(v3);
+    expect(world.buildings).toEqual([]);
+    expect(world.nodes).toEqual([]);
+    expect(world.obstacleRevision).toBe(0);
+    step(world, RULES);
+  });
 });

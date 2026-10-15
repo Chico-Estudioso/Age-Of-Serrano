@@ -115,6 +115,8 @@ export function packAsset(
   const directions = storedDirections(asset, config, artDir);
   const anchor = { x: asset.anchor[0], y: asset.anchor[1] };
   const cells: [string, Rgba][] = [];
+  // Rectángulo con todo lo que se ve en algún fotograma, en píxeles de la celda.
+  const seen = { x0: cellW, y0: cellH, x1: -1, y1: -1 };
   let drawn = 0;
   const warnings: string[] = [];
   const animations: Record<string, string[]> = {};
@@ -141,6 +143,8 @@ export function packAsset(
       const teamFrames: string[] = [];
       for (let frame = 0; frame < spec.frames; frame++) {
         const { base, team } = splitFrame(sheet, frame, cellW, cellH, ramp);
+        growBounds(seen, base);
+        growBounds(seen, team);
         cells.push([`${key}/${frame}`, base], [`${key}/${frame}/equipo`, team]);
         baseFrames.push(`${key}/${frame}`);
         teamFrames.push(`${key}/${frame}/equipo`);
@@ -191,6 +195,17 @@ export function packAsset(
       ([target, source]) => !directions.includes(target) && directions.includes(source),
     ),
   );
+  // Lo que se ve, respecto al punto de apoyo (para saber qué se toca); si se refleja, a los dos lados.
+  let bounds = { x: 0, y: 0, w: 0, h: 0 };
+  if (seen.x1 >= 0) {
+    const ox = anchor.x * cellW;
+    const oy = anchor.y * cellH;
+    let left = seen.x0 - ox;
+    let right = seen.x1 + 1 - ox;
+    if (Object.keys(mirrored).length > 0)
+      [left, right] = [Math.min(left, -right), Math.max(right, -left)];
+    bounds = { x: left, y: seen.y0 - oy, w: right - left, h: seen.y1 + 1 - seen.y0 };
+  }
   return {
     image: atlas,
     drawn,
@@ -206,10 +221,23 @@ export function packAsset(
         scale: '1',
         directions,
         mirrored,
+        bounds,
         fps: Object.fromEntries(Object.entries(asset.animations).map(([a, s]) => [a, s.fps])),
       },
     },
   };
+}
+
+function growBounds(seen: { x0: number; y0: number; x1: number; y1: number }, image: Rgba): void {
+  for (let y = 0; y < image.height; y++) {
+    for (let x = 0; x < image.width; x++) {
+      if (image.data[(y * image.width + x) * 4 + 3] === 0) continue;
+      if (x < seen.x0) seen.x0 = x;
+      if (x > seen.x1) seen.x1 = x;
+      if (y < seen.y0) seen.y0 = y;
+      if (y > seen.y1) seen.y1 = y;
+    }
+  }
 }
 
 /** Empaqueta todos los assets de `root/art` en `outDir`. Devuelve un resumen por asset. */

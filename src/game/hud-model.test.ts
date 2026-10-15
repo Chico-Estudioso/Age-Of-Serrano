@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildCatalog, CATALOG } from '../data/catalog';
+import { placeBuilding, placeNode } from '../sim/structures';
 import { createWorld, type World } from '../sim/world';
 import { flatMap } from '../sim/terrain';
 import { rulesFrom } from '../data/catalog';
@@ -7,8 +8,9 @@ import { hudModel } from './hud-model';
 
 const rules = rulesFrom(CATALOG);
 
+/** Unidades 1 a 4; después, el centro urbano del jugador 1 (5) y un árbol (6). */
 function world(): World {
-  return createWorld(
+  const w = createWorld(
     {
       seed: 1,
       map: flatMap(10, 10),
@@ -26,6 +28,9 @@ function world(): World {
     },
     rules,
   );
+  placeBuilding(w, rules, { owner: 1, kind: 'centro-urbano', x: 5, y: 3 });
+  placeNode(w, rules, { kind: 'arbol', x: 0, y: 6, amount: 70 });
+  return w;
 }
 
 const onlyStop = (id: string): boolean => id === 'parar';
@@ -38,7 +43,7 @@ describe('modelo del HUD', () => {
       ['Madera', 200],
       ['Comida', 200],
     ]);
-    expect(model.population).toEqual({ used: 3, cap: 10 });
+    expect(model.population).toEqual({ used: 3, cap: 15 });
   });
 
   it('sin selección no hay panel ni órdenes', () => {
@@ -66,7 +71,47 @@ describe('modelo del HUD', () => {
     expect(model.selection).toEqual({
       type: 'group',
       total: 3,
+      onlyUnits: true,
       groups: [{ kind: 'soldado', name: 'Soldado', owner: 1, count: 3 }],
+    });
+  });
+
+  it('un edificio: la población que da y lo que se deja en él, sin órdenes', () => {
+    const model = hudModel(world(), CATALOG, rules, 1, [5], onlyStop);
+    expect(model.selection).toEqual({
+      type: 'single',
+      id: 5,
+      kind: 'centro-urbano',
+      name: 'Centro urbano',
+      owner: 1,
+      stats: [
+        { label: 'Población', value: '+15' },
+        { label: 'Se deja', value: 'Oro, madera, comida' },
+      ],
+    });
+    expect(model.commands.every((c) => c === null)).toBe(true);
+  });
+
+  it('un recurso: lo que le queda', () => {
+    const model = hudModel(world(), CATALOG, rules, 1, [6], onlyStop);
+    expect(model.selection).toMatchObject({
+      type: 'single',
+      name: 'Árbol',
+      owner: 0,
+      stats: [{ label: 'Madera', value: '70' }],
+    });
+  });
+
+  it('unidades y edificios a la vez: un grupo por tipo', () => {
+    const model = hudModel(world(), CATALOG, rules, 1, [1, 5], onlyStop);
+    expect(model.selection).toMatchObject({
+      type: 'group',
+      total: 2,
+      onlyUnits: false,
+      groups: [
+        { kind: 'soldado', count: 1 },
+        { kind: 'centro-urbano', count: 1 },
+      ],
     });
   });
 
@@ -105,7 +150,7 @@ describe('modelo del HUD', () => {
       { id: 'x', name: 'X', key: 'Q' },
       { id: 'y', name: 'Y', key: 'V' },
     ];
-    const catalog = buildCatalog(units, undefined, commands);
+    const catalog = buildCatalog({ units, commands });
     const w = createWorld(
       {
         seed: 1,

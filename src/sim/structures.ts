@@ -1,0 +1,174 @@
+import type { Rules } from './rules';
+import { isPassable } from './terrain';
+import type { Building, Point, ResourceNode, World } from './world';
+
+/** Casillas que ocupa algo: esquina (x, y) de la casilla de menor índice, ancho y alto. */
+export interface Footprint {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface BuildingSpawn {
+  owner: number;
+  kind: string;
+  /** Casilla de la esquina superior (la de menor x e y). */
+  x: number;
+  y: number;
+}
+
+export interface NodeSpawn {
+  kind: string;
+  /** Casilla de la esquina superior (la de menor x e y). */
+  x: number;
+  y: number;
+  /** Cantidad inicial; si no se da, la del tipo de nodo. */
+  amount?: number;
+}
+
+export function buildingFootprint(
+  rules: Rules,
+  building: Pick<Building, 'kind' | 'x' | 'y'>,
+): Footprint {
+  const size = rules.buildings?.[building.kind]?.size ?? [1, 1];
+  return { x: building.x, y: building.y, w: size[0], h: size[1] };
+}
+
+export function nodeFootprint(
+  rules: Rules,
+  node: Pick<ResourceNode, 'kind' | 'x' | 'y'>,
+): Footprint {
+  const size = rules.nodes?.[node.kind]?.size ?? [1, 1];
+  return { x: node.x, y: node.y, w: size[0], h: size[1] };
+}
+
+export function footprintCenter(f: Footprint): Point {
+  return { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+}
+
+interface CacheEntry {
+  revision: number;
+  owners: Int32Array;
+}
+
+const cache = new WeakMap<World['map'], CacheEntry>();
+
+/**
+ * Qué ocupa cada casilla: el id del edificio o nodo (0 si está libre), en el
+ * índice i + j * width. Se recalcula solo cuando cambia `obstacleRevision`.
+ */
+export function occupancy(world: World, rules: Rules): Int32Array {
+  const entry = cache.get(world.map);
+  if (entry && entry.revision === world.obstacleRevision) return entry.owners;
+  const { width, height } = world.map;
+  const owners = new Int32Array(width * height);
+  for (const b of world.buildings) mark(owners, width, height, buildingFootprint(rules, b), b.id);
+  for (const n of world.nodes) mark(owners, width, height, nodeFootprint(rules, n), n.id);
+  cache.set(world.map, { revision: world.obstacleRevision, owners });
+  return owners;
+}
+
+function mark(owners: Int32Array, width: number, height: number, f: Footprint, id: number): void {
+  for (let j = Math.max(0, f.y); j < Math.min(height, f.y + f.h); j++) {
+    for (let i = Math.max(0, f.x); i < Math.min(width, f.x + f.w); i++) owners[i + j * width] = id;
+  }
+}
+
+/** Edificio o nodo que ocupa la casilla (i, j), o null. */
+export function structureAt(
+  world: World,
+  rules: Rules,
+  i: number,
+  j: number,
+): Building | ResourceNode | null {
+  const { width, height } = world.map;
+  if (i < 0 || j < 0 || i >= width || j >= height) return null;
+  const id = occupancy(world, rules)[i + j * width] ?? 0;
+  if (id === 0) return null;
+  return world.buildings.find((b) => b.id === id) ?? world.nodes.find((n) => n.id === id) ?? null;
+}
+
+/**
+ * Por qué no se puede poner algo en esas casillas (en español), o null si se
+ * puede: tiene que caber en el mapa, en tierra y sin pisar otro edificio o nodo.
+ */
+export function placementProblem(
+  world: World,
+  rules: Rules,
+  f: Footprint,
+  owners: Int32Array = occupancy(world, rules),
+): string | null {
+  const { width, height } = world.map;
+  if (f.x < 0 || f.y < 0 || f.x + f.w > width || f.y + f.h > height) return 'se sale del mapa';
+  for (let j = f.y; j < f.y + f.h; j++) {
+    for (let i = f.x; i < f.x + f.w; i++) {
+      if (!isPassable(world.map, rules, 'land', i + 0.5, j + 0.5)) return 'no está en tierra';
+      if (owners[i + j * width] !== 0) return 'pisa otro edificio o nodo';
+    }
+  }
+  return null;
+}
+
+/** Pone un edificio en el mapa. `owners` sirve para colocar muchos seguidos sin recalcular. */
+export function placeBuilding(
+  world: World,
+  rules: Rules,
+  spawn: BuildingSpawn,
+  owners?: Int32Array,
+): Building {
+  if (!rules.buildings?.[spawn.kind])
+    throw new Error(`Tipo de edificio desconocido: ${spawn.kind}`);
+  if (!world.players.some((p) => p.id === spawn.owner)) {
+    throw new Error(`Jugador desconocido: ${spawn.owner}`);
+  }
+  const f = buildingFootprint(rules, spawn);
+  const grid = owners ?? occupancy(world, rules);
+  const problem = placementProblem(world, rules, f, grid);
+  if (problem) throw new Error(`No se puede poner ${spawn.kind} en (${f.x}, ${f.y}): ${problem}`);
+  const building: Building = {
+    id: world.nextId++,
+    owner: spawn.owner,
+    kind: spawn.kind,
+    x: f.x,
+    y: f.y,
+  };
+  world.buildings.push(building);
+  mark(grid, world.map.width, world.map.height, f, building.id);
+  world.obstacleRevision++;
+  return building;
+}
+
+/** Pone un nodo de recurso en el mapa. `owners` sirve para colocar muchos seguidos sin recalcular. */
+export function placeNode(
+  world: World,
+  rules: Rules,
+  spawn: NodeSpawn,
+  owners?: Int32Array,
+): ResourceNode {
+  const type = rules.nodes?.[spawn.kind];
+  if (!type) throw new Error(`Tipo de nodo desconocido: ${spawn.kind}`);
+  const f = nodeFootprint(rules, spawn);
+  const grid = owners ?? occupancy(world, rules);
+  const problem = placementProblem(world, rules, f, grid);
+  if (problem) throw new Error(`No se puede poner ${spawn.kind} en (${f.x}, ${f.y}): ${problem}`);
+  const node: ResourceNode = {
+    id: world.nextId++,
+    kind: spawn.kind,
+    x: f.x,
+    y: f.y,
+    amount: spawn.amount ?? type.amount,
+  };
+  world.nodes.push(node);
+  mark(grid, world.map.width, world.map.height, f, node.id);
+  world.obstacleRevision++;
+  return node;
+}
+
+/** Quita un nodo del mapa (agotado): sus casillas quedan libres. */
+export function removeNode(world: World, id: number): void {
+  const index = world.nodes.findIndex((n) => n.id === id);
+  if (index < 0) return;
+  world.nodes.splice(index, 1);
+  world.obstacleRevision++;
+}

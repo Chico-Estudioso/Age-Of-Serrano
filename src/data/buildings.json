@@ -1,0 +1,35 @@
+[
+  {
+    "id": "centro-urbano",
+    "name": "Centro urbano",
+    "size": [3, 3],
+    "sight": 8,
+    "population": 15,
+    "dropSite": ["oro", "madera", "comida"],
+    "sprite": "centro-urbano"
+  },
+  {
+    "id": "casa",
+    "name": "Casa",
+    "size": [2, 2],
+    "sight": 3,
+    "population": 10,
+    "sprite": "casa"
+  },
+  {
+    "id": "almacen",
+    "name": "Almacén",
+    "size": [2, 2],
+    "sight": 4,
+    "dropSite": ["madera", "oro"],
+    "sprite": "almacen"
+  },
+  {
+    "id": "granero",
+    "name": "Granero",
+    "size": [2, 2],
+    "sight": 4,
+    "dropSite": ["comida"],
+    "sprite": "granero"
+  }
+]

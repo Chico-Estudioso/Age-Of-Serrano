@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canAfford, earn, populationCap, populationUsed, spend, stock } from './economy';
 import type { Rules } from './rules';
 import { flatMap } from './terrain';
+import { placeBuilding } from './structures';
 import { createWorld } from './world';
 
 const RULES: Rules = {
@@ -10,7 +11,10 @@ const RULES: Rules = {
     elefante: { id: 'elefante', speed: 1, sight: 4, radius: 0.5, domain: 'land', population: 3 },
   },
   terrains: { h: { id: 'hierba', land: true, water: false } },
-  economy: { startingResources: { oro: 50, madera: 100 }, basePopulationCap: 10, maxPopulation: 8 },
+  economy: { startingResources: { oro: 50, madera: 100 }, basePopulationCap: 2, maxPopulation: 30 },
+  buildings: {
+    casa: { id: 'casa', size: [2, 2], sight: 2, population: 10, dropSite: [] },
+  },
 };
 
 function world() {
@@ -58,11 +62,21 @@ describe('economía', () => {
     expect(stock(me, 'comida')).toBe(15);
   });
 
-  it('cuenta la población por plazas y respeta el máximo absoluto', () => {
+  it('cuenta la población por plazas', () => {
     const w = world();
     expect(populationUsed(w, RULES, 1)).toBe(4);
     expect(populationUsed(w, RULES, 2)).toBe(1);
-    expect(populationCap(RULES)).toBe(8);
-    expect(populationCap({ ...RULES, economy: undefined })).toBe(Infinity);
+  });
+
+  it('la población máxima es la base más la de los edificios propios, sin pasar del máximo', () => {
+    const w = world();
+    expect(populationCap(w, RULES, 1)).toBe(2);
+    placeBuilding(w, RULES, { owner: 1, kind: 'casa', x: 5, y: 1 });
+    placeBuilding(w, RULES, { owner: 2, kind: 'casa', x: 5, y: 5 });
+    expect(populationCap(w, RULES, 1)).toBe(12);
+    placeBuilding(w, RULES, { owner: 1, kind: 'casa', x: 1, y: 5 });
+    placeBuilding(w, RULES, { owner: 1, kind: 'casa', x: 1, y: 7 });
+    expect(populationCap(w, RULES, 1)).toBe(30);
+    expect(populationCap(w, { ...RULES, economy: undefined }, 1)).toBe(Infinity);
   });
 });
