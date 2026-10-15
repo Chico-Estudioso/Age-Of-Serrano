@@ -5,11 +5,17 @@ import { orderMove } from './movement';
 import { navGrid, passableTile } from './nav';
 import type { Rules } from './rules';
 import { buildingFootprint, footprintCenter } from './structures';
+import { hasTech, isResearching, missingRequirements } from './techs';
 import { clampToMap } from './terrain';
 import { type Building, type RallyPoint, spawnUnit, type Unit, type World } from './world';
 
-/** Unidades que caben en la cola de un edificio. */
+/** Unidades y tecnologías que caben en la cola de un edificio. */
 export const MAX_QUEUE = 5;
+
+/** Lo que cuesta algo de la cola: una unidad o una tecnología. */
+function queuedCost(rules: Rules, id: string): Readonly<Record<string, number>> {
+  return rules.units[id]?.cost ?? rules.techs?.[id]?.cost ?? {};
+}
 
 /** ¿Por qué no se puede poner esa unidad en la cola? (en español), o null si se puede. */
 export function trainProblem(
@@ -43,7 +49,43 @@ export function queueTraining(
   building.queue.push(kind);
 }
 
-/** Quita una unidad de la cola y devuelve lo que costó. */
+/** ¿Por qué no se puede investigar esa tecnología ahí? (en español), o null si se puede. */
+export function researchProblem(
+  world: World,
+  rules: Rules,
+  player: number,
+  building: Building,
+  tech: string,
+): string | null {
+  if (building.owner !== player) return 'el edificio no es tuyo';
+  if (!building.built) return 'aún está en construcción';
+  const type = rules.techs?.[tech];
+  if (!type || type.building !== building.kind) return 'aquí no se investiga';
+  if (hasTech(world, player, tech)) return 'ya está investigada';
+  if (isResearching(world, player, tech)) return 'ya se está investigando';
+  if (missingRequirements(world, rules, player, tech).length > 0) return 'antes hace falta otra';
+  if (building.queue.length >= MAX_QUEUE) return 'la cola está llena';
+  const owner = world.players.find((p) => p.id === player);
+  if (!owner || !canAfford(owner, type.cost ?? {})) return 'faltan recursos';
+  return null;
+}
+
+/** Cobra la tecnología y la pone al final de la cola del edificio, si se puede. */
+export function queueResearch(
+  world: World,
+  rules: Rules,
+  player: number,
+  buildingId: number,
+  tech: string,
+): void {
+  const building = world.buildings.find((b) => b.id === buildingId);
+  if (!building || researchProblem(world, rules, player, building, tech)) return;
+  const owner = world.players.find((p) => p.id === player)!;
+  spend(owner, rules.techs?.[tech]?.cost ?? {});
+  building.queue.push(tech);
+}
+
+/** Quita una unidad o una tecnología de la cola y devuelve lo que costó. */
 export function cancelTraining(
   world: World,
   rules: Rules,
@@ -59,7 +101,7 @@ export function cancelTraining(
   if (index === 0) building.progress = 0;
   const owner = world.players.find((p) => p.id === player);
   if (!owner) return;
-  for (const [resource, amount] of Object.entries(rules.units[kind]?.cost ?? {})) {
+  for (const [resource, amount] of Object.entries(queuedCost(rules, kind))) {
     earn(owner, resource, amount);
   }
 }
@@ -94,10 +136,11 @@ function sendToRally(world: World, rules: Rules, unit: Unit, rally: RallyPoint):
   }
 }
 
-/** ¿Hay plazas de población para la primera unidad de la cola? */
+/** ¿Hay plazas de población para lo primero de la cola? (una tecnología no ocupa) */
 export function hasRoomFor(world: World, rules: Rules, building: Building): boolean {
   const kind = building.queue[0];
   if (kind === undefined) return false;
+  if (rules.techs?.[kind]) return true;
   const needed = rules.units[kind]?.population ?? 1;
   return (
     populationUsed(world, rules, building.owner) + needed <=
@@ -106,14 +149,24 @@ export function hasRoomFor(world: World, rules: Rules, building: Building): bool
 }
 
 /**
- * Avanza el entrenamiento de la primera unidad de cada cola; solo avanza si hay
- * población para ella ("necesitas más casas"). Al terminar, sale por la casilla
- * libre más cercana al frente del edificio.
+ * Avanza lo primero de cada cola. Una unidad solo avanza si hay población para
+ * ella ("necesitas más casas") y al terminar sale por la casilla libre más cercana
+ * al frente del edificio; una tecnología, al terminar, pasa a ser del jugador.
  */
 export function updateProduction(world: World, rules: Rules): void {
   for (const building of world.buildings) {
     const kind = building.queue[0];
     if (kind === undefined || !building.built) continue;
+    const tech = rules.techs?.[kind];
+    if (tech) {
+      building.progress += 1 / SIM_TICKS_PER_SECOND;
+      if (building.progress + 1e-9 < tech.researchTime) continue;
+      const owner = world.players.find((p) => p.id === building.owner);
+      if (owner && !owner.techs.includes(kind)) owner.techs.push(kind);
+      building.queue.shift();
+      building.progress = 0;
+      continue;
+    }
     const type = rules.units[kind];
     if (!type?.trainTime) {
       building.queue.shift();

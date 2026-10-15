@@ -1,0 +1,51 @@
+[
+  {
+    "id": "hacha-doble",
+    "name": "Hacha de doble filo",
+    "building": "almacen",
+    "icon": "madera",
+    "cost": { "comida": 100, "madera": 50 },
+    "researchTime": 25,
+    "effects": [{ "type": "gatherRate", "resource": "madera", "multiply": 1.15 }]
+  },
+  {
+    "id": "sierra-arco",
+    "name": "Sierra de arco",
+    "building": "almacen",
+    "icon": "madera",
+    "requires": ["hacha-doble"],
+    "cost": { "comida": 150, "madera": 100 },
+    "researchTime": 35,
+    "effects": [{ "type": "gatherRate", "resource": "madera", "multiply": 1.15 }]
+  },
+  {
+    "id": "pico-minero",
+    "name": "Pico de minero",
+    "building": "almacen",
+    "icon": "oro",
+    "cost": { "comida": 100, "madera": 75 },
+    "researchTime": 30,
+    "effects": [{ "type": "gatherRate", "resource": "oro", "multiply": 1.15 }]
+  },
+  {
+    "id": "arado",
+    "name": "Arado",
+    "building": "granero",
+    "icon": "comida",
+    "cost": { "comida": 75, "madera": 100 },
+    "researchTime": 25,
+    "effects": [{ "type": "farmRate", "multiply": 1.2 }]
+  },
+  {
+    "id": "carretilla",
+    "name": "Carretilla",
+    "building": "centro-urbano",
+    "icon": "poblacion",
+    "cost": { "comida": 175, "madera": 50 },
+    "researchTime": 45,
+    "effects": [
+      { "type": "speed", "multiply": 1.1, "units": ["aldeano"] },
+      { "type": "carryCapacity", "add": 3, "units": ["aldeano"] }
+    ]
+  }
+]

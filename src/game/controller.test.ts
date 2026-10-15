@@ -282,6 +282,22 @@ describe('Controller', () => {
       expect(center.queue).toEqual([]);
     });
 
+    it('el botón de investigar pone la tecnología en la cola del centro urbano y se cobra', () => {
+      const { controller, session } = withStructures();
+      controller.selection.set([6]);
+      expect(controller.supports('investigar:carretilla')).toBe(true);
+      const food = session.world.players[0]!.resources.comida!;
+      controller.command('investigar:carretilla');
+      session.advance(50);
+      const center = session.world.buildings.find((b) => b.id === 6)!;
+      expect(center.queue).toEqual(['carretilla']);
+      expect(session.world.players[0]!.resources.comida).toBe(food - 175);
+      controller.cancelTrain(0);
+      session.advance(50);
+      expect(center.queue).toEqual([]);
+      expect(session.world.players[0]!.resources.comida).toBe(food);
+    });
+
     it('construir con el ratón: el fantasma sigue al ratón y el clic pone los cimientos', () => {
       const { controller, session, camera } = withStructures();
       controller.selection.set([7]);

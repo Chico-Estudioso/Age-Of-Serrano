@@ -11,6 +11,7 @@ import {
   REACH,
 } from './reach';
 import type { Rules } from './rules';
+import { carryCapacity, farmRate, gatherRate } from './techs';
 import {
   buildingFootprint,
   footprintCenter,
@@ -73,7 +74,8 @@ export function orderGather(
       retries: 0,
     };
     unit.task = task;
-    if (unit.carry && unit.carry.amount >= gatherer.capacity) startDrop(world, rules, unit, task);
+    if (unit.carry && unit.carry.amount >= carryCapacity(world, rules, unit))
+      startDrop(world, rules, unit, task);
     else approachNode(world, rules, unit, task, node);
   }
   if (others.length > 0) {
@@ -122,7 +124,8 @@ function orderFarm(world: World, rules: Rules, units: readonly Unit[], farm: Bui
       retries: 0,
     };
     unit.task = task;
-    if (unit.carry && unit.carry.amount >= gatherer.capacity) startDrop(world, rules, unit, task);
+    if (unit.carry && unit.carry.amount >= carryCapacity(world, rules, unit))
+      startDrop(world, rules, unit, task);
     else approachFarm(world, rules, unit, farm);
   }
   if (others.length > 0) {
@@ -180,7 +183,8 @@ export function orderHunt(
       retries: 0,
     };
     unit.task = task;
-    if (unit.carry && unit.carry.amount >= gatherer.capacity) startDrop(world, rules, unit, task);
+    if (unit.carry && unit.carry.amount >= carryCapacity(world, rules, unit))
+      startDrop(world, rules, unit, task);
     else orderMove(world, rules, [unit], { x: animal.x, y: animal.y });
   }
   if (others.length > 0) {
@@ -241,12 +245,12 @@ export function updateGathering(world: World, rules: Rules): void {
         unit.carry?.resource === task.resource
           ? unit.carry
           : (unit.carry = { resource: task.resource, amount: 0 });
-      task.progress += (rules.buildings?.[farm.kind]?.farm?.rate ?? 0) / SIM_TICKS_PER_SECOND;
-      while (task.progress >= 1 && carry.amount < gatherer.capacity) {
+      task.progress += farmRate(world, rules, farm) / SIM_TICKS_PER_SECOND;
+      while (task.progress >= 1 && carry.amount < carryCapacity(world, rules, unit)) {
         task.progress -= 1;
         carry.amount += 1;
       }
-      if (carry.amount >= gatherer.capacity) startDrop(world, rules, unit, task);
+      if (carry.amount >= carryCapacity(world, rules, unit)) startDrop(world, rules, unit, task);
       continue;
     }
 
@@ -284,8 +288,12 @@ export function updateGathering(world: World, rules: Rules): void {
         unit.carry?.resource === task.resource
           ? unit.carry
           : (unit.carry = { resource: task.resource, amount: 0 });
-      task.progress += (gatherer.rates[task.resource] ?? 0) / SIM_TICKS_PER_SECOND;
-      while (task.progress >= 1 && carry.amount < gatherer.capacity && node.amount > 0) {
+      task.progress += gatherRate(world, rules, unit, task.resource) / SIM_TICKS_PER_SECOND;
+      while (
+        task.progress >= 1 &&
+        carry.amount < carryCapacity(world, rules, unit) &&
+        node.amount > 0
+      ) {
         task.progress -= 1;
         carry.amount += 1;
         node.amount -= 1;
@@ -294,7 +302,7 @@ export function updateGathering(world: World, rules: Rules): void {
         removeNode(world, node.id);
         nodes.delete(node.id);
       }
-      if (carry.amount >= gatherer.capacity) startDrop(world, rules, unit, task);
+      if (carry.amount >= carryCapacity(world, rules, unit)) startDrop(world, rules, unit, task);
       else if (node.amount <= 0) afterNode(world, rules, unit, task, nodes);
       continue;
     }

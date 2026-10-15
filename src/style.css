@@ -447,6 +447,14 @@ body.started .version {
   height: 100%;
 }
 
+/* Tecnología en la cola: el icono de lo que mejora, a escala entera y nítido. */
+.hud-queue-item .hud-portrait-icon {
+  object-fit: contain;
+  padding: 18%;
+  box-sizing: border-box;
+  image-rendering: pixelated;
+}
+
 /* Barra de progreso de la primera de la cola; en rojo si falta población. */
 .hud-queue-bar {
   position: absolute;

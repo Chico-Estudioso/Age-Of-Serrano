@@ -1,8 +1,15 @@
-import { type Catalog, COMMAND_KEYS, type CommandKey, kindName } from '../data/catalog';
+import {
+  type Catalog,
+  COMMAND_KEYS,
+  type CommandKey,
+  kindName,
+  type TechEffectType,
+} from '../data/catalog';
 import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
-import { hasRoomFor, trainProblem } from '../sim/production';
+import { hasRoomFor, researchProblem, trainProblem } from '../sim/production';
 import type { Rules } from '../sim/rules';
+import { hasTech, missingRequirements } from '../sim/techs';
 import type { BuildTask, GatherTask, World } from '../sim/world';
 
 export interface ResourceView {
@@ -48,7 +55,7 @@ export type SelectionView =
       name: string;
       owner: number;
       stats: StatView[];
-      /** Cola de entrenamiento, si es un edificio propio que entrena. */
+      /** Cola, si es un edificio propio que entrena o investiga. */
       queue?: QueueItemView[];
     }
   | { type: 'group'; total: number; onlyUnits: boolean; groups: UnitGroupView[] };
@@ -65,10 +72,12 @@ export interface CommandView {
   costs?: CostView[];
 }
 
-/** Una unidad en la cola de un edificio. */
+/** Una unidad o una tecnología en la cola de un edificio. */
 export interface QueueItemView {
   kind: string;
   name: string;
+  /** Las tecnologías no tienen retrato: llevan el icono de lo que mejoran. */
+  icon?: string;
   /** De 0 a 1, solo la primera (las demás esperan). */
   progress: number;
   /** La primera no avanza porque no hay población para ella. */
@@ -77,6 +86,8 @@ export interface QueueItemView {
 
 /** Prefijo de las órdenes de entrenar de la botonera de un edificio: `entrenar:<unidad>`. */
 export const TRAIN_PREFIX = 'entrenar:';
+/** Prefijo de las órdenes de investigar de la botonera de un edificio: `investigar:<tecnología>`. */
+export const RESEARCH_PREFIX = 'investigar:';
 /** Prefijo de las órdenes de construir de la botonera de un aldeano: `construir:<edificio>`. */
 export const BUILD_PREFIX = 'construir:';
 /** Mientras se elige dónde construir: poner los cimientos donde está el fantasma, o no construir. */
@@ -162,7 +173,7 @@ export function hudModel(
               catalog,
               commandSlots(units, catalog, available),
             )
-          : trainSlots(world, rules, viewer, buildings, catalog),
+          : buildingSlots(world, rules, viewer, buildings, catalog),
     placement: targeting
       ? targetingHint(targeting)
       : placing
@@ -254,8 +265,15 @@ function withBuildSlots(
   return out;
 }
 
-/** Botonera de un edificio propio: un botón por unidad que entrena, con lo que cuesta. */
-function trainSlots(
+/** Hueco de la botonera donde empiezan las tecnologías de un edificio: la A. */
+const FIRST_TECH_SLOT = 4;
+
+/**
+ * Botonera de un edificio propio: arriba (desde la Q), un botón por unidad que
+ * entrena; abajo (desde la A), uno por tecnología, siempre en el mismo hueco
+ * (las ya investigadas dejan el suyo vacío); en la V, el punto de reunión.
+ */
+function buildingSlots(
   world: World,
   rules: Rules,
   viewer: number,
@@ -264,6 +282,9 @@ function trainSlots(
 ): (CommandView | null)[] {
   const building = buildings.find((b) => b.owner === viewer && b.built);
   const trains = building ? (catalog.buildings[building.kind]?.trains ?? []) : [];
+  const techs = building
+    ? Object.values(catalog.techs).filter((t) => t.building === building.kind)
+    : [];
   return COMMAND_KEYS.map((key, slot) => {
     if (slot === COMMAND_KEYS.length - 1 && trains.length > 0) {
       return {
@@ -274,9 +295,28 @@ function trainSlots(
         enabled: true,
       };
     }
+    if (!building) return null;
+    if (slot >= FIRST_TECH_SLOT) {
+      const tech = techs[slot - FIRST_TECH_SLOT];
+      if (!tech || hasTech(world, viewer, tech.id)) return null;
+      const cost = costText(tech.cost ?? {}, catalog);
+      const missing = missingRequirements(world, rules, viewer, tech.id).map((id) =>
+        kindName(catalog, id),
+      );
+      const before = missing.length > 0 ? `; antes hace falta ${missing.join(' y ')}` : '';
+      return {
+        key,
+        id: `${RESEARCH_PREFIX}${tech.id}`,
+        name: tech.name,
+        help: `investigar (${cost}, ${decimal.format(tech.researchTime)} s): ${effectsText(tech.effects, catalog)}${before}`,
+        detail: cost,
+        costs: costViews(tech.cost ?? {}, catalog),
+        enabled: researchProblem(world, rules, viewer, building, tech.id) === null,
+      };
+    }
     const kind = trains[slot];
     const unit = kind ? catalog.units[kind] : undefined;
-    if (!building || !kind || !unit) return null;
+    if (!kind || !unit) return null;
     const cost = costText(unit.cost ?? {}, catalog);
     return {
       key,
@@ -288,6 +328,32 @@ function trainSlots(
       enabled: trainProblem(world, rules, viewer, building, kind) === null,
     };
   });
+}
+
+/** Lo que hace una tecnología, en pocas palabras: "recoger madera +15 %, granjas +20 %"… */
+export function effectsText(effects: readonly TechEffectType[], catalog: Catalog): string {
+  const percent = (multiply: number) => {
+    const value = Math.round((multiply - 1) * 100);
+    return `${value >= 0 ? '+' : ''}${value} %`;
+  };
+  const of = (units?: readonly string[]) =>
+    units ? ` de ${units.map((id) => kindName(catalog, id).toLowerCase()).join(' y ')}` : '';
+  return effects
+    .map((effect) => {
+      switch (effect.type) {
+        case 'gatherRate': {
+          const resource = catalog.resources.find((r) => r.id === effect.resource);
+          return `recoger ${(resource?.name ?? effect.resource).toLowerCase()}${of(effect.units)} ${percent(effect.multiply)}`;
+        }
+        case 'carryCapacity':
+          return `carga${of(effect.units)} ${effect.add >= 0 ? '+' : ''}${effect.add}`;
+        case 'farmRate':
+          return `granjas ${percent(effect.multiply)}`;
+        case 'speed':
+          return `velocidad${of(effect.units)} ${percent(effect.multiply)}`;
+      }
+    })
+    .join(', ');
 }
 
 /** "50 comida", "60 comida y 20 oro"… */
@@ -350,6 +416,7 @@ function selectionView(
       stats.push({ label: 'Se deja', value: list });
     }
     const trains = (catalog.buildings[building.kind]?.trains.length ?? 0) > 0;
+    const researches = Object.values(catalog.techs).some((t) => t.building === building.kind);
     return {
       type: 'single',
       id: building.id,
@@ -357,7 +424,7 @@ function selectionView(
       name: kindName(catalog, building.kind),
       owner: building.owner,
       stats,
-      ...(trains && building.owner === viewer
+      ...((trains || researches) && building.owner === viewer
         ? { queue: queueView(world, rules, building, catalog) }
         : {}),
     };
@@ -433,10 +500,12 @@ function queueView(
   catalog: Catalog,
 ): QueueItemView[] {
   return building.queue.map((kind, index) => {
-    const time = catalog.units[kind]?.trainTime ?? 1;
+    const tech = catalog.techs[kind];
+    const time = (tech ? tech.researchTime : catalog.units[kind]?.trainTime) ?? 1;
     return {
       kind,
       name: kindName(catalog, kind),
+      ...(tech?.icon ? { icon: iconUrl(tech.icon) } : {}),
       // A décimas: el panel no tiene que redibujarse en cada tick.
       progress: index === 0 ? Math.floor((building.progress / time) * 10) / 10 : 0,
       waiting: index === 0 && !hasRoomFor(world, rules, building),
