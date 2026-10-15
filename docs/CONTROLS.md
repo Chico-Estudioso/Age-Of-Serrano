@@ -68,7 +68,7 @@ Atajos de teclado:
 
 ## Interfaz (HUD)
 
-- Arriba a la izquierda, la barra de recursos: oro, madera, comida y población. Los recursos están definidos en `src/data/resources.json`; las cantidades llegan con la economía (Fase 3).
+- Arriba a la izquierda, la barra de recursos: oro, madera, comida y población, cada uno con su icono (`art/iconos/`). Los botones que cuestan algo lo muestran con los mismos iconos. Los recursos están definidos en `src/data/resources.json`; las cantidades llegan con la economía (Fase 3).
 - Abajo en el centro, el panel de selección:
   - con una unidad, su retrato, su nombre y sus características; un aldeano dice además qué recoge y cuánto lleva;
   - con un edificio, la población que da y los recursos que se dejan en él; con unos cimientos, el porcentaje construido; con un recurso (árbol, mina, arbusto), lo que le queda;

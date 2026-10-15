@@ -9,10 +9,17 @@
  * Una hoja retocada a mano en art/<id>/sprites/ tiene prioridad sobre la del
  * render (art/<id>/render/).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { type Asset, loadAssets } from './asset.ts';
+import { type Asset, ICONS_FOLDER, loadAssets } from './asset.ts';
 import { checkSheet, paletteSet } from './check.ts';
 import { blank, encodePng, isTeamColor, readPng, type Rgba, teamShade } from './image.ts';
 
@@ -255,7 +262,8 @@ export function packAll(
   const allowed = paletteSet([...palette.colors, palette.outline]);
   const artDir = join(root, 'art');
   mkdirSync(outDir, { recursive: true });
-  return loadAssets(artDir).map((asset) => {
+  const icons = packIcons(join(artDir, ICONS_FOLDER), join(outDir, ICONS_FOLDER), allowed, warn);
+  const lines = loadAssets(artDir).map((asset) => {
     const { image, json, drawn, warnings } = packAsset(
       asset,
       config,
@@ -271,6 +279,42 @@ export function packAll(
       drawn > 0 ? ` (${drawn} ${drawn === 1 ? 'hoja retocada' : 'hojas retocadas'} a mano)` : '';
     return `${asset.id}: ${count} sprites en un atlas de ${image.width}x${image.height}${hand}`;
   });
+  if (icons.length > 0) lines.push(`iconos: ${icons.join(', ')}`);
+  return lines;
+}
+
+/** Lado de los iconos del HUD, en píxeles. */
+export const ICON_SIZE = 24;
+
+/**
+ * Comprueba los iconos del HUD (`art/iconos/<id>.png`, de ICON_SIZE x ICON_SIZE)
+ * y los copia a `outDir`. Devuelve sus ids.
+ */
+export function packIcons(
+  iconsDir: string,
+  outDir: string,
+  palette: ReadonlySet<number> | undefined,
+  warn: (message: string) => void,
+): string[] {
+  if (!existsSync(iconsDir)) return [];
+  mkdirSync(outDir, { recursive: true });
+  const ids: string[] = [];
+  for (const name of readdirSync(iconsDir).sort()) {
+    if (!name.endsWith('.png')) continue;
+    const file = join(iconsDir, name);
+    const report = checkSheet(
+      readPng(file),
+      relative(process.cwd(), file),
+      [ICON_SIZE, ICON_SIZE],
+      1,
+      palette,
+    );
+    if (report.errors.length > 0) throw new Error(report.errors.join('\n'));
+    for (const message of report.warnings) warn(message);
+    copyFileSync(file, join(outDir, name));
+    ids.push(name.slice(0, -'.png'.length));
+  }
+  return ids;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

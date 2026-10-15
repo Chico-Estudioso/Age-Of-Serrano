@@ -44,6 +44,7 @@ describe('modelo del HUD', () => {
       ['Comida', 200],
     ]);
     expect(model.population).toEqual({ used: 3, cap: 15 });
+    expect(model.resources[1]?.icon).toBe('art/iconos/madera.png');
   });
 
   it('sin selección no hay panel ni órdenes', () => {
@@ -99,6 +100,7 @@ describe('modelo del HUD', () => {
       id: 'entrenar:aldeano',
       name: 'Aldeano',
       detail: '50 comida',
+      costs: [{ id: 'comida', name: 'Comida', amount: 50, icon: 'art/iconos/comida.png' }],
       enabled: true,
     });
     w.players[0]!.resources.comida = 20;

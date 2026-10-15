@@ -100,6 +100,16 @@ Reglas de las hojas:
 
 - Las direcciones SE, E y NE no hace falta dibujarlas: el juego refleja SO, O y NO. Pero si dibujas por ejemplo `andar-E.png`, se usa la tuya.
 
+## Camino 2b: los iconos de los recursos
+
+Los iconos de la barra de recursos y de los costes de los botones son PNG sueltos en `art/iconos/`: `oro.png`, `madera.png`, `comida.png` y `poblacion.png`.
+
+1. Abre el icono en Piskel, LibreSprite o Aseprite y retócalo, o dibuja uno nuevo.
+2. Tiene que medir **24 x 24** píxeles, con la paleta (`art/paleta.gpl`) y sin semitransparencias. Deja un píxel libre alrededor para el contorno negro.
+3. Guárdalo con el mismo nombre y `npm run dev`: el juego lo usa.
+
+Si hay un recurso nuevo, su icono se llama como el id del recurso (`src/data/resources.json`). Un test avisa si falta alguno.
+
 ## Camino 3: un modelo nuevo en Blockbench
 
 1. Abre Blockbench y carga como punto de partida la plantilla más parecida (`art/<plantilla>/modelo/<plantilla>.bbmodel`): el aldeano para personajes, el ciervo para animales, la casa para edificios. También puedes empezar con "Archivo → Nuevo → Modelo genérico (Generic Model)" con UV de caja (Box UV).

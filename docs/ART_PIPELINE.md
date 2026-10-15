@@ -44,6 +44,9 @@ Por partes:
   - errores, que impiden publicar: hoja que falta, exportada al 200 % o más, alto incorrecto, ancho que no es múltiplo de la celda o número de fotogramas distinto del de `asset.json`;
   - avisos, que solo se muestran: colores fuera de la paleta (con un ejemplo y su posición), píxeles semitransparentes, fotogramas vacíos y dibujos que tocan el borde de la celda.
 - `tools/art/palette.ts`: genera `art/paleta.gpl` (la paleta y los 4 magentas de equipo) para Piskel, Aseprite y LibreSprite. Un test comprueba que está al día.
+- Iconos del HUD (`art/iconos/<id>.png`, 24 x 24): uno por recurso de `src/data/resources.json` y otro para la población (`poblacion`).
+  - `tools/art/make_icons.py` (con bpy; `--only oro` para uno, `--force` para rehacerlos) renderiza un modelo pequeño por icono con la misma luz, paleta y contorno que los sprites. Solo escribe los que faltan, para no pisar los retocados a mano.
+  - `npm run art` los comprueba como una hoja de un fotograma (tamaño, paleta, semitransparencias) y los copia a `public/art/iconos/`. La carpeta `iconos` no lleva `asset.json`.
 - `tools/art/preview.py`: compone una escena de muestra con un atlas (después de `npm run art`), para comparar estilos sin abrir el juego.
 - Opciones de estilo: `--scale` (multiplica la resolución: 1 = casilla de 96 px) y `--outline negro|sombra|ninguno` (el del juego es negro).
 

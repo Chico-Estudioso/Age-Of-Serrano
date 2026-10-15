@@ -1,9 +1,10 @@
-import type {
-  CommandView,
-  HudModel,
-  PlacementHint,
-  QueueItemView,
-  SelectionView,
+import {
+  type CommandView,
+  type HudModel,
+  iconUrl,
+  type PlacementHint,
+  type QueueItemView,
+  type SelectionView,
 } from '../game/hud-model';
 
 export interface HudCallbacks {
@@ -122,11 +123,9 @@ export class Hud {
       item.dataset.resource = r.id;
       item.title = r.name;
       item.setAttribute('aria-label', `${r.name}: ${r.amount}`);
-      const icon = element('i', 'hud-resource-icon');
-      icon.style.setProperty('--color', r.color);
       const amount = element('b');
       amount.textContent = String(r.amount);
-      item.append(icon, amount);
+      item.append(icon(r.icon, 'hud-resource-icon'), amount);
       return item;
     });
     const { used, cap } = model.population;
@@ -139,10 +138,9 @@ export class Hud {
       limited ? `Población: ${used} de ${cap}` : `Población: ${used}`,
     );
     population.dataset.resource = 'poblacion';
-    const icon = element('i', 'hud-resource-icon');
     const amount = element('b');
     amount.textContent = limited ? `${used}/${cap}` : String(used);
-    population.append(icon, amount);
+    population.append(icon(iconUrl('poblacion'), 'hud-resource-icon'), amount);
     this.resources.replaceChildren(...items, population);
   }
 
@@ -211,7 +209,19 @@ export class Hud {
       const key = element('kbd');
       key.textContent = command.key;
       button.append(name, key);
-      if (command.detail) {
+      if (command.costs && command.costs.length > 0) {
+        // Lo que cuesta, con el icono de cada recurso; el texto queda para los lectores de pantalla.
+        const detail = element('small', 'hud-command-detail');
+        detail.setAttribute('aria-label', command.detail ?? '');
+        for (const cost of command.costs) {
+          const part = element('span', 'hud-cost');
+          const amount = element('span');
+          amount.textContent = String(cost.amount);
+          part.append(icon(cost.icon, 'hud-cost-icon'), amount);
+          detail.append(part);
+        }
+        button.append(detail);
+      } else if (command.detail) {
         const detail = element('small', 'hud-command-detail');
         detail.textContent = command.detail;
         button.append(detail);
@@ -276,4 +286,13 @@ function element<K extends keyof HTMLElementTagNameMap>(
   const el = document.createElement(tag);
   if (className) el.className = className;
   return el;
+}
+
+/** Icono de recurso (PNG de píxeles): decorativo, el nombre ya va en el texto o la etiqueta. */
+function icon(url: string, className: string): HTMLImageElement {
+  const img = element('img', className);
+  img.src = url;
+  img.alt = '';
+  img.draggable = false;
+  return img;
 }
