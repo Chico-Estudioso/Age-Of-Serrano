@@ -140,6 +140,7 @@ export function placeBuilding(
     progress: 0,
     built: true,
     work: 0,
+    rally: null,
   };
   world.buildings.push(building);
   mark(grid, world.map.width, world.map.height, f, building.id);

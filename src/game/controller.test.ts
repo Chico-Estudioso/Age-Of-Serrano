@@ -392,6 +392,58 @@ describe('Controller', () => {
       expect(helper.task).toMatchObject({ type: 'build', building: site.id });
     });
 
+    it('punto de reunión: el botón y un toque en un recurso lo ponen para recogerlo', () => {
+      const { controller, session, camera } = withStructures();
+      controller.selection.set([6]);
+      expect(controller.supports('reunion')).toBe(true);
+      controller.command('reunion');
+      expect(controller.targeting).toBe('rally');
+      expect(controller.targetingState()).toEqual({ kind: 'rally', touch: false });
+      const tree = focusTiles(camera, session, 12.5, 5.5);
+      controller.handle(tap(tree.x, tree.y, true));
+      expect(controller.targeting).toBeNull();
+      // El toque no cambia la selección: sigue elegido el centro urbano.
+      expect(controller.selection.list()).toEqual([6]);
+      session.advance(50);
+      expect(session.world.buildings.find((b) => b.id === 6)?.rally).toEqual({
+        x: 12.5,
+        y: 5.5,
+        node: 5,
+      });
+    });
+
+    it('con ratón, clic derecho con el centro urbano elegido pone el punto de reunión', () => {
+      const { controller, session, camera } = withStructures();
+      controller.selection.set([6]);
+      const s = focusTiles(camera, session, 9.5, 14.5);
+      controller.handle({ type: 'command', x: s.x, y: s.y });
+      session.advance(50);
+      const rally = session.world.buildings.find((b) => b.id === 6)!.rally!;
+      expect(rally.node).toBe(0);
+      expect(rally.x).toBeCloseTo(9.5, 1);
+      expect(rally.y).toBeCloseTo(14.5, 1);
+      expect(controller.markers).toHaveLength(1);
+    });
+
+    it('elegir el punto de reunión se cancela con clic derecho o sin el edificio elegido', () => {
+      const { controller } = withStructures();
+      controller.selection.set([6]);
+      controller.command('reunion');
+      controller.handle({ type: 'command', x: 10, y: 10 });
+      expect(controller.targeting).toBeNull();
+      controller.command('reunion');
+      controller.cancelPlacing();
+      expect(controller.targeting).toBeNull();
+      controller.command('reunion');
+      controller.selection.clear();
+      controller.update(16);
+      expect(controller.targeting).toBeNull();
+      // Un soldado no tiene punto de reunión.
+      controller.selection.set([1]);
+      controller.command('reunion');
+      expect(controller.targeting).toBeNull();
+    });
+
     it('con el dedo y sin unidades elegidas, tocar un recurso lo selecciona', () => {
       const { controller, session, camera } = withStructures();
       const tree = focusTiles(camera, session, 12.5, 5.5);

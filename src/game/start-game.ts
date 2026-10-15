@@ -10,6 +10,7 @@ import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
+import { type RallyFlag, RallyFlags } from '../render/rally-flags';
 import { SelectionBox } from '../render/selection-box';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
 import { StructuresView } from '../render/structures-view';
@@ -126,6 +127,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
   const structures = new StructuresView({ sheets, spriteOf, colorOf }, objects);
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
   const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });
+  const rallies = new RallyFlags(objects);
   world.addChild(terrain, markers, objects, ghost);
   const box = new SelectionBox();
   box.hide();
@@ -250,8 +252,8 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     (key, mods) => {
       // Atajos de docs/CONTROLS.md.
       if (key === 'Escape') {
-        // Primero deja de colocar el edificio; si no se colocaba nada, quita la selección.
-        if (controller.placing) controller.cancelPlacing();
+        // Primero deja de colocar o de elegir un sitio; si no, quita la selección.
+        if (controller.placing || controller.targeting) controller.cancelPlacing();
         else controller.selection.clear();
         return true;
       }
@@ -350,6 +352,12 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
     const placing = controller.placingState();
     ghost.update(session.world, rules, controller.placing, placing?.problem === null, viewer);
+    const flags: RallyFlag[] = [];
+    for (const b of session.world.buildings) {
+      if (b.owner !== viewer || !b.rally || !controller.selection.has(b.id)) continue;
+      flags.push({ x: b.rally.x, y: b.rally.y, color: colorOf[b.owner] ?? '#ffffff' });
+    }
+    rallies.update(flags, (x, y) => heightAt(session.world.map, x, y));
     if (controller.box) {
       const b = controller.box;
       box.show(b.x0, b.y0, b.x1, b.y1);
@@ -402,6 +410,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
         controller.selection.list(),
         (id) => controller.supports(id),
         placing,
+        controller.targetingState(),
       ),
     );
     debug.update(ticker.deltaMS, {
@@ -442,7 +451,7 @@ export async function startGame(host: HTMLElement): Promise<GameSession> {
       gathering: String(gathering),
       buildings: String(built),
       sites: String(sites),
-      placing: controller.placing?.kind ?? '',
+      placing: controller.placing?.kind ?? controller.targeting ?? '',
     };
     for (const [key, value] of Object.entries(states)) {
       if (host.dataset[key] !== value) host.dataset[key] = value;

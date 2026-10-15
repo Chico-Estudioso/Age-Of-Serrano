@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hasRoomFor, MAX_QUEUE, trainProblem } from './production';
 import type { Rules } from './rules';
+import { placeNode } from './structures';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
 import { flatMap } from './terrain';
 import { type Command, createWorld, step, type World } from './world';
@@ -15,6 +16,7 @@ const RULES: Rules = {
       domain: 'land',
       cost: { comida: 50 },
       trainTime: 2,
+      gatherer: { capacity: 10, rates: { madera: 1 } },
     },
   },
   terrains: { h: { id: 'hierba', land: true, water: false } },
@@ -30,6 +32,7 @@ const RULES: Rules = {
     },
     casa: { id: 'casa', size: [2, 2], sight: 2, population: 10, dropSite: [] },
   },
+  nodes: { arbol: { id: 'arbol', resource: 'madera', amount: 100, size: [1, 1] } },
 };
 
 /** Centro urbano 1 y casa 2 del jugador 1; un aldeano 3. Población 1 de 3. */
@@ -120,6 +123,7 @@ describe('producción con cola', () => {
       progress: 0,
       built: true,
       work: 0,
+      rally: null,
     });
     world.obstacleRevision++;
     run(world, 20 * 5);
@@ -138,6 +142,40 @@ describe('producción con cola', () => {
     // El rival no puede cancelar lo mío.
     run(world, 1, [{ type: 'cancelTrain', player: 2, building: 1, index: 0 }]);
     expect(world.buildings[0]!.queue).toEqual(['aldeano']);
+  });
+
+  it('con punto de reunión, la unidad nueva va hasta él', () => {
+    const world = newWorld();
+    run(world, 1, [{ type: 'rally', player: 1, building: 1, x: 12.5, y: 3.5, node: 0 }]);
+    expect(world.buildings[0]!.rally).toEqual({ x: 12.5, y: 3.5, node: 0 });
+    run(world, 1, train());
+    run(world, 40);
+    const unit = world.units[1]!;
+    expect(unit.target).toEqual({ x: 12.5, y: 3.5 });
+    run(world, 200);
+    expect(Math.sqrt((unit.x - 12.5) ** 2 + (unit.y - 3.5) ** 2)).toBeLessThan(0.6);
+  });
+
+  it('el punto de reunión sobre un recurso pone a recoger a la unidad nueva', () => {
+    const world = newWorld();
+    const tree = placeNode(world, RULES, { kind: 'arbol', x: 11, y: 2 });
+    run(world, 1, [{ type: 'rally', player: 1, building: 1, x: 11.5, y: 2.5, node: tree.id }]);
+    run(world, 1, train());
+    run(world, 40);
+    expect(world.units.at(-1)!.task).toMatchObject({ type: 'gather', node: tree.id });
+  });
+
+  it('el rival no puede poner el punto de reunión; un recurso que no existe deja solo el sitio', () => {
+    const world = newWorld();
+    run(world, 1, [{ type: 'rally', player: 2, building: 1, x: 2, y: 2, node: 0 }]);
+    expect(world.buildings[0]!.rally).toBeNull();
+    // La casa del rival no entrena: no tiene punto de reunión.
+    run(world, 1, [{ type: 'rally', player: 2, building: 2, x: 2, y: 2, node: 0 }]);
+    expect(world.buildings[1]!.rally).toBeNull();
+    run(world, 1, [{ type: 'rally', player: 1, building: 1, x: 99, y: 2, node: 777 }]);
+    // Fuera del mapa se queda en el borde.
+    expect(world.buildings[0]!.rally).toMatchObject({ y: 2, node: 0 });
+    expect(world.buildings[0]!.rally!.x).toBeCloseTo(16, 2);
   });
 
   it('se guarda con la cola a medias y sigue igual al cargar', () => {

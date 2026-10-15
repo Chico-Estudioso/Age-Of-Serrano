@@ -20,6 +20,7 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 | Tocar el minimapa | Llevar la cámara a ese punto |
 | Mantener pulsado el minimapa con algo seleccionado | Ordenar ir a ese punto |
 | Tocar unos cimientos propios con aldeanos seleccionados | Ayudar a construirlos |
+| Con un edificio que entrena elegido, botón "Reunión" (V) y tocar el mapa | Punto de reunión: las unidades nuevas van allí (sobre un recurso, se ponen a recogerlo) |
 
 Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero). Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
 
@@ -50,6 +51,7 @@ La cámara se mueve con el ratón y las letras del teclado son atajos.
 | Clic o arrastrar en el minimapa | Llevar la cámara a ese punto |
 | Clic derecho en el minimapa | Ordenar ir a ese punto |
 | Clic derecho en unos cimientos propios con aldeanos seleccionados | Ayudar a construirlos |
+| Clic derecho con un edificio que entrena elegido (sin unidades) | Punto de reunión (sobre un recurso, las unidades nuevas lo recogen) |
 
 Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla: `Q` casa, `W` almacén, `E` granero). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo.
 
@@ -63,7 +65,7 @@ Atajos de teclado:
 | Espacio | Centrar la cámara en la selección |
 | `.` | Siguiente aldeano ocioso |
 | `,` | Todo el ejército (sin los aldeanos) |
-| Esc | Dejar de colocar un edificio o deseleccionar |
+| Esc | Dejar de colocar un edificio o de elegir el punto de reunión; si no, deseleccionar |
 | Flechas | Mover la cámara (alternativa al ratón) |
 
 ## Interfaz (HUD)
@@ -75,7 +77,7 @@ Atajos de teclado:
   - con un edificio que entrena (el centro urbano), su cola: la primera unidad con su barra (en rojo si falta población) y las que esperan. Tocar una la quita de la cola y devuelve lo que costó;
   - con varias, un botón por tipo con su número. Tocarlo deja solo ese tipo; mayúsculas + clic lo quita.
 - Abajo a la izquierda, el minimapa: el mapa entero en pequeño con la niebla, los recursos (bosques, oro y bayas con su color), los edificios (cuadrados más grandes), las unidades (lo seleccionado en blanco) y el rectángulo de lo que ve la cámara. Con el dedo, tocar lleva la cámara al soltar, arrastrar la va moviendo y mantener pulsado manda la selección sin mover la cámara.
-- Abajo a la derecha, la botonera de 4 x 3. Cada orden de `src/data/commands.json` ocupa la tecla que indica y cada unidad lista las suyas en `src/data/units.json`. Las que aún no funcionan salen desactivadas. Con un edificio elegido, la botonera entrena: un botón por unidad (en el orden de `trains` de `src/data/buildings.json`, desde la Q) con lo que cuesta; se desactiva si faltan recursos o la cola está llena. Con aldeanos elegidos, además de sus órdenes sale un botón por edificio que saben construir (en el orden de `builds` de `src/data/units.json`, en los huecos libres desde la Q) con lo que cuesta.
+- Abajo a la derecha, la botonera de 4 x 3. Cada orden de `src/data/commands.json` ocupa la tecla que indica y cada unidad lista las suyas en `src/data/units.json`. Las que aún no funcionan salen desactivadas. Con un edificio elegido, la botonera entrena: un botón por unidad (en el orden de `trains` de `src/data/buildings.json`, desde la Q) con lo que cuesta; se desactiva si faltan recursos o la cola está llena; en la V, "Reunión" elige el punto de reunión, que se ve como una bandera del color del jugador mientras el edificio está elegido. Con aldeanos elegidos, además de sus órdenes sale un botón por edificio que saben construir (en el orden de `builds` de `src/data/units.json`, en los huecos libres desde la Q) con lo que cuesta.
 - Mientras se coloca un edificio, arriba en el centro sale qué hacer y, si no se puede construir donde está el fantasma, por qué.
 - Todos los botones miden al menos 44 puntos y respetan las zonas seguras del iPad.
 
