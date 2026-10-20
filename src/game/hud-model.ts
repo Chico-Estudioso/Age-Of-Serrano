@@ -6,6 +6,7 @@ import {
   kindName,
   type TechEffectType,
 } from '../data/catalog';
+import { buildingMaxHp } from '../sim/combat';
 import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
 import { hasRoomFor, researchProblem, trainProblem } from '../sim/production';
@@ -97,9 +98,9 @@ export const CANCEL_COMMAND = 'cancelar';
 /** Botón de un edificio que entrena: elegir su punto de reunión. */
 export const RALLY_COMMAND = 'reunion';
 
-/** Se está eligiendo un sitio del mapa para algo (por ahora, el punto de reunión). */
+/** Se está eligiendo un sitio del mapa: el punto de reunión o adónde atacar y mover. */
 export interface TargetingState {
-  kind: 'rally';
+  kind: 'rally' | 'attackMove';
   touch: boolean;
 }
 
@@ -151,6 +152,8 @@ export function hudModel(
   const units = world.units.filter((u) => ids.has(u.id));
   const buildings = world.buildings.filter((b) => ids.has(b.id));
   const nodes = world.nodes.filter((n) => ids.has(n.id));
+  // Solo se manda a las unidades propias (un enemigo elegido solo se mira).
+  const own = units.filter((u) => u.owner === viewer);
   const player = world.players.find((p) => p.id === viewer);
   return {
     resources: catalog.resources.map((r) => ({
@@ -168,14 +171,14 @@ export function hudModel(
       ? cancelOnlySlots()
       : placing
         ? placingSlots(placing)
-        : units.length > 0
+        : own.length > 0
           ? withBuildSlots(
               world,
               rules,
               viewer,
-              units,
+              own,
               catalog,
-              commandSlots(units, catalog, available),
+              commandSlots(own, catalog, available),
             )
           : buildingSlots(world, rules, viewer, buildings, catalog),
     placement: targeting
@@ -204,6 +207,12 @@ function ageNote(
 }
 
 function targetingHint(targeting: TargetingState): PlacementHint {
+  if (targeting.kind === 'attackMove') {
+    const how = targeting.touch
+      ? 'toca adónde ir; atacarán a los enemigos que encuentren por el camino'
+      : 'clic adónde ir, atacando por el camino; clic derecho o Esc para cancelar';
+    return { text: `Atacar y mover: ${how}`, problem: null };
+  }
   const how = targeting.touch
     ? 'toca dónde deben ir las unidades nuevas (sobre un recurso, se ponen a recogerlo)'
     : 'clic dónde deben ir las unidades nuevas (sobre un recurso, a recogerlo); clic derecho o Esc para cancelar';
@@ -448,7 +457,7 @@ function selectionView(
   if (total === 1 && buildings.length === 1) {
     const building = buildings[0]!;
     const type = catalog.buildings[building.kind];
-    const stats: StatView[] = [];
+    const stats: StatView[] = [...buildingLife(rules, building)];
     if (!building.built) {
       const done = Math.floor((building.work / workNeeded(rules, building.kind)) * 100);
       stats.push({ label: 'Construcción', value: `${Math.min(done, 99)} %` });
@@ -519,6 +528,7 @@ function selectionView(
       owner: unit.owner,
       stats: type
         ? [
+            ...combatStats(rules, catalog, unit),
             { label: 'Velocidad', value: decimal.format(type.speed) },
             { label: 'Visión', value: decimal.format(type.sight) },
             ...workStats(world, unit, catalog),
@@ -575,6 +585,51 @@ function queueView(
   });
 }
 
+/** Vida que le queda y la que tiene en total, como en el juego: "45/60". */
+function lifeText(left: number, max: number): string {
+  // Hacia arriba (con 0,5 de vida aún vive), sin que 220,0000001 se vea como 221.
+  const up = (value: number) => Math.max(0, Math.ceil(value - 1e-6));
+  return `${up(left)}/${up(max)}`;
+}
+
+/** Vida de un edificio (la de unos cimientos crece al construirlos). */
+function buildingLife(rules: Rules, building: World['buildings'][number]): StatView[] {
+  if (!rules.buildings?.[building.kind]?.hp) return [];
+  const max = buildingMaxHp(rules, building);
+  return [{ label: 'Vida', value: lifeText(max - building.damage, max) }];
+}
+
+/**
+ * Vida, ataque (daño, tipo, alcance y bonus) y armadura de una unidad:
+ * "7 de corte", "×1,5 contra edificio", "corte 25 %, perforación 15 %".
+ */
+function combatStats(rules: Rules, catalog: Catalog, unit: World['units'][number]): StatView[] {
+  const type = rules.units[unit.kind];
+  if (!type?.hp) return [];
+  const typeName = (id: string) =>
+    (catalog.combat.damageTypes.find((t) => t.id === id)?.name ?? id).toLowerCase();
+  const className = (id: string) =>
+    (catalog.combat.classes.find((c) => c.id === id)?.name ?? id).toLowerCase();
+  const stats: StatView[] = [{ label: 'Vida', value: lifeText(type.hp - unit.damage, type.hp) }];
+  const attack = type.attack;
+  if (attack) {
+    const damage = Object.entries(attack.damage)
+      .map(([id, amount]) => `${decimal.format(amount)} de ${typeName(id)}`)
+      .join(' y ');
+    stats.push({ label: 'Ataque', value: damage });
+    if (attack.range >= 2) stats.push({ label: 'Alcance', value: decimal.format(attack.range) });
+    const bonus = Object.entries(attack.bonus ?? {}).map(
+      ([id, times]) => `×${decimal.format(times)} contra ${className(id)}`,
+    );
+    if (bonus.length > 0) stats.push({ label: 'Bonus', value: bonus.join(', ') });
+  }
+  const armor = Object.entries(type.armor ?? {})
+    .filter(([, amount]) => amount > 0)
+    .map(([id, amount]) => `${typeName(id)} ${Math.round(amount * 100)} %`);
+  stats.push({ label: 'Armadura', value: armor.length > 0 ? armor.join(', ') : 'Ninguna' });
+  return stats;
+}
+
 const WORK: Record<GatherTask['phase'] | BuildTask['phase'], string> = {
   toNode: 'Va a por',
   gathering: 'Recoge',
@@ -594,6 +649,13 @@ function workStats(world: World, unit: World['units'][number], catalog: Catalog)
   } else if (task?.type === 'build') {
     const kind = world.buildings.find((b) => b.id === task.building)?.kind ?? '';
     stats.push({ label: WORK[task.phase], value: kindName(catalog, kind) });
+  } else if (task?.type === 'attack' && task.target !== 0) {
+    const target =
+      world.units.find((u) => u.id === task.target) ??
+      world.buildings.find((b) => b.id === task.target);
+    if (target) stats.push({ label: 'Ataca a', value: kindName(catalog, target.kind) });
+  } else if (task?.type === 'attack') {
+    stats.push({ label: 'Trabajo', value: 'Ataca y mueve' });
   }
   if (unit.carry && unit.carry.amount > 0) {
     stats.push({ label: 'Lleva', value: `${unit.carry.amount} de ${name(unit.carry.resource)}` });

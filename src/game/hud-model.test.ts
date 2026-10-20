@@ -61,10 +61,47 @@ describe('modelo del HUD', () => {
       id: 1,
       name: 'Soldado',
       stats: [
+        { label: 'Vida', value: '60/60' },
+        { label: 'Ataque', value: '7 de corte' },
+        { label: 'Bonus', value: '×1,5 contra edificio' },
+        { label: 'Armadura', value: 'corte 25 %, perforación 15 %, aplastamiento 10 %' },
         { label: 'Velocidad', value: '1,2' },
         { label: 'Visión', value: '5' },
       ],
     });
+  });
+
+  it('herido: la vida que le queda, redondeada hacia arriba; atacando, a quién', () => {
+    const w = world();
+    const unit = w.units[0]!;
+    unit.damage = 12.5;
+    unit.task = {
+      type: 'attack',
+      target: 5,
+      x: 0,
+      y: 0,
+      phase: 'attacking',
+      cooldown: 3,
+      spot: -1,
+      retries: 0,
+      resume: null,
+    };
+    const stats = hudModel(w, CATALOG, rules, 1, [1], onlyStop).selection;
+    expect(stats).toMatchObject({
+      stats: expect.arrayContaining([
+        { label: 'Vida', value: '48/60' },
+        { label: 'Ataca a', value: 'Centro urbano' },
+      ]),
+    });
+  });
+
+  it('un enemigo elegido se mira, pero no tiene botonera', () => {
+    const w = world();
+    const enemy = { ...w.units[0]!, id: 70, owner: 2 };
+    w.units.push(enemy);
+    const model = hudModel(w, CATALOG, rules, 1, [70], onlyStop);
+    expect(model.selection).toMatchObject({ type: 'single', owner: 2, name: 'Soldado' });
+    expect(model.commands.every((c) => c === null)).toBe(true);
   });
 
   it('varias unidades: un grupo por tipo con su número', () => {
@@ -86,6 +123,7 @@ describe('modelo del HUD', () => {
       name: 'Centro urbano',
       owner: 1,
       stats: [
+        { label: 'Vida', value: '1500/1500' },
         { label: 'Población', value: '+15' },
         { label: 'Se deja', value: 'Oro, madera, comida' },
       ],
@@ -207,6 +245,7 @@ describe('modelo del HUD', () => {
       return m.selection.type === 'single' ? m.selection.stats : [];
     };
     expect(stats()).toEqual([
+      { label: 'Vida', value: '200/200' },
       { label: 'Comida', value: 'Sin fin' },
       { label: 'Granjero', value: 'Nadie' },
     ]);
@@ -224,7 +263,7 @@ describe('modelo del HUD', () => {
       progress: 0,
       retries: 0,
     };
-    expect(stats()[1]).toEqual({ label: 'Granjero', value: 'Trabajando' });
+    expect(stats()[2]).toEqual({ label: 'Granjero', value: 'Trabajando' });
   });
 
   it('un edificio que entrena tiene el botón de punto de reunión en la V', () => {
@@ -278,14 +317,13 @@ describe('modelo del HUD', () => {
       retries: 0,
     };
     const model = hudModel(w, CATALOG, rules, 1, [1], onlyStop);
-    expect(model.selection).toMatchObject({
-      stats: [
-        { label: 'Velocidad' },
-        { label: 'Visión' },
-        { label: 'Trabajo', value: 'Recoge madera' },
-        { label: 'Lleva', value: '7 de madera' },
-      ],
-    });
+    const stats = model.selection.type === 'single' ? model.selection.stats : [];
+    expect(stats.slice(-4)).toEqual([
+      { label: 'Velocidad', value: '1,2' },
+      { label: 'Visión', value: '5' },
+      { label: 'Trabajo', value: 'Recoge madera' },
+      { label: 'Lleva', value: '7 de madera' },
+    ]);
   });
 
   it('un animal propio: la comida que daría', () => {
@@ -384,7 +422,11 @@ describe('modelo del HUD', () => {
       kind: 'casa',
       name: 'Casa',
       owner: 1,
-      stats: [{ label: 'Construcción', value: '50 %' }],
+      // Unos cimientos empiezan con el 10 % de la vida y les crece al construirlos.
+      stats: [
+        { label: 'Vida', value: '220/220' },
+        { label: 'Construcción', value: '50 %' },
+      ],
     });
     expect(model.commands.every((c) => c === null)).toBe(true);
   });
@@ -394,6 +436,7 @@ describe('modelo del HUD', () => {
     const keys = model.commands.map((c) => c?.key ?? '·').join('');
     expect(keys).toBe('····AS······');
     expect(model.commands[4]).toMatchObject({ id: 'atacar-mover', enabled: false });
+    // `onlyStop` solo deja parar; en el juego, atacar y mover también funciona.
     expect(model.commands[5]).toMatchObject({ id: 'parar', name: 'Parar', enabled: true });
   });
 

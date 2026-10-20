@@ -38,7 +38,12 @@ export interface MoveMarker {
   x: number;
   y: number;
   age: number;
+  /** Orden de atacar (o de atacar y mover): la marca sale roja. */
+  attack?: boolean;
 }
+
+/** Botón de las unidades militares: ir a un punto atacando por el camino. */
+export const ATTACK_MOVE_COMMAND = 'atacar-mover';
 
 export const MARKER_LIFETIME_MS = 600;
 
@@ -63,8 +68,11 @@ export class Controller {
   private lastIdle = 0;
   /** Edificio que se está colocando (el fantasma), o null. */
   placing: Placement | null = null;
-  /** Se está eligiendo un sitio del mapa: el punto de reunión de los edificios elegidos. */
-  targeting: 'rally' | null = null;
+  /**
+   * Se está eligiendo un sitio del mapa: el punto de reunión de los edificios
+   * elegidos o adónde atacar y mover.
+   */
+  targeting: TargetingState['kind'] | null = null;
   /** La última acción fue con el dedo: cambia las instrucciones de colocar. */
   private touch = false;
 
@@ -122,10 +130,11 @@ export class Controller {
     if (units.length > 0) this.session.queue({ type: 'stop', player: this.viewer, units });
   }
 
-  /** ¿Funciona ya esta orden de la botonera? (atacar-mover llega con el combate). */
+  /** ¿Funciona ya esta orden de la botonera? */
   supports(commandId: string): boolean {
     return (
       commandId === 'parar' ||
+      commandId === ATTACK_MOVE_COMMAND ||
       commandId === PLACE_COMMAND ||
       commandId === CANCEL_COMMAND ||
       commandId === RALLY_COMMAND ||
@@ -141,6 +150,7 @@ export class Controller {
     else if (commandId === PLACE_COMMAND) this.confirmPlacing(false);
     else if (commandId === CANCEL_COMMAND) this.cancelPlacing();
     else if (commandId === RALLY_COMMAND) this.startRally();
+    else if (commandId === ATTACK_MOVE_COMMAND) this.startAttackMove();
     else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
     else if (commandId.startsWith(RESEARCH_PREFIX)) {
       this.research(commandId.slice(RESEARCH_PREFIX.length));
@@ -246,6 +256,58 @@ export class Controller {
     if (this.selectedTrainers().length > 0) this.targeting = 'rally';
   }
 
+  /** Unidades propias elegidas que saben atacar. */
+  private selectedAttackers(): number[] {
+    const { world, rules } = this.session;
+    return world.units
+      .filter(
+        (u) => u.owner === this.viewer && this.selection.has(u.id) && rules.units[u.kind]?.attack,
+      )
+      .map((u) => u.id);
+  }
+
+  /** Empieza a elegir adónde atacar y mover: el siguiente toque o clic lo pone. */
+  startAttackMove(): void {
+    if (this.selectedAttackers().length > 0) this.targeting = 'attackMove';
+  }
+
+  /**
+   * Atacar y mover a un punto de pantalla: las que saben atacar van atacando por
+   * el camino; las demás, solo van.
+   */
+  attackMoveAt(sx: number, sy: number): void {
+    const units = this.ownSelected();
+    if (units.length === 0) return;
+    const point = this.mapPointAt(sx, sy);
+    this.session.queue({
+      type: 'attackMove',
+      player: this.viewer,
+      units,
+      x: point.x,
+      y: point.y,
+    });
+    this.markers.push({ x: point.x, y: point.y, age: 0, attack: true });
+  }
+
+  /** Manda la selección propia a atacar a una unidad o un edificio enemigo. */
+  orderAttack(targetId: number): void {
+    const { world, rules } = this.session;
+    const units = this.ownSelected();
+    const unit = world.units.find((u) => u.id === targetId);
+    const building = unit ? undefined : world.buildings.find((b) => b.id === targetId);
+    if ((!unit && !building) || units.length === 0) return;
+    this.session.queue({ type: 'attack', player: this.viewer, units, target: targetId });
+    const at = unit ?? footprintCenter(buildingFootprint(rules, building!));
+    this.markers.push({ x: at.x, y: at.y, age: 0, attack: true });
+  }
+
+  /** Ids de las unidades propias elegidas. */
+  private ownSelected(): number[] {
+    return this.session.world.units
+      .filter((u) => u.owner === this.viewer && this.selection.has(u.id))
+      .map((u) => u.id);
+  }
+
   /** Lo que el HUD necesita saber mientras se elige un sitio, o null. */
   targetingState(): TargetingState | null {
     return this.targeting ? { kind: this.targeting, touch: this.touch } : null;
@@ -275,11 +337,12 @@ export class Controller {
     this.markers.push({ x: point.x, y: point.y, age: 0 });
   }
 
-  /** Entrada mientras se elige el punto de reunión: tocar o clic lo pone; clic derecho cancela. */
+  /** Entrada mientras se elige un sitio: tocar o clic lo pone; clic derecho cancela. */
   private handleTargeting(action: InputAction): boolean {
     switch (action.type) {
       case 'tap':
-        this.rallyAt(action.x, action.y);
+        if (this.targeting === 'attackMove') this.attackMoveAt(action.x, action.y);
+        else this.rallyAt(action.x, action.y);
         this.targeting = null;
         return true;
       case 'command':
@@ -471,7 +534,10 @@ export class Controller {
     this.selection.prune(this.aliveIds());
     // Sin aldeanos elegidos que sepan construirlo, no hay nada que colocar.
     if (this.placing && this.selectedBuilders(this.placing.kind).length === 0) this.placing = null;
-    if (this.targeting && this.selectedTrainers().length === 0) this.targeting = null;
+    if (this.targeting === 'rally' && this.selectedTrainers().length === 0) this.targeting = null;
+    if (this.targeting === 'attackMove' && this.selectedAttackers().length === 0) {
+      this.targeting = null;
+    }
   }
 
   /** Cómo se ven ahora las unidades: pies en píxeles de mundo y si el jugador las ve. */
@@ -492,14 +558,14 @@ export class Controller {
   }
 
   /**
-   * Edificios propios y nodos que el jugador ha explorado, tal como se ven, para
-   * tocarlos. Los edificios del rival se podrán tocar con el combate.
+   * Edificios propios, y nodos y edificios del rival que el jugador ha
+   * explorado, tal como se ven, para tocarlos.
    */
   structurePicks(): StructurePick[] {
     const world = this.session.world;
     const picks: StructurePick[] = [];
     for (const s of this.structures()) {
-      if (s.owner !== this.viewer && (s.owner !== 0 || !this.explored(s.f))) continue;
+      if (s.owner !== this.viewer && !this.explored(s.f)) continue;
       const c = footprintCenter(s.f);
       const p = mapToWorld(c.x, c.y, heightAt(world.map, c.x, c.y));
       picks.push({
@@ -540,12 +606,12 @@ export class Controller {
     const unit = this.ownUnitAt(sx, sy);
     if (contextual) {
       // Táctil: tocar una unidad propia la selecciona; con unidades elegidas, tocar otra
-      // cosa es una orden; si no, se elige el edificio o el recurso tocado.
+      // cosa es una orden; si no, se elige lo tocado (un enemigo, para verlo).
       if (unit) this.selection.set([unit.id]);
       else if (this.commandsUnits()) this.moveSelectionTo(sx, sy);
       else {
-        const structure = this.structureAt(sx, sy);
-        if (structure) this.selection.set([structure.id]);
+        const other = this.otherUnitAt(sx, sy) ?? this.structureAt(sx, sy);
+        if (other) this.selection.set([other.id]);
         else this.selection.clear();
       }
       return;
@@ -554,9 +620,12 @@ export class Controller {
     if (target) {
       if (additive) this.selection.toggle(target.id);
       else this.selection.set([target.id]);
-    } else if (!additive) {
-      this.selection.clear();
+      return;
     }
+    // Una unidad ajena (enemigo o animal) se elige sola, para ver lo que es.
+    const other = additive ? null : this.otherUnitAt(sx, sy);
+    if (other) this.selection.set([other.id]);
+    else if (!additive) this.selection.clear();
   }
 
   private selectBox(x0: number, y0: number, x1: number, y1: number, additive: boolean): void {
@@ -592,6 +661,11 @@ export class Controller {
     const animal = this.huntsAnimals() ? this.animalAt(sx, sy) : null;
     if (animal) {
       this.orderHunt(animal.id);
+      return;
+    }
+    const enemy = this.selectedAttackers().length > 0 ? this.enemyAt(sx, sy) : null;
+    if (enemy !== null) {
+      this.orderAttack(enemy);
       return;
     }
     const structure = this.structureAt(sx, sy);
@@ -638,6 +712,33 @@ export class Controller {
     return world.units.some(
       (u) => u.owner === this.viewer && this.selection.has(u.id) && rules.units[u.kind]?.gatherer,
     );
+  }
+
+  /**
+   * Enemigo bajo un punto de pantalla al que se puede atacar: una unidad que se
+   * ve o un edificio descubierto. null si no hay ninguno.
+   */
+  private enemyAt(sx: number, sy: number): number | null {
+    const { world, rules } = this.session;
+    const w = this.camera.screenToWorld(sx, sy);
+    const enemies = this.picks().filter(
+      (u) => u.visible && u.owner !== 0 && u.owner !== this.viewer && rules.units[u.kind]?.hp,
+    );
+    const unit = unitAt(enemies, w.x, w.y);
+    if (unit) return unit.id;
+    const structure = this.structureAt(sx, sy);
+    const building = structure && world.buildings.find((b) => b.id === structure.id);
+    if (building && building.owner !== this.viewer && rules.buildings?.[building.kind]?.hp) {
+      return building.id;
+    }
+    return null;
+  }
+
+  /** Unidad ajena (enemigo o animal) que el jugador ve bajo un punto de pantalla. */
+  private otherUnitAt(sx: number, sy: number): UnitPick | null {
+    const others = this.picks().filter((u) => u.visible && u.owner !== this.viewer);
+    const w = this.camera.screenToWorld(sx, sy);
+    return unitAt(others, w.x, w.y);
   }
 
   /** Animal que el jugador ve bajo un punto de pantalla (salvaje, ganado propio o ajeno). */

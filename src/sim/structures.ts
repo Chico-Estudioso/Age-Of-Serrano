@@ -200,6 +200,7 @@ export function placeBuilding(
     built: true,
     work: 0,
     rally: null,
+    damage: 0,
   };
   world.buildings.push(building);
   mark(grid, world.map.width, world.map.height, f, building.id);
@@ -231,6 +232,14 @@ export function placeNode(
   if (type.blocking !== false) mark(grid, world.map.width, world.map.height, f, node.id);
   world.obstacleRevision++;
   return node;
+}
+
+/** Quita un edificio del mapa (destruido): sus casillas quedan libres. */
+export function removeBuilding(world: World, id: number): void {
+  const index = world.buildings.findIndex((b) => b.id === id);
+  if (index < 0) return;
+  world.buildings.splice(index, 1);
+  world.obstacleRevision++;
 }
 
 /** Quita un nodo del mapa (agotado): sus casillas quedan libres. */

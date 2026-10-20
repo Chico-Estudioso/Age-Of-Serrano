@@ -27,6 +27,26 @@ export interface UnitRules {
   builds?: readonly string[];
   /** Edad desde la que se puede entrenar (id); sin ella, desde la primera. */
   age?: string;
+  /** Vida; sin ella no se le puede atacar (los animales se cazan aparte). */
+  hp?: number;
+  /** Lo que para de cada tipo de daño (0 a 1), por id de tipo de daño. */
+  armor?: Readonly<Record<string, number>>;
+  /** Clases a las que pertenece (infantería, caballería…): los bonus del ataque van contra ellas. */
+  classes?: readonly string[];
+  /** Cómo ataca; sin él, no ataca. */
+  attack?: AttackRules;
+}
+
+/** Un ataque: daño de cada golpe, alcance, ritmo y bonus contra clases (los contadores). */
+export interface AttackRules {
+  /** Daño de cada golpe, por id de tipo de daño (corte, perforación…). */
+  damage: Readonly<Record<string, number>>;
+  /** Alcance en casillas, de borde a borde; cuerpo a cuerpo es casi 0. */
+  range: number;
+  /** Segundos entre golpe y golpe. */
+  reload: number;
+  /** Multiplicador del daño contra objetivos de esas clases (vale el mayor). */
+  bonus?: Readonly<Record<string, number>>;
 }
 
 export interface AnimalRules {
@@ -95,6 +115,12 @@ export interface BuildingRules {
    * lo dejan en él los barcos, y los barcos solo dejan en muelles.
    */
   dock?: boolean;
+  /** Vida (acabado); sin ella no se le puede atacar. Los cimientos tienen menos. */
+  hp?: number;
+  /** Lo que para de cada tipo de daño (0 a 1), por id de tipo de daño. */
+  armor?: Readonly<Record<string, number>>;
+  /** Clases a las que pertenece (edificio…): los bonus del ataque van contra ellas. */
+  classes?: readonly string[];
 }
 
 export interface FarmRules {

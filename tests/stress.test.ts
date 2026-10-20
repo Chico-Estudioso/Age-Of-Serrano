@@ -143,6 +143,40 @@ function runObstacles(seed: number): { world: World; times: number[]; maxQueue: 
   return { world, times, maxQueue };
 }
 
+/** Batalla: dos ejércitos de 150 soldados atacan y mueven el uno contra el otro. */
+function runBattle(seed: number): { world: World; times: number[]; maxQueue: number } {
+  const units: UnitSpawn[] = [];
+  for (let k = 0; k < UNITS; k++) {
+    const owner = k % 2 === 0 ? 1 : 2;
+    const n = Math.floor(k / 2);
+    const x = 40 + (n % 15) * 1.2 + (owner === 1 ? 0 : 32);
+    const y = 50 + Math.floor(n / 15) * 1.2;
+    units.push({ owner, kind: 'soldado', x, y });
+  }
+  const world = createWorld(
+    {
+      seed,
+      map: flatMap(SIZE, SIZE),
+      players: [1, 2].map((id) => ({ id, name: `Jugador ${id}`, team: 'azul' })),
+      units,
+    },
+    rules,
+  );
+  let maxQueue = 0;
+  const times = measure(world, (w) => {
+    maxQueue = Math.max(maxQueue, w.pathQueue.length);
+    if (w.tick !== 0) return [];
+    return [1, 2].map((player) => ({
+      type: 'attackMove',
+      player,
+      units: w.units.filter((u) => u.owner === player).map((u) => u.id),
+      x: player === 1 ? 100 : 20,
+      y: 56,
+    }));
+  });
+  return { world, times, maxQueue };
+}
+
 function dist2(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return (a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y);
 }
@@ -158,6 +192,14 @@ describe('estrés: 300 unidades', () => {
     const { times, maxQueue } = runObstacles(5);
     expectBudget(times);
     expect(maxQueue, 'peticiones de camino en espera').toBeLessThan(20);
+  });
+
+  it('batalla de 150 contra 150: el combate cabe en el presupuesto y la cola no crece', () => {
+    const { world, times, maxQueue } = runBattle(9);
+    expectBudget(times);
+    expect(maxQueue, 'peticiones de camino en espera').toBeLessThan(20);
+    // Ha habido batalla de verdad.
+    expect(world.units.length).toBeLessThan(UNITS * 0.8);
   });
 
   it('sigue siendo determinista con 300 unidades', () => {

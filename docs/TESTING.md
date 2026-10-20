@@ -27,7 +27,7 @@ La emulación de WebKit no sustituye a un iPad real.
 | Qué | Límite | Dónde se comprueba |
 |---|---|---|
 | Tamaño total del build (`dist/`) | 30 MB | `npm run check:size`, en CI y antes de cada despliegue |
-| Coste por tick con 300 unidades (mapa 128 x 128, niebla, órdenes continuas, caminos y evitación) | Media < 2 ms y p95 < 5 ms | `tests/stress.test.ts`, en CI, en dos mapas. Medido en un contenedor de 4 núcleos: campo abierto 0,29 ms de media; con lagos y muros 0,74 ms de media y 2,5 ms de p95 |
+| Coste por tick con 300 unidades (mapa 128 x 128, niebla, órdenes continuas, caminos y evitación) | Media < 2 ms y p95 < 5 ms | `tests/stress.test.ts`, en CI, en dos mapas y en una batalla (150 soldados contra 150 que atacan y mueven el uno contra el otro). Medido en un contenedor de 4 núcleos con el combate: campo abierto 0,59 ms de media; con lagos y muros 0,98 ms de media y 2,6 ms de p95 (sin combate, en la misma máquina, 0,54 y 0,83); la batalla, 0,32 ms de media |
 | Búsqueda de caminos por tick | 4000 casillas expandidas (unos 1,2 ms); lo que no cabe espera al tick siguiente | `PATH_BUDGET_PER_TICK` en `src/sim/movement.ts`; la cola no debe crecer (`tests/stress.test.ts`) |
 | FPS con 300 unidades | Objetivo 60, mínimo 30 | A mano en el iPad con `?estres=300` (panel de depuración) |
 

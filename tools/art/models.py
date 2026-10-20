@@ -155,6 +155,20 @@ def soldier(root):
             arms[0].rotation_euler = (-swing * 0.4, 0, 0)
             arms[1].rotation_euler = (swing * 0.8, 0, 0)
             hips.location.z = 0.40 + 0.02 * abs(math.sin(phase))
+        elif anim == "atacar":
+            # Levanta la espada por encima de la cabeza despacio y la baja de golpe,
+            # con el escudo por delante y un pie adelantado.
+            u = frame / total
+            raise_, strike = math.radians(-150), math.radians(-35)
+            if u < 0.6:
+                sword = raise_ + (strike - raise_) * (1 - u / 0.6)
+            else:
+                sword = strike + (raise_ - strike) * (1 - (u - 0.6) / 0.4)
+            legs[0].rotation_euler = (math.radians(14), 0, 0)
+            legs[1].rotation_euler = (math.radians(-14), 0, 0)
+            arms[0].rotation_euler = (math.radians(-40), 0, math.radians(-10))
+            arms[1].rotation_euler = (sword, 0, math.radians(8))
+            hips.location.z = 0.39
         else:
             for limb in (*legs, *arms):
                 limb.rotation_euler = (0, 0, 0)

@@ -39,7 +39,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 2: Órdenes, pathfinding e interfaz
 - [x] Selección (clic, caja, táctil), grupos
-- [~] Órdenes mover/atacar-mover/parar (mover y parar hechos; atacar-mover llega con el combate)
+- [x] Órdenes mover/atacar-mover/parar (atacar-mover llegó con el combate de la Fase 4)
 - [x] Pathfinding para muchas unidades (tierra y agua) + evitación
 - [x] Formaciones simples
 - [x] HUD: barra de recursos, panel de selección y botonera de órdenes
@@ -66,7 +66,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Guardar y cargar partida en IndexedDB (menú de la partida con pausa, "Continuar partida" en la portada)
 
 ## Fase 4: Combate, IA y razas 1 y 2
-- [ ] Combate, armaduras, contadores
+- [~] Combate, armaduras, contadores (hecho: vida, ataque, tipos de daño, armaduras, bonus contra clases, atacar, atacar-mover, ataque automático y barras de vida; faltan las unidades que se contrarrestan: arquero, lancero y jinete)
 - [ ] Héroes con habilidades
 - [ ] Unidades navales
 - [ ] IA básica con dificultades

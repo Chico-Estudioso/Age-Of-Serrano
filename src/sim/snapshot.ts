@@ -1,13 +1,19 @@
 import type { RngState } from './rng';
-import type { World } from './world';
+import type { UnitTask, World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 10;
+export const SNAPSHOT_VERSION = 11;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v11: combate. Nada había recibido daño todavía.
+  10: (world) => ({
+    ...world,
+    units: (world.units as Doc[]).map((u) => ({ ...u, damage: 0 })),
+    buildings: (world.buildings as Doc[]).map((b) => ({ ...b, damage: 0 })),
+  }),
   // v10: tecnologías investigadas de cada jugador (las partidas antiguas no tenían).
   9: (world) => ({
     ...world,
@@ -108,6 +114,12 @@ export function hashWorld(world: World): string {
   return (hash >>> 0).toString(16).padStart(8, '0');
 }
 
+function cloneTask(task: UnitTask): UnitTask {
+  return task.type === 'attack'
+    ? { ...task, resume: task.resume ? { ...task.resume } : null }
+    : { ...task };
+}
+
 function structuredCloneWorld(world: World): World {
   return {
     tick: world.tick,
@@ -122,7 +134,7 @@ function structuredCloneWorld(world: World): World {
       ...u,
       target: u.target ? { ...u.target } : null,
       path: u.path.map((p) => ({ ...p })),
-      task: u.task ? { ...u.task } : null,
+      task: u.task ? cloneTask(u.task) : null,
       carry: u.carry ? { ...u.carry } : null,
     })),
     buildings: world.buildings.map((b) => ({

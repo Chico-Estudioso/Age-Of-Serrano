@@ -17,8 +17,33 @@ describe('catálogo', () => {
       population: 1,
       cost: { comida: 60, oro: 20 },
       trainTime: 18,
+      hp: 60,
+      armor: { corte: 0.25, perforacion: 0.15, aplastamiento: 0.1 },
+      classes: ['infanteria'],
+      attack: { damage: { corte: 7 }, range: 0.25, reload: 1.5, bonus: { edificio: 1.5 } },
     });
     expect(rulesFrom(CATALOG).economy?.basePopulationCap).toBe(0);
+  });
+
+  it('comprueba los tipos de daño, las clases y que lo que ataca tenga vida', () => {
+    const soldier = CATALOG.units.soldado!;
+    const others = Object.values(CATALOG.units).filter((u) => u.id !== 'soldado');
+    const withSoldier = (changes: object) => ({ units: [...others, { ...soldier, ...changes }] });
+    expect(() => buildCatalog(withSoldier({ armor: { fuego: 0.5 } }))).toThrow(
+      'La unidad soldado usa tipos de daño que no existen: fuego',
+    );
+    expect(() =>
+      buildCatalog(withSoldier({ attack: { ...soldier.attack, bonus: { dragon: 2 } } })),
+    ).toThrow('La unidad soldado usa clases que no existen: dragon');
+    expect(() => buildCatalog(withSoldier({ hp: undefined }))).toThrow(
+      'La unidad soldado ataca pero no tiene vida (hp)',
+    );
+    expect(() => buildCatalog(withSoldier({ armor: { corte: 1 } }))).toThrow();
+    expect(CATALOG.combat.damageTypes.map((t) => t.name)).toEqual([
+      'Corte',
+      'Perforación',
+      'Aplastamiento',
+    ]);
   });
 
   it('rechaza datos inválidos', () => {
@@ -90,6 +115,9 @@ describe('catálogo', () => {
       trains: [],
       cost: { madera: 100 },
       buildTime: 35,
+      hp: 500,
+      armor: { corte: 0.5, perforacion: 0.7 },
+      classes: ['edificio'],
     });
     expect(rules.nodes?.['mina-oro']?.size).toEqual([2, 2]);
     // La granja se pisa y da comida sin fin.
