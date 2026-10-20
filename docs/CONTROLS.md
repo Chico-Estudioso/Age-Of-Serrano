@@ -87,7 +87,8 @@ Atajos de teclado:
 - Los arqueros disparan flechas que se ven volar hasta su objetivo.
 - Sobre las unidades y los edificios heridos o elegidos sale su barra de vida (verde, amarilla por debajo de la mitad y roja al final). Lo que muere o se destruye se desvanece. Las órdenes de atacar se marcan en rojo en el suelo.
 - Arriba a la derecha, el botón "Menú" (o F10): pone la partida en pausa y abre un diálogo para volver a la partida, guardarla y cargar o borrar las guardadas (borrar pide tocar dos veces). Debajo del botón va la versión del juego.
-- En la portada, "Continuar partida" sigue la última partida guardada.
+- En la portada, "Continuar partida" sigue la última partida guardada y "Escaramuza" abre el menú para elegir el mapa (Valle, Prueba o aleatorio, con tamaño y semilla) y el rival (fácil, normal, difícil o nadie). Lo elegido queda en la dirección: "Toca para empezar" vuelve a jugar con eso hasta que se cierre la página (sin nada elegido, Valle contra la IA normal).
+- Al ganar o perder sale "¡Victoria!" o "Derrota" con la partida en pausa: "Seguir mirando" (o Esc) la deja seguir y "Volver al inicio" vuelve a la portada.
 - Todos los botones miden al menos 44 puntos y respetan las zonas seguras del iPad.
 
 El editor de niveles es solo para ordenador y tiene sus propios atajos (Fase 5).

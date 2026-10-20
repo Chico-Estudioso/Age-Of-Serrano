@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { CATALOG, rulesFrom } from '../catalog';
 import { mapToWorldOptions, parseMap } from '../map-format';
-import { DEFAULT_MAP, MAPS, mapIdFrom } from '.';
+import { DEFAULT_MAP, MAPS } from '.';
 import valle from './valle.json';
 import { navGrid, zoneAt } from '../../sim/nav';
 import { createWorld } from '../../sim/world';
@@ -17,11 +17,9 @@ describe('mapas del juego', () => {
     }
   });
 
-  it('la dirección elige el mapa (?mapa=prueba); si no existe, el de por defecto', () => {
+  it('el de por defecto es Valle', () => {
     expect(DEFAULT_MAP).toBe('valle');
-    expect(mapIdFrom('')).toBe('valle');
-    expect(mapIdFrom('?mapa=prueba&estres=300')).toBe('prueba');
-    expect(mapIdFrom('?mapa=otro')).toBe('valle');
+    expect(DEFAULT_MAP in MAPS).toBe(true);
   });
 
   describe('Valle', () => {

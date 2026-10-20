@@ -69,10 +69,10 @@ Siempre debe haber algo jugable desplegado.
 - [x] Combate, armaduras, contadores (vida, ataque, tipos de daño, armaduras, bonus contra clases, atacar, atacar-mover, ataque automático, barras de vida y flechas; lancero, arquero y jinete, que se contrarrestan, en el cuartel; valores provisionales)
 - [ ] Héroes con habilidades
 - [x] Unidades navales (la galera, en el muelle: dispara a los barcos y a la orilla; las de cada raza, con las razas)
-- [x] IA básica con dificultades (fácil, normal y difícil: economía, casas, granjas, cuartel, edades, ejército, ataques y defensa; por ahora el rival de la partida es la IA en normal, y `?ia=` la cambia hasta que llegue el menú de escaramuza)
+- [x] IA básica con dificultades (fácil, normal y difícil: economía, casas, granjas, cuartel, edades, ejército, ataques y defensa; la dificultad se elige en el menú de escaramuza o con `?ia=`)
 - [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo)
 - [ ] Efectos de sonido y música básicos, con volumen
-- [ ] Menú de escaramuza contra la IA, con victoria y derrota (mapas del generador `tools/maps/generate.ts`, con tamaño y semilla)
+- [x] Menú de escaramuza contra la IA, con victoria y derrota (Valle, Prueba o un mapa aleatorio del generador con tamaño y semilla; rival fácil, normal, difícil o nadie; se gana por conquista)
 - [ ] Simulaciones IA vs IA de equilibrio
 
 ## Fase 5: Datos y editor de niveles (escritorio)

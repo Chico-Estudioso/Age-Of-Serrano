@@ -2,8 +2,11 @@ import './style.css';
 import { unlockAudio } from './audio/unlock';
 import { openIndexedDbSaves } from './game/idb-saves';
 import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
+import { skirmishFrom, skirmishUrl } from './game/skirmish';
 import { startGame } from './game/start-game';
+import { SkirmishMenu } from './ui/skirmish-menu';
 import { setupUpdatePrompt } from './ui/update-prompt';
+import { MAPS } from './data/maps';
 
 function byId<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -93,4 +96,17 @@ function say(text: string): void {
 }
 
 start.addEventListener('click', () => begin(() => loadId));
+
+// Escaramuza: lo elegido va a la dirección (?mapa=, &tamano=, &semilla=, &ia=) y empieza.
+const skirmish = new SkirmishMenu(
+  document.body,
+  Object.entries(MAPS).map(([id, data]) => ({ id, name: (data as { name: string }).name })),
+  skirmishFrom(location.search),
+  (choice) => {
+    history.replaceState(null, '', skirmishUrl(location.href, choice));
+    loadId = null;
+    begin(() => null);
+  },
+);
+byId('skirmish').addEventListener('click', () => skirmish.open());
 resume.addEventListener('click', () => begin(() => latestId));

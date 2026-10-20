@@ -1,0 +1,163 @@
+import { RANDOM_MAP, RANDOM_SIZES, type Skirmish } from '../game/skirmish';
+import type { Difficulty } from '../sim/ai';
+
+/** Un mapa del menú: id y nombre visible. */
+export interface MapOption {
+  id: string;
+  name: string;
+}
+
+const SIZE_NAMES = ['Pequeño', 'Mediano', 'Grande'];
+const DIFFICULTY_NAMES: Record<Difficulty, string> = {
+  facil: 'Fácil',
+  normal: 'Normal',
+  dificil: 'Difícil',
+};
+
+/**
+ * Menú de escaramuza de la portada: mapa (fijo o aleatorio, con tamaño y
+ * semilla) y dificultad del rival. "Empezar" devuelve lo elegido.
+ */
+export class SkirmishMenu {
+  private readonly dialog: HTMLDialogElement;
+  private readonly seed: HTMLInputElement;
+  private readonly randomOnly: HTMLElement;
+
+  constructor(
+    root: HTMLElement,
+    maps: readonly MapOption[],
+    initial: Skirmish,
+    private readonly onStart: (choice: Skirmish) => void,
+    /** Semilla nueva al pulsar "Otra" (fuera de la simulación: puede ser al azar). */
+    private readonly newSeed: () => number = () => Math.floor(Math.random() * 1_000_000),
+  ) {
+    this.dialog = element('dialog', 'menu-dialog skirmish');
+    this.dialog.setAttribute('aria-labelledby', 'skirmish-title');
+    const title = element('h2');
+    title.id = 'skirmish-title';
+    title.textContent = 'Escaramuza';
+
+    const mapOptions = [...maps, { id: RANDOM_MAP, name: 'Aleatorio' }];
+    const mapGroup = choices(
+      'Mapa',
+      'mapa',
+      mapOptions.map((m) => [m.id, m.name]),
+      initial.map,
+    );
+    this.randomOnly = element('div', 'skirmish-random');
+    const sizeGroup = choices(
+      'Tamaño',
+      'tamano',
+      RANDOM_SIZES.map((size, k) => [String(size), `${SIZE_NAMES[k] ?? size} (${size})`]),
+      String(initial.size),
+    );
+    const seedLabel = element('label', 'skirmish-seed');
+    seedLabel.textContent = 'Semilla ';
+    this.seed = element('input');
+    this.seed.type = 'number';
+    this.seed.min = '0';
+    this.seed.max = '999999';
+    this.seed.inputMode = 'numeric';
+    this.seed.value = String(initial.seed);
+    const another = button('Otra');
+    another.addEventListener('click', () => {
+      this.seed.value = String(this.newSeed());
+    });
+    seedLabel.append(this.seed);
+    const seedRow = element('div', 'skirmish-seed-row');
+    seedRow.append(seedLabel, another);
+    this.randomOnly.append(sizeGroup, seedRow);
+
+    const rivalGroup = choices(
+      'Rival',
+      'ia',
+      [
+        ...(Object.keys(DIFFICULTY_NAMES) as Difficulty[]).map((d): [string, string] => [
+          d,
+          DIFFICULTY_NAMES[d],
+        ]),
+        ['no', 'Nadie (mapa libre)'],
+      ],
+      initial.ai ?? 'no',
+    );
+
+    const start = button('Empezar');
+    start.addEventListener('click', () => this.start());
+    const cancel = button('Cancelar');
+    cancel.addEventListener('click', () => this.dialog.close());
+    const actions = element('div', 'menu-actions');
+    actions.append(start, cancel);
+
+    this.dialog.append(title, mapGroup, this.randomOnly, rivalGroup, actions);
+    this.dialog.addEventListener('change', () => this.update());
+    root.append(this.dialog);
+    this.update();
+  }
+
+  open(): void {
+    if (!this.dialog.open) this.dialog.showModal();
+  }
+
+  /** El tamaño y la semilla solo cuentan para el mapa aleatorio. */
+  private update(): void {
+    this.randomOnly.hidden = this.value('mapa') !== RANDOM_MAP;
+  }
+
+  private value(name: string): string {
+    return (
+      this.dialog.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? ''
+    );
+  }
+
+  private start(): void {
+    const seed = Number.parseInt(this.seed.value, 10);
+    const ai = this.value('ia');
+    this.dialog.close();
+    this.onStart({
+      map: this.value('mapa'),
+      size: Number(this.value('tamano')),
+      seed: Number.isFinite(seed) ? Math.min(Math.max(seed, 0), 999_999) : 1,
+      ai: ai === 'no' ? null : (ai as Difficulty),
+    });
+  }
+}
+
+/** Grupo de opciones (botones de radio grandes) con su leyenda. */
+function choices(
+  legend: string,
+  name: string,
+  options: readonly (readonly [string, string])[],
+  checked: string,
+): HTMLFieldSetElement {
+  const group = element('fieldset', 'skirmish-choices');
+  const title = element('legend');
+  title.textContent = legend;
+  group.append(title);
+  for (const [value, text] of options) {
+    const label = element('label');
+    const input = element('input');
+    input.type = 'radio';
+    input.name = name;
+    input.value = value;
+    input.checked = value === checked;
+    label.append(input, document.createTextNode(text));
+    group.append(label);
+  }
+  return group;
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  return el;
+}
+
+function button(text: string): HTMLButtonElement {
+  const el = element('button');
+  el.type = 'button';
+  el.textContent = text;
+  return el;
+}

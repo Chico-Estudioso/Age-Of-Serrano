@@ -1,7 +1,6 @@
 import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
 import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
 import { mapToWorldOptions, parseMap } from '../data/map-format';
-import { MAPS, mapIdFrom } from '../data/maps';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import { edgePan, GestureRecognizer } from '../input/gestures';
@@ -19,16 +18,18 @@ import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
 import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/fog';
+import { outcomeFor } from '../sim/outcome';
 import { navGrid, passableTile } from '../sim/nav';
 import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
 import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
 import { createWorld, spawnUnit, type World } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
 import { GameMenu } from '../ui/game-menu';
+import { GameOver } from '../ui/game-over';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
 import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
-import { aiDifficultyFrom, withAi } from './ai-setup';
+import { withAi } from './ai-setup';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { hudModel } from './hud-model';
@@ -42,6 +43,7 @@ import {
   saveErrorText,
 } from './saves';
 import { GameSession } from './session';
+import { catalogSizes, skirmishFrom, skirmishMap, skirmishMapName } from './skirmish';
 import { stressCountFrom, stressSpawns } from './stress';
 
 const BACKGROUND = 0x1b1f2a;
@@ -82,16 +84,16 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     created = loadSavedWorld(load, rules);
     mapInfo = { id: load.mapId, name: load.name };
   } else {
-    const mapId = mapIdFrom(location.search);
-    const parsed = parseMap(MAPS[mapId]);
+    // La escaramuza que pide la dirección: el mapa (fijo o aleatorio) y la IA del rival.
+    const choice = skirmishFrom(location.search);
+    const parsed = parseMap(skirmishMap(choice, catalogSizes(CATALOG)));
     const options = mapToWorldOptions(parsed, 2026);
     // El primer jugador del mapa es quien juega; los demás, la IA (salvo en el modo de estrés).
     const viewerId = options.players[0]?.id ?? 1;
-    const difficulty =
-      stressCountFrom(location.search) > 0 ? null : aiDifficultyFrom(location.search);
+    const difficulty = stressCountFrom(location.search) > 0 ? null : choice.ai;
     options.players = withAi(options.players, viewerId, difficulty);
     created = createWorld(options, rules);
-    mapInfo = { id: mapId, name: parsed.name };
+    mapInfo = { id: choice.map, name: skirmishMapName(choice, parsed.name) };
   }
   const map = created.map;
   host.dataset.map = mapInfo.id;
@@ -265,6 +267,15 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     saves.problem,
   );
   host.dataset.paused = 'false';
+  // Final de la partida: se mira cada poco; al ganar o perder, pausa y su pantalla.
+  const gameOver = new GameOver(byIdOrThrow('menu'), {
+    onContinue: () => {
+      session.paused = menu.isOpen;
+      host.dataset.paused = String(session.paused);
+    },
+    onExit: () => location.assign(loadUrl(location.href, null)),
+  });
+  let outcomeShown = false;
 
   const minimap = new Minimap(byIdOrThrow('hud'), map.width, map.height, {
     onCenter: (wx, wy) => camera.centerOn(wx, wy),
@@ -328,8 +339,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         menu.toggle();
         return true;
       }
-      // Con el menú abierto las teclas son del diálogo (Esc lo cierra él solo).
-      if (menu.isOpen) return false;
+      // Con el menú o el final abiertos, las teclas son del diálogo (Esc lo cierra él solo).
+      if (menu.isOpen || gameOver.isOpen) return false;
       if (key === 'Escape') {
         // Primero deja de colocar o de elegir un sitio; si no, quita la selección.
         if (controller.placing || controller.targeting) controller.cancelPlacing();
@@ -404,12 +415,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     const seconds = ticker.deltaMS / 1000;
     let sx = 0;
     let sy = 0;
-    if (input.mouse.inside && !menu.isOpen) {
+    const dialogOpen = menu.isOpen || gameOver.isOpen;
+    if (input.mouse.inside && !dialogOpen) {
       const edge = edgePan(input.mouse.x, input.mouse.y, app.screen.width, app.screen.height);
       sx += edge.dx;
       sy += edge.dy;
     }
-    for (const key of menu.isOpen ? [] : input.keys) {
+    for (const key of dialogOpen ? [] : input.keys) {
       const dir = ARROWS[key];
       if (dir) {
         sx += dir[0];
@@ -454,6 +466,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     if (fogTimer >= FOG_REFRESH_MS) {
       fogTimer = 0;
       refreshFog();
+      const result = outcomeShown ? null : outcomeFor(session.world, rules, viewer);
+      if (result) {
+        outcomeShown = true;
+        host.dataset.outcome = result;
+        session.paused = true;
+        host.dataset.paused = 'true';
+        gameOver.show(result);
+      }
     }
 
     minimapDots.length = 0;
