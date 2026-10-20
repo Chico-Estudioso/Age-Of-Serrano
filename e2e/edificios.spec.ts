@@ -6,18 +6,19 @@ test.describe('edificios y recursos', () => {
     await startGame(page);
     const panel = page.getByRole('region', { name: 'Selección' });
 
+    // Árbol en la casilla (8, 13): primero, porque queda abajo y el panel lo taparía.
+    const tree = await screenOf(page, 8.5, 13.5, 1);
+    await tapAt(page, tree.x, tree.y - 16);
+    await expect(page.locator('#game')).toHaveAttribute('data-selection', '1');
+    await expect(panel.getByRole('heading', { name: 'Árbol' })).toBeVisible();
+    await expect(panel.getByText('Madera')).toBeVisible();
+
     // Centro urbano del jugador 1: casillas (3, 8) a (5, 10), centro en (4,5, 9,5).
     const center = await screenOf(page, 4.5, 9.5, 1);
     await tapAt(page, center.x, center.y - 20);
-    await expect(page.locator('#game')).toHaveAttribute('data-selection', '1');
     await expect(panel.getByRole('heading', { name: 'Centro urbano' })).toBeVisible();
     await expect(panel.getByText('+15')).toBeVisible();
-
-    // Árbol en la casilla (8, 13).
-    const tree = await screenOf(page, 8.5, 13.5, 1);
-    await tapAt(page, tree.x, tree.y - 16);
-    await expect(panel.getByRole('heading', { name: 'Árbol' })).toBeVisible();
-    await expect(panel.getByText('Madera')).toBeVisible();
+    await expect(panel.getByText('1500/1500')).toBeVisible();
   });
 
   test('los aldeanos van a la mina de oro y se ponen a recoger', async ({ page }) => {
