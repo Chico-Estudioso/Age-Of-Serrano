@@ -233,8 +233,8 @@ def spearman(root):
     cylinder("umbo", 0.035, 0.035, (0.03, -0.09, -0.15), metal, arms[0], axis="Y", segments=6)
     # La lanza cuelga de la mano derecha; su hueso la pone de pie o apuntando al frente.
     spear = empty("lanza", (0, -0.02, -0.27), arms[1])
-    cylinder("asta", 0.014, 0.95, (0, 0, 0.08), wood, spear, segments=5)
-    cylinder("punta", 0.03, 0.1, (0, 0, 0.6), metal, spear, segments=4, radius_top=0.0)
+    cylinder("asta", 0.014, 0.85, (0, 0, 0.02), wood, spear, segments=5)
+    cylinder("punta", 0.03, 0.1, (0, 0, 0.49), metal, spear, segments=4, radius_top=0.0)
 
     def pose(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
@@ -245,7 +245,7 @@ def spearman(root):
             # Lanza al frente, en horizontal: el brazo la empuja hacia delante de golpe y la recoge.
             u = frame / total
             push = math.sin(math.pi * min(1.0, u / 0.5)) if u < 0.5 else 0.0
-            arm = math.radians(-20 - 40 * push)
+            arm = math.radians(-20 - 30 * push)
             legs[0].rotation_euler = (math.radians(16), 0, 0)
             legs[1].rotation_euler = (math.radians(-14), 0, 0)
             arms[0].rotation_euler = (math.radians(-35), 0, math.radians(-10))
@@ -312,7 +312,7 @@ def archer(root):
 def horseman(root):
     """Jinete: caballo y jinete con espada (contra los arqueros)."""
     coat = material("pelaje_caballo", srgb("#5c3a22"))
-    mane = material("crin", srgb("#1b1f2a"))
+    mane = material("crin", srgb("#3b2416"))
     hoof = material("cascos", srgb("#2e3442"))
     skin = material("piel", srgb("#f0c8a0"))
     tunic = material("tunica_equipo", (1, 1, 1), team=True)
@@ -320,50 +320,57 @@ def horseman(root):
     leather = material("cuero", srgb("#8a5a35"))
     boots = material("botas", srgb("#3b2416"))
 
-    # Caballo: como el ciervo, pero más grande y sin cuerna.
-    body = ico("cuerpo", 1.0, (0, 0.02, 0.52), coat, root)
-    body.scale = (0.13, 0.32, 0.14)
-    legs = _quadruped_legs(root, 0.44, 0.42, 0.07, -0.2, 0.24, coat, hoof)
-    neck = empty("cuello", (0, -0.26, 0.6), root)
-    cylinder("cuello_m", 0.065, 0.3, (0, -0.06, 0.12), coat, neck, segments=6, radius_top=0.05)
-    box("crin_m", (0.03, 0.08, 0.3), (0, 0.0, 0.14), mane, neck)
-    head = empty("cabeza_caballo", (0, -0.12, 0.27), neck)
-    skull = ico("craneo", 1.0, (0, -0.08, -0.02), coat, head)
-    skull.scale = (0.06, 0.13, 0.065)
-    for side, x in (("der", -0.035), ("izq", 0.035)):
-        ear = cylinder(f"oreja_{side}", 0.018, 0.06, (x, 0.0, 0.07), coat, head, segments=4, radius_top=0.004)
+    # Caballo: cuerpo redondo y patas recias, la cruz a la altura del pecho de un hombre.
+    body = ico("cuerpo", 1.0, (0, 0.02, 0.6), coat, root)
+    body.scale = (0.15, 0.36, 0.17)
+    legs = []
+    for name, y in (("delantera", -0.22), ("trasera", 0.26)):
+        for side, x in (("der", -0.08), ("izq", 0.08)):
+            pivot = empty(f"pata_{name}_{side}", (x, y, 0.5), root)
+            cylinder(f"pata_{name}_{side}_m", 0.035, 0.46, (0, 0, -0.23), coat, pivot, segments=5, radius_top=0.045)
+            box(f"casco_{name}_{side}", (0.06, 0.07, 0.05), (0, -0.005, -0.46), hoof, pivot)
+            legs.append(pivot)
+    neck = empty("cuello", (0, -0.28, 0.68), root)
+    cylinder("cuello_m", 0.075, 0.32, (0, -0.07, 0.12), coat, neck, segments=6, radius_top=0.06)
+    box("crin_m", (0.035, 0.1, 0.3), (0, 0.0, 0.14), mane, neck)
+    head = empty("cabeza_caballo", (0, -0.14, 0.27), neck)
+    skull = ico("craneo", 1.0, (0, -0.09, -0.03), coat, head)
+    skull.scale = (0.07, 0.15, 0.075)
+    for side, x in (("der", -0.04), ("izq", 0.04)):
+        ear = cylinder(f"oreja_{side}", 0.02, 0.07, (x, 0.0, 0.08), coat, head, segments=4, radius_top=0.004)
         ear.rotation_euler = (math.radians(-10), 0, 0)
-    tail = empty("cola", (0, 0.33, 0.6), root)
-    box("cola_m", (0.04, 0.05, 0.28), (0, 0.04, -0.12), mane, tail)
-    box("silla", (0.2, 0.22, 0.05), (0, 0.02, 0.66), leather, root)
-    box("manta", (0.28, 0.24, 0.12), (0, 0.02, 0.6), tunic, root)
+    tail = empty("cola", (0, 0.37, 0.66), root)
+    tail_m = box("cola_m", (0.04, 0.05, 0.3), (0, 0.06, -0.12), mane, tail)
+    tail_m.rotation_euler = (math.radians(25), 0, 0)
+    box("silla", (0.22, 0.24, 0.05), (0, 0.02, 0.77), leather, root)
+    box("manta", (0.32, 0.26, 0.1), (0, 0.02, 0.71), tunic, root)
 
     # Jinete sentado: piernas a los lados del caballo y el torso encima.
-    rider = empty("jinete", (0, 0.02, 0.7), root)
-    for side, x in (("izq", -0.13), ("der", 0.13)):
-        leg = box(f"pierna_jinete_{side}", (0.07, 0.16, 0.08), (x, -0.06, 0.02), tunic, rider)
-        box(f"bota_jinete_{side}", (0.07, 0.08, 0.14), (x * 1.05, -0.12, -0.08), boots, rider)
-    box("torso_jinete", (0.24, 0.15, 0.28), (0, 0, 0.17), tunic, rider)
-    ico("cabeza_jinete", 0.08, (0, 0, 0.39), skin, rider)
-    cylinder("casco_jinete", 0.09, 0.08, (0, 0, 0.45), metal, rider, segments=8, radius_top=0.045)
+    rider = empty("jinete", (0, 0.02, 0.8), root)
+    for side, x in (("izq", -0.14), ("der", 0.14)):
+        box(f"pierna_jinete_{side}", (0.06, 0.15, 0.07), (x, -0.05, 0.0), tunic, rider)
+        box(f"bota_jinete_{side}", (0.06, 0.07, 0.13), (x * 1.05, -0.1, -0.1), boots, rider)
+    box("torso_jinete", (0.21, 0.13, 0.25), (0, 0, 0.15), tunic, rider)
+    ico("cabeza_jinete", 0.075, (0, 0, 0.35), skin, rider)
+    cylinder("casco_jinete", 0.083, 0.07, (0, 0, 0.41), metal, rider, segments=8, radius_top=0.042)
     arms = []
-    for side, x in (("izq", 0.155), ("der", -0.155)):
-        pivot = empty(f"brazo_{side}", (x, 0, 0.28), rider)
-        box(f"manga_{side}", (0.07, 0.075, 0.24), (0, 0, 0), tunic, pivot, offset=(0, 0, -0.11))
-        ico(f"mano_{side}", 0.037, (0, 0, -0.25), skin, pivot)
+    for side, x in (("izq", 0.14), ("der", -0.14)):
+        pivot = empty(f"brazo_{side}", (x, 0, 0.25), rider)
+        box(f"manga_{side}", (0.065, 0.07, 0.22), (0, 0, 0), tunic, pivot, offset=(0, 0, -0.1))
+        ico(f"mano_{side}", 0.034, (0, 0, -0.23), skin, pivot)
         arms.append(pivot)
-    box("hoja", (0.022, 0.022, 0.26), (0, -0.03, -0.36), metal, arms[1], offset=(0, -0.07, 0))
-    box("guarda", (0.08, 0.03, 0.022), (0, -0.03, -0.25), leather, arms[1], offset=(0, -0.07, 0))
+    box("hoja", (0.02, 0.02, 0.24), (0, -0.03, -0.33), metal, arms[1], offset=(0, -0.07, 0))
+    box("guarda", (0.075, 0.03, 0.02), (0, -0.03, -0.23), leather, arms[1], offset=(0, -0.07, 0))
 
     def pose(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
         arms[0].rotation_euler = (math.radians(-40), 0, 0)
         if anim == "andar":
             # Al trote: patas en diagonal, el cuello cabecea y el jinete bota.
-            _walk_legs(legs, phase, 32)
+            _walk_legs(legs, phase, 26)
             neck.rotation_euler = (math.radians(6) * math.sin(phase * 2), 0, 0)
-            tail.rotation_euler = (math.radians(15) * math.sin(phase), 0, 0)
-            rider.location.z = 0.7 + 0.02 * abs(math.sin(phase))
+            tail.rotation_euler = (math.radians(12) * math.sin(phase), 0, 0)
+            rider.location.z = 0.8 + 0.02 * abs(math.sin(phase))
             arms[1].rotation_euler = (math.radians(-20), 0, 0)
         elif anim == "atacar":
             # Tajo de lado: la espada barre por delante a la altura del hombro.
@@ -373,14 +380,14 @@ def horseman(root):
                 leg.rotation_euler = (0, 0, 0)
             neck.rotation_euler = (math.radians(-4), 0, 0)
             tail.rotation_euler = (0, 0, 0)
-            rider.location.z = 0.7
+            rider.location.z = 0.8
             arms[1].rotation_euler = (math.radians(-80), 0, math.radians(-40 + 90 * sweep))
         else:
             for leg in legs:
                 leg.rotation_euler = (0, 0, 0)
             neck.rotation_euler = (math.radians(5) * (1 - math.cos(phase)) / 2, 0, 0)
-            tail.rotation_euler = (math.radians(10) * math.sin(phase), 0, 0)
-            rider.location.z = 0.7
+            tail.rotation_euler = (math.radians(8) * math.sin(phase), 0, 0)
+            rider.location.z = 0.8
             arms[1].rotation_euler = (math.radians(-20), 0, 0)
 
     return pose
