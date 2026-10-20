@@ -104,11 +104,11 @@ export type MapFile = z.infer<typeof MapFileSchema>;
 
 /** Error al cargar un mapa, con todos los problemas en español. */
 export class MapError extends Error {
-  constructor(
-    message: string,
-    readonly problems: string[],
-  ) {
+  readonly problems: string[];
+
+  constructor(message: string, problems: string[]) {
     super(`${message}:\n- ${problems.join('\n- ')}`);
+    this.problems = problems;
     this.name = 'MapError';
   }
 }

@@ -16,6 +16,7 @@ import {
 const RULES: Rules = {
   units: {
     soldado: { id: 'soldado', speed: 1.5, sight: 5, radius: 0.3, domain: 'land' },
+    lento: { id: 'lento', speed: 1.1, sight: 5, radius: 0.3, domain: 'land' },
     barco: { id: 'barco', speed: 2, sight: 6, radius: 0.45, domain: 'water' },
   },
   terrains: {
@@ -402,5 +403,27 @@ describe('caminos y partidas guardadas', () => {
     expect(loaded.units[1]).toMatchObject({ path: [], stall: 0, retries: 0 });
     settle(loaded);
     expect(loaded.units[0]).toMatchObject({ x: 10.5, y: 1.5 });
+  });
+
+  it('varias lentas mandadas una a una al mismo punto se paran en vez de empujarse sin fin', () => {
+    const rows = Array.from({ length: 12 }, () => 'h'.repeat(12));
+    const world = worldOf(
+      rows,
+      Array.from({ length: 8 }, (_, k) => ({
+        owner: 1,
+        kind: 'lento',
+        x: 1.5 + (k % 4),
+        y: 1.5 + Math.floor(k / 4),
+      })),
+    );
+    // Ocho órdenes sueltas (sin formación): todas al mismo punto exacto.
+    step(
+      world,
+      RULES,
+      world.units.map((u) => move([u.id], 8.5, 8.5)),
+    );
+    for (let t = 0; t < 30 * SIM_TICKS_PER_SECOND; t++) step(world, RULES);
+    expect(world.units.every((u) => u.target === null)).toBe(true);
+    for (const u of world.units) expect((u.x - 8.5) ** 2 + (u.y - 8.5) ** 2).toBeLessThan(4);
   });
 });

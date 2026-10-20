@@ -83,6 +83,7 @@ describe('guardar y cargar el estado', () => {
           const old: Record<string, unknown> = { ...player };
           delete old.resources;
           delete old.techs;
+          delete old.ai;
           return old;
         }),
       },
@@ -93,6 +94,7 @@ describe('guardar y cargar el estado', () => {
       team: 'azul',
       resources: {},
       techs: [],
+      ai: null,
     });
   });
 

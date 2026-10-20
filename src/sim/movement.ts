@@ -25,6 +25,11 @@ const STALL_FRACTION = 0.3;
 const STALL_TICKS = 10;
 /** Si se atasca a menos de esta distancia del destino, da la orden por cumplida. */
 const ARRIVE_SLACK = 1;
+/**
+ * Ya en el último tramo y a menos de esto del destino, también cuenta como atasco
+ * aunque se mueva: varias que van al mismo punto se empujan sin llegar nunca.
+ */
+const ARRIVE_NEAR = 0.4;
 /** Recálculos de camino permitidos por orden antes de rendirse. */
 const MAX_RETRIES = 4;
 
@@ -326,10 +331,11 @@ export function detectStalls(world: World, rules: Rules): void {
     const mx = unit.x - unit.px;
     const my = unit.y - unit.py;
     const expected = unitSpeed(world, rules, unit) * dt * STALL_FRACTION;
-    unit.stall = mx * mx + my * my < expected * expected ? unit.stall + 1 : 0;
-    if (unit.stall < STALL_TICKS) continue;
     const tx = unit.target.x - unit.x;
     const ty = unit.target.y - unit.y;
+    const near = unit.path.length === 1 && tx * tx + ty * ty <= ARRIVE_NEAR * ARRIVE_NEAR;
+    unit.stall = near || mx * mx + my * my < expected * expected ? unit.stall + 1 : 0;
+    if (unit.stall < STALL_TICKS) continue;
     if (tx * tx + ty * ty <= ARRIVE_SLACK * ARRIVE_SLACK) stopUnit(unit);
     else retryPath(world, unit);
   }

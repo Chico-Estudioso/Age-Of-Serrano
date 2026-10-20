@@ -2,12 +2,17 @@ import type { RngState } from './rng';
 import type { UnitTask, World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 11;
+export const SNAPSHOT_VERSION = 12;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v12: la IA. En las partidas antiguas todos los jugadores eran personas.
+  11: (world) => ({
+    ...world,
+    players: (world.players as Doc[]).map((p) => ({ ...p, ai: null })),
+  }),
   // v11: combate. Nada había recibido daño todavía.
   10: (world) => ({
     ...world,
