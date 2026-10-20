@@ -1,6 +1,7 @@
 import { buildProblem } from './construction';
 import { canAfford, populationCap, populationUsed } from './economy';
 import { farmTaken } from './gathering';
+import { isDefeated } from './outcome';
 import { MAX_QUEUE, researchProblem, trainProblem } from './production';
 import { distance, distanceToFootprint } from './reach';
 import type { BuildingRules, Rules } from './rules';
@@ -94,7 +95,7 @@ const HOUSING_MARGIN = 4;
 export function aiCommands(world: World, rules: Rules): Command[] {
   const out: Command[] = [];
   for (const player of world.players) {
-    if (!player.ai) continue;
+    if (!player.ai || isDefeated(world, rules, player.id)) continue;
     const settings = SETTINGS[player.ai];
     // Cada jugador piensa en un tick distinto: no todos a la vez.
     if ((world.tick + player.id * 7) % settings.period !== 0) continue;

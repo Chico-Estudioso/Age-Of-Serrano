@@ -179,6 +179,73 @@ body.started .version {
   bottom: auto;
 }
 
+/* Menú de escaramuza: opciones en botones grandes (también con el dedo). */
+.skirmish-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.skirmish-choices legend {
+  margin-bottom: 6px;
+  color: var(--ink-dim);
+}
+
+.skirmish-choices label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #6b5d3f;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.skirmish-choices label:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--accent-dark);
+}
+
+.skirmish-choices input {
+  accent-color: var(--accent);
+}
+
+.skirmish-random[hidden] {
+  display: none;
+}
+
+.skirmish-seed-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.skirmish-seed input {
+  width: 8rem;
+  min-height: 44px;
+  margin-left: 6px;
+  padding: 0 8px;
+  border: 2px solid #6b5d3f;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.game-over h2 {
+  font-size: 2rem;
+}
+
+.game-over-detail {
+  margin: 0 0 18px;
+  text-align: center;
+}
+
 /* Menú de la partida: botón arriba a la derecha y diálogo en el centro. */
 .menu {
   display: contents;

@@ -1,0 +1,59 @@
+import type { Outcome } from '../sim/outcome';
+
+export interface GameOverCallbacks {
+  /** Seguir mirando la partida (se quita la pausa). */
+  onContinue(): void;
+  /** Volver a la portada. */
+  onExit(): void;
+}
+
+const TEXT: Record<Outcome, { title: string; detail: string }> = {
+  victoria: { title: '¡Victoria!', detail: 'No le queda nada al rival.' },
+  derrota: { title: 'Derrota', detail: 'Te han quitado todos los edificios y las unidades.' },
+};
+
+/** Final de la partida: victoria o derrota, con seguir mirando o volver a la portada. */
+export class GameOver {
+  private readonly dialog: HTMLDialogElement;
+  private readonly title: HTMLElement;
+  private readonly detail: HTMLElement;
+
+  constructor(root: HTMLElement, callbacks: GameOverCallbacks) {
+    this.dialog = document.createElement('dialog');
+    this.dialog.className = 'menu-dialog game-over';
+    this.dialog.setAttribute('aria-labelledby', 'game-over-title');
+    this.title = document.createElement('h2');
+    this.title.id = 'game-over-title';
+    this.detail = document.createElement('p');
+    this.detail.className = 'game-over-detail';
+    const keep = button('Seguir mirando');
+    keep.addEventListener('click', () => this.dialog.close());
+    const exit = button('Volver al inicio');
+    exit.addEventListener('click', () => callbacks.onExit());
+    const actions = document.createElement('div');
+    actions.className = 'menu-actions';
+    actions.append(keep, exit);
+    this.dialog.append(this.title, this.detail, actions);
+    // Esc o "Seguir mirando": la partida sigue.
+    this.dialog.addEventListener('close', () => callbacks.onContinue());
+    root.append(this.dialog);
+  }
+
+  get isOpen(): boolean {
+    return this.dialog.open;
+  }
+
+  show(outcome: Outcome): void {
+    this.title.textContent = TEXT[outcome].title;
+    this.detail.textContent = TEXT[outcome].detail;
+    this.dialog.dataset.outcome = outcome;
+    if (!this.dialog.open) this.dialog.showModal();
+  }
+}
+
+function button(text: string): HTMLButtonElement {
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.textContent = text;
+  return el;
+}

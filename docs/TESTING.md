@@ -19,6 +19,7 @@ La emulación de WebKit no sustituye a un iPad real.
   - `chromium-escritorio`: Chrome de escritorio con ratón.
   - `webkit-ipad`: WebKit con perfil de iPad 10.ª gen en horizontal (1180 x 820, táctil). Playwright no trae ese perfil; se deriva del iPad (gen 7).
 - IA: `tests/ai.test.ts` juega partidas enteras sin pantalla: la IA desarrolla su economía, ataca a quien no se defiende, la difícil crece más que la fácil y una partida IA contra IA de 15 minutos en Valle es determinista y acaba en ataques.
+- Escaramuza: `src/sim/outcome.test.ts` comprueba la victoria y la derrota por conquista, `src/game/skirmish.test.ts` lee y escribe lo elegido en la dirección y genera el mapa aleatorio, y `e2e/escaramuza.spec.ts` usa el menú de verdad (mapa aleatorio pequeño, semilla y rival) y comprueba "¡Victoria!" y "Derrota" cargando una partida guardada a la que se le ha quitado todo a un jugador.
 - Partidas guardadas: `src/game/saves.test.ts` guarda a mitad de partida, carga y comprueba que sigue igual que sin cortar, además de la lista, el borrado y las partidas de otra versión; `e2e/partidas.spec.ts` usa IndexedDB de verdad (menú, pausa, guardar, cargar desde el menú, "Continuar partida" y borrar).
 - Gestos: `src/input/gestures.test.ts` cubre todos los gestos de ratón y táctiles con tiempos simulados. `e2e/camara.spec.ts` lanza Pointer Events táctiles sintéticos (dos dedos, pellizco y un dedo) y comprueba la cámara a través del atributo `data-camera` del lienzo.
 - En las sesiones en la nube solo está instalado Chromium: ahí se lanza `npx playwright test --project=chromium-escritorio`, y WebKit se ejecuta en CI.
@@ -36,6 +37,7 @@ La emulación de WebKit no sustituye a un iPad real.
 
 - `?debug` en la URL (o la tecla F3) muestra FPS, coste medio del tick, número de unidades, unidades esperando su camino y número de tick.
 - `?estres=N` añade N soldados (hasta 1000) repartidos entre los jugadores, con órdenes continuas, y activa el panel. Ejemplo: https://age-of-serrano.web.app/?estres=300
-- `?ia=facil`, `?ia=normal` (lo normal), `?ia=dificil` o `?ia=no` elige la dificultad del rival, o lo deja quieto. El modo de estrés no usa IA.
+- `?ia=facil`, `?ia=normal` (lo normal), `?ia=dificil` o `?ia=no` elige la dificultad del rival, o lo deja quieto (lo mismo que el menú de escaramuza). El modo de estrés no usa IA.
+- `?mapa=aleatorio&tamano=64&semilla=7` juega en un mapa del generador (tamaños 64, 96 y 128), como el menú de escaramuza.
 - `?mapa=prueba` usa el mapa pequeño de 32 x 32 en lugar del grande (Valle, 96 x 96). Los tests e2e lo usan siempre, salvo el de arranque, que comprueba que sin `?mapa=` sale Valle.
 - El presupuesto del tick es holgado a propósito (unas 2,5 veces lo medido en el peor mapa) para que el test no falle en máquinas de CI lentas; si algún día se acerca, hay que optimizar antes de seguir.
