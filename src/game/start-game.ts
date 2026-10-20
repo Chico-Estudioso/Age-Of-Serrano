@@ -154,7 +154,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const terrain = new TerrainView(session.world.map, looks);
   // Unidades, edificios y recursos en la misma capa, ordenados por profundidad.
   const objects = new Container({ sortableChildren: true });
-  const units = new UnitsView({ sheets, spriteOf, colorOf }, objects);
+  const hpOf = Object.fromEntries(
+    Object.values(CATALOG.units).flatMap((u) => (u.hp ? [[u.id, u.hp]] : [])),
+  );
+  const units = new UnitsView({ sheets, spriteOf, colorOf, hpOf }, objects);
   const structures = new StructuresView({ sheets, spriteOf, colorOf }, objects);
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
   const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });
@@ -414,8 +417,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     if (order) session.queue(order);
     const alpha = session.advance(ticker.deltaMS);
     controller.update(ticker.deltaMS);
-    units.sync(session.world, alpha, viewer, controller.selection);
-    structures.sync(session.world, rules, viewer, controller.selection);
+    units.sync(session.world, alpha, viewer, controller.selection, ticker.deltaMS);
+    structures.sync(session.world, rules, viewer, controller.selection, ticker.deltaMS);
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
     const placing = controller.placingState();
     ghost.update(session.world, rules, controller.placing, placing?.problem === null, viewer);

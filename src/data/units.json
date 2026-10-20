@@ -12,7 +12,24 @@
       "comida": 60,
       "oro": 20
     },
-    "trainTime": 18
+    "trainTime": 18,
+    "hp": 60,
+    "armor": {
+      "corte": 0.25,
+      "perforacion": 0.15,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 7
+      },
+      "range": 0.25,
+      "reload": 1.5,
+      "bonus": {
+        "edificio": 1.5
+      }
+    }
   },
   {
     "id": "aldeano",
@@ -35,7 +52,16 @@
     "cost": {
       "comida": 50
     },
-    "trainTime": 12
+    "trainTime": 12,
+    "hp": 25,
+    "classes": ["aldeano"],
+    "attack": {
+      "damage": {
+        "corte": 3
+      },
+      "range": 0.25,
+      "reload": 2
+    }
   },
   {
     "id": "barco-pesquero",
@@ -55,7 +81,12 @@
     "cost": {
       "madera": 75
     },
-    "trainTime": 30
+    "trainTime": 30,
+    "hp": 60,
+    "armor": {
+      "perforacion": 0.2
+    },
+    "classes": ["barco"]
   },
   {
     "id": "ciervo",

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { Rules } from '../sim/rules';
 import rawAges from './ages.json';
 import rawBuildings from './buildings.json';
+import rawCombat from './combat.json';
 import rawCommands from './commands.json';
 import rawEconomy from './economy.json';
 import rawNodes from './nodes.json';
@@ -11,6 +12,33 @@ import rawTerrains from './terrains.json';
 import rawUnits from './units.json';
 
 const HEX_COLOR = z.string().regex(/^#[0-9a-f]{6}$/i, 'Color en formato #rrggbb');
+
+/** Lo que para de cada tipo de daño (0 a 0,95), por id de tipo de daño. */
+const ArmorSchema = z.record(z.string(), z.number().min(0).max(0.95));
+
+/** Lo que hace cada golpe: daño por tipo, alcance (de borde a borde), recarga y bonus. */
+const AttackSchema = z
+  .object({
+    damage: z
+      .record(z.string(), z.number().positive().max(1000))
+      .refine((d) => Object.keys(d).length > 0, 'el ataque necesita algún daño'),
+    /** Casillas de borde a borde; cuerpo a cuerpo, casi 0. */
+    range: z.number().min(0).max(20),
+    /** Segundos entre golpe y golpe. */
+    reload: z.number().positive().max(30),
+    /** Multiplicador contra cada clase (los contadores). */
+    bonus: z.record(z.string(), z.number().positive().max(20)).default({}),
+  })
+  .strict();
+
+/** Tipos de daño y clases de unidad y edificio (src/data/combat.json). */
+const CombatSchema = z
+  .object({
+    damageTypes: z.array(z.object({ id: z.string().min(1), name: z.string().min(1) })).min(1),
+    classes: z.array(z.object({ id: z.string().min(1), name: z.string().min(1) })),
+  })
+  .refine((c) => unique(c.damageTypes, (t) => t.id), 'tipos de daño repetidos')
+  .refine((c) => unique(c.classes, (k) => k.id), 'clases repetidas');
 
 export const UnitTypeSchema = z.object({
   id: z.string().min(1),
@@ -42,6 +70,14 @@ export const UnitTypeSchema = z.object({
   builds: z.array(z.string()).max(12).default([]),
   /** Edad desde la que se puede entrenar (id de ages.json); sin ella, desde la primera. */
   age: z.string().min(1).optional(),
+  /** Vida; sin ella no se le puede atacar (los animales se cazan aparte). */
+  hp: z.number().positive().max(100000).optional(),
+  /** Lo que para de cada tipo de daño (combat.json). */
+  armor: ArmorSchema.default({}),
+  /** Clases a las que pertenece (combat.json): los bonus van contra ellas. */
+  classes: z.array(z.string()).default([]),
+  /** Cómo ataca; sin él, no ataca. */
+  attack: AttackSchema.optional(),
   /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
   animal: z
     .object({
@@ -114,6 +150,12 @@ export const BuildingTypeSchema = z.object({
   age: z.string().min(1).optional(),
   /** Muelle: va en el agua junto a la orilla; lo que admite solo lo dejan los barcos. */
   dock: z.boolean().default(false),
+  /** Vida (acabado); sin ella no se le puede atacar. */
+  hp: z.number().positive().max(100000).optional(),
+  /** Lo que para de cada tipo de daño (combat.json). */
+  armor: ArmorSchema.default({}),
+  /** Clases a las que pertenece (combat.json). */
+  classes: z.array(z.string()).default([]),
   /** Id del atlas en public/art. */
   sprite: z.string().min(1),
 });
@@ -227,6 +269,7 @@ export type NodeType = z.infer<typeof NodeTypeSchema>;
 export type TechType = z.infer<typeof TechTypeSchema>;
 export type AgeType = z.infer<typeof AgeTypeSchema>;
 export type TechEffectType = z.infer<typeof TechEffectSchema>;
+export type Combat = z.infer<typeof CombatSchema>;
 
 function unique<T>(items: T[], key: (item: T) => string): boolean {
   return new Set(items.map(key)).size === items.length;
@@ -283,6 +326,8 @@ export interface Catalog {
   techs: Readonly<Record<string, TechType>>;
   /** En orden: se empieza en la primera. */
   ages: readonly AgeType[];
+  /** Tipos de daño y clases, con sus nombres. */
+  combat: Combat;
 }
 
 /** Datos sin validar de cada archivo; lo que no se da es el del juego. */
@@ -296,6 +341,7 @@ export interface CatalogData {
   nodes?: unknown;
   techs?: unknown;
   ages?: unknown;
+  combat?: unknown;
 }
 
 export function buildCatalog(data: CatalogData = {}): Catalog {
@@ -388,6 +434,8 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
       throw new Error(`El animal ${unit.id} se convierte en un nodo que no existe: ${carcass}`);
     }
   }
+  const combat = CombatSchema.parse(data.combat ?? rawCombat);
+  checkCombat(combat, unitList, buildingList);
   const techList = TechListSchema.parse(data.techs ?? rawTechs);
   checkTechs(techList, unitList, buildingList, isResource);
   const ageList = AgeListSchema.parse(data.ages ?? rawAges);
@@ -413,7 +461,33 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
     nodes: Object.fromEntries(nodeList.map((n) => [n.id, n])),
     techs: Object.fromEntries(techList.map((t) => [t.id, t])),
     ages: ageList,
+    combat,
   };
+}
+
+/** Comprueba que vida, armaduras, clases y ataques usan tipos de daño y clases que existen. */
+function checkCombat(combat: Combat, units: UnitType[], buildings: BuildingType[]): void {
+  const isType = (id: string): boolean => combat.damageTypes.some((t) => t.id === id);
+  const isClass = (id: string): boolean => combat.classes.some((c) => c.id === id);
+  const things = [
+    ...units.map((u) => ({ what: `La unidad ${u.id}`, ...u })),
+    ...buildings.map((b) => ({ what: `El edificio ${b.id}`, attack: undefined, ...b })),
+  ];
+  for (const thing of things) {
+    const types = [...Object.keys(thing.armor), ...Object.keys(thing.attack?.damage ?? {})];
+    const badTypes = types.filter((id) => !isType(id));
+    if (badTypes.length > 0) {
+      throw new Error(`${thing.what} usa tipos de daño que no existen: ${badTypes.join(', ')}`);
+    }
+    const classes = [...thing.classes, ...Object.keys(thing.attack?.bonus ?? {})];
+    const badClasses = classes.filter((id) => !isClass(id));
+    if (badClasses.length > 0) {
+      throw new Error(`${thing.what} usa clases que no existen: ${badClasses.join(', ')}`);
+    }
+    if (thing.attack && !thing.hp) {
+      throw new Error(`${thing.what} ataca pero no tiene vida (hp)`);
+    }
+  }
 }
 
 /**
@@ -568,6 +642,10 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.trainTime ? { trainTime: u.trainTime } : {}),
           ...(u.builds.length > 0 ? { builds: u.builds } : {}),
           ...(u.age ? { age: u.age } : {}),
+          ...(u.hp ? { hp: u.hp } : {}),
+          ...(Object.keys(u.armor).length > 0 ? { armor: u.armor } : {}),
+          ...(u.classes.length > 0 ? { classes: u.classes } : {}),
+          ...(u.attack ? { attack: u.attack } : {}),
         },
       ]),
     ),
@@ -594,6 +672,9 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(b.farm ? { farm: b.farm } : {}),
           ...(b.age ? { age: b.age } : {}),
           ...(b.dock ? { dock: true } : {}),
+          ...(b.hp ? { hp: b.hp } : {}),
+          ...(Object.keys(b.armor).length > 0 ? { armor: b.armor } : {}),
+          ...(b.classes.length > 0 ? { classes: b.classes } : {}),
         },
       ]),
     ),

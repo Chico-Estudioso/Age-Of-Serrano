@@ -3,8 +3,9 @@ import { isVisibleTo } from '../sim/fog';
 import { heightAt } from '../sim/terrain';
 import type { Unit, World } from '../sim/world';
 import { type Direction, directionFromVector } from './directions';
+import { HealthBar } from './health-bar';
 import { depthOf, mapToWorld } from './iso';
-import { LayeredSprite } from './layered-sprite';
+import { atlasMeta, LayeredSprite } from './layered-sprite';
 
 export interface UnitLooks {
   /** Atlas por id de sprite. */
@@ -13,14 +14,21 @@ export interface UnitLooks {
   spriteOf: Readonly<Record<string, string>>;
   /** Color de equipo (#rrggbb) por jugador. */
   colorOf: Readonly<Record<number, string>>;
+  /** Vida máxima por tipo de unidad (sin ella, no lleva barra de vida). */
+  hpOf?: Readonly<Record<string, number>>;
 }
 
 const RING_COLOR = 0xf1e6c4;
+/** Ancho de la barra de vida de una unidad (px de mundo). */
+const BAR_WIDTH = 26;
+/** Lo que tarda en desvanecerse una unidad que desaparece (muerta o cazada), en ms. */
+const FADE_MS = 600;
 
 interface Tracked {
   node: Container;
   ring: Graphics;
   sprite: LayeredSprite;
+  bar: HealthBar;
   facing: Direction;
   /** Dueño con el que se pintó (el ganado puede cambiar de dueño). */
   owner: number;
@@ -33,6 +41,8 @@ interface Tracked {
  */
 export class UnitsView {
   private readonly tracked = new Map<number, Tracked>();
+  /** Unidades que ya no están, desvaneciéndose: lo que les queda (ms). */
+  private readonly fading = new Map<Container, number>();
 
   constructor(
     private readonly looks: UnitLooks,
@@ -43,13 +53,25 @@ export class UnitsView {
    * `alpha` en [0, 1): fracción del tick actual ya transcurrida.
    * `viewer`: jugador que mira; las unidades ajenas que no ve no se dibujan.
    * `selected`: unidades con anillo de selección.
+   * `deltaMs`: tiempo desde el último dibujo (para desvanecer lo que desaparece).
    */
   sync(
     world: World,
     alpha: number,
     viewer?: number,
     selected?: { has(id: number): boolean },
+    deltaMs = 0,
   ): void {
+    for (const [node, left] of this.fading) {
+      const next = left - deltaMs;
+      if (next <= 0) {
+        node.destroy({ children: true });
+        this.fading.delete(node);
+      } else {
+        node.alpha = next / FADE_MS;
+        this.fading.set(node, next);
+      }
+    }
     const alive = new Set<number>();
     for (const unit of world.units) {
       alive.add(unit.id);
@@ -71,11 +93,15 @@ export class UnitsView {
         // Anillo de selección: una elipse isométrica a los pies, debajo del sprite.
         const ring = new Graphics().ellipse(0, 0, 20, 10).stroke({ width: 2, color: RING_COLOR });
         ring.visible = false;
+        // Barra de vida justo encima de lo que se ve del sprite.
+        const bar = new HealthBar(BAR_WIDTH);
+        const meta = atlasMeta(sheet);
+        bar.y = (meta.restTop ?? meta.bounds?.y ?? -60) - 8;
         const node = new Container();
-        node.addChild(ring, sprite);
+        node.addChild(ring, sprite, bar);
         // Al principio, de medio lado (unas a cada lado): de frente, un animal es solo un palo.
         const facing: Direction = unit.id % 2 === 0 ? 'SO' : 'SE';
-        entry = { node, ring, sprite, facing, owner: unit.owner };
+        entry = { node, ring, sprite, bar, facing, owner: unit.owner };
         this.tracked.set(unit.id, entry);
         this.layer.addChild(node);
       }
@@ -88,6 +114,11 @@ export class UnitsView {
       entry.node.position.set(Math.round(p.x), Math.round(p.y));
       entry.node.zIndex = depthOf(x, y);
       entry.ring.visible = selected?.has(unit.id) ?? false;
+      const hp = this.looks.hpOf?.[unit.kind] ?? 0;
+      entry.bar.update(
+        hp > 0 ? 1 - unit.damage / hp : 1,
+        hp > 0 && (unit.damage > 0 || entry.ring.visible),
+      );
 
       const dx = unit.x - unit.px;
       const dy = unit.y - unit.py;
@@ -95,6 +126,12 @@ export class UnitsView {
         const screen = mapToWorld(dx, dy);
         entry.facing = directionFromVector(screen.x, screen.y);
         entry.sprite.play('andar', entry.facing);
+      } else if (attacking(unit)) {
+        // Golpeando: mirando al objetivo; sin animación de atacar, la de trabajar.
+        const screen = mapToWorld(unit.task!.x - unit.x, unit.task!.y - unit.y);
+        entry.facing = directionFromVector(screen.x, screen.y);
+        const anim = ['atacar', 'trabajar'].find((a) => entry.sprite.has(a)) ?? 'reposo';
+        entry.sprite.play(anim, entry.facing);
       } else if (working(unit) && entry.sprite.has('trabajar')) {
         // Recogiendo o construyendo: mirando al recurso o al edificio.
         const screen = mapToWorld(unit.task!.x - unit.x, unit.task!.y - unit.y);
@@ -107,10 +144,18 @@ export class UnitsView {
 
     for (const [id, entry] of this.tracked) {
       if (alive.has(id)) continue;
-      entry.node.destroy({ children: true });
+      // Ya no está (muerta o cazada): se desvanece donde estaba, sin anillo ni barra.
+      entry.ring.visible = false;
+      entry.bar.visible = false;
+      this.fading.set(entry.node, FADE_MS);
       this.tracked.delete(id);
     }
   }
+}
+
+/** ¿Está golpeando a su objetivo? */
+function attacking(unit: Unit): boolean {
+  return unit.task?.type === 'attack' && unit.task.phase === 'attacking';
 }
 
 /** ¿Está trabajando en su sitio (recogiendo o construyendo)? */

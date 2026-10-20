@@ -21,7 +21,7 @@ art/
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.
 - Estilo: low poly, como en Age of Mythology (también los edificios nuevos), salvo los cinco edificios ya hechos, que son de cajas con skin.
 - Low poly, en Blockbench (`modelo/<id>.bbmodel`: mallas, huesos, animaciones y una textura de un color por material; 1 casilla = 64 píxeles, `"scale": 0.25`). Salieron de los modelos hechos por código en `tools/art/models.py` (`source.model`) con `tools/art/export_lowpoly.py`:
-  - `soldado/` y `aldeano/` (el aldeano con "andar", "reposo" y "trabajar", con su azada);
+  - `soldado/` (con "andar", "reposo" y "atacar", con la espada) y `aldeano/` (con "andar", "reposo" y "trabajar", con su azada; al atacar usa "trabajar");
   - `ciervo/` y `cabra/`, con "andar" y "reposo";
   - `arbol/`, `arbusto-bayas/`, `mina-oro/` y `carne/` (lo que queda de un animal cazado);
   - `barco-pesquero/` (con "andar", "reposo" y "trabajar", con su red), `muelle/` (el primer edificio low poly) y `pez/` (banco de peces).

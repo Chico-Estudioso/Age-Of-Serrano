@@ -1,4 +1,5 @@
 import { Container, Graphics, type Spritesheet } from 'pixi.js';
+import { buildingMaxHp } from '../sim/combat';
 import { workNeeded } from '../sim/construction';
 import { EXPLORED, HIDDEN, VISIBLE, visibilityAt } from '../sim/fog';
 import type { Rules } from '../sim/rules';
@@ -10,6 +11,7 @@ import {
 } from '../sim/structures';
 import { heightAt } from '../sim/terrain';
 import type { World } from '../sim/world';
+import { HealthBar } from './health-bar';
 import { depthOf, mapToWorld } from './iso';
 import { atlasMeta, LayeredSprite } from './layered-sprite';
 import { FOG_BRIGHTNESS } from './terrain-geometry';
@@ -26,6 +28,8 @@ export interface StructureLooks {
 const RING_COLOR = 0xf1e6c4;
 /** Tierra removida bajo unos cimientos. */
 const SITE_COLOR = 0x7a5a3a;
+/** Lo que tarda en desvanecerse un edificio destruido o un nodo agotado, en ms. */
+const FADE_MS = 600;
 /** Lo explorado que no se ve ahora, oscurecido como el terreno. */
 const FOGGED = Math.round(FOG_BRIGHTNESS[EXPLORED] * 255) * 0x010101;
 
@@ -33,6 +37,7 @@ interface Tracked {
   node: Container;
   ring: Graphics;
   sprite: LayeredSprite;
+  bar: HealthBar;
   /** Mientras son cimientos: el edificio en transparente y lo construido que va subiendo. */
   site: Site | null;
 }
@@ -52,6 +57,8 @@ interface Site {
  */
 export class StructuresView {
   private readonly tracked = new Map<number, Tracked>();
+  /** Lo que ya no está, desvaneciéndose: lo que le queda (ms). */
+  private readonly fading = new Map<Container, number>();
 
   constructor(
     private readonly looks: StructureLooks,
@@ -62,21 +69,42 @@ export class StructuresView {
    * `viewer`: jugador que mira. Sus edificios se ven siempre; lo demás, si ha
    * explorado alguna de sus casillas (oscurecido si ahora no lo ve).
    * `selected`: lo que lleva el rombo de selección.
+   * `deltaMs`: tiempo desde el último dibujo (para desvanecer lo destruido).
    */
-  sync(world: World, rules: Rules, viewer?: number, selected?: { has(id: number): boolean }): void {
+  sync(
+    world: World,
+    rules: Rules,
+    viewer?: number,
+    selected?: { has(id: number): boolean },
+    deltaMs = 0,
+  ): void {
+    for (const [node, left] of this.fading) {
+      const next = left - deltaMs;
+      if (next <= 0) {
+        node.destroy({ children: true });
+        this.fading.delete(node);
+      } else {
+        node.alpha = next / FADE_MS;
+        this.fading.set(node, next);
+      }
+    }
     const alive = new Set<number>();
     const walkable = new Set(
       Object.values(rules.buildings ?? {})
         .filter((b) => b.blocking === false)
         .map((b) => b.id),
     );
-    /** `progress`: de 0 a 1 mientras son cimientos; undefined si está acabado o es un nodo. */
+    /**
+     * `progress`: de 0 a 1 mientras son cimientos; undefined si está acabado o es un nodo.
+     * `life`: vida que le queda (0 a 1) a un edificio que se puede atacar; undefined si no.
+     */
     const show = (
       id: number,
       kind: string,
       owner: number,
       f: Footprint,
       progress?: number,
+      life?: number,
     ): void => {
       alive.add(id);
       let entry = this.tracked.get(id);
@@ -97,17 +125,26 @@ export class StructuresView {
       entry.node.visible = seen !== HIDDEN;
       entry.node.tint = seen === EXPLORED ? FOGGED : 0xffffff;
       entry.ring.visible = selected?.has(id) ?? false;
+      entry.bar.update(
+        life ?? 1,
+        life !== undefined && seen !== HIDDEN && (life < 1 || entry.ring.visible),
+      );
       this.updateSite(entry, kind, owner, f, progress);
     };
     for (const b of world.buildings) {
       const progress = b.built ? undefined : b.work / workNeeded(rules, b.kind);
-      show(b.id, b.kind, b.owner, buildingFootprint(rules, b), progress);
+      const hp = buildingMaxHp(rules, b);
+      const life = hp > 0 ? 1 - b.damage / hp : undefined;
+      show(b.id, b.kind, b.owner, buildingFootprint(rules, b), progress, life);
     }
     for (const n of world.nodes) show(n.id, n.kind, 0, nodeFootprint(rules, n));
 
     for (const [id, entry] of this.tracked) {
       if (alive.has(id)) continue;
-      entry.node.destroy({ children: true });
+      // Destruido o agotado: se desvanece, sin rombo ni barra.
+      entry.ring.visible = false;
+      entry.bar.visible = false;
+      this.fading.set(entry.node, FADE_MS);
       this.tracked.delete(id);
     }
   }
@@ -125,9 +162,12 @@ export class StructuresView {
       .poly(points.flatMap((p) => [p.x, p.y]))
       .stroke({ width: 2, color: RING_COLOR });
     ring.visible = false;
+    // Barra de vida encima de lo que se ve del edificio, más ancha cuanto más grande.
+    const bar = new HealthBar(Math.min(72, 24 * Math.max(f.w, f.h)));
+    bar.y = (atlasMeta(sheet).bounds?.y ?? -80) - 8;
     const node = new Container();
-    node.addChild(ring, sprite);
-    return { node, ring, sprite, site: null };
+    node.addChild(ring, sprite, bar);
+    return { node, ring, sprite, bar, site: null };
   }
 
   /**

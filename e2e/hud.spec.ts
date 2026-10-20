@@ -30,7 +30,7 @@ test.describe('HUD', () => {
     const toolbar = page.getByRole('toolbar', { name: 'Órdenes' });
     const stop = toolbar.getByRole('button', { name: /Parar/ });
     await expect(stop).toBeEnabled();
-    await expect(toolbar.getByRole('button', { name: /Atacar y mover/ })).toBeDisabled();
+    await expect(toolbar.getByRole('button', { name: /Atacar y mover/ })).toBeEnabled();
 
     // Orden lejos a la derecha y, mientras van, Parar.
     const x = vp.width * 0.95;

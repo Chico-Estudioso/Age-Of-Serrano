@@ -7,7 +7,13 @@
     "population": 15,
     "dropSite": ["oro", "madera", "comida"],
     "sprite": "centro-urbano",
-    "trains": ["aldeano"]
+    "trains": ["aldeano"],
+    "hp": 1500,
+    "armor": {
+      "corte": 0.6,
+      "perforacion": 0.8
+    },
+    "classes": ["edificio"]
   },
   {
     "id": "casa",
@@ -19,7 +25,13 @@
     "cost": {
       "madera": 25
     },
-    "buildTime": 25
+    "buildTime": 25,
+    "hp": 400,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
   },
   {
     "id": "almacen",
@@ -31,7 +43,13 @@
     "cost": {
       "madera": 100
     },
-    "buildTime": 35
+    "buildTime": 35,
+    "hp": 500,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
   },
   {
     "id": "granero",
@@ -43,7 +61,13 @@
     "cost": {
       "madera": 100
     },
-    "buildTime": 35
+    "buildTime": 35,
+    "hp": 500,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
   },
   {
     "id": "granja",
@@ -59,7 +83,13 @@
     "farm": {
       "resource": "comida",
       "rate": 0.4
-    }
+    },
+    "hp": 200,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
   },
   {
     "id": "muelle",
@@ -73,6 +103,12 @@
     "cost": {
       "madera": 100
     },
-    "buildTime": 35
+    "buildTime": 35,
+    "hp": 600,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
   }
 ]

@@ -139,12 +139,32 @@ describe('Controller', () => {
     expect(controller.selection.size).toBe(0);
   });
 
-  it('no deja seleccionar unidades enemigas', () => {
+  it('un enemigo se puede elegir para verlo, pero no se le manda nada', () => {
     const { controller, session, camera } = setup();
     const enemy = session.world.units.find((u) => u.owner === 2)!;
     const s = focus(camera, session, enemy.id);
     controller.handle(tap(s.x, s.y));
-    expect(controller.selection.size).toBe(0);
+    expect(controller.selection.list()).toEqual([enemy.id]);
+    controller.handle({ type: 'command', x: s.x + 100, y: s.y });
+    session.advance(50);
+    expect(enemy.target).toBeNull();
+    // Con el dedo y sin nada elegido, tocarlo también lo elige.
+    controller.selection.clear();
+    controller.handle(tap(s.x, s.y, true));
+    expect(controller.selection.list()).toEqual([enemy.id]);
+  });
+
+  it('clic derecho (o tocar) en un enemigo con soldados elegidos: atacarlo', () => {
+    const { controller, session, camera } = setup();
+    const s1 = focus(camera, session, 1);
+    controller.handle(tap(s1.x, s1.y));
+    const enemy = session.world.units.find((u) => u.owner === 2)!;
+    const p = mapToWorld(enemy.x, enemy.y, heightAt(session.world.map, enemy.x, enemy.y));
+    const s = camera.worldToScreen(p.x, p.y);
+    controller.handle({ type: 'command', x: s.x, y: s.y - 10 });
+    session.advance(50);
+    expect(session.world.units[0]!.task).toMatchObject({ type: 'attack', target: enemy.id });
+    expect(controller.markers.at(-1)).toMatchObject({ attack: true });
   });
 
   it('las marcas de destino caducan', () => {
@@ -156,17 +176,31 @@ describe('Controller', () => {
     expect(controller.markers).toHaveLength(0);
   });
 
-  it('la botonera: parar funciona y atacar-mover aún no', () => {
+  it('la botonera: parar', () => {
     const { controller, session, camera } = setup();
     const s = focus(camera, session, 1);
     controller.handle(tap(s.x, s.y));
     controller.handle({ type: 'command', x: s.x + 100, y: s.y });
     session.advance(50);
     expect(controller.supports('parar')).toBe(true);
-    expect(controller.supports('atacar-mover')).toBe(false);
     controller.command('parar');
     session.advance(50);
     expect(session.world.units[0]!.target).toBeNull();
+  });
+
+  it('atacar y mover: el botón espera un toque y manda marchar atacando hasta allí', () => {
+    const { controller, session, camera } = setup();
+    const s = focus(camera, session, 1);
+    controller.handle(tap(s.x, s.y));
+    expect(controller.supports('atacar-mover')).toBe(true);
+    controller.command('atacar-mover');
+    expect(controller.targetingState()).toEqual({ kind: 'attackMove', touch: false });
+    controller.handle(tap(s.x - 100, s.y + 40));
+    expect(controller.targeting).toBeNull();
+    session.advance(50);
+    expect(session.world.units[0]!.task).toMatchObject({ type: 'attack', phase: 'marching' });
+    expect(session.world.units[0]!.target).not.toBeNull();
+    expect(controller.markers.at(-1)).toMatchObject({ attack: true });
   });
 
   it('filtrar por tipo deja o quita las unidades de ese tipo', () => {

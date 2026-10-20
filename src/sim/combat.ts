@@ -1,0 +1,446 @@
+import { SIM_TICKS_PER_SECOND } from './constants';
+import { workNeeded } from './construction';
+import { HIDDEN, isVisibleTo, visibilityAt } from './fog';
+import { cancelPath, orderMove, stopUnit } from './movement';
+import { navGrid } from './nav';
+import { hasLineOfSight } from './path';
+import { approach, distance, distanceToFootprint, REACH } from './reach';
+import type { AttackRules, Rules } from './rules';
+import { buildingFootprint, footprintCenter, removeBuilding } from './structures';
+import type { AttackTask, Building, Point, Unit, World } from './world';
+
+/** Cada cuántos ticks mira una unidad si tiene enemigos a la vista (repartidas entre ticks). */
+const SCAN_EVERY = 10;
+/** Si el objetivo se aleja más que esto del destino del atacante, este corrige su camino. */
+const FOLLOW = 1;
+/** Intentos de alcanzar al objetivo antes de dejarlo. */
+const MAX_CHASES = 8;
+/** Holgura del alcance mientras golpea: los empujones no le hacen perseguir por nada. */
+const RANGE_SLACK = 0.3;
+/** Alcance a partir del cual un ataque es a distancia (puede disparar a otro dominio). */
+const RANGED = 2;
+/** Vida con la que empiezan unos cimientos (fracción de la del edificio); crece al construir. */
+export const SITE_HP = 0.1;
+
+/** Vida máxima de una unidad (0 si no se le puede atacar). */
+export function unitMaxHp(rules: Rules, unit: Unit): number {
+  return rules.units[unit.kind]?.hp ?? 0;
+}
+
+/** Vida máxima de un edificio; la de unos cimientos crece según se construyen. */
+export function buildingMaxHp(rules: Rules, building: Building): number {
+  const hp = rules.buildings?.[building.kind]?.hp ?? 0;
+  if (building.built) return hp;
+  const needed = workNeeded(rules, building.kind);
+  const done = needed > 0 ? Math.min(1, building.work / needed) : 1;
+  return hp * (SITE_HP + (1 - SITE_HP) * done);
+}
+
+/**
+ * Daño de un golpe: el de cada tipo, menos lo que para la armadura de ese tipo,
+ * multiplicado por el mayor bonus del ataque contra las clases del objetivo.
+ */
+export function damageAgainst(
+  attack: AttackRules,
+  armor: Readonly<Record<string, number>> | undefined,
+  classes: readonly string[] | undefined,
+): number {
+  let total = 0;
+  for (const [type, amount] of Object.entries(attack.damage)) {
+    total += amount * (1 - (armor?.[type] ?? 0));
+  }
+  let multiplier = 1;
+  for (const c of classes ?? []) multiplier = Math.max(multiplier, attack.bonus?.[c] ?? 1);
+  return total * multiplier;
+}
+
+/**
+ * Orden de atacar a una unidad o un edificio enemigo que el jugador ve (un
+ * edificio basta con haberlo descubierto). Las que saben atacar van a por él;
+ * las demás van hasta allí sin más.
+ */
+export function orderAttack(
+  world: World,
+  rules: Rules,
+  player: number,
+  units: readonly Unit[],
+  targetId: number,
+): void {
+  const unitTarget = world.units.find((u) => u.id === targetId);
+  const building = unitTarget ? undefined : world.buildings.find((b) => b.id === targetId);
+  const target = unitTarget ?? building;
+  if (!target || target.owner === 0 || target.owner === player) return;
+  if (unitTarget && (!unitMaxHp(rules, unitTarget) || !visibleUnit(world, player, unitTarget))) {
+    return;
+  }
+  if (
+    building &&
+    (!rules.buildings?.[building.kind]?.hp || !discovered(world, rules, player, building))
+  ) {
+    return;
+  }
+  const others: Unit[] = [];
+  for (const unit of units) {
+    if (rules.units[unit.kind]?.attack) startAttack(world, rules, unit, targetId, null);
+    else others.push(unit);
+  }
+  if (others.length > 0) {
+    for (const unit of others) unit.task = null;
+    orderMove(world, rules, others, centerOf(rules, target));
+  }
+}
+
+/** Orden de ir a un punto atacando por el camino; las que no atacan solo van. */
+export function orderAttackMove(
+  world: World,
+  rules: Rules,
+  units: readonly Unit[],
+  point: Point,
+): void {
+  for (const unit of units) {
+    unit.task = rules.units[unit.kind]?.attack
+      ? {
+          type: 'attack',
+          target: 0,
+          x: point.x,
+          y: point.y,
+          phase: 'marching',
+          cooldown: 0,
+          spot: -1,
+          retries: 0,
+          resume: { ...point },
+        }
+      : null;
+  }
+  orderMove(world, rules, units, point);
+}
+
+/**
+ * Combate de cada tick: los que atacan persiguen y golpean; los que marchan o
+ * están parados buscan enemigos a la vista. Al final se quita lo destruido.
+ */
+export function updateCombat(world: World, rules: Rules): void {
+  if (!world.units.some((u) => rules.units[u.kind]?.attack)) return;
+  const units = new Map(world.units.map((u) => [u.id, u]));
+  const buildings = new Map(world.buildings.map((b) => [b.id, b]));
+  const ctx: Context = { world, rules, units, buildings, killed: false };
+  for (const unit of world.units) {
+    const type = rules.units[unit.kind];
+    if (!type?.attack || unit.owner === 0 || isDeadUnit(rules, unit)) continue;
+    const task = unit.task;
+    if (task?.type === 'attack') {
+      fight(ctx, unit, task, type.attack);
+      continue;
+    }
+    // Parada y sin trabajo: ataca a lo que vea (los aldeanos solo si se les manda).
+    if (task || unit.target || type.gatherer || !scanTurn(world, unit)) continue;
+    const enemy = nearestEnemy(ctx, unit, type.sight, false);
+    if (enemy) startAttack(world, rules, unit, enemy, null);
+  }
+  if (ctx.killed) removeDestroyed(world, rules);
+}
+
+interface Context {
+  world: World;
+  rules: Rules;
+  units: Map<number, Unit>;
+  buildings: Map<number, Building>;
+  /** Algo ha quedado destruido en este tick. */
+  killed: boolean;
+}
+
+function fight(ctx: Context, unit: Unit, task: AttackTask, attack: AttackRules): void {
+  const { world, rules } = ctx;
+  if (task.phase === 'marching') {
+    if (scanTurn(world, unit)) {
+      const enemy = nearestEnemy(ctx, unit, rules.units[unit.kind]!.sight, true);
+      if (enemy) {
+        chase(ctx, unit, task, enemy);
+        return;
+      }
+    }
+    // Ha llegado (o no puede seguir): ya no marcha; parada, sigue atenta.
+    if (!unit.target) unit.task = null;
+    return;
+  }
+  const target = liveTarget(ctx, task.target);
+  if (!target) {
+    nextTarget(ctx, unit, task);
+    return;
+  }
+  const center = centerOf(rules, target);
+  task.x = center.x;
+  task.y = center.y;
+  if (task.phase === 'toTarget') {
+    if (inRange(rules, unit, target, attack, 0)) {
+      cancelPath(world, unit);
+      stopUnit(unit);
+      task.phase = 'attacking';
+      task.retries = 0;
+      // El primer golpe, a mitad de la recarga: lo que tarda en levantar el arma.
+      task.cooldown = Math.ceil((attack.reload * SIM_TICKS_PER_SECOND) / 2);
+    } else {
+      follow(ctx, unit, task, target);
+    }
+    return;
+  }
+  if (!inRange(rules, unit, target, attack, RANGE_SLACK)) {
+    task.phase = 'toTarget';
+    follow(ctx, unit, task, target);
+    return;
+  }
+  task.cooldown--;
+  if (task.cooldown > 0) return;
+  task.cooldown = Math.max(1, Math.round(attack.reload * SIM_TICKS_PER_SECOND));
+  hit(ctx, unit, target, attack);
+}
+
+/** Golpea: suma el daño y, si el golpeado estaba parado y sabe pelear, se defiende. */
+function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRules): void {
+  const { world, rules } = ctx;
+  if ('queue' in target) {
+    const type = rules.buildings?.[target.kind];
+    target.damage += damageAgainst(attack, type?.armor, type?.classes);
+    if (target.damage >= buildingMaxHp(rules, target)) ctx.killed = true;
+    return;
+  }
+  const type = rules.units[target.kind];
+  target.damage += damageAgainst(attack, type?.armor, type?.classes);
+  if (isDeadUnit(rules, target)) {
+    ctx.killed = true;
+    return;
+  }
+  if (type?.attack && !type.gatherer && !target.task && !target.target) {
+    startAttack(world, rules, target, unit.id, null);
+  }
+}
+
+/** Va (o sigue yendo) hacia el objetivo; si no hay forma de llegar, lo deja. */
+function follow(ctx: Context, unit: Unit, task: AttackTask, target: Unit | Building): void {
+  const { world, rules } = ctx;
+  if ('queue' in target) {
+    if (unit.target) return;
+    if (++task.retries > MAX_CHASES) {
+      nextTarget(ctx, unit, task);
+      return;
+    }
+    const claims = new Map<number, number>();
+    for (const other of world.units) {
+      const t = other.task;
+      if (other === unit || t?.type !== 'attack' || t.target !== target.id || t.spot < 0) continue;
+      claims.set(t.spot, (claims.get(t.spot) ?? 0) + 1);
+    }
+    task.spot = approach(world, rules, unit, buildingFootprint(rules, target), claims);
+    if (task.spot < 0 && !unit.target) orderMove(world, rules, [unit], centerOf(rules, target));
+    return;
+  }
+  if (!unit.target) {
+    if (++task.retries > MAX_CHASES) {
+      nextTarget(ctx, unit, task);
+      return;
+    }
+    goToward(world, rules, unit, { x: target.x, y: target.y });
+    return;
+  }
+  // El objetivo se mueve: corrige su camino si se le ha ido lejos.
+  if (distance(unit.target.x, unit.target.y, target.x, target.y) > FOLLOW) {
+    goToward(world, rules, unit, { x: target.x, y: target.y });
+  }
+}
+
+/**
+ * Va hacia un punto: en línea recta si no hay nada en medio, sin pedir camino
+ * (perseguir a alguien que se mueve lo pediría una y otra vez); si no, con camino.
+ */
+function goToward(world: World, rules: Rules, unit: Unit, point: Point): void {
+  const domain = rules.units[unit.kind]?.domain ?? 'land';
+  if (!hasLineOfSight(navGrid(world, rules, domain), unit.x, unit.y, point.x, point.y)) {
+    orderMove(world, rules, [unit], point);
+    return;
+  }
+  cancelPath(world, unit);
+  unit.target = { ...point };
+  unit.path = [{ ...point }];
+  unit.stall = 0;
+  unit.retries = 0;
+}
+
+/**
+ * Se acabó el objetivo (o no hay forma de llegar): a por el enemigo más cercano
+ * a la vista; si no queda ninguno, sigue marchando o se queda donde está.
+ */
+function nextTarget(ctx: Context, unit: Unit, task: AttackTask): void {
+  const { world, rules } = ctx;
+  const sight = rules.units[unit.kind]?.sight ?? 0;
+  const enemy = nearestEnemy(ctx, unit, sight, task.resume !== null);
+  if (enemy && enemy !== task.target) {
+    chase(ctx, unit, task, enemy);
+    return;
+  }
+  cancelPath(world, unit);
+  stopUnit(unit);
+  if (task.resume) {
+    task.target = 0;
+    task.phase = 'marching';
+    task.spot = -1;
+    task.retries = 0;
+    orderMove(world, rules, [unit], task.resume);
+  } else {
+    unit.task = null;
+  }
+}
+
+/** Cambia de objetivo sin dejar de atacar (ni olvidar adónde marchaba). */
+function chase(ctx: Context, unit: Unit, task: AttackTask, targetId: number): void {
+  const target = liveTarget(ctx, targetId);
+  if (!target) return;
+  const center = centerOf(ctx.rules, target);
+  cancelPath(ctx.world, unit);
+  stopUnit(unit);
+  task.target = targetId;
+  task.x = center.x;
+  task.y = center.y;
+  task.phase = 'toTarget';
+  task.spot = -1;
+  task.retries = 0;
+}
+
+function startAttack(
+  world: World,
+  rules: Rules,
+  unit: Unit,
+  targetId: number,
+  resume: Point | null,
+): void {
+  const target =
+    world.units.find((u) => u.id === targetId) ?? world.buildings.find((b) => b.id === targetId);
+  if (!target) return;
+  const center = centerOf(rules, target);
+  cancelPath(world, unit);
+  stopUnit(unit);
+  unit.task = {
+    type: 'attack',
+    target: targetId,
+    x: center.x,
+    y: center.y,
+    phase: 'toTarget',
+    cooldown: 0,
+    spot: -1,
+    retries: 0,
+    resume,
+  };
+}
+
+/**
+ * El enemigo más cercano en ese radio: primero unidades y, con `buildings`, si no
+ * hay ninguna, edificios. Los de cuerpo a cuerpo no buscan lo que está en otro
+ * dominio (un soldado no alcanza un barco). 0 si no hay ninguno.
+ */
+function nearestEnemy(ctx: Context, unit: Unit, radius: number, buildings: boolean): number {
+  const { world, rules } = ctx;
+  const type = rules.units[unit.kind];
+  const ranged = (type?.attack?.range ?? 0) >= RANGED;
+  let best = 0;
+  let bestD = radius * radius;
+  for (const other of world.units) {
+    if (!isEnemy(unit.owner, other.owner)) continue;
+    const otherType = rules.units[other.kind];
+    if (!otherType?.hp || isDeadUnit(rules, other)) continue;
+    if (!ranged && otherType.domain !== type?.domain) continue;
+    const dx = other.x - unit.x;
+    const dy = other.y - unit.y;
+    const d = dx * dx + dy * dy;
+    if (d < bestD || (d === bestD && best === 0)) {
+      bestD = d;
+      best = other.id;
+    }
+  }
+  if (best !== 0 || !buildings) return best;
+  let bestB = radius;
+  for (const b of world.buildings) {
+    if (!isEnemy(unit.owner, b.owner) || !rules.buildings?.[b.kind]?.hp) continue;
+    if (b.damage >= buildingMaxHp(rules, b)) continue;
+    const d = distanceToFootprint(unit, buildingFootprint(rules, b));
+    if (d < bestB || (d === bestB && best === 0)) {
+      bestB = d;
+      best = b.id;
+    }
+  }
+  return best;
+}
+
+/** ¿Llega a golpear? Contra unidades, de borde a borde; contra edificios, como al trabajar en ellos. */
+function inRange(
+  rules: Rules,
+  unit: Unit,
+  target: Unit | Building,
+  attack: AttackRules,
+  slack: number,
+): boolean {
+  const radius = rules.units[unit.kind]?.radius ?? 0;
+  if ('queue' in target) {
+    const d = distanceToFootprint(unit, buildingFootprint(rules, target));
+    return d <= Math.max(attack.range + radius, REACH) + slack;
+  }
+  const other = rules.units[target.kind]?.radius ?? 0;
+  return distance(unit.x, unit.y, target.x, target.y) - radius - other <= attack.range + slack;
+}
+
+/** Quita las unidades muertas y los edificios destruidos. */
+function removeDestroyed(world: World, rules: Rules): void {
+  for (let k = world.units.length - 1; k >= 0; k--) {
+    const unit = world.units[k]!;
+    if (!isDeadUnit(rules, unit)) continue;
+    cancelPath(world, unit);
+    world.units.splice(k, 1);
+  }
+  const ruined = world.buildings.filter(
+    (b) => rules.buildings?.[b.kind]?.hp && b.damage >= buildingMaxHp(rules, b),
+  );
+  for (const b of ruined) removeBuilding(world, b.id);
+}
+
+function liveTarget(ctx: Context, id: number): Unit | Building | undefined {
+  const unit = ctx.units.get(id);
+  if (unit) return isDeadUnit(ctx.rules, unit) ? undefined : unit;
+  const building = ctx.buildings.get(id);
+  if (!building || building.damage >= buildingMaxHp(ctx.rules, building)) return undefined;
+  return building;
+}
+
+function isDeadUnit(rules: Rules, unit: Unit): boolean {
+  const hp = unitMaxHp(rules, unit);
+  return hp > 0 && unit.damage >= hp;
+}
+
+/** El dueño 0 es la naturaleza: los animales no son enemigos de nadie. */
+function isEnemy(owner: number, other: number): boolean {
+  return other !== 0 && other !== owner;
+}
+
+/** Le toca mirar a su alrededor en este tick (cada unidad en un tick distinto). */
+function scanTurn(world: World, unit: Unit): boolean {
+  return (world.tick + unit.id) % SCAN_EVERY === 0;
+}
+
+function centerOf(rules: Rules, target: Unit | Building): Point {
+  return 'queue' in target
+    ? footprintCenter(buildingFootprint(rules, target))
+    : { x: target.x, y: target.y };
+}
+
+function visibleUnit(world: World, player: number, unit: Unit): boolean {
+  return !world.fog || isVisibleTo(world, player, unit.x, unit.y);
+}
+
+/** ¿Ha visto alguna vez el jugador alguna casilla del edificio? */
+function discovered(world: World, rules: Rules, player: number, building: Building): boolean {
+  if (!world.fog) return true;
+  const f = buildingFootprint(rules, building);
+  for (let j = f.y; j < f.y + f.h; j++) {
+    for (let i = f.x; i < f.x + f.w; i++) {
+      if (visibilityAt(world, player, i, j) !== HIDDEN) return true;
+    }
+  }
+  return false;
+}

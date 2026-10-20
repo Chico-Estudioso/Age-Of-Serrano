@@ -1,0 +1,15 @@
+{
+  "damageTypes": [
+    { "id": "corte", "name": "Corte" },
+    { "id": "perforacion", "name": "Perforación" },
+    { "id": "aplastamiento", "name": "Aplastamiento" }
+  ],
+  "classes": [
+    { "id": "infanteria", "name": "Infantería" },
+    { "id": "arqueria", "name": "Arquería" },
+    { "id": "caballeria", "name": "Caballería" },
+    { "id": "aldeano", "name": "Aldeano" },
+    { "id": "barco", "name": "Barco" },
+    { "id": "edificio", "name": "Edificio" }
+  ]
+}

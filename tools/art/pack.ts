@@ -125,6 +125,9 @@ export function packAsset(
   const cells: [string, Rgba][] = [];
   // Rectángulo con todo lo que se ve en algún fotograma, en píxeles de la celda.
   const seen = { x0: cellW, y0: cellH, x1: -1, y1: -1 };
+  // Lo que se ve en reposo (sin el arma levantada ni la azada): ahí va la barra de vida.
+  const restSeen = { x0: cellW, y0: cellH, x1: -1, y1: -1 };
+  const restAnim = 'reposo' in asset.animations ? 'reposo' : Object.keys(asset.animations)[0];
   let drawn = 0;
   const warnings: string[] = [];
   const animations: Record<string, string[]> = {};
@@ -153,6 +156,10 @@ export function packAsset(
         const { base, team } = splitFrame(sheet, frame, cellW, cellH, ramp);
         growBounds(seen, base);
         growBounds(seen, team);
+        if (anim === restAnim) {
+          growBounds(restSeen, base);
+          growBounds(restSeen, team);
+        }
         cells.push([`${key}/${frame}`, base], [`${key}/${frame}/equipo`, team]);
         baseFrames.push(`${key}/${frame}`);
         teamFrames.push(`${key}/${frame}/equipo`);
@@ -214,6 +221,8 @@ export function packAsset(
       [left, right] = [Math.min(left, -right), Math.max(right, -left)];
     bounds = { x: left, y: seen.y0 - oy, w: right - left, h: seen.y1 + 1 - seen.y0 };
   }
+  // Arriba de lo que se ve en reposo, respecto al punto de apoyo.
+  const restTop = restSeen.y1 >= 0 ? restSeen.y0 - anchor.y * cellH : bounds.y;
   return {
     image: atlas,
     drawn,
@@ -230,6 +239,7 @@ export function packAsset(
         directions,
         mirrored,
         bounds,
+        restTop,
         fps: Object.fromEntries(Object.entries(asset.animations).map(([a, s]) => [a, s.fps])),
       },
     },

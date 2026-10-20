@@ -1,4 +1,5 @@
 import { separateUnits } from './avoidance';
+import { orderAttack, orderAttackMove, updateCombat } from './combat';
 import { createFog, type FogState, updateFog } from './fog';
 import { updateAnimals } from './animals';
 import { orderBuild, orderConstruct, updateConstruction } from './construction';
@@ -70,9 +71,11 @@ export interface Unit {
   carry: Carry | null;
   /** Animales: comida que dará al cazarlo (el ganado engorda); 0 en el resto. */
   food: number;
+  /** Daño recibido: muere cuando llega a su vida. */
+  damage: number;
 }
 
-export type UnitTask = GatherTask | BuildTask;
+export type UnitTask = GatherTask | BuildTask | AttackTask;
 
 /** Recoger de un nodo y llevarlo al edificio más cercano donde se deja, una y otra vez. */
 export interface GatherTask {
@@ -112,6 +115,30 @@ export interface BuildTask {
   retries: number;
 }
 
+/**
+ * Atacar a una unidad o un edificio enemigo hasta acabar con él. Atacando y
+ * moviendo (`resume`), primero marcha hacia el punto y ataca a lo que vea por
+ * el camino; al acabar con ello, sigue hacia el punto.
+ */
+export interface AttackTask {
+  type: 'attack';
+  /** Unidad o edificio al que ataca (id), o 0 mientras marcha sin objetivo. */
+  target: number;
+  /** Dónde está el objetivo (su centro), para mirar hacia él. */
+  x: number;
+  y: number;
+  /** Marchando (atacar y mover, sin objetivo), yendo hacia el objetivo o golpeándolo. */
+  phase: 'marching' | 'toTarget' | 'attacking';
+  /** Ticks que faltan para el siguiente golpe. */
+  cooldown: number;
+  /** Casilla junto al edificio al que va (i + j * ancho del mapa), o -1. */
+  spot: number;
+  /** Intentos de alcanzar al objetivo que no han salido bien. */
+  retries: number;
+  /** Atacar y mover: adónde sigue al acabar con lo que encuentre; null en un ataque normal. */
+  resume: Point | null;
+}
+
 export interface Carry {
   resource: string;
   amount: number;
@@ -138,6 +165,8 @@ export interface Building {
   work: number;
   /** Adónde van las unidades que entrena, o null (se quedan en la puerta). */
   rally: RallyPoint | null;
+  /** Daño recibido: se destruye cuando llega a su vida (menos si son cimientos). */
+  damage: number;
 }
 
 /** Punto de reunión: un sitio del mapa y, si se marcó sobre un recurso, su nodo (si no, 0). */
@@ -208,7 +237,11 @@ export type Command =
   /** Ayudar a construir unos cimientos propios. */
   | { type: 'construct'; player: number; units: number[]; building: number }
   /** Punto de reunión de un edificio que entrena (`node`: recurso marcado, o 0). */
-  | { type: 'rally'; player: number; building: number; x: number; y: number; node: number };
+  | { type: 'rally'; player: number; building: number; x: number; y: number; node: number }
+  /** Atacar a una unidad o un edificio enemigo (`target`: su id). */
+  | { type: 'attack'; player: number; units: number[]; target: number }
+  /** Ir a un punto atacando a los enemigos que se encuentren por el camino. */
+  | { type: 'attackMove'; player: number; units: number[]; x: number; y: number };
 
 export interface UnitSpawn {
   owner: number;
@@ -283,6 +316,7 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
     task: null,
     carry: null,
     food: type.animal?.food ?? 0,
+    damage: 0,
   };
   world.units.push(unit);
   return unit;
@@ -299,6 +333,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   moveUnits(world, rules);
   separateUnits(world, rules);
   detectStalls(world, rules);
+  updateCombat(world, rules);
   updateAnimals(world, rules);
   updateGathering(world, rules);
   updateConstruction(world, rules);
@@ -347,6 +382,18 @@ function applyCommands(world: World, rules: Rules, commands: readonly Command[])
     }
     if (command.type === 'construct') {
       orderConstruct(world, rules, units, command.building);
+      continue;
+    }
+    if (command.type === 'attack') {
+      orderAttack(world, rules, command.player, units, command.target);
+      continue;
+    }
+    if (command.type === 'attackMove') {
+      const target = {
+        x: clampToMap(command.x, world.map.width),
+        y: clampToMap(command.y, world.map.height),
+      };
+      orderAttackMove(world, rules, units, target);
       continue;
     }
     // Mover o parar deja el trabajo que tuviera (lo que lleva encima no se pierde).

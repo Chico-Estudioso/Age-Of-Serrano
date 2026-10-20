@@ -8,6 +8,8 @@ export interface AtlasMeta {
   fps: Record<string, number>;
   /** Lo que se ve en algún fotograma, respecto al punto de apoyo (px). */
   bounds?: { x: number; y: number; w: number; h: number };
+  /** Arriba de lo que se ve en reposo (px desde el punto de apoyo, negativo hacia arriba). */
+  restTop?: number;
 }
 
 export function atlasMeta(sheet: Spritesheet): AtlasMeta {
