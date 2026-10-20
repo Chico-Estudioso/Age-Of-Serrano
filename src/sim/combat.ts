@@ -215,7 +215,9 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
     ctx.killed = true;
     return;
   }
-  if (type?.attack && !type.gatherer && !target.task && !target.target) {
+  // Se defiende si puede alcanzarlo: cuerpo a cuerpo no se llega a un barco desde tierra.
+  const reachable = isRanged(rules, target.kind) || type?.domain === rules.units[unit.kind]?.domain;
+  if (type?.attack && !type.gatherer && !target.task && !target.target && reachable) {
     startAttack(world, rules, target, unit.id, null);
   }
 }

@@ -68,7 +68,7 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 4: Combate, IA y razas 1 y 2
 - [x] Combate, armaduras, contadores (vida, ataque, tipos de daño, armaduras, bonus contra clases, atacar, atacar-mover, ataque automático, barras de vida y flechas; lancero, arquero y jinete, que se contrarrestan, en el cuartel; valores provisionales)
 - [ ] Héroes con habilidades
-- [ ] Unidades navales
+- [x] Unidades navales (la galera, en el muelle: dispara a los barcos y a la orilla; las de cada raza, con las razas)
 - [ ] IA básica con dificultades
 - [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo)
 - [ ] Efectos de sonido y música básicos, con volumen
