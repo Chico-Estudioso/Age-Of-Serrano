@@ -10,6 +10,7 @@ import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
+import { Projectiles } from '../render/projectiles';
 import { type RallyFlag, RallyFlags } from '../render/rally-flags';
 import { SelectionBox } from '../render/selection-box';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
@@ -162,7 +163,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
   const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });
   const rallies = new RallyFlags(objects);
-  world.addChild(terrain, markers, objects, ghost);
+  const arrows = new Projectiles();
+  world.addChild(terrain, markers, objects, arrows, ghost);
   const box = new SelectionBox();
   box.hide();
   app.stage.addChild(world, box);
@@ -419,6 +421,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     controller.update(ticker.deltaMS);
     units.sync(session.world, alpha, viewer, controller.selection, ticker.deltaMS);
     structures.sync(session.world, rules, viewer, controller.selection, ticker.deltaMS);
+    arrows.update(
+      session.world,
+      rules,
+      ticker.deltaMS,
+      (x, y) => heightAt(session.world.map, x, y),
+      (x, y) => isVisibleTo(session.world, viewer, x, y),
+    );
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
     const placing = controller.placingState();
     ghost.update(session.world, rules, controller.placing, placing?.problem === null, viewer);

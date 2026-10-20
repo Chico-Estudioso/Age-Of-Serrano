@@ -178,6 +178,221 @@ def soldier(root):
     return pose
 
 
+def _footman(root, tunic, trousers, skin, boots, helmet, crest=None):
+    """Cuerpo de infantería (como el soldado): devuelve la cadera, las piernas y los brazos (izq, der)."""
+    hips = empty("cadera", (0, 0, 0.40), root)
+    legs = []
+    for side, x in (("izq", -0.065), ("der", 0.065)):
+        pivot = empty(f"pierna_{side}", (x, 0, 0.40), root)
+        box(f"muslo_{side}", (0.09, 0.1, 0.30), (0, 0, 0), trousers, pivot, offset=(0, 0, -0.15))
+        box(f"bota_{side}", (0.1, 0.13, 0.1), (0, -0.01, -0.35), boots, pivot)
+        legs.append(pivot)
+    box("torso", (0.26, 0.16, 0.30), (0, 0, 0.15), tunic, hips)
+    box("cinturon", (0.27, 0.17, 0.04), (0, 0, 0.02), trousers, hips)
+    ico("cabeza", 0.085, (0, 0, 0.39), skin, hips)
+    cylinder("casco", 0.095, 0.08, (0, 0, 0.45), helmet, hips, segments=8, radius_top=0.05)
+    if crest:
+        box("cresta", (0.025, 0.16, 0.05), (0, 0.01, 0.51), crest, hips)
+    arms = []
+    # Mira hacia -Y, así que su izquierda queda en +X.
+    for side, x in (("izq", 0.165), ("der", -0.165)):
+        pivot = empty(f"brazo_{side}", (x, 0, 0.27), hips)
+        box(f"manga_{side}", (0.075, 0.08, 0.26), (0, 0, 0), tunic, pivot, offset=(0, 0, -0.12))
+        ico(f"mano_{side}", 0.04, (0, 0, -0.27), skin, pivot)
+        arms.append(pivot)
+    return hips, legs, arms
+
+
+def _walk(hips, legs, arms, phase, arm_swing=(0.4, 0.8)):
+    swing = math.radians(28) * math.sin(phase)
+    legs[0].rotation_euler = (swing, 0, 0)
+    legs[1].rotation_euler = (-swing, 0, 0)
+    arms[0].rotation_euler = (-swing * arm_swing[0], 0, 0)
+    arms[1].rotation_euler = (swing * arm_swing[1], 0, 0)
+    hips.location.z = 0.40 + 0.02 * abs(math.sin(phase))
+
+
+def _stand(hips, legs, arms, phase):
+    for limb in (*legs, *arms):
+        limb.rotation_euler = (0, 0, 0)
+    hips.location.z = 0.40 + 0.006 * math.sin(phase)
+
+
+def spearman(root):
+    """Lancero: lanza larga, escudo redondo y casco con cresta (contra la caballería)."""
+    skin = material("piel", srgb("#f0c8a0"))
+    tunic = material("tunica_equipo", (1, 1, 1), team=True)
+    trousers = material("calzas", srgb("#5c3a22"))
+    metal = material("metal", srgb("#a3a9b8"))
+    wood = material("madera", srgb("#8a5a35"))
+    boots = material("botas", srgb("#3b2416"))
+    crest = material("cresta", srgb("#9b2c2c"))
+
+    hips, legs, arms = _footman(root, tunic, trousers, skin, boots, metal, crest)
+    cylinder("escudo", 0.12, 0.03, (0.03, -0.07, -0.15), wood, arms[0], axis="Y", segments=8)
+    cylinder("umbo", 0.035, 0.035, (0.03, -0.09, -0.15), metal, arms[0], axis="Y", segments=6)
+    # La lanza cuelga de la mano derecha; su hueso la pone de pie o apuntando al frente.
+    spear = empty("lanza", (0, -0.02, -0.27), arms[1])
+    cylinder("asta", 0.014, 0.85, (0, 0, 0.02), wood, spear, segments=5)
+    cylinder("punta", 0.03, 0.1, (0, 0, 0.49), metal, spear, segments=4, radius_top=0.0)
+
+    def pose(anim: str, frame: int, total: int) -> None:
+        phase = 2 * math.pi * frame / total
+        if anim == "andar":
+            _walk(hips, legs, arms, phase, arm_swing=(0.4, 0.25))
+            spear.rotation_euler = (-arms[1].rotation_euler[0], 0, 0)
+        elif anim == "atacar":
+            # Lanza al frente, en horizontal: el brazo la empuja hacia delante de golpe y la recoge.
+            u = frame / total
+            push = math.sin(math.pi * min(1.0, u / 0.5)) if u < 0.5 else 0.0
+            arm = math.radians(-20 - 30 * push)
+            legs[0].rotation_euler = (math.radians(16), 0, 0)
+            legs[1].rotation_euler = (math.radians(-14), 0, 0)
+            arms[0].rotation_euler = (math.radians(-35), 0, math.radians(-10))
+            arms[1].rotation_euler = (arm, 0, 0)
+            spear.rotation_euler = (math.radians(90) - arm, 0, 0)
+            hips.location.z = 0.39
+        else:
+            _stand(hips, legs, arms, phase)
+            spear.rotation_euler = (0, 0, 0)
+
+    return pose
+
+
+def archer(root):
+    """Arquero: capucha, arco en la mano izquierda y aljaba a la espalda (contra la infantería)."""
+    skin = material("piel", srgb("#f0c8a0"))
+    tunic = material("tunica_equipo", (1, 1, 1), team=True)
+    trousers = material("calzas", srgb("#5c3a22"))
+    hood = material("capucha", srgb("#2f5a2e"))
+    wood = material("madera", srgb("#8a5a35"))
+    boots = material("botas", srgb("#3b2416"))
+    feather = material("pluma", srgb("#f4f1e8"))
+
+    hips, legs, arms = _footman(root, tunic, trousers, skin, boots, hood)
+    box("aljaba", (0.07, 0.06, 0.26), (0.06, 0.1, 0.2), wood, hips)
+    for k, x in enumerate((0.04, 0.08)):
+        box(f"flecha_aljaba_{k}", (0.015, 0.015, 0.06), (x, 0.1, 0.36), feather, hips)
+    # Arco en la mano izquierda: su hueso lo mantiene de pie aunque el brazo se levante.
+    bow = empty("arco", (0, -0.02, -0.27), arms[0])
+    box("empunadura", (0.025, 0.025, 0.12), (0, 0, 0), wood, bow)
+    upper = box("pala_arriba", (0.02, 0.02, 0.2), (0, 0.03, 0.15), wood, bow)
+    upper.rotation_euler = (math.radians(-22), 0, 0)
+    lower = box("pala_abajo", (0.02, 0.02, 0.2), (0, 0.03, -0.15), wood, bow)
+    lower.rotation_euler = (math.radians(22), 0, 0)
+    # Flecha en la mano derecha: solo se ve al disparar.
+    arrow = empty("flecha", (0, 0, -0.27), arms[1])
+    box("flecha_asta", (0.012, 0.3, 0.012), (0, -0.12, 0), wood, arrow)
+    box("flecha_pluma", (0.03, 0.05, 0.03), (0, 0.02, 0), feather, arrow)
+
+    def pose(anim: str, frame: int, total: int) -> None:
+        phase = 2 * math.pi * frame / total
+        arrow.scale = (1, 1, 1) if anim == "atacar" else (0, 0, 0)
+        if anim == "andar":
+            _walk(hips, legs, arms, phase)
+            bow.rotation_euler = (-arms[0].rotation_euler[0], 0, 0)
+        elif anim == "atacar":
+            # Levanta el arco, tensa la cuerda con la derecha hacia atrás y suelta.
+            u = frame / total
+            draw = min(1.0, u / 0.7)
+            legs[0].rotation_euler = (math.radians(10), 0, 0)
+            legs[1].rotation_euler = (math.radians(-10), 0, 0)
+            arms[0].rotation_euler = (math.radians(-85), 0, math.radians(-15))
+            arms[1].rotation_euler = (math.radians(-85 + 25 * draw), 0, math.radians(30 - 20 * draw))
+            bow.rotation_euler = (math.radians(85), 0, 0)
+            arrow.scale = (1, 1, 1) if u < 0.75 else (0, 0, 0)
+            hips.location.z = 0.40
+        else:
+            _stand(hips, legs, arms, phase)
+            bow.rotation_euler = (0, 0, 0)
+
+    return pose
+
+
+def horseman(root):
+    """Jinete: caballo y jinete con espada (contra los arqueros)."""
+    coat = material("pelaje_caballo", srgb("#5c3a22"))
+    mane = material("crin", srgb("#3b2416"))
+    hoof = material("cascos", srgb("#2e3442"))
+    skin = material("piel", srgb("#f0c8a0"))
+    tunic = material("tunica_equipo", (1, 1, 1), team=True)
+    metal = material("metal", srgb("#a3a9b8"))
+    leather = material("cuero", srgb("#8a5a35"))
+    boots = material("botas", srgb("#3b2416"))
+
+    # Caballo: cuerpo redondo y patas recias, la cruz a la altura del pecho de un hombre.
+    body = ico("cuerpo", 1.0, (0, 0.02, 0.6), coat, root)
+    body.scale = (0.15, 0.36, 0.17)
+    legs = []
+    for name, y in (("delantera", -0.22), ("trasera", 0.26)):
+        for side, x in (("der", -0.08), ("izq", 0.08)):
+            pivot = empty(f"pata_{name}_{side}", (x, y, 0.5), root)
+            cylinder(f"pata_{name}_{side}_m", 0.035, 0.46, (0, 0, -0.23), coat, pivot, segments=5, radius_top=0.045)
+            box(f"casco_{name}_{side}", (0.06, 0.07, 0.05), (0, -0.005, -0.46), hoof, pivot)
+            legs.append(pivot)
+    neck = empty("cuello", (0, -0.28, 0.68), root)
+    cylinder("cuello_m", 0.075, 0.32, (0, -0.07, 0.12), coat, neck, segments=6, radius_top=0.06)
+    box("crin_m", (0.035, 0.1, 0.3), (0, 0.0, 0.14), mane, neck)
+    head = empty("cabeza_caballo", (0, -0.14, 0.27), neck)
+    skull = ico("craneo", 1.0, (0, -0.09, -0.03), coat, head)
+    skull.scale = (0.07, 0.15, 0.075)
+    for side, x in (("der", -0.04), ("izq", 0.04)):
+        ear = cylinder(f"oreja_{side}", 0.02, 0.07, (x, 0.0, 0.08), coat, head, segments=4, radius_top=0.004)
+        ear.rotation_euler = (math.radians(-10), 0, 0)
+    tail = empty("cola", (0, 0.37, 0.66), root)
+    tail_m = box("cola_m", (0.04, 0.05, 0.3), (0, 0.06, -0.12), mane, tail)
+    tail_m.rotation_euler = (math.radians(25), 0, 0)
+    box("silla", (0.22, 0.24, 0.05), (0, 0.02, 0.77), leather, root)
+    box("manta", (0.32, 0.26, 0.1), (0, 0.02, 0.71), tunic, root)
+
+    # Jinete sentado: piernas a los lados del caballo y el torso encima.
+    rider = empty("jinete", (0, 0.02, 0.8), root)
+    for side, x in (("izq", -0.14), ("der", 0.14)):
+        box(f"pierna_jinete_{side}", (0.06, 0.15, 0.07), (x, -0.05, 0.0), tunic, rider)
+        box(f"bota_jinete_{side}", (0.06, 0.07, 0.13), (x * 1.05, -0.1, -0.1), boots, rider)
+    box("torso_jinete", (0.21, 0.13, 0.25), (0, 0, 0.15), tunic, rider)
+    ico("cabeza_jinete", 0.075, (0, 0, 0.35), skin, rider)
+    cylinder("casco_jinete", 0.083, 0.07, (0, 0, 0.41), metal, rider, segments=8, radius_top=0.042)
+    arms = []
+    for side, x in (("izq", 0.14), ("der", -0.14)):
+        pivot = empty(f"brazo_{side}", (x, 0, 0.25), rider)
+        box(f"manga_{side}", (0.065, 0.07, 0.22), (0, 0, 0), tunic, pivot, offset=(0, 0, -0.1))
+        ico(f"mano_{side}", 0.034, (0, 0, -0.23), skin, pivot)
+        arms.append(pivot)
+    box("hoja", (0.02, 0.02, 0.24), (0, -0.03, -0.33), metal, arms[1], offset=(0, -0.07, 0))
+    box("guarda", (0.075, 0.03, 0.02), (0, -0.03, -0.23), leather, arms[1], offset=(0, -0.07, 0))
+
+    def pose(anim: str, frame: int, total: int) -> None:
+        phase = 2 * math.pi * frame / total
+        arms[0].rotation_euler = (math.radians(-40), 0, 0)
+        if anim == "andar":
+            # Al trote: patas en diagonal, el cuello cabecea y el jinete bota.
+            _walk_legs(legs, phase, 26)
+            neck.rotation_euler = (math.radians(6) * math.sin(phase * 2), 0, 0)
+            tail.rotation_euler = (math.radians(12) * math.sin(phase), 0, 0)
+            rider.location.z = 0.8 + 0.02 * abs(math.sin(phase))
+            arms[1].rotation_euler = (math.radians(-20), 0, 0)
+        elif anim == "atacar":
+            # Tajo de lado: la espada barre por delante a la altura del hombro.
+            u = frame / total
+            sweep = (1 - u / 0.6) if u < 0.6 else (u - 0.6) / 0.4
+            for leg in legs:
+                leg.rotation_euler = (0, 0, 0)
+            neck.rotation_euler = (math.radians(-4), 0, 0)
+            tail.rotation_euler = (0, 0, 0)
+            rider.location.z = 0.8
+            arms[1].rotation_euler = (math.radians(-80), 0, math.radians(-40 + 90 * sweep))
+        else:
+            for leg in legs:
+                leg.rotation_euler = (0, 0, 0)
+            neck.rotation_euler = (math.radians(5) * (1 - math.cos(phase)) / 2, 0, 0)
+            tail.rotation_euler = (math.radians(8) * math.sin(phase), 0, 0)
+            rider.location.z = 0.8
+            arms[1].rotation_euler = (math.radians(-20), 0, 0)
+
+    return pose
+
+
 def villager(root):
     """Aldeano con sombrero de paja y túnica del color del equipo (unos 0,84 de alto)."""
     skin = material("piel", srgb("#f0c8a0"))
@@ -537,6 +752,55 @@ def dock(root):
     return _still
 
 
+def barracks(root):
+    """Cuartel de 3 x 3: nave de madera sobre zócalo de piedra, patio con muñeco de prácticas y armas, y la bandera."""
+    stone = material("piedra", srgb("#737a8c"))
+    stone_dark = material("piedra_oscura", srgb("#4a5162"))
+    wall = material("pared", srgb("#d4a86a"))
+    beam = material("vigas", srgb("#5c3a22"))
+    roof = material("tejado", srgb("#9b2c2c"))
+    roof_dark = material("tejado_oscuro", srgb("#5a1a1e"))
+    plank = material("tablas", srgb("#b07d4a"))
+    straw = material("paja", srgb("#d4a86a"))
+    metal = material("metal", srgb("#a3a9b8"))
+    flag = material("bandera_equipo", (1, 1, 1), team=True)
+
+    # Cabe en sus 3 x 3 casillas con margen.
+    box("suelo_patio", (2.7, 2.7, 0.05), (0, 0, 0.025), stone_dark, root)
+    # Nave alargada al fondo (en pantalla, arriba): zócalo de piedra, paredes y tejado a dos aguas.
+    box("zocalo", (2.5, 1.3, 0.2), (0, 0.6, 0.12), stone, root)
+    box("nave", (2.3, 1.1, 0.6), (0, 0.6, 0.52), wall, root)
+    for k, x in enumerate((-1.1, -0.37, 0.37, 1.1)):
+        box(f"pilar_{k}", (0.1, 1.14, 0.62), (x, 0.6, 0.53), beam, root)
+    poly(
+        "tejado",
+        [(-1.3, -0.05, 0.82), (1.3, -0.05, 0.82), (1.3, 1.25, 0.82), (-1.3, 1.25, 0.82), (-1.3, 0.6, 1.3), (1.3, 0.6, 1.3)],
+        [[0, 1, 5, 4], [2, 3, 4, 5], [0, 4, 3], [1, 2, 5]],
+        roof,
+        root,
+    )
+    box("cumbrera", (2.64, 0.08, 0.06), (0, 0.6, 1.31), roof_dark, root)
+    box("puerta", (0.4, 0.04, 0.42), (0, 0.03, 0.43), beam, root)
+    for k, x in enumerate((-0.8, 0.8)):
+        box(f"ventana_{k}", (0.24, 0.04, 0.16), (x, 0.03, 0.6), beam, root)
+    # Patio delante: valla baja, muñeco de prácticas de paja y un armero con lanzas.
+    for k, x in enumerate((-1.25, -0.6, 0.6, 1.25)):
+        cylinder(f"poste_valla_{k}", 0.04, 0.3, (x, -1.25, 0.18), beam, root, segments=5)
+    box("valla_izq", (0.75, 0.04, 0.05), (-0.93, -1.25, 0.26), plank, root)
+    box("valla_der", (0.75, 0.04, 0.05), (0.93, -1.25, 0.26), plank, root)
+    cylinder("muneco_poste", 0.03, 0.55, (-0.7, -0.6, 0.32), beam, root, segments=5)
+    cylinder("muneco_cuerpo", 0.12, 0.28, (-0.7, -0.6, 0.45), straw, root, segments=7)
+    ico("muneco_cabeza", 0.08, (-0.7, -0.6, 0.66), straw, root)
+    box("muneco_brazos", (0.42, 0.05, 0.05), (-0.7, -0.6, 0.52), beam, root)
+    box("armero", (0.5, 0.08, 0.06), (0.75, -0.55, 0.42), beam, root)
+    for k, x in enumerate((0.58, 0.72, 0.86)):
+        cylinder(f"lanza_armero_{k}", 0.015, 0.7, (x, -0.58, 0.4), plank, root, segments=4)
+        cylinder(f"punta_armero_{k}", 0.025, 0.08, (x, -0.58, 0.79), metal, root, segments=4, radius_top=0.0)
+    cylinder("mastil_bandera", 0.03, 1.5, (1.2, 0.0, 0.85), beam, root, segments=5)
+    box("bandera", (0.03, 0.42, 0.26), (1.2, 0.21, 1.42), flag, root)
+    return _still
+
+
 def fish(root):
     """Banco de peces: ondas en el agua y unos peces saltando."""
     ripple = material("onda", srgb("#8cc0e8"))
@@ -558,6 +822,10 @@ def fish(root):
 
 
 MODELS = {
+    "spearman": spearman,
+    "archer": archer,
+    "horseman": horseman,
+    "barracks": barracks,
     "fishing_boat": fishing_boat,
     "dock": dock,
     "fish": fish,

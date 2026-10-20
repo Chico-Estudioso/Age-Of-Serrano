@@ -1,0 +1,17 @@
+{
+  "id": "cuartel",
+  "name": "Cuartel",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/cuartel.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "barracks"
+  },
+  "cell": [288, 280],
+  "anchor": [0.5, 0.71],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

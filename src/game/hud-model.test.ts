@@ -216,7 +216,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (400 comida, 60 s): llegan Hacha de doble filo, Pico de minero, Arado y Carretilla',
+      help: 'avanzar de edad (400 comida, 60 s): llegan Arquero, Jinete, Hacha de doble filo, Pico de minero, Arado y Carretilla',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -370,7 +370,7 @@ describe('modelo del HUD', () => {
       'construir:granja',
       'construir:muelle',
       'parar',
-      '·',
+      'construir:cuartel',
       '·',
       '·',
       '·',

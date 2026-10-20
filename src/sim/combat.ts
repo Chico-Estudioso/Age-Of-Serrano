@@ -22,6 +22,11 @@ const RANGED = 2;
 /** Vida con la que empiezan unos cimientos (fracción de la del edificio); crece al construir. */
 export const SITE_HP = 0.1;
 
+/** ¿Ataca a distancia este tipo de unidad (dispara en lugar de golpear)? */
+export function isRanged(rules: Rules, kind: string): boolean {
+  return (rules.units[kind]?.attack?.range ?? 0) >= RANGED;
+}
+
 /** Vida máxima de una unidad (0 si no se le puede atacar). */
 export function unitMaxHp(rules: Rules, unit: Unit): number {
   return rules.units[unit.kind]?.hp ?? 0;

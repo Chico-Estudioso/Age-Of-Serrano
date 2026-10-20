@@ -110,5 +110,25 @@
       "perforacion": 0.7
     },
     "classes": ["edificio"]
+  },
+  {
+    "id": "cuartel",
+    "name": "Cuartel",
+    "size": [3, 3],
+    "sight": 5,
+    "population": 0,
+    "dropSite": [],
+    "trains": ["soldado", "lancero", "arquero", "jinete"],
+    "cost": {
+      "madera": 150
+    },
+    "buildTime": 40,
+    "sprite": "cuartel",
+    "hp": 1200,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
   }
 ]

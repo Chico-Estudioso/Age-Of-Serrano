@@ -24,6 +24,7 @@ art/
   - `soldado/` (con "andar", "reposo" y "atacar", con la espada) y `aldeano/` (con "andar", "reposo" y "trabajar", con su azada; al atacar usa "trabajar");
   - `ciervo/` y `cabra/`, con "andar" y "reposo";
   - `arbol/`, `arbusto-bayas/`, `mina-oro/` y `carne/` (lo que queda de un animal cazado);
+  - `lancero/`, `arquero/` y `jinete/`, con "andar", "reposo" y "atacar" (lanza al frente, disparo con el arco y tajo desde el caballo), y `cuartel/` (el segundo edificio low poly);
   - `barco-pesquero/` (con "andar", "reposo" y "trabajar", con su red), `muelle/` (el primer edificio low poly) y `pez/` (banco de peces).
 - Para un modelo low poly nuevo: `docs/artistas/plantilla-low-poly.bbmodel` (los colores de la paleta como texturas y una base de 2 x 2 casillas).
 - Edificios de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`: `centro-urbano/`, `casa/`, `almacen/`, `granero/` y `granja/` (16 píxeles = 1 casilla; la bandera, en magenta; la granja no tiene).
