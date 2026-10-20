@@ -1,0 +1,581 @@
+import { buildProblem } from './construction';
+import { canAfford, populationCap, populationUsed } from './economy';
+import { farmTaken } from './gathering';
+import { MAX_QUEUE, researchProblem, trainProblem } from './production';
+import { distance, distanceToFootprint } from './reach';
+import type { BuildingRules, Rules } from './rules';
+import { buildingFootprint, footprintCenter, nodeFootprint, occupancy } from './structures';
+import { currentAge, nextAge, reachedAge } from './techs';
+import type { Building, Command, Player, Point, Unit, World } from './world';
+
+/**
+ * IA básica: juega como un jugador más, con las mismas órdenes y sin hacer
+ * trampas con los recursos. Es determinista (está en la simulación) y casi no
+ * guarda nada: cada vez que piensa, decide mirando la partida.
+ *
+ * Todo sale de los datos, sin nombres de unidades: el "aldeano" es la unidad que
+ * recoge y construye, el "centro" el edificio que lo entrena, la "casa" el que da
+ * población, el "cuartel" el que entrena militares y la "granja" la que tiene `farm`.
+ */
+
+export type Difficulty = 'facil' | 'normal' | 'dificil';
+
+export const DIFFICULTIES: readonly Difficulty[] = ['facil', 'normal', 'dificil'];
+
+interface Settings {
+  /** Ticks entre decisión y decisión. */
+  period: number;
+  /** Aldeanos que quiere tener. */
+  villagers: number;
+  /** Militares en casa con los que sale a atacar. */
+  attackArmy: number;
+  /** No ataca antes de este tick. */
+  firstAttack: number;
+  /** Hasta qué edad avanza (0 es la primera) y con cuántos aldeanos pasa a cada una. */
+  maxAge: number;
+  ageVillagers: number;
+  /** Cuarteles que construye como mucho. */
+  barracks: number;
+  /** Militares que tiene como mucho. */
+  armyCap: number;
+}
+
+const MINUTE = 20 * 60;
+
+const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
+  facil: {
+    period: 60,
+    villagers: 10,
+    attackArmy: 5,
+    firstAttack: 10 * MINUTE,
+    maxAge: 1,
+    ageVillagers: 10,
+    barracks: 1,
+    armyCap: 10,
+  },
+  normal: {
+    period: 30,
+    villagers: 18,
+    attackArmy: 9,
+    firstAttack: 7 * MINUTE,
+    maxAge: 2,
+    ageVillagers: 14,
+    barracks: 1,
+    armyCap: 24,
+  },
+  dificil: {
+    period: 20,
+    villagers: 26,
+    attackArmy: 14,
+    firstAttack: 5 * MINUTE,
+    maxAge: 3,
+    ageVillagers: 16,
+    barracks: 2,
+    armyCap: 40,
+  },
+};
+
+/** Reparto de los aldeanos entre recursos (lo que falte va al primero). */
+const SHARES: readonly [string, number][] = [
+  ['comida', 0.5],
+  ['madera', 0.3],
+  ['oro', 0.2],
+];
+/** Hasta dónde busca recursos desde su centro (casillas). */
+const GATHER_RADIUS = 22;
+/** Enemigos a esta distancia de su centro: defiende. */
+const DEFEND_RADIUS = 14;
+/** Militares "en casa": a esta distancia de su centro. */
+const HOME_RADIUS = 16;
+/** Plazas libres por debajo de las que construye otra casa. */
+const HOUSING_MARGIN = 4;
+
+/** Las órdenes de los jugadores de la IA en este tick (cada uno piensa cada cierto tiempo). */
+export function aiCommands(world: World, rules: Rules): Command[] {
+  const out: Command[] = [];
+  for (const player of world.players) {
+    if (!player.ai) continue;
+    const settings = SETTINGS[player.ai];
+    // Cada jugador piensa en un tick distinto: no todos a la vez.
+    if ((world.tick + player.id * 7) % settings.period !== 0) continue;
+    out.push(...think(world, rules, player, settings));
+  }
+  return out;
+}
+
+interface Plan {
+  world: World;
+  rules: Rules;
+  player: Player;
+  settings: Settings;
+  out: Command[];
+  units: Unit[];
+  buildings: Building[];
+  villagers: Unit[];
+  /** Aldeanos ya ocupados en este turno (con una orden nueva). */
+  busy: Set<number>;
+  center: Building | undefined;
+  home: Point;
+  villagerKind: string | undefined;
+  /**
+   * Lo que guarda para avanzar de edad, por recurso: no gasta en aldeanos ni en
+   * militares si se quedaría por debajo.
+   */
+  reserve: Readonly<Record<string, number>>;
+}
+
+function think(world: World, rules: Rules, player: Player, settings: Settings): Command[] {
+  const units = world.units.filter((u) => u.owner === player.id);
+  const buildings = world.buildings.filter((b) => b.owner === player.id);
+  const isVillager = (kind: string) => {
+    const t = rules.units[kind];
+    return Boolean(t?.gatherer && t.builds?.length && t.domain === 'land');
+  };
+  const villagers = units.filter((u) => isVillager(u.kind));
+  const center =
+    buildings.find((b) => b.built && trains(rules, b).some(isVillager)) ??
+    buildings.find((b) => trains(rules, b).some(isVillager));
+  const villagerKind = center ? trains(rules, center).find(isVillager) : villagers[0]?.kind;
+  const home = center
+    ? footprintCenter(buildingFootprint(rules, center))
+    : (units[0] ?? { x: world.map.width / 2, y: world.map.height / 2 });
+  const plan: Plan = {
+    world,
+    rules,
+    player,
+    settings,
+    out: [],
+    units,
+    buildings,
+    villagers,
+    busy: new Set(),
+    center,
+    home: { x: home.x, y: home.y },
+    villagerKind,
+    reserve: {},
+  };
+  defend(plan);
+  attack(plan);
+  advanceAge(plan);
+  trainVillagers(plan);
+  build(plan);
+  trainArmy(plan);
+  gather(plan);
+  return plan.out;
+}
+
+/** Unidades que entrena un edificio. */
+function trains(rules: Rules, building: Building): readonly string[] {
+  return rules.buildings?.[building.kind]?.trains ?? [];
+}
+
+function isMilitary(rules: Rules, kind: string): boolean {
+  const t = rules.units[kind];
+  return Boolean(t?.attack && !t.gatherer);
+}
+
+function isIdle(unit: Unit): boolean {
+  return unit.task === null && unit.target === null;
+}
+
+/** Enemigos (unidades que se pueden atacar) cerca de su centro: todo el ejército de casa a por ellos. */
+function defend(plan: Plan): void {
+  const { world, rules, player, home } = plan;
+  let threat: Unit | undefined;
+  let best = DEFEND_RADIUS;
+  for (const u of world.units) {
+    if (u.owner === 0 || u.owner === player.id || !rules.units[u.kind]?.hp) continue;
+    const d = distance(u.x, u.y, home.x, home.y);
+    if (d < best) {
+      best = d;
+      threat = u;
+    }
+  }
+  if (!threat) return;
+  const army = plan.units.filter(
+    (u) =>
+      isMilitary(plan.rules, u.kind) &&
+      u.task?.type !== 'attack' &&
+      distance(u.x, u.y, home.x, home.y) < HOME_RADIUS * 1.5,
+  );
+  if (army.length === 0) return;
+  plan.out.push({
+    type: 'attackMove',
+    player: player.id,
+    units: army.map((u) => u.id),
+    x: threat.x,
+    y: threat.y,
+  });
+  for (const u of army) plan.busy.add(u.id);
+}
+
+/** Con bastante ejército parado en casa, a por el centro del enemigo más cercano. */
+function attack(plan: Plan): void {
+  const { world, rules, player, settings, home } = plan;
+  if (world.tick < settings.firstAttack) return;
+  // Los que se quedaron parados lejos de casa (tras ganar una pelea) siguen hacia lo siguiente.
+  const stranded = plan.units.filter(
+    (u) =>
+      isMilitary(rules, u.kind) &&
+      !plan.busy.has(u.id) &&
+      isIdle(u) &&
+      distance(u.x, u.y, home.x, home.y) >= HOME_RADIUS,
+  );
+  if (stranded.length > 0) {
+    const lead = stranded[0]!;
+    const next = enemyTarget(world, rules, player.id, lead);
+    if (next) {
+      plan.out.push({
+        type: 'attackMove',
+        player: player.id,
+        units: stranded.map((u) => u.id),
+        x: next.x,
+        y: next.y,
+      });
+      for (const u of stranded) plan.busy.add(u.id);
+    }
+  }
+  const ready = plan.units.filter(
+    (u) =>
+      isMilitary(rules, u.kind) &&
+      !plan.busy.has(u.id) &&
+      isIdle(u) &&
+      distance(u.x, u.y, home.x, home.y) < HOME_RADIUS,
+  );
+  if (ready.length < settings.attackArmy) return;
+  const target = enemyTarget(world, rules, player.id, home);
+  if (!target) return;
+  plan.out.push({
+    type: 'attackMove',
+    player: player.id,
+    units: ready.map((u) => u.id),
+    x: target.x,
+    y: target.y,
+  });
+  for (const u of ready) plan.busy.add(u.id);
+}
+
+/** Adónde atacar: el edificio enemigo más cercano (mejor uno que entrene) o, si no hay, la unidad. */
+function enemyTarget(world: World, rules: Rules, player: number, from: Point): Point | null {
+  let best: Point | null = null;
+  let bestScore = Infinity;
+  for (const b of world.buildings) {
+    if (b.owner === player || b.owner === 0) continue;
+    const c = footprintCenter(buildingFootprint(rules, b));
+    // Los que entrenan (el centro, los cuarteles) antes que las casas.
+    const score = distance(c.x, c.y, from.x, from.y) - (trains(rules, b).length > 0 ? 20 : 0);
+    if (score < bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  }
+  if (best) return best;
+  for (const u of world.units) {
+    if (u.owner === player || u.owner === 0 || !rules.units[u.kind]?.hp) continue;
+    const d = distance(u.x, u.y, from.x, from.y);
+    if (d < bestScore) {
+      bestScore = d;
+      best = { x: u.x, y: u.y };
+    }
+  }
+  return best;
+}
+
+/**
+ * Avanza de edad en su centro cuando le toca. Si aún no puede pagarlo, ahorra:
+ * deja de gastar en aldeanos y militares hasta tenerlo.
+ */
+function advanceAge(plan: Plan): void {
+  const { world, rules, player, settings, center } = plan;
+  if (!center?.built) return;
+  const ages = rules.ages ?? [];
+  const index = ages.findIndex((a) => a.id === currentAge(world, rules, player.id));
+  if (index < 0 || index >= settings.maxAge) return;
+  if (plan.villagers.length < settings.ageVillagers + 2 * index) return;
+  const next = nextAge(world, rules, player.id);
+  if (!next || center.queue.includes(next)) return;
+  const problem = researchProblem(world, rules, player.id, center, next);
+  if (problem === null) {
+    plan.out.push({ type: 'research', player: player.id, building: center.id, tech: next });
+  } else if (problem === 'faltan recursos') {
+    plan.reserve = rules.techs?.[next]?.cost ?? {};
+  }
+}
+
+/** ¿Puede pagarlo sin tocar lo que guarda para la edad? */
+function affordable(plan: Plan, cost: Readonly<Record<string, number>> | undefined): boolean {
+  const stock = plan.player.resources;
+  return Object.entries(cost ?? {}).every(
+    ([resource, amount]) => (stock[resource] ?? 0) - amount >= (plan.reserve[resource] ?? 0),
+  );
+}
+
+/** Aldeanos hasta los que quiere, de uno en uno o dos en la cola. */
+function trainVillagers(plan: Plan): void {
+  const { world, rules, player, settings, center, villagerKind } = plan;
+  if (!center || !villagerKind || !affordable(plan, rules.units[villagerKind]?.cost)) return;
+  const queued = center.queue.filter((k) => k === villagerKind).length;
+  if (plan.villagers.length + queued >= settings.villagers || center.queue.length >= 2) return;
+  if (trainProblem(world, rules, player.id, center, villagerKind)) return;
+  plan.out.push({ type: 'train', player: player.id, building: center.id, unit: villagerKind });
+}
+
+/** Casas cuando se queda sin sitio, cuarteles y granjas cuando no queda comida cerca. */
+function build(plan: Plan): void {
+  const { world, rules, player, settings } = plan;
+  const kinds = rules.buildings ?? {};
+  const villagerType = plan.villagerKind ? rules.units[plan.villagerKind] : undefined;
+  const buildable = (villagerType?.builds ?? []).filter((k) => kinds[k]);
+  const pending = (kind: string) => plan.buildings.some((b) => b.kind === kind && !b.built);
+
+  // Casas: si quedan pocas plazas y aún no se ha llegado al máximo.
+  const house = cheapest(
+    buildable.filter((k) => (kinds[k]?.population ?? 0) > 0 && !kinds[k]?.trains?.length),
+    rules,
+  );
+  const cap = populationCap(world, rules, player.id);
+  const used = populationUsed(world, rules, player.id);
+  const max = rules.economy?.maxPopulation ?? Infinity;
+  if (house && cap - used < HOUSING_MARGIN && cap < max && !pending(house)) {
+    placeAndBuild(plan, house, 1);
+  }
+
+  // Cuarteles: con la economía en marcha.
+  if (plan.villagers.length >= 8) {
+    // Un cuartel entrena militares de tierra (el muelle entrena barcos de guerra: no vale).
+    const barracks = buildable.find((k) =>
+      (kinds[k]?.trains ?? []).some(
+        (u) => isMilitary(rules, u) && rules.units[u]?.domain === 'land',
+      ),
+    );
+    const count = barracks ? plan.buildings.filter((b) => b.kind === barracks).length : 0;
+    if (barracks && count < settings.barracks && !pending(barracks)) {
+      placeAndBuild(plan, barracks, 2);
+    }
+  }
+
+  // Granjas: cuando no queda comida que recoger cerca, una por cada aldeano que quiere en la comida.
+  const farm = buildable.find((k) => kinds[k]?.farm);
+  const farmResource = farm ? kinds[farm]?.farm?.resource : undefined;
+  if (farm && farmResource && !pending(farm) && !foodNearby(plan)) {
+    const farms = plan.buildings.filter((b) => b.kind === farm).length;
+    const share = wantedShares(plan).find(([r]) => r === farmResource)?.[1] ?? 0;
+    if (farms < Math.round(share * plan.villagers.length)) placeAndBuild(plan, farm, 1);
+  }
+}
+
+function cheapest(kinds: string[], rules: Rules): string | undefined {
+  const total = (b: BuildingRules | undefined) =>
+    Object.values(b?.cost ?? {}).reduce((sum, v) => sum + v, 0);
+  return [...kinds].sort((a, b) => total(rules.buildings?.[a]) - total(rules.buildings?.[b]))[0];
+}
+
+/** ¿Queda algún nodo de comida (bayas, carne) cerca de su centro? */
+function foodNearby(plan: Plan): boolean {
+  const { world, rules, home } = plan;
+  return world.nodes.some((n) => {
+    const type = rules.nodes?.[n.kind];
+    if (type?.resource !== 'comida' || type.water) return false;
+    return distanceToFootprint(home, nodeFootprint(rules, n)) < GATHER_RADIUS * 0.6;
+  });
+}
+
+/** Busca sitio cerca de su centro y manda a construirlo a `count` aldeanos. */
+function placeAndBuild(plan: Plan, kind: string, count: number): void {
+  const { world, rules, player } = plan;
+  const owner = world.players.find((p) => p.id === player.id);
+  if (!owner || !canAfford(owner, rules.buildings?.[kind]?.cost ?? {})) return;
+  const spot = findSpot(plan, kind);
+  if (!spot) return;
+  const builders = pickWorkers(plan, { x: spot.x + 1, y: spot.y + 1 }, count);
+  if (builders.length === 0) return;
+  plan.out.push({ type: 'build', player: player.id, units: builders, kind, x: spot.x, y: spot.y });
+  for (const id of builders) plan.busy.add(id);
+}
+
+/**
+ * Casilla (esquina superior) donde se puede construir, en anillos alrededor de su
+ * centro, dejando una casilla libre alrededor para que no tape caminos.
+ */
+function findSpot(plan: Plan, kind: string): Point | null {
+  const { world, rules, player, home } = plan;
+  const size = rules.buildings?.[kind]?.size ?? [1, 1];
+  const owners = occupancy(world, rules);
+  const { width, height } = world.map;
+  const cx = Math.floor(home.x);
+  const cy = Math.floor(home.y);
+  for (let r = 3; r <= 14; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = cx + dx - Math.floor(size[0] / 2);
+        const y = cy + dy - Math.floor(size[1] / 2);
+        if (!ringFree(owners, width, height, x, y, size[0], size[1])) continue;
+        if (buildProblem(world, rules, player.id, kind, x, y)) continue;
+        return { x, y };
+      }
+    }
+  }
+  return null;
+}
+
+function ringFree(
+  owners: Int32Array,
+  width: number,
+  height: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): boolean {
+  if (x < 1 || y < 1 || x + w + 1 > width || y + h + 1 > height) return false;
+  for (let j = y - 1; j <= y + h; j++) {
+    for (let i = x - 1; i <= x + w; i++) if (owners[i + j * width] !== 0) return false;
+  }
+  return true;
+}
+
+/**
+ * Aldeanos para un encargo, los más cercanos: primero los parados y, si no hay,
+ * los que recogen madera u oro (la comida no se toca).
+ */
+function pickWorkers(plan: Plan, near: Point, count: number): number[] {
+  const free = plan.villagers.filter((u) => !plan.busy.has(u.id));
+  const idle = free.filter(isIdle);
+  const gatherers = free.filter((u) => u.task?.type === 'gather' && u.task.resource !== 'comida');
+  const byDistance = (list: Unit[]) =>
+    [...list].sort(
+      (a, b) =>
+        distance(a.x, a.y, near.x, near.y) - distance(b.x, b.y, near.x, near.y) || a.id - b.id,
+    );
+  return [...byDistance(idle), ...byDistance(gatherers)].slice(0, count).map((u) => u.id);
+}
+
+/** Militares en los cuarteles: el tipo del que menos tiene, si llega a la edad y puede pagarlo. */
+function trainArmy(plan: Plan): void {
+  const { world, rules, player, settings } = plan;
+  if (plan.villagers.length < 6) return;
+  let army = plan.units.filter((u) => isMilitary(rules, u.kind)).length;
+  for (const b of plan.buildings) army += b.queue.filter((k) => isMilitary(rules, k)).length;
+  for (const b of plan.buildings) {
+    if (!b.built || b === plan.center || b.queue.length >= Math.min(2, MAX_QUEUE)) continue;
+    const options = trains(rules, b).filter(
+      (k) =>
+        isMilitary(rules, k) &&
+        rules.units[k]?.domain === 'land' &&
+        reachedAge(world, rules, player.id, rules.units[k]?.age) &&
+        affordable(plan, rules.units[k]?.cost),
+    );
+    if (options.length === 0) continue;
+    const count = (k: string) =>
+      plan.units.filter((u) => u.kind === k).length + b.queue.filter((q) => q === k).length;
+    const kind = [...options].sort((a, c) => count(a) - count(c))[0]!;
+    if (army >= settings.armyCap || trainProblem(world, rules, player.id, b, kind)) continue;
+    plan.out.push({ type: 'train', player: player.id, building: b.id, unit: kind });
+    army++;
+  }
+}
+
+/**
+ * Reparto de los aldeanos que quiere para cada recurso: el de `SHARES`, menos
+ * para lo que ya le sobra en el almacén y más para lo que ahorra para la edad.
+ */
+function wantedShares(plan: Plan): [string, number][] {
+  const stock = plan.player.resources;
+  const weights = SHARES.map(([resource, share]): [string, number] => {
+    // Lo que le falta para la edad, el doble de gente.
+    const short = (plan.reserve[resource] ?? 0) > (stock[resource] ?? 0) ? 2 : 1;
+    return [resource, (share * short) / (1 + (stock[resource] ?? 0) / 400)];
+  });
+  const total = weights.reduce((sum, [, w]) => sum + w, 0);
+  return weights.map(([resource, w]) => [resource, w / total]);
+}
+
+/**
+ * Aldeanos parados: al recurso al que más gente le falta respecto a lo que quiere.
+ * Además, si un recurso tiene de sobra y a otro le faltan, cambia a uno de sitio.
+ */
+function gather(plan: Plan): void {
+  const { world, player } = plan;
+  const shares = wantedShares(plan);
+  const workers = new Map<string, Unit[]>();
+  for (const u of plan.villagers) {
+    if (u.task?.type === 'gather' && !plan.busy.has(u.id)) {
+      const list = workers.get(u.task.resource) ?? [];
+      list.push(u);
+      workers.set(u.task.resource, list);
+    }
+  }
+  const total = plan.villagers.length;
+  const lack = (resource: string, share: number) =>
+    share * total - (workers.get(resource)?.length ?? 0);
+  const takenFarms = new Set<number>();
+  const assign = (unit: Unit): boolean => {
+    const needs = [...shares].sort((a, b) => lack(b[0], b[1]) - lack(a[0], a[1]));
+    for (const [resource] of needs) {
+      const target = gatherTarget(plan, unit, resource, takenFarms);
+      if (target === null) continue;
+      plan.out.push({ type: 'gather', player: player.id, units: [unit.id], node: target });
+      const list = workers.get(resource) ?? [];
+      list.push(unit);
+      workers.set(resource, list);
+      if (world.buildings.some((b) => b.id === target)) takenFarms.add(target);
+      plan.busy.add(unit.id);
+      return true;
+    }
+    return false;
+  };
+  for (const unit of plan.villagers.filter((u) => isIdle(u) && !plan.busy.has(u.id))) {
+    assign(unit);
+  }
+  // Uno por turno, del recurso que más sobra al que más falta (si la diferencia es clara).
+  const sorted = [...shares].sort((a, b) => lack(b[0], b[1]) - lack(a[0], a[1]));
+  const [needed, extra] = [sorted[0], sorted.at(-1)];
+  if (!needed || !extra || needed[0] === extra[0]) return;
+  if (lack(needed[0], needed[1]) < 1.5 || lack(extra[0], extra[1]) > -1.5) return;
+  const mover = workers.get(extra[0])?.find((u) => {
+    const t = u.task;
+    return t?.type === 'gather' && !(t.phase === 'toDrop' && u.carry && u.carry.amount > 0);
+  });
+  if (!mover) return;
+  const target = gatherTarget(plan, mover, needed[0], takenFarms);
+  if (target === null) return;
+  plan.out.push({ type: 'gather', player: player.id, units: [mover.id], node: target });
+  plan.busy.add(mover.id);
+}
+
+/** Nodo (o granja propia libre) más cercano de ese recurso, sin alejarse mucho de casa. */
+function gatherTarget(
+  plan: Plan,
+  unit: Unit,
+  resource: string,
+  takenFarms: Set<number>,
+): number | null {
+  const { world, rules, player, home } = plan;
+  if (!rules.units[unit.kind]?.gatherer?.rates[resource]) return null;
+  let best: number | null = null;
+  let bestD = Infinity;
+  for (const n of world.nodes) {
+    const type = rules.nodes?.[n.kind];
+    if (type?.resource !== resource || type.water) continue;
+    const f = nodeFootprint(rules, n);
+    if (distanceToFootprint(home, f) > GATHER_RADIUS) continue;
+    const d = distanceToFootprint(unit, f);
+    if (d < bestD) {
+      bestD = d;
+      best = n.id;
+    }
+  }
+  for (const b of world.buildings) {
+    const farm = rules.buildings?.[b.kind]?.farm;
+    if (b.owner !== player.id || !b.built || farm?.resource !== resource) continue;
+    if (takenFarms.has(b.id) || farmTaken(world, b.id)) continue;
+    const d = distanceToFootprint(unit, buildingFootprint(rules, b));
+    // Mejor una granja libre que un nodo lejano.
+    if (d - 6 < bestD) {
+      bestD = d - 6;
+      best = b.id;
+    }
+  }
+  return best;
+}

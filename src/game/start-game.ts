@@ -28,6 +28,7 @@ import { GameMenu } from '../ui/game-menu';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
 import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
+import { aiDifficultyFrom, withAi } from './ai-setup';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { hudModel } from './hud-model';
@@ -83,7 +84,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   } else {
     const mapId = mapIdFrom(location.search);
     const parsed = parseMap(MAPS[mapId]);
-    created = createWorld(mapToWorldOptions(parsed, 2026), rules);
+    const options = mapToWorldOptions(parsed, 2026);
+    // El primer jugador del mapa es quien juega; los demás, la IA (salvo en el modo de estrés).
+    const viewerId = options.players[0]?.id ?? 1;
+    const difficulty =
+      stressCountFrom(location.search) > 0 ? null : aiDifficultyFrom(location.search);
+    options.players = withAi(options.players, viewerId, difficulty);
+    created = createWorld(options, rules);
     mapInfo = { id: mapId, name: parsed.name };
   }
   const map = created.map;

@@ -1,3 +1,4 @@
+import { aiCommands, type Difficulty } from './ai';
 import { separateUnits } from './avoidance';
 import { orderAttack, orderAttackMove, updateCombat } from './combat';
 import { createFog, type FogState, updateFog } from './fog';
@@ -37,15 +38,18 @@ export interface Player {
   resources: Record<string, number>;
   /** Tecnologías investigadas (ids de src/data/technologies.json), en el orden en que acabaron. */
   techs: string[];
+  /** Si lo maneja la IA, con qué dificultad; null si es una persona. */
+  ai: Difficulty | null;
 }
 
 /**
  * Jugador al crear la partida; sin `resources`, empieza con los de las reglas, y
  * sin `techs`, sin nada investigado.
  */
-export type PlayerSetup = Omit<Player, 'resources' | 'techs'> & {
+export type PlayerSetup = Omit<Player, 'resources' | 'techs' | 'ai'> & {
   resources?: Record<string, number>;
   techs?: string[];
+  ai?: Difficulty | null;
 };
 
 export interface Unit {
@@ -270,6 +274,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
       ...p,
       resources: { ...(p.resources ?? rules.economy?.startingResources ?? {}) },
       techs: [...(p.techs ?? [])],
+      ai: p.ai ?? null,
     })),
     units: [],
     buildings: [],
@@ -324,7 +329,10 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
 
 /** Avanza la simulación un tick (1 / SIM_TICKS_PER_SECOND segundos). */
 export function step(world: World, rules: Rules, commands: readonly Command[] = []): void {
-  if (commands.length > 0) applyCommands(world, rules, commands);
+  // Los jugadores de la IA mandan como los demás, en el mismo tick.
+  const ai = world.players.some((p) => p.ai) ? aiCommands(world, rules) : [];
+  const all = ai.length > 0 ? [...commands, ...ai] : commands;
+  if (all.length > 0) applyCommands(world, rules, all);
   for (const unit of world.units) {
     unit.px = unit.x;
     unit.py = unit.y;

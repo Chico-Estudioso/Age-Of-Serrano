@@ -7,6 +7,7 @@ import { hasLineOfSight } from './path';
 import { approach, distance, distanceToFootprint, REACH } from './reach';
 import type { AttackRules, Rules } from './rules';
 import { buildingFootprint, footprintCenter, removeBuilding } from './structures';
+import { clampToMap } from './terrain';
 import type { AttackTask, Building, Point, Unit, World } from './world';
 
 /** Cada cuántos ticks mira una unidad si tiene enemigos a la vista (repartidas entre ticks). */
@@ -291,7 +292,13 @@ function nextTarget(ctx: Context, unit: Unit, task: AttackTask): void {
     task.phase = 'marching';
     task.spot = -1;
     task.retries = 0;
-    orderMove(world, rules, [unit], task.resume);
+    // Cada una a un sitio algo distinto alrededor del punto: no se amontonan al llegar.
+    const dx = ((unit.id % 3) - 1) * 0.8;
+    const dy = ((Math.floor(unit.id / 3) % 3) - 1) * 0.8;
+    orderMove(world, rules, [unit], {
+      x: clampToMap(task.resume.x + dx, world.map.width),
+      y: clampToMap(task.resume.y + dy, world.map.height),
+    });
   } else {
     unit.task = null;
   }
