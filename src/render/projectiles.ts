@@ -1,0 +1,82 @@
+import { Graphics } from 'pixi.js';
+import { isRanged } from '../sim/combat';
+import type { Rules } from '../sim/rules';
+import type { World } from '../sim/world';
+import { mapToWorld } from './iso';
+
+/** Velocidad de las flechas en el dibujo (casillas por segundo). */
+const SPEED = 14;
+/** Altura del arco a mitad de camino, por casilla de distancia (px de mundo). */
+const ARC = 6;
+/** De dónde sale y adónde llega la flecha: a media altura de quien dispara y del objetivo. */
+const LIFT = 30;
+const LENGTH = 10;
+const COLOR = 0x3b2416;
+
+interface Flight {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** Tiempo que lleva volando y el que tarda (ms). */
+  t: number;
+  duration: number;
+}
+
+/**
+ * Flechas de los que atacan a distancia. La simulación hace el daño al instante;
+ * esto solo dibuja la flecha volando desde quien dispara hasta su objetivo cada
+ * vez que dispara (cuando su recarga vuelve a empezar).
+ */
+export class Projectiles extends Graphics {
+  private readonly cooldowns = new Map<number, number>();
+  private flights: Flight[] = [];
+
+  update(
+    world: World,
+    rules: Rules,
+    deltaMs: number,
+    heightAt: (x: number, y: number) => number,
+    visible: (x: number, y: number) => boolean,
+  ): void {
+    const seen = new Set<number>();
+    for (const unit of world.units) {
+      const task = unit.task;
+      if (task?.type !== 'attack' || task.phase !== 'attacking' || !isRanged(rules, unit.kind)) {
+        continue;
+      }
+      seen.add(unit.id);
+      const before = this.cooldowns.get(unit.id);
+      this.cooldowns.set(unit.id, task.cooldown);
+      // La recarga ha vuelto a empezar: acaba de disparar.
+      if (before === undefined || task.cooldown <= before) continue;
+      if (!visible(unit.x, unit.y) && !visible(task.x, task.y)) continue;
+      const a = mapToWorld(unit.x, unit.y, heightAt(unit.x, unit.y));
+      const b = mapToWorld(task.x, task.y, heightAt(task.x, task.y));
+      const tiles = Math.hypot(task.x - unit.x, task.y - unit.y);
+      this.flights.push({
+        x0: a.x,
+        y0: a.y - LIFT,
+        x1: b.x,
+        y1: b.y - LIFT,
+        t: 0,
+        duration: Math.max(120, (tiles / SPEED) * 1000),
+      });
+    }
+    for (const id of this.cooldowns.keys()) if (!seen.has(id)) this.cooldowns.delete(id);
+
+    this.clear();
+    this.flights = this.flights.filter((f) => (f.t += deltaMs) < f.duration);
+    for (const f of this.flights) {
+      const k = f.t / f.duration;
+      const arc = ARC * (Math.hypot(f.x1 - f.x0, f.y1 - f.y0) / 48);
+      const at = (u: number) => ({
+        x: f.x0 + (f.x1 - f.x0) * u,
+        y: f.y0 + (f.y1 - f.y0) * u - arc * 4 * u * (1 - u),
+      });
+      const head = at(k);
+      const tail = at(Math.max(0, k - LENGTH / Math.max(1, Math.hypot(f.x1 - f.x0, f.y1 - f.y0))));
+      this.moveTo(tail.x, tail.y).lineTo(head.x, head.y).stroke({ width: 2, color: COLOR });
+    }
+  }
+}

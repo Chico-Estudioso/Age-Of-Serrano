@@ -66,7 +66,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Guardar y cargar partida en IndexedDB (menú de la partida con pausa, "Continuar partida" en la portada)
 
 ## Fase 4: Combate, IA y razas 1 y 2
-- [~] Combate, armaduras, contadores (hecho: vida, ataque, tipos de daño, armaduras, bonus contra clases, atacar, atacar-mover, ataque automático y barras de vida; faltan las unidades que se contrarrestan: arquero, lancero y jinete)
+- [x] Combate, armaduras, contadores (vida, ataque, tipos de daño, armaduras, bonus contra clases, atacar, atacar-mover, ataque automático, barras de vida y flechas; lancero, arquero y jinete, que se contrarrestan, en el cuartel; valores provisionales)
 - [ ] Héroes con habilidades
 - [ ] Unidades navales
 - [ ] IA básica con dificultades

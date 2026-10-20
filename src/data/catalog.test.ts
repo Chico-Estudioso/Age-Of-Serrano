@@ -139,13 +139,14 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros, granjas y muelles; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas, muelles y cuarteles; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
       'granero',
       'granja',
       'muelle',
+      'cuartel',
     ]);
     expect(rulesFrom(CATALOG).units.soldado?.builds).toBeUndefined();
     expect(rulesFrom(CATALOG).buildings?.['centro-urbano']?.buildTime).toBeUndefined();
@@ -310,10 +311,16 @@ describe('catálogo', () => {
   it('rechaza edades mal hechas', () => {
     const first = { id: 'a', name: 'A' };
     const second = { id: 'b', name: 'B', building: 'centro-urbano', researchTime: 10 };
+    // Las unidades del juego sin edad: las de prueba no tienen las del juego.
+    const units = Object.values(CATALOG.units).map((unit) => {
+      const copy: Partial<typeof unit> = { ...unit };
+      delete copy.age;
+      return copy;
+    });
     const ages =
       (...list: object[]) =>
       () =>
-        buildCatalog({ ages: list, techs: [] });
+        buildCatalog({ ages: list, techs: [], units });
     expect(ages(first, second)).not.toThrow();
     expect(ages({ ...first, researchTime: 5 }, second)).toThrow(/es la de partida/);
     expect(ages(first, { ...second, building: undefined })).toThrow(/necesita el edificio/);

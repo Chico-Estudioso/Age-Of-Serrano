@@ -24,7 +24,7 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 | Tocar una granja propia con aldeanos seleccionados | Cultivarla (uno por granja) |
 | Con un edificio que entrena elegido, botón "Reunión" (V) y tocar el mapa | Punto de reunión: las unidades nuevas van allí (sobre un recurso, se ponen a recogerlo) |
 
-Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero, granja, muelle). El muelle va en el agua pegado a la orilla. Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
+Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero, granja, muelle, cuartel). El muelle va en el agua pegado a la orilla. Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
 
 Botones grandes (al menos 44 puntos) siempre a mano:
 
@@ -57,7 +57,7 @@ La cámara se mueve con el ratón y las letras del teclado son atajos.
 | Clic derecho en una granja propia con aldeanos seleccionados | Cultivarla (uno por granja) |
 | Clic derecho con un edificio que entrena elegido (sin unidades) | Punto de reunión (sobre un recurso, las unidades nuevas lo recogen) |
 
-Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla: `Q` casa, `W` almacén, `E` granero, `R` granja, `A` muelle). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo.
+Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla: `Q` casa, `W` almacén, `E` granero, `R` granja, `A` muelle, `D` cuartel). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo.
 
 Atajos de teclado:
 
@@ -84,6 +84,7 @@ Atajos de teclado:
 - Abajo a la izquierda, el minimapa: el mapa entero en pequeño con la niebla, los recursos (bosques, oro y bayas con su color), los edificios (cuadrados más grandes), las unidades (lo seleccionado en blanco) y el rectángulo de lo que ve la cámara. Con el dedo, tocar lleva la cámara al soltar, arrastrar la va moviendo y mantener pulsado manda la selección sin mover la cámara.
 - Abajo a la derecha, la botonera de 4 x 3. Cada orden de `src/data/commands.json` ocupa la tecla que indica y cada unidad lista las suyas en `src/data/units.json`. Las que aún no funcionan salen desactivadas. Con un edificio elegido, la botonera entrena e investiga: arriba, un botón por unidad (en el orden de `trains` de `src/data/buildings.json`, desde la Q) con lo que cuesta; abajo, desde la A, un botón por tecnología de ese edificio (en el orden de `src/data/technologies.json`, siempre en el mismo hueco), con lo que cuesta y, en su ayuda, lo que hace. La tecnología ya investigada deja su hueco vacío; la que necesita otra antes sale desactivada y su ayuda dice cuál. En el centro urbano, la R avanza a la siguiente edad (su ayuda dice lo que llega con ella); lo que aún no se puede por la edad sale desactivado y su ayuda dice desde qué edad. Un botón se desactiva si faltan recursos, si la cola está llena o si eso ya está en la cola; en la V, "Reunión" elige el punto de reunión, que se ve como una bandera del color del jugador mientras el edificio está elegido. Con aldeanos elegidos, además de sus órdenes sale un botón por edificio que saben construir (en el orden de `builds` de `src/data/units.json`, en los huecos libres desde la Q) con lo que cuesta.
 - Mientras se coloca un edificio, arriba en el centro sale qué hacer y, si no se puede construir donde está el fantasma, por qué.
+- Los arqueros disparan flechas que se ven volar hasta su objetivo.
 - Sobre las unidades y los edificios heridos o elegidos sale su barra de vida (verde, amarilla por debajo de la mitad y roja al final). Lo que muere o se destruye se desvanece. Las órdenes de atacar se marcan en rojo en el suelo.
 - Arriba a la derecha, el botón "Menú" (o F10): pone la partida en pausa y abre un diálogo para volver a la partida, guardarla y cargar o borrar las guardadas (borrar pide tocar dos veces). Debajo del botón va la versión del juego.
 - En la portada, "Continuar partida" sigue la última partida guardada.
