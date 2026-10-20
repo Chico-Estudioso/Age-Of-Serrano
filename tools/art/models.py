@@ -718,6 +718,61 @@ def fishing_boat(root):
     return pose
 
 
+def war_galley(root):
+    """Galera de guerra: casco largo, vela cuadrada del color del equipo, remos y escudos en la borda."""
+    hull_dark = material("casco", srgb("#5c3a22"))
+    plank = material("cubierta", srgb("#b07d4a"))
+    wood = material("madera", srgb("#8a5a35"))
+    sail = material("vela_equipo", (1, 1, 1), team=True)
+    metal = material("metal", srgb("#a3a9b8"))
+    shield = material("escudos", srgb("#9b2c2c"))
+
+    boat = empty("casco", (0, 0, 0), root)
+    w = 0.26
+    top = [(0, -0.72), (w, -0.38), (w, 0.44), (w * 0.8, 0.6), (-w * 0.8, 0.6), (-w, 0.44), (-w, -0.38)]
+    bottom = [(0, -0.56), (w * 0.55, -0.28), (w * 0.55, 0.4), (w * 0.45, 0.52), (-w * 0.45, 0.52),
+              (-w * 0.55, 0.4), (-w * 0.55, -0.28)]
+    n = len(top)
+    verts = [(x, y, 0.0) for x, y in bottom] + [(x, y, 0.24) for x, y in top]
+    faces = [list(range(n - 1, -1, -1)), list(range(n, 2 * n))]
+    faces += [[k, (k + 1) % n, n + (k + 1) % n, n + k] for k in range(n)]
+    poly("casco_m", verts, faces, hull_dark, boat)
+    inner = [(x * 0.85, y * 0.9) for x, y in top]
+    _prism("cubierta", inner, 0.2, 0.24, plank, boat)
+    # Espolón de metal en la proa y castillo en la popa.
+    cylinder("espolon", 0.04, 0.16, (0, -0.76, 0.08), metal, boat, segments=4, axis="Y", radius_top=0.0)
+    box("castillo", (0.36, 0.26, 0.14), (0, 0.42, 0.31), wood, boat)
+    for k, y in enumerate((-0.25, 0.0, 0.25)):
+        for side, x in (("der", -w), ("izq", w)):
+            cylinder(f"escudo_{side}_{k}", 0.055, 0.02, (x * 1.02, y, 0.26), shield, boat, segments=6, axis="Y").rotation_euler = (0, 0, math.radians(90))
+    # Mástil con vela cuadrada.
+    cylinder("mastil", 0.022, 0.85, (0, -0.08, 0.62), wood, boat, segments=5)
+    box("verga", (0.62, 0.025, 0.025), (0, -0.1, 0.98), wood, boat)
+    box("vela", (0.56, 0.012, 0.42), (0, -0.11, 0.76), sail, boat)
+    # Remos a cada lado: se mueven al navegar.
+    oars = []
+    for side, x, sign in (("der", -w, -1), ("izq", w, 1)):
+        pivot = empty(f"remos_{side}", (x, 0.0, 0.22), boat)
+        for k, y in enumerate((-0.2, 0.05, 0.3)):
+            box(f"remo_{side}_{k}", (0.36, 0.02, 0.02), (sign * 0.16, y, -0.08), wood, pivot)
+        oars.append((pivot, sign))
+
+    def pose(anim: str, frame: int, total: int) -> None:
+        phase = 2 * math.pi * frame / total
+        if anim == "andar":
+            boat.rotation_euler = (math.radians(3) * math.sin(phase), 0, 0)
+            boat.location.z = 0.012 * math.sin(phase * 2)
+            for pivot, sign in oars:
+                pivot.rotation_euler = (0, sign * math.radians(12) * math.sin(phase), math.radians(18) * math.cos(phase))
+        else:
+            boat.rotation_euler = (math.radians(2) * math.sin(phase), 0, 0)
+            boat.location.z = 0.008 * math.sin(phase)
+            for pivot, _ in oars:
+                pivot.rotation_euler = (0, 0, 0)
+
+    return pose
+
+
 def dock(root):
     """Muelle de 2 x 2: tarima de tablas sobre postes, una caseta, barriles y la bandera."""
     plank = material("tablas", srgb("#b07d4a"))
@@ -827,6 +882,7 @@ MODELS = {
     "horseman": horseman,
     "barracks": barracks,
     "fishing_boat": fishing_boat,
+    "war_galley": war_galley,
     "dock": dock,
     "fish": fish,
     "soldier": soldier,

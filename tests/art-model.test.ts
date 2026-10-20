@@ -55,6 +55,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'carne',
       'ciervo',
       'cuartel',
+      'galera',
       'jinete',
       'lancero',
       'mina-oro',

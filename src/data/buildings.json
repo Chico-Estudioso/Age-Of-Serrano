@@ -99,7 +99,7 @@
     "dropSite": ["comida"],
     "dock": true,
     "sprite": "muelle",
-    "trains": ["barco-pesquero"],
+    "trains": ["barco-pesquero", "galera"],
     "cost": {
       "madera": 100
     },

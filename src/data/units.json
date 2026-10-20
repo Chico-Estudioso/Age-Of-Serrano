@@ -186,6 +186,39 @@
     "classes": ["barco"]
   },
   {
+    "id": "galera",
+    "name": "Galera",
+    "domain": "water",
+    "speed": 1.5,
+    "sight": 7,
+    "radius": 0.55,
+    "sprite": "galera",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 90,
+      "oro": 40
+    },
+    "trainTime": 35,
+    "age": "nueva-era",
+    "hp": 160,
+    "armor": {
+      "corte": 0.25,
+      "perforacion": 0.45,
+      "aplastamiento": 0.1
+    },
+    "classes": ["barco"],
+    "attack": {
+      "damage": {
+        "perforacion": 6
+      },
+      "range": 5,
+      "reload": 2,
+      "bonus": {
+        "barco": 1.5
+      }
+    }
+  },
+  {
     "id": "ciervo",
     "name": "Ciervo",
     "domain": "land",

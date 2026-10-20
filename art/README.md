@@ -24,6 +24,7 @@ art/
   - `soldado/` (con "andar", "reposo" y "atacar", con la espada) y `aldeano/` (con "andar", "reposo" y "trabajar", con su azada; al atacar usa "trabajar");
   - `ciervo/` y `cabra/`, con "andar" y "reposo";
   - `arbol/`, `arbusto-bayas/`, `mina-oro/` y `carne/` (lo que queda de un animal cazado);
+  - `galera/` (barco de guerra, con "andar", con los remos, y "reposo");
   - `lancero/`, `arquero/` y `jinete/`, con "andar", "reposo" y "atacar" (lanza al frente, disparo con el arco y tajo desde el caballo), y `cuartel/` (el segundo edificio low poly);
   - `barco-pesquero/` (con "andar", "reposo" y "trabajar", con su red), `muelle/` (el primer edificio low poly) y `pez/` (banco de peces).
 - Para un modelo low poly nuevo: `docs/artistas/plantilla-low-poly.bbmodel` (los colores de la paleta como texturas y una base de 2 x 2 casillas).
