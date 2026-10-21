@@ -1,6 +1,14 @@
 import { Application, Assets, Container, Graphics, type Spritesheet } from 'pixi.js';
 import { CATALOG, rulesFrom } from '../data/catalog';
-import { MapError, type MapFile, type ObjectRef, parseMap, toMapState } from '../data/map-format';
+import {
+  MapError,
+  type MapFile,
+  type ObjectRef,
+  parseMap,
+  readMap,
+  toMapState,
+} from '../data/map-format';
+import { MAPS } from '../data/maps';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import type { PointerInput, WheelInput } from '../input/types';
@@ -28,7 +36,16 @@ import {
   unitSpot,
 } from './map-doc';
 import { button, element, field, radio, select } from './dom';
+import { History } from './history';
 import { addRegion } from './mission-doc';
+import {
+  type MapInfo,
+  type MapStore,
+  mapDetail,
+  mapFileName,
+  newMapId,
+  openIndexedDbMaps,
+} from './map-store';
 import { MissionPanel } from './mission-panel';
 import { type Ghost, ObjectsLayer } from './objects-layer';
 import { RegionsLayer } from './regions-layer';
@@ -133,6 +150,13 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   let sweep: { last: string } | null = null;
   /** La región que se está dibujando: la casilla donde empezó y lo que cubre. */
   let regionDraft: { i: number; j: number; area: Area } | null = null;
+  const history = new History(doc);
+  /** Con qué id está guardado en el navegador (null: aún no se ha guardado). */
+  let mapId: string | null = null;
+  /** El mapa tal como se guardó, se abrió o se empezó: si `doc` es otro, hay cambios sin guardar. */
+  let savedDoc = doc;
+  // Si el navegador no deja guardar (modo privado de algunos), el resto del editor sigue.
+  const store: Promise<MapStore | null> = openIndexedDbMaps().catch(() => null);
 
   const app = new Application();
   await app.init({
@@ -194,12 +218,35 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     },
     onName: (name) => {
       doc = { ...doc, name };
+      history.commit(doc, 'nombre');
+      report();
     },
-    onNew: (options) => load(blankMap(options)),
+    onNew: (options) => {
+      if (discardChanges()) load(blankMap(options));
+    },
     onMission: () => showPanel(!panel.visible),
+    onUndo: () => step(history.undo()),
+    onRedo: () => step(history.redo()),
+    onSave: () => void save(),
+    onOpen: () => void showOpen(),
+    onExport: exportMap,
+    onImport: (file) => void importMap(file),
+    onExit: () => {
+      if (!discardChanges()) return;
+      savedDoc = doc;
+      const url = new URL(location.href);
+      url.searchParams.delete('editor');
+      location.assign(url.href);
+    },
   });
   item = ui.item();
-  const panel = new MissionPanel({ current: () => doc, change: (next) => setDoc(next) });
+  const panel = new MissionPanel({
+    current: () => doc,
+    change: (next, key) => {
+      setDoc(next);
+      commit(key);
+    },
+  });
   root.append(panel.root);
 
   function showPanel(visible: boolean): void {
@@ -208,9 +255,16 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     ui.showMission(visible);
   }
 
-  /** Empieza a editar otro mapa: rehace el terreno, lo que hay en él y la cámara. */
-  function load(next: MapFile): void {
+  /**
+   * Empieza a editar otro mapa (nuevo, abierto o importado): rehace el terreno,
+   * lo que hay en él y la cámara, y empieza el historial de cero.
+   */
+  function load(next: MapFile, id: string | null = null): void {
     doc = next;
+    mapId = id;
+    savedDoc = next;
+    history.reset(next);
+    ui.showHistory(false, false);
     world.removeChildren();
     terrain = new TerrainView(toMapState(doc), looks);
     objects.show(doc);
@@ -365,6 +419,129 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     refresh();
   };
 
+  /** Apunta en el historial lo hecho (al acabar un trazo, al poner algo, al escribir…). */
+  function commit(key?: string): void {
+    history.commit(doc, key);
+    ui.showHistory(history.canUndo, history.canRedo);
+  }
+
+  /** Deshacer o rehacer: vuelve a un mapa del historial y lo enseña entero. */
+  function step(next: MapFile | null): void {
+    if (!next) return;
+    const before = doc;
+    doc = next;
+    drag = null;
+    sweep = null;
+    stroke = null;
+    regionDraft = null;
+    regions.showDraft(doc, null);
+    if (next.terrain !== before.terrain || next.heights !== before.heights) {
+      terrain.update(toMapState(doc), 0, 0, doc.width - 1, doc.height - 1);
+    }
+    objects.show(doc);
+    regions.show(doc);
+    if (owner !== 0 && !doc.players.some((p) => p.id === owner)) owner = doc.players[0]?.id ?? 1;
+    ui.showMap(doc, owner);
+    if (panel.visible) panel.render(doc);
+    ui.showHistory(history.canUndo, history.canRedo);
+    report();
+    refresh();
+  }
+
+  /** Si hay cambios sin guardar, pregunta antes de tirarlos. */
+  function discardChanges(): boolean {
+    return doc === savedDoc || confirm('Hay cambios sin guardar. ¿Seguir sin guardarlos?');
+  }
+
+  /** Guarda el mapa en el navegador (con el mismo id si ya estaba guardado). */
+  async function save(): Promise<void> {
+    const maps = await store;
+    if (!maps) {
+      ui.showHint('Este navegador no deja guardar mapas: usa Exportar JSON.');
+      return;
+    }
+    const snapshot = doc;
+    mapId ??= newMapId(Date.now(), Math.random());
+    try {
+      await maps.put(mapId, snapshot, Date.now());
+      savedDoc = snapshot;
+      report();
+    } catch (error) {
+      ui.showHint(`No se ha podido guardar: ${(error as Error).message}`);
+    }
+  }
+
+  /** El diálogo de abrir: lo guardado en el navegador y los mapas del juego. */
+  async function showOpen(): Promise<void> {
+    const maps = await store;
+    const mine = maps ? await maps.list() : [];
+    const game = Object.entries(MAPS).map(([id, raw]) => ({
+      id,
+      name: (raw as { name?: string }).name ?? id,
+    }));
+    ui.showOpen(mine, game, {
+      open: (id) => void openSaved(id),
+      remove: (info) => void removeSaved(info),
+      openGame: (id) => {
+        if (discardChanges()) openRaw(MAPS[id], null, id);
+      },
+    });
+  }
+
+  async function openSaved(id: string): Promise<void> {
+    if (!discardChanges()) return;
+    const raw = await (await store)?.get(id);
+    openRaw(raw, id, id);
+  }
+
+  async function removeSaved(info: MapInfo): Promise<void> {
+    if (!confirm(`¿Borrar "${info.name}"? No se puede deshacer.`)) return;
+    const maps = await store;
+    await maps?.remove(info.id);
+    if (mapId === info.id) mapId = null;
+    await showOpen();
+  }
+
+  /** Abre un mapa sin validar (guardado, del juego o de un archivo); si no se puede leer, dice por qué. */
+  function openRaw(raw: unknown, id: string | null, label: string): boolean {
+    try {
+      load(readMap(raw), id);
+      return true;
+    } catch (error) {
+      const problems = error instanceof MapError ? error.problems : [String(error)];
+      alert(`No se puede abrir "${label}":\n- ${problems.join('\n- ')}`);
+      return false;
+    }
+  }
+
+  /** Descarga el mapa como archivo JSON (el mismo formato que lee el juego). */
+  function exportMap(): void {
+    const blob = new Blob([`${JSON.stringify(doc, null, 2)}\n`], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = element('a');
+    link.href = url;
+    link.download = mapFileName(doc.name);
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+
+  async function importMap(file: File): Promise<void> {
+    if (!discardChanges()) return;
+    let raw: unknown;
+    try {
+      raw = JSON.parse(await file.text());
+    } catch {
+      alert(`No se puede abrir "${file.name}": no es un archivo JSON.`);
+      return;
+    }
+    openRaw(raw, null, file.name);
+  }
+
+  // Cerrar la pestaña con cambios sin guardar: el navegador pregunta.
+  window.addEventListener('beforeunload', (e) => {
+    if (doc !== savedDoc) e.preventDefault();
+  });
+
   /** Cambia el mapa (no el terreno): redibuja lo que haya cambiado y lo vuelve a comprobar. */
   function setDoc(next: MapFile): void {
     if (next === doc) return;
@@ -417,6 +594,12 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   };
 
   const onPointer = (e: PointerInput | WheelInput): void => {
+    handlePointer(e);
+    // Al soltar acaba el gesto (un trazo, un bosque, mover algo, una región): un paso del historial.
+    if (e.kind === 'up' || e.kind === 'cancel') commit();
+  };
+
+  const handlePointer = (e: PointerInput | WheelInput): void => {
     if (e.kind === 'wheel') {
       camera.zoomBy(e.deltaY < 0 ? 1.5 : 1 / 1.5, e.x, e.y);
       return;
@@ -464,7 +647,19 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   };
 
   const input = attachDomInput(app.canvas, onPointer, (key, mods) => {
-    if (ui.dialogOpen() || typing() || mods.ctrl || mods.meta || mods.alt) return false;
+    const ctrl = mods.ctrl || mods.meta;
+    const k = key.toLowerCase();
+    // Ctrl+S guarda aunque se esté escribiendo (si no, el navegador guardaría la página).
+    if (ctrl && k === 's') {
+      if (!ui.dialogOpen()) void save();
+      return true;
+    }
+    if (ui.dialogOpen() || typing()) return false;
+    if (ctrl && (k === 'z' || k === 'y')) {
+      step(k === 'y' || mods.shift ? history.redo() : history.undo());
+      return true;
+    }
+    if (ctrl || mods.alt) return false;
     if (key === 'Escape' && (drag || regionDraft)) {
       drag = null;
       regionDraft = null;
@@ -530,6 +725,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     }
     ui.showProblems(problems);
     ui.showSummary(doc);
+    ui.showSaved(doc !== savedDoc ? 'unsaved' : mapId ? 'saved' : 'new');
   }
 }
 
@@ -550,6 +746,13 @@ interface UiCallbacks {
   onName(name: string): void;
   onNew(options: NewMap): void;
   onMission(): void;
+  onUndo(): void;
+  onRedo(): void;
+  onSave(): void;
+  onOpen(): void;
+  onExport(): void;
+  onImport(file: File): void;
+  onExit(): void;
 }
 
 /** Lo que se puede poner, en grupos: [título, [lista, id, nombre][]]. */
@@ -587,17 +790,59 @@ function buildUi(
   });
   nameLabel.append(name);
   const size = element('span', 'editor-size');
+  const saved = element('span', 'editor-saved');
+  saved.setAttribute('aria-live', 'polite');
+  const undo = button('↶');
+  undo.setAttribute('aria-label', 'Deshacer');
+  undo.title = 'Deshacer (Ctrl+Z)';
+  undo.disabled = true;
+  undo.addEventListener('click', () => callbacks.onUndo());
+  const redo = button('↷');
+  redo.setAttribute('aria-label', 'Rehacer');
+  redo.title = 'Rehacer (Ctrl+Y)';
+  redo.disabled = true;
+  redo.addEventListener('click', () => callbacks.onRedo());
+
+  // Archivo: guardar en el navegador, abrir, exportar e importar JSON y mapa nuevo.
+  const fileMenu = element('details', 'editor-menu');
+  const fileSummary = element('summary');
+  fileSummary.textContent = 'Archivo';
+  const menu = element('div', 'editor-menu-items');
+  const menuItem = (text: string, hint: string, action: () => void): void => {
+    const b = button(text);
+    b.title = hint;
+    b.addEventListener('click', () => {
+      fileMenu.open = false;
+      action();
+    });
+    menu.append(b);
+  };
+  const importInput = element('input');
+  importInput.type = 'file';
+  importInput.accept = '.json,application/json';
+  importInput.hidden = true;
+  importInput.addEventListener('change', () => {
+    const file = importInput.files?.[0];
+    importInput.value = '';
+    if (file) callbacks.onImport(file);
+  });
+  menuItem('Guardar', 'En este navegador (Ctrl+S)', () => callbacks.onSave());
+  menuItem('Abrir…', 'Un mapa guardado o uno del juego', () => callbacks.onOpen());
+  menuItem('Exportar JSON', 'Descargar el mapa como archivo', () => callbacks.onExport());
+  menuItem('Importar JSON…', 'Abrir un archivo de mapa', () => importInput.click());
+  menuItem('Mapa nuevo', 'Empezar otro mapa', () => dialog.showModal());
+  fileMenu.append(fileSummary, menu, importInput);
+  // Un clic fuera cierra el menú.
+  document.addEventListener('pointerdown', (e) => {
+    if (fileMenu.open && !fileMenu.contains(e.target as Node)) fileMenu.open = false;
+  });
+
   const missionButton = button('Jugadores y misión');
   missionButton.setAttribute('aria-pressed', 'false');
   missionButton.addEventListener('click', () => callbacks.onMission());
-  const newButton = button('Mapa nuevo');
   const exit = button('Salir');
-  exit.addEventListener('click', () => {
-    const url = new URL(location.href);
-    url.searchParams.delete('editor');
-    location.assign(url.href);
-  });
-  bar.append(title, nameLabel, size, missionButton, newButton, exit);
+  exit.addEventListener('click', () => callbacks.onExit());
+  bar.append(title, nameLabel, size, saved, undo, redo, fileMenu, missionButton, exit);
 
   // Herramientas: un botón por terreno y los de alturas, con su tecla.
   const tools = element('aside', 'editor-tools');
@@ -764,12 +1009,97 @@ function buildUi(
     });
   });
   dialog.append(newTitle, form);
-  newButton.addEventListener('click', () => dialog.showModal());
 
-  root.append(bar, tools, status, dialog);
+  // Abrir: los mapas guardados en el navegador y los del juego.
+  const openDialog = element('dialog', 'menu-dialog editor-open');
+  openDialog.setAttribute('aria-labelledby', 'editor-open-title');
+  const openTitle = element('h2');
+  openTitle.id = 'editor-open-title';
+  openTitle.textContent = 'Abrir mapa';
+  const yoursTitle = element('h3');
+  yoursTitle.textContent = 'Tus mapas';
+  const yours = element('ul', 'editor-maps');
+  yours.setAttribute('aria-label', 'Tus mapas');
+  const gameTitle = element('h3');
+  gameTitle.textContent = 'Mapas del juego (se abre una copia)';
+  const games = element('ul', 'editor-maps');
+  games.setAttribute('aria-label', 'Mapas del juego');
+  const closeOpen = button('Cerrar');
+  closeOpen.addEventListener('click', () => openDialog.close());
+  const openActions = element('div', 'menu-actions');
+  openActions.append(closeOpen);
+  openDialog.append(openTitle, yoursTitle, yours, gameTitle, games, openActions);
+
+  root.append(bar, tools, status, dialog, openDialog);
 
   return {
-    dialogOpen: () => dialog.open,
+    dialogOpen: () => dialog.open || openDialog.open,
+    /** Lo que se puede deshacer y rehacer ahora. */
+    showHistory(canUndo: boolean, canRedo: boolean): void {
+      undo.disabled = !canUndo;
+      redo.disabled = !canRedo;
+    },
+    /** "Guardado" o "Sin guardar" junto al nombre (nada si es nuevo y no se ha tocado). */
+    showSaved(state: 'saved' | 'unsaved' | 'new'): void {
+      saved.textContent = state === 'saved' ? 'Guardado' : state === 'unsaved' ? 'Sin guardar' : '';
+      saved.classList.toggle('editor-unsaved', state === 'unsaved');
+    },
+    /** El diálogo de abrir con los mapas guardados y los del juego. */
+    showOpen(
+      mine: readonly MapInfo[],
+      game: readonly { id: string; name: string }[],
+      actions: { open(id: string): void; remove(info: MapInfo): void; openGame(id: string): void },
+    ): void {
+      const row = (text: string, detail: string, buttons: HTMLButtonElement[]) => {
+        const li = element('li');
+        const label = element('div');
+        const strong = element('strong');
+        strong.textContent = text;
+        const small = element('small');
+        small.textContent = detail;
+        label.append(strong, small);
+        li.append(label, ...buttons);
+        return li;
+      };
+      const action = (text: string, run: () => void, name: string) => {
+        const b = button(text);
+        b.setAttribute('aria-label', `${text} ${name}`);
+        b.addEventListener('click', run);
+        return b;
+      };
+      yours.replaceChildren(
+        ...(mine.length === 0
+          ? [row('Todavía no has guardado ninguno.', 'Archivo → Guardar (Ctrl+S).', [])]
+          : mine.map((info) =>
+              row(info.name, mapDetail(info), [
+                action(
+                  'Abrir',
+                  () => {
+                    openDialog.close();
+                    actions.open(info.id);
+                  },
+                  info.name,
+                ),
+                action('Borrar', () => actions.remove(info), info.name),
+              ]),
+            )),
+      );
+      games.replaceChildren(
+        ...game.map((g) =>
+          row(g.name, '', [
+            action(
+              'Abrir',
+              () => {
+                openDialog.close();
+                actions.openGame(g.id);
+              },
+              g.name,
+            ),
+          ]),
+        ),
+      );
+      if (!openDialog.open) openDialog.showModal();
+    },
     item: currentItem,
     /** Un mapa nuevo: su nombre, su tamaño y sus jugadores. */
     showMap(doc: MapFile, owner: number): void {

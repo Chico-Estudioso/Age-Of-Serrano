@@ -218,17 +218,17 @@ export class MapError extends Error {
 }
 
 /**
- * Lee un mapa desde JSON: migra a la versión actual, valida la estructura y
- * comprueba que terrenos, unidades y equipos existen en el catálogo.
+ * Lee un mapa desde JSON mirando solo su forma: lo migra a la versión actual y
+ * valida el esquema. El editor abre así los mapas a medio hacer (lo que esté
+ * mal colocado lo dice después, con `parseMap`).
  */
-export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
+export function readMap(raw: unknown): MapFile {
   let doc: Record<string, unknown>;
   try {
     doc = migrate(raw, MAP_VERSION, MAP_MIGRATIONS, 'Mapa');
   } catch (err) {
     throw new MapError('No se puede leer el mapa', [(err as Error).message]);
   }
-
   const parsed = MapFileSchema.safeParse(doc);
   if (!parsed.success) {
     throw new MapError(
@@ -236,7 +236,15 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
       parsed.error.issues.map((i) => `${i.path.join('.') || 'mapa'}: ${i.message}`),
     );
   }
-  const map = parsed.data;
+  return parsed.data;
+}
+
+/**
+ * Lee un mapa desde JSON: migra a la versión actual, valida la estructura y
+ * comprueba que terrenos, unidades y equipos existen en el catálogo.
+ */
+export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
+  const map = readMap(raw);
 
   const problems: string[] = [];
   const unknownChars = new Set(

@@ -49,8 +49,11 @@ const DIFFICULTY_NAMES: Record<Difficulty, string> = {
 interface PanelCallbacks {
   /** El mapa tal como está ahora (lo pueden haber cambiado otras herramientas). */
   current(): MapFile;
-  /** El mapa ha cambiado desde el panel. */
-  change(next: MapFile): void;
+  /**
+   * El mapa ha cambiado desde el panel. `key`, al escribir: los cambios seguidos
+   * en el mismo campo son un solo paso de deshacer.
+   */
+  change(next: MapFile, key?: string): void;
 }
 
 /**
@@ -119,7 +122,8 @@ export class MissionPanel {
   /** Un cambio que no rehace el panel (al escribir): solo pone al día los textos que dependen de él. */
   private edit(change: (doc: MapFile) => MapFile): void {
     const next = change(this.callbacks.current());
-    this.callbacks.change(next);
+    const field = (document.activeElement as HTMLElement | null)?.dataset?.key ?? '';
+    this.callbacks.change(next, `escribir:${field}`);
     this.syncLabels(next);
   }
 
