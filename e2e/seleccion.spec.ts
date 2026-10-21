@@ -33,8 +33,9 @@ test.describe('selección', () => {
     const vp = page.viewportSize()!;
     await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.8);
     await expect(page.locator('#game')).toHaveAttribute('data-selection', '8');
-    // Orden en el borde derecho de la pantalla: con toque en iPad, con clic derecho con ratón.
-    const x = vp.width * 0.95;
+    // Orden a la derecha de la pantalla: con toque en iPad, con clic derecho con ratón. No en
+    // el borde: con el zoom del iPad (0,5) el paseo se iría a unos 20 s, justo el límite.
+    const x = vp.width * 0.75;
     const y = vp.height * 0.5;
     if (test.info().project.use.hasTouch) await page.touchscreen.tap(x, y);
     else await page.mouse.click(x, y, { button: 'right' });
