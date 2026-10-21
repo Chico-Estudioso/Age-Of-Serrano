@@ -104,4 +104,63 @@ test.describe('editor de niveles', () => {
     await page.mouse.click(cx + 300, cy + 80);
     await expect(editor).toHaveAttribute('data-objects', /^unidades:0,edificios:1,recursos:/);
   });
+
+  test('jugadores, regiones y objetivos de una misión', async ({ page }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute(
+      'data-mission',
+      'jugadores:2,regiones:0,objetivos:0,derrota:0',
+    );
+    const vp = page.viewportSize()!;
+    const cx = vp.width / 2;
+    const cy = vp.height / 2;
+
+    // Un centro urbano para cada uno.
+    await page.keyboard.press('p');
+    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await page.mouse.click(cx - 200, cy);
+    await page.getByLabel('Dueño').selectOption('2');
+    await page.mouse.click(cx + 200, cy);
+
+    const missionButton = page.getByRole('button', { name: 'Jugadores y misión' });
+    await missionButton.click();
+    await expect(missionButton).toHaveAttribute('aria-pressed', 'true');
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await expect(panel).toBeVisible();
+
+    // Una región arrastrando: se le pone nombre en el panel nada más dibujarla.
+    await page.keyboard.press('r');
+    await page.mouse.move(cx - 40, cy - 150);
+    await page.mouse.down();
+    await page.mouse.move(cx + 40, cy - 100, { steps: 4 });
+    await page.mouse.up();
+    const regionName = panel.getByLabel('Nombre de la región zona-1');
+    await expect(regionName).toBeFocused();
+    await page.keyboard.type('El vado');
+    await page.keyboard.press('Enter');
+
+    // Objetivos: el texto sale solo y sigue a los nombres.
+    await panel.getByLabel('Tipo de objetivo').selectOption({ label: 'Llegar a una región' });
+    await panel.getByRole('button', { name: 'Añadir objetivo' }).click();
+    await expect(panel.getByLabel('Texto del objetivo 1')).toHaveValue('Llega a El vado');
+    await panel.getByLabel('Tipo de objetivo').selectOption({ label: 'Derrotar a un jugador' });
+    await panel.getByRole('button', { name: 'Añadir objetivo' }).click();
+    await panel.getByLabel('Nombre del jugador 2').fill('Los lobos');
+    await expect(panel.getByLabel('Texto del objetivo 2')).toHaveValue('Derrota a Los lobos');
+
+    // Un jugador más, y quitarlo (no tiene nada).
+    await panel.getByRole('button', { name: 'Añadir jugador' }).click();
+    await expect(editor).toHaveAttribute(
+      'data-mission',
+      'jugadores:3,regiones:1,objetivos:2,derrota:0',
+    );
+    await panel.locator('[data-key="jugador-3-quitar"]').click();
+    await expect(editor).toHaveAttribute(
+      'data-mission',
+      'jugadores:2,regiones:1,objetivos:2,derrota:0',
+    );
+    await expect(page.getByRole('status')).toHaveText('El mapa está bien.');
+  });
 });

@@ -828,6 +828,7 @@ body.started .version {
 
 .editor-bar,
 .editor-tools,
+.editor-mission,
 .editor-status {
   position: fixed;
   z-index: 10;
@@ -985,6 +986,139 @@ body.started .version {
   margin: 0;
   color: var(--ink-dim);
   font-size: 0.85rem;
+}
+
+/* Panel de la derecha: jugadores, regiones, objetivos y derrota. */
+.editor-mission {
+  top: 64px;
+  right: 8px;
+  width: 23rem;
+  max-height: calc(100dvh - 128px);
+  padding: 4px 12px 12px;
+  border-radius: 8px;
+  overflow: auto;
+}
+
+.editor-mission[hidden] {
+  display: none;
+}
+
+.editor-section {
+  border-bottom: 1px solid #6b5d3f;
+}
+
+.editor-section summary {
+  padding: 8px 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.editor-section > :last-child {
+  margin-bottom: 10px;
+}
+
+.editor-item-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 8px;
+  border: 1px solid #6b5d3f;
+  border-radius: 6px;
+}
+
+.editor-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+}
+
+.editor-line > input[type='text'] {
+  flex: 1;
+  min-width: 6rem;
+}
+
+.editor-line label,
+.editor-params label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.editor-params {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.editor-params label {
+  justify-content: space-between;
+}
+
+.editor-item-box .editor-line > button {
+  margin-left: auto;
+}
+
+.editor-mission input,
+.editor-mission select,
+.editor-mission textarea {
+  min-height: 30px;
+  padding: 0 6px;
+  border: 2px solid #6b5d3f;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.editor-mission textarea {
+  width: 100%;
+  padding: 4px 6px;
+  resize: vertical;
+}
+
+.editor-mission input[type='number'] {
+  width: 5.5rem;
+}
+
+.editor-mission input[type='checkbox'] {
+  min-height: auto;
+}
+
+.editor-resources input[type='number'] {
+  width: 4.5rem;
+}
+
+.editor-mission button {
+  min-height: 30px;
+  padding: 0 10px;
+  border: 2px solid var(--ink-dim);
+  border-radius: 6px;
+  background: var(--accent-dark);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.editor-mission button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.editor-note {
+  margin: 0 0 8px;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.editor-line .editor-note {
+  margin: 0;
+}
+
+.editor-bar button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--bg);
 }
 
 .editor-status {

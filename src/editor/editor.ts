@@ -11,6 +11,7 @@ import { TerrainView } from '../render/terrain-view';
 import { heightAt } from '../sim/terrain';
 import {
   addObject,
+  type Area,
   blankMap,
   brushArea,
   cornerFor,
@@ -26,7 +27,11 @@ import {
   removeObject,
   unitSpot,
 } from './map-doc';
+import { button, element, field, radio, select } from './dom';
+import { addRegion } from './mission-doc';
+import { MissionPanel } from './mission-panel';
 import { type Ghost, ObjectsLayer } from './objects-layer';
+import { RegionsLayer } from './regions-layer';
 
 const BACKGROUND = 0x1b1f2a;
 /** Velocidad de la cámara con las flechas (px de pantalla/s). */
@@ -51,7 +56,8 @@ type Tool =
   | { kind: 'flatten' }
   | { kind: 'place' }
   | { kind: 'move' }
-  | { kind: 'erase' };
+  | { kind: 'erase' }
+  | { kind: 'region' };
 
 /** Lo que se pone con la herramienta de poner. */
 interface Item {
@@ -79,6 +85,9 @@ interface Drag {
 
 const isObjectTool = (tool: Tool): boolean =>
   tool.kind === 'place' || tool.kind === 'move' || tool.kind === 'erase';
+
+/** ¿Pinta con el pincel (terreno o alturas)? */
+const usesBrush = (tool: Tool): boolean => !isObjectTool(tool) && tool.kind !== 'region';
 
 /** ¿Se está escribiendo en un campo o eligiendo en una lista? Entonces las teclas no son atajos. */
 function typing(): boolean {
@@ -122,6 +131,8 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   let drag: Drag | null = null;
   /** Poniendo o borrando con el botón pulsado: lo último que se tocó. */
   let sweep: { last: string } | null = null;
+  /** La región que se está dibujando: la casilla donde empezó y lo que cubre. */
+  let regionDraft: { i: number; j: number; area: Area } | null = null;
 
   const app = new Application();
   await app.init({
@@ -157,6 +168,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     }),
   );
   const objects = new ObjectsLayer(sheets, rules);
+  const regions = new RegionsLayer();
 
   let terrain: TerrainView;
   let camera: Camera;
@@ -165,6 +177,8 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       tool = t;
       drag = null;
       sweep = null;
+      regionDraft = null;
+      regions.showDraft(doc, null);
       refresh();
     },
     onBrush: (size) => {
@@ -182,8 +196,17 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       doc = { ...doc, name };
     },
     onNew: (options) => load(blankMap(options)),
+    onMission: () => showPanel(!panel.visible),
   });
   item = ui.item();
+  const panel = new MissionPanel({ current: () => doc, change: (next) => setDoc(next) });
+  root.append(panel.root);
+
+  function showPanel(visible: boolean): void {
+    if (visible && !panel.visible) panel.render(doc);
+    panel.visible = visible;
+    ui.showMission(visible);
+  }
 
   /** Empieza a editar otro mapa: rehace el terreno, lo que hay en él y la cámara. */
   function load(next: MapFile): void {
@@ -191,12 +214,15 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     world.removeChildren();
     terrain = new TerrainView(toMapState(doc), looks);
     objects.show(doc);
-    world.addChild(terrain, objects, outline);
+    regions.show(doc);
+    regions.showDraft(doc, null);
+    world.addChild(terrain, regions, objects, outline);
     camera = new Camera(app.screen.width, app.screen.height, mapBounds(doc), undefined, 1);
     const c = mapToWorld(doc.width / 2, doc.height / 2, 0);
     camera.centerOn(c.x, c.y);
     owner = doc.players[0]?.id ?? 1;
     ui.showMap(doc, owner);
+    if (panel.visible) panel.render(doc);
     report();
   }
   load(doc);
@@ -228,6 +254,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     terrain.update(toMapState(doc), area.i0, area.j0, area.i1, area.j1);
     // Lo que está encima sube o baja con el suelo.
     if (heights && objectsNear(doc, area)) objects.show(doc);
+    if (heights && doc.regions.length > 0) regions.show(doc);
   };
 
   /** Lo que se pondría con la herramienta de poner en el punto `p`. */
@@ -301,13 +328,13 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
         const added = addObject(doc, object);
         if (key !== sweep.last && objectProblem(added.doc, added.ref, CATALOG, rules) === null) {
           sweep.last = key;
-          change(added.doc);
+          setDoc(added.doc);
         }
       }
     } else if (tool.kind === 'erase') {
       if (pressed) sweep = { last: '' };
       if (sweep && hovered && (pressed || e.kind === 'move')) {
-        change(removeObject(doc, hovered));
+        setDoc(removeObject(doc, hovered));
         hovered = null;
       }
     } else if (tool.kind === 'move') {
@@ -330,7 +357,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
         drag.ok = objectProblem(moved, drag.ref, CATALOG, rules) === null;
       }
       if (drag && released) {
-        if (drag.to && drag.ok) change(moveObject(doc, drag.ref, drag.to.x, drag.to.y));
+        if (drag.to && drag.ok) setDoc(moveObject(doc, drag.ref, drag.to.x, drag.to.y));
         drag = null;
       }
     }
@@ -338,13 +365,56 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     refresh();
   };
 
-  /** Cambia lo que hay en el mapa: lo vuelve a dibujar y a comprobar. */
-  function change(next: MapFile): void {
+  /** Cambia el mapa (no el terreno): redibuja lo que haya cambiado y lo vuelve a comprobar. */
+  function setDoc(next: MapFile): void {
     if (next === doc) return;
+    const before = doc;
     doc = next;
-    objects.show(doc);
+    const players = next.players !== before.players;
+    if (
+      players ||
+      next.units !== before.units ||
+      next.buildings !== before.buildings ||
+      next.nodes !== before.nodes
+    ) {
+      objects.show(doc);
+    }
+    if (next.regions !== before.regions) regions.show(doc);
+    if (players) {
+      // Si se ha quitado el dueño elegido, pasa a ser el primero.
+      if (owner !== 0 && !doc.players.some((p) => p.id === owner)) owner = doc.players[0]?.id ?? 1;
+      ui.showPlayers(doc, owner);
+    }
     report();
   }
+
+  /** Dibujar una región arrastrando de una esquina a la otra. */
+  const handleRegion = (e: PointerInput): void => {
+    if (e.kind === 'down' && e.button === 0 && hover) {
+      regionDraft = { ...hover, area: { i0: hover.i, j0: hover.j, i1: hover.i, j1: hover.j } };
+    }
+    if (regionDraft && hover && e.kind === 'move') {
+      const { i, j } = regionDraft;
+      regionDraft.area = {
+        i0: Math.min(i, hover.i),
+        j0: Math.min(j, hover.j),
+        i1: Math.max(i, hover.i),
+        j1: Math.max(j, hover.j),
+      };
+    }
+    if (regionDraft && e.kind === 'up') {
+      const added = addRegion(doc, regionDraft.area);
+      regionDraft = null;
+      setDoc(added.doc);
+      // Se le pone nombre en el panel.
+      showPanel(true);
+      panel.render(doc);
+      panel.focus(`region-${added.id}`, true);
+    } else if (e.kind === 'cancel') {
+      regionDraft = null;
+    }
+    regions.showDraft(doc, regionDraft?.area ?? null);
+  };
 
   const onPointer = (e: PointerInput | WheelInput): void => {
     if (e.kind === 'wheel') {
@@ -373,6 +443,10 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       handleObjects(e);
       return;
     }
+    if (tool.kind === 'region') {
+      handleRegion(e);
+      return;
+    }
     if (e.kind === 'down' && e.button === 0 && hover) {
       stroke = { last: '', level: cornerLevel(doc, hover.i, hover.j) };
     }
@@ -391,8 +465,10 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
 
   const input = attachDomInput(app.canvas, onPointer, (key, mods) => {
     if (ui.dialogOpen() || typing() || mods.ctrl || mods.meta || mods.alt) return false;
-    if (key === 'Escape' && drag) {
+    if (key === 'Escape' && (drag || regionDraft)) {
       drag = null;
+      regionDraft = null;
+      regions.showDraft(doc, null);
       refresh();
       return true;
     }
@@ -430,7 +506,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   /** El contorno del pincel sobre la casilla del ratón, a la altura del suelo. */
   function drawOutline(): void {
     outline.clear();
-    const area = hover && !isObjectTool(tool) ? brushArea(doc, hover.i, hover.j, brush) : null;
+    const area = hover && usesBrush(tool) ? brushArea(doc, hover.i, hover.j, brush) : null;
     if (!area) return;
     const corner = (ci: number, cj: number) => mapToWorld(ci, cj, cornerLevel(doc, ci, cj));
     const points = [
@@ -473,6 +549,7 @@ interface UiCallbacks {
   onOwner(owner: number): void;
   onName(name: string): void;
   onNew(options: NewMap): void;
+  onMission(): void;
 }
 
 /** Lo que se puede poner, en grupos: [título, [lista, id, nombre][]]. */
@@ -510,6 +587,9 @@ function buildUi(
   });
   nameLabel.append(name);
   const size = element('span', 'editor-size');
+  const missionButton = button('Jugadores y misión');
+  missionButton.setAttribute('aria-pressed', 'false');
+  missionButton.addEventListener('click', () => callbacks.onMission());
   const newButton = button('Mapa nuevo');
   const exit = button('Salir');
   exit.addEventListener('click', () => {
@@ -517,7 +597,7 @@ function buildUi(
     url.searchParams.delete('editor');
     location.assign(url.href);
   });
-  bar.append(title, nameLabel, size, newButton, exit);
+  bar.append(title, nameLabel, size, missionButton, newButton, exit);
 
   // Herramientas: un botón por terreno y los de alturas, con su tecla.
   const tools = element('aside', 'editor-tools');
@@ -531,6 +611,10 @@ function buildUi(
   const objectLegend = element('legend');
   objectLegend.textContent = 'Objetos';
   objectGroup.append(objectLegend);
+  const missionGroup = element('fieldset', 'editor-group');
+  const missionLegend = element('legend');
+  missionLegend.textContent = 'Misión';
+  missionGroup.append(missionLegend);
   const toolOptions: [string, string, Tool, HTMLElement, string?][] = [
     ...terrains.map((t): [string, string, Tool, HTMLElement, string?] => [
       `terreno-${t.char}`,
@@ -545,8 +629,9 @@ function buildUi(
     ['poner', 'Poner', { kind: 'place' }, objectGroup],
     ['mover', 'Mover', { kind: 'move' }, objectGroup],
     ['borrar', 'Borrar', { kind: 'erase' }, objectGroup],
+    ['region', 'Región', { kind: 'region' }, missionGroup],
   ];
-  const keys = [...terrains.map((_, k) => String(k + 1)), 's', 'b', 'a', 'p', 'm', 'x'];
+  const keys = [...terrains.map((_, k) => String(k + 1)), 's', 'b', 'a', 'p', 'm', 'x', 'r'];
   const toolInputs = new Map<string, HTMLInputElement>();
   const brushGroup = element('fieldset', 'editor-group editor-row');
   const itemGroup = element('fieldset', 'editor-group editor-item');
@@ -556,7 +641,7 @@ function buildUi(
     const option = radio('herramienta', id, `${label} (${key.toUpperCase()})`, k === 0, color);
     option.input.addEventListener('change', () => {
       // El tamaño es del pincel; qué poner y de quién, de la herramienta de poner.
-      brushGroup.disabled = isObjectTool(value);
+      brushGroup.disabled = !usesBrush(value);
       itemGroup.disabled = value.kind !== 'place';
       callbacks.onTool(value);
     });
@@ -608,8 +693,8 @@ function buildUi(
 
   const help = element('p', 'editor-help');
   help.textContent =
-    'Clic izquierdo: pintar, poner, mover (arrastrando) o borrar. Clic derecho o central y arrastrar, o las flechas: mover la vista. Rueda: zoom.';
-  tools.append(toolGroup, brushGroup, objectGroup, itemGroup, help);
+    'Clic izquierdo: pintar, poner, mover o borrar; arrastrando, dibujar una región. Clic derecho o central y arrastrar, o las flechas: mover la vista. Rueda: zoom.';
+  tools.append(toolGroup, brushGroup, objectGroup, itemGroup, missionGroup, help);
 
   // Barra de estado: casilla bajo el ratón y problemas del mapa.
   const status = element('footer', 'editor-status');
@@ -686,10 +771,14 @@ function buildUi(
   return {
     dialogOpen: () => dialog.open,
     item: currentItem,
-    /** Un mapa nuevo: su nombre, su tamaño y sus jugadores (y la naturaleza) para elegir dueño. */
+    /** Un mapa nuevo: su nombre, su tamaño y sus jugadores. */
     showMap(doc: MapFile, owner: number): void {
       name.value = doc.name;
       size.textContent = `${doc.width} x ${doc.height}`;
+      this.showPlayers(doc, owner);
+    },
+    /** Los jugadores (y la naturaleza) para elegir de quién es lo que se pone. */
+    showPlayers(doc: MapFile, owner: number): void {
       const teamName = Object.fromEntries(TEAMS.map((t) => [t.id, t.name]));
       ownerSelect.replaceChildren(
         ...[
@@ -707,6 +796,9 @@ function buildUi(
       );
       ownerSelect.value = String(owner);
       syncOwner();
+    },
+    showMission(visible: boolean): void {
+      missionButton.setAttribute('aria-pressed', String(visible));
     },
     showHint(text: string): void {
       hint.textContent = text;
@@ -736,6 +828,7 @@ function buildUi(
       root.dataset.maxHeight = String(Math.max(...doc.heights.join('').split('').map(Number)));
       root.dataset.size = `${doc.width}x${doc.height}`;
       root.dataset.objects = `unidades:${doc.units.length},edificios:${doc.buildings.length},recursos:${doc.nodes.length}`;
+      root.dataset.mission = `jugadores:${doc.players.length},regiones:${doc.regions.length},objetivos:${doc.objectives.length},derrota:${doc.defeat.length}`;
     },
     toolForKey(key: string): string | null {
       return toolKeys.get(key.toLowerCase()) ?? null;
@@ -755,64 +848,4 @@ function buildUi(
       }
     },
   };
-}
-
-function radio(
-  name: string,
-  value: string,
-  text: string,
-  checked: boolean,
-  color?: string,
-): { label: HTMLLabelElement; input: HTMLInputElement } {
-  const label = element('label');
-  const input = element('input');
-  input.type = 'radio';
-  input.name = name;
-  input.value = value;
-  input.checked = checked;
-  label.append(input);
-  if (color) {
-    const swatch = element('span', 'editor-swatch');
-    swatch.style.background = color;
-    label.append(swatch);
-  }
-  label.append(document.createTextNode(text));
-  return { label, input };
-}
-
-function select(options: readonly (readonly [string, string])[], value: string): HTMLSelectElement {
-  const el = element('select');
-  for (const [v, text] of options) {
-    const option = element('option');
-    option.value = v;
-    option.textContent = text;
-    el.append(option);
-  }
-  el.value = value;
-  return el;
-}
-
-function field<T extends HTMLElement>(parent: HTMLElement, text: string, control: T): T {
-  const label = element('label');
-  const span = element('span');
-  span.textContent = text;
-  label.append(span, control);
-  parent.append(label);
-  return control;
-}
-
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className?: string,
-): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  return el;
-}
-
-function button(text: string): HTMLButtonElement {
-  const el = element('button');
-  el.type = 'button';
-  el.textContent = text;
-  return el;
 }
