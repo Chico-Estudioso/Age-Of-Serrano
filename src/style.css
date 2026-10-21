@@ -885,7 +885,7 @@ body.started .version {
 .editor-tools {
   top: 64px;
   left: 8px;
-  width: 15rem;
+  width: 17rem;
   max-height: calc(100dvh - 128px);
   padding: 8px 12px;
   border-radius: 8px;
@@ -899,6 +899,61 @@ body.started .version {
   margin: 0 0 12px;
   padding: 0;
   border: 0;
+}
+
+/* Opciones cortas en fila (tamaños del pincel, herramientas de objetos). */
+.editor-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.editor-row legend {
+  grid-column: 1 / -1;
+}
+
+/* En fila, como botones: sin el círculo (sigue ahí para el teclado y los lectores). */
+.editor-row label {
+  position: relative;
+  justify-content: center;
+  padding: 0 2px;
+  border: 1px solid #6b5d3f;
+  white-space: nowrap;
+}
+
+.editor-row input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.editor-row label:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+}
+
+.editor-group:disabled {
+  opacity: 0.45;
+}
+
+.editor-group:disabled label {
+  cursor: default;
+}
+
+.editor-item label {
+  justify-content: space-between;
+}
+
+.editor-item select {
+  width: 10.5rem;
+  min-height: 30px;
+  border: 2px solid #6b5d3f;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.editor-hint {
+  color: #f0a08f;
 }
 
 .editor-group legend {

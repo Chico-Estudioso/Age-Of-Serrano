@@ -79,7 +79,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Formato de misión versionado + esquema + migraciones (amplía el formato de mapa de la Fase 1: versión 2 con autor, IA por jugador, regiones, objetivos y condiciones de derrota; misión de ejemplo)
 - [ ] Editor: terreno y alturas, agua, objetos, regiones, jugadores, objetivos
   - [x] Terreno, agua y alturas: botón "Editor de niveles" en la portada (escritorio), mapa nuevo, pinceles y problemas del mapa
-  - [ ] Objetos: unidades, edificios y recursos
+  - [x] Objetos: unidades, edificios y recursos (poner, mover y borrar, con dueño; no deja ponerlos donde el juego no los aceptaría)
   - [ ] Regiones, jugadores y objetivos
 - [ ] Deshacer/rehacer, guardar/cargar, exportar/importar JSON
 - [ ] Probar misión desde el editor
