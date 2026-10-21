@@ -73,7 +73,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo)
 - [x] Efectos de sonido y música básicos, con volumen (sintetizados con Web Audio desde `src/data/sounds.json` y `src/data/music.json`, sin archivos; volumen general, de efectos y de música en el menú)
 - [x] Menú de escaramuza contra la IA, con victoria y derrota (Valle, Prueba o un mapa aleatorio del generador con tamaño y semilla; rival fácil, normal, difícil o nadie; se gana por conquista)
-- [ ] Simulaciones IA vs IA de equilibrio
+- [x] Simulaciones IA vs IA de equilibrio (`npm run balance`, informe en `docs/balance/informe.md` y conclusiones en `docs/BALANCE.md`; arreglados tres sesgos que daban ventaja a un lado del mapa y la difícil pasa a 3 cuarteles; el equilibrio entre razas, cuando lleguen las razas)
 
 ## Fase 5: Datos y editor de niveles (escritorio)
 - [ ] Formato de misión versionado + esquema + migraciones (amplía el formato de mapa de la Fase 1)

@@ -71,7 +71,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     firstAttack: 5 * MINUTE,
     maxAge: 3,
     ageVillagers: 16,
-    barracks: 2,
+    barracks: 3,
     armyCap: 40,
   },
 };
@@ -90,6 +90,8 @@ const DEFEND_RADIUS = 14;
 const HOME_RADIUS = 16;
 /** Plazas libres por debajo de las que construye otra casa. */
 const HOUSING_MARGIN = 4;
+/** Hasta dónde busca sitio para un edificio alrededor de su centro (casillas). */
+const SPOT_RANGE = 14;
 
 /** Las órdenes de los jugadores de la IA en este tick (cada uno piensa cada cierto tiempo). */
 export function aiCommands(world: World, rules: Rules): Command[] {
@@ -400,22 +402,32 @@ function placeAndBuild(plan: Plan, kind: string, count: number): void {
  */
 function findSpot(plan: Plan, kind: string): Point | null {
   const { world, rules, player, home } = plan;
-  const size = rules.buildings?.[kind]?.size ?? [1, 1];
+  const [w, h] = rules.buildings?.[kind]?.size ?? [1, 1];
   const owners = occupancy(world, rules);
   const { width, height } = world.map;
-  const cx = Math.floor(home.x);
-  const cy = Math.floor(home.y);
-  for (let r = 3; r <= 14; r++) {
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        const x = cx + dx - Math.floor(size[0] / 2);
-        const y = cy + dy - Math.floor(size[1] / 2);
-        if (!ringFree(owners, width, height, x, y, size[0], size[1])) continue;
-        if (buildProblem(world, rules, player.id, kind, x, y)) continue;
-        return { x, y };
-      }
+  // Hacia el centro del mapa (donde suele estar el rival). Todo se mide respecto a esa
+  // dirección, así que los dos lados de un mapa simétrico construyen igual; recorrer la
+  // rejilla en orden fijo ponía unos edificios detrás del centro urbano y otros delante.
+  const ax = width / 2 - home.x;
+  const ay = height / 2 - home.y;
+  const spots: { x: number; y: number; ring: number; ahead: number; side: number }[] = [];
+  const x0 = Math.floor(home.x) - SPOT_RANGE - w;
+  const y0 = Math.floor(home.y) - SPOT_RANGE - h;
+  for (let y = y0; y <= y0 + 2 * (SPOT_RANGE + h); y++) {
+    for (let x = x0; x <= x0 + 2 * (SPOT_RANGE + w); x++) {
+      const dx = x + w / 2 - home.x;
+      const dy = y + h / 2 - home.y;
+      const ring = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
+      if (ring < 3 || ring > SPOT_RANGE) continue;
+      spots.push({ x, y, ring, ahead: dx * ax + dy * ay, side: dx * ay - dy * ax });
     }
+  }
+  // Lo más cerca primero; a igual distancia, detrás del centro urbano antes que delante.
+  spots.sort((a, b) => a.ring - b.ring || a.ahead - b.ahead || a.side - b.side);
+  for (const { x, y } of spots) {
+    if (!ringFree(owners, width, height, x, y, w, h)) continue;
+    if (buildProblem(world, rules, player.id, kind, x, y)) continue;
+    return { x, y };
   }
   return null;
 }

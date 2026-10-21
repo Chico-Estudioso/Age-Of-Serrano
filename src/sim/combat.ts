@@ -124,6 +124,8 @@ export function orderAttackMove(
 /**
  * Combate de cada tick: los que atacan persiguen y golpean; los que marchan o
  * están parados buscan enemigos a la vista. Al final se quita lo destruido.
+ * Los golpes de un tick son a la vez: quien muere en él aún da el suyo, así que
+ * el orden de la lista no decide quién gana un duelo.
  */
 export function updateCombat(world: World, rules: Rules): void {
   if (!world.units.some((u) => rules.units[u.kind]?.attack)) return;
@@ -132,7 +134,7 @@ export function updateCombat(world: World, rules: Rules): void {
   const ctx: Context = { world, rules, units, buildings, killed: false };
   for (const unit of world.units) {
     const type = rules.units[unit.kind];
-    if (!type?.attack || unit.owner === 0 || isDeadUnit(rules, unit)) continue;
+    if (!type?.attack || unit.owner === 0) continue;
     const task = unit.task;
     if (task?.type === 'attack') {
       fight(ctx, unit, task, type.attack);
@@ -433,8 +435,14 @@ function isEnemy(owner: number, other: number): boolean {
 }
 
 /** Le toca mirar a su alrededor en este tick (cada unidad en un tick distinto). */
+/**
+ * Le toca mirar en un tick de cada SCAN_EVERY, en una fase que sale de su id
+ * mezclado: con el id tal cual, la unidad creada justo después (la del segundo
+ * jugador, si los dos entrenan en el mismo tick) miraría siempre un tick antes
+ * y empezaría siempre a pegar primero.
+ */
 function scanTurn(world: World, unit: Unit): boolean {
-  return (world.tick + unit.id) % SCAN_EVERY === 0;
+  return (world.tick + (Math.imul(unit.id, 0x9e3779b1) >>> 16)) % SCAN_EVERY === 0;
 }
 
 function centerOf(rules: Rules, target: Unit | Building): Point {
