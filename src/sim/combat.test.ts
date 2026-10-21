@@ -172,6 +172,19 @@ describe('combate', () => {
     expect(world.units.map((u) => u.kind)).toEqual(['lanza']);
   });
 
+  it('dos iguales que se atacan a la vez caen a la vez: el orden de la lista no decide', () => {
+    const world = newWorld([
+      { owner: 1, kind: 'espada', x: 5.5, y: 5.5 },
+      { owner: 2, kind: 'espada', x: 7.5, y: 5.5 },
+    ]);
+    run(world, 1, [
+      { type: 'attack', player: 1, units: [1], target: 2 },
+      { type: 'attack', player: 2, units: [2], target: 1 },
+    ]);
+    for (let t = 0; t < 400 && world.units.length === 2; t++) run(world, 1);
+    expect(world.units).toEqual([]);
+  });
+
   it('parados, los soldados atacan solos a los enemigos que ven; los aldeanos no', () => {
     const world = newWorld([
       { owner: 1, kind: 'espada', x: 5.5, y: 5.5 },
