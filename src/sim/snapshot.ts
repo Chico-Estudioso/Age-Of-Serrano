@@ -2,12 +2,14 @@ import type { RngState } from './rng';
 import type { UnitTask, World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 12;
+export const SNAPSHOT_VERSION = 13;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v13: misiones. Las partidas antiguas eran libres (se gana conquistando).
+  12: (world) => ({ ...world, mission: null }),
   // v12: la IA. En las partidas antiguas todos los jugadores eran personas.
   11: (world) => ({
     ...world,
@@ -159,5 +161,14 @@ function structuredCloneWorld(world: World): World {
         }
       : null,
     pathQueue: world.pathQueue.map((r) => ({ ...r, units: [...r.units] })),
+    mission: world.mission
+      ? {
+          player: world.mission.player,
+          objectives: world.mission.objectives.map((o) => ({ ...o })),
+          defeat: world.mission.defeat.map((d) => ({ ...d })),
+          regions: world.mission.regions.map((r) => ({ ...r })),
+          done: [...world.mission.done],
+        }
+      : null,
   };
 }

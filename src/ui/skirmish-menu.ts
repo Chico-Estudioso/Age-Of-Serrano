@@ -1,10 +1,11 @@
 import { RANDOM_MAP, RANDOM_SIZES, type Skirmish } from '../game/skirmish';
 import type { Difficulty } from '../sim/ai';
 
-/** Un mapa del menú: id y nombre visible. */
+/** Un mapa del menú: id, nombre visible y si es una misión (trae objetivos y su rival). */
 export interface MapOption {
   id: string;
   name: string;
+  mission?: boolean;
 }
 
 const SIZE_NAMES = ['Pequeño', 'Mediano', 'Grande'];
@@ -22,6 +23,9 @@ export class SkirmishMenu {
   private readonly dialog: HTMLDialogElement;
   private readonly seed: HTMLInputElement;
   private readonly randomOnly: HTMLElement;
+  private readonly rival: HTMLElement;
+  private readonly missionNote: HTMLElement;
+  private readonly missions: ReadonlySet<string>;
 
   constructor(
     root: HTMLElement,
@@ -37,7 +41,11 @@ export class SkirmishMenu {
     title.id = 'skirmish-title';
     title.textContent = 'Escaramuza';
 
-    const mapOptions = [...maps, { id: RANDOM_MAP, name: 'Aleatorio' }];
+    this.missions = new Set(maps.filter((m) => m.mission).map((m) => m.id));
+    const mapOptions = [
+      ...maps.map((m) => ({ id: m.id, name: m.mission ? `${m.name} (misión)` : m.name })),
+      { id: RANDOM_MAP, name: 'Aleatorio' },
+    ];
     const mapGroup = choices(
       'Mapa',
       'mapa',
@@ -68,7 +76,7 @@ export class SkirmishMenu {
     seedRow.append(seedLabel, another);
     this.randomOnly.append(sizeGroup, seedRow);
 
-    const rivalGroup = choices(
+    this.rival = choices(
       'Rival',
       'ia',
       [
@@ -80,6 +88,9 @@ export class SkirmishMenu {
       ],
       initial.ai ?? 'no',
     );
+    this.missionNote = element('p', 'skirmish-note');
+    this.missionNote.textContent =
+      'En una misión, el rival y lo que hay que hacer los pone el mapa.';
 
     const start = button('Empezar');
     start.addEventListener('click', () => this.start());
@@ -88,7 +99,7 @@ export class SkirmishMenu {
     const actions = element('div', 'menu-actions');
     actions.append(start, cancel);
 
-    this.dialog.append(title, mapGroup, this.randomOnly, rivalGroup, actions);
+    this.dialog.append(title, mapGroup, this.randomOnly, this.rival, this.missionNote, actions);
     this.dialog.addEventListener('change', () => this.update());
     root.append(this.dialog);
     this.update();
@@ -98,9 +109,12 @@ export class SkirmishMenu {
     if (!this.dialog.open) this.dialog.showModal();
   }
 
-  /** El tamaño y la semilla solo cuentan para el mapa aleatorio. */
+  /** El tamaño y la semilla solo cuentan para el mapa aleatorio; el rival, si no es una misión. */
   private update(): void {
-    this.randomOnly.hidden = this.value('mapa') !== RANDOM_MAP;
+    const map = this.value('mapa');
+    this.randomOnly.hidden = map !== RANDOM_MAP;
+    this.rival.hidden = this.missions.has(map);
+    this.missionNote.hidden = !this.missions.has(map);
   }
 
   private value(name: string): string {

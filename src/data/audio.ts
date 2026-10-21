@@ -57,6 +57,8 @@ export const SoundTriggersSchema = z
     placed: SoundId,
     researched: SoundId,
     age: SoundId,
+    /** Un objetivo de la misión cumplido. */
+    objective: SoundId,
     underAttack: SoundId,
     victory: SoundId,
     defeat: SoundId,
@@ -165,6 +167,7 @@ export function buildAudio(sounds: unknown = rawSounds, music: unknown = rawMusi
     t.placed,
     t.researched,
     t.age,
+    t.objective,
     t.underAttack,
     t.victory,
     t.defeat,

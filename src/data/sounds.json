@@ -230,6 +230,45 @@
       ]
     },
     {
+      "id": "objetivo",
+      "volume": 0.6,
+      "cooldown": 0.5,
+      "layers": [
+        {
+          "wave": "triangle",
+          "freq": 587,
+          "attack": 0.005,
+          "release": 0.3,
+          "gain": 0.6
+        },
+        {
+          "wave": "triangle",
+          "freq": 880,
+          "delay": 0.1,
+          "attack": 0.005,
+          "release": 0.3,
+          "gain": 0.6
+        },
+        {
+          "wave": "triangle",
+          "freq": 1175,
+          "delay": 0.2,
+          "attack": 0.005,
+          "hold": 0.1,
+          "release": 0.6,
+          "gain": 0.6
+        },
+        {
+          "wave": "sine",
+          "freq": 2350,
+          "delay": 0.2,
+          "attack": 0.005,
+          "release": 0.5,
+          "gain": 0.1
+        }
+      ]
+    },
+    {
       "id": "edad",
       "volume": 0.7,
       "cooldown": 1,
@@ -741,6 +780,7 @@
     "placed": "colocar",
     "researched": "investigacion",
     "age": "edad",
+    "objective": "objetivo",
     "underAttack": "alarma",
     "victory": "victoria",
     "defeat": "derrota",

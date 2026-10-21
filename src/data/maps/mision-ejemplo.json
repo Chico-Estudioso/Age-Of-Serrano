@@ -1,0 +1,698 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 2,
+  "name": "Misión de ejemplo",
+  "description": "Una misión corta para probar el formato: prepara un ejército y destruye el centro urbano del rival antes de que pase el tiempo. Sin perder el tuyo.",
+  "author": "Age of Serrano",
+  "width": 32,
+  "height": 32,
+  "terrain": [
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhtthhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhttthhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhttthhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhttthhhhhhhhhhhhhhhhrrhhhhhhh",
+    "hhhhhttthhhhhhhhhhhhhhrrrrhhhhhh",
+    "hhhhhhttthhhhhhhhhhhhhrrrrhhhhhh",
+    "hhhhhhhttthhhhhhhhhhhhhrrhhhhhhh",
+    "hhhhhhhhttthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhttthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhttthhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhttthhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhttthhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhtthhhaaaaaahhhhhhhh",
+    "hhhhhhhhhhhhhhhhhassssssahhhhhhh",
+    "hhhhhhhhhhhhhhhhasssppsssahhhhhh",
+    "hhhhhhhhhhhhhhhassppppppssahhhhh",
+    "hhhhhhhhhhhhhhhassppppppssahhhhh",
+    "hhhhhhhhhhhhhhhasppppppppsahhhhh",
+    "hhhhhhhhhhhhhhhasppppppppsahhhhh",
+    "hhhhhhhhhhhhhhhassppppppssahhhhh",
+    "hhhhhhhhhhhhhhhassppppppssahhhhh",
+    "hhhhhhhhhhhhhhhhasssppsssahhhhhh",
+    "hhhhhhhhhhhhhhhhhassssssahhhhhhh",
+    "hhhhhhhhhhhhhhhhhhaaaaaahhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
+  ],
+  "heights": [
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111122222111111",
+    "111111111111111111111223332211111",
+    "111111111111111111112233433221111",
+    "111111111111111111112334443321111",
+    "111111111111111111112344444321111",
+    "111111111111111111112334443321111",
+    "111111111111111111112233433221111",
+    "111111111111111111111223332211111",
+    "111111111111111111111122222111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111100000111111111",
+    "111111111111111111000000011111111",
+    "111111111111111110000000001111111",
+    "111111111111111100000000000111111",
+    "111111222221111100000000000111111",
+    "111112222222111100000000000111111",
+    "111122233322211100000000000111111",
+    "111122333332211100000000000111111",
+    "111122333332211110000000001111111",
+    "111122333332211111000000011111111",
+    "111122233322211111100000111111111",
+    "111112222222111111111111111111111",
+    "111111222221111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111",
+    "111111111111111111111111111111111"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Jugador",
+      "team": "azul"
+    },
+    {
+      "id": 2,
+      "name": "Rival",
+      "team": "rojo",
+      "ai": "facil"
+    }
+  ],
+  "units": [
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 3.5,
+      "y": 5.5
+    },
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 4.4,
+      "y": 6.3
+    },
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 5.3,
+      "y": 5.5
+    },
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 6.2,
+      "y": 6.3
+    },
+    {
+      "owner": 1,
+      "kind": "soldado",
+      "x": 7.1,
+      "y": 5.5
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 26.5,
+      "y": 28.5
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 25.6,
+      "y": 27.7
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 24.7,
+      "y": 28.5
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 23.8,
+      "y": 27.7
+    },
+    {
+      "owner": 2,
+      "kind": "soldado",
+      "x": 22.9,
+      "y": 28.5
+    },
+    {
+      "owner": 1,
+      "kind": "aldeano",
+      "x": 4.4,
+      "y": 7.2
+    },
+    {
+      "owner": 1,
+      "kind": "aldeano",
+      "x": 5.3,
+      "y": 7.2
+    },
+    {
+      "owner": 1,
+      "kind": "aldeano",
+      "x": 6.2,
+      "y": 7.2
+    },
+    {
+      "owner": 2,
+      "kind": "aldeano",
+      "x": 23.8,
+      "y": 26.8
+    },
+    {
+      "owner": 2,
+      "kind": "aldeano",
+      "x": 24.7,
+      "y": 26.8
+    },
+    {
+      "owner": 2,
+      "kind": "aldeano",
+      "x": 25.6,
+      "y": 26.8
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 11.5,
+      "y": 12.5
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 12.3,
+      "y": 13.2
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 11.2,
+      "y": 13.8
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 12.8,
+      "y": 12.0
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 22.5,
+      "y": 30.2
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 23.3,
+      "y": 30.8
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 21.8,
+      "y": 30.9
+    },
+    {
+      "owner": 0,
+      "kind": "ciervo",
+      "x": 23.9,
+      "y": 30.0
+    },
+    {
+      "owner": 0,
+      "kind": "cabra",
+      "x": 8.5,
+      "y": 11.5
+    },
+    {
+      "owner": 0,
+      "kind": "cabra",
+      "x": 9.2,
+      "y": 12.2
+    },
+    {
+      "owner": 0,
+      "kind": "cabra",
+      "x": 29.5,
+      "y": 21.5
+    },
+    {
+      "owner": 0,
+      "kind": "cabra",
+      "x": 30.2,
+      "y": 22.2
+    }
+  ],
+  "buildings": [
+    {
+      "owner": 1,
+      "kind": "centro-urbano",
+      "x": 3,
+      "y": 8
+    },
+    {
+      "owner": 2,
+      "kind": "centro-urbano",
+      "x": 26,
+      "y": 23
+    }
+  ],
+  "nodes": [
+    {
+      "kind": "mina-oro",
+      "x": 10,
+      "y": 4
+    },
+    {
+      "kind": "mina-oro",
+      "x": 19,
+      "y": 27
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 0,
+      "y": 12
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 1,
+      "y": 12
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 0,
+      "y": 13
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 1,
+      "y": 14
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 2,
+      "y": 13
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 30,
+      "y": 27
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 31,
+      "y": 27
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 30,
+      "y": 28
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 31,
+      "y": 29
+    },
+    {
+      "kind": "arbusto-bayas",
+      "x": 29,
+      "y": 29
+    },
+    {
+      "kind": "arbol",
+      "x": 12,
+      "y": 0
+    },
+    {
+      "kind": "arbol",
+      "x": 13,
+      "y": 0
+    },
+    {
+      "kind": "arbol",
+      "x": 14,
+      "y": 0
+    },
+    {
+      "kind": "arbol",
+      "x": 16,
+      "y": 0
+    },
+    {
+      "kind": "arbol",
+      "x": 17,
+      "y": 0
+    },
+    {
+      "kind": "arbol",
+      "x": 18,
+      "y": 0
+    },
+    {
+      "kind": "arbol",
+      "x": 12,
+      "y": 1
+    },
+    {
+      "kind": "arbol",
+      "x": 13,
+      "y": 1
+    },
+    {
+      "kind": "arbol",
+      "x": 15,
+      "y": 1
+    },
+    {
+      "kind": "arbol",
+      "x": 16,
+      "y": 1
+    },
+    {
+      "kind": "arbol",
+      "x": 17,
+      "y": 1
+    },
+    {
+      "kind": "arbol",
+      "x": 18,
+      "y": 1
+    },
+    {
+      "kind": "arbol",
+      "x": 12,
+      "y": 2
+    },
+    {
+      "kind": "arbol",
+      "x": 14,
+      "y": 2
+    },
+    {
+      "kind": "arbol",
+      "x": 15,
+      "y": 2
+    },
+    {
+      "kind": "arbol",
+      "x": 16,
+      "y": 2
+    },
+    {
+      "kind": "arbol",
+      "x": 17,
+      "y": 2
+    },
+    {
+      "kind": "arbol",
+      "x": 28,
+      "y": 10
+    },
+    {
+      "kind": "arbol",
+      "x": 29,
+      "y": 10
+    },
+    {
+      "kind": "arbol",
+      "x": 30,
+      "y": 10
+    },
+    {
+      "kind": "arbol",
+      "x": 31,
+      "y": 10
+    },
+    {
+      "kind": "arbol",
+      "x": 28,
+      "y": 11
+    },
+    {
+      "kind": "arbol",
+      "x": 30,
+      "y": 11
+    },
+    {
+      "kind": "arbol",
+      "x": 31,
+      "y": 11
+    },
+    {
+      "kind": "arbol",
+      "x": 28,
+      "y": 12
+    },
+    {
+      "kind": "arbol",
+      "x": 29,
+      "y": 12
+    },
+    {
+      "kind": "arbol",
+      "x": 30,
+      "y": 12
+    },
+    {
+      "kind": "arbol",
+      "x": 28,
+      "y": 13
+    },
+    {
+      "kind": "arbol",
+      "x": 29,
+      "y": 13
+    },
+    {
+      "kind": "arbol",
+      "x": 30,
+      "y": 13
+    },
+    {
+      "kind": "arbol",
+      "x": 31,
+      "y": 13
+    },
+    {
+      "kind": "arbol",
+      "x": 29,
+      "y": 14
+    },
+    {
+      "kind": "arbol",
+      "x": 30,
+      "y": 14
+    },
+    {
+      "kind": "arbol",
+      "x": 31,
+      "y": 14
+    },
+    {
+      "kind": "arbol",
+      "x": 28,
+      "y": 15
+    },
+    {
+      "kind": "arbol",
+      "x": 29,
+      "y": 15
+    },
+    {
+      "kind": "arbol",
+      "x": 31,
+      "y": 15
+    },
+    {
+      "kind": "arbol",
+      "x": 0,
+      "y": 19
+    },
+    {
+      "kind": "arbol",
+      "x": 1,
+      "y": 19
+    },
+    {
+      "kind": "arbol",
+      "x": 2,
+      "y": 19
+    },
+    {
+      "kind": "arbol",
+      "x": 3,
+      "y": 19
+    },
+    {
+      "kind": "arbol",
+      "x": 0,
+      "y": 20
+    },
+    {
+      "kind": "arbol",
+      "x": 1,
+      "y": 20
+    },
+    {
+      "kind": "arbol",
+      "x": 2,
+      "y": 20
+    },
+    {
+      "kind": "arbol",
+      "x": 0,
+      "y": 21
+    },
+    {
+      "kind": "arbol",
+      "x": 2,
+      "y": 21
+    },
+    {
+      "kind": "arbol",
+      "x": 3,
+      "y": 21
+    },
+    {
+      "kind": "arbol",
+      "x": 0,
+      "y": 22
+    },
+    {
+      "kind": "arbol",
+      "x": 1,
+      "y": 22
+    },
+    {
+      "kind": "arbol",
+      "x": 2,
+      "y": 22
+    },
+    {
+      "kind": "arbol",
+      "x": 3,
+      "y": 22
+    },
+    {
+      "kind": "arbol",
+      "x": 0,
+      "y": 23
+    },
+    {
+      "kind": "arbol",
+      "x": 1,
+      "y": 23
+    },
+    {
+      "kind": "arbol",
+      "x": 2,
+      "y": 23
+    },
+    {
+      "kind": "arbol",
+      "x": 0,
+      "y": 24
+    },
+    {
+      "kind": "arbol",
+      "x": 2,
+      "y": 24
+    },
+    {
+      "kind": "arbol",
+      "x": 3,
+      "y": 24
+    },
+    {
+      "kind": "arbol",
+      "x": 8,
+      "y": 13
+    },
+    {
+      "kind": "arbol",
+      "x": 9,
+      "y": 14
+    },
+    {
+      "kind": "arbol",
+      "x": 7,
+      "y": 14
+    },
+    {
+      "kind": "arbol",
+      "x": 14,
+      "y": 9
+    },
+    {
+      "kind": "arbol",
+      "x": 15,
+      "y": 10
+    }
+  ],
+  "regions": [
+    {
+      "id": "colina",
+      "name": "La colina del sur",
+      "x": 6,
+      "y": 21,
+      "width": 4,
+      "height": 4
+    }
+  ],
+  "objectives": [
+    {
+      "id": "cuartel",
+      "text": "Construye un cuartel",
+      "type": "build",
+      "kind": "cuartel"
+    },
+    {
+      "id": "oro",
+      "text": "Reúne 300 de oro",
+      "type": "gather",
+      "resource": "oro",
+      "amount": 300
+    },
+    {
+      "id": "centro-rival",
+      "text": "Destruye el centro urbano del rival",
+      "type": "destroy",
+      "player": 2,
+      "kind": "centro-urbano"
+    },
+    {
+      "id": "colina",
+      "text": "Sube un soldado a la colina del sur",
+      "type": "reach",
+      "region": "colina",
+      "kind": "soldado",
+      "optional": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "centro-urbano"
+    },
+    {
+      "type": "timeLimit",
+      "minutes": 40
+    }
+  ]
+}

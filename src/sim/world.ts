@@ -2,6 +2,7 @@ import { aiCommands, type Difficulty } from './ai';
 import { separateUnits } from './avoidance';
 import { orderAttack, orderAttackMove, updateCombat } from './combat';
 import { createFog, type FogState, updateFog } from './fog';
+import { type MissionState, updateMission } from './mission';
 import { updateAnimals } from './animals';
 import { orderBuild, orderConstruct, updateConstruction } from './construction';
 import {
@@ -207,6 +208,8 @@ export interface World {
   fog: FogState | null;
   /** Peticiones de camino pendientes, por orden de llegada. */
   pathQueue: PathRequest[];
+  /** Objetivos de la misión y los ya cumplidos; null en una partida libre (gana quien conquista). */
+  mission: MissionState | null;
 }
 
 /**
@@ -263,6 +266,8 @@ export interface WorldOptions {
   nodes?: NodeSpawn[];
   /** Niebla de guerra (activada por defecto). */
   fog?: boolean;
+  /** La misión que se juega (sus objetivos); sin ella, se gana conquistando. */
+  mission?: Omit<MissionState, 'done'> | null;
 }
 
 export function createWorld(options: WorldOptions, rules: Rules): World {
@@ -283,6 +288,15 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
     nextId: 1,
     fog: null,
     pathQueue: [],
+    mission: options.mission
+      ? {
+          player: options.mission.player,
+          objectives: options.mission.objectives.map((o) => ({ ...o })),
+          defeat: options.mission.defeat.map((d) => ({ ...d })),
+          regions: options.mission.regions.map((r) => ({ ...r })),
+          done: [],
+        }
+      : null,
   };
   if (options.fog !== false) world.fog = createFog(world);
   // Primero lo que ocupa casillas: las unidades no pueden empezar encima.
@@ -346,6 +360,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   updateGathering(world, rules);
   updateConstruction(world, rules);
   updateProduction(world, rules);
+  updateMission(world, rules);
   updateFog(world, rules);
   world.tick++;
 }

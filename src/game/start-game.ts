@@ -28,6 +28,8 @@ import { createWorld, spawnUnit, type World } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
 import { GameMenu } from '../ui/game-menu';
 import { GameOver } from '../ui/game-over';
+import { MissionBrief, type MissionBriefing } from '../ui/mission-brief';
+import { Notice } from '../ui/notice';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
 import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
@@ -36,6 +38,7 @@ import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { type AudioView, GameAudio } from './game-audio';
 import { hudModel } from './hud-model';
+import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
 import type { SpriteBounds } from './selection';
 import {
   loadSavedWorld,
@@ -85,6 +88,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const load = options.load ?? null;
   let created: World;
   let mapInfo: { id: string; name: string };
+  // De qué va la misión, para contarlo al empezar (no al cargar una partida guardada).
+  let briefing: Omit<MissionBriefing, 'objectives' | 'defeat'> | null = null;
   if (load) {
     created = loadSavedWorld(load, rules);
     mapInfo = { id: load.mapId, name: load.name };
@@ -96,9 +101,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     // El primer jugador del mapa es quien juega; los demás, la IA (salvo en el modo de estrés).
     const viewerId = options.players[0]?.id ?? 1;
     const difficulty = stressCountFrom(location.search) > 0 ? null : choice.ai;
-    options.players = withAi(options.players, viewerId, difficulty);
+    // En una misión, quién lleva la IA lo dice el propio mapa.
+    if (!options.mission) options.players = withAi(options.players, viewerId, difficulty);
     created = createWorld(options, rules);
     mapInfo = { id: choice.map, name: skirmishMapName(choice, parsed.name) };
+    if (options.mission) {
+      briefing = { name: parsed.name, description: parsed.description, author: parsed.author };
+    }
   }
   const map = created.map;
   host.dataset.map = mapInfo.id;
@@ -298,6 +307,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         sound?.setVolumes(v);
         saveVolumes(browserStorage(), v);
       },
+      objectives: () => objectiveLines(session.world.mission),
     },
     saves.problem,
     volumes,
@@ -313,6 +323,28 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     onExit: () => location.assign(loadUrl(location.href, null)),
   });
   let outcomeShown = false;
+  // Misión: avisos al cumplir un objetivo y, en una partida nueva, su pantalla al empezar.
+  const notice = new Notice(byIdOrThrow('menu'));
+  let noticed = session.world.mission?.done.length ?? 0;
+  const brief = briefing
+    ? new MissionBrief(
+        byIdOrThrow('menu'),
+        {
+          ...briefing,
+          objectives: objectiveLines(session.world.mission),
+          defeat: defeatLines(session.world.mission, CATALOG),
+        },
+        () => {
+          session.paused = menu.isOpen;
+          host.dataset.paused = String(session.paused);
+        },
+      )
+    : null;
+  if (brief) {
+    session.paused = true;
+    host.dataset.paused = 'true';
+    brief.open();
+  }
 
   const minimap = new Minimap(byIdOrThrow('hud'), map.width, map.height, {
     onCenter: (wx, wy) => camera.centerOn(wx, wy),
@@ -373,11 +405,12 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     (key, mods) => {
       // Atajos de docs/CONTROLS.md.
       if (key === 'F10') {
-        menu.toggle();
+        // Con la pantalla de la misión abierta, primero hay que empezar.
+        if (!brief?.isOpen) menu.toggle();
         return true;
       }
       // Con el menú o el final abiertos, las teclas son del diálogo (Esc lo cierra él solo).
-      if (menu.isOpen || gameOver.isOpen) return false;
+      if (menu.isOpen || gameOver.isOpen || brief?.isOpen) return false;
       if (key === 'Escape') {
         // Primero deja de colocar o de elegir un sitio; si no, quita la selección.
         if (controller.placing || controller.targeting) controller.cancelPlacing();
@@ -452,7 +485,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     const seconds = ticker.deltaMS / 1000;
     let sx = 0;
     let sy = 0;
-    const dialogOpen = menu.isOpen || gameOver.isOpen;
+    const dialogOpen = menu.isOpen || gameOver.isOpen || Boolean(brief?.isOpen);
     if (input.mouse.inside && !dialogOpen) {
       const edge = edgePan(input.mouse.x, input.mouse.y, app.screen.width, app.screen.height);
       sx += edge.dx;
@@ -504,13 +537,18 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     if (fogTimer >= FOG_REFRESH_MS) {
       fogTimer = 0;
       refreshFog();
+      for (const line of newlyDone(session.world.mission, noticed)) {
+        notice.show(`Objetivo cumplido: ${line.text}`);
+        sound?.objective();
+      }
+      noticed = session.world.mission?.done.length ?? 0;
       const result = outcomeShown ? null : outcomeFor(session.world, rules, viewer);
       if (result) {
         outcomeShown = true;
         host.dataset.outcome = result;
         session.paused = true;
         host.dataset.paused = 'true';
-        gameOver.show(result);
+        gameOver.show(result, endDetail(session.world, rules, CATALOG, result));
         sound?.end(result);
       }
     }
@@ -598,6 +636,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       sites: String(sites),
       placing: controller.placing?.kind ?? controller.targeting ?? '',
       sounds: String(sound?.played ?? 0),
+      objectives: session.world.mission
+        ? `${session.world.mission.done.length}/${session.world.mission.objectives.length}`
+        : '',
     };
     for (const [key, value] of Object.entries(states)) {
       if (host.dataset[key] !== value) host.dataset[key] = value;

@@ -113,6 +113,11 @@ export class GameAudio {
     this.cue(this.data.triggers.button);
   }
 
+  /** Un objetivo de la misión cumplido. */
+  objective(): void {
+    this.cue(this.data.triggers.objective);
+  }
+
   /** Lo de cada fotograma: lo que pasa en la partida, la selección, las órdenes y la música. */
   update(
     world: World,
