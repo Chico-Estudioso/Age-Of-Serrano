@@ -6,7 +6,7 @@ Se está haciendo por partes. Por ahora:
 
 - [x] Mapa nuevo, terreno, agua y alturas.
 - [x] Unidades, edificios y recursos.
-- [ ] Regiones, jugadores y objetivos.
+- [x] Regiones, jugadores y objetivos.
 - [ ] Deshacer y rehacer, guardar y cargar, exportar e importar.
 - [ ] Probar la misión desde el editor.
 
@@ -14,7 +14,7 @@ Hasta que llegue guardar, lo hecho se pierde al salir.
 
 ## Pantalla
 
-- **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño, **"Mapa nuevo"** y **"Salir"** (vuelve a la portada).
+- **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño, **"Jugadores y misión"** (abre y cierra el panel de la derecha), **"Mapa nuevo"** y **"Salir"** (vuelve a la portada).
 - **A la izquierda:** el pincel (qué pinta) y su tamaño, las herramientas de objetos y qué se pone y de quién es.
 - **Abajo:** la casilla y la altura que hay bajo el ratón, por qué no se puede poner algo donde está el ratón (en rojo) y si el mapa tiene algún problema. Se comprueba con las mismas reglas que el juego; al pulsar en el aviso se ve la lista.
 
@@ -64,11 +64,35 @@ Mientras se pone o se mueve algo, se ve en transparente encima del mapa con sus 
 
 Los edificios y los recursos se centran en el ratón como al construir en la partida; las unidades se ponen donde está el ratón, a cuartos de casilla, y puede haber varias en la misma casilla.
 
+## Jugadores y misión
+
+El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con cinco apartados (cada uno se abre y se cierra pulsando en su título):
+
+- **Mapa:** la descripción, el autor y si hay niebla de guerra.
+- **Jugadores:** hasta ocho. De cada uno, su color, su nombre y con cuánto de cada recurso empieza (vacío es lo normal). El primero es **quien juega la misión**; a los demás se les puede poner una **IA** (fácil, normal o difícil) o dejarlos sin nadie. **Quitar** un jugador quita también sus unidades y edificios (pregunta antes si tiene algo).
+- **Regiones:** zonas del mapa con nombre, para los objetivos de llegar (y, más adelante, para los eventos). Se dibujan con la herramienta **Región** (R): se arrastra sobre el mapa de una esquina a la otra y, al soltar, se escribe su nombre en el panel (Intro para terminar). Se ven en el mapa en amarillo con su nombre.
+- **Objetivos:** lo que hay que hacer para ganar. Se elige el tipo y **"Añadir objetivo"**:
+
+  | Tipo | Qué hay que hacer |
+  |---|---|
+  | Derrotar a un jugador | Que no le quede nada |
+  | Destruir un tipo | Que a un jugador no le quede nada de un tipo (su centro urbano, por ejemplo) |
+  | Construir | Tener tantos edificios de un tipo |
+  | Reunir un recurso | Tener guardado tanto de un recurso |
+  | Llegar a una región | Llevar una unidad (de un tipo, o cualquiera) a una región |
+  | Resistir | Aguantar hasta el minuto que se diga |
+
+  Cada objetivo trae un **texto** que se escribe solo con sus datos ("Reúne 500 de oro") y cambia si cambian (también al cambiar el nombre de un jugador o una región). Si se escribe otro a mano, ese se queda. **Secundario** quiere decir que no hace falta para ganar. Sin ningún objetivo, el mapa es libre: se gana conquistando.
+- **Derrota:** además de quedarse sin nada, cuándo pierde quien juega: al llegar a un **límite de tiempo** o al **perder** todo lo de un tipo (el centro urbano, un héroe…).
+
+Si algo no cuadra (un objetivo contra un jugador que se ha quitado, destruir algo que el rival no tiene al empezar…), el aviso de abajo lo dice.
+
 ## Moverse
 
 | Acción | Cómo |
 |---|---|
 | Pintar, poner, mover o borrar | Clic izquierdo (y arrastrar) |
+| Dibujar una región | Herramienta Región (R) y arrastrar |
 | Mover la vista | Clic derecho o central y arrastrar, o las flechas |
 | Zoom | Rueda del ratón |
 
