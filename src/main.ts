@@ -1,5 +1,5 @@
 import './style.css';
-import { unlockAudio } from './audio/unlock';
+import { keepAudioAlive, unlockAudio } from './audio/unlock';
 import { openIndexedDbSaves } from './game/idb-saves';
 import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
 import { skirmishFrom, skirmishUrl } from './game/skirmish';
@@ -62,6 +62,7 @@ function begin(pick: () => string | null): void {
   audio?.addEventListener('statechange', () => {
     body.dataset.audio = audio.state;
   });
+  if (audio) keepAudioAlive(audio);
 
   void (async () => {
     await ready;
@@ -71,7 +72,7 @@ function begin(pick: () => string | null): void {
       if (id) load = await (await saves).get(id);
       if (id && !load) throw new Error('ya no está guardada');
       body.classList.add('started');
-      await startGame(byId('game'), { saves, load });
+      await startGame(byId('game'), { saves, load, audio });
     } catch (error) {
       // Lo que falla al cargar falla antes de dibujar nada: se vuelve a la portada.
       if (!id) throw error;

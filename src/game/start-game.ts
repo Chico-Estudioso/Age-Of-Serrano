@@ -1,4 +1,6 @@
 import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
+import { browserStorage, loadVolumes, saveVolumes } from '../audio/volume';
+import { AUDIO } from '../data/audio';
 import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
 import { mapToWorldOptions, parseMap } from '../data/map-format';
 import { TEAMS } from '../data/teams';
@@ -32,6 +34,7 @@ import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
 import { withAi } from './ai-setup';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
+import { type AudioView, GameAudio } from './game-audio';
 import { hudModel } from './hud-model';
 import type { SpriteBounds } from './selection';
 import {
@@ -68,6 +71,8 @@ export interface StartOptions {
   saves: Promise<SaveStore>;
   /** Partida guardada que seguir; si no hay, una nueva en el mapa de `?mapa=`. */
   load?: SavedGame | null;
+  /** Contexto de audio ya desbloqueado con el toque de empezar; sin él, la partida no suena. */
+  audio?: AudioContext | null;
 }
 
 /**
@@ -209,6 +214,23 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   };
   const controller = new Controller(session, camera, viewer, boundsOf);
 
+  // Sonido: efectos, avisos y música, con los volúmenes que se eligieron la última vez.
+  const volumes = loadVolumes(browserStorage());
+  const sound = options.audio ? new GameAudio(options.audio, AUDIO, viewer, volumes) : null;
+  const audioView: AudioView = {
+    get width() {
+      return camera.viewWidth;
+    },
+    get height() {
+      return camera.viewHeight;
+    },
+    toScreen: (x, y) => {
+      const p = mapToWorld(x, y, heightAt(session.world.map, x, y));
+      return camera.worldToScreen(p.x, p.y);
+    },
+    visible: (x, y) => isVisibleTo(session.world, viewer, x, y),
+  };
+
   // Retratos del HUD: el propio sprite en reposo, con el color del dueño, pintado una vez.
   const portraits = new Map<string, string | null>();
   const portraitOf = (kind: string, owner: number): string | null => {
@@ -232,9 +254,18 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const hud = new Hud(
     byIdOrThrow('hud'),
     {
-      onCommand: (id) => controller.command(id),
-      onSelectKind: (kind, remove) => controller.filterKind(kind, remove),
-      onCancelTrain: (index) => controller.cancelTrain(index),
+      onCommand: (id) => {
+        sound?.button();
+        controller.command(id);
+      },
+      onSelectKind: (kind, remove) => {
+        sound?.button();
+        controller.filterKind(kind, remove);
+      },
+      onCancelTrain: (index) => {
+        sound?.button();
+        controller.cancelTrain(index);
+      },
     },
     portraitOf,
   );
@@ -263,8 +294,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       list: () => saves.store?.list() ?? Promise.resolve([]),
       load: (id) => location.assign(loadUrl(location.href, id)),
       remove: (id) => saves.store?.remove(id) ?? Promise.resolve(),
+      setVolumes: (v) => {
+        sound?.setVolumes(v);
+        saveVolumes(browserStorage(), v);
+      },
     },
     saves.problem,
+    volumes,
   );
   host.dataset.paused = 'false';
   // Final de la partida: se mira cada poco; al ganar o perder, pausa y su pantalla.
@@ -272,6 +308,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     onContinue: () => {
       session.paused = menu.isOpen;
       host.dataset.paused = String(session.paused);
+      sound?.resumeMusic();
     },
     onExit: () => location.assign(loadUrl(location.href, null)),
   });
@@ -448,6 +485,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       (x, y) => isVisibleTo(session.world, viewer, x, y),
     );
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
+    sound?.update(session.world, rules, audioView, controller.selection.list(), controller.markers);
     const placing = controller.placingState();
     ghost.update(session.world, rules, controller.placing, placing?.problem === null, viewer);
     const flags: RallyFlag[] = [];
@@ -473,6 +511,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         session.paused = true;
         host.dataset.paused = 'true';
         gameOver.show(result);
+        sound?.end(result);
       }
     }
 
@@ -558,6 +597,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       buildings: String(built),
       sites: String(sites),
       placing: controller.placing?.kind ?? controller.targeting ?? '',
+      sounds: String(sound?.played ?? 0),
     };
     for (const [key, value] of Object.entries(states)) {
       if (host.dataset[key] !== value) host.dataset[key] = value;

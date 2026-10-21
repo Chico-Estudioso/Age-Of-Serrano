@@ -371,6 +371,29 @@ body.started .version {
   color: var(--ink-dim);
 }
 
+.menu-volumes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-volumes label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.menu-volumes span {
+  width: 5.5rem;
+}
+
+.menu-volumes input {
+  flex: 1;
+  min-height: 44px;
+  accent-color: var(--accent);
+}
+
 /* HUD: paneles oscuros con borde de pergamino; botones de al menos 44 puntos. */
 /* Sin caja propia (display: contents): cada panel es una capa fija pequeña, no hay
    una capa transparente a pantalla completa encima del lienzo. */

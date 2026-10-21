@@ -1,3 +1,4 @@
+import type { Volumes } from '../audio/volume';
 import { saveDetail, saveErrorText, type SaveInfo } from '../game/saves';
 
 export interface GameMenuCallbacks {
@@ -10,11 +11,20 @@ export interface GameMenuCallbacks {
   /** Carga la partida `id` (deja la de ahora). */
   load(id: string): void;
   remove(id: string): Promise<void>;
+  /** Han cambiado los volúmenes del sonido. */
+  setVolumes(volumes: Volumes): void;
 }
+
+const VOLUME_NAMES: Record<keyof Volumes, string> = {
+  general: 'General',
+  effects: 'Efectos',
+  music: 'Música',
+};
 
 /**
  * Menú de la partida: un botón arriba a la derecha (o F10) que la pone en pausa y
- * abre un diálogo para volver, guardar y cargar o borrar las partidas guardadas.
+ * abre un diálogo para volver, guardar y cargar o borrar las partidas guardadas, y
+ * con los volúmenes del sonido.
  */
 export class GameMenu {
   private readonly dialog: HTMLDialogElement;
@@ -31,6 +41,7 @@ export class GameMenu {
     root: HTMLElement,
     private readonly callbacks: GameMenuCallbacks,
     private readonly unavailable: string | null,
+    volumes: Volumes,
   ) {
     root.replaceChildren();
     const opener = button('Menú', 'menu-open');
@@ -61,7 +72,40 @@ export class GameMenu {
     this.saves.setAttribute('aria-labelledby', heading.id);
     this.empty = element('p', 'menu-empty');
     this.empty.textContent = 'No hay partidas guardadas.';
-    this.dialog.append(title, actions, this.status, heading, this.saves, this.empty);
+    const sound = element('h3');
+    sound.id = 'menu-sound-title';
+    sound.textContent = 'Sonido';
+    const sliders = element('div', 'menu-volumes');
+    sliders.setAttribute('role', 'group');
+    sliders.setAttribute('aria-labelledby', sound.id);
+    const current = { ...volumes };
+    for (const key of Object.keys(VOLUME_NAMES) as (keyof Volumes)[]) {
+      const label = element('label');
+      const name = element('span');
+      name.textContent = VOLUME_NAMES[key];
+      const slider = element('input');
+      slider.type = 'range';
+      slider.min = '0';
+      slider.max = '100';
+      slider.step = '5';
+      slider.value = String(Math.round(current[key] * 100));
+      slider.addEventListener('input', () => {
+        current[key] = Number(slider.value) / 100;
+        this.callbacks.setVolumes({ ...current });
+      });
+      label.append(name, slider);
+      sliders.append(label);
+    }
+    this.dialog.append(
+      title,
+      actions,
+      this.status,
+      sound,
+      sliders,
+      heading,
+      this.saves,
+      this.empty,
+    );
     // Esc cierra el diálogo por su cuenta; venga de donde venga, la partida sigue.
     this.dialog.addEventListener('close', () => {
       this.confirming = null;
