@@ -113,4 +113,21 @@ const skirmish = new SkirmishMenu(
   },
 );
 byId('skirmish').addEventListener('click', () => skirmish.open());
+
+// Editor de niveles: solo en escritorio (con ratón). Se carga aparte, al abrirlo.
+const editorButton = byId<HTMLButtonElement>('editor-open');
+editorButton.hidden = !window.matchMedia('(pointer: fine)').matches;
+editorButton.addEventListener('click', () => {
+  const url = new URL(location.href);
+  url.searchParams.set('editor', '');
+  url.searchParams.delete('cargar');
+  location.assign(url.href);
+});
+if (new URLSearchParams(location.search).has('editor')) {
+  body.classList.add('started');
+  body.dataset.scene = 'editor';
+  void import('./editor/editor').then(({ startEditor }) =>
+    startEditor(byId('game'), byId('editor')),
+  );
+}
 resume.addEventListener('click', () => begin(() => latestId));

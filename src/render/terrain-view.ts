@@ -26,6 +26,7 @@ void main() {
 interface Chunk {
   i0: number;
   j0: number;
+  positions: Float32Array;
   base: Float32Array;
   corners: Uint16Array;
   colors: Float32Array;
@@ -38,8 +39,8 @@ export class TerrainView extends Container {
   private previous: Uint8Array | null = null;
 
   constructor(
-    private readonly map: MapState,
-    looks: Readonly<Record<string, TerrainLook>>,
+    private map: MapState,
+    private readonly looks: Readonly<Record<string, TerrainLook>>,
   ) {
     super();
     const shader = Shader.from({ gl: { vertex: VERTEX, fragment: FRAGMENT } });
@@ -54,7 +55,15 @@ export class TerrainView extends Container {
           },
           indexBuffer: data.indices,
         });
-        this.chunks.push({ i0, j0, base: data.colors, corners: data.corners, colors, geometry });
+        this.chunks.push({
+          i0,
+          j0,
+          positions: data.positions,
+          base: data.colors,
+          corners: data.corners,
+          colors,
+          geometry,
+        });
         this.addChild(new Mesh({ geometry, shader }));
       }
     }
@@ -83,6 +92,26 @@ export class TerrainView extends Container {
       chunk.geometry.getAttribute('aColor').buffer.update();
     }
     this.previous = levels.slice();
+  }
+
+  /**
+   * El mapa ha cambiado (en el editor) entre las casillas (i0, j0) y (i1, j1),
+   * ambas incluidas: rehace los trozos que las tocan. Sin niebla.
+   */
+  update(map: MapState, i0: number, j0: number, i1: number, j1: number): void {
+    this.map = map;
+    for (const chunk of this.chunks) {
+      // Una esquina cambiada toca también a las casillas de al lado.
+      if (chunk.i0 > i1 + 1 || chunk.i0 + CHUNK_SIZE < i0 - 1) continue;
+      if (chunk.j0 > j1 + 1 || chunk.j0 + CHUNK_SIZE < j0 - 1) continue;
+      const data = buildTerrainChunk(map, this.looks, chunk.i0, chunk.j0);
+      chunk.positions.set(data.positions);
+      chunk.base.set(data.colors);
+      chunk.colors.set(data.colors);
+      chunk.geometry.getAttribute('aPosition').buffer.update();
+      chunk.geometry.getAttribute('aColor').buffer.update();
+    }
+    this.previous = null;
   }
 
   /** ¿Ha cambiado alguna casilla del trozo o de su borde (las esquinas mezclan vecinas)? */
