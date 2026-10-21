@@ -1,0 +1,151 @@
+{
+  "bpm": 100,
+  "stepsPerBeat": 2,
+  "root": 50,
+  "scale": [0, 2, 3, 5, 7, 9, 10],
+  "instruments": [
+    {
+      "id": "laud",
+      "layers": [
+        {
+          "wave": "triangle",
+          "freq": 440,
+          "attack": 0.003,
+          "release": 0.5,
+          "gain": 0.6
+        },
+        {
+          "wave": "square",
+          "freq": 440,
+          "attack": 0.003,
+          "release": 0.18,
+          "gain": 0.15,
+          "filter": {
+            "type": "lowpass",
+            "freq": 2500,
+            "freqEnd": 800
+          }
+        },
+        {
+          "wave": "triangle",
+          "freq": 880,
+          "attack": 0.003,
+          "release": 0.25,
+          "gain": 0.15
+        }
+      ]
+    },
+    {
+      "id": "flauta",
+      "sustain": true,
+      "layers": [
+        {
+          "wave": "sine",
+          "freq": 440,
+          "attack": 0.08,
+          "release": 0.2,
+          "gain": 0.6
+        },
+        {
+          "wave": "triangle",
+          "freq": 880,
+          "attack": 0.08,
+          "release": 0.15,
+          "gain": 0.05
+        }
+      ]
+    },
+    {
+      "id": "bordon",
+      "sustain": true,
+      "layers": [
+        {
+          "wave": "sawtooth",
+          "freq": 440,
+          "attack": 0.4,
+          "release": 0.8,
+          "gain": 0.25,
+          "filter": {
+            "type": "lowpass",
+            "freq": 700
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 660,
+          "attack": 0.4,
+          "release": 0.8,
+          "gain": 0.15,
+          "filter": {
+            "type": "lowpass",
+            "freq": 700
+          }
+        }
+      ]
+    },
+    {
+      "id": "tambor",
+      "pitched": false,
+      "layers": [
+        {
+          "wave": "sine",
+          "freq": 160,
+          "freqEnd": 60,
+          "attack": 0.002,
+          "release": 0.2,
+          "gain": 0.9
+        },
+        {
+          "wave": "noise",
+          "attack": 0.001,
+          "release": 0.08,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "freq": 800
+          }
+        }
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "instrument": "bordon",
+      "octave": -1,
+      "volume": 0.4,
+      "phrases": [
+        "0 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -",
+        "0 - - - - - - - - - - - - - - - 3 - - - - - - - 4 - - - - - - -"
+      ]
+    },
+    {
+      "instrument": "laud",
+      "octave": 1,
+      "volume": 0.5,
+      "rest": 0.15,
+      "phrases": [
+        "0 . 2 . 4 . 2 . 3 . 2 . 1 . 0 .",
+        "4 . 5 4 3 . 2 . 1 . 2 3 2 . . .",
+        "0 2 4 7 6 4 5 . 4 . 3 2 1 . 0 .",
+        "7 . 6 . 5 . 4 . 3 4 2 . 1 . 0 .",
+        "0 . 0 2 3 . 2 . 4 . 4 5 4 . . ."
+      ]
+    },
+    {
+      "instrument": "flauta",
+      "octave": 2,
+      "volume": 0.3,
+      "rest": 0.5,
+      "phrases": [
+        "4 - - - 3 - 2 - 1 - - - 0 - - - 2 - - - 3 - 4 - 5 - 4 - 3 - - -",
+        "7 - - - 6 - 5 - 4 - - - . . . . 4 - 5 - 6 - 7 - 6 - - - 4 - - -"
+      ]
+    },
+    {
+      "instrument": "tambor",
+      "volume": 0.35,
+      "rest": 0.25,
+      "phrases": ["x . . . x . x . x . . . x . x x", "x . . x . . x . x . . x . . x ."]
+    }
+  ]
+}

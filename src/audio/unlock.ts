@@ -20,3 +20,17 @@ export function unlockAudio(): AudioContext | null {
   if (ctx.state !== 'running') void ctx.resume();
   return ctx;
 }
+
+/**
+ * Duerme el audio con la pestaña oculta (no gasta batería) y lo despierta al volver.
+ * Safari puede dejarlo parado tras una llamada u otra app: un toque lo reanuda.
+ */
+export function keepAudioAlive(ctx: AudioContext): void {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) void ctx.suspend();
+    else void ctx.resume();
+  });
+  window.addEventListener('pointerdown', () => {
+    if (ctx.state !== 'running' && !document.hidden) void ctx.resume();
+  });
+}

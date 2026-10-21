@@ -71,7 +71,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Unidades navales (la galera, en el muelle: dispara a los barcos y a la orilla; las de cada raza, con las razas)
 - [x] IA básica con dificultades (fácil, normal y difícil: economía, casas, granjas, cuartel, edades, ejército, ataques y defensa; la dificultad se elige en el menú de escaramuza o con `?ia=`)
 - [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo)
-- [ ] Efectos de sonido y música básicos, con volumen
+- [x] Efectos de sonido y música básicos, con volumen (sintetizados con Web Audio desde `src/data/sounds.json` y `src/data/music.json`, sin archivos; volumen general, de efectos y de música en el menú)
 - [x] Menú de escaramuza contra la IA, con victoria y derrota (Valle, Prueba o un mapa aleatorio del generador con tamaño y semilla; rival fácil, normal, difícil o nadie; se gana por conquista)
 - [ ] Simulaciones IA vs IA de equilibrio
 
@@ -115,6 +115,7 @@ Siempre debe haber algo jugable desplegado.
 ## Pendiente de validar en iPad real
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] Audio tras el primer toque
+- [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
 - [ ] Guardado e IndexedDB tras reiniciar: guardar en la PWA instalada, cerrarla del todo, abrirla otra vez y "Continuar partida"; y que las partidas sigan ahí pasados unos días
 - [ ] Instalación como PWA y modo offline

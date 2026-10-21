@@ -1,0 +1,763 @@
+{
+  "sounds": [
+    {
+      "id": "boton",
+      "volume": 0.5,
+      "cooldown": 0.03,
+      "layers": [
+        {
+          "wave": "triangle",
+          "freq": 1400,
+          "freqEnd": 900,
+          "attack": 0.001,
+          "release": 0.04
+        },
+        {
+          "wave": "noise",
+          "attack": 0.001,
+          "release": 0.02,
+          "gain": 0.2,
+          "filter": {
+            "type": "highpass",
+            "freq": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "seleccion",
+      "volume": 0.45,
+      "cooldown": 0.08,
+      "layers": [
+        {
+          "wave": "triangle",
+          "freq": 660,
+          "attack": 0.002,
+          "release": 0.06
+        },
+        {
+          "wave": "triangle",
+          "freq": 990,
+          "delay": 0.05,
+          "attack": 0.002,
+          "release": 0.08
+        }
+      ]
+    },
+    {
+      "id": "orden",
+      "volume": 0.7,
+      "cooldown": 0.08,
+      "layers": [
+        {
+          "wave": "sine",
+          "freq": 330,
+          "freqEnd": 220,
+          "attack": 0.002,
+          "release": 0.09,
+          "gain": 0.6
+        },
+        {
+          "wave": "noise",
+          "attack": 0.001,
+          "release": 0.03,
+          "gain": 0.3,
+          "filter": {
+            "type": "bandpass",
+            "freq": 1200,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "orden-ataque",
+      "volume": 0.8,
+      "cooldown": 0.08,
+      "layers": [
+        {
+          "wave": "square",
+          "freq": 220,
+          "freqEnd": 165,
+          "attack": 0.002,
+          "release": 0.12,
+          "gain": 0.4,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1500
+          }
+        },
+        {
+          "wave": "noise",
+          "attack": 0.001,
+          "release": 0.05,
+          "gain": 0.4,
+          "filter": {
+            "type": "bandpass",
+            "freq": 2000,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "unidad-lista",
+      "volume": 0.7,
+      "cooldown": 0.3,
+      "layers": [
+        {
+          "wave": "sawtooth",
+          "freq": 220,
+          "attack": 0.03,
+          "hold": 0.12,
+          "release": 0.2,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1200
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 330,
+          "delay": 0.17,
+          "attack": 0.03,
+          "hold": 0.18,
+          "release": 0.35,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "edificio-listo",
+      "volume": 0.7,
+      "cooldown": 0.5,
+      "layers": [
+        {
+          "wave": "sine",
+          "freq": 523,
+          "attack": 0.002,
+          "release": 1.2,
+          "gain": 0.5
+        },
+        {
+          "wave": "sine",
+          "freq": 659,
+          "delay": 0.08,
+          "attack": 0.002,
+          "release": 1.1,
+          "gain": 0.4
+        },
+        {
+          "wave": "sine",
+          "freq": 784,
+          "delay": 0.16,
+          "attack": 0.002,
+          "release": 1,
+          "gain": 0.35
+        },
+        {
+          "wave": "sine",
+          "freq": 2093,
+          "delay": 0.16,
+          "attack": 0.002,
+          "release": 0.4,
+          "gain": 0.08
+        }
+      ]
+    },
+    {
+      "id": "colocar",
+      "volume": 0.6,
+      "cooldown": 0.1,
+      "layers": [
+        {
+          "wave": "noise",
+          "attack": 0.002,
+          "release": 0.15,
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "freq": 400
+          }
+        },
+        {
+          "wave": "sine",
+          "freq": 120,
+          "freqEnd": 60,
+          "attack": 0.002,
+          "release": 0.15,
+          "gain": 0.7
+        }
+      ]
+    },
+    {
+      "id": "investigacion",
+      "volume": 0.55,
+      "cooldown": 0.5,
+      "layers": [
+        {
+          "wave": "triangle",
+          "freq": 523,
+          "attack": 0.003,
+          "release": 0.25
+        },
+        {
+          "wave": "triangle",
+          "freq": 659,
+          "delay": 0.07,
+          "attack": 0.003,
+          "release": 0.25
+        },
+        {
+          "wave": "triangle",
+          "freq": 784,
+          "delay": 0.14,
+          "attack": 0.003,
+          "release": 0.25
+        },
+        {
+          "wave": "triangle",
+          "freq": 1046,
+          "delay": 0.21,
+          "attack": 0.003,
+          "release": 0.4
+        }
+      ]
+    },
+    {
+      "id": "edad",
+      "volume": 0.7,
+      "cooldown": 1,
+      "layers": [
+        {
+          "wave": "sawtooth",
+          "freq": 294,
+          "attack": 0.03,
+          "hold": 0.18,
+          "release": 0.1,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1800
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 440,
+          "delay": 0.25,
+          "attack": 0.03,
+          "hold": 0.18,
+          "release": 0.1,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1800
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 587,
+          "delay": 0.5,
+          "attack": 0.03,
+          "hold": 0.5,
+          "release": 0.6,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "freq": 2000
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 392,
+          "delay": 0.5,
+          "attack": 0.03,
+          "hold": 0.5,
+          "release": 0.6,
+          "gain": 0.35,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1600
+          }
+        }
+      ]
+    },
+    {
+      "id": "alarma",
+      "volume": 0.8,
+      "cooldown": 15,
+      "layers": [
+        {
+          "wave": "sawtooth",
+          "freq": 196,
+          "freqEnd": 185,
+          "attack": 0.05,
+          "hold": 0.45,
+          "release": 0.3,
+          "gain": 0.7,
+          "filter": {
+            "type": "lowpass",
+            "freq": 900
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 196,
+          "freqEnd": 185,
+          "delay": 0.9,
+          "attack": 0.05,
+          "hold": 0.45,
+          "release": 0.4,
+          "gain": 0.7,
+          "filter": {
+            "type": "lowpass",
+            "freq": 900
+          }
+        }
+      ]
+    },
+    {
+      "id": "victoria",
+      "volume": 0.8,
+      "cooldown": 2,
+      "layers": [
+        {
+          "wave": "sawtooth",
+          "freq": 294,
+          "attack": 0.02,
+          "hold": 0.15,
+          "release": 0.05,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "freq": 2000
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 370,
+          "delay": 0.2,
+          "attack": 0.02,
+          "hold": 0.15,
+          "release": 0.05,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "freq": 2000
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 440,
+          "delay": 0.4,
+          "attack": 0.02,
+          "hold": 0.15,
+          "release": 0.05,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "freq": 2000
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 587,
+          "delay": 0.6,
+          "attack": 0.02,
+          "hold": 0.8,
+          "release": 1.2,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "freq": 2200
+          }
+        },
+        {
+          "wave": "triangle",
+          "freq": 147,
+          "delay": 0.6,
+          "attack": 0.02,
+          "hold": 0.8,
+          "release": 1.2,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "derrota",
+      "volume": 0.8,
+      "cooldown": 2,
+      "layers": [
+        {
+          "wave": "sawtooth",
+          "freq": 294,
+          "attack": 0.03,
+          "hold": 0.25,
+          "release": 0.1,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1000
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 262,
+          "delay": 0.4,
+          "attack": 0.03,
+          "hold": 0.25,
+          "release": 0.1,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1000
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 233,
+          "delay": 0.8,
+          "attack": 0.03,
+          "hold": 0.25,
+          "release": 0.1,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "freq": 1000
+          }
+        },
+        {
+          "wave": "sawtooth",
+          "freq": 196,
+          "delay": 1.2,
+          "attack": 0.03,
+          "hold": 0.8,
+          "release": 1.5,
+          "gain": 0.45,
+          "filter": {
+            "type": "lowpass",
+            "freq": 900
+          }
+        },
+        {
+          "wave": "triangle",
+          "freq": 98,
+          "delay": 1.2,
+          "attack": 0.03,
+          "hold": 0.8,
+          "release": 1.5,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "espada",
+      "volume": 0.35,
+      "vary": 150,
+      "cooldown": 0.07,
+      "layers": [
+        {
+          "wave": "sine",
+          "freq": 2100,
+          "attack": 0.001,
+          "release": 0.18,
+          "gain": 0.4
+        },
+        {
+          "wave": "sine",
+          "freq": 3170,
+          "attack": 0.001,
+          "release": 0.14,
+          "gain": 0.3
+        },
+        {
+          "wave": "sine",
+          "freq": 4730,
+          "attack": 0.001,
+          "release": 0.1,
+          "gain": 0.25
+        },
+        {
+          "wave": "noise",
+          "attack": 0.001,
+          "release": 0.05,
+          "gain": 0.5,
+          "filter": {
+            "type": "highpass",
+            "freq": 4000
+          }
+        }
+      ]
+    },
+    {
+      "id": "lanza",
+      "volume": 0.45,
+      "vary": 120,
+      "cooldown": 0.07,
+      "layers": [
+        {
+          "wave": "noise",
+          "attack": 0.002,
+          "release": 0.07,
+          "gain": 0.8,
+          "filter": {
+            "type": "bandpass",
+            "freq": 900,
+            "q": 3
+          }
+        },
+        {
+          "wave": "sine",
+          "freq": 260,
+          "freqEnd": 140,
+          "attack": 0.002,
+          "release": 0.08,
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "golpe",
+      "volume": 1,
+      "vary": 100,
+      "cooldown": 0.07,
+      "layers": [
+        {
+          "wave": "noise",
+          "attack": 0.002,
+          "release": 0.06,
+          "gain": 0.8,
+          "filter": {
+            "type": "lowpass",
+            "freq": 700
+          }
+        },
+        {
+          "wave": "sine",
+          "freq": 180,
+          "freqEnd": 90,
+          "attack": 0.002,
+          "release": 0.07,
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "flecha",
+      "volume": 1,
+      "vary": 150,
+      "cooldown": 0.06,
+      "layers": [
+        {
+          "wave": "triangle",
+          "freq": 420,
+          "freqEnd": 300,
+          "attack": 0.001,
+          "release": 0.09,
+          "gain": 0.6
+        },
+        {
+          "wave": "noise",
+          "attack": 0.02,
+          "release": 0.18,
+          "gain": 1,
+          "filter": {
+            "type": "bandpass",
+            "freq": 2500,
+            "freqEnd": 900,
+            "q": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "golpe-edificio",
+      "volume": 0.8,
+      "vary": 100,
+      "cooldown": 0.08,
+      "layers": [
+        {
+          "wave": "noise",
+          "attack": 0.002,
+          "release": 0.12,
+          "gain": 0.9,
+          "filter": {
+            "type": "lowpass",
+            "freq": 500
+          }
+        },
+        {
+          "wave": "sine",
+          "freq": 110,
+          "freqEnd": 70,
+          "attack": 0.002,
+          "release": 0.14,
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "id": "muerte",
+      "volume": 1,
+      "vary": 200,
+      "cooldown": 0.1,
+      "layers": [
+        {
+          "wave": "sawtooth",
+          "freq": 200,
+          "freqEnd": 90,
+          "attack": 0.01,
+          "release": 0.35,
+          "gain": 0.5,
+          "filter": {
+            "type": "lowpass",
+            "freq": 700
+          }
+        },
+        {
+          "wave": "noise",
+          "delay": 0.25,
+          "attack": 0.002,
+          "release": 0.15,
+          "gain": 0.6,
+          "filter": {
+            "type": "lowpass",
+            "freq": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "derrumbe",
+      "volume": 0.7,
+      "cooldown": 0.3,
+      "layers": [
+        {
+          "wave": "noise",
+          "attack": 0.02,
+          "hold": 0.3,
+          "release": 1,
+          "gain": 1,
+          "filter": {
+            "type": "lowpass",
+            "freq": 900,
+            "freqEnd": 150
+          }
+        },
+        {
+          "wave": "sine",
+          "freq": 70,
+          "freqEnd": 40,
+          "attack": 0.01,
+          "release": 0.8,
+          "gain": 0.6
+        },
+        {
+          "wave": "noise",
+          "delay": 0.1,
+          "attack": 0.01,
+          "release": 0.4,
+          "gain": 0.3,
+          "filter": {
+            "type": "bandpass",
+            "freq": 2000,
+            "q": 1.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "talar",
+      "volume": 0.9,
+      "vary": 120,
+      "cooldown": 0.15,
+      "layers": [
+        {
+          "wave": "noise",
+          "attack": 0.001,
+          "release": 0.05,
+          "gain": 0.9,
+          "filter": {
+            "type": "bandpass",
+            "freq": 1100,
+            "q": 4
+          }
+        },
+        {
+          "wave": "sine",
+          "freq": 400,
+          "freqEnd": 250,
+          "attack": 0.001,
+          "release": 0.04,
+          "gain": 0.3
+        }
+      ]
+    },
+    {
+      "id": "picar",
+      "volume": 0.5,
+      "vary": 120,
+      "cooldown": 0.15,
+      "layers": [
+        {
+          "wave": "sine",
+          "freq": 2600,
+          "attack": 0.001,
+          "release": 0.09,
+          "gain": 0.4
+        },
+        {
+          "wave": "sine",
+          "freq": 3900,
+          "attack": 0.001,
+          "release": 0.06,
+          "gain": 0.3
+        },
+        {
+          "wave": "noise",
+          "attack": 0.001,
+          "release": 0.03,
+          "gain": 0.4,
+          "filter": {
+            "type": "highpass",
+            "freq": 3000
+          }
+        }
+      ]
+    }
+  ],
+  "triggers": {
+    "button": "boton",
+    "select": "seleccion",
+    "order": "orden",
+    "attackOrder": "orden-ataque",
+    "trained": "unidad-lista",
+    "built": "edificio-listo",
+    "placed": "colocar",
+    "researched": "investigacion",
+    "age": "edad",
+    "underAttack": "alarma",
+    "victory": "victoria",
+    "defeat": "derrota",
+    "death": "muerte",
+    "destroyed": "derrumbe",
+    "attack": {
+      "melee": "espada",
+      "ranged": "flecha",
+      "building": "golpe-edificio",
+      "kinds": {
+        "lancero": "lanza",
+        "aldeano": "golpe"
+      }
+    },
+    "gather": {
+      "madera": "talar",
+      "oro": "picar"
+    }
+  }
+}
