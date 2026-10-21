@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../sim/world';
 import { CATALOG, rulesFrom } from './catalog';
-import { MAP_FORMAT, MapError, mapToWorldOptions, parseMap } from './map-format';
+import {
+  MAP_FORMAT,
+  MAP_VERSION,
+  MapError,
+  mapToWorldOptions,
+  missionOf,
+  parseMap,
+} from './map-format';
 import prueba from './maps/prueba.json';
 
 function smallMap(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -127,10 +134,153 @@ describe('formato de mapa', () => {
       /solo los animales/,
     ],
     ['unidad encima de un árbol', { nodes: [{ kind: 'arbol', x: 1, y: 1 }] }, /encima de Nodo 0/],
-    ['versión futura', { version: 2 }, /más nueva/],
+    ['versión futura', { version: 3 }, /más nueva/],
     ['otro tipo de archivo', { format: 'otra-cosa' }, /format/],
   ])('rechaza: %s', (_, overrides, message) => {
     expect(() => parseMap(smallMap(overrides))).toThrow(MapError);
     expect(() => parseMap(smallMap(overrides))).toThrow(message);
+  });
+});
+
+/** Mapa pequeño con dos jugadores, centros urbanos, una región y objetivos (versión actual). */
+function missionMap(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return smallMap({
+    version: MAP_VERSION,
+    width: 12,
+    height: 12,
+    terrain: Array.from({ length: 12 }, () => 'hhhhhhhhhhhh'),
+    heights: Array.from({ length: 13 }, () => '1111111111111'),
+    players: [
+      { id: 1, name: 'Jugador', team: 'azul' },
+      { id: 2, name: 'Rival', team: 'rojo', ai: 'facil' },
+    ],
+    units: [{ owner: 1, kind: 'soldado', x: 1.5, y: 1.5 }],
+    buildings: [
+      { owner: 1, kind: 'centro-urbano', x: 1, y: 4 },
+      { owner: 2, kind: 'centro-urbano', x: 8, y: 8 },
+    ],
+    regions: [{ id: 'colina', name: 'La colina', x: 6, y: 1, width: 3, height: 2 }],
+    objectives: [
+      { id: 'cuartel', text: 'Construye un cuartel', type: 'build', kind: 'cuartel' },
+      { id: 'oro', text: 'Reúne 200 de oro', type: 'gather', resource: 'oro', amount: 200 },
+      { id: 'colina', text: 'Sube a la colina', type: 'reach', region: 'colina', optional: true },
+      {
+        id: 'centro',
+        text: 'Destruye su centro urbano',
+        type: 'destroy',
+        player: 2,
+        kind: 'centro-urbano',
+      },
+    ],
+    defeat: [
+      { type: 'timeLimit', minutes: 30 },
+      { type: 'lose', kind: 'centro-urbano' },
+    ],
+    ...overrides,
+  });
+}
+
+describe('misiones (formato de mapa v2)', () => {
+  it('un mapa de la versión 1 se convierte solo: sin autor, regiones ni objetivos', () => {
+    const map = parseMap(smallMap({ version: 1 }));
+    expect(map.version).toBe(MAP_VERSION);
+    expect(map.author).toBe('');
+    expect(map.regions).toEqual([]);
+    expect(map.objectives).toEqual([]);
+    expect(map.defeat).toEqual([]);
+    expect(map.players[0]?.ai).toBeNull();
+    expect(missionOf(map)).toBeNull();
+    expect(mapToWorldOptions(map, 1).mission).toBeNull();
+  });
+
+  it('lee regiones, objetivos y derrota, con sus valores por defecto', () => {
+    const map = parseMap(missionMap());
+    expect(map.players[1]?.ai).toBe('facil');
+    expect(map.objectives[0]).toMatchObject({ type: 'build', count: 1, optional: false });
+    expect(map.objectives[2]).toMatchObject({ type: 'reach', kind: null, optional: true });
+    expect(missionOf(map)).toMatchObject({ player: 1, regions: [{ id: 'colina' }] });
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.mission?.objectives).toHaveLength(4);
+    expect(world.mission?.done).toEqual([]);
+  });
+
+  it('ida y vuelta: una misión en JSON da lo mismo', () => {
+    const map = parseMap(missionMap());
+    expect(parseMap(JSON.parse(JSON.stringify(map)))).toEqual(map);
+  });
+
+  const objective = (o: Record<string, unknown>) => ({
+    objectives: [{ id: 'o', text: 'Objetivo', ...o }],
+  });
+  it.each([
+    [
+      'región fuera del mapa',
+      { regions: [{ id: 'r', name: 'R', x: 10, y: 0, width: 4, height: 1 }] },
+      /se sale del mapa/,
+    ],
+    [
+      'regiones repetidas',
+      {
+        regions: [
+          { id: 'r', name: 'R', x: 0, y: 0, width: 1, height: 1 },
+          { id: 'r', name: 'S', x: 1, y: 0, width: 1, height: 1 },
+        ],
+      },
+      /regiones con el mismo id/,
+    ],
+    ['id con mayúsculas', objective({ id: 'Malo', type: 'survive', minutes: 1 }), /minúsculas/],
+    [
+      'objetivos repetidos',
+      {
+        objectives: [
+          { id: 'a', text: 'A', type: 'survive', minutes: 1 },
+          { id: 'a', text: 'B', type: 'survive', minutes: 2 },
+        ],
+      },
+      /objetivos con el mismo id/,
+    ],
+    ['contra un jugador que no existe', objective({ type: 'conquer', player: 5 }), /Jugador 5/],
+    ['contra quien juega', objective({ type: 'conquer', player: 1 }), /contra quien juega/],
+    ['región desconocida', objective({ type: 'reach', region: 'rio' }), /Región "rio"/],
+    ['tipo de objetivo desconocido', objective({ type: 'bailar' }), /type/],
+    [
+      'destruir algo que no tiene al empezar',
+      objective({ type: 'destroy', player: 2, kind: 'cuartel' }),
+      /no empieza con ningún "cuartel"/,
+    ],
+    ['construir algo que no existe', objective({ type: 'build', kind: 'torre' }), /"torre"/],
+    [
+      'reunir un recurso que no existe',
+      objective({ type: 'gather', resource: 'plata', amount: 5 }),
+      /"plata"/,
+    ],
+    [
+      'llegar con una unidad que no existe',
+      objective({ type: 'reach', region: 'colina', kind: 'dragon' }),
+      /"dragon"/,
+    ],
+    [
+      'perder algo que no tiene',
+      { defeat: [{ type: 'lose', kind: 'cuartel' }] },
+      /quien juega no empieza con ningún "cuartel"/,
+    ],
+    [
+      'derrota sin objetivos',
+      { objectives: [], defeat: [{ type: 'timeLimit', minutes: 5 }] },
+      /ningún objetivo/,
+    ],
+    [
+      'dificultad de IA desconocida',
+      {
+        players: [
+          { id: 1, name: 'J', team: 'azul' },
+          { id: 2, name: 'R', team: 'rojo', ai: 'imposible' },
+        ],
+      },
+      /ai/,
+    ],
+  ])('rechaza: %s', (_, overrides, message) => {
+    expect(() => parseMap(missionMap(overrides))).toThrow(MapError);
+    expect(() => parseMap(missionMap(overrides))).toThrow(message);
   });
 });

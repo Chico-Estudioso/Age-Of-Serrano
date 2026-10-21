@@ -17,6 +17,15 @@ describe('mapas del juego', () => {
     }
   });
 
+  it('la misión de ejemplo tiene objetivos, derrota y un rival de la IA', () => {
+    const map = parseMap(MAPS['mision-ejemplo']);
+    expect(map.objectives.map((o) => o.type)).toEqual(['build', 'gather', 'destroy', 'reach']);
+    expect(map.defeat).toHaveLength(2);
+    expect(map.players.map((p) => p.ai)).toEqual([null, 'facil']);
+    const world = createWorld(mapToWorldOptions(map, 1), rules);
+    expect(world.mission?.player).toBe(1);
+  });
+
   it('el de por defecto es Valle', () => {
     expect(DEFAULT_MAP).toBe('valle');
     expect(DEFAULT_MAP in MAPS).toBe(true);

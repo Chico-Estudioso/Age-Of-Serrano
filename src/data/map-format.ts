@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { DIFFICULTIES, type Difficulty } from '../sim/ai';
+import type { MissionState } from '../sim/mission';
 import { isPassable, type MapState } from '../sim/terrain';
 import type { WorldOptions } from '../sim/world';
 import { type Catalog, CATALOG, rulesFrom } from './catalog';
@@ -8,10 +10,20 @@ import { TEAMS } from './teams';
 z.config(z.locales.es());
 
 export const MAP_FORMAT = 'age-of-serrano/mapa';
-export const MAP_VERSION = 1;
+export const MAP_VERSION = 2;
 
 /** Migraciones del formato de mapa: MAP_MIGRATIONS[n] convierte de n a n + 1. */
-export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {};
+export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
+  // v2: misiones. Los mapas de antes no tienen autor, regiones, objetivos ni derrota propia.
+  1: (doc) => ({ ...doc, author: '', regions: [], objectives: [], defeat: [] }),
+};
+
+/** Identificador de una región o un objetivo: minúsculas, números y guiones. */
+const IdSchema = z
+  .string()
+  .min(1)
+  .max(40)
+  .regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones');
 
 const PlayerSchema = z.object({
   id: z.number().int().min(1).max(8),
@@ -19,7 +31,67 @@ const PlayerSchema = z.object({
   team: z.string().min(1),
   /** Recursos al empezar; si no se dan, los de src/data/economy.json. */
   resources: z.record(z.string(), z.number().int().min(0)).optional(),
+  /** En una misión, la dificultad de la IA que lo maneja (null: nadie, o quien juega). */
+  ai: z
+    .enum(DIFFICULTIES as unknown as [Difficulty, ...Difficulty[]])
+    .nullable()
+    .default(null),
 });
+
+/** Zona rectangular con nombre: casillas enteras desde (x, y). */
+const RegionSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().min(1).max(40),
+    x: z.number().int().min(0),
+    y: z.number().int().min(0),
+    width: z.number().int().min(1),
+    height: z.number().int().min(1),
+  })
+  .strict();
+
+const ObjectiveBase = z.object({
+  id: IdSchema,
+  /** Lo que lee el jugador. */
+  text: z.string().min(1).max(120),
+  /** Secundario: no hace falta para ganar. */
+  optional: z.boolean().default(false),
+});
+
+/** Objetivo de una misión (los cumple el primer jugador, el que juega). */
+const ObjectiveSchema = z.discriminatedUnion('type', [
+  ObjectiveBase.extend({ type: z.literal('conquer'), player: z.number().int() }).strict(),
+  ObjectiveBase.extend({
+    type: z.literal('destroy'),
+    player: z.number().int(),
+    kind: z.string().min(1),
+  }).strict(),
+  ObjectiveBase.extend({
+    type: z.literal('build'),
+    kind: z.string().min(1),
+    count: z.number().int().min(1).max(100).default(1),
+  }).strict(),
+  ObjectiveBase.extend({
+    type: z.literal('gather'),
+    resource: z.string().min(1),
+    amount: z.number().int().min(1),
+  }).strict(),
+  ObjectiveBase.extend({
+    type: z.literal('reach'),
+    region: IdSchema,
+    kind: z.string().min(1).nullable().default(null),
+  }).strict(),
+  ObjectiveBase.extend({
+    type: z.literal('survive'),
+    minutes: z.number().positive().max(600),
+  }).strict(),
+]);
+
+/** Además de quedarse sin nada, cuándo se pierde la misión. */
+const DefeatSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('timeLimit'), minutes: z.number().positive().max(600) }).strict(),
+  z.object({ type: z.literal('lose'), kind: z.string().min(1) }).strict(),
+]);
 
 const UnitSpawnSchema = z.object({
   owner: z.number().int(),
@@ -50,6 +122,7 @@ export const MapFileSchema = z
     version: z.literal(MAP_VERSION),
     name: z.string().min(1).max(60),
     description: z.string().max(500).default(''),
+    author: z.string().max(60).default(''),
     width: z.number().int().min(8).max(256),
     height: z.number().int().min(8).max(256),
     /** `height` filas de `width` caracteres de terreno. */
@@ -62,6 +135,11 @@ export const MapFileSchema = z
     units: z.array(UnitSpawnSchema).default([]),
     buildings: z.array(BuildingSpawnSchema).default([]),
     nodes: z.array(NodeSpawnSchema).default([]),
+    /** Zonas con nombre (para los objetivos de llegar y, más adelante, los triggers). */
+    regions: z.array(RegionSchema).default([]),
+    /** Objetivos de la misión; sin ninguno, es un mapa libre y se gana conquistando. */
+    objectives: z.array(ObjectiveSchema).default([]),
+    defeat: z.array(DefeatSchema).default([]),
   })
   .superRefine((map, ctx) => {
     const issue = (message: string, path: (string | number)[]): void => {
@@ -96,6 +174,32 @@ export const MapFileSchema = z
     map.buildings.forEach((b, k) => {
       if (!ids.includes(b.owner)) {
         issue(`Jugador ${b.owner} desconocido`, ['buildings', k, 'owner']);
+      }
+    });
+    const regionIds = map.regions.map((r) => r.id);
+    if (new Set(regionIds).size !== regionIds.length) {
+      issue('Hay regiones con el mismo id', ['regions']);
+    }
+    map.regions.forEach((r, k) => {
+      if (r.x + r.width > map.width || r.y + r.height > map.height) {
+        issue(`La región "${r.id}" se sale del mapa`, ['regions', k]);
+      }
+    });
+    const objectiveIds = map.objectives.map((o) => o.id);
+    if (new Set(objectiveIds).size !== objectiveIds.length) {
+      issue('Hay objetivos con el mismo id', ['objectives']);
+    }
+    const self = map.players[0]?.id;
+    map.objectives.forEach((o, k) => {
+      if (o.type === 'conquer' || o.type === 'destroy') {
+        if (!ids.includes(o.player)) {
+          issue(`Jugador ${o.player} desconocido`, ['objectives', k, 'player']);
+        } else if (o.player === self) {
+          issue('El objetivo es contra quien juega la misión', ['objectives', k, 'player']);
+        }
+      }
+      if (o.type === 'reach' && !regionIds.includes(o.region)) {
+        issue(`Región "${o.region}" desconocida`, ['objectives', k, 'region']);
       }
     });
   });
@@ -216,8 +320,59 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
       if (other) problems.push(`Unidad ${k} (${u.kind}) encima de ${other}`);
     }
   });
+  checkMission(map, catalog, problems);
   if (problems.length > 0) throw new MapError('El mapa no es válido', problems);
   return map;
+}
+
+/** Lo que nombran los objetivos y la derrota existe y tiene sentido al empezar. */
+function checkMission(map: MapFile, catalog: Catalog, problems: string[]): void {
+  const self = map.players[0]?.id ?? 0;
+  const known = (kind: string) => Boolean(catalog.units[kind] ?? catalog.buildings[kind]);
+  const starts = (player: number, kind: string) =>
+    map.units.some((u) => u.owner === player && u.kind === kind) ||
+    map.buildings.some((b) => b.owner === player && b.kind === kind);
+  for (const o of map.objectives) {
+    const label = `Objetivo "${o.id}"`;
+    if (o.type === 'destroy') {
+      if (!known(o.kind)) problems.push(`${label}: tipo desconocido "${o.kind}"`);
+      else if (!starts(o.player, o.kind)) {
+        // Si no lo tiene al empezar, se daría por cumplido en el primer segundo.
+        problems.push(`${label}: el jugador ${o.player} no empieza con ningún "${o.kind}"`);
+      }
+    }
+    if (o.type === 'build' && !catalog.buildings[o.kind]) {
+      problems.push(`${label}: edificio desconocido "${o.kind}"`);
+    }
+    if (o.type === 'gather' && !catalog.resources.some((r) => r.id === o.resource)) {
+      problems.push(`${label}: recurso desconocido "${o.resource}"`);
+    }
+    if (o.type === 'reach' && o.kind !== null && !catalog.units[o.kind]) {
+      problems.push(`${label}: unidad desconocida "${o.kind}"`);
+    }
+  }
+  for (const d of map.defeat) {
+    if (d.type !== 'lose') continue;
+    if (!known(d.kind)) problems.push(`Derrota: tipo desconocido "${d.kind}"`);
+    else if (!starts(self, d.kind)) {
+      problems.push(`Derrota: quien juega no empieza con ningún "${d.kind}"`);
+    }
+  }
+  if (map.defeat.length > 0 && map.objectives.length === 0) {
+    problems.push('Hay condiciones de derrota pero ningún objetivo: no es una misión');
+  }
+}
+
+/** La misión del mapa, o null si es un mapa libre (sin objetivos). */
+export function missionOf(map: MapFile): Omit<MissionState, 'done'> | null {
+  const player = map.players[0]?.id;
+  if (map.objectives.length === 0 || player === undefined) return null;
+  return {
+    player,
+    objectives: map.objectives.map((o) => ({ ...o })),
+    defeat: map.defeat.map((d) => ({ ...d })),
+    regions: map.regions.map((r) => ({ ...r })),
+  };
 }
 
 export function toMapState(map: MapFile): MapState {
@@ -239,5 +394,6 @@ export function mapToWorldOptions(map: MapFile, seed: number): WorldOptions {
     buildings: map.buildings.map((b) => ({ ...b })),
     nodes: map.nodes.map((n) => ({ ...n })),
     fog: map.fog,
+    mission: missionOf(map),
   };
 }

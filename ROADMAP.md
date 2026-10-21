@@ -76,7 +76,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Simulaciones IA vs IA de equilibrio (`npm run balance`, informe en `docs/balance/informe.md` y conclusiones en `docs/BALANCE.md`; arreglados tres sesgos que daban ventaja a un lado del mapa y la difícil pasa a 3 cuarteles; el equilibrio entre razas, cuando lleguen las razas)
 
 ## Fase 5: Datos y editor de niveles (escritorio)
-- [ ] Formato de misión versionado + esquema + migraciones (amplía el formato de mapa de la Fase 1)
+- [x] Formato de misión versionado + esquema + migraciones (amplía el formato de mapa de la Fase 1: versión 2 con autor, IA por jugador, regiones, objetivos y condiciones de derrota; misión de ejemplo)
 - [ ] Editor: terreno y alturas, agua, objetos, regiones, jugadores, objetivos
 - [ ] Deshacer/rehacer, guardar/cargar, exportar/importar JSON
 - [ ] Probar misión desde el editor

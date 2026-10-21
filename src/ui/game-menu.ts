@@ -1,5 +1,7 @@
 import type { Volumes } from '../audio/volume';
+import type { ObjectiveLine } from '../game/mission-text';
 import { saveDetail, saveErrorText, type SaveInfo } from '../game/saves';
+import { objectiveList } from './objectives';
 
 export interface GameMenuCallbacks {
   /** Se ha abierto o cerrado el menú: mientras está abierto, la partida va en pausa. */
@@ -13,6 +15,8 @@ export interface GameMenuCallbacks {
   remove(id: string): Promise<void>;
   /** Han cambiado los volúmenes del sonido. */
   setVolumes(volumes: Volumes): void;
+  /** Los objetivos de la misión con su estado; vacío si es una partida libre. */
+  objectives?(): ObjectiveLine[];
 }
 
 const VOLUME_NAMES: Record<keyof Volumes, string> = {
@@ -32,6 +36,7 @@ export class GameMenu {
   private readonly saveButton: HTMLButtonElement;
   private readonly saves: HTMLUListElement;
   private readonly empty: HTMLElement;
+  private readonly goals: HTMLElement;
   private shown: SaveInfo[] = [];
   /** Partida a la que se le ha pulsado "Borrar" una vez: la segunda la borra. */
   private confirming: string | null = null;
@@ -72,6 +77,9 @@ export class GameMenu {
     this.saves.setAttribute('aria-labelledby', heading.id);
     this.empty = element('p', 'menu-empty');
     this.empty.textContent = 'No hay partidas guardadas.';
+    // Objetivos de la misión (se rellenan al abrir el menú).
+    this.goals = element('section', 'menu-objectives');
+    this.goals.hidden = true;
     const sound = element('h3');
     sound.id = 'menu-sound-title';
     sound.textContent = 'Sonido';
@@ -100,6 +108,7 @@ export class GameMenu {
       title,
       actions,
       this.status,
+      this.goals,
       sound,
       sliders,
       heading,
@@ -125,6 +134,7 @@ export class GameMenu {
     if (this.dialog.open) return;
     this.say(this.unavailable ? `No se pueden guardar partidas: ${this.unavailable}.` : '');
     this.saveButton.disabled = this.unavailable !== null;
+    this.renderObjectives();
     this.dialog.showModal();
     this.callbacks.onToggle(true);
     void this.refresh();
@@ -205,6 +215,15 @@ export class GameMenu {
     });
     this.saves.replaceChildren(...items);
     this.empty.hidden = items.length > 0;
+  }
+
+  private renderObjectives(): void {
+    const lines = this.callbacks.objectives?.() ?? [];
+    this.goals.hidden = lines.length === 0;
+    if (lines.length === 0) return;
+    const heading = element('h3');
+    heading.textContent = 'Objetivos';
+    this.goals.replaceChildren(heading, objectiveList(lines, 'Objetivos de la misión'));
   }
 
   private say(text: string): void {

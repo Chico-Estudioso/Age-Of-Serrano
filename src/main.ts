@@ -101,7 +101,10 @@ start.addEventListener('click', () => begin(() => loadId));
 // Escaramuza: lo elegido va a la dirección (?mapa=, &tamano=, &semilla=, &ia=) y empieza.
 const skirmish = new SkirmishMenu(
   document.body,
-  Object.entries(MAPS).map(([id, data]) => ({ id, name: (data as { name: string }).name })),
+  Object.entries(MAPS).map(([id, data]) => {
+    const map = data as { name: string; objectives?: unknown[] };
+    return { id, name: map.name, mission: (map.objectives?.length ?? 0) > 0 };
+  }),
   skirmishFrom(location.search),
   (choice) => {
     history.replaceState(null, '', skirmishUrl(location.href, choice));

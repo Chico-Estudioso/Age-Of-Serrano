@@ -1,6 +1,6 @@
 {
   "format": "age-of-serrano/mapa",
-  "version": 1,
+  "version": 2,
   "name": "Valle",
   "description": "Mapa de dos jugadores hecho con tools/maps/generate.ts: colinas, dos lagos con orilla, un camino entre las bases, bosques, minas de oro, arbustos de bayas, ciervos y cabras.",
   "width": 96,

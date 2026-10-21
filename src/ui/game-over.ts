@@ -43,9 +43,10 @@ export class GameOver {
     return this.dialog.open;
   }
 
-  show(outcome: Outcome): void {
+  /** `detail`: por qué (en una misión, lo que diga ella); si no, lo de la conquista. */
+  show(outcome: Outcome, detail?: string): void {
     this.title.textContent = TEXT[outcome].title;
-    this.detail.textContent = TEXT[outcome].detail;
+    this.detail.textContent = detail ?? TEXT[outcome].detail;
     this.dialog.dataset.outcome = outcome;
     if (!this.dialog.open) this.dialog.showModal();
   }
