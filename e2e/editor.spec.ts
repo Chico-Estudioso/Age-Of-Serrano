@@ -50,4 +50,58 @@ test.describe('editor de niveles', () => {
     await page.getByRole('button', { name: 'Salir' }).click();
     await expect(page.getByRole('button', { name: 'Toca para empezar' })).toBeVisible();
   });
+
+  test('pone, mueve y borra unidades, edificios y recursos', async ({ page }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:0,recursos:0');
+
+    // Escribir el nombre no cambia de herramienta: las letras van al nombre.
+    const name = page.locator('.editor-bar').getByLabel('Nombre');
+    await name.fill('');
+    await name.pressSequentially('Sabana 2');
+    await expect(name).toHaveValue('Sabana 2');
+    await name.press('Enter');
+    await expect(page.getByRole('radio', { name: 'Hierba (1)' })).toBeChecked();
+    const vp = page.viewportSize()!;
+    const cx = vp.width / 2;
+    const cy = vp.height / 2;
+
+    // Un centro urbano en el medio, del primer jugador.
+    await page.keyboard.press('p');
+    await expect(page.getByRole('radio', { name: 'Poner (P)' })).toBeChecked();
+    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await expect(page.getByLabel('Dueño')).toHaveValue('1');
+    await page.mouse.click(cx, cy);
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:1,recursos:0');
+
+    // Otro encima no se puede: lo dice y no lo pone.
+    await page.mouse.move(cx + 10, cy + 5);
+    await expect(page.locator('.editor-hint')).toContainText('No se puede poner ahí');
+    await page.mouse.click(cx + 10, cy + 5);
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:1,recursos:0');
+
+    // Un aldeano al lado y una fila de árboles arrastrando.
+    await page.getByLabel('Objeto').selectOption({ label: 'Aldeano' });
+    await page.mouse.click(cx + 250, cy);
+    await page.getByLabel('Objeto').selectOption({ label: 'Árbol' });
+    await expect(page.getByLabel('Dueño')).toBeDisabled();
+    await page.mouse.move(cx - 300, cy - 200);
+    await page.mouse.down();
+    await page.mouse.move(cx - 100, cy - 200, { steps: 8 });
+    await page.mouse.up();
+    await expect(editor).toHaveAttribute('data-objects', /^unidades:1,edificios:1,recursos:[3-9]$/);
+    await expect(page.getByRole('status')).toHaveText('El mapa está bien.');
+
+    // Mover el aldeano y luego borrarlo.
+    await page.keyboard.press('m');
+    await page.mouse.move(cx + 250, cy - 20);
+    await page.mouse.down();
+    await page.mouse.move(cx + 300, cy + 100, { steps: 5 });
+    await page.mouse.up();
+    await page.keyboard.press('x');
+    await page.mouse.click(cx + 300, cy + 80);
+    await expect(editor).toHaveAttribute('data-objects', /^unidades:0,edificios:1,recursos:/);
+  });
 });

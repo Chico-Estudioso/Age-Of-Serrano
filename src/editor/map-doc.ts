@@ -1,4 +1,12 @@
-import { MAP_FORMAT, MAP_VERSION, type MapFile } from '../data/map-format';
+import { type Catalog, CATALOG } from '../data/catalog';
+import {
+  MAP_FORMAT,
+  MAP_VERSION,
+  type MapFile,
+  type ObjectRef,
+  objectProblems,
+} from '../data/map-format';
+import type { Rules } from '../sim/rules';
 
 /** Lo más alto que puede estar una esquina (un dígito en el archivo). */
 const MAX_LEVEL = 9;
@@ -109,6 +117,104 @@ function editCorners(doc: MapFile, area: Area, change: (h: number) => number): M
     return chars.join('');
   });
   return changed ? { ...doc, heights } : doc;
+}
+
+/**
+ * Lo que se pone en el mapa: una unidad en un punto (sus pies), o un edificio
+ * o un nodo de recurso en su casilla de arriba (la de menor x e y).
+ */
+export type NewObject =
+  | { list: 'units' | 'buildings'; kind: string; owner: number; x: number; y: number }
+  | { list: 'nodes'; kind: string; x: number; y: number };
+
+/** Añade algo al final de su lista; devuelve el mapa nuevo y dónde ha quedado. */
+export function addObject(doc: MapFile, object: NewObject): { doc: MapFile; ref: ObjectRef } {
+  const { kind, x, y } = object;
+  if (object.list === 'nodes') {
+    return {
+      doc: { ...doc, nodes: [...doc.nodes, { kind, x, y }] },
+      ref: { list: 'nodes', index: doc.nodes.length },
+    };
+  }
+  const placed = { owner: object.owner, kind, x, y };
+  return object.list === 'units'
+    ? {
+        doc: { ...doc, units: [...doc.units, placed] },
+        ref: { list: 'units', index: doc.units.length },
+      }
+    : {
+        doc: { ...doc, buildings: [...doc.buildings, placed] },
+        ref: { list: 'buildings', index: doc.buildings.length },
+      };
+}
+
+/** Quita algo del mapa (lo que va detrás en su lista sube un puesto). */
+export function removeObject(doc: MapFile, ref: ObjectRef): MapFile {
+  return { ...doc, [ref.list]: doc[ref.list].filter((_, k) => k !== ref.index) };
+}
+
+/** Lleva algo a otro sitio: los pies de una unidad, o la casilla de arriba de lo demás. */
+export function moveObject(doc: MapFile, ref: ObjectRef, x: number, y: number): MapFile {
+  const item = doc[ref.list][ref.index];
+  if (!item || (item.x === x && item.y === y)) return doc;
+  return {
+    ...doc,
+    [ref.list]: doc[ref.list].map((o, k) => (k === ref.index ? { ...o, x, y } : o)),
+  };
+}
+
+/** Lo que es `ref` en el mapa, o null si ya no está. */
+export function objectOf(
+  doc: MapFile,
+  ref: ObjectRef,
+): { kind: string; owner: number | null; x: number; y: number } | null {
+  if (ref.list === 'nodes') {
+    const n = doc.nodes[ref.index];
+    return n ? { kind: n.kind, owner: null, x: n.x, y: n.y } : null;
+  }
+  const o = doc[ref.list][ref.index];
+  return o ? { kind: o.kind, owner: o.owner, x: o.x, y: o.y } : null;
+}
+
+/** Por qué `ref` está mal colocado en el mapa (o null si está bien). */
+export function objectProblem(
+  doc: MapFile,
+  ref: ObjectRef,
+  catalog: Catalog = CATALOG,
+  rules?: Rules,
+): string | null {
+  if (ref.list === 'buildings') {
+    const owner = doc.buildings[ref.index]?.owner;
+    if (!doc.players.some((p) => p.id === owner)) {
+      return 'Los edificios tienen que ser de un jugador';
+    }
+  }
+  const problem = objectProblems(doc, catalog, rules).find((p) =>
+    p.refs.some((r) => r.list === ref.list && r.index === ref.index),
+  );
+  return problem?.text ?? null;
+}
+
+/** Casilla de arriba de algo de `w` x `h` casillas centrado en el punto (x, y), como en el juego. */
+export function cornerFor(w: number, h: number, x: number, y: number): { x: number; y: number } {
+  return { x: Math.floor(x - w / 2 + 0.5), y: Math.floor(y - h / 2 + 0.5) };
+}
+
+/** Los pies de una unidad puesta en (x, y): a cuartos de casilla, dentro del mapa. */
+export function unitSpot(doc: MapFile, x: number, y: number): { x: number; y: number } {
+  const snap = (v: number, size: number) => clamp(Math.round(v * 4) / 4, 0, size - 0.25);
+  return { x: snap(x, doc.width), y: snap(y, doc.height) };
+}
+
+/** ¿Hay algo puesto en la zona o pegado a ella? (Lo que sube o baja al cambiar sus alturas.) */
+export function objectsNear(doc: MapFile, area: Area, catalog: Catalog = CATALOG): boolean {
+  const touches = (x: number, y: number, size: readonly [number, number] = [1, 1]) =>
+    x <= area.i1 + 1 && x + size[0] >= area.i0 && y <= area.j1 + 1 && y + size[1] >= area.j0;
+  return (
+    doc.units.some((u) => touches(Math.floor(u.x), Math.floor(u.y))) ||
+    doc.buildings.some((b) => touches(b.x, b.y, catalog.buildings[b.kind]?.size)) ||
+    doc.nodes.some((n) => touches(n.x, n.y, catalog.nodes[n.kind]?.size))
+  );
 }
 
 /** Une dos zonas en la que las contiene. */

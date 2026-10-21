@@ -255,11 +255,40 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
       }
     }
   }
-  const rules = rulesFrom(catalog);
+  for (const p of objectProblems(map, catalog)) problems.push(p.text);
+  checkMission(map, catalog, problems);
+  if (problems.length > 0) throw new MapError('El mapa no es válido', problems);
+  return map;
+}
+
+/** Algo colocado en el mapa: en qué lista está y en qué posición. */
+export interface ObjectRef {
+  list: 'units' | 'buildings' | 'nodes';
+  index: number;
+}
+
+/** Algo mal colocado y a qué afecta: lo que tiene el problema y, si pisa otra cosa, esa otra. */
+export interface ObjectProblem {
+  text: string;
+  refs: ObjectRef[];
+}
+
+/**
+ * Lo que está mal colocado en el mapa: tipos desconocidos, cosas que se salen,
+ * en un terreno que no les va o encima de otras. `rules`, para no rehacerlas
+ * en cada llamada (el editor lo mira a cada movimiento del ratón).
+ */
+export function objectProblems(
+  map: MapFile,
+  catalog: Catalog = CATALOG,
+  rules = rulesFrom(catalog),
+): ObjectProblem[] {
+  const problems: ObjectProblem[] = [];
   const state = toMapState(map);
   // Casillas ocupadas por edificios y nodos, con el nombre de lo que las ocupa.
-  const taken = new Map<number, string>();
+  const taken = new Map<number, { label: string; ref: ObjectRef }>();
   const occupy = (
+    ref: ObjectRef,
     label: string,
     size: readonly [number, number],
     x: number,
@@ -269,7 +298,7 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
   ): void => {
     const [w, h] = size;
     if (x < 0 || y < 0 || x + w > map.width || y + h > map.height) {
-      problems.push(`${label} se sale del mapa`);
+      problems.push({ text: `${label} se sale del mapa`, refs: [ref] });
       return;
     }
     for (let j = y; j < y + h; j++) {
@@ -282,47 +311,73 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
               ? terrain?.land
               : terrain?.water;
         if (terrain && !fits) {
-          problems.push(`${label} está sobre ${terrain.name.toLowerCase()} (${i}, ${j})`);
+          problems.push({
+            text: `${label} está sobre ${terrain.name.toLowerCase()} (${i}, ${j})`,
+            refs: [ref],
+          });
           return;
         }
         const other = taken.get(i + j * map.width);
         if (other) {
-          problems.push(`${label} pisa ${other} en (${i}, ${j})`);
+          problems.push({
+            text: `${label} pisa ${other.label} en (${i}, ${j})`,
+            refs: [ref, other.ref],
+          });
           return;
         }
       }
     }
     for (let j = y; j < y + h; j++) {
-      for (let i = x; i < x + w; i++) taken.set(i + j * map.width, label);
+      for (let i = x; i < x + w; i++) taken.set(i + j * map.width, { label, ref });
     }
   };
-  map.buildings.forEach((b, k) => {
+  map.buildings.forEach((b, index) => {
+    const ref: ObjectRef = { list: 'buildings', index };
     const type = catalog.buildings[b.kind];
-    if (!type) problems.push(`Edificio ${k}: tipo desconocido "${b.kind}"`);
-    else occupy(`Edificio ${k} (${b.kind})`, type.size, b.x, b.y, type.dock ? 'water' : 'build');
-  });
-  map.nodes.forEach((n, k) => {
-    const type = catalog.nodes[n.kind];
-    if (!type) problems.push(`Nodo ${k}: tipo desconocido "${n.kind}"`);
-    else occupy(`Nodo ${k} (${n.kind})`, type.size, n.x, n.y, type.water ? 'water' : 'land');
-  });
-  map.units.forEach((u, k) => {
-    const type = catalog.units[u.kind];
-    if (!type) problems.push(`Unidad ${k}: tipo desconocido "${u.kind}"`);
-    else if (u.owner === 0 && !type.animal) {
-      problems.push(
-        `Unidad ${k} (${u.kind}): solo los animales pueden ser de la naturaleza (dueño 0)`,
+    if (!type)
+      problems.push({ text: `Edificio ${index}: tipo desconocido "${b.kind}"`, refs: [ref] });
+    else {
+      occupy(
+        ref,
+        `Edificio ${index} (${b.kind})`,
+        type.size,
+        b.x,
+        b.y,
+        type.dock ? 'water' : 'build',
       );
-    } else if (unknownChars.size === 0 && !isPassable(state, rules, type.domain, u.x, u.y)) {
-      problems.push(`Unidad ${k} (${u.kind}) en terreno no transitable`);
-    } else {
-      const other = taken.get(Math.floor(u.x) + Math.floor(u.y) * map.width);
-      if (other) problems.push(`Unidad ${k} (${u.kind}) encima de ${other}`);
     }
   });
-  checkMission(map, catalog, problems);
-  if (problems.length > 0) throw new MapError('El mapa no es válido', problems);
-  return map;
+  map.nodes.forEach((n, index) => {
+    const ref: ObjectRef = { list: 'nodes', index };
+    const type = catalog.nodes[n.kind];
+    if (!type) problems.push({ text: `Nodo ${index}: tipo desconocido "${n.kind}"`, refs: [ref] });
+    else
+      occupy(ref, `Nodo ${index} (${n.kind})`, type.size, n.x, n.y, type.water ? 'water' : 'land');
+  });
+  map.units.forEach((u, index) => {
+    const ref: ObjectRef = { list: 'units', index };
+    const label = `Unidad ${index} (${u.kind})`;
+    const type = catalog.units[u.kind];
+    // Un terreno desconocido ya es un problema del mapa: no se mira si se puede pisar.
+    const known = Boolean(catalog.terrains[map.terrain[Math.floor(u.y)]?.[Math.floor(u.x)] ?? '']);
+    if (!type)
+      problems.push({ text: `Unidad ${index}: tipo desconocido "${u.kind}"`, refs: [ref] });
+    else if (u.x < 0 || u.y < 0 || u.x >= map.width || u.y >= map.height) {
+      problems.push({ text: `${label} está fuera del mapa`, refs: [ref] });
+    } else if (u.owner === 0 && !type.animal) {
+      problems.push({
+        text: `${label}: solo los animales pueden ser de la naturaleza (dueño 0)`,
+        refs: [ref],
+      });
+    } else if (known && !isPassable(state, rules, type.domain, u.x, u.y)) {
+      problems.push({ text: `${label} en terreno no transitable`, refs: [ref] });
+    } else {
+      const other = taken.get(Math.floor(u.x) + Math.floor(u.y) * map.width);
+      if (other)
+        problems.push({ text: `${label} encima de ${other.label}`, refs: [ref, other.ref] });
+    }
+  });
+  return problems;
 }
 
 /** Lo que nombran los objetivos y la derrota existe y tiene sentido al empezar. */

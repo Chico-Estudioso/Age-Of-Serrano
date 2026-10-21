@@ -5,7 +5,7 @@ El editor está dentro del juego y es solo para ordenador, con ratón y teclado.
 Se está haciendo por partes. Por ahora:
 
 - [x] Mapa nuevo, terreno, agua y alturas.
-- [ ] Unidades, edificios y recursos.
+- [x] Unidades, edificios y recursos.
 - [ ] Regiones, jugadores y objetivos.
 - [ ] Deshacer y rehacer, guardar y cargar, exportar e importar.
 - [ ] Probar la misión desde el editor.
@@ -15,8 +15,8 @@ Hasta que llegue guardar, lo hecho se pierde al salir.
 ## Pantalla
 
 - **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño, **"Mapa nuevo"** y **"Salir"** (vuelve a la portada).
-- **A la izquierda:** el pincel (qué pinta) y su tamaño.
-- **Abajo:** la casilla y la altura que hay bajo el ratón, y si el mapa tiene algún problema. Se comprueba con las mismas reglas que el juego; al pulsar en el aviso se ve la lista.
+- **A la izquierda:** el pincel (qué pinta) y su tamaño, las herramientas de objetos y qué se pone y de quién es.
+- **Abajo:** la casilla y la altura que hay bajo el ratón, por qué no se puede poner algo donde está el ratón (en rojo) y si el mapa tiene algún problema. Se comprueba con las mismas reglas que el juego; al pulsar en el aviso se ve la lista.
 
 ## Mapa nuevo
 
@@ -40,10 +40,36 @@ Empieza con dos jugadores, el azul y el rojo, y sin nada encima.
 
 El tamaño del pincel va de 1 x 1 a 7 x 7 casillas; se cambia en el panel o con **[** y **]**. El contorno blanco sobre el mapa enseña lo que va a pintar.
 
+Si se sube o se baja el suelo debajo de algo, sube o baja con él. Si se pinta agua o roca debajo de un edificio, el aviso de abajo lo dice.
+
+## Unidades, edificios y recursos
+
+| Herramienta | Tecla | Qué hace |
+|---|---|---|
+| Poner | P | Pone lo elegido en "Qué poner" donde está el ratón. Arrastrando, pone uno en cada casilla nueva: así se planta un bosque de una pasada |
+| Mover | M | Se coge algo con el clic y se suelta donde se quiera. Con **Escape** se deja donde estaba |
+| Borrar | X | Quita lo que hay bajo el ratón. Arrastrando, borra todo lo que toca |
+
+En **"Qué poner"** se elige:
+
+- **Objeto:** unidades (soldado, aldeano, barcos…), animales (ciervo, cabra), edificios (centro urbano, casa, cuartel…) y recursos (árbol, mina de oro, bayas, peces…).
+- **Dueño:** uno de los jugadores o la **Naturaleza**. Solo los animales pueden ser de la naturaleza (los salvajes y el ganado que aún no es de nadie); los edificios y las demás unidades son de un jugador. Los recursos no son de nadie.
+
+Mientras se pone o se mueve algo, se ve en transparente encima del mapa con sus casillas en **verde** si cabe ahí o en **rojo** si no. No se puede poner nada donde el juego no lo aceptaría:
+
+- los edificios, en lo que se puede construir (no en roca ni agua); el muelle, en el agua;
+- los recursos, en tierra; los peces, en el agua;
+- las unidades de tierra, donde se puede andar; los barcos, en el agua;
+- nada encima de un edificio o un recurso.
+
+Los edificios y los recursos se centran en el ratón como al construir en la partida; las unidades se ponen donde está el ratón, a cuartos de casilla, y puede haber varias en la misma casilla.
+
 ## Moverse
 
 | Acción | Cómo |
 |---|---|
-| Pintar | Clic izquierdo (y arrastrar) |
+| Pintar, poner, mover o borrar | Clic izquierdo (y arrastrar) |
 | Mover la vista | Clic derecho o central y arrastrar, o las flechas |
 | Zoom | Rueda del ratón |
+
+Mientras se escribe el nombre del mapa o se elige en una lista, las teclas no cambian de herramienta. **Intro** o un clic en el mapa terminan.
