@@ -92,4 +92,4 @@ Atajos de teclado:
 - Al ganar o perder sale "¡Victoria!" o "Derrota" con la partida en pausa: "Seguir mirando" (o Esc) la deja seguir y "Volver al inicio" vuelve a la portada.
 - Todos los botones miden al menos 44 puntos y respetan las zonas seguras del iPad.
 
-El editor de niveles es solo para ordenador y tiene sus propios atajos (Fase 5).
+El editor de niveles es solo para ordenador (botón "Editor de niveles" de la portada, si hay ratón). Sus controles están en `docs/EDITOR.md`: clic izquierdo pinta, clic derecho o central y arrastrar (o las flechas) mueve la vista, la rueda hace zoom, del 1 al 6 se eligen los terrenos, S, B y A suben, bajan y allanan, y [ y ] cambian el tamaño del pincel.

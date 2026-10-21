@@ -78,6 +78,9 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 5: Datos y editor de niveles (escritorio)
 - [x] Formato de misión versionado + esquema + migraciones (amplía el formato de mapa de la Fase 1: versión 2 con autor, IA por jugador, regiones, objetivos y condiciones de derrota; misión de ejemplo)
 - [ ] Editor: terreno y alturas, agua, objetos, regiones, jugadores, objetivos
+  - [x] Terreno, agua y alturas: botón "Editor de niveles" en la portada (escritorio), mapa nuevo, pinceles y problemas del mapa
+  - [ ] Objetos: unidades, edificios y recursos
+  - [ ] Regiones, jugadores y objetivos
 - [ ] Deshacer/rehacer, guardar/cargar, exportar/importar JSON
 - [ ] Probar misión desde el editor
 - [ ] Avisar al autor en cuanto se pueda empezar a crear con el editor (escribirá la historia con los guiños familiares)
