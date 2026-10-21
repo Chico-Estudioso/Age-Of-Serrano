@@ -9,6 +9,13 @@ import {
   toMapState,
 } from '../data/map-format';
 import { MAPS } from '../data/maps';
+import {
+  clearEditorTest,
+  readEditorTest,
+  saveEditorTest,
+  sessionStore,
+  testUrl,
+} from '../game/editor-test';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import type { PointerInput, WheelInput } from '../input/types';
@@ -153,8 +160,13 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   const history = new History(doc);
   /** Con qué id está guardado en el navegador (null: aún no se ha guardado). */
   let mapId: string | null = null;
-  /** El mapa tal como se guardó, se abrió o se empezó: si `doc` es otro, hay cambios sin guardar. */
-  let savedDoc = doc;
+  /**
+   * El mapa tal como se guardó, se abrió o se empezó: si `doc` es otro, hay
+   * cambios sin guardar (null: los hay seguro, como al volver de probarlo sin guardar).
+   */
+  let savedDoc: MapFile | null = doc;
+  /** Saliendo a propósito (a la portada o a probar): el navegador no tiene que preguntar. */
+  let leaving = false;
   // Si el navegador no deja guardar (modo privado de algunos), el resto del editor sigue.
   const store: Promise<MapStore | null> = openIndexedDbMaps().catch(() => null);
 
@@ -233,11 +245,12 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     onImport: (file) => void importMap(file),
     onExit: () => {
       if (!discardChanges()) return;
-      savedDoc = doc;
+      leaving = true;
       const url = new URL(location.href);
       url.searchParams.delete('editor');
       location.assign(url.href);
     },
+    onTest: testMap,
   });
   item = ui.item();
   const panel = new MissionPanel({
@@ -279,7 +292,24 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     if (panel.visible) panel.render(doc);
     report();
   }
-  load(doc);
+  // Al volver de probarlo, el mapa sigue como estaba (también lo que no se había guardado).
+  const storage = sessionStore();
+  const back = readEditorTest(storage);
+  if (storage && back) clearEditorTest(storage);
+  let restored = false;
+  if (back) {
+    try {
+      load(readMap(back.map), back.mapId);
+      if (!back.saved) {
+        savedDoc = null;
+        report();
+      }
+      restored = true;
+    } catch {
+      // Si no se entiende, se empieza con uno nuevo.
+    }
+  }
+  if (!restored) load(doc);
   app.renderer.on('resize', (width: number, height: number) => camera.resize(width, height));
 
   /** Punto del mapa bajo un punto de la pantalla, o null fuera del mapa. */
@@ -539,8 +569,30 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
 
   // Cerrar la pestaña con cambios sin guardar: el navegador pregunta.
   window.addEventListener('beforeunload', (e) => {
-    if (doc !== savedDoc) e.preventDefault();
+    if (!leaving && doc !== savedDoc) e.preventDefault();
   });
+
+  /**
+   * Probar el mapa: si el juego lo acepta, se deja en la sesión del navegador y
+   * se abre la portada para jugarlo; al salir de la partida se vuelve aquí con él.
+   */
+  function testMap(): void {
+    try {
+      parseMap(doc);
+    } catch (error) {
+      const problems = error instanceof MapError ? error.problems : [String(error)];
+      alert(`Para probarlo, antes hay que arreglar:\n- ${problems.join('\n- ')}`);
+      return;
+    }
+    const session = sessionStore();
+    if (!session) {
+      alert('Este navegador no deja probar el mapa.');
+      return;
+    }
+    saveEditorTest(session, { map: doc, mapId, saved: doc === savedDoc });
+    leaving = true;
+    location.assign(testUrl(location.href));
+  }
 
   /** Cambia el mapa (no el terreno): redibuja lo que haya cambiado y lo vuelve a comprobar. */
   function setDoc(next: MapFile): void {
@@ -753,6 +805,7 @@ interface UiCallbacks {
   onExport(): void;
   onImport(file: File): void;
   onExit(): void;
+  onTest(): void;
 }
 
 /** Lo que se puede poner, en grupos: [título, [lista, id, nombre][]]. */
@@ -837,12 +890,16 @@ function buildUi(
     if (fileMenu.open && !fileMenu.contains(e.target as Node)) fileMenu.open = false;
   });
 
+  const testButton = button('▶ Probar');
+  testButton.setAttribute('aria-label', 'Probar el mapa');
+  testButton.title = 'Jugar una partida en este mapa y volver al editor';
+  testButton.addEventListener('click', () => callbacks.onTest());
   const missionButton = button('Jugadores y misión');
   missionButton.setAttribute('aria-pressed', 'false');
   missionButton.addEventListener('click', () => callbacks.onMission());
   const exit = button('Salir');
   exit.addEventListener('click', () => callbacks.onExit());
-  bar.append(title, nameLabel, size, saved, undo, redo, fileMenu, missionButton, exit);
+  bar.append(title, nameLabel, size, saved, undo, redo, fileMenu, missionButton, testButton, exit);
 
   // Herramientas: un botón por terreno y los de alturas, con su tecla.
   const tools = element('aside', 'editor-tools');

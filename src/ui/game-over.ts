@@ -3,8 +3,10 @@ import type { Outcome } from '../sim/outcome';
 export interface GameOverCallbacks {
   /** Seguir mirando la partida (se quita la pausa). */
   onContinue(): void;
-  /** Volver a la portada. */
+  /** Volver a la portada (o al editor, si se está probando un mapa). */
   onExit(): void;
+  /** Lo que pone el botón de salir; si no, "Volver al inicio". */
+  exitLabel?: string;
 }
 
 const TEXT: Record<Outcome, { title: string; detail: string }> = {
@@ -28,7 +30,7 @@ export class GameOver {
     this.detail.className = 'game-over-detail';
     const keep = button('Seguir mirando');
     keep.addEventListener('click', () => this.dialog.close());
-    const exit = button('Volver al inicio');
+    const exit = button(callbacks.exitLabel ?? 'Volver al inicio');
     exit.addEventListener('click', () => callbacks.onExit());
     const actions = document.createElement('div');
     actions.className = 'menu-actions';

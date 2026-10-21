@@ -2,7 +2,7 @@ import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
 import { browserStorage, loadVolumes, saveVolumes } from '../audio/volume';
 import { AUDIO } from '../data/audio';
 import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
-import { mapToWorldOptions, parseMap } from '../data/map-format';
+import { type MapFile, mapToWorldOptions, parseMap } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import { edgePan, GestureRecognizer } from '../input/gestures';
@@ -34,6 +34,7 @@ import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
 import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
 import { withAi } from './ai-setup';
+import { editorUrl, TEST_MAP_ID } from './editor-test';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { type AudioView, GameAudio } from './game-audio';
@@ -76,6 +77,11 @@ export interface StartOptions {
   load?: SavedGame | null;
   /** Contexto de audio ya desbloqueado con el toque de empezar; sin él, la partida no suena. */
   audio?: AudioContext | null;
+  /**
+   * Mapa del editor que se está probando (ya validado): la partida es en él, con la
+   * IA que diga el propio mapa, y se sale de vuelta al editor.
+   */
+  test?: MapFile | null;
 }
 
 /**
@@ -90,9 +96,18 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   let mapInfo: { id: string; name: string };
   // De qué va la misión, para contarlo al empezar (no al cargar una partida guardada).
   let briefing: Omit<MissionBriefing, 'objectives' | 'defeat'> | null = null;
+  const test = load ? null : (options.test ?? null);
   if (load) {
     created = loadSavedWorld(load, rules);
     mapInfo = { id: load.mapId, name: load.name };
+  } else if (test) {
+    // Probar un mapa del editor: tal como está, también quién lleva la IA.
+    const setup = mapToWorldOptions(test, 2026);
+    created = createWorld(setup, rules);
+    mapInfo = { id: TEST_MAP_ID, name: test.name };
+    if (setup.mission) {
+      briefing = { name: test.name, description: test.description, author: test.author };
+    }
   } else {
     // La escaramuza que pide la dirección: el mapa (fijo o aleatorio) y la IA del rival.
     const choice = skirmishFrom(location.search);
@@ -308,6 +323,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         saveVolumes(browserStorage(), v);
       },
       objectives: () => objectiveLines(session.world.mission),
+      ...(test
+        ? {
+            leave: {
+              label: 'Volver al editor',
+              run: () => location.assign(editorUrl(location.href)),
+            },
+          }
+        : {}),
     },
     saves.problem,
     volumes,
@@ -320,7 +343,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       host.dataset.paused = String(session.paused);
       sound?.resumeMusic();
     },
-    onExit: () => location.assign(loadUrl(location.href, null)),
+    onExit: () => location.assign(test ? editorUrl(location.href) : loadUrl(location.href, null)),
+    ...(test ? { exitLabel: 'Volver al editor' } : {}),
   });
   let outcomeShown = false;
   // Misión: avisos al cumplir un objetivo y, en una partida nueva, su pantalla al empezar.

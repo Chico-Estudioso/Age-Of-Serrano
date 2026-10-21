@@ -82,8 +82,8 @@ Siempre debe haber algo jugable desplegado.
   - [x] Objetos: unidades, edificios y recursos (poner, mover y borrar, con dueño; no deja ponerlos donde el juego no los aceptaría)
   - [x] Regiones, jugadores y objetivos (panel "Jugadores y misión": datos del mapa, jugadores con color, IA y recursos, regiones dibujadas en el mapa, objetivos con su texto automático y condiciones de derrota)
 - [x] Deshacer/rehacer, guardar/cargar, exportar/importar JSON (Ctrl+Z / Ctrl+Y; mapas guardados en el navegador y abrir una copia de los del juego; avisa antes de perder cambios)
-- [ ] Probar misión desde el editor
-- [ ] Avisar al autor en cuanto se pueda empezar a crear con el editor (escribirá la historia con los guiños familiares)
+- [x] Probar misión desde el editor (botón "▶ Probar": una partida en el mapa tal como está, con su IA, y "Volver al editor" desde la pausa o el final, con los cambios sin guardar)
+- [x] Avisar al autor en cuanto se pueda empezar a crear con el editor (escribirá la historia con los guiños familiares). Avisado el 2026-10-21, con guardar, abrir y probar ya hechos
 
 ## Fase 6: Triggers, diálogos y cinemáticas
 - [ ] Triggers (eventos, condiciones, acciones) + editor visual
