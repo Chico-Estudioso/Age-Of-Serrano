@@ -33,6 +33,7 @@ test.describe('editor de niveles', () => {
     await expect(page.getByRole('radio', { name: '5 x 5' })).toBeChecked();
 
     // Mapa nuevo de arena, 32 x 32, a altura 3.
+    await page.locator('.editor-menu summary').click();
     await page.getByRole('button', { name: 'Mapa nuevo' }).click();
     const dialog = page.getByRole('dialog', { name: 'Mapa nuevo' });
     await dialog.getByLabel('Nombre').fill('Desierto');
@@ -40,7 +41,13 @@ test.describe('editor de niveles', () => {
     await dialog.getByLabel('Alto').selectOption('32');
     await dialog.getByLabel('Terreno').selectOption({ label: 'Arena' });
     await dialog.getByLabel('Altura').fill('3');
-    await dialog.getByRole('button', { name: 'Crear' }).click();
+    // Hay cambios sin guardar: pregunta antes de tirarlos.
+    const asked = page.waitForEvent('dialog');
+    const create = dialog.getByRole('button', { name: 'Crear' }).click();
+    const confirm = await asked;
+    expect(confirm.message()).toContain('cambios sin guardar');
+    await confirm.accept();
+    await create;
     await expect(dialog).toBeHidden();
     await expect(editor).toHaveAttribute('data-size', '32x32');
     await expect(editor).toHaveAttribute('data-terrain', 'a:1024');
@@ -162,5 +169,90 @@ test.describe('editor de niveles', () => {
       'jugadores:2,regiones:1,objetivos:2,derrota:0',
     );
     await expect(page.getByRole('status')).toHaveText('El mapa está bien.');
+  });
+
+  test('deshacer y rehacer, guardar y abrir, exportar e importar', async ({ page }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    const vp = page.viewportSize()!;
+    const cx = vp.width / 2;
+    const cy = vp.height / 2;
+    const undo = page.getByRole('button', { name: 'Deshacer' });
+    const redo = page.getByRole('button', { name: 'Rehacer' });
+    await expect(undo).toBeDisabled();
+
+    // Un trazo de agua es un paso; se deshace con el botón y se rehace con Ctrl+Y.
+    await page.keyboard.press('6');
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 150, cy, { steps: 6 });
+    await page.mouse.up();
+    const painted = await editor.getAttribute('data-terrain');
+    expect(painted).not.toBe('h:2304');
+    await undo.click();
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    await expect(redo).toBeEnabled();
+    await page.keyboard.press('Control+y');
+    await expect(editor).toHaveAttribute('data-terrain', painted!);
+
+    // Un árbol, y Ctrl+Z lo quita.
+    await page.keyboard.press('p');
+    await page.getByLabel('Objeto').selectOption({ label: 'Árbol' });
+    await page.mouse.click(cx - 200, cy - 100);
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:0,recursos:1');
+    await page.keyboard.press('Control+z');
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:0,recursos:0');
+    await page.keyboard.press('Control+y');
+
+    // Guardar con nombre y volver a abrirlo después de recargar.
+    const name = page.locator('.editor-bar').getByLabel('Nombre');
+    await name.fill('Charca');
+    await expect(page.locator('.editor-saved')).toHaveText('Sin guardar');
+    await page.keyboard.press('Control+s');
+    await expect(page.locator('.editor-saved')).toHaveText('Guardado');
+    await page.reload();
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    await page.locator('.editor-menu summary').click();
+    await page.getByRole('button', { name: 'Abrir…' }).click();
+    const open = page.getByRole('dialog', { name: 'Abrir mapa' });
+    await open.getByRole('button', { name: 'Abrir Charca' }).click();
+    await expect(open).toBeHidden();
+    await expect(editor).toHaveAttribute('data-terrain', painted!);
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:0,recursos:1');
+    await expect(name).toHaveValue('Charca');
+
+    // Exportar descarga el mapa en JSON.
+    await page.locator('.editor-menu summary').click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Exportar JSON' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('charca.json');
+    const exported = JSON.parse(
+      await (
+        await file.createReadStream()
+      )
+        .toArray()
+        .then((c) => Buffer.concat(c).toString('utf8')),
+    );
+    expect(exported).toMatchObject({ format: 'age-of-serrano/mapa', name: 'Charca' });
+
+    // Importar uno de 32 x 32.
+    exported.name = 'Importado';
+    exported.width = 32;
+    exported.height = 32;
+    exported.terrain = Array.from({ length: 32 }, () => 'a'.repeat(32));
+    exported.heights = Array.from({ length: 33 }, () => '2'.repeat(33));
+    exported.nodes = [];
+    await page.locator('.editor-menu input[type="file"]').setInputFiles({
+      name: 'importado.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(exported)),
+    });
+    await expect(editor).toHaveAttribute('data-size', '32x32');
+    await expect(editor).toHaveAttribute('data-terrain', 'a:1024');
+    await expect(name).toHaveValue('Importado');
+    await expect(undo).toBeDisabled();
   });
 });

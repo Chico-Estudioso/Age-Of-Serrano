@@ -7,16 +7,32 @@ Se está haciendo por partes. Por ahora:
 - [x] Mapa nuevo, terreno, agua y alturas.
 - [x] Unidades, edificios y recursos.
 - [x] Regiones, jugadores y objetivos.
-- [ ] Deshacer y rehacer, guardar y cargar, exportar e importar.
+- [x] Deshacer y rehacer, guardar y cargar, exportar e importar.
 - [ ] Probar la misión desde el editor.
 
-Hasta que llegue guardar, lo hecho se pierde al salir.
+Lo hecho se guarda en el navegador con **Archivo → Guardar** (Ctrl+S) y se puede llevar a otro ordenador con **Exportar JSON**.
 
 ## Pantalla
 
-- **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño, **"Jugadores y misión"** (abre y cierra el panel de la derecha), **"Mapa nuevo"** y **"Salir"** (vuelve a la portada).
+- **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño, si está **Guardado** o **Sin guardar**, **deshacer** (↶) y **rehacer** (↷), el menú **Archivo**, **"Jugadores y misión"** (abre y cierra el panel de la derecha) y **"Salir"** (vuelve a la portada).
 - **A la izquierda:** el pincel (qué pinta) y su tamaño, las herramientas de objetos y qué se pone y de quién es.
 - **Abajo:** la casilla y la altura que hay bajo el ratón, por qué no se puede poner algo donde está el ratón (en rojo) y si el mapa tiene algún problema. Se comprueba con las mismas reglas que el juego; al pulsar en el aviso se ve la lista.
+
+## Archivo, deshacer y rehacer
+
+| Qué | Cómo | Qué hace |
+|---|---|---|
+| Deshacer | ↶ o Ctrl+Z | Vuelve atrás un paso: un trazo de pincel, poner o mover algo, una región, lo escrito en un campo… |
+| Rehacer | ↷ o Ctrl+Y (o Ctrl+Mayús+Z) | Rehace lo deshecho |
+| Guardar | Archivo → Guardar, o Ctrl+S | Guarda el mapa **en este navegador**. La primera vez crea uno nuevo; después lo sobrescribe |
+| Abrir… | Archivo → Abrir… | Lista **tus mapas** (con su tamaño y cuándo se guardaron; también se pueden borrar) y los **mapas del juego**, que se abren como copia para hacer uno a partir de ellos |
+| Exportar JSON | Archivo → Exportar JSON | Descarga el mapa como archivo `.json`: el mismo formato que lee el juego ([`docs/MAP_FORMAT.md`](MAP_FORMAT.md)). Sirve de copia de seguridad y para llevarlo a otro ordenador |
+| Importar JSON… | Archivo → Importar JSON… | Abre un archivo `.json` de mapa. Si es de una versión anterior, se convierte solo; si no es un mapa, dice por qué |
+| Mapa nuevo | Archivo → Mapa nuevo | Ver abajo |
+
+Junto al nombre pone **Guardado** o **Sin guardar**. Si hay cambios sin guardar, el editor pregunta antes de abrir otro mapa, hacer uno nuevo o salir (y el navegador, antes de cerrar la pestaña).
+
+Lo guardado en el navegador se queda en ese navegador y en ese ordenador: para no perderlo, exporta de vez en cuando. Abrir, importar o hacer un mapa nuevo empieza el historial de deshacer de cero.
 
 ## Mapa nuevo
 

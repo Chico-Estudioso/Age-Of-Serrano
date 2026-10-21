@@ -879,8 +879,121 @@ body.started .version {
   cursor: pointer;
 }
 
-.editor-bar button:first-of-type {
+.editor-bar > button:first-of-type {
   margin-left: auto;
+}
+
+.editor-saved {
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.editor-unsaved {
+  color: #f0c08f;
+}
+
+.editor-bar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Menú Archivo: un desplegable debajo de su botón. */
+.editor-menu {
+  position: relative;
+}
+
+.editor-menu summary {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--accent-dark);
+  list-style: none;
+  cursor: pointer;
+}
+
+.editor-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.editor-menu summary::after {
+  content: ' ▾';
+}
+
+.editor-menu-items {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 12rem;
+  padding: 6px;
+  border: 2px solid #6b5d3f;
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.editor-menu-items button {
+  text-align: left;
+}
+
+/* Diálogo de abrir: lista de mapas con sus botones. */
+.editor-open {
+  width: min(32rem, 92vw);
+}
+
+.editor-open .menu-actions {
+  margin-top: 14px;
+}
+
+.editor-open h3 {
+  margin: 12px 0 6px;
+  font-size: 1rem;
+  color: var(--ink-dim);
+}
+
+.editor-maps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 40dvh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.editor-maps li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid #6b5d3f;
+  border-radius: 6px;
+}
+
+.editor-maps li > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.editor-maps small {
+  color: var(--ink-dim);
+}
+
+.editor-maps button,
+.editor-open .menu-actions button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 2px solid var(--ink-dim);
+  border-radius: 6px;
+  background: var(--accent-dark);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
 }
 
 .editor-tools {

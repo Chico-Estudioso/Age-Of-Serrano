@@ -81,7 +81,7 @@ Siempre debe haber algo jugable desplegado.
   - [x] Terreno, agua y alturas: botón "Editor de niveles" en la portada (escritorio), mapa nuevo, pinceles y problemas del mapa
   - [x] Objetos: unidades, edificios y recursos (poner, mover y borrar, con dueño; no deja ponerlos donde el juego no los aceptaría)
   - [x] Regiones, jugadores y objetivos (panel "Jugadores y misión": datos del mapa, jugadores con color, IA y recursos, regiones dibujadas en el mapa, objetivos con su texto automático y condiciones de derrota)
-- [ ] Deshacer/rehacer, guardar/cargar, exportar/importar JSON
+- [x] Deshacer/rehacer, guardar/cargar, exportar/importar JSON (Ctrl+Z / Ctrl+Y; mapas guardados en el navegador y abrir una copia de los del juego; avisa antes de perder cambios)
 - [ ] Probar misión desde el editor
 - [ ] Avisar al autor en cuanto se pueda empezar a crear con el editor (escribirá la historia con los guiños familiares)
 
