@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import { parseMap } from '../data/map-format';
+import { addObject, blankMap } from './map-doc';
+import { addObjective, addRegion } from './mission-doc';
+import {
+  addTrigger,
+  addVariable,
+  type MapTrigger,
+  moveTrigger,
+  newAction,
+  newCondition,
+  newEvent,
+  removeTrigger,
+  removeVariable,
+  setVariableValue,
+  triggerSummary,
+  updateTrigger,
+  variableName,
+} from './trigger-doc';
+
+/** Un mapa con un centro urbano por jugador y una región. */
+function doc() {
+  let map = blankMap({ name: 'Triggers', width: 16, height: 16, terrain: 'h', level: 1 });
+  map = addObject(map, { list: 'buildings', kind: 'centro-urbano', owner: 1, x: 1, y: 1 }).doc;
+  map = addObject(map, { list: 'buildings', kind: 'centro-urbano', owner: 2, x: 12, y: 12 }).doc;
+  return addRegion(map, { i0: 6, j0: 6, i1: 8, j1: 8 }).doc;
+}
+
+describe('variables del editor', () => {
+  it('los nombres pasan a minúsculas sin tildes ni signos, y no se repiten', () => {
+    expect(variableName('Oleadas Vencidas!')).toBe('oleadas-vencidas');
+    let map = addVariable(doc(), 'Oleadas');
+    expect(map.variables).toEqual({ oleadas: 0 });
+    expect(addVariable(map, 'oleadas')).toBe(map);
+    expect(addVariable(map, '¿?')).toBe(map);
+    map = setVariableValue(map, 'oleadas', 3);
+    expect(map.variables).toEqual({ oleadas: 3 });
+    expect(setVariableValue(map, 'otra', 1)).toBe(map);
+    expect(removeVariable(map, 'oleadas').variables).toEqual({});
+  });
+});
+
+describe('triggers del editor', () => {
+  it('añade, cambia, ordena y quita triggers, y el mapa sigue valiendo', () => {
+    let map = addTrigger(addTrigger(doc()));
+    expect(map.triggers.map((t) => [t.id, t.name])).toEqual([
+      ['trigger-1', 'Trigger 1'],
+      ['trigger-2', 'Trigger 2'],
+    ]);
+    const first = map.triggers[0]!;
+    map = updateTrigger(map, 0, {
+      ...first,
+      name: 'Bienvenida',
+      actions: [newAction(map, 'message')!],
+    });
+    expect(map.triggers[0]!.name).toBe('Bienvenida');
+    map = moveTrigger(map, 0, 1);
+    expect(map.triggers.map((t) => t.id)).toEqual(['trigger-2', 'trigger-1']);
+    expect(moveTrigger(map, 0, -1)).toBe(map);
+    expect(parseMap(map).triggers).toHaveLength(2);
+    expect(removeTrigger(map, 0).triggers.map((t) => t.id)).toEqual(['trigger-1']);
+  });
+
+  it('cada evento, condición y acción sale con lo más probable y el mapa sigue valiendo', () => {
+    let map = addObjective(addVariable(doc(), 'oleadas'), 'survive');
+    map = { ...map, objectives: map.objectives.map((o) => ({ ...o, hidden: true })) };
+    map = addTrigger(map);
+    const events = [
+      'start',
+      'time',
+      'enterRegion',
+      'unitDies',
+      'buildingBuilt',
+      'resource',
+      'variable',
+    ] as const;
+    const conditions = ['variable', 'count', 'resource'] as const;
+    const actions = [
+      'spawn',
+      'order',
+      'showObjective',
+      'message',
+      'setVariable',
+      'enableTrigger',
+      'victory',
+      'defeat',
+    ] as const;
+    const triggers: MapTrigger[] = events.map((type, k) => ({
+      ...map.triggers[0]!,
+      id: `t-${k}`,
+      event: newEvent(map, type)!,
+      conditions: conditions.map((c) => newCondition(map, c)!),
+      actions: actions.map((a) => newAction(map, a)!),
+    }));
+    map = { ...map, triggers };
+    // enableTrigger apunta al primer trigger que había: "trigger-1" ya no está; se cambia por uno que sí.
+    map = {
+      ...map,
+      triggers: map.triggers.map((t) => ({
+        ...t,
+        actions: t.actions.map((a) => (a.type === 'enableTrigger' ? { ...a, trigger: 't-0' } : a)),
+      })),
+    };
+    expect(parseMap(map).triggers).toHaveLength(events.length);
+  });
+
+  it('sin regiones, variables ni objetivos, lo que los necesita no se puede añadir', () => {
+    const map = blankMap({ name: 'Vacío', width: 16, height: 16, terrain: 'h', level: 1 });
+    expect(newEvent(map, 'enterRegion')).toBeNull();
+    expect(newEvent(map, 'variable')).toBeNull();
+    expect(newCondition(map, 'variable')).toBeNull();
+    expect(newAction(map, 'spawn')).toBeNull();
+    expect(newAction(map, 'showObjective')).toBeNull();
+    expect(newAction(map, 'enableTrigger')).toBeNull();
+    expect(newEvent(map, 'start')).toEqual({ type: 'start' });
+  });
+
+  it('un trigger en palabras', () => {
+    const map = addVariable(doc(), 'oleadas');
+    const trigger: MapTrigger = {
+      id: 'emboscada',
+      name: 'Emboscada',
+      enabled: true,
+      once: true,
+      event: { type: 'enterRegion', region: 'zona-1', player: 1, kind: 'soldado' },
+      conditions: [{ type: 'variable', name: 'oleadas', op: '=', value: 0 }],
+      actions: [
+        { type: 'spawn', player: 2, kind: 'soldado', count: 3, region: 'zona-1' },
+        { type: 'order', player: 2, kind: null, from: null, to: 'zona-1', attack: true },
+        { type: 'setVariable', name: 'oleadas', op: 'add', value: 1 },
+        { type: 'message', text: '¡Emboscada!' },
+      ],
+    };
+    expect(triggerSummary(map, trigger)).toBe(
+      'Cuando entre en Zona 1 soldado de Jugador, si oleadas = 0: crea 3 de soldado de Rival en Zona 1; ' +
+        'manda las unidades de Rival a Zona 1 atacando; suma 1 a oleadas; avisa "¡Emboscada!".',
+    );
+    expect(triggerSummary(map, { ...trigger, conditions: [], actions: [] })).toBe(
+      'Cuando entre en Zona 1 soldado de Jugador: no hace nada (falta alguna acción).',
+    );
+  });
+});

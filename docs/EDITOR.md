@@ -103,6 +103,23 @@ El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con cin
 
 Si algo no cuadra (un objetivo contra un jugador que se ha quitado, destruir algo que el rival no tiene al empezar…), el aviso de abajo lo dice.
 
+## Variables y triggers
+
+En el panel **"Jugadores y misión"**, los apartados **Variables** y **Triggers** dan vida a la misión: emboscadas, refuerzos, avisos, objetivos que aparecen a mitad de partida… Qué hace cada cosa, con detalle, está en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#triggers).
+
+- **Variables:** números que los triggers miran y cambian (por ejemplo, cuántas oleadas han llegado). Se escribe el nombre (se pasa solo a minúsculas sin tildes) y **"Añadir variable"**; después se elige con qué valor empieza.
+- **Triggers:** **"Añadir trigger"** crea uno nuevo. Cada uno tiene:
+  - su **nombre**, **↑** y **↓** para cambiar el orden (se miran de arriba abajo) y **Quitar**;
+  - **Activo al empezar** (si no, otro trigger lo tiene que activar) y **Solo una vez** (si no, salta cada vez que pase);
+  - **Cuando:** el evento (al empezar, a un tiempo, al entrar en una región, al morir una unidad, al acabar un edificio, al llegar a un recurso o al cumplirse una variable), con sus datos;
+  - **Si:** las condiciones que se tienen que cumplir además (una variable, cuántas unidades hay, cuánto tiene de un recurso). Sin ninguna, siempre;
+  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, cambiar una variable, activar o desactivar un trigger, ganar o perder).
+- Debajo del nombre, el trigger **en palabras** ("Cuando entre en El vado un soldado de Jugador, si oleadas = 0: crea 3 de soldado de Rival en El bosque…") para ver de un vistazo lo que hace.
+- Lo que no se puede en ese mapa sale apagado: por ejemplo, entrar en una región si no hay regiones, o cambiar una variable si no hay variables.
+- **Objetivos escondidos:** en "Objetivos", la casilla **Escondido** hace que no se vea ni cuente hasta que un trigger lo enseñe ("Enseñar un objetivo").
+
+Para ver si funcionan, **"▶ Probar"**: los triggers saltan en la partida igual que en una misión de verdad.
+
 ## Probar
 
 **"▶ Probar"** juega una partida en el mapa tal como está, sin tener que guardarlo antes:

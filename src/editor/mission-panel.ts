@@ -3,6 +3,8 @@ import type { MapFile } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { DIFFICULTIES, type Difficulty } from '../sim/ai';
 import { button, element, field, select } from './dom';
+import { triggerSummary } from './trigger-doc';
+import { triggerItems, variableItems } from './trigger-panel';
 import {
   addDefeat,
   addObjective,
@@ -46,6 +48,39 @@ const DIFFICULTY_NAMES: Record<Difficulty, string> = {
   dificil: 'Difícil',
 };
 
+/** Piezas del formulario del panel, para las partes que van en otro archivo (los triggers). */
+export interface PanelForm {
+  /** Un cambio que rehace el panel (listas, casillas, añadir y quitar). */
+  update(change: (doc: MapFile) => MapFile): void;
+  /** Un cambio al escribir: no rehace el panel. */
+  edit(change: (doc: MapFile) => MapFile): void;
+  choice(
+    parent: HTMLElement,
+    label: string,
+    options: readonly (readonly [string, string])[],
+    value: string,
+    key: string,
+    onChange: (value: string) => void,
+  ): void;
+  number(
+    parent: HTMLElement,
+    label: string,
+    value: number,
+    min: number,
+    max: number,
+    key: string,
+    onChange: (value: number) => void,
+  ): void;
+  check(
+    parent: HTMLElement,
+    label: string,
+    checked: boolean,
+    key: string,
+    onChange: (checked: boolean) => void,
+  ): void;
+  text(value: string, maxLength: number, key: string): HTMLInputElement;
+}
+
 interface PanelCallbacks {
   /** El mapa tal como está ahora (lo pueden haber cambiado otras herramientas). */
   current(): MapFile;
@@ -57,14 +92,31 @@ interface PanelCallbacks {
 }
 
 /**
- * Panel de la derecha: datos del mapa, jugadores, regiones, objetivos y
- * derrota. Se rehace al añadir o quitar algo y al cambiar una lista; al
+ * Panel de la derecha: datos del mapa, jugadores, regiones, objetivos,
+ * derrota, variables y triggers. Se rehace al añadir o quitar algo y al cambiar una lista; al
  * escribir, solo cambia el mapa (para no perder lo que se escribe).
  */
 export class MissionPanel {
   readonly root = element('aside', 'editor-mission');
   /** Qué secciones están abiertas (se mantienen al rehacer el panel). */
   private readonly open = new Set(['jugadores', 'objetivos']);
+  private readonly form: PanelForm = {
+    update: (change) => this.update(change),
+    edit: (change) => this.edit(change),
+    choice: (...args) => this.choice(...args),
+    number: (...args) => this.number(...args),
+    check: (parent, label, checked, key, onChange) => {
+      const box = element('input');
+      box.type = 'checkbox';
+      box.checked = checked;
+      box.dataset.key = key;
+      box.addEventListener('change', () => onChange(box.checked));
+      const wrap = element('label', 'editor-check');
+      wrap.append(box, document.createTextNode(label));
+      parent.append(wrap);
+    },
+    text,
+  };
 
   constructor(private readonly callbacks: PanelCallbacks) {
     this.root.setAttribute('aria-label', 'Jugadores y misión');
@@ -89,6 +141,12 @@ export class MissionPanel {
       this.section('regiones', `Regiones (${doc.regions.length})`, this.regions(doc)),
       this.section('objetivos', `Objetivos (${doc.objectives.length})`, this.objectives(doc)),
       this.section('derrota', `Derrota (${doc.defeat.length})`, this.defeat(doc)),
+      this.section(
+        'variables',
+        `Variables (${Object.keys(doc.variables).length})`,
+        variableItems(doc, this.form),
+      ),
+      this.section('triggers', `Triggers (${doc.triggers.length})`, triggerItems(doc, this.form)),
     );
     this.root.scrollTop = scroll;
     if (focused) this.focus(focused);
@@ -133,6 +191,11 @@ export class MissionPanel {
    * el panel: rehacerlo a medio clic se comería el clic.
    */
   private syncLabels(doc: MapFile): void {
+    // El resumen en palabras de cada trigger también nombra jugadores, regiones y mensajes.
+    doc.triggers.forEach((t, k) => {
+      const summary = this.root.querySelector<HTMLElement>(`[data-summary="${k}"]`);
+      if (summary) summary.textContent = triggerSummary(doc, t);
+    });
     doc.objectives.forEach((o, k) => {
       const input = this.root.querySelector<HTMLInputElement>(`[data-key="objetivo-${k}-texto"]`);
       if (input && input !== document.activeElement && input.value !== o.text) input.value = o.text;
@@ -336,7 +399,12 @@ export class MissionPanel {
     const remove = button('Quitar');
     remove.dataset.key = `${key}-quitar`;
     remove.addEventListener('click', () => this.update((d) => removeObjective(d, index)));
-    head.append(title, optionalLabel, remove);
+    head.append(title, optionalLabel);
+    // Escondido: no se ve ni cuenta hasta que un trigger lo enseña.
+    this.form.check(head, 'Escondido', o.hidden, `${key}-escondido`, (hidden) =>
+      set({ ...o, hidden }),
+    );
+    head.append(remove);
 
     const words = text(o.text, 120, `${key}-texto`);
     words.setAttribute('aria-label', `Texto del objetivo ${index + 1}`);

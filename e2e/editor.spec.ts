@@ -307,4 +307,39 @@ test.describe('editor de niveles', () => {
     await clicked;
     await expect(page.locator('body')).toHaveAttribute('data-scene', 'editor');
   });
+
+  test('un trigger con un mensaje: se escribe en el panel y salta al probar el mapa', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    const vp = page.viewportSize()!;
+    const cx = vp.width / 2;
+    const cy = vp.height / 2;
+    await page.keyboard.press('p');
+    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await page.mouse.click(cx - 200, cy);
+    await page.getByLabel('Dueño').selectOption('2');
+    await page.mouse.click(cx + 100, cy - 150);
+
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Triggers' }).click();
+    await panel.getByRole('button', { name: 'Añadir trigger' }).click();
+    await panel.getByLabel('Añadir acción').selectOption({ label: 'Mensaje' });
+    await panel.getByRole('button', { name: 'Añadir acción' }).click();
+    await panel.getByLabel('Mensaje de la acción 1 del trigger 1').fill('¡Bienvenidos al valle!');
+    await expect(panel.locator('.editor-summary')).toHaveText(
+      'Cuando empiece la partida: avisa "¡Bienvenidos al valle!".',
+    );
+    await expect(editor).toHaveAttribute('data-triggers', 'triggers:1,variables:0');
+    await expect(page.getByRole('status').first()).toHaveText('El mapa está bien.');
+
+    await page.getByRole('button', { name: 'Probar el mapa' }).click();
+    await page.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+    await expect(page.getByText('¡Bienvenidos al valle!')).toBeVisible();
+  });
 });
