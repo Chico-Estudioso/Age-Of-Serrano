@@ -1,0 +1,78 @@
+/**
+ * Probar un mapa desde el editor: el editor deja aquí el mapa que se está
+ * editando, la portada (`?probar`) empieza una partida con él, y al volver el
+ * editor lo recupera tal como estaba, con sus cambios sin guardar.
+ */
+export interface EditorTest {
+  /** El mapa (JSON del formato de mapa; se valida al usarlo). */
+  map: unknown;
+  /** Con qué id está guardado en el navegador, o null si no se ha guardado. */
+  mapId: string | null;
+  /** ¿Estaba guardado tal cual? Si no, el editor lo marca como "Sin guardar" al volver. */
+  saved: boolean;
+}
+
+/** Lo justo de `Storage` (sessionStorage en el navegador; un Map en los tests). */
+export type TestStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+const KEY = 'age-of-serrano:probar';
+
+/** Id del mapa en la partida (y en las partidas guardadas que salgan de una prueba). */
+export const TEST_MAP_ID = 'prueba-editor';
+
+/** La sesión del navegador, o null si no deja usarla. */
+export function sessionStore(): TestStorage | null {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveEditorTest(storage: TestStorage, test: EditorTest): void {
+  storage.setItem(KEY, JSON.stringify(test));
+}
+
+/** El mapa que se está probando, o null si no hay (o no se entiende). */
+export function readEditorTest(storage: TestStorage | null): EditorTest | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(storage?.getItem(KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+  if (typeof data !== 'object' || data === null || !('map' in data)) return null;
+  const test = data as Partial<EditorTest>;
+  return {
+    map: test.map,
+    mapId: typeof test.mapId === 'string' ? test.mapId : null,
+    saved: test.saved === true,
+  };
+}
+
+export function clearEditorTest(storage: TestStorage): void {
+  storage.removeItem(KEY);
+}
+
+/** La dirección de la portada para probar el mapa (sin editor ni partida que cargar). */
+export function testUrl(href: string): string {
+  const url = new URL(href);
+  url.searchParams.delete('editor');
+  url.searchParams.delete('cargar');
+  url.searchParams.set('probar', '');
+  return url.href;
+}
+
+/** La dirección del editor al volver de una prueba. */
+export function editorUrl(href: string): string {
+  const url = new URL(href);
+  url.searchParams.delete('probar');
+  url.searchParams.delete('cargar');
+  url.searchParams.set('editor', '');
+  return url.href;
+}
+
+/** ¿Pide la dirección probar un mapa del editor? */
+export function wantsTest(search: string): boolean {
+  return new URLSearchParams(search).has('probar');
+}

@@ -255,4 +255,56 @@ test.describe('editor de niveles', () => {
     await expect(name).toHaveValue('Importado');
     await expect(undo).toBeDisabled();
   });
+
+  test('probar el mapa: una partida en él y de vuelta al editor como estaba', async ({ page }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    const vp = page.viewportSize()!;
+    const cx = vp.width / 2;
+    const cy = vp.height / 2;
+
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+
+    // Un poco de agua y un centro urbano para cada jugador, sin guardar.
+    await page.keyboard.press('6');
+    await page.mouse.click(cx + 200, cy);
+    await expect(editor).toHaveAttribute('data-terrain', /p:9/);
+    await page.keyboard.press('p');
+    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await page.mouse.click(cx - 200, cy);
+    await page.getByLabel('Dueño').selectOption('2');
+    await page.mouse.click(cx, cy - 150);
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:2,recursos:0');
+    await expect(page.getByRole('status')).toHaveText('El mapa está bien.');
+
+    await page.getByRole('button', { name: 'Probar el mapa' }).click();
+    const start = page.getByRole('button', { name: 'Toca para probar el mapa' });
+    await expect(start).toBeVisible();
+    await start.click();
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+    await expect(page.locator('#game')).toHaveAttribute('data-map', 'prueba-editor');
+
+    // Desde la pausa se vuelve al editor con el mapa tal cual, sin guardar.
+    await page.getByRole('button', { name: 'Menú' }).click();
+    await page.getByRole('button', { name: 'Volver al editor' }).click();
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'editor');
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:2,recursos:0');
+    await expect(editor).toHaveAttribute('data-terrain', /p:9/);
+    await expect(page.locator('.editor-saved')).toHaveText('Sin guardar');
+
+    // Con un problema no se puede probar: dice qué hay que arreglar.
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Derrota' }).click();
+    await panel.getByRole('button', { name: 'Añadir derrota' }).click();
+    const asked = page.waitForEvent('dialog');
+    const clicked = page.getByRole('button', { name: 'Probar el mapa' }).click();
+    const alert = await asked;
+    expect(alert.message()).toContain('Para probarlo, antes hay que arreglar');
+    expect(alert.message()).toContain('ningún objetivo');
+    await alert.dismiss();
+    await clicked;
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'editor');
+  });
 });

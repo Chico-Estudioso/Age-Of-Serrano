@@ -1,5 +1,7 @@
 import './style.css';
 import { keepAudioAlive, unlockAudio } from './audio/unlock';
+import { type MapFile, MapError, parseMap } from './data/map-format';
+import { readEditorTest, sessionStore, wantsTest } from './game/editor-test';
 import { openIndexedDbSaves } from './game/idb-saves';
 import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
 import { skirmishFrom, skirmishUrl } from './game/skirmish';
@@ -50,10 +52,29 @@ function forget(why: string): void {
   history.replaceState(null, '', loadUrl(location.href, null));
 }
 
+// `?probar` (lo pone el botón "Probar" del editor): una partida en el mapa que se está editando.
+let testMap: MapFile | null = null;
+if (wantsTest(location.search)) {
+  const url = new URL(location.href);
+  url.searchParams.delete('probar');
+  try {
+    const test = readEditorTest(sessionStore());
+    if (!test) throw new MapError('No hay ningún mapa del editor que probar', []);
+    testMap = parseMap(test.map);
+    start.textContent = 'Toca para probar el mapa';
+  } catch (error) {
+    say(error instanceof MapError ? `${error.message.split(':')[0]}.` : String(error));
+    history.replaceState(null, '', url.href);
+  }
+}
+
 let starting = false;
 
-/** Empieza una partida nueva o, con `pick`, la guardada que diga. */
-function begin(pick: () => string | null): void {
+/**
+ * Empieza una partida nueva o, con `pick`, la guardada que diga. Con `test`,
+ * la nueva es en el mapa del editor que se está probando.
+ */
+function begin(pick: () => string | null, test: MapFile | null = null): void {
   if (starting) return;
   starting = true;
   // El audio se desbloquea dentro del propio toque (requisito de Safari).
@@ -72,7 +93,7 @@ function begin(pick: () => string | null): void {
       if (id) load = await (await saves).get(id);
       if (id && !load) throw new Error('ya no está guardada');
       body.classList.add('started');
-      await startGame(byId('game'), { saves, load, audio });
+      await startGame(byId('game'), { saves, load, audio, test: id ? null : test });
     } catch (error) {
       // Lo que falla al cargar falla antes de dibujar nada: se vuelve a la portada.
       if (!id) throw error;
@@ -96,7 +117,7 @@ function say(text: string): void {
   notice.hidden = false;
 }
 
-start.addEventListener('click', () => begin(() => loadId));
+start.addEventListener('click', () => begin(() => loadId, testMap));
 
 // Escaramuza: lo elegido va a la dirección (?mapa=, &tamano=, &semilla=, &ia=) y empieza.
 const skirmish = new SkirmishMenu(

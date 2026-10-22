@@ -8,13 +8,13 @@ Se está haciendo por partes. Por ahora:
 - [x] Unidades, edificios y recursos.
 - [x] Regiones, jugadores y objetivos.
 - [x] Deshacer y rehacer, guardar y cargar, exportar e importar.
-- [ ] Probar la misión desde el editor.
+- [x] Probar la misión desde el editor.
 
 Lo hecho se guarda en el navegador con **Archivo → Guardar** (Ctrl+S) y se puede llevar a otro ordenador con **Exportar JSON**.
 
 ## Pantalla
 
-- **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño, si está **Guardado** o **Sin guardar**, **deshacer** (↶) y **rehacer** (↷), el menú **Archivo**, **"Jugadores y misión"** (abre y cierra el panel de la derecha) y **"Salir"** (vuelve a la portada).
+- **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño, si está **Guardado** o **Sin guardar**, **deshacer** (↶) y **rehacer** (↷), el menú **Archivo**, **"Jugadores y misión"** (abre y cierra el panel de la derecha), **"▶ Probar"** y **"Salir"** (vuelve a la portada).
 - **A la izquierda:** el pincel (qué pinta) y su tamaño, las herramientas de objetos y qué se pone y de quién es.
 - **Abajo:** la casilla y la altura que hay bajo el ratón, por qué no se puede poner algo donde está el ratón (en rojo) y si el mapa tiene algún problema. Se comprueba con las mismas reglas que el juego; al pulsar en el aviso se ve la lista.
 
@@ -102,6 +102,14 @@ El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con cin
 - **Derrota:** además de quedarse sin nada, cuándo pierde quien juega: al llegar a un **límite de tiempo** o al **perder** todo lo de un tipo (el centro urbano, un héroe…).
 
 Si algo no cuadra (un objetivo contra un jugador que se ha quitado, destruir algo que el rival no tiene al empezar…), el aviso de abajo lo dice.
+
+## Probar
+
+**"▶ Probar"** juega una partida en el mapa tal como está, sin tener que guardarlo antes:
+
+1. Si el mapa tiene algún problema (los del aviso de abajo), dice cuáles hay que arreglar y no sigue.
+2. Si no, se abre la portada con **"Toca para probar el mapa"**. Al tocar empieza la partida. Juegas con el primer jugador y los demás llevan la IA que les hayas puesto en "Jugadores y misión". Si el mapa tiene objetivos, es una misión: sale su pantalla al empezar, los objetivos en el menú y su final.
+3. Para volver, **"Volver al editor"** en el menú de la partida (pausa) o en la pantalla del final. El mapa sigue como estaba, también lo que no estaba guardado.
 
 ## Moverse
 

@@ -17,6 +17,8 @@ export interface GameMenuCallbacks {
   setVolumes(volumes: Volumes): void;
   /** Los objetivos de la misión con su estado; vacío si es una partida libre. */
   objectives?(): ObjectiveLine[];
+  /** Un botón más para dejar la partida (al probar un mapa: "Volver al editor"). */
+  leave?: { label: string; run(): void };
 }
 
 const VOLUME_NAMES: Record<keyof Volumes, string> = {
@@ -68,6 +70,12 @@ export class GameMenu {
     this.saveButton.addEventListener('click', () => void this.save());
     const actions = element('div', 'menu-actions');
     actions.append(back, this.saveButton);
+    const leave = callbacks.leave;
+    if (leave) {
+      const leaveButton = button(leave.label);
+      leaveButton.addEventListener('click', () => leave.run());
+      actions.append(leaveButton);
+    }
     this.status = element('p', 'menu-status');
     this.status.setAttribute('role', 'status');
     const heading = element('h3');
