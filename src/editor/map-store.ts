@@ -33,15 +33,25 @@ export function newMapId(now: number, random: number): string {
   return `mapa-${now.toString(36)}-${Math.floor(random * 36 ** 4).toString(36)}`;
 }
 
-/** Nombre del archivo al exportar: el del mapa en minúsculas, sin tildes ni signos. */
-export function mapFileName(name: string): string {
+/** El nombre del mapa en minúsculas, sin tildes ni signos, para los archivos. */
+function fileSlug(name: string): string {
   const slug = name
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return `${slug || 'mapa'}.json`;
+  return slug || 'mapa';
+}
+
+/** Nombre del archivo al exportar: el del mapa en minúsculas, sin tildes ni signos. */
+export function mapFileName(name: string): string {
+  return `${fileSlug(name)}.json`;
+}
+
+/** Nombre del paquete (el mapa con sus voces y retratos). */
+export function packageFileName(name: string): string {
+  return `${fileSlug(name)}.zip`;
 }
 
 /** "48 x 48 · guardado el 21/10/26, 14:03" para la lista de mapas. */

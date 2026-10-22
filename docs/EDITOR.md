@@ -27,7 +27,8 @@ Lo hecho se guarda en el navegador con **Archivo → Guardar** (Ctrl+S) y se pue
 | Guardar | Archivo → Guardar, o Ctrl+S | Guarda el mapa **en este navegador**. La primera vez crea uno nuevo; después lo sobrescribe |
 | Abrir… | Archivo → Abrir… | Lista **tus mapas** (con su tamaño y cuándo se guardaron; también se pueden borrar) y los **mapas del juego**, que se abren como copia para hacer uno a partir de ellos |
 | Exportar JSON | Archivo → Exportar JSON | Descarga el mapa como archivo `.json`: el mismo formato que lee el juego ([`docs/MAP_FORMAT.md`](MAP_FORMAT.md)). Sirve de copia de seguridad y para llevarlo a otro ordenador |
-| Importar JSON… | Archivo → Importar JSON… | Abre un archivo `.json` de mapa. Si es de una versión anterior, se convierte solo; si no es un mapa, dice por qué |
+| Exportar paquete (ZIP) | Archivo → Exportar paquete (ZIP) | Descarga la misión **con sus voces y retratos** en un `.zip` (ver [Paquete de misión](#paquete-de-misión)) |
+| Importar… | Archivo → Importar… | Abre un mapa (`.json`) o un paquete (`.zip`). Si es de una versión anterior, se convierte solo; si no es un mapa, dice por qué |
 | Mapa nuevo | Archivo → Mapa nuevo | Ver abajo |
 
 Junto al nombre pone **Guardado** o **Sin guardar**. Si hay cambios sin guardar, el editor pregunta antes de abrir otro mapa, hacer uno nuevo o salir (y el navegador, antes de cerrar la pestaña).
@@ -109,13 +110,13 @@ En el panel **"Jugadores y misión"**, los apartados **Personajes** y **Diálogo
 
 - **Personajes:** se escribe el nombre y **"Añadir personaje"**. Cada uno tiene:
   - su **nombre**, que se puede cambiar cuando se quiera (las líneas lo nombran por su id, que sale del primer nombre y no cambia);
-  - su **retrato**: el de una unidad con un **color** de equipo, una **imagen** de pixel art (el archivo `public/retratos/<nombre>.png`) o ninguno.
+  - su **retrato**: el de una unidad con un **color** de equipo, una **imagen** de pixel art (el archivo `public/retratos/<nombre>.png`, o el PNG que se suba con **Subir**) o ninguno.
   - El **Narrador** ya viene con el juego y vale en cualquier mapa.
 - **Diálogos:** **"Añadir diálogo"** crea uno con una línea del narrador. Cada línea tiene:
   - **quién** la dice;
   - el **texto**;
   - la **voz**: el nombre de su archivo de audio. Vacía, la línea sale solo con el subtítulo. Gris, el nombre que se le sugiere;
-  - **● Grabar**, **▶** para escucharla y **Quitar línea**.
+  - **● Grabar**, **Subir** (una voz ya en `.m4a`), **▶** para escucharla y **Quitar línea**.
   - **"Añadir línea"** pone otra al final, del mismo personaje que la última.
 - Para que salga un diálogo, un trigger con la acción **"Diálogo"** (en "Haz"). Por ejemplo, "Al empezar" para la presentación, o "Entra en una región" para que hable un vigía.
 - Si se quita un personaje que habla en alguna línea, el aviso de abajo dice cuál hay que cambiar.
@@ -135,7 +136,18 @@ Las voces son opcionales: se puede escribir toda la misión y grabar después. E
    ```
 
    Deja cada una en `public/voces/<nombre>.m4a`: AAC mono a 64 kbit/s, con el volumen igualado y sin el silencio de los extremos (unos 8 KB por segundo). Las que ya están no se rehacen (`--force` para rehacerlas). Con `--map` (el JSON que exporta el editor, se puede repetir) dice qué líneas no tienen todavía su voz. Necesita [ffmpeg](https://ffmpeg.org/download.html) (en Windows, `winget install ffmpeg`; en macOS, `brew install ffmpeg`).
-5. **Escuchar:** con el juego en marcha (`npm run dev`), **▶** en la línea la reproduce. Las voces se suben a git con la PR de la misión.
+5. **Ponerlas en la misión**, de una de estas dos formas:
+   - **En el juego** (misiones que van con el juego): las de `public/voces/` se suben a git con la PR de la misión.
+   - **En el navegador** (sin tocar el repositorio): **Subir** en cada línea guarda su `.m4a` en este navegador. Para llevarla a otro, [el paquete](#paquete-de-misión).
+6. **Escuchar:** **▶** en la línea la reproduce (la subida al navegador o, si no, la del juego, con `npm run dev`).
+
+## Paquete de misión
+
+Un **paquete** es la misión en un solo `.zip`, con todo lo que necesita: sirve para pasársela a otra persona o llevarla a otro ordenador sin perder las voces.
+
+- **Exportar:** Archivo → **Exportar paquete (ZIP)**. Lleva `mapa.json` (el mismo que "Exportar JSON"), las voces de las líneas en `voces/` y los retratos dibujados en `retratos/`. Los toma de los subidos a este navegador o, si no, de los del juego. Si falta alguno, avisa: la misión va sin él (la línea sale con subtítulo, el personaje sin retrato).
+- **Importar:** Archivo → **Importar…** y el `.zip`. Abre el mapa y guarda sus voces y retratos en este navegador, donde los usa la partida (y "▶ Probar"). Si se rehízo el `.zip` con la carpeta dentro, vale igual; lo que no es del paquete se deja fuera y lo dice.
+- Las voces y retratos guardados en el navegador sirven para todos los mapas: una voz con el mismo nombre que una del juego la sustituye en ese navegador.
 
 ## Variables y triggers
 

@@ -16,6 +16,7 @@ import {
   sessionStore,
   testUrl,
 } from '../game/editor-test';
+import { type MediaStore, mediaType, openIndexedDbMedia } from '../game/media-store';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import type { PointerInput, WheelInput } from '../input/types';
@@ -52,10 +53,13 @@ import {
   mapFileName,
   newMapId,
   openIndexedDbMaps,
+  packageFileName,
 } from './map-store';
+import { buildPackage, readPackage } from './mission-package';
 import { MissionPanel } from './mission-panel';
 import { type Ghost, ObjectsLayer } from './objects-layer';
 import { RegionsLayer } from './regions-layer';
+import { isZip } from './zip';
 
 const BACKGROUND = 0x1b1f2a;
 /** Velocidad de la cámara con las flechas (px de pantalla/s). */
@@ -169,6 +173,8 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   let leaving = false;
   // Si el navegador no deja guardar (modo privado de algunos), el resto del editor sigue.
   const store: Promise<MapStore | null> = openIndexedDbMaps().catch(() => null);
+  // Y las voces y retratos que se suben o llegan en un paquete.
+  const media: Promise<MediaStore | null> = openIndexedDbMedia().catch(() => null);
 
   const app = new Application();
   await app.init({
@@ -242,6 +248,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     onSave: () => void save(),
     onOpen: () => void showOpen(),
     onExport: exportMap,
+    onExportPackage: () => void exportPackage(),
     onImport: (file) => void importMap(file),
     onExit: () => {
       if (!discardChanges()) return;
@@ -255,6 +262,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   item = ui.item();
   const panel = new MissionPanel({
     current: () => doc,
+    media: () => media,
     change: (next, key) => {
       setDoc(next);
       commit(key);
@@ -550,13 +558,63 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     download(blob, mapFileName(doc.name));
   }
 
+  /**
+   * Descarga el paquete de la misión: un ZIP con el mapa y las voces y
+   * retratos que use, de los subidos al navegador o de los del juego.
+   */
+  async function exportPackage(): Promise<void> {
+    const local = await media;
+    const find = async (path: string): Promise<Uint8Array | null> => {
+      const blob = await local?.get(path);
+      if (blob) return new Uint8Array(await blob.arrayBuffer());
+      const response = await fetch(path).catch(() => null);
+      return response?.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+    };
+    const { zip, missing } = await buildPackage(doc, find);
+    download(new Blob([zip as BlobPart], { type: 'application/zip' }), packageFileName(doc.name));
+    if (missing.length > 0) {
+      alert(
+        `El paquete va sin estos archivos (no están ni en el navegador ni en el juego):\n- ${missing.join('\n- ')}`,
+      );
+    }
+  }
+
+  /** Abre un mapa en JSON o un paquete (ZIP), cuyas voces y retratos se guardan en el navegador. */
   async function importMap(file: File): Promise<void> {
     if (!discardChanges()) return;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (isZip(bytes)) {
+      let pack: Awaited<ReturnType<typeof readPackage>>;
+      try {
+        pack = await readPackage(bytes);
+      } catch (error) {
+        alert(
+          `No se puede abrir "${file.name}": ${error instanceof Error ? error.message : error}.`,
+        );
+        return;
+      }
+      if (!openRaw(pack.map, null, file.name)) return;
+      const local = await media;
+      if (pack.media.length > 0 && !local) {
+        alert('Este navegador no deja guardar las voces y retratos del paquete: saldrá sin ellos.');
+        return;
+      }
+      for (const entry of pack.media) {
+        await local?.put(
+          entry.name,
+          new Blob([entry.data as BlobPart], { type: mediaType(entry.name) }),
+        );
+      }
+      if (pack.ignored.length > 0) {
+        alert(`Del paquete se han dejado fuera:\n- ${pack.ignored.join('\n- ')}`);
+      }
+      return;
+    }
     let raw: unknown;
     try {
-      raw = JSON.parse(await file.text());
+      raw = JSON.parse(new TextDecoder().decode(bytes));
     } catch {
-      alert(`No se puede abrir "${file.name}": no es un archivo JSON.`);
+      alert(`No se puede abrir "${file.name}": no es un mapa (JSON) ni un paquete (ZIP).`);
       return;
     }
     openRaw(raw, null, file.name);
@@ -798,6 +856,7 @@ interface UiCallbacks {
   onSave(): void;
   onOpen(): void;
   onExport(): void;
+  onExportPackage(): void;
   onImport(file: File): void;
   onExit(): void;
   onTest(): void;
@@ -851,7 +910,7 @@ function buildUi(
   redo.disabled = true;
   redo.addEventListener('click', () => callbacks.onRedo());
 
-  // Archivo: guardar en el navegador, abrir, exportar e importar JSON y mapa nuevo.
+  // Archivo: guardar en el navegador, abrir, exportar e importar (JSON o paquete) y mapa nuevo.
   const fileMenu = element('details', 'editor-menu');
   const fileSummary = element('summary');
   fileSummary.textContent = 'Archivo';
@@ -867,7 +926,7 @@ function buildUi(
   };
   const importInput = element('input');
   importInput.type = 'file';
-  importInput.accept = '.json,application/json';
+  importInput.accept = '.json,.zip,application/json,application/zip';
   importInput.hidden = true;
   importInput.addEventListener('change', () => {
     const file = importInput.files?.[0];
@@ -877,7 +936,10 @@ function buildUi(
   menuItem('Guardar', 'En este navegador (Ctrl+S)', () => callbacks.onSave());
   menuItem('Abrir…', 'Un mapa guardado o uno del juego', () => callbacks.onOpen());
   menuItem('Exportar JSON', 'Descargar el mapa como archivo', () => callbacks.onExport());
-  menuItem('Importar JSON…', 'Abrir un archivo de mapa', () => importInput.click());
+  menuItem('Exportar paquete (ZIP)', 'El mapa con sus voces y retratos', () =>
+    callbacks.onExportPackage(),
+  );
+  menuItem('Importar…', 'Abrir un mapa (JSON) o un paquete (ZIP)', () => importInput.click());
   menuItem('Mapa nuevo', 'Empezar otro mapa', () => dialog.showModal());
   fileMenu.append(fileSummary, menu, importInput);
   // Un clic fuera cierra el menú.

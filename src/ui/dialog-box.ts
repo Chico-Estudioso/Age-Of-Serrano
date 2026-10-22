@@ -76,6 +76,8 @@ export class DialogBox {
     this.box.hidden = line === null;
     if (!line) return;
     this.shown++;
+    // De dónde sale la voz (para los tests e2e): un archivo del juego, uno del navegador (blob:) o ninguno.
+    this.box.dataset.audio = line.audio ?? '';
     this.name.textContent = line.name;
     this.text.textContent = line.text;
     this.portrait.hidden = line.portrait === null;

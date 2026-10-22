@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { portraitImageUrl, voiceUrl } from '../data/characters';
+import { mediaPaths, portraitImageUrl, voiceUrl } from '../data/characters';
 import { dialogLines, readingTime } from './dialog-text';
 
 const script = {
@@ -43,5 +43,29 @@ describe('diálogos en la partida', () => {
     expect(voiceUrl('mision-1-intro-01')).toBe('voces/mision-1-intro-01.m4a');
     expect(voiceUrl(null)).toBeNull();
     expect(portraitImageUrl('abuela')).toBe('retratos/abuela.png');
+  });
+});
+
+describe('archivos de los diálogos', () => {
+  it('la voz de cada línea y el retrato dibujado de quien habla, sin repetir', () => {
+    const local = [
+      { id: 'abuela', name: 'Abuela', portrait: { image: 'abuela' } },
+      { id: 'vigia', name: 'Vigía', portrait: { unit: 'aldeano', team: 'azul' } },
+    ];
+    const dialogs = [
+      {
+        lines: [
+          { character: 'abuela', audio: 'a-01' },
+          { character: 'abuela', audio: null },
+          { character: 'vigia', audio: 'a-02' },
+          { character: 'narrador', audio: 'a-01' },
+        ],
+      },
+    ];
+    expect(mediaPaths(dialogs, local)).toEqual([
+      'retratos/abuela.png',
+      'voces/a-01.m4a',
+      'voces/a-02.m4a',
+    ]);
   });
 });

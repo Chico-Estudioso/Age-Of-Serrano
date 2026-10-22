@@ -1,0 +1,61 @@
+import { mediaPaths } from '../data/characters';
+import type { MapFile } from '../data/map-format';
+import { isMediaPath, looksLike } from '../game/media-store';
+import { makeZip, readZip, type ZipEntry } from './zip';
+
+/** El mapa dentro del paquete. Las voces van en `voces/` y los retratos en `retratos/`, como en `public/`. */
+export const PACKAGE_MAP = 'mapa.json';
+
+/**
+ * Hace el paquete de una misión: el mapa y las voces y retratos que use y
+ * encuentre `find` (en el navegador o en el juego). Devuelve también los que
+ * faltan: la misión va sin ellos (subtítulo, sin retrato).
+ */
+export async function buildPackage(
+  doc: MapFile,
+  find: (path: string) => Promise<Uint8Array | null>,
+): Promise<{ zip: Uint8Array; missing: string[] }> {
+  const json = new TextEncoder().encode(`${JSON.stringify(doc, null, 2)}\n`);
+  const entries: ZipEntry[] = [{ name: PACKAGE_MAP, data: json }];
+  const missing: string[] = [];
+  for (const path of mediaPaths(doc.dialogs, doc.characters)) {
+    const data = await find(path);
+    if (data && looksLike(path, data)) entries.push({ name: path, data });
+    else missing.push(path);
+  }
+  return { zip: makeZip(entries), missing };
+}
+
+/**
+ * Lee un paquete: el mapa (sin validar todavía) y sus voces y retratos. Si el
+ * ZIP se rehízo con la carpeta dentro (`mi-mision/mapa.json`), vale igual; lo
+ * que no es de un paquete se deja fuera.
+ */
+export async function readPackage(
+  bytes: Uint8Array,
+): Promise<{ map: unknown; media: ZipEntry[]; ignored: string[] }> {
+  const entries = await readZip(bytes);
+  const mapEntry = entries
+    .filter((e) => e.name === PACKAGE_MAP || e.name.endsWith(`/${PACKAGE_MAP}`))
+    .sort((a, b) => a.name.length - b.name.length)[0];
+  if (!mapEntry) throw new Error(`el paquete no tiene ${PACKAGE_MAP}`);
+  const root = mapEntry.name.slice(0, -PACKAGE_MAP.length);
+  let map: unknown;
+  try {
+    map = JSON.parse(new TextDecoder().decode(mapEntry.data));
+  } catch {
+    throw new Error(`${PACKAGE_MAP} no es JSON`);
+  }
+  const media: ZipEntry[] = [];
+  const ignored: string[] = [];
+  for (const entry of entries) {
+    if (entry === mapEntry) continue;
+    const path = entry.name.startsWith(root) ? entry.name.slice(root.length) : entry.name;
+    if (isMediaPath(path) && looksLike(path, entry.data)) {
+      media.push({ name: path, data: entry.data });
+    } else {
+      ignored.push(entry.name);
+    }
+  }
+  return { map, media, ignored };
+}

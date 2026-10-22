@@ -57,3 +57,22 @@ export function voiceUrl(audio: string | null): string | null {
 export function portraitImageUrl(image: string): string {
   return `retratos/${image}.png`;
 }
+
+/**
+ * Los archivos que necesitan unos diálogos: la voz de cada línea y el retrato
+ * dibujado de quien la dice (los personajes del mapa primero; si no, los del juego).
+ */
+export function mediaPaths(
+  dialogs: readonly { lines: readonly { character: string; audio: string | null }[] }[],
+  local: readonly Character[],
+  global: readonly Character[] = CHARACTERS,
+): string[] {
+  const paths = new Set<string>();
+  for (const line of dialogs.flatMap((d) => d.lines)) {
+    const portrait = findCharacter(line.character, local, global)?.portrait;
+    if (portrait && 'image' in portrait) paths.add(portraitImageUrl(portrait.image));
+    const voice = voiceUrl(line.audio);
+    if (voice) paths.add(voice);
+  }
+  return [...paths];
+}

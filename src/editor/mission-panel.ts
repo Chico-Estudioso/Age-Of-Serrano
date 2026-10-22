@@ -1,6 +1,7 @@
 import { CATALOG } from '../data/catalog';
 import type { MapFile } from '../data/map-format';
 import { TEAMS } from '../data/teams';
+import type { MediaStore } from '../game/media-store';
 import { DIFFICULTIES, type Difficulty } from '../sim/ai';
 import { button, element, field, select } from './dom';
 import { characterItems, dialogItems } from './dialog-panel';
@@ -53,6 +54,8 @@ const DIFFICULTY_NAMES: Record<Difficulty, string> = {
 export interface PanelForm {
   /** El mapa tal como está ahora (con lo escrito, que no rehace el panel). */
   current(): MapFile;
+  /** Las voces y retratos guardados en el navegador (null si no deja). */
+  media(): Promise<MediaStore | null>;
   /** Un cambio que rehace el panel (listas, casillas, añadir y quitar). */
   update(change: (doc: MapFile) => MapFile): void;
   /** Un cambio al escribir: no rehace el panel. */
@@ -87,6 +90,8 @@ export interface PanelForm {
 interface PanelCallbacks {
   /** El mapa tal como está ahora (lo pueden haber cambiado otras herramientas). */
   current(): MapFile;
+  /** Las voces y retratos guardados en el navegador (null si no deja). */
+  media(): Promise<MediaStore | null>;
   /**
    * El mapa ha cambiado desde el panel. `key`, al escribir: los cambios seguidos
    * en el mismo campo son un solo paso de deshacer.
@@ -106,6 +111,7 @@ export class MissionPanel {
   private readonly open = new Set(['jugadores', 'objetivos']);
   private readonly form: PanelForm = {
     current: () => this.callbacks.current(),
+    media: () => this.callbacks.media(),
     update: (change) => this.update(change),
     edit: (change) => this.edit(change),
     choice: (...args) => this.choice(...args),

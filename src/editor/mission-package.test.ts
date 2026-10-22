@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest';
+import { parseMap } from '../data/map-format';
+import { addCharacter, addDialog, updateCharacter, updateLine } from './dialog-doc';
+import { blankMap } from './map-doc';
+import { buildPackage, PACKAGE_MAP, readPackage } from './mission-package';
+import { makeZip, readZip } from './zip';
+
+const m4a = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20, 7]);
+const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 9]);
+const html = new TextEncoder().encode('<!doctype html><title>Age of Serrano</title>');
+
+function mission() {
+  let map = blankMap({ name: 'Misión 1', width: 16, height: 16, terrain: 'h', level: 1 });
+  map = addCharacter(addDialog(map), 'Abuela');
+  map = updateCharacter(map, 'abuela', { portrait: { image: 'abuela' } });
+  map = updateLine(map, 0, 0, { character: 'abuela', text: 'Hola', audio: 'mision-1-01' });
+  return addDialog(map);
+}
+
+describe('paquete de misión', () => {
+  it('lleva el mapa y las voces y retratos que encuentra; dice los que faltan', async () => {
+    const doc = updateLine(mission(), 1, 0, {
+      character: 'narrador',
+      text: 'Adiós',
+      audio: 'mision-1-02',
+    });
+    const files: Record<string, Uint8Array> = {
+      'retratos/abuela.png': png,
+      'voces/mision-1-01.m4a': m4a,
+      // Lo que devuelve un servidor cuando no está el archivo: no es una voz.
+      'voces/mision-1-02.m4a': html,
+    };
+    const { zip, missing } = await buildPackage(doc, async (path) => files[path] ?? null);
+    expect(missing).toEqual(['voces/mision-1-02.m4a']);
+    const names = (await readZip(zip)).map((e) => e.name);
+    expect(names).toEqual([PACKAGE_MAP, 'retratos/abuela.png', 'voces/mision-1-01.m4a']);
+
+    const read = await readPackage(zip);
+    expect(parseMap(read.map)).toEqual(parseMap(doc));
+    expect(read.media).toEqual([
+      { name: 'retratos/abuela.png', data: png },
+      { name: 'voces/mision-1-01.m4a', data: m4a },
+    ]);
+    expect(read.ignored).toEqual([]);
+  });
+
+  it('vale un paquete rehecho con su carpeta dentro, y deja fuera lo que no es suyo', async () => {
+    const json = new TextEncoder().encode(JSON.stringify(mission()));
+    const zip = makeZip([
+      { name: 'mi-mision/mapa.json', data: json },
+      { name: 'mi-mision/voces/mision-1-01.m4a', data: m4a },
+      { name: 'mi-mision/voces/Mal Nombre.m4a', data: m4a },
+      { name: 'mi-mision/voces/falsa.m4a', data: png },
+      { name: '__MACOSX/mi-mision/._mapa.json', data: json },
+    ]);
+    const read = await readPackage(zip);
+    expect(read.media.map((e) => e.name)).toEqual(['voces/mision-1-01.m4a']);
+    expect(read.ignored).toEqual([
+      'mi-mision/voces/Mal Nombre.m4a',
+      'mi-mision/voces/falsa.m4a',
+      '__MACOSX/mi-mision/._mapa.json',
+    ]);
+  });
+
+  it('sin mapa.json, o si no es JSON, no es un paquete', async () => {
+    await expect(readPackage(makeZip([{ name: 'voces/a.m4a', data: m4a }]))).rejects.toThrow(
+      'el paquete no tiene mapa.json',
+    );
+    await expect(readPackage(makeZip([{ name: PACKAGE_MAP, data: html }]))).rejects.toThrow(
+      'mapa.json no es JSON',
+    );
+  });
+});
