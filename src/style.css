@@ -1229,6 +1229,27 @@ body.started .version {
   margin: 0;
 }
 
+/* Triggers: cada uno con su "Cuando", "Si" y "Haz". */
+.editor-trigger h4 {
+  margin: 6px 0 0;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.editor-summary {
+  margin: 0;
+  font-style: italic;
+}
+
+.editor-row-box {
+  padding: 4px 0 4px 8px;
+  border-left: 3px solid #6b5d3f;
+}
+
+.editor-row-box > button {
+  align-self: flex-end;
+}
+
 .editor-bar button[aria-pressed='true'] {
   background: var(--accent);
   color: var(--bg);

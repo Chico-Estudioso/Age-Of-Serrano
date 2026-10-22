@@ -86,9 +86,9 @@ Siempre debe haber algo jugable desplegado.
 - [x] Avisar al autor en cuanto se pueda empezar a crear con el editor (escribirá la historia con los guiños familiares). Avisado el 2026-10-21, con guardar, abrir y probar ya hechos
 
 ## Fase 6: Triggers, diálogos y cinemáticas
-- [ ] Triggers (eventos, condiciones, acciones) + editor visual
+- [x] Triggers (eventos, condiciones, acciones) + editor visual
   - [x] Motor de triggers en la simulación: formato de mapa v3 con variables y triggers (eventos de inicio, tiempo, entrar en región, morir, edificio acabado, recurso y variable; condiciones; acciones de crear unidades, dar órdenes, enseñar objetivo, mensaje, variables, activar triggers y victoria o derrota), deterministas y guardados con la partida
-  - [ ] Editor visual de triggers
+  - [x] Editor visual de triggers (apartados Variables y Triggers del panel "Jugadores y misión": Cuando, Si y Haz con sus datos, orden, el trigger en palabras y objetivos escondidos)
 - [ ] Diálogos con retrato, texto y audio
 - [ ] Exportar/importar misión en paquete con sus audios
 - [ ] Cinemáticas con línea de tiempo en el editor

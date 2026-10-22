@@ -1216,6 +1216,7 @@ function buildUi(
       root.dataset.size = `${doc.width}x${doc.height}`;
       root.dataset.objects = `unidades:${doc.units.length},edificios:${doc.buildings.length},recursos:${doc.nodes.length}`;
       root.dataset.mission = `jugadores:${doc.players.length},regiones:${doc.regions.length},objetivos:${doc.objectives.length},derrota:${doc.defeat.length}`;
+      root.dataset.triggers = `triggers:${doc.triggers.length},variables:${Object.keys(doc.variables).length}`;
     },
     toolForKey(key: string): string | null {
       return toolKeys.get(key.toLowerCase()) ?? null;
