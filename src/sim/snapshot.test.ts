@@ -219,4 +219,24 @@ describe('guardar y cargar el estado', () => {
     expect(world.script).toBeNull();
     expect(world.mission!.objectives[0]!.hidden).toBe(false);
   });
+
+  it('una partida de la versión 14 se carga con los triggers sin diálogos', () => {
+    const old: Record<string, unknown> = { ...serializeWorld(newWorld()).world };
+    old.script = {
+      player: 1,
+      triggers: [],
+      variables: {},
+      regions: [],
+      messages: [],
+      result: null,
+      commands: [],
+      events: [],
+    };
+    const v14 = {
+      format: 'age-of-serrano/partida',
+      version: 14,
+      world: old,
+    } as unknown as WorldSnapshot;
+    expect(restoreWorld(v14).script).toMatchObject({ characters: [], dialogs: [], said: [] });
+  });
 });

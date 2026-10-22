@@ -90,6 +90,8 @@ Siempre debe haber algo jugable desplegado.
   - [x] Motor de triggers en la simulación: formato de mapa v3 con variables y triggers (eventos de inicio, tiempo, entrar en región, morir, edificio acabado, recurso y variable; condiciones; acciones de crear unidades, dar órdenes, enseñar objetivo, mensaje, variables, activar triggers y victoria o derrota), deterministas y guardados con la partida
   - [x] Editor visual de triggers (apartados Variables y Triggers del panel "Jugadores y misión": Cuando, Si y Haz con sus datos, orden, el trigger en palabras y objetivos escondidos)
 - [ ] Diálogos con retrato, texto y audio
+  - [x] En la partida: formato de mapa v4 con personajes (y los del juego en `src/data/characters.json`) y diálogos, acción de trigger "diálogo", caja con retrato, nombre y texto que no para la partida, y voz en `public/voces/<nombre>.m4a` si está grabada (si no, subtítulo)
+  - [ ] En el editor: personajes, diálogos y su acción de trigger; ayuda para grabar y comprimir las voces
 - [ ] Exportar/importar misión en paquete con sus audios
 - [ ] Cinemáticas con línea de tiempo en el editor
 - [ ] Lanzar cinemáticas al inicio/fin de nivel y por hitos

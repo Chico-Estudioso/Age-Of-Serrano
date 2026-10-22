@@ -309,6 +309,55 @@ body.started .version {
   display: none;
 }
 
+/* Diálogos de los triggers: arriba a la izquierda, debajo de los recursos; la partida sigue. */
+.dialog-box {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 64px);
+  left: max(env(safe-area-inset-left), 12px);
+  z-index: 19;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: min(30rem, calc(100vw - 24px));
+  padding: 10px 14px;
+  border: 2px solid #6b5d3f;
+  border-radius: 8px;
+  background: rgb(27 31 42 / 92%);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.dialog-box[hidden] {
+  display: none;
+}
+
+.dialog-portrait {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border: 2px solid #6b5d3f;
+  border-radius: 6px;
+  background: #11141c;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.dialog-portrait[hidden] {
+  display: none;
+}
+
+.dialog-name {
+  color: var(--accent);
+}
+
+.dialog-text {
+  margin: 2px 0 4px;
+}
+
+.dialog-box small {
+  color: var(--ink-dim);
+}
+
 .game-over h2 {
   font-size: 2rem;
 }

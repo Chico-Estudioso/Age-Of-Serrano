@@ -424,3 +424,86 @@ describe('triggers en el mapa (versión 3)', () => {
     expect(() => parseMap(withTriggers(overrides))).toThrow(message);
   });
 });
+
+describe('personajes y diálogos (versión 4)', () => {
+  const withDialogs = (extra: Record<string, unknown>) =>
+    missionMap({
+      characters: [{ id: 'abuela', name: 'La abuela', portrait: { unit: 'aldeano' } }],
+      dialogs: [
+        {
+          id: 'intro',
+          lines: [
+            { character: 'narrador', text: 'Amanece.', audio: 'intro-01' },
+            { character: 'abuela', text: '¡Arriba!' },
+          ],
+        },
+      ],
+      triggers: [
+        { id: 't', event: { type: 'start' }, actions: [{ type: 'dialog', dialog: 'intro' }] },
+      ],
+      ...extra,
+    });
+
+  it('lee personajes y diálogos con sus valores por defecto y los lleva a la partida', () => {
+    const map = parseMap(withDialogs({}));
+    expect(map.characters[0]).toEqual({
+      id: 'abuela',
+      name: 'La abuela',
+      portrait: { unit: 'aldeano', team: 'azul' },
+    });
+    expect(map.dialogs[0]!.lines[1]).toEqual({
+      character: 'abuela',
+      text: '¡Arriba!',
+      audio: null,
+    });
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.script!.dialogs.map((d) => d.id)).toEqual(['intro']);
+    expect(world.script!.characters.map((c) => c.id)).toEqual(['abuela']);
+  });
+
+  it('un mapa de la versión 3 se convierte sin personajes ni diálogos', () => {
+    const map = parseMap(missionMap({ version: 3 }));
+    expect(map.characters).toEqual([]);
+    expect(map.dialogs).toEqual([]);
+  });
+
+  it.each([
+    [
+      'personaje desconocido',
+      { dialogs: [{ id: 'intro', lines: [{ character: 'nadie', text: 'Hola' }] }] },
+      /personaje "nadie" desconocido/,
+    ],
+    [
+      'diálogo desconocido',
+      {
+        triggers: [
+          { id: 't', event: { type: 'start' }, actions: [{ type: 'dialog', dialog: 'otro' }] },
+        ],
+      },
+      /diálogo "otro" desconocido/,
+    ],
+    [
+      'personaje con el id de uno del juego',
+      { characters: [{ id: 'narrador', name: 'Otro narrador' }] },
+      /ya hay uno del juego con ese id/,
+    ],
+    [
+      'retrato de una unidad desconocida',
+      { characters: [{ id: 'abuela', name: 'La abuela', portrait: { unit: 'dragon' } }] },
+      /unidad desconocida "dragon"/,
+    ],
+    [
+      'audio con un nombre que no vale',
+      {
+        dialogs: [
+          { id: 'intro', lines: [{ character: 'narrador', text: 'Hola', audio: 'Voz 1.wav' }] },
+        ],
+      },
+      /minúsculas/,
+    ],
+    ['diálogo sin líneas', { dialogs: [{ id: 'intro', lines: [] }] }, /dialogs/],
+  ])('rechaza: %s', (_, overrides, message) => {
+    expect(() => parseMap(withDialogs(overrides))).toThrow(MapError);
+    expect(() => parseMap(withDialogs(overrides))).toThrow(message);
+  });
+});

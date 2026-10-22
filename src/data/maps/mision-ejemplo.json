@@ -1,6 +1,6 @@
 {
   "format": "age-of-serrano/mapa",
-  "version": 3,
+  "version": 4,
   "name": "Misión de ejemplo",
   "description": "Una misión corta para probar el formato: prepara un ejército y destruye el centro urbano del rival antes de que pase el tiempo. Sin perder el tuyo.",
   "author": "Age of Serrano",
@@ -705,7 +705,8 @@
         {
           "type": "message",
           "text": "Explora el valle: dicen que desde la colina del sur se ve el campamento rival."
-        }
+        },
+        { "type": "dialog", "dialog": "intro" }
       ]
     },
     {
@@ -718,7 +719,34 @@
       "id": "vigias",
       "name": "Vigías en la colina",
       "event": { "type": "enterRegion", "region": "colina", "player": 1, "kind": "soldado" },
-      "actions": [{ "type": "message", "text": "Desde la colina se ve el centro urbano rival." }]
+      "actions": [{ "type": "dialog", "dialog": "colina" }]
+    }
+  ],
+  "characters": [
+    { "id": "vigia", "name": "Vigía", "portrait": { "unit": "soldado", "team": "azul" } }
+  ],
+  "dialogs": [
+    {
+      "id": "intro",
+      "name": "Bienvenida",
+      "lines": [
+        {
+          "character": "narrador",
+          "text": "Este valle es tuyo, pero no por mucho tiempo: el rival ya ha levantado su centro urbano al otro lado."
+        },
+        {
+          "character": "narrador",
+          "text": "Construye un cuartel, reúne oro y acaba con él antes del minuto 40."
+        }
+      ]
+    },
+    {
+      "id": "colina",
+      "name": "Desde la colina",
+      "lines": [
+        { "character": "vigia", "text": "¡Desde aquí arriba se ve su campamento!" },
+        { "character": "narrador", "text": "Ya sabes dónde está el centro urbano rival." }
+      ]
     }
   ]
 }
