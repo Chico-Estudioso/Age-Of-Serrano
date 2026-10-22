@@ -63,7 +63,9 @@ export type TriggerAction =
   | { type: 'enableTrigger'; trigger: string; enabled: boolean }
   /** Acabar la partida: gana o pierde quien juega. */
   | { type: 'victory' }
-  | { type: 'defeat' };
+  | { type: 'defeat' }
+  /** Lanzar un diálogo del mapa (sale en pantalla sin parar la partida). */
+  | { type: 'dialog'; dialog: string };
 
 /** Un trigger tal como va en el mapa. */
 export interface Trigger {
@@ -76,6 +78,23 @@ export interface Trigger {
   event: TriggerEvent;
   conditions: TriggerCondition[];
   actions: TriggerAction[];
+}
+
+/** Retrato de quien habla: el de un tipo de unidad con un color, o una imagen. */
+export type ScriptPortrait = { unit: string; team: string } | { image: string } | null;
+
+/** Personaje propio del mapa (los del juego están en src/data/characters.json). */
+export interface ScriptCharacter {
+  id: string;
+  name: string;
+  portrait: ScriptPortrait;
+}
+
+/** Un diálogo del mapa: quién dice qué y su audio (nombre estable), si lo tiene. */
+export interface ScriptDialog {
+  id: string;
+  name: string;
+  lines: { character: string; text: string; audio: string | null }[];
 }
 
 /** Lo que ha pasado en el tick que interesa a los triggers; se vacía al acabarlo. */
@@ -94,6 +113,11 @@ export interface ScriptState {
   regions: Region[];
   /** Avisos de las acciones de mensaje, en orden (la interfaz enseña los nuevos). */
   messages: { tick: number; text: string }[];
+  /** Personajes y diálogos del mapa (los dibuja la interfaz). */
+  characters: ScriptCharacter[];
+  dialogs: ScriptDialog[];
+  /** Diálogos lanzados, en orden (la interfaz enseña los nuevos). */
+  said: { tick: number; dialog: string }[];
   /** Fin de la partida que ha decidido un trigger, o null. */
   result: Outcome | null;
   /** Órdenes de los triggers: se dan al empezar el tick siguiente, como las del jugador. */
@@ -103,7 +127,10 @@ export interface ScriptState {
 }
 
 /** Lo que trae el mapa para los triggers. */
-export type ScriptSetup = Pick<ScriptState, 'player' | 'variables' | 'regions'> & {
+export type ScriptSetup = Pick<
+  ScriptState,
+  'player' | 'variables' | 'regions' | 'characters' | 'dialogs'
+> & {
   triggers: Trigger[];
 };
 
@@ -117,6 +144,9 @@ export function createScript(setup: ScriptSetup): ScriptState {
     variables: { ...setup.variables },
     regions: setup.regions.map((r) => ({ ...r })),
     messages: [],
+    characters: setup.characters.map((c) => ({ ...c, portrait: c.portrait && { ...c.portrait } })),
+    dialogs: setup.dialogs.map((d) => ({ ...d, lines: d.lines.map((l) => ({ ...l })) })),
+    said: [],
     result: null,
     commands: [],
     events: [],
@@ -296,6 +326,11 @@ function run(world: World, rules: Rules, script: ScriptState, a: TriggerAction):
       return;
     case 'defeat':
       script.result ??= 'derrota';
+      return;
+    case 'dialog':
+      if (script.dialogs.some((d) => d.id === a.dialog)) {
+        script.said.push({ tick: world.tick, dialog: a.dialog });
+      }
       return;
   }
 }

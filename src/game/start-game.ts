@@ -1,7 +1,8 @@
 import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
-import { browserStorage, loadVolumes, saveVolumes } from '../audio/volume';
+import { browserStorage, loadVolumes, saveVolumes, sliderGain } from '../audio/volume';
 import { AUDIO } from '../data/audio';
 import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
+import { type Portrait, portraitImageUrl, voiceUrl } from '../data/characters';
 import { type MapFile, mapToWorldOptions, parseMap } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
@@ -31,6 +32,7 @@ import { GameMenu } from '../ui/game-menu';
 import { GameOver } from '../ui/game-over';
 import { MissionBrief, type MissionBriefing } from '../ui/mission-brief';
 import { Notice } from '../ui/notice';
+import { DialogBox } from '../ui/dialog-box';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
 import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
@@ -41,6 +43,7 @@ import { DemoOrders } from './demo-orders';
 import { type AudioView, GameAudio } from './game-audio';
 import { hudModel } from './hud-model';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
+import { dialogLines, readingTime } from './dialog-text';
 import type { SpriteBounds } from './selection';
 import {
   loadSavedWorld,
@@ -258,14 +261,15 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
 
   // Retratos del HUD: el propio sprite en reposo, con el color del dueño, pintado una vez.
   const portraits = new Map<string, string | null>();
-  const portraitOf = (kind: string, owner: number): string | null => {
-    const key = `${kind}/${owner}`;
+  // También los de los personajes de los diálogos que llevan el retrato de una unidad.
+  const spritePortrait = (kind: string, color: string): string | null => {
+    const key = `${kind}/${color}`;
     if (!portraits.has(key)) {
       const spriteId = spriteOf[kind] ?? kind;
       const sheet = sheets[spriteId];
       let url: string | null = null;
       if (sheet) {
-        const sprite = new LayeredSprite(sheet, spriteId, colorOf[owner] ?? '#ffffff');
+        const sprite = new LayeredSprite(sheet, spriteId, color);
         const anims = Object.keys(atlasMeta(sheet).fps);
         sprite.play(anims.includes('reposo') ? 'reposo' : (anims[0] ?? 'reposo'), 'S');
         const canvas = app.renderer.extract.canvas(sprite) as HTMLCanvasElement;
@@ -276,6 +280,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     }
     return portraits.get(key) ?? null;
   };
+  const portraitOf = (kind: string, owner: number): string | null =>
+    spritePortrait(kind, colorOf[owner] ?? '#ffffff');
   const hud = new Hud(
     byIdOrThrow('hud'),
     {
@@ -322,6 +328,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       setVolumes: (v) => {
         sound?.setVolumes(v);
         saveVolumes(browserStorage(), v);
+        voiceVolume = sliderGain(v.general) * sliderGain(v.effects);
       },
       objectives: () => objectiveLines(session.world.mission),
       ...(test
@@ -353,6 +360,15 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   let noticed = session.world.mission?.done.length ?? 0;
   // Triggers: sus mensajes y los objetivos que enseñan, también como avisos.
   let messagesSeen = session.world.script?.messages.length ?? 0;
+  // Y sus diálogos, arriba a la izquierda, con la voz si está grabada.
+  let voiceVolume = sliderGain(volumes.general) * sliderGain(volumes.effects);
+  const dialogBox = new DialogBox(byIdOrThrow('menu'), () => voiceVolume, readingTime);
+  let saidSeen = session.world.script?.said.length ?? 0;
+  const portraitUrl = (p: Portrait): string | null => {
+    if (!p) return null;
+    if ('image' in p) return portraitImageUrl(p.image);
+    return spritePortrait(p.unit, teamColor[p.team] ?? '#ffffff');
+  };
   let objectivesSeen = new Set(objectiveLines(session.world.mission).map((o) => o.id));
   const brief = briefing
     ? new MissionBrief(
@@ -573,6 +589,18 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       const messages = session.world.script?.messages ?? [];
       for (const m of messages.slice(messagesSeen)) notice.show(m.text);
       messagesSeen = messages.length;
+      const script = session.world.script;
+      for (const said of script?.said.slice(saidSeen) ?? []) {
+        dialogBox.play(
+          dialogLines(script!, said.dialog).map((line) => ({
+            name: line.name,
+            portrait: portraitUrl(line.portrait),
+            text: line.text,
+            audio: voiceUrl(line.audio),
+          })),
+        );
+      }
+      saidSeen = script?.said.length ?? 0;
       const lines = objectiveLines(session.world.mission);
       for (const line of lines) {
         if (!objectivesSeen.has(line.id)) notice.show(`Objetivo nuevo: ${line.text}`);
@@ -674,6 +702,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       sounds: String(sound?.played ?? 0),
       objectives: session.world.mission ? objectiveCount(session.world.mission) : '',
       messages: String(session.world.script?.messages.length ?? 0),
+      dialogs: String(dialogBox.shown),
     };
     for (const [key, value] of Object.entries(states)) {
       if (host.dataset[key] !== value) host.dataset[key] = value;

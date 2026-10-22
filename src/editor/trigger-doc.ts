@@ -144,6 +144,10 @@ export function newAction(doc: MapFile, type: ActionType): MapAction | null {
     case 'victory':
     case 'defeat':
       return { type };
+    case 'dialog': {
+      const dialog = doc.dialogs[0];
+      return dialog ? { type, dialog: dialog.id } : null;
+    }
   }
 }
 
@@ -227,5 +231,9 @@ function actionWords(doc: MapFile, a: MapAction, catalog: Catalog): string {
       return 'gana quien juega';
     case 'defeat':
       return 'pierde quien juega';
+    case 'dialog': {
+      const name = doc.dialogs.find((d) => d.id === a.dialog)?.name || a.dialog;
+      return `lanza el diálogo "${name}"`;
+    }
   }
 }

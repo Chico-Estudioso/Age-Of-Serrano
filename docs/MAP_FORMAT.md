@@ -1,20 +1,20 @@
-# Formato de mapa y misión (versión 3)
+# Formato de mapa y misión (versión 4)
 
 Los mapas son archivos JSON legibles. El editor (Fase 5) los creará por ti, pero también se pueden editar a mano. Ejemplo completo: `src/data/maps/prueba.json`.
 
-Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas pueden llevar además **triggers** (sección [Triggers](#triggers)). Los mapas de versiones anteriores se convierten solos a la 3 al cargarlos.
+Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas pueden llevar además **triggers** (sección [Triggers](#triggers)) y **diálogos** (sección [Personajes y diálogos](#personajes-y-diálogos)). Los mapas de versiones anteriores se convierten solos a la 4 al cargarlos.
 
 Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la dirección:
 
 - `valle` (por defecto): 96 x 96 casillas, para dos jugadores. Lo hace `tools/maps/generate.ts` y es simétrico respecto al centro: colinas, dos lagos con orilla, un camino entre las bases, bosques, minas de oro, arbustos de bayas, ciervos y cabras. Para rehacerlo o sacar otro: `node tools/maps/generate.ts --size 96 --seed 2026 --name Valle --out src/data/maps/valle.json` y después `npx prettier --write` sobre el archivo. Un test comprueba que el archivo es lo que sale del generador.
 - `prueba` (`?mapa=prueba`): 32 x 32, hecho a mano. Lo usan los tests e2e porque sus posiciones no cambian.
-- `mision-ejemplo` (`?mapa=mision-ejemplo`): la misión de ejemplo, sobre el mapa de prueba. Hay que construir un cuartel, reunir 300 de oro y destruir el centro urbano del rival (la IA en fácil), con un objetivo secundario (subir un soldado a la colina del sur). Se pierde si cae el centro urbano propio o en el minuto 40. Tiene tres triggers de ejemplo: un aviso al empezar, otro al acabar el primer cuartel y otro al subir un soldado a la colina.
+- `mision-ejemplo` (`?mapa=mision-ejemplo`): la misión de ejemplo, sobre el mapa de prueba. Hay que construir un cuartel, reunir 300 de oro y destruir el centro urbano del rival (la IA en fácil), con un objetivo secundario (subir un soldado a la colina del sur). Se pierde si cae el centro urbano propio o en el minuto 40. Tiene tres triggers de ejemplo: un aviso y un diálogo del narrador al empezar, un aviso al acabar el primer cuartel y un diálogo con un vigía al subir un soldado a la colina.
 - `aleatorio` (`?mapa=aleatorio&tamano=96&semilla=1`): uno nuevo del mismo generador que Valle (`src/data/map-generator.ts`), de 64, 96 o 128 casillas de lado. Es lo que da "Aleatorio" en el menú de escaramuza.
 
 ```json
 {
   "format": "age-of-serrano/mapa",
-  "version": 3,
+  "version": 4,
   "name": "Prueba",
   "description": "Texto libre",
   "width": 32,
@@ -49,6 +49,7 @@ Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la direcci�
 | `defeat` | Cuándo se pierde la misión, además de quedarse sin nada (opcional). Ver [Misiones](#misiones). |
 | `variables` | Variables numéricas de los triggers con su valor al empezar (opcional), por ejemplo `{ "oleadas": 0 }`. Ver [Triggers](#triggers). |
 | `triggers` | Eventos, condiciones y acciones (opcional). Ver [Triggers](#triggers). |
+| `characters`, `dialogs` | Personajes propios del mapa y diálogos que lanzan los triggers (opcional). Ver [Personajes y diálogos](#personajes-y-diálogos). |
 
 ## Misiones
 
@@ -145,8 +146,35 @@ Los que saltan "al pasar a cumplirse algo" (`enterRegion`, `resource`, `variable
 | `setVariable` | Da un valor a una variable (`set`) o le suma (`add`) | `name`, `op` (`set` si no se pone), `value` |
 | `enableTrigger` | Activa o desactiva un trigger | `trigger`, `enabled` (`true` si no se pone) |
 | `victory`, `defeat` | Acaba la partida: gana o pierde quien juega | — |
+| `dialog` | Lanza un diálogo del mapa (sale en pantalla sin parar la partida) | `dialog` |
 
 Al cargar el mapa se comprueba lo que nombran los triggers (regiones, jugadores, tipos, recursos, variables declaradas, objetivos y otros triggers) y que todo objetivo escondido lo enseñe algún trigger.
+
+## Personajes y diálogos
+
+Los diálogos los lanzan los triggers (acción `dialog`). Salen arriba a la izquierda con el retrato, el nombre y el texto de quien habla, sin parar la partida. Cada línea dura lo que su audio o, si no tiene (o no se encuentra el archivo), lo que se tarda en leerla; un toque pasa a la siguiente.
+
+```json
+"characters": [
+  { "id": "vigia", "name": "Vigía", "portrait": { "unit": "soldado", "team": "azul" } }
+],
+"dialogs": [
+  {
+    "id": "colina",
+    "name": "Desde la colina",
+    "lines": [
+      { "character": "vigia", "text": "¡Desde aquí arriba se ve su campamento!", "audio": "mision-ejemplo-colina-01" },
+      { "character": "narrador", "text": "Ya sabes dónde está el centro urbano rival." }
+    ]
+  }
+]
+```
+
+- **Personajes** (`characters`): `id`, `name` y `portrait`. El retrato puede ser el de un tipo de unidad con un color de equipo (`{ "unit": "soldado", "team": "azul" }`; azul si no se pone el color), una imagen de pixel art de `public/retratos/<image>.png` (`{ "image": "abuela" }`) o ninguno (`null`). Además de los del mapa están los del juego, en `src/data/characters.json` (por ahora, el `narrador`); un personaje del mapa no puede tener el id de uno del juego. Ahí irán los de la familia (`docs/FAMILY_EASTER_EGGS.md`) cuando se sepan.
+- **Diálogos** (`dialogs`): `id`, `name` (opcional) y sus `lines`. Cada línea lleva `character` (un personaje del mapa o del juego), `text` y, si está grabada, `audio`.
+- **Voces:** `audio` es un nombre estable (minúsculas, números y guiones) del archivo `public/voces/<audio>.m4a`, en AAC (comprimido y lo reproduce cualquier navegador, también el del iPad). Para que no se pisen entre misiones, mejor `<mapa>-<diálogo>-<número>`, por ejemplo `mision-ejemplo-colina-01`. Si el archivo no está, la línea sale solo con el subtítulo: se puede escribir todo y grabar después.
+
+Al cargar el mapa se comprueba que quien habla existe, que los retratos de unidad nombran una unidad y un color que existen y que los triggers lanzan diálogos que existen.
 
 ## Terrenos
 

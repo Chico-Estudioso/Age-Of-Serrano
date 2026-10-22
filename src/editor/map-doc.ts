@@ -56,6 +56,8 @@ export function blankMap(options: NewMapOptions): MapFile {
     defeat: [],
     variables: {},
     triggers: [],
+    characters: [],
+    dialogs: [],
   };
 }
 

@@ -5,13 +5,15 @@ import { MAX_SPAWN, type ScriptSetup } from '../sim/triggers';
 import { isPassable, type MapState } from '../sim/terrain';
 import type { WorldOptions } from '../sim/world';
 import { type Catalog, CATALOG, rulesFrom } from './catalog';
+import { CharacterSchema, CHARACTERS } from './characters';
+import { IdSchema } from './ids';
 import { migrate, type Migration } from './migrations';
 import { TEAMS } from './teams';
 
 z.config(z.locales.es());
 
 export const MAP_FORMAT = 'age-of-serrano/mapa';
-export const MAP_VERSION = 3;
+export const MAP_VERSION = 4;
 
 /** Migraciones del formato de mapa: MAP_MIGRATIONS[n] convierte de n a n + 1. */
 export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
@@ -19,14 +21,9 @@ export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (doc) => ({ ...doc, author: '', regions: [], objectives: [], defeat: [] }),
   // v3: triggers y variables (Fase 6). Los mapas de antes no tienen.
   2: (doc) => ({ ...doc, variables: {}, triggers: [] }),
+  // v4: personajes y diálogos (Fase 6).
+  3: (doc) => ({ ...doc, characters: [], dialogs: [] }),
 };
-
-/** Identificador de una región o un objetivo: minúsculas, números y guiones. */
-const IdSchema = z
-  .string()
-  .min(1)
-  .max(40)
-  .regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones');
 
 const PlayerSchema = z.object({
   id: z.number().int().min(1).max(8),
@@ -202,7 +199,35 @@ const TriggerActionSchema = z.discriminatedUnion('type', [
     .strict(),
   z.object({ type: z.literal('victory') }).strict(),
   z.object({ type: z.literal('defeat') }).strict(),
+  z.object({ type: z.literal('dialog'), dialog: IdSchema }).strict(),
 ]);
+
+/** Nombre estable del audio de una línea: `public/voces/<nombre>.m4a`. */
+const VoiceSchema = z
+  .string()
+  .max(60)
+  .regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones')
+  .nullable()
+  .default(null);
+
+/** Un diálogo: líneas de quién habla, qué dice y, si lo hay, su audio. */
+const DialogSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().max(80).default(''),
+    lines: z
+      .array(
+        z
+          .object({
+            character: IdSchema,
+            text: z.string().min(1).max(300),
+            audio: VoiceSchema,
+          })
+          .strict(),
+      )
+      .min(1),
+  })
+  .strict();
 
 /** Un trigger: cuándo salta, qué tiene que cumplirse y qué hace. */
 const TriggerSchema = z
@@ -268,6 +293,10 @@ export const MapFileSchema = z
     variables: z.record(IdSchema, z.number()).default({}),
     /** Triggers: eventos, condiciones y acciones (Fase 6). */
     triggers: z.array(TriggerSchema).default([]),
+    /** Personajes de este mapa (además de los del juego, `src/data/characters.json`). */
+    characters: z.array(CharacterSchema).default([]),
+    /** Diálogos que lanzan los triggers. */
+    dialogs: z.array(DialogSchema).default([]),
   })
   .superRefine((map, ctx) => {
     const issue = (message: string, path: (string | number)[]): void => {
@@ -394,6 +423,7 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
   for (const p of objectProblems(map, catalog)) problems.push(p.text);
   checkMission(map, catalog, problems);
   checkTriggers(map, catalog, problems);
+  checkDialogs(map, catalog, problems);
   if (problems.length > 0) throw new MapError('El mapa no es válido', problems);
   return map;
 }
@@ -638,6 +668,8 @@ function checkTriggers(map: MapFile, catalog: Catalog, problems: string[]): void
         variable(a.name);
       } else if (a.type === 'enableTrigger' && !triggers.includes(a.trigger)) {
         problems.push(`${label}: trigger "${a.trigger}" desconocido`);
+      } else if (a.type === 'dialog' && !map.dialogs.some((d) => d.id === a.dialog)) {
+        problems.push(`${label}: diálogo "${a.dialog}" desconocido`);
       }
     }
   }
@@ -645,6 +677,37 @@ function checkTriggers(map: MapFile, catalog: Catalog, problems: string[]): void
     if (o.hidden && !shown.has(o.id)) {
       problems.push(`Objetivo "${o.id}": está escondido y ningún trigger lo enseña`);
     }
+  }
+}
+
+/** Personajes y diálogos: ids sin repetir, quien habla existe y los retratos se pueden dibujar. */
+function checkDialogs(map: MapFile, catalog: Catalog, problems: string[]): void {
+  const ids = map.characters.map((c) => c.id);
+  if (new Set(ids).size !== ids.length) problems.push('Hay personajes con el mismo id');
+  for (const c of map.characters) {
+    if (CHARACTERS.some((g) => g.id === c.id)) {
+      problems.push(`Personaje "${c.id}": ya hay uno del juego con ese id`);
+    }
+    if (c.portrait && 'unit' in c.portrait) {
+      if (!catalog.units[c.portrait.unit]) {
+        problems.push(`Personaje "${c.id}": unidad desconocida "${c.portrait.unit}"`);
+      }
+      if (!TEAMS.some((t) => t.id === (c.portrait as { team: string }).team)) {
+        problems.push(`Personaje "${c.id}": color desconocido "${c.portrait.team}"`);
+      }
+    }
+  }
+  const dialogs = map.dialogs.map((d) => d.id);
+  if (new Set(dialogs).size !== dialogs.length) problems.push('Hay diálogos con el mismo id');
+  const known = new Set([...ids, ...CHARACTERS.map((c) => c.id)]);
+  for (const d of map.dialogs) {
+    d.lines.forEach((line, k) => {
+      if (!known.has(line.character)) {
+        problems.push(
+          `Diálogo "${d.id}", línea ${k + 1}: personaje "${line.character}" desconocido`,
+        );
+      }
+    });
   }
 }
 
@@ -661,6 +724,8 @@ export function scriptOf(map: MapFile): ScriptSetup | null {
     })),
     variables: { ...map.variables },
     regions: map.regions.map((r) => ({ ...r })),
+    characters: map.characters.map((c) => ({ ...c, portrait: c.portrait && { ...c.portrait } })),
+    dialogs: map.dialogs.map((d) => ({ ...d, lines: d.lines.map((l) => ({ ...l })) })),
   };
 }
 
