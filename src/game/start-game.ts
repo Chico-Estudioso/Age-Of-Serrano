@@ -52,6 +52,7 @@ import { type AudioView, GameAudio } from './game-audio';
 import { hudModel } from './hud-model';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
 import { CinematicPlayer } from './cinematic-player';
+import { loadSettings, saveSettings } from './settings';
 import { dialogLines, readingTime } from './dialog-text';
 import { localMediaUrls, openIndexedDbMedia } from './media-store';
 import type { SpriteBounds } from './selection';
@@ -254,6 +255,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
 
   // Sonido: efectos, avisos y música, con los volúmenes que se eligieron la última vez.
   const volumes = loadVolumes(browserStorage());
+  const settings = loadSettings(browserStorage());
   const sound = options.audio ? new GameAudio(options.audio, AUDIO, viewer, volumes) : null;
   const audioView: AudioView = {
     get width() {
@@ -340,6 +342,11 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         saveVolumes(browserStorage(), v);
         voiceVolume = sliderGain(v.general) * sliderGain(v.effects);
       },
+      setOneFingerPan: (on) => {
+        gestures.oneFingerPan = on;
+        settings.oneFingerPan = on;
+        saveSettings(browserStorage(), settings);
+      },
       objectives: () => objectiveLines(session.world.mission),
       ...(test
         ? {
@@ -352,6 +359,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     },
     saves.problem,
     volumes,
+    settings.oneFingerPan,
   );
   host.dataset.paused = 'false';
   // Final de la partida: se mira cada poco; al ganar o perder, pausa y su pantalla.
@@ -494,7 +502,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     }
   };
   const minimapDots: MinimapDot[] = [];
-  const gestures = new GestureRecognizer();
+  const gestures = new GestureRecognizer(settings.oneFingerPan);
   const input = attachDomInput(
     app.canvas,
     (event) => {

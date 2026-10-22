@@ -34,7 +34,7 @@ Botones grandes (al menos 44 puntos) siempre a mano:
 - Los grupos y el ejército van en una fila de botones encima del minimapa.
 - Panel de órdenes de la selección (construir, entrenar, habilidades…).
 
-Opción en ajustes: "un dedo mueve la cámara". En ese esquema, la caja de selección se dibuja manteniendo pulsado medio segundo en el suelo y arrastrando después.
+Esquema alternativo, en el menú de la partida (apartado **Controles**): **"Un dedo mueve la cámara"**. Con él, arrastrar con un dedo mueve la cámara y la caja de selección se dibuja manteniendo pulsado medio segundo y arrastrando después. Tocar, el doble toque, los dos dedos y el pellizco siguen igual. Se recuerda en ese navegador, como los volúmenes.
 
 ## Ratón y teclado (ordenador)
 

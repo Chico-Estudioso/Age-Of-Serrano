@@ -173,3 +173,40 @@ describe('edgePan', () => {
     expect(edgePan(400, 300, 800, 600)).toEqual({ dx: 0, dy: 0 });
   });
 });
+
+describe('esquema táctil alternativo: un dedo mueve la cámara', () => {
+  it('arrastrar con un dedo mueve la cámara y no hace caja ni toque', () => {
+    const g = new GestureRecognizer(true);
+    g.handle(touch('down', 1, 100, 100, 0));
+    expect(g.handle(touch('move', 1, 104, 100, 10))).toEqual([]);
+    expect(g.handle(touch('move', 1, 130, 110, 20))).toEqual([{ type: 'pan', dx: 30, dy: 10 }]);
+    expect(g.handle(touch('move', 1, 140, 120, 30))).toEqual([{ type: 'pan', dx: 10, dy: 10 }]);
+    expect(g.handle(touch('up', 1, 140, 120, 40))).toEqual([]);
+  });
+
+  it('mantener pulsado y arrastrar dibuja la caja', () => {
+    const g = new GestureRecognizer(true);
+    g.handle(touch('down', 1, 100, 100, 1000));
+    expect(g.tick(1000 + LONG_PRESS_MS)).toEqual([{ type: 'longPress', x: 100, y: 100 }]);
+    expect(g.handle(touch('move', 1, 200, 160, 1600))).toEqual([
+      { type: 'box', x0: 100, y0: 100, x1: 200, y1: 160, additive: false, final: false },
+    ]);
+    expect(g.handle(touch('up', 1, 210, 170, 1700))).toEqual([
+      { type: 'box', x0: 100, y0: 100, x1: 210, y1: 170, additive: false, final: true },
+    ]);
+  });
+
+  it('tocar sigue siendo tocar, y se puede cambiar de esquema en marcha', () => {
+    const g = new GestureRecognizer(true);
+    g.handle(touch('down', 1, 50, 50, 0));
+    expect(g.handle(touch('up', 1, 51, 50, 50))).toEqual([
+      { type: 'tap', x: 51, y: 50, additive: false, contextual: true },
+    ]);
+    g.oneFingerPan = false;
+    g.handle(touch('down', 1, 50, 50, 1000));
+    g.handle(touch('move', 1, 80, 50, 1010));
+    expect(g.handle(touch('up', 1, 80, 50, 1020))).toEqual([
+      { type: 'box', x0: 50, y0: 50, x1: 80, y1: 50, additive: false, final: true },
+    ]);
+  });
+});

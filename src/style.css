@@ -558,6 +558,21 @@ body.in-cinematic .notice {
   color: var(--ink-dim);
 }
 
+/* Una casilla de los ajustes, con el dedo: toda la fila responde. */
+.menu-check {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.menu-check input {
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
 .menu-volumes {
   display: flex;
   flex-direction: column;
