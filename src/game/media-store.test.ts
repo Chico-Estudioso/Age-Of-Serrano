@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { isMediaPath, localMediaUrls, looksLike, MemoryMediaStore, mediaType } from './media-store';
+
+const m4a = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20]);
+const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
+
+describe('voces y retratos guardados en el navegador', () => {
+  it('solo voces .m4a y retratos .png con nombre estable', () => {
+    expect(isMediaPath('voces/intro-01.m4a')).toBe(true);
+    expect(isMediaPath('retratos/abuela.png')).toBe(true);
+    expect(isMediaPath('voces/Intro.m4a')).toBe(false);
+    expect(isMediaPath('voces/intro.mp3')).toBe(false);
+    expect(isMediaPath('../voces/intro.m4a')).toBe(false);
+    expect(isMediaPath('mapa.json')).toBe(false);
+  });
+
+  it('mira que el contenido sea lo que dice la ruta', () => {
+    expect(looksLike('voces/a.m4a', m4a)).toBe(true);
+    expect(looksLike('retratos/a.png', png)).toBe(true);
+    expect(looksLike('voces/a.m4a', png)).toBe(false);
+    expect(looksLike('voces/a.m4a', new TextEncoder().encode('<!doctype html>'))).toBe(false);
+    expect(mediaType('voces/a.m4a')).toBe('audio/mp4');
+    expect(mediaType('retratos/a.png')).toBe('image/png');
+  });
+
+  it('da dirección solo a lo guardado; lo demás sale de public/', async () => {
+    const store = new MemoryMediaStore();
+    await store.put('voces/a-01.m4a', new Blob([m4a], { type: 'audio/mp4' }));
+    const urls = await localMediaUrls(store, ['voces/a-01.m4a', 'voces/a-02.m4a']);
+    expect([...urls.keys()]).toEqual(['voces/a-01.m4a']);
+    expect(urls.get('voces/a-01.m4a')).toMatch(/^blob:/);
+    expect((await localMediaUrls(null, ['voces/a-01.m4a'])).size).toBe(0);
+  });
+});

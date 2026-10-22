@@ -392,3 +392,81 @@ test.describe('editor de niveles', () => {
     await expect(dialog).toContainText('¡Humo en el norte!');
   });
 });
+
+test.describe('paquete de misión', () => {
+  test('sube una voz y un retrato, exporta el paquete y en otro navegador sale con ellos', async ({
+    page,
+    browser,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    const vp = page.viewportSize()!;
+    await page.keyboard.press('p');
+    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await page.mouse.click(vp.width / 2 - 200, vp.height / 2);
+    await page.getByLabel('Dueño').selectOption('2');
+    await page.mouse.click(vp.width / 2 + 100, vp.height / 2 - 150);
+    await page.locator('.editor-bar').getByLabel('Nombre').fill('Con voces');
+
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Personajes' }).click();
+    await panel.getByLabel('Nombre del personaje nuevo').fill('Abuela');
+    await panel.getByRole('button', { name: 'Añadir personaje' }).click();
+    await panel.getByLabel('Retrato').selectOption({ label: 'Imagen de pixel art' });
+    await panel.getByLabel('Subir el retrato de Abuela').setInputFiles('e2e/fixtures/retrato.png');
+
+    await panel.locator('summary', { hasText: 'Diálogos' }).click();
+    await panel.getByRole('button', { name: 'Añadir diálogo' }).click();
+    await panel.getByLabel('Quién dice la línea 1 del diálogo 1').selectOption('abuela');
+    await panel.getByLabel('Texto de la línea 1 del diálogo 1').fill('¡A comer!');
+    await panel
+      .getByLabel('Subir la voz de la línea 1 del diálogo 1')
+      .setInputFiles('e2e/fixtures/voz.m4a');
+    // Sin nombre de voz, se queda con el sugerido.
+    await expect(panel.getByLabel('Audio de la línea 1 del diálogo 1')).toHaveValue(
+      'con-voces-dialogo-1-01',
+    );
+    await panel.locator('summary', { hasText: 'Triggers' }).click();
+    await panel.getByRole('button', { name: 'Añadir trigger' }).click();
+    await panel.getByLabel('Añadir acción').selectOption({ label: 'Diálogo' });
+    await panel.getByRole('button', { name: 'Añadir acción' }).click();
+    await expect(page.getByRole('status').first()).toHaveText('El mapa está bien.');
+
+    await page.locator('.editor-menu summary').click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Exportar paquete (ZIP)' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe('con-voces.zip');
+    // Como búfer: con la ruta, Chromium no lee archivos de carpetas con tildes (test-results/…misión…).
+    const zip = Buffer.concat(await (await file.createReadStream()).toArray());
+
+    // En un navegador sin nada guardado, se importa y la misión sale con su voz y su retrato.
+    // (Cerrar el editor de antes: dos partidas con WebGL por software a la vez van lentas.)
+    await page.close();
+    const other = await browser.newContext({ viewport: vp });
+    const fresh = await other.newPage();
+    await fresh.goto('/?editor');
+    const freshEditor = fresh.locator('#editor');
+    await expect(freshEditor).toHaveAttribute('data-terrain', 'h:2304');
+    await fresh
+      .locator('.editor-menu input[type="file"]')
+      .setInputFiles({ name: 'con-voces.zip', mimeType: 'application/zip', buffer: zip });
+    await expect(freshEditor).toHaveAttribute('data-dialogs', 'personajes:1,dialogos:1');
+    await expect(fresh.locator('.editor-bar').getByLabel('Nombre')).toHaveValue('Con voces');
+
+    await fresh.getByRole('button', { name: 'Probar el mapa' }).click();
+    await fresh.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+    // La primera carga en un navegador nuevo trae todo de cero: más margen.
+    await expect(fresh.locator('body')).toHaveAttribute('data-scene', 'partida', {
+      timeout: 15_000,
+    });
+    const dialog = fresh.getByRole('log', { name: 'Diálogo' });
+    await expect(dialog).toContainText('¡A comer!');
+    await expect(dialog).toHaveAttribute('data-audio', /^blob:/);
+    await expect(dialog.locator('.dialog-portrait')).toHaveAttribute('src', /^blob:/);
+    await other.close();
+  });
+});

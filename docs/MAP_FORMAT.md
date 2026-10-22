@@ -176,6 +176,18 @@ Los diálogos los lanzan los triggers (acción `dialog`). Salen arriba a la izqu
 
 Al cargar el mapa se comprueba que quien habla existe, que los retratos de unidad nombran una unidad y un color que existen y que los triggers lanzan diálogos que existen.
 
+## Paquete de misión
+
+Para llevar una misión con sus voces y retratos, el editor la exporta en un **paquete**: un `.zip` (sin comprimir: las voces y los PNG ya lo están) con
+
+```
+mapa.json                  el mapa, en este formato
+voces/<audio>.m4a          la voz de cada línea que la tenga
+retratos/<image>.png       los retratos dibujados de quien habla
+```
+
+Al importarlo, el editor guarda las voces y los retratos en el navegador (IndexedDB, `age-of-serrano-archivos`) con esas mismas rutas, y la partida los busca ahí antes que en `public/`. Se leen también los `.zip` comprimidos (deflate), como los que hacen las herramientas del sistema, y los que llevan todo dentro de una carpeta. Solo se toman voces `.m4a` (AAC) y retratos `.png` con nombre estable y contenido de verdad; lo demás se deja fuera.
+
 ## Terrenos
 
 | Letra | Terreno | Tierra | Barcos | Se puede construir |

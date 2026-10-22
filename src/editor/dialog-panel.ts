@@ -1,7 +1,8 @@
 import { CATALOG } from '../data/catalog';
-import { CHARACTERS, voiceUrl } from '../data/characters';
+import { CHARACTERS, portraitImageUrl, voiceUrl } from '../data/characters';
 import type { MapFile } from '../data/map-format';
 import { TEAMS } from '../data/teams';
+import { looksLike, mediaType } from '../game/media-store';
 import { button, download, element } from './dom';
 import {
   addCharacter,
@@ -22,6 +23,63 @@ import {
 import type { PanelForm } from './mission-panel';
 import { variableName } from './trigger-doc';
 import { recordButton } from './voice-recorder';
+
+/**
+ * Botón para subir al navegador una voz (`.m4a`) o un retrato (`.png`) con esa
+ * ruta: la partida y el paquete de la misión los toman de ahí antes que de
+ * `public/`.
+ */
+function uploadButton(
+  form: PanelForm,
+  path: string,
+  label: string,
+  after: () => void = () => {},
+): HTMLElement {
+  const png = path.endsWith('.png');
+  const wrap = element('span');
+  const input = element('input');
+  input.type = 'file';
+  input.hidden = true;
+  input.accept = png ? '.png,image/png' : '.m4a,audio/mp4,audio/x-m4a';
+  input.setAttribute('aria-label', label);
+  const b = button('Subir');
+  b.title = `${label} (se guarda en este navegador como ${path})`;
+  b.addEventListener('click', () => input.click());
+  input.addEventListener('change', () => {
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) void upload(file);
+  });
+  async function upload(file: File): Promise<void> {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!looksLike(path, bytes)) {
+      alert(
+        png
+          ? 'Tiene que ser una imagen PNG.'
+          : 'Tiene que ser una voz en AAC (.m4a): pásala antes por tools/voices/compress.ts (docs/EDITOR.md).',
+      );
+      return;
+    }
+    const store = await form.media();
+    if (!store) {
+      alert('Este navegador no deja guardar archivos.');
+      return;
+    }
+    await store.put(path, new Blob([bytes as BlobPart], { type: mediaType(path) }));
+    after();
+  }
+  wrap.append(b, input);
+  return wrap;
+}
+
+/** Reproduce una voz: la subida al navegador o, si no, la del juego. */
+async function playVoice(form: PanelForm, path: string): Promise<void> {
+  const blob = await (await form.media())?.get(path);
+  const url = blob ? URL.createObjectURL(blob) : path;
+  await new Audio(url)
+    .play()
+    .catch(() => alert(`No está ${path}: ni subida a este navegador ni en public/.`));
+}
 
 /** El retrato como valor de la lista: '' sin retrato, `unidad:<tipo>` o `imagen`. */
 function portraitValue(c: MapCharacter): string {
@@ -88,7 +146,10 @@ export function characterItems(doc: MapFile, form: PanelForm): HTMLElement[] {
       const span = element('span');
       span.textContent = 'Archivo';
       label.append(span, image);
-      params.append(label);
+      params.append(
+        label,
+        uploadButton(form, portraitImageUrl(portrait.image), `Subir el retrato de ${c.name}`),
+      );
     }
     box.append(head, params);
     return box;
@@ -197,22 +258,35 @@ function dialogBox(
     audioLabel.append(span, audio);
     row.append(audioLabel);
     const actions = element('div', 'editor-line');
-    // Graba con el nombre que tenga (o el sugerido, que es el que se pondrá).
-    const record = recordButton(line.audio ?? suggestedAudio(doc, dialog.id, k));
+    // Graba y sube con el nombre que tenga (o el sugerido, que es el que se pondrá).
+    const voice = line.audio ?? suggestedAudio(doc, dialog.id, k);
+    const record = recordButton(voice);
+    const upload = uploadButton(
+      form,
+      voiceUrl(voice)!,
+      `Subir la voz de la línea ${k + 1} del diálogo ${index + 1}`,
+      () => {
+        // Sin nombre de voz, se queda con el sugerido, que es con el que se ha guardado.
+        if (line.audio === null) {
+          form.update((d) => {
+            const current = d.dialogs[index]?.lines[k];
+            return current ? updateLine(d, index, k, { ...current, audio: voice }) : d;
+          });
+        }
+      },
+    );
     const listen = button('▶');
     listen.title = 'Escuchar la voz';
     listen.setAttribute('aria-label', `Escuchar la línea ${k + 1} del diálogo ${index + 1}`);
     listen.disabled = line.audio === null;
     listen.addEventListener('click', () => {
-      const url = voiceUrl(line.audio);
-      if (!url) return;
-      new Audio(url).play().catch(() => alert(`No está public/${url}.`));
+      if (line.audio) void playVoice(form, voiceUrl(line.audio)!);
     });
     const removeLineButton = button('Quitar línea');
     removeLineButton.dataset.key = `${lkey}-quitar`;
     removeLineButton.disabled = dialog.lines.length <= 1;
     removeLineButton.addEventListener('click', () => form.update((d) => removeLine(d, index, k)));
-    actions.append(record, listen, removeLineButton);
+    actions.append(record, upload, listen, removeLineButton);
     row.append(actions);
     box.append(row);
   });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readMap } from '../data/map-format';
 import { blankMap } from './map-doc';
-import { mapDetail, mapFileName, MemoryMapStore, newMapId } from './map-store';
+import { mapDetail, mapFileName, MemoryMapStore, newMapId, packageFileName } from './map-store';
 
 const map = (name: string) => blankMap({ name, width: 32, height: 40, terrain: 'h', level: 1 });
 
@@ -26,6 +26,7 @@ describe('mapas guardados del editor', () => {
     expect(newMapId(0, 0)).toMatch(/^mapa-0-0$/);
     expect(mapFileName('La Misión del Río, 2ª parte')).toBe('la-mision-del-rio-2-parte.json');
     expect(mapFileName('¡¿?!')).toBe('mapa.json');
+    expect(packageFileName('La Misión del Río')).toBe('la-mision-del-rio.zip');
   });
 
   it('el detalle dice el tamaño y cuándo se guardó', () => {

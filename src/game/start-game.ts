@@ -2,7 +2,7 @@ import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
 import { browserStorage, loadVolumes, saveVolumes, sliderGain } from '../audio/volume';
 import { AUDIO } from '../data/audio';
 import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
-import { type Portrait, portraitImageUrl, voiceUrl } from '../data/characters';
+import { mediaPaths, type Portrait, portraitImageUrl, voiceUrl } from '../data/characters';
 import { type MapFile, mapToWorldOptions, parseMap } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
@@ -44,6 +44,7 @@ import { type AudioView, GameAudio } from './game-audio';
 import { hudModel } from './hud-model';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
 import { dialogLines, readingTime } from './dialog-text';
+import { localMediaUrls, openIndexedDbMedia } from './media-store';
 import type { SpriteBounds } from './selection';
 import {
   loadSavedWorld,
@@ -364,9 +365,18 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   let voiceVolume = sliderGain(volumes.general) * sliderGain(volumes.effects);
   const dialogBox = new DialogBox(byIdOrThrow('menu'), () => voiceVolume, readingTime);
   let saidSeen = session.world.script?.said.length ?? 0;
+  // Las voces y retratos de las misiones importadas en paquete (o subidos en
+  // el editor) están en el navegador; los demás, en public/.
+  const startScript = session.world.script;
+  const wanted = startScript ? mediaPaths(startScript.dialogs, startScript.characters) : [];
+  const localMedia =
+    wanted.length > 0
+      ? await localMediaUrls(await openIndexedDbMedia().catch(() => null), wanted)
+      : new Map<string, string>();
+  const media = (path: string | null): string | null => (path && localMedia.get(path)) || path;
   const portraitUrl = (p: Portrait): string | null => {
     if (!p) return null;
-    if ('image' in p) return portraitImageUrl(p.image);
+    if ('image' in p) return media(portraitImageUrl(p.image));
     return spritePortrait(p.unit, teamColor[p.team] ?? '#ffffff');
   };
   let objectivesSeen = new Set(objectiveLines(session.world.mission).map((o) => o.id));
@@ -596,7 +606,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
             name: line.name,
             portrait: portraitUrl(line.portrait),
             text: line.text,
-            audio: voiceUrl(line.audio),
+            audio: media(voiceUrl(line.audio)),
           })),
         );
       }
