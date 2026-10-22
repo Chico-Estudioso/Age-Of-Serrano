@@ -34,6 +34,7 @@ const EVENT_TYPES: readonly [EventType, string][] = [
   ['buildingBuilt', 'Al acabar un edificio'],
   ['resource', 'Al llegar a un recurso'],
   ['variable', 'Al cumplirse una variable'],
+  ['missionEnd', 'Al acabar la partida'],
 ];
 const CONDITION_TYPES: readonly [ConditionType, string][] = [
   ['variable', 'Una variable'],
@@ -48,6 +49,7 @@ const ACTION_TYPES: readonly [ActionType, string][] = [
   ['setVariable', 'Cambiar una variable'],
   ['enableTrigger', 'Activar o desactivar un trigger'],
   ['dialog', 'Diálogo'],
+  ['cinematic', 'Cinemática'],
   ['victory', 'Gana quien juega'],
   ['defeat', 'Pierde quien juega'],
 ];
@@ -77,6 +79,7 @@ function lists(doc: MapFile) {
     objectives: doc.objectives.map((o): [string, string] => [o.id, o.text]),
     triggers: doc.triggers.map((t): [string, string] => [t.id, t.name || t.id]),
     dialogs: doc.dialogs.map((d): [string, string] => [d.id, d.name || d.id]),
+    cinematics: doc.cinematics.map((c): [string, string] => [c.id, c.name || c.id]),
   };
 }
 
@@ -378,6 +381,19 @@ function eventParams(
         set({ ...e, value: n }),
       );
       return;
+    case 'missionEnd':
+      form.choice(
+        parent,
+        'Con',
+        [
+          ['victoria', 'Victoria'],
+          ['derrota', 'Derrota'],
+        ],
+        e.result,
+        `${key}-final`,
+        (v) => set({ ...e, result: v === 'derrota' ? 'derrota' : 'victoria' }),
+      );
+      return;
   }
 }
 
@@ -552,6 +568,11 @@ function actionParams(
     case 'dialog':
       form.choice(parent, 'Diálogo', l.dialogs, a.dialog, `${key}-dialogo`, (v) =>
         set({ ...a, dialog: v }),
+      );
+      return;
+    case 'cinematic':
+      form.choice(parent, 'Cinemática', l.cinematics, a.cinematic, `${key}-cinematica`, (v) =>
+        set({ ...a, cinematic: v }),
       );
       return;
     case 'victory':

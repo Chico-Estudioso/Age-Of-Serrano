@@ -94,7 +94,9 @@ Siempre debe haber algo jugable desplegado.
   - [x] En el editor: personajes, diálogos y su acción de trigger; ayuda para grabar y comprimir las voces (nombres sugeridos, guion, grabar desde el editor y `tools/voices/compress.ts`)
 - [x] Exportar/importar misión en paquete con sus audios (ZIP con `mapa.json`, `voces/` y `retratos/`; las voces y retratos importados o subidos en el editor se guardan en el navegador y los usa la partida)
 - [ ] Cinemáticas con línea de tiempo en el editor
-- [ ] Lanzar cinemáticas al inicio/fin de nivel y por hitos
+  - [x] En la partida: formato de mapa v5 con cinemáticas (actores y eventos en el tiempo: cámara, enseñar y esconder, andar, animar, línea de diálogo con voz, fundidos, sonido y música), reproducidas con la partida parada y el mismo motor de dibujo; un toque las salta
+  - [ ] En el editor: la línea de tiempo con sus pistas
+- [x] Lanzar cinemáticas al inicio/fin de nivel y por hitos (acción de trigger "cinemática" con cualquier evento, y evento "al acabar la partida"; la pantalla del final espera a que termine)
 
 ## Fase 7: Pulido táctil y PWA
 - [ ] Pulido táctil: zonas seguras, doble toque, mantener pulsado, botones grandes

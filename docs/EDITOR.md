@@ -157,9 +157,9 @@ En el panel **"Jugadores y misión"**, los apartados **Variables** y **Triggers*
 - **Triggers:** **"Añadir trigger"** crea uno nuevo. Cada uno tiene:
   - su **nombre**, **↑** y **↓** para cambiar el orden (se miran de arriba abajo) y **Quitar**;
   - **Activo al empezar** (si no, otro trigger lo tiene que activar) y **Solo una vez** (si no, salta cada vez que pase);
-  - **Cuando:** el evento (al empezar, a un tiempo, al entrar en una región, al morir una unidad, al acabar un edificio, al llegar a un recurso o al cumplirse una variable), con sus datos;
+  - **Cuando:** el evento (al empezar, a un tiempo, al entrar en una región, al morir una unidad, al acabar un edificio, al llegar a un recurso, al cumplirse una variable o al acabar la partida), con sus datos;
   - **Si:** las condiciones que se tienen que cumplir además (una variable, cuántas unidades hay, cuánto tiene de un recurso). Sin ninguna, siempre;
-  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, diálogo, cambiar una variable, activar o desactivar un trigger, ganar o perder).
+  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, diálogo, cinemática, cambiar una variable, activar o desactivar un trigger, ganar o perder). Las cinemáticas aún se escriben a mano en el JSON del mapa ([`docs/MAP_FORMAT.md`](MAP_FORMAT.md#cinemáticas)); su línea de tiempo en el editor llega en la tarea siguiente.
 - Debajo del nombre, el trigger **en palabras** ("Cuando entre en El vado un soldado de Jugador, si oleadas = 0: crea 3 de soldado de Rival en El bosque…") para ver de un vistazo lo que hace.
 - Lo que no se puede en ese mapa sale apagado: por ejemplo, entrar en una región si no hay regiones, o cambiar una variable si no hay variables.
 - **Objetivos escondidos:** en "Objetivos", la casilla **Escondido** hace que no se vea ni cuente hasta que un trigger lo enseñe ("Enseñar un objetivo").

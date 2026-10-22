@@ -1,20 +1,20 @@
-# Formato de mapa y misión (versión 4)
+# Formato de mapa y misión (versión 5)
 
 Los mapas son archivos JSON legibles. El editor (Fase 5) los creará por ti, pero también se pueden editar a mano. Ejemplo completo: `src/data/maps/prueba.json`.
 
-Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas pueden llevar además **triggers** (sección [Triggers](#triggers)) y **diálogos** (sección [Personajes y diálogos](#personajes-y-diálogos)). Los mapas de versiones anteriores se convierten solos a la 4 al cargarlos.
+Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas pueden llevar además **triggers** (sección [Triggers](#triggers)), **diálogos** (sección [Personajes y diálogos](#personajes-y-diálogos)) y **cinemáticas** (sección [Cinemáticas](#cinemáticas)). Los mapas de versiones anteriores se convierten solos a la 5 al cargarlos.
 
 Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la dirección:
 
 - `valle` (por defecto): 96 x 96 casillas, para dos jugadores. Lo hace `tools/maps/generate.ts` y es simétrico respecto al centro: colinas, dos lagos con orilla, un camino entre las bases, bosques, minas de oro, arbustos de bayas, ciervos y cabras. Para rehacerlo o sacar otro: `node tools/maps/generate.ts --size 96 --seed 2026 --name Valle --out src/data/maps/valle.json` y después `npx prettier --write` sobre el archivo. Un test comprueba que el archivo es lo que sale del generador.
 - `prueba` (`?mapa=prueba`): 32 x 32, hecho a mano. Lo usan los tests e2e porque sus posiciones no cambian.
-- `mision-ejemplo` (`?mapa=mision-ejemplo`): la misión de ejemplo, sobre el mapa de prueba. Hay que construir un cuartel, reunir 300 de oro y destruir el centro urbano del rival (la IA en fácil), con un objetivo secundario (subir un soldado a la colina del sur). Se pierde si cae el centro urbano propio o en el minuto 40. Tiene tres triggers de ejemplo: un aviso y un diálogo del narrador al empezar, un aviso al acabar el primer cuartel y un diálogo con un vigía al subir un soldado a la colina.
+- `mision-ejemplo` (`?mapa=mision-ejemplo`): la misión de ejemplo, sobre el mapa de prueba. Hay que construir un cuartel, reunir 300 de oro y destruir el centro urbano del rival (la IA en fácil), con un objetivo secundario (subir un soldado a la colina del sur). Se pierde si cae el centro urbano propio o en el minuto 40. Tiene cuatro triggers de ejemplo: un aviso y un diálogo del narrador al empezar, un aviso al acabar el primer cuartel, una cinemática con un vigía al subir un soldado a la colina (la cámara va hasta el campamento rival) y otra al ganar.
 - `aleatorio` (`?mapa=aleatorio&tamano=96&semilla=1`): uno nuevo del mismo generador que Valle (`src/data/map-generator.ts`), de 64, 96 o 128 casillas de lado. Es lo que da "Aleatorio" en el menú de escaramuza.
 
 ```json
 {
   "format": "age-of-serrano/mapa",
-  "version": 4,
+  "version": 5,
   "name": "Prueba",
   "description": "Texto libre",
   "width": 32,
@@ -50,6 +50,7 @@ Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la direcci�
 | `variables` | Variables numéricas de los triggers con su valor al empezar (opcional), por ejemplo `{ "oleadas": 0 }`. Ver [Triggers](#triggers). |
 | `triggers` | Eventos, condiciones y acciones (opcional). Ver [Triggers](#triggers). |
 | `characters`, `dialogs` | Personajes propios del mapa y diálogos que lanzan los triggers (opcional). Ver [Personajes y diálogos](#personajes-y-diálogos). |
+| `cinematics` | Cinemáticas que lanzan los triggers (opcional). Ver [Cinemáticas](#cinemáticas). |
 
 ## Misiones
 
@@ -124,6 +125,7 @@ En los eventos y las acciones, `player` es el id de un jugador o `0`, la natural
 | `buildingBuilt` | Al acabar el jugador un edificio (de un tipo, o cualquiera) | `player`, `kind` |
 | `resource` | Al llegar el jugador a tener tanto de un recurso | `player`, `resource`, `amount` |
 | `variable` | Al pasar a cumplirse una comparación de una variable | `name`, `op`, `value` |
+| `missionEnd` | Al acabar la partida para quien juega, con victoria o con derrota. Se mira después de los demás triggers del tick, así que ve también el final que decidan ellos; sirve para la cinemática del final | `result` (`victoria` o `derrota`) |
 
 Los que saltan "al pasar a cumplirse algo" (`enterRegion`, `resource`, `variable`) saltan otra vez si deja de cumplirse y vuelve a cumplirse (con `once: false`).
 
@@ -147,6 +149,7 @@ Los que saltan "al pasar a cumplirse algo" (`enterRegion`, `resource`, `variable
 | `enableTrigger` | Activa o desactiva un trigger | `trigger`, `enabled` (`true` si no se pone) |
 | `victory`, `defeat` | Acaba la partida: gana o pierde quien juega | — |
 | `dialog` | Lanza un diálogo del mapa (sale en pantalla sin parar la partida) | `dialog` |
+| `cinematic` | Pone una cinemática del mapa (la partida se para mientras dura) | `cinematic` |
 
 Al cargar el mapa se comprueba lo que nombran los triggers (regiones, jugadores, tipos, recursos, variables declaradas, objetivos y otros triggers) y que todo objetivo escondido lo enseñe algún trigger.
 
@@ -175,6 +178,47 @@ Los diálogos los lanzan los triggers (acción `dialog`). Salen arriba a la izqu
 - **Voces:** `audio` es un nombre estable (minúsculas, números y guiones) del archivo `public/voces/<audio>.m4a`, en AAC (comprimido y lo reproduce cualquier navegador, también el del iPad). Para que no se pisen entre misiones, mejor `<mapa>-<diálogo>-<número>`, por ejemplo `mision-ejemplo-colina-01`. Si el archivo no está, la línea sale solo con el subtítulo: se puede escribir todo y grabar después.
 
 Al cargar el mapa se comprueba que quien habla existe, que los retratos de unidad nombran una unidad y un color que existen y que los triggers lanzan diálogos que existen.
+
+## Cinemáticas
+
+Escenas con la partida parada: franjas negras arriba y abajo, la cámara que se mueve sola, personajes que andan, subtítulos con voz, fundidos, sonidos y música. Las lanzan los triggers (acción `cinematic`): al empezar (evento `start`), al cumplir un hito (cualquier otro evento) o al acabar (evento `missionEnd`; la pantalla del final sale cuando termina). Un toque (o Esc, Espacio o Intro) la salta. Mientras dura se ve todo el mapa, sin niebla; al acabar, la cámara vuelve a donde estaba.
+
+```json
+"cinematics": [
+  {
+    "id": "colina",
+    "name": "Desde la colina",
+    "actors": [{ "id": "vigia", "kind": "soldado", "team": "azul", "x": 7.5, "y": 22.5 }],
+    "events": [
+      { "type": "fade", "at": 0, "duration": 1, "to": 0 },
+      { "type": "camera", "at": 0, "x": 8, "y": 23 },
+      { "type": "show", "at": 0, "actor": "vigia" },
+      { "type": "move", "at": 0.5, "duration": 1.5, "actor": "vigia", "x": 9.5, "y": 23.5 },
+      { "type": "line", "at": 1, "duration": 3, "character": "vigia", "text": "¡Se ve su campamento!" },
+      { "type": "camera", "at": 3.5, "duration": 3, "x": 26, "y": 24 },
+      { "type": "sound", "at": 6.5, "sound": "alarma" }
+    ]
+  }
+]
+```
+
+- **Actores** (`actors`, hasta 20): personajes solo de la cinemática, con el sprite de un tipo de unidad (`kind`), un color (`team`, azul si no se pone) y dónde están al empezar (`x`, `y`, coordenadas de mapa). Empiezan escondidos. No son unidades: no cambian la partida.
+- **Eventos** (`events`, hasta 200): cada uno pasa en su segundo (`at`, desde que empieza); los que tienen `duration` duran eso. Dura hasta que acaba su último evento (como mucho 300 s).
+
+| `type` | Qué hace | Campos |
+|---|---|---|
+| `camera` | Lleva la cámara a un punto del mapa, despacio al empezar y al acabar (la primera vez, de golpe) | `x`, `y`, `duration` (0 si no se pone), `zoom` (0,5, 1, 2, 3 o 4; 1 si no se pone) |
+| `show`, `hide` | Enseña o esconde un actor | `actor` |
+| `move` | Lleva a un actor andando hasta un punto, en línea recta | `actor`, `x`, `y`, `duration` |
+| `animate` | Una animación del actor durante un rato: `andar`, `trabajar` o `atacar` (si su sprite no la tiene, se queda quieto) | `actor`, `anim`, `duration` |
+| `line` | Una línea de diálogo como subtítulo, con su voz si la tiene (como en los diálogos) | `character`, `text`, `audio` (opcional), `duration` |
+| `fade` | Fundido a negro (`to` 1) o desde negro (`to` 0) | `to`, `duration` |
+| `sound` | Un efecto de sonido del juego (`src/data/sounds.json`) | `sound` |
+| `music` | Para la música o la vuelve a poner | `play` |
+
+Lo que se ve en cada instante sale solo del tiempo (`src/game/cinematic.ts`): la misma cinemática en el mismo segundo da siempre lo mismo. La simulación solo apunta que se ha lanzado (y se guarda con la partida); como no avanza mientras dura, no cambia lo que pasa en ella.
+
+Al cargar el mapa se comprueba que los actores son de tipos y colores que existen, que los eventos nombran actores de la cinemática, que los puntos están dentro del mapa, que quien habla existe, que los sonidos son del juego y que los triggers ponen cinemáticas que existen.
 
 ## Paquete de misión
 

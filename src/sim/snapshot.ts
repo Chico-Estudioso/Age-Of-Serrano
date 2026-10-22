@@ -1,14 +1,19 @@
 import type { RngState } from './rng';
-import type { ScriptState } from './triggers';
+import { copyCinematic, type ScriptState } from './triggers';
 import type { UnitTask, World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 15;
+export const SNAPSHOT_VERSION = 16;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v16: cinemáticas. Los triggers de las partidas antiguas no tenían.
+  15: (world) => {
+    const script = world.script as Doc | null;
+    return { ...world, script: script ? { ...script, cinematics: [], played: [] } : null };
+  },
   // v15: diálogos. Los triggers de las partidas antiguas no tenían.
   14: (world) => {
     const script = world.script as Doc | null;
@@ -212,6 +217,8 @@ function cloneScript(script: ScriptState): ScriptState {
     characters: script.characters.map((c) => ({ ...c, portrait: c.portrait && { ...c.portrait } })),
     dialogs: script.dialogs.map((d) => ({ ...d, lines: d.lines.map((l) => ({ ...l })) })),
     said: script.said.map((s) => ({ ...s })),
+    cinematics: script.cinematics.map(copyCinematic),
+    played: script.played.map((p) => ({ ...p })),
     result: script.result,
     commands: script.commands.map((c) => ({
       ...c,

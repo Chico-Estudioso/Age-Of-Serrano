@@ -358,6 +358,72 @@ body.started .version {
   color: var(--ink-dim);
 }
 
+/* Cinemáticas: franjas negras arriba y abajo, fundido y subtítulos; tapa la partida. */
+.cinematic {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.cinematic[hidden] {
+  display: none;
+}
+
+.cinematic-fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cinematic-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 12vh;
+  padding: 8px max(env(safe-area-inset-left), 16px);
+  background: #000;
+}
+
+.cinematic-bar:first-of-type {
+  justify-content: flex-end;
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+}
+
+.cinematic-bar:last-of-type {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
+}
+
+.cinematic-bar small {
+  color: var(--ink-dim);
+}
+
+.cinematic-subtitle {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: 48rem;
+  color: var(--ink);
+}
+
+.cinematic-subtitle[hidden] {
+  display: none;
+}
+
+/* Durante una cinemática no se ve la interfaz de la partida. */
+body.in-cinematic .hud,
+body.in-cinematic .dialog-box,
+body.in-cinematic .notice {
+  visibility: hidden;
+}
+
 .game-over h2 {
   font-size: 2rem;
 }

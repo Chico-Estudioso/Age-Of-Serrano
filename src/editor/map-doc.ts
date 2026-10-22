@@ -58,6 +58,7 @@ export function blankMap(options: NewMapOptions): MapFile {
     triggers: [],
     characters: [],
     dialogs: [],
+    cinematics: [],
   };
 }
 

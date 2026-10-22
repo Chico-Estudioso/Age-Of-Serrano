@@ -1,9 +1,16 @@
 import { z } from 'zod';
 import { DIFFICULTIES, type Difficulty } from '../sim/ai';
+import {
+  CINEMATIC_ANIMS,
+  CINEMATIC_ZOOMS,
+  cinematicLength,
+  MAX_CINEMATIC_SECONDS,
+} from '../sim/cinematics';
 import type { MissionState } from '../sim/mission';
-import { MAX_SPAWN, type ScriptSetup } from '../sim/triggers';
+import { copyCinematic, MAX_SPAWN, type ScriptSetup } from '../sim/triggers';
 import { isPassable, type MapState } from '../sim/terrain';
 import type { WorldOptions } from '../sim/world';
+import { AUDIO } from './audio';
 import { type Catalog, CATALOG, rulesFrom } from './catalog';
 import { CharacterSchema, CHARACTERS } from './characters';
 import { IdSchema } from './ids';
@@ -13,7 +20,7 @@ import { TEAMS } from './teams';
 z.config(z.locales.es());
 
 export const MAP_FORMAT = 'age-of-serrano/mapa';
-export const MAP_VERSION = 4;
+export const MAP_VERSION = 5;
 
 /** Migraciones del formato de mapa: MAP_MIGRATIONS[n] convierte de n a n + 1. */
 export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
@@ -23,6 +30,8 @@ export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
   2: (doc) => ({ ...doc, variables: {}, triggers: [] }),
   // v4: personajes y diálogos (Fase 6).
   3: (doc) => ({ ...doc, characters: [], dialogs: [] }),
+  // v5: cinemáticas (Fase 6).
+  4: (doc) => ({ ...doc, cinematics: [] }),
 };
 
 const PlayerSchema = z.object({
@@ -133,6 +142,7 @@ const TriggerEventSchema = z.discriminatedUnion('type', [
   z
     .object({ type: z.literal('variable'), name: IdSchema, op: CompareSchema, value: z.number() })
     .strict(),
+  z.object({ type: z.literal('missionEnd'), result: z.enum(['victoria', 'derrota']) }).strict(),
 ]);
 
 const TriggerConditionSchema = z.discriminatedUnion('type', [
@@ -200,6 +210,7 @@ const TriggerActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('victory') }).strict(),
   z.object({ type: z.literal('defeat') }).strict(),
   z.object({ type: z.literal('dialog'), dialog: IdSchema }).strict(),
+  z.object({ type: z.literal('cinematic'), cinematic: IdSchema }).strict(),
 ]);
 
 /** Nombre estable del audio de una línea: `public/voces/<nombre>.m4a`. */
@@ -226,6 +237,93 @@ const DialogSchema = z
           .strict(),
       )
       .min(1),
+  })
+  .strict();
+
+/** Segundo de la cinemática en que pasa algo (de décima en décima). */
+const AtSchema = z.number().min(0).max(MAX_CINEMATIC_SECONDS);
+/** Lo que dura algo en una cinemática (s). */
+const DurationSchema = z.number().min(0).max(60);
+/** Un punto del mapa (se comprueba que esté dentro al leer el mapa entero). */
+const PointSchema = { x: z.number(), y: z.number() };
+
+/** Lo que pasa en una cinemática (src/sim/cinematics.ts). */
+const CinematicEventSchema = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('camera'),
+      at: AtSchema,
+      duration: DurationSchema.default(0),
+      ...PointSchema,
+      zoom: z
+        .number()
+        .refine((z) => (CINEMATIC_ZOOMS as readonly number[]).includes(z), {
+          message: `El zoom es uno de ${CINEMATIC_ZOOMS.join(', ')}`,
+        })
+        .default(1),
+    })
+    .strict(),
+  z.object({ type: z.literal('show'), at: AtSchema, actor: IdSchema }).strict(),
+  z.object({ type: z.literal('hide'), at: AtSchema, actor: IdSchema }).strict(),
+  z
+    .object({
+      type: z.literal('move'),
+      at: AtSchema,
+      duration: DurationSchema,
+      actor: IdSchema,
+      ...PointSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('animate'),
+      at: AtSchema,
+      duration: DurationSchema,
+      actor: IdSchema,
+      anim: z.enum(CINEMATIC_ANIMS),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('line'),
+      at: AtSchema,
+      duration: DurationSchema,
+      character: IdSchema,
+      text: z.string().min(1).max(300),
+      audio: VoiceSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('fade'),
+      at: AtSchema,
+      duration: DurationSchema,
+      to: z.number().min(0).max(1),
+    })
+    .strict(),
+  z.object({ type: z.literal('sound'), at: AtSchema, sound: z.string().min(1) }).strict(),
+  z.object({ type: z.literal('music'), at: AtSchema, play: z.boolean() }).strict(),
+]);
+
+/** Una cinemática: sus actores (sprites de unidad que empiezan escondidos) y lo que pasa. */
+const CinematicSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().max(80).default(''),
+    actors: z
+      .array(
+        z
+          .object({
+            id: IdSchema,
+            kind: z.string().min(1),
+            team: z.string().min(1).default('azul'),
+            ...PointSchema,
+          })
+          .strict(),
+      )
+      .max(20)
+      .default([]),
+    events: z.array(CinematicEventSchema).max(200).default([]),
   })
   .strict();
 
@@ -297,6 +395,8 @@ export const MapFileSchema = z
     characters: z.array(CharacterSchema).default([]),
     /** Diálogos que lanzan los triggers. */
     dialogs: z.array(DialogSchema).default([]),
+    /** Cinemáticas que lanzan los triggers. */
+    cinematics: z.array(CinematicSchema).default([]),
   })
   .superRefine((map, ctx) => {
     const issue = (message: string, path: (string | number)[]): void => {
@@ -424,6 +524,7 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
   checkMission(map, catalog, problems);
   checkTriggers(map, catalog, problems);
   checkDialogs(map, catalog, problems);
+  checkCinematics(map, catalog, problems);
   if (problems.length > 0) throw new MapError('El mapa no es válido', problems);
   return map;
 }
@@ -670,6 +771,8 @@ function checkTriggers(map: MapFile, catalog: Catalog, problems: string[]): void
         problems.push(`${label}: trigger "${a.trigger}" desconocido`);
       } else if (a.type === 'dialog' && !map.dialogs.some((d) => d.id === a.dialog)) {
         problems.push(`${label}: diálogo "${a.dialog}" desconocido`);
+      } else if (a.type === 'cinematic' && !map.cinematics.some((c) => c.id === a.cinematic)) {
+        problems.push(`${label}: cinemática "${a.cinematic}" desconocida`);
       }
     }
   }
@@ -711,6 +814,46 @@ function checkDialogs(map: MapFile, catalog: Catalog, problems: string[]): void 
   }
 }
 
+/**
+ * Cinemáticas: ids sin repetir, actores de tipos y colores que existen, puntos
+ * dentro del mapa, quien habla existe, sonidos del juego y que no pasen del máximo.
+ */
+function checkCinematics(map: MapFile, catalog: Catalog, problems: string[]): void {
+  const ids = map.cinematics.map((c) => c.id);
+  if (new Set(ids).size !== ids.length) problems.push('Hay cinemáticas con el mismo id');
+  const speakers = new Set([...map.characters, ...CHARACTERS].map((c) => c.id));
+  const inside = (x: number, y: number) => x >= 0 && y >= 0 && x <= map.width && y <= map.height;
+  for (const c of map.cinematics) {
+    const label = `Cinemática "${c.id}"`;
+    const actors = c.actors.map((a) => a.id);
+    if (new Set(actors).size !== actors.length) problems.push(`${label}: actores con el mismo id`);
+    for (const a of c.actors) {
+      if (!catalog.units[a.kind]) problems.push(`${label}: unidad desconocida "${a.kind}"`);
+      if (!TEAMS.some((t) => t.id === a.team))
+        problems.push(`${label}: color desconocido "${a.team}"`);
+      if (!inside(a.x, a.y)) problems.push(`${label}: el actor "${a.id}" está fuera del mapa`);
+    }
+    c.events.forEach((e, k) => {
+      const at = `${label}, evento ${k + 1}`;
+      if ('actor' in e && !actors.includes(e.actor)) {
+        problems.push(`${at}: actor "${e.actor}" desconocido`);
+      }
+      if ((e.type === 'camera' || e.type === 'move') && !inside(e.x, e.y)) {
+        problems.push(`${at}: el punto está fuera del mapa`);
+      }
+      if (e.type === 'line' && !speakers.has(e.character)) {
+        problems.push(`${at}: personaje "${e.character}" desconocido`);
+      }
+      if (e.type === 'sound' && !AUDIO.sounds[e.sound]) {
+        problems.push(`${at}: sonido "${e.sound}" desconocido`);
+      }
+    });
+    if (cinematicLength(c) > MAX_CINEMATIC_SECONDS) {
+      problems.push(`${label}: dura más de ${MAX_CINEMATIC_SECONDS} s`);
+    }
+  }
+}
+
 /** Los triggers del mapa, o null si no tiene. */
 export function scriptOf(map: MapFile): ScriptSetup | null {
   if (map.triggers.length === 0) return null;
@@ -726,6 +869,7 @@ export function scriptOf(map: MapFile): ScriptSetup | null {
     regions: map.regions.map((r) => ({ ...r })),
     characters: map.characters.map((c) => ({ ...c, portrait: c.portrait && { ...c.portrait } })),
     dialogs: map.dialogs.map((d) => ({ ...d, lines: d.lines.map((l) => ({ ...l })) })),
+    cinematics: map.cinematics.map(copyCinematic),
   };
 }
 

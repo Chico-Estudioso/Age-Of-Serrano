@@ -2,7 +2,13 @@ import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
 import { browserStorage, loadVolumes, saveVolumes, sliderGain } from '../audio/volume';
 import { AUDIO } from '../data/audio';
 import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
-import { mediaPaths, type Portrait, portraitImageUrl, voiceUrl } from '../data/characters';
+import {
+  findCharacter,
+  mediaPaths,
+  type Portrait,
+  portraitImageUrl,
+  voiceUrl,
+} from '../data/characters';
 import { type MapFile, mapToWorldOptions, parseMap } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
@@ -15,12 +21,14 @@ import { PlacementGhost } from '../render/placement-ghost';
 import { Projectiles } from '../render/projectiles';
 import { type RallyFlag, RallyFlags } from '../render/rally-flags';
 import { SelectionBox } from '../render/selection-box';
+import { CinematicActors } from '../render/cinematic-actors';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
 import { StructuresView } from '../render/structures-view';
 import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
-import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/fog';
+import { cinematicLines } from '../sim/cinematics';
+import { HIDDEN, isVisibleTo, VISIBLE, visibilityAt } from '../sim/fog';
 import type { MissionState } from '../sim/mission';
 import { outcomeFor } from '../sim/outcome';
 import { navGrid, passableTile } from '../sim/nav';
@@ -43,6 +51,7 @@ import { DemoOrders } from './demo-orders';
 import { type AudioView, GameAudio } from './game-audio';
 import { hudModel } from './hud-model';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
+import { CinematicPlayer } from './cinematic-player';
 import { dialogLines, readingTime } from './dialog-text';
 import { localMediaUrls, openIndexedDbMedia } from './media-store';
 import type { SpriteBounds } from './selection';
@@ -368,7 +377,15 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // Las voces y retratos de las misiones importadas en paquete (o subidos en
   // el editor) están en el navegador; los demás, en public/.
   const startScript = session.world.script;
-  const wanted = startScript ? mediaPaths(startScript.dialogs, startScript.characters) : [];
+  const wanted = startScript
+    ? mediaPaths(
+        [
+          ...startScript.dialogs,
+          ...startScript.cinematics.map((c) => ({ lines: cinematicLines(c) })),
+        ],
+        startScript.characters,
+      )
+    : [];
   const localMedia =
     wanted.length > 0
       ? await localMediaUrls(await openIndexedDbMedia().catch(() => null), wanted)
@@ -379,6 +396,33 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     if ('image' in p) return media(portraitImageUrl(p.image));
     return spritePortrait(p.unit, teamColor[p.team] ?? '#ffffff');
   };
+  // Cinemáticas: con la partida parada; sus actores van en la capa de las unidades.
+  const cinematicActors = new CinematicActors(objects, sheets, spriteOf, teamColor);
+  const cinematics = new CinematicPlayer(
+    byIdOrThrow('menu'),
+    {
+      camera,
+      toWorld: (x, y) => mapToWorld(x, y, heightAt(session.world.map, x, y)),
+      actors: {
+        sync: (actors) => cinematicActors.sync(actors, session.world.map),
+        clear: () => cinematicActors.clear(),
+      },
+      sound,
+      speaker: (id) => {
+        const who = findCharacter(id, session.world.script?.characters ?? []);
+        return { name: who?.name ?? id, portrait: who ? portraitUrl(who.portrait) : null };
+      },
+      voice: (audio) => media(voiceUrl(audio)),
+      volume: () => voiceVolume,
+    },
+    (playing) => {
+      host.dataset.cinematic = playing?.id ?? '';
+      document.body.classList.toggle('in-cinematic', playing !== null);
+      // La niebla se quita al empezar y vuelve al acabar.
+      refreshFog();
+    },
+  );
+  let playedSeen = session.world.script?.played.length ?? 0;
   let objectivesSeen = new Set(objectiveLines(session.world.mission).map((o) => o.id));
   const brief = briefing
     ? new MissionBrief(
@@ -512,7 +556,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const refreshFog = (): void => {
     for (let j = 0; j < map.height; j++) {
       for (let i = 0; i < map.width; i++) {
-        levels[j * map.width + i] = visibilityAt(session.world, viewer, i, j);
+        // Durante una cinemática se ve todo el mapa (la cámara la decide el mapa).
+        levels[j * map.width + i] = cinematics.playing
+          ? VISIBLE
+          : visibilityAt(session.world, viewer, i, j);
       }
     }
     terrain.applyFog(levels);
@@ -534,12 +581,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // Sin órdenes de demostración salvo en el modo de estrés.
   const demo = stress > 0 ? new DemoOrders(7, 30) : null;
   let shownCamera = '';
+  let alpha = 0;
   app.ticker.add((ticker) => {
     for (const action of gestures.tick(performance.now())) controller.handle(action);
     const seconds = ticker.deltaMS / 1000;
     let sx = 0;
     let sy = 0;
-    const dialogOpen = menu.isOpen || gameOver.isOpen || Boolean(brief?.isOpen);
+    const dialogOpen =
+      menu.isOpen || gameOver.isOpen || Boolean(brief?.isOpen) || cinematics.active;
     if (input.mouse.inside && !dialogOpen) {
       const edge = edgePan(input.mouse.x, input.mouse.y, app.screen.width, app.screen.height);
       sx += edge.dx;
@@ -560,10 +609,19 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
 
     const order = demo?.update(ticker.deltaMS, session.world, session.rules);
     if (order) session.queue(order);
-    const alpha = session.advance(ticker.deltaMS);
+    // Durante una cinemática la partida no avanza.
+    if (!cinematics.active) alpha = session.advance(ticker.deltaMS);
+    cinematics.update(ticker.deltaMS);
+    const played = session.world.script?.played ?? [];
+    for (const p of played.slice(playedSeen)) {
+      const c = session.world.script?.cinematics.find((x) => x.id === p.cinematic);
+      if (c) cinematics.play(c);
+    }
+    playedSeen = played.length;
     controller.update(ticker.deltaMS);
-    units.sync(session.world, alpha, viewer, controller.selection, ticker.deltaMS);
-    structures.sync(session.world, rules, viewer, controller.selection, ticker.deltaMS);
+    const seer = cinematics.playing ? undefined : viewer;
+    units.sync(session.world, alpha, seer, controller.selection, ticker.deltaMS);
+    structures.sync(session.world, rules, seer, controller.selection, ticker.deltaMS);
     arrows.update(
       session.world,
       rules,
@@ -616,7 +674,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         if (!objectivesSeen.has(line.id)) notice.show(`Objetivo nuevo: ${line.text}`);
       }
       objectivesSeen = new Set(lines.map((o) => o.id));
-      const result = outcomeShown ? null : outcomeFor(session.world, rules, viewer);
+      // El final, después de la cinemática que lo cuente (si la hay).
+      const result =
+        outcomeShown || cinematics.active ? null : outcomeFor(session.world, rules, viewer);
       if (result) {
         outcomeShown = true;
         host.dataset.outcome = result;
@@ -713,6 +773,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       objectives: session.world.mission ? objectiveCount(session.world.mission) : '',
       messages: String(session.world.script?.messages.length ?? 0),
       dialogs: String(dialogBox.shown),
+      cinematics: String(cinematics.played),
     };
     for (const [key, value] of Object.entries(states)) {
       if (host.dataset[key] !== value) host.dataset[key] = value;

@@ -19,27 +19,54 @@ function mission() {
 
 describe('paquete de misión', () => {
   it('lleva el mapa y las voces y retratos que encuentra; dice los que faltan', async () => {
-    const doc = updateLine(mission(), 1, 0, {
-      character: 'narrador',
-      text: 'Adiós',
-      audio: 'mision-1-02',
-    });
+    const doc = {
+      ...updateLine(mission(), 1, 0, {
+        character: 'narrador',
+        text: 'Adiós',
+        audio: 'mision-1-02',
+      }),
+      // Las voces de las cinemáticas también van.
+      cinematics: [
+        {
+          id: 'final',
+          name: 'Final',
+          actors: [],
+          events: [
+            {
+              type: 'line' as const,
+              at: 0,
+              duration: 2,
+              character: 'narrador',
+              text: 'Fin.',
+              audio: 'mision-1-fin',
+            },
+          ],
+        },
+      ],
+    };
     const files: Record<string, Uint8Array> = {
       'retratos/abuela.png': png,
       'voces/mision-1-01.m4a': m4a,
       // Lo que devuelve un servidor cuando no está el archivo: no es una voz.
       'voces/mision-1-02.m4a': html,
+      'voces/mision-1-fin.m4a': m4a,
     };
     const { zip, missing } = await buildPackage(doc, async (path) => files[path] ?? null);
     expect(missing).toEqual(['voces/mision-1-02.m4a']);
     const names = (await readZip(zip)).map((e) => e.name);
-    expect(names).toEqual([PACKAGE_MAP, 'retratos/abuela.png', 'voces/mision-1-01.m4a']);
+    expect(names).toEqual([
+      PACKAGE_MAP,
+      'retratos/abuela.png',
+      'voces/mision-1-01.m4a',
+      'voces/mision-1-fin.m4a',
+    ]);
 
     const read = await readPackage(zip);
     expect(parseMap(read.map)).toEqual(parseMap(doc));
     expect(read.media).toEqual([
       { name: 'retratos/abuela.png', data: png },
       { name: 'voces/mision-1-01.m4a', data: m4a },
+      { name: 'voces/mision-1-fin.m4a', data: m4a },
     ]);
     expect(read.ignored).toEqual([]);
   });

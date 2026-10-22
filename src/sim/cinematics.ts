@@ -1,0 +1,74 @@
+// Cinemáticas del mapa: datos planos. La simulación solo guarda las del mapa y
+// apunta cuándo un trigger lanza una; las reproduce la interfaz con la partida
+// parada (src/game/cinematic.ts), así que no cambian el mundo.
+
+/** Zooms de cámara que puede pedir una cinemática (los mismos que el juego: pixel art nítido). */
+export const CINEMATIC_ZOOMS = [0.5, 1, 2, 3, 4] as const;
+
+/** Animaciones que se pueden pedir a un actor; si su sprite no la tiene, se queda en reposo. */
+export const CINEMATIC_ANIMS = ['andar', 'trabajar', 'atacar'] as const;
+
+/** Lo más que dura una cinemática (s). */
+export const MAX_CINEMATIC_SECONDS = 300;
+
+/** Un personaje de la cinemática: el sprite de un tipo de unidad, con un color, en una casilla. */
+export interface CinematicActor {
+  id: string;
+  /** Tipo de unidad del que toma el sprite. */
+  kind: string;
+  /** Color de equipo. */
+  team: string;
+  /** Dónde está al empezar (coordenadas de mapa). Empieza escondido. */
+  x: number;
+  y: number;
+}
+
+/**
+ * Lo que pasa en un momento (`at`, en segundos desde que empieza). Los que
+ * tienen `duration` duran eso; los demás son instantáneos.
+ */
+export type CinematicEvent =
+  /** Llevar la cámara a un punto del mapa (con `duration` 0, de golpe) y con ese zoom. */
+  | { type: 'camera'; at: number; duration: number; x: number; y: number; zoom: number }
+  | { type: 'show'; at: number; actor: string }
+  | { type: 'hide'; at: number; actor: string }
+  /** Llevar un actor andando hasta un punto, en línea recta. */
+  | { type: 'move'; at: number; duration: number; actor: string; x: number; y: number }
+  /** Una animación del actor durante un rato (trabajar, atacar…). */
+  | { type: 'animate'; at: number; duration: number; actor: string; anim: string }
+  /** Una línea de diálogo, como subtítulo y con su voz si la tiene. */
+  | {
+      type: 'line';
+      at: number;
+      duration: number;
+      character: string;
+      text: string;
+      audio: string | null;
+    }
+  /** Fundido a negro (`to` 1) o desde negro (`to` 0). */
+  | { type: 'fade'; at: number; duration: number; to: number }
+  /** Un efecto de sonido del juego. */
+  | { type: 'sound'; at: number; sound: string }
+  /** Parar o volver a poner la música. */
+  | { type: 'music'; at: number; play: boolean };
+
+export interface Cinematic {
+  id: string;
+  name: string;
+  actors: CinematicActor[];
+  events: CinematicEvent[];
+}
+
+/** Las líneas de diálogo de una cinemática (para buscar sus voces). */
+export function cinematicLines(
+  c: Pick<Cinematic, 'events'>,
+): Extract<CinematicEvent, { type: 'line' }>[] {
+  return c.events.filter((e): e is Extract<CinematicEvent, { type: 'line' }> => e.type === 'line');
+}
+
+/** Lo que dura una cinemática: hasta que acaba su último evento (s). */
+export function cinematicLength(c: Pick<Cinematic, 'events'>): number {
+  let end = 0;
+  for (const e of c.events) end = Math.max(end, e.at + ('duration' in e ? e.duration : 0));
+  return end;
+}

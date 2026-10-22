@@ -73,6 +73,7 @@ describe('triggers del editor', () => {
       'buildingBuilt',
       'resource',
       'variable',
+      'missionEnd',
     ] as const;
     const conditions = ['variable', 'count', 'resource'] as const;
     const actions = [
@@ -112,7 +113,33 @@ describe('triggers del editor', () => {
     expect(newAction(map, 'spawn')).toBeNull();
     expect(newAction(map, 'showObjective')).toBeNull();
     expect(newAction(map, 'enableTrigger')).toBeNull();
+    expect(newAction(map, 'cinematic')).toBeNull();
     expect(newEvent(map, 'start')).toEqual({ type: 'start' });
+  });
+
+  it('cinemáticas: la acción y el evento del final, también en palabras', () => {
+    const map = {
+      ...doc(),
+      cinematics: [{ id: 'final', name: 'El final', actors: [], events: [] }],
+    };
+    const action = newAction(map, 'cinematic');
+    expect(action).toEqual({ type: 'cinematic', cinematic: 'final' });
+    const trigger: MapTrigger = {
+      id: 'fin',
+      name: 'Fin',
+      enabled: true,
+      once: true,
+      event: newEvent(map, 'missionEnd')!,
+      conditions: [],
+      actions: [action!],
+    };
+    expect(triggerSummary(map, trigger)).toBe(
+      'Cuando gane quien juega: pon la cinemática "El final".',
+    );
+    expect(parseMap({ ...map, triggers: [trigger] }).triggers[0]!.event).toEqual({
+      type: 'missionEnd',
+      result: 'victoria',
+    });
   });
 
   it('un trigger en palabras', () => {

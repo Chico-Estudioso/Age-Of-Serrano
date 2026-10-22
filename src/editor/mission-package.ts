@@ -1,15 +1,17 @@
 import { mediaPaths } from '../data/characters';
 import type { MapFile } from '../data/map-format';
 import { isMediaPath, looksLike } from '../game/media-store';
+import { cinematicLines } from '../sim/cinematics';
 import { makeZip, readZip, type ZipEntry } from './zip';
 
 /** El mapa dentro del paquete. Las voces van en `voces/` y los retratos en `retratos/`, como en `public/`. */
 export const PACKAGE_MAP = 'mapa.json';
 
 /**
- * Hace el paquete de una misión: el mapa y las voces y retratos que use y
- * encuentre `find` (en el navegador o en el juego). Devuelve también los que
- * faltan: la misión va sin ellos (subtítulo, sin retrato).
+ * Hace el paquete de una misión: el mapa y las voces y retratos que usen sus
+ * diálogos y sus cinemáticas y que encuentre `find` (en el navegador o en el
+ * juego). Devuelve también los que faltan: la misión va sin ellos (subtítulo,
+ * sin retrato).
  */
 export async function buildPackage(
   doc: MapFile,
@@ -18,7 +20,9 @@ export async function buildPackage(
   const json = new TextEncoder().encode(`${JSON.stringify(doc, null, 2)}\n`);
   const entries: ZipEntry[] = [{ name: PACKAGE_MAP, data: json }];
   const missing: string[] = [];
-  for (const path of mediaPaths(doc.dialogs, doc.characters)) {
+  // Las líneas de los diálogos y las de las cinemáticas.
+  const lines = [...doc.dialogs, ...doc.cinematics.map((c) => ({ lines: cinematicLines(c) }))];
+  for (const path of mediaPaths(lines, doc.characters)) {
     const data = await find(path);
     if (data && looksLike(path, data)) entries.push({ name: path, data });
     else missing.push(path);
