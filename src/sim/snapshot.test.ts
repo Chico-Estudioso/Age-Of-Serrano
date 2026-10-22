@@ -190,4 +190,33 @@ describe('guardar y cargar el estado', () => {
     expect(snapshot.world.players[0]!.techs).toEqual(['arado']);
     expect(restoreWorld(snapshot).players[0]!.techs).toEqual(['arado']);
   });
+
+  it('una partida de la versión 13 se carga sin triggers y con los objetivos a la vista', () => {
+    const old: Record<string, unknown> = { ...serializeWorld(newWorld()).world };
+    delete old.script;
+    old.mission = {
+      player: 1,
+      objectives: [
+        {
+          id: 'oro',
+          text: 'Reúne oro',
+          optional: false,
+          type: 'gather',
+          resource: 'oro',
+          amount: 10,
+        },
+      ],
+      defeat: [],
+      regions: [],
+      done: [],
+    };
+    const v13 = {
+      format: 'age-of-serrano/partida',
+      version: 13,
+      world: old,
+    } as unknown as WorldSnapshot;
+    const world = restoreWorld(v13);
+    expect(world.script).toBeNull();
+    expect(world.mission!.objectives[0]!.hidden).toBe(false);
+  });
 });

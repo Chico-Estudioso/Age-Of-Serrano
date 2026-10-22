@@ -70,11 +70,20 @@ describe('misiones', () => {
       ...base,
       regions: [{ id: 'colina', name: 'Colina', x: 10, y: 2, width: 3, height: 3 }],
       objectives: [
-        { id: 'oro', text: 'Oro', optional: false, type: 'gather', resource: 'oro', amount: 100 },
+        {
+          id: 'oro',
+          text: 'Oro',
+          optional: false,
+          hidden: false,
+          type: 'gather',
+          resource: 'oro',
+          amount: 100,
+        },
         {
           id: 'cuartel',
           text: 'Cuartel',
           optional: false,
+          hidden: false,
           type: 'build',
           kind: 'cuartel',
           count: 1,
@@ -83,11 +92,19 @@ describe('misiones', () => {
           id: 'colina',
           text: 'Colina',
           optional: false,
+          hidden: false,
           type: 'reach',
           region: 'colina',
           kind: null,
         },
-        { id: 'aguanta', text: 'Aguanta', optional: false, type: 'survive', minutes: 1 },
+        {
+          id: 'aguanta',
+          text: 'Aguanta',
+          optional: false,
+          hidden: false,
+          type: 'survive',
+          minutes: 1,
+        },
       ],
     });
     run(world, 20);
@@ -136,11 +153,12 @@ describe('misiones', () => {
           id: 'centro',
           text: 'Centro',
           optional: false,
+          hidden: false,
           type: 'destroy',
           player: 2,
           kind: 'centro',
         },
-        { id: 'todo', text: 'Todo', optional: false, type: 'conquer', player: 2 },
+        { id: 'todo', text: 'Todo', optional: false, hidden: false, type: 'conquer', player: 2 },
       ],
     });
     spawnUnit(world, RULES, { owner: 2, kind: 'soldado', x: 12.5, y: 12.5 });
@@ -159,8 +177,23 @@ describe('misiones', () => {
     const world = newWorld({
       ...base,
       objectives: [
-        { id: 'aguanta', text: 'Aguanta', optional: false, type: 'survive', minutes: 0.05 },
-        { id: 'oro', text: 'Oro', optional: true, type: 'gather', resource: 'oro', amount: 9999 },
+        {
+          id: 'aguanta',
+          text: 'Aguanta',
+          optional: false,
+          hidden: false,
+          type: 'survive',
+          minutes: 0.05,
+        },
+        {
+          id: 'oro',
+          text: 'Oro',
+          optional: true,
+          hidden: false,
+          type: 'gather',
+          resource: 'oro',
+          amount: 9999,
+        },
       ],
     });
     run(world, 80);
@@ -173,6 +206,7 @@ describe('misiones', () => {
         id: 'oro',
         text: 'Oro',
         optional: false,
+        hidden: false,
         type: 'gather' as const,
         resource: 'oro',
         amount: 9999,
@@ -203,7 +237,15 @@ describe('misiones', () => {
     const world = newWorld({
       ...base,
       objectives: [
-        { id: 'oro', text: 'Oro', optional: false, type: 'gather', resource: 'oro', amount: 10 },
+        {
+          id: 'oro',
+          text: 'Oro',
+          optional: false,
+          hidden: false,
+          type: 'gather',
+          resource: 'oro',
+          amount: 10,
+        },
       ],
     });
     world.players[0]!.resources.oro = 20;

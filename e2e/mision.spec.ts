@@ -61,6 +61,9 @@ test.describe('misiones', () => {
     await expect(brief).toBeHidden();
     await expect(game).toHaveAttribute('data-paused', 'false');
     await expect(game).toHaveAttribute('data-objectives', '0/4');
+    // El trigger de bienvenida avisa al empezar.
+    await expect(game).toHaveAttribute('data-messages', '1');
+    await expect(page.getByText('Explora el valle')).toBeVisible();
 
     // El menú de la partida enseña los objetivos; se guarda para darle oro.
     await press(page.getByRole('button', { name: 'Menú' }));

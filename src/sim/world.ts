@@ -3,6 +3,13 @@ import { separateUnits } from './avoidance';
 import { orderAttack, orderAttackMove, updateCombat } from './combat';
 import { createFog, type FogState, updateFog } from './fog';
 import { type MissionState, updateMission } from './mission';
+import {
+  createScript,
+  type ScriptSetup,
+  type ScriptState,
+  takeScriptCommands,
+  updateTriggers,
+} from './triggers';
 import { updateAnimals } from './animals';
 import { orderBuild, orderConstruct, updateConstruction } from './construction';
 import {
@@ -14,13 +21,14 @@ import {
 } from './production';
 import { orderGather, orderHunt, updateGathering } from './gathering';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
-import { navGrid, passableTile } from './nav';
 import { type RngState, seedRng } from './rng';
 import type { Rules } from './rules';
+import { spawnUnit } from './spawn';
 import { type BuildingSpawn, type NodeSpawn, placeBuilding, placeNode } from './structures';
 import { clampToMap, type MapState } from './terrain';
 
 export { PATH_BUDGET_PER_TICK } from './movement';
+export { spawnUnit } from './spawn';
 
 export type { MapState } from './terrain';
 export type { BuildingSpawn, NodeSpawn } from './structures';
@@ -210,6 +218,8 @@ export interface World {
   pathQueue: PathRequest[];
   /** Objetivos de la misión y los ya cumplidos; null en una partida libre (gana quien conquista). */
   mission: MissionState | null;
+  /** Triggers del mapa, sus variables y lo que llevan hecho; null si el mapa no tiene. */
+  script: ScriptState | null;
 }
 
 /**
@@ -268,6 +278,8 @@ export interface WorldOptions {
   fog?: boolean;
   /** La misión que se juega (sus objetivos); sin ella, se gana conquistando. */
   mission?: Omit<MissionState, 'done'> | null;
+  /** Los triggers del mapa y sus variables. */
+  script?: ScriptSetup | null;
 }
 
 export function createWorld(options: WorldOptions, rules: Rules): World {
@@ -297,6 +309,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
           done: [],
         }
       : null,
+    script: options.script ? createScript(options.script) : null,
   };
   if (options.fog !== false) world.fog = createFog(world);
   // Primero lo que ocupa casillas: las unidades no pueden empezar encima.
@@ -308,44 +321,13 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
   return world;
 }
 
-export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
-  const type = rules.units[spawn.kind];
-  if (!type) throw new Error(`Tipo de unidad desconocido: ${spawn.kind}`);
-  // El dueño 0 es la naturaleza: animales salvajes y ganado que aún no es de nadie.
-  if (spawn.owner !== 0 && !world.players.some((p) => p.id === spawn.owner)) {
-    throw new Error(`Jugador desconocido: ${spawn.owner}`);
-  }
-  const x = clampToMap(spawn.x, world.map.width);
-  const y = clampToMap(spawn.y, world.map.height);
-  if (!passableTile(navGrid(world, rules, type.domain), Math.floor(x), Math.floor(y))) {
-    throw new Error(`No se puede colocar ${spawn.kind} en (${x}, ${y}): casilla no transitable`);
-  }
-  const unit: Unit = {
-    id: world.nextId++,
-    owner: spawn.owner,
-    kind: spawn.kind,
-    x,
-    y,
-    px: x,
-    py: y,
-    target: null,
-    path: [],
-    stall: 0,
-    retries: 0,
-    task: null,
-    carry: null,
-    food: type.animal?.food ?? 0,
-    damage: 0,
-  };
-  world.units.push(unit);
-  return unit;
-}
-
 /** Avanza la simulación un tick (1 / SIM_TICKS_PER_SECOND segundos). */
 export function step(world: World, rules: Rules, commands: readonly Command[] = []): void {
   // Los jugadores de la IA mandan como los demás, en el mismo tick.
   const ai = world.players.some((p) => p.ai) ? aiCommands(world, rules) : [];
-  const all = ai.length > 0 ? [...commands, ...ai] : commands;
+  // Y lo que mandaron los triggers en el tick anterior.
+  const scripted = takeScriptCommands(world);
+  const all = ai.length > 0 || scripted.length > 0 ? [...commands, ...ai, ...scripted] : commands;
   if (all.length > 0) applyCommands(world, rules, all);
   for (const unit of world.units) {
     unit.px = unit.x;
@@ -361,6 +343,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   updateConstruction(world, rules);
   updateProduction(world, rules);
   updateMission(world, rules);
+  updateTriggers(world, rules);
   updateFog(world, rules);
   world.tick++;
 }

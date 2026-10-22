@@ -87,6 +87,8 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 6: Triggers, diálogos y cinemáticas
 - [ ] Triggers (eventos, condiciones, acciones) + editor visual
+  - [x] Motor de triggers en la simulación: formato de mapa v3 con variables y triggers (eventos de inicio, tiempo, entrar en región, morir, edificio acabado, recurso y variable; condiciones; acciones de crear unidades, dar órdenes, enseñar objetivo, mensaje, variables, activar triggers y victoria o derrota), deterministas y guardados con la partida
+  - [ ] Editor visual de triggers
 - [ ] Diálogos con retrato, texto y audio
 - [ ] Exportar/importar misión en paquete con sus audios
 - [ ] Cinemáticas con línea de tiempo en el editor

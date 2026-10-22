@@ -1,20 +1,20 @@
-# Formato de mapa y misión (versión 2)
+# Formato de mapa y misión (versión 3)
 
 Los mapas son archivos JSON legibles. El editor (Fase 5) los creará por ti, pero también se pueden editar a mano. Ejemplo completo: `src/data/maps/prueba.json`.
 
-Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas de la versión 1 se convierten solos a la 2 al cargarlos.
+Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas pueden llevar además **triggers** (sección [Triggers](#triggers)). Los mapas de versiones anteriores se convierten solos a la 3 al cargarlos.
 
 Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la dirección:
 
 - `valle` (por defecto): 96 x 96 casillas, para dos jugadores. Lo hace `tools/maps/generate.ts` y es simétrico respecto al centro: colinas, dos lagos con orilla, un camino entre las bases, bosques, minas de oro, arbustos de bayas, ciervos y cabras. Para rehacerlo o sacar otro: `node tools/maps/generate.ts --size 96 --seed 2026 --name Valle --out src/data/maps/valle.json` y después `npx prettier --write` sobre el archivo. Un test comprueba que el archivo es lo que sale del generador.
 - `prueba` (`?mapa=prueba`): 32 x 32, hecho a mano. Lo usan los tests e2e porque sus posiciones no cambian.
-- `mision-ejemplo` (`?mapa=mision-ejemplo`): la misión de ejemplo, sobre el mapa de prueba. Hay que construir un cuartel, reunir 300 de oro y destruir el centro urbano del rival (la IA en fácil), con un objetivo secundario (subir un soldado a la colina del sur). Se pierde si cae el centro urbano propio o en el minuto 40.
+- `mision-ejemplo` (`?mapa=mision-ejemplo`): la misión de ejemplo, sobre el mapa de prueba. Hay que construir un cuartel, reunir 300 de oro y destruir el centro urbano del rival (la IA en fácil), con un objetivo secundario (subir un soldado a la colina del sur). Se pierde si cae el centro urbano propio o en el minuto 40. Tiene tres triggers de ejemplo: un aviso al empezar, otro al acabar el primer cuartel y otro al subir un soldado a la colina.
 - `aleatorio` (`?mapa=aleatorio&tamano=96&semilla=1`): uno nuevo del mismo generador que Valle (`src/data/map-generator.ts`), de 64, 96 o 128 casillas de lado. Es lo que da "Aleatorio" en el menú de escaramuza.
 
 ```json
 {
   "format": "age-of-serrano/mapa",
-  "version": 1,
+  "version": 3,
   "name": "Prueba",
   "description": "Texto libre",
   "width": 32,
@@ -44,13 +44,15 @@ Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la direcci�
 | `buildings` | Edificios iniciales (opcional): dueño, tipo (`src/data/buildings.json`) y la casilla de su esquina de arriba (`x`, `y` enteros; el centro urbano ocupa de ahí 3 x 3 casillas). Tienen que caber en el mapa, en terreno donde se pueda construir y sin pisar otra cosa. El muelle va en el agua (somera o profunda) pegado a la orilla. |
 | `nodes` | Recursos (opcional): árboles, minas de oro y arbustos de bayas (`src/data/nodes.json`), con la casilla de su esquina de arriba y, si se quiere, `amount` (lo que tienen, si no es lo normal del tipo). Van en tierra (también en agua somera) y sin pisar otra cosa; los bancos de peces, en el agua. |
 
-| `regions` | Zonas con nombre (opcional): `id` (minúsculas, números y guiones), `name`, y el rectángulo de casillas `x`, `y`, `width`, `height`. Las usan los objetivos de llegar y, más adelante, los triggers (Fase 6). |
+| `regions` | Zonas con nombre (opcional): `id` (minúsculas, números y guiones), `name`, y el rectángulo de casillas `x`, `y`, `width`, `height`. Las usan los objetivos de llegar y los triggers. |
 | `objectives` | Objetivos de la misión (opcional; sin ninguno, es un mapa libre). Ver [Misiones](#misiones). |
 | `defeat` | Cuándo se pierde la misión, además de quedarse sin nada (opcional). Ver [Misiones](#misiones). |
+| `variables` | Variables numéricas de los triggers con su valor al empezar (opcional), por ejemplo `{ "oleadas": 0 }`. Ver [Triggers](#triggers). |
+| `triggers` | Eventos, condiciones y acciones (opcional). Ver [Triggers](#triggers). |
 
 ## Misiones
 
-Los objetivos los cumple el primer jugador (el que juega). Cada uno lleva `id`, `text` (lo que lee el jugador) y, si es secundario, `"optional": true`: los secundarios no hacen falta para ganar. Se gana al cumplir todos los demás. Un objetivo cumplido queda cumplido aunque luego se deshaga (por ejemplo, gastar el oro reunido).
+Los objetivos los cumple el primer jugador (el que juega). Cada uno lleva `id`, `text` (lo que lee el jugador) y, si es secundario, `"optional": true`: los secundarios no hacen falta para ganar. Con `"hidden": true` está escondido hasta que un trigger lo enseña (acción `showObjective`): mientras, ni se ve ni cuenta. Se gana al cumplir todos los demás. Un objetivo cumplido queda cumplido aunque luego se deshaga (por ejemplo, gastar el oro reunido).
 
 | `type` | Qué hay que hacer | Campos |
 |---|---|---|
@@ -82,7 +84,69 @@ Además de quedarse sin edificios ni unidades, se pierde con estas condiciones d
 "defeat": [{ "type": "lose", "kind": "centro-urbano" }, { "type": "timeLimit", "minutes": 40 }]
 ```
 
-Al cargar una misión se comprueba todo lo que nombra (jugadores, regiones, tipos, recursos) y los errores salen en español. En la partida, la misión se cuenta al empezar (nombre, autor, descripción, objetivos y cuándo se pierde), los objetivos con su estado están en el menú de la partida, se avisa al cumplir uno y la pantalla del final dice por qué se ha ganado o perdido. Lo que haya en `regions` y `objectives` lo editará el editor de la Fase 5; los triggers, diálogos y cinemáticas llegan en la Fase 6 (con una versión nueva del formato y su migración).
+Al cargar una misión se comprueba todo lo que nombra (jugadores, regiones, tipos, recursos) y los errores salen en español. En la partida, la misión se cuenta al empezar (nombre, autor, descripción, objetivos y cuándo se pierde), los objetivos con su estado están en el menú de la partida, se avisa al cumplir uno y la pantalla del final dice por qué se ha ganado o perdido. Todo esto lo edita el panel "Jugadores y misión" del editor. Los diálogos y las cinemáticas llegan más adelante en la Fase 6.
+
+## Triggers
+
+Al estilo de los de Warcraft III: **cuando** pasa algo (el evento), **si** se cumplen sus condiciones, **hace** sus acciones, en orden. Se miran en cada tick de la simulación, en el orden del archivo, y son deterministas: la misma partida da siempre lo mismo, también al guardar y cargar.
+
+```json
+"variables": { "oleadas": 0 },
+"triggers": [
+  {
+    "id": "emboscada",
+    "name": "Emboscada en la colina",
+    "event": { "type": "enterRegion", "region": "colina", "player": 1, "kind": "soldado" },
+    "conditions": [{ "type": "variable", "name": "oleadas", "op": "=", "value": 0 }],
+    "actions": [
+      { "type": "spawn", "player": 2, "kind": "soldado", "count": 3, "region": "bosque" },
+      { "type": "order", "player": 2, "from": "bosque", "to": "colina", "attack": true },
+      { "type": "setVariable", "name": "oleadas", "op": "add", "value": 1 },
+      { "type": "message", "text": "¡Una emboscada!" }
+    ]
+  }
+]
+```
+
+Cada trigger lleva `id` (minúsculas, números y guiones), `name` (opcional), `event`, `conditions` (opcional) y `actions`. Además, `enabled` (activo al empezar; `true` si no se pone) y `once` (se desactiva al saltar; `true` si no se pone: con `false` salta cada vez).
+
+En los eventos y las acciones, `player` es el id de un jugador o `0`, la naturaleza (los animales). `kind` es un tipo de unidad (o de edificio donde se dice); si no se pone o es `null`, vale cualquiera.
+
+**Eventos** (`event`):
+
+| `type` | Salta | Campos |
+|---|---|---|
+| `start` | Al empezar la partida | — |
+| `time` | Al llegar a ese segundo; con `repeat`, cada tantos segundos | `seconds`, `repeat` (`false` si no se pone) |
+| `enterRegion` | Al entrar en la región una unidad del jugador cuando no había ninguna (las que ya están al empezar no cuentan) | `region`, `player`, `kind` |
+| `unitDies` | Al morir una unidad del jugador (también un animal cazado, con `player` 0) | `player`, `kind` |
+| `buildingBuilt` | Al acabar el jugador un edificio (de un tipo, o cualquiera) | `player`, `kind` |
+| `resource` | Al llegar el jugador a tener tanto de un recurso | `player`, `resource`, `amount` |
+| `variable` | Al pasar a cumplirse una comparación de una variable | `name`, `op`, `value` |
+
+Los que saltan "al pasar a cumplirse algo" (`enterRegion`, `resource`, `variable`) saltan otra vez si deja de cumplirse y vuelve a cumplirse (con `once: false`).
+
+**Condiciones** (`conditions`, todas tienen que cumplirse). `op` es `<`, `<=`, `=`, `>=` o `>`:
+
+| `type` | Qué compara | Campos |
+|---|---|---|
+| `variable` | El valor de una variable | `name`, `op`, `value` |
+| `count` | Cuántas unidades tiene el jugador (o, con `kind`, unidades y edificios de ese tipo), en una región o en todo el mapa | `player`, `kind`, `region` (todo el mapa si no se pone), `op`, `value` |
+| `resource` | Cuánto tiene de un recurso | `player`, `resource`, `op`, `value` |
+
+**Acciones** (`actions`, en orden):
+
+| `type` | Qué hace | Campos |
+|---|---|---|
+| `spawn` | Crea unidades del jugador en la región (hasta 50), una por casilla, del centro hacia fuera | `player`, `kind`, `count`, `region` |
+| `order` | Manda sus unidades (de un tipo y de una región, o todas) al centro de otra región, atacando por el camino o no. La orden se da en el tick siguiente, como las del jugador | `player`, `kind`, `from` (opcional), `to`, `attack` (`false` si no se pone) |
+| `showObjective` | Enseña un objetivo escondido; desde entonces cuenta | `objective` |
+| `message` | Un aviso en pantalla (los diálogos con retrato y voz llegan después) | `text` |
+| `setVariable` | Da un valor a una variable (`set`) o le suma (`add`) | `name`, `op` (`set` si no se pone), `value` |
+| `enableTrigger` | Activa o desactiva un trigger | `trigger`, `enabled` (`true` si no se pone) |
+| `victory`, `defeat` | Acaba la partida: gana o pierde quien juega | — |
+
+Al cargar el mapa se comprueba lo que nombran los triggers (regiones, jugadores, tipos, recursos, variables declaradas, objetivos y otros triggers) y que todo objetivo escondido lo enseñe algún trigger.
 
 ## Terrenos
 
