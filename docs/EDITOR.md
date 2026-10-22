@@ -103,6 +103,40 @@ El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con cin
 
 Si algo no cuadra (un objetivo contra un jugador que se ha quitado, destruir algo que el rival no tiene al empezar…), el aviso de abajo lo dice.
 
+## Personajes y diálogos
+
+En el panel **"Jugadores y misión"**, los apartados **Personajes** y **Diálogos** cuentan la historia de la misión. Los diálogos salen en la partida arriba a la izquierda, con el retrato y el nombre de quien habla, sin pararla. El formato está en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#personajes-y-diálogos).
+
+- **Personajes:** se escribe el nombre y **"Añadir personaje"**. Cada uno tiene:
+  - su **nombre**, que se puede cambiar cuando se quiera (las líneas lo nombran por su id, que sale del primer nombre y no cambia);
+  - su **retrato**: el de una unidad con un **color** de equipo, una **imagen** de pixel art (el archivo `public/retratos/<nombre>.png`) o ninguno.
+  - El **Narrador** ya viene con el juego y vale en cualquier mapa.
+- **Diálogos:** **"Añadir diálogo"** crea uno con una línea del narrador. Cada línea tiene:
+  - **quién** la dice;
+  - el **texto**;
+  - la **voz**: el nombre de su archivo de audio. Vacía, la línea sale solo con el subtítulo. Gris, el nombre que se le sugiere;
+  - **● Grabar**, **▶** para escucharla y **Quitar línea**.
+  - **"Añadir línea"** pone otra al final, del mismo personaje que la última.
+- Para que salga un diálogo, un trigger con la acción **"Diálogo"** (en "Haz"). Por ejemplo, "Al empezar" para la presentación, o "Entra en una región" para que hable un vigía.
+- Si se quita un personaje que habla en alguna línea, el aviso de abajo dice cuál hay que cambiar.
+
+### Grabar las voces
+
+Las voces son opcionales: se puede escribir toda la misión y grabar después. En el juego van en `public/voces/<nombre>.m4a`, en AAC (comprimido, y lo reproduce cualquier navegador, también Safari en el iPad).
+
+1. **Nombres:** **"Poner nombres de voz"** (debajo de los diálogos) pone a cada línea sin voz el nombre sugerido, `<mapa>-<diálogo>-<número>` (por ejemplo `mision-1-intro-01`), para que no se pisen entre misiones.
+2. **Guion:** **"Guion para grabar"** descarga un texto con cada línea, quién la dice y el archivo que le toca. Sirve para leerlo mientras se graba.
+3. **Grabar:** **● Grabar** en una línea graba con el micrófono del ordenador (el navegador pide permiso la primera vez) y **■ Parar** termina. Se descarga el archivo con el nombre de la línea, en el formato del navegador (`.webm` en Chrome, `.m4a` en Safari). También vale grabar con otro programa (Audacity, el móvil…) y poner al archivo el nombre de la línea.
+   - Consejos: un sitio sin eco, a un palmo del micrófono, y un segundo de silencio antes y después (se quita solo).
+4. **Comprimir:** se dejan las grabaciones en `art-source/voces/` (no se sube a git) y se ejecuta:
+
+   ```
+   node tools/voices/compress.ts --map mi-mision.json
+   ```
+
+   Deja cada una en `public/voces/<nombre>.m4a`: AAC mono a 64 kbit/s, con el volumen igualado y sin el silencio de los extremos (unos 8 KB por segundo). Las que ya están no se rehacen (`--force` para rehacerlas). Con `--map` (el JSON que exporta el editor, se puede repetir) dice qué líneas no tienen todavía su voz. Necesita [ffmpeg](https://ffmpeg.org/download.html) (en Windows, `winget install ffmpeg`; en macOS, `brew install ffmpeg`).
+5. **Escuchar:** con el juego en marcha (`npm run dev`), **▶** en la línea la reproduce. Las voces se suben a git con la PR de la misión.
+
 ## Variables y triggers
 
 En el panel **"Jugadores y misión"**, los apartados **Variables** y **Triggers** dan vida a la misión: emboscadas, refuerzos, avisos, objetivos que aparecen a mitad de partida… Qué hace cada cosa, con detalle, está en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#triggers).
@@ -113,7 +147,7 @@ En el panel **"Jugadores y misión"**, los apartados **Variables** y **Triggers*
   - **Activo al empezar** (si no, otro trigger lo tiene que activar) y **Solo una vez** (si no, salta cada vez que pase);
   - **Cuando:** el evento (al empezar, a un tiempo, al entrar en una región, al morir una unidad, al acabar un edificio, al llegar a un recurso o al cumplirse una variable), con sus datos;
   - **Si:** las condiciones que se tienen que cumplir además (una variable, cuántas unidades hay, cuánto tiene de un recurso). Sin ninguna, siempre;
-  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, cambiar una variable, activar o desactivar un trigger, ganar o perder).
+  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, diálogo, cambiar una variable, activar o desactivar un trigger, ganar o perder).
 - Debajo del nombre, el trigger **en palabras** ("Cuando entre en El vado un soldado de Jugador, si oleadas = 0: crea 3 de soldado de Rival en El bosque…") para ver de un vistazo lo que hace.
 - Lo que no se puede en ese mapa sale apagado: por ejemplo, entrar en una región si no hay regiones, o cambiar una variable si no hay variables.
 - **Objetivos escondidos:** en "Objetivos", la casilla **Escondido** hace que no se vea ni cuente hasta que un trigger lo enseñe ("Enseñar un objetivo").

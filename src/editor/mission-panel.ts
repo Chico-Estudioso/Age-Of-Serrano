@@ -3,6 +3,7 @@ import type { MapFile } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { DIFFICULTIES, type Difficulty } from '../sim/ai';
 import { button, element, field, select } from './dom';
+import { characterItems, dialogItems } from './dialog-panel';
 import { triggerSummary } from './trigger-doc';
 import { triggerItems, variableItems } from './trigger-panel';
 import {
@@ -48,8 +49,10 @@ const DIFFICULTY_NAMES: Record<Difficulty, string> = {
   dificil: 'Difícil',
 };
 
-/** Piezas del formulario del panel, para las partes que van en otro archivo (los triggers). */
+/** Piezas del formulario del panel, para las partes que van en otro archivo (triggers y diálogos). */
 export interface PanelForm {
+  /** El mapa tal como está ahora (con lo escrito, que no rehace el panel). */
+  current(): MapFile;
   /** Un cambio que rehace el panel (listas, casillas, añadir y quitar). */
   update(change: (doc: MapFile) => MapFile): void;
   /** Un cambio al escribir: no rehace el panel. */
@@ -93,14 +96,16 @@ interface PanelCallbacks {
 
 /**
  * Panel de la derecha: datos del mapa, jugadores, regiones, objetivos,
- * derrota, variables y triggers. Se rehace al añadir o quitar algo y al cambiar una lista; al
- * escribir, solo cambia el mapa (para no perder lo que se escribe).
+ * derrota, personajes, diálogos, variables y triggers. Se rehace al añadir o
+ * quitar algo y al cambiar una lista; al escribir, solo cambia el mapa (para
+ * no perder lo que se escribe).
  */
 export class MissionPanel {
   readonly root = element('aside', 'editor-mission');
   /** Qué secciones están abiertas (se mantienen al rehacer el panel). */
   private readonly open = new Set(['jugadores', 'objetivos']);
   private readonly form: PanelForm = {
+    current: () => this.callbacks.current(),
     update: (change) => this.update(change),
     edit: (change) => this.edit(change),
     choice: (...args) => this.choice(...args),
@@ -141,6 +146,12 @@ export class MissionPanel {
       this.section('regiones', `Regiones (${doc.regions.length})`, this.regions(doc)),
       this.section('objetivos', `Objetivos (${doc.objectives.length})`, this.objectives(doc)),
       this.section('derrota', `Derrota (${doc.defeat.length})`, this.defeat(doc)),
+      this.section(
+        'personajes',
+        `Personajes (${doc.characters.length})`,
+        characterItems(doc, this.form),
+      ),
+      this.section('dialogos', `Diálogos (${doc.dialogs.length})`, dialogItems(doc, this.form)),
       this.section(
         'variables',
         `Variables (${Object.keys(doc.variables).length})`,
@@ -186,8 +197,8 @@ export class MissionPanel {
   }
 
   /**
-   * Al escribir el nombre de un jugador o una región cambian los objetivos que
-   * los nombran y las listas donde se eligen. Se cambian ahí mismo, sin rehacer
+   * Al escribir el nombre de un jugador, una región, un personaje o un diálogo
+   * cambian los objetivos que los nombran y las listas donde se eligen. Se cambian ahí mismo, sin rehacer
    * el panel: rehacerlo a medio clic se comería el clic.
    */
   private syncLabels(doc: MapFile): void {
@@ -203,11 +214,14 @@ export class MissionPanel {
     const names = new Map([
       ...doc.players.map((p): [string, string] => [`jugador:${p.id}`, p.name]),
       ...doc.regions.map((r): [string, string] => [`region:${r.id}`, r.name]),
+      ...doc.characters.map((c): [string, string] => [`personaje:${c.id}`, c.name]),
+      ...doc.dialogs.map((d): [string, string] => [`dialogo:${d.id}`, d.name || d.id]),
     ]);
+    const prefixes = ['jugador', 'region', 'personaje', 'dialogo'];
     for (const el of this.root.querySelectorAll<HTMLSelectElement>(
-      'select[data-key$="-jugador"], select[data-key$="-region"]',
+      prefixes.map((p) => `select[data-key$="-${p}"]`).join(', '),
     )) {
-      const prefix = el.dataset.key?.endsWith('-jugador') ? 'jugador' : 'region';
+      const prefix = prefixes.find((p) => el.dataset.key?.endsWith(`-${p}`));
       for (const option of el.options) {
         const name = names.get(`${prefix}:${option.value}`);
         if (name !== undefined) option.textContent = name;

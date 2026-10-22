@@ -62,3 +62,13 @@ export function button(text: string): HTMLButtonElement {
   el.textContent = text;
   return el;
 }
+
+/** Descarga un archivo hecho en el navegador. */
+export function download(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob);
+  const link = element('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

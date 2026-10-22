@@ -1,0 +1,70 @@
+import { button, download } from './dom';
+
+/** La extensión del archivo según lo que graba el navegador. */
+export function recordingExtension(mimeType: string): string {
+  const type = mimeType.split(';')[0]?.trim() ?? '';
+  if (type === 'audio/mp4') return 'm4a';
+  if (type === 'audio/ogg') return 'ogg';
+  if (type === 'audio/wav') return 'wav';
+  return 'webm';
+}
+
+/** La grabación en marcha (solo una a la vez), con el nombre de su línea. */
+let current: { name: string; recorder: MediaRecorder } | null = null;
+
+/** Los botones de grabar que haya en pantalla dicen si graban o no (el panel se rehace a menudo). */
+function refresh(): void {
+  for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-voice]')) {
+    b.textContent = current?.name === b.dataset.voice ? '■ Parar' : '● Grabar';
+  }
+}
+
+/**
+ * Botón para grabar una línea con el micrófono. Al parar se descarga el
+ * archivo con el nombre de la línea, en el formato del navegador (webm en
+ * Chrome, m4a en Safari); `tools/voices/compress.ts` lo deja en AAC para el
+ * juego (docs/EDITOR.md).
+ */
+export function recordButton(name: string): HTMLButtonElement {
+  const b = button(current?.name === name ? '■ Parar' : '● Grabar');
+  b.dataset.voice = name;
+  b.title = `Graba la línea con el micrófono y descarga ${name}`;
+  if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+    b.disabled = true;
+    b.title = 'Este navegador no puede grabar';
+    return b;
+  }
+  b.addEventListener('click', () => {
+    if (current) {
+      // Un toque en cualquier botón para lo que se esté grabando.
+      current.recorder.stop();
+      current = null;
+      refresh();
+      return;
+    }
+    void start(name, b);
+  });
+  return b;
+}
+
+async function start(name: string, b: HTMLButtonElement): Promise<void> {
+  b.disabled = true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const recorder = new MediaRecorder(stream);
+    const chunks: Blob[] = [];
+    recorder.addEventListener('dataavailable', (e) => chunks.push(e.data));
+    recorder.addEventListener('stop', () => {
+      for (const track of stream.getTracks()) track.stop();
+      const type = recorder.mimeType || 'audio/webm';
+      download(new Blob(chunks, { type }), `${name}.${recordingExtension(type)}`);
+    });
+    recorder.start();
+    current = { name, recorder };
+  } catch {
+    alert('No se puede usar el micrófono: mira el permiso del navegador.');
+  } finally {
+    b.disabled = false;
+    refresh();
+  }
+}
