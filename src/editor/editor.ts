@@ -42,7 +42,7 @@ import {
   removeObject,
   unitSpot,
 } from './map-doc';
-import { button, element, field, radio, select } from './dom';
+import { button, download, element, field, radio, select } from './dom';
 import { History } from './history';
 import { addRegion } from './mission-doc';
 import {
@@ -547,12 +547,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   /** Descarga el mapa como archivo JSON (el mismo formato que lee el juego). */
   function exportMap(): void {
     const blob = new Blob([`${JSON.stringify(doc, null, 2)}\n`], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = element('a');
-    link.href = url;
-    link.download = mapFileName(doc.name);
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    download(blob, mapFileName(doc.name));
   }
 
   async function importMap(file: File): Promise<void> {
@@ -1217,6 +1212,7 @@ function buildUi(
       root.dataset.objects = `unidades:${doc.units.length},edificios:${doc.buildings.length},recursos:${doc.nodes.length}`;
       root.dataset.mission = `jugadores:${doc.players.length},regiones:${doc.regions.length},objetivos:${doc.objectives.length},derrota:${doc.defeat.length}`;
       root.dataset.triggers = `triggers:${doc.triggers.length},variables:${Object.keys(doc.variables).length}`;
+      root.dataset.dialogs = `personajes:${doc.characters.length},dialogos:${doc.dialogs.length}`;
     },
     toolForKey(key: string): string | null {
       return toolKeys.get(key.toLowerCase()) ?? null;

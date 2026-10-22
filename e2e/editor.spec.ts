@@ -342,4 +342,53 @@ test.describe('editor de niveles', () => {
     await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
     await expect(page.getByText('¡Bienvenidos al valle!')).toBeVisible();
   });
+
+  test('un diálogo con un personaje del mapa: se escribe en el panel y sale al probar el mapa', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    const vp = page.viewportSize()!;
+    const cx = vp.width / 2;
+    const cy = vp.height / 2;
+    await page.keyboard.press('p');
+    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await page.mouse.click(cx - 200, cy);
+    await page.getByLabel('Dueño').selectOption('2');
+    await page.mouse.click(cx + 100, cy - 150);
+
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Personajes' }).click();
+    await panel.getByLabel('Nombre del personaje nuevo').fill('Vigía');
+    await panel.getByRole('button', { name: 'Añadir personaje' }).click();
+    await panel.getByLabel('Retrato').selectOption({ label: 'Como aldeano' });
+    await expect(editor).toHaveAttribute('data-dialogs', 'personajes:1,dialogos:0');
+
+    await panel.locator('summary', { hasText: 'Diálogos' }).click();
+    await panel.getByRole('button', { name: 'Añadir diálogo' }).click();
+    await panel.getByLabel('Quién dice la línea 1 del diálogo 1').selectOption('vigia');
+    await panel.getByLabel('Texto de la línea 1 del diálogo 1').fill('¡Humo en el norte!');
+    await panel.getByLabel('Nombre del personaje vigia').fill('Vigía Tomás');
+    // El nombre nuevo sale en la lista de quién habla sin rehacer el panel.
+    await expect(
+      panel.getByLabel('Quién dice la línea 1 del diálogo 1').locator('option:checked'),
+    ).toHaveText('Vigía Tomás');
+
+    await panel.locator('summary', { hasText: 'Triggers' }).click();
+    await panel.getByRole('button', { name: 'Añadir trigger' }).click();
+    await panel.getByLabel('Añadir acción').selectOption({ label: 'Diálogo' });
+    await panel.getByRole('button', { name: 'Añadir acción' }).click();
+    await expect(editor).toHaveAttribute('data-dialogs', 'personajes:1,dialogos:1');
+    await expect(page.getByRole('status').first()).toHaveText('El mapa está bien.');
+
+    await page.getByRole('button', { name: 'Probar el mapa' }).click();
+    await page.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+    const dialog = page.getByRole('log', { name: 'Diálogo' });
+    await expect(dialog).toContainText('Vigía Tomás');
+    await expect(dialog).toContainText('¡Humo en el norte!');
+  });
 });
