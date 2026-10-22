@@ -52,6 +52,14 @@ const REGIONS = [
   { id: 'bosque', name: 'El bosque', x: 2, y: 14, width: 4, height: 4 },
 ];
 
+const DIALOGS = [
+  {
+    id: 'intro',
+    name: 'Al llegar',
+    lines: [{ character: 'narrador', text: 'Llegáis al vado.', audio: null }],
+  },
+];
+
 /** Un trigger con lo que no se diga: activo, de una vez y sin condiciones. */
 function trigger(
   id: string,
@@ -84,7 +92,14 @@ function newWorld(
       ],
       fog: false,
       mission: options.mission ?? null,
-      script: { player: 1, triggers, variables: options.variables ?? {}, regions: REGIONS },
+      script: {
+        player: 1,
+        triggers,
+        variables: options.variables ?? {},
+        regions: REGIONS,
+        characters: [],
+        dialogs: DIALOGS,
+      },
     },
     RULES,
   );
@@ -301,5 +316,17 @@ describe('triggers', () => {
     expect(hashWorld(reloaded)).toBe(hashWorld(straight));
     // Cada 2 s en 30 s: en los segundos 2, 4… 28 (el 30 es el primer tick que ya no se juega).
     expect(straight.script!.variables['oleadas']).toBe(14);
+  });
+
+  it('lanza un diálogo (y no uno que no existe)', () => {
+    const world = newWorld([
+      trigger('hablar', { type: 'start' }, [
+        { type: 'dialog', dialog: 'intro' },
+        { type: 'dialog', dialog: 'nada' },
+      ]),
+    ]);
+    run(world, 1);
+    expect(world.script!.said).toEqual([{ tick: 0, dialog: 'intro' }]);
+    expect(world.script!.dialogs[0]!.lines[0]!.text).toBe('Llegáis al vado.');
   });
 });

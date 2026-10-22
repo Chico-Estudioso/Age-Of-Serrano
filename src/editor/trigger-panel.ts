@@ -47,6 +47,7 @@ const ACTION_TYPES: readonly [ActionType, string][] = [
   ['message', 'Mensaje'],
   ['setVariable', 'Cambiar una variable'],
   ['enableTrigger', 'Activar o desactivar un trigger'],
+  ['dialog', 'Diálogo'],
   ['victory', 'Gana quien juega'],
   ['defeat', 'Pierde quien juega'],
 ];
@@ -75,6 +76,7 @@ function lists(doc: MapFile) {
     variables: Object.keys(doc.variables).map((v): [string, string] => [v, v]),
     objectives: doc.objectives.map((o): [string, string] => [o.id, o.text]),
     triggers: doc.triggers.map((t): [string, string] => [t.id, t.name || t.id]),
+    dialogs: doc.dialogs.map((d): [string, string] => [d.id, d.name || d.id]),
   };
 }
 
@@ -545,6 +547,11 @@ function actionParams(
         a.enabled ? 'si' : 'no',
         `${key}-activar`,
         (v) => set({ ...a, enabled: v === 'si' }),
+      );
+      return;
+    case 'dialog':
+      form.choice(parent, 'Diálogo', l.dialogs, a.dialog, `${key}-dialogo`, (v) =>
+        set({ ...a, dialog: v }),
       );
       return;
     case 'victory':

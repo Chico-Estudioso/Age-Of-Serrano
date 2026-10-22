@@ -3,12 +3,20 @@ import type { ScriptState } from './triggers';
 import type { UnitTask, World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 14;
+export const SNAPSHOT_VERSION = 15;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v15: diálogos. Los triggers de las partidas antiguas no tenían.
+  14: (world) => {
+    const script = world.script as Doc | null;
+    return {
+      ...world,
+      script: script ? { ...script, characters: [], dialogs: [], said: [] } : null,
+    };
+  },
   // v14: triggers, y objetivos escondidos. Las partidas antiguas no tenían triggers.
   13: (world) => {
     const mission = world.mission as Doc | null;
@@ -201,6 +209,9 @@ function cloneScript(script: ScriptState): ScriptState {
     variables: { ...script.variables },
     regions: script.regions.map((r) => ({ ...r })),
     messages: script.messages.map((m) => ({ ...m })),
+    characters: script.characters.map((c) => ({ ...c, portrait: c.portrait && { ...c.portrait } })),
+    dialogs: script.dialogs.map((d) => ({ ...d, lines: d.lines.map((l) => ({ ...l })) })),
+    said: script.said.map((s) => ({ ...s })),
     result: script.result,
     commands: script.commands.map((c) => ({
       ...c,

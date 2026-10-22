@@ -64,6 +64,13 @@ test.describe('misiones', () => {
     // El trigger de bienvenida avisa al empezar.
     await expect(game).toHaveAttribute('data-messages', '1');
     await expect(page.getByText('Explora el valle')).toBeVisible();
+    // Y lanza un diálogo del narrador; un toque pasa a la línea siguiente.
+    const dialog = page.getByRole('log', { name: 'Diálogo' });
+    await expect(dialog).toContainText('Narrador');
+    await expect(dialog).toContainText('Este valle es tuyo');
+    await press(dialog);
+    await expect(dialog).toContainText('Construye un cuartel');
+    await expect(game).toHaveAttribute('data-dialogs', '2');
 
     // El menú de la partida enseña los objetivos; se guarda para darle oro.
     await press(page.getByRole('button', { name: 'Menú' }));
