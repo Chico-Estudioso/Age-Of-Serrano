@@ -128,7 +128,7 @@ export function newObjective(
     'objetivo',
   )}`;
   const rival = doc.players[1]?.id;
-  const base = { id, text: '', optional: false };
+  const base = { id, text: '', optional: false, hidden: false };
   let objective: MapObjective;
   switch (type) {
     case 'conquer':

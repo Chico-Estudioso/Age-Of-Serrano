@@ -134,7 +134,7 @@ describe('formato de mapa', () => {
       /solo los animales/,
     ],
     ['unidad encima de un árbol', { nodes: [{ kind: 'arbol', x: 1, y: 1 }] }, /encima de Nodo 0/],
-    ['versión futura', { version: 3 }, /más nueva/],
+    ['versión futura', { version: MAP_VERSION + 1 }, /más nueva/],
     ['otro tipo de archivo', { format: 'otra-cosa' }, /format/],
   ])('rechaza: %s', (_, overrides, message) => {
     expect(() => parseMap(smallMap(overrides))).toThrow(MapError);
@@ -282,5 +282,145 @@ describe('misiones (formato de mapa v2)', () => {
   ])('rechaza: %s', (_, overrides, message) => {
     expect(() => parseMap(missionMap(overrides))).toThrow(MapError);
     expect(() => parseMap(missionMap(overrides))).toThrow(message);
+  });
+});
+
+describe('triggers en el mapa (versión 3)', () => {
+  const withTriggers = (extra: Record<string, unknown>) =>
+    missionMap({
+      variables: { oleadas: 0 },
+      objectives: [
+        { id: 'oro', text: 'Reúne 200 de oro', type: 'gather', resource: 'oro', amount: 200 },
+        { id: 'secreto', text: 'Defiende la colina', type: 'survive', minutes: 5, hidden: true },
+      ],
+      triggers: [
+        {
+          id: 'llegada',
+          name: 'Llegada a la colina',
+          event: { type: 'enterRegion', region: 'colina', player: 1 },
+          conditions: [{ type: 'variable', name: 'oleadas', op: '=', value: 0 }],
+          actions: [
+            { type: 'spawn', player: 2, kind: 'soldado', count: 3, region: 'colina' },
+            { type: 'order', player: 2, to: 'colina', attack: true },
+            { type: 'showObjective', objective: 'secreto' },
+            { type: 'setVariable', name: 'oleadas', op: 'add', value: 1 },
+            { type: 'message', text: '¡Una emboscada!' },
+          ],
+        },
+      ],
+      ...extra,
+    });
+
+  it('lee triggers y variables, con sus valores por defecto, y los lleva a la partida', () => {
+    const map = parseMap(withTriggers({}));
+    const t = map.triggers[0]!;
+    expect(t).toMatchObject({ enabled: true, once: true });
+    expect(t.event).toEqual({ type: 'enterRegion', region: 'colina', player: 1, kind: null });
+    expect(t.actions[1]).toEqual({
+      type: 'order',
+      player: 2,
+      kind: null,
+      from: null,
+      to: 'colina',
+      attack: true,
+    });
+    expect(map.objectives[1]!.hidden).toBe(true);
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.script).toMatchObject({ player: 1, variables: { oleadas: 0 }, result: null });
+    expect(world.script!.regions.map((r) => r.id)).toEqual(['colina']);
+  });
+
+  it('un mapa de la versión 2 se convierte: sin triggers ni variables, y sin script en la partida', () => {
+    const map = parseMap(missionMap({ version: 2 }));
+    expect(map.version).toBe(MAP_VERSION);
+    expect(map.triggers).toEqual([]);
+    expect(map.variables).toEqual({});
+    expect(createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG)).script).toBeNull();
+  });
+
+  it.each([
+    [
+      'región desconocida',
+      { triggers: [{ id: 't', event: { type: 'enterRegion', region: 'rio', player: 1 } }] },
+      /región "rio" desconocida/,
+    ],
+    [
+      'jugador desconocido',
+      { triggers: [{ id: 't', event: { type: 'unitDies', player: 5 } }] },
+      /jugador 5 desconocido/,
+    ],
+    [
+      'variable sin declarar',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'setVariable', name: 'nada', value: 1 }],
+          },
+        ],
+      },
+      /variable "nada" sin declarar/,
+    ],
+    [
+      'tipo desconocido',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'spawn', player: 2, kind: 'dragon', count: 1, region: 'colina' }],
+          },
+        ],
+      },
+      /tipo desconocido "dragon"/,
+    ],
+    [
+      'trigger desconocido',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'enableTrigger', trigger: 'otro' }],
+          },
+        ],
+      },
+      /trigger "otro" desconocido/,
+    ],
+    [
+      'objetivo escondido que nunca se enseña',
+      {
+        objectives: [{ id: 'x', text: 'Algo', type: 'survive', minutes: 2, hidden: true }],
+        triggers: [],
+      },
+      /está escondido y ningún trigger lo enseña/,
+    ],
+    [
+      'triggers con el mismo id',
+      {
+        triggers: [
+          { id: 't', event: { type: 'start' } },
+          { id: 't', event: { type: 'start' } },
+        ],
+      },
+      /triggers con el mismo id/,
+    ],
+    [
+      'demasiadas unidades de una vez',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'spawn', player: 2, kind: 'soldado', count: 500, region: 'colina' }],
+          },
+        ],
+      },
+      /triggers/,
+    ],
+  ])('rechaza: %s', (_, overrides, message) => {
+    expect(() => parseMap(withTriggers(overrides))).toThrow(MapError);
+    expect(() => parseMap(withTriggers(overrides))).toThrow(message);
   });
 });

@@ -1,6 +1,6 @@
 {
   "format": "age-of-serrano/mapa",
-  "version": 2,
+  "version": 3,
   "name": "Misión de ejemplo",
   "description": "Una misión corta para probar el formato: prepara un ejército y destruye el centro urbano del rival antes de que pase el tiempo. Sin perder el tuyo.",
   "author": "Age of Serrano",
@@ -693,6 +693,32 @@
     {
       "type": "timeLimit",
       "minutes": 40
+    }
+  ],
+  "variables": {},
+  "triggers": [
+    {
+      "id": "bienvenida",
+      "name": "Bienvenida",
+      "event": { "type": "start" },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Explora el valle: dicen que desde la colina del sur se ve el campamento rival."
+        }
+      ]
+    },
+    {
+      "id": "primer-cuartel",
+      "name": "Primer cuartel",
+      "event": { "type": "buildingBuilt", "player": 1, "kind": "cuartel" },
+      "actions": [{ "type": "message", "text": "Con el cuartel ya puedes entrenar soldados." }]
+    },
+    {
+      "id": "vigias",
+      "name": "Vigías en la colina",
+      "event": { "type": "enterRegion", "region": "colina", "player": 1, "kind": "soldado" },
+      "actions": [{ "type": "message", "text": "Desde la colina se ve el centro urbano rival." }]
     }
   ]
 }

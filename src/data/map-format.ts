@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { DIFFICULTIES, type Difficulty } from '../sim/ai';
 import type { MissionState } from '../sim/mission';
+import { MAX_SPAWN, type ScriptSetup } from '../sim/triggers';
 import { isPassable, type MapState } from '../sim/terrain';
 import type { WorldOptions } from '../sim/world';
 import { type Catalog, CATALOG, rulesFrom } from './catalog';
@@ -10,12 +11,14 @@ import { TEAMS } from './teams';
 z.config(z.locales.es());
 
 export const MAP_FORMAT = 'age-of-serrano/mapa';
-export const MAP_VERSION = 2;
+export const MAP_VERSION = 3;
 
 /** Migraciones del formato de mapa: MAP_MIGRATIONS[n] convierte de n a n + 1. */
 export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
   // v2: misiones. Los mapas de antes no tienen autor, regiones, objetivos ni derrota propia.
   1: (doc) => ({ ...doc, author: '', regions: [], objectives: [], defeat: [] }),
+  // v3: triggers y variables (Fase 6). Los mapas de antes no tienen.
+  2: (doc) => ({ ...doc, variables: {}, triggers: [] }),
 };
 
 /** Identificador de una región o un objetivo: minúsculas, números y guiones. */
@@ -56,6 +59,8 @@ const ObjectiveBase = z.object({
   text: z.string().min(1).max(120),
   /** Secundario: no hace falta para ganar. */
   optional: z.boolean().default(false),
+  /** Escondido hasta que lo enseña un trigger (acción "showObjective"). */
+  hidden: z.boolean().default(false),
 });
 
 /** Objetivo de una misión (los cumple el primer jugador, el que juega). */
@@ -92,6 +97,125 @@ const DefeatSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('timeLimit'), minutes: z.number().positive().max(600) }).strict(),
   z.object({ type: z.literal('lose'), kind: z.string().min(1) }).strict(),
 ]);
+
+const CompareSchema = z.enum(['<', '<=', '=', '>=', '>']);
+/** Un tipo de unidad o edificio, o null: cualquiera. */
+const AnyKindSchema = z.string().min(1).nullable().default(null);
+const PlayerRefSchema = z.number().int().min(0).max(8);
+
+/** Cuándo salta un trigger (src/sim/triggers.ts). */
+const TriggerEventSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('start') }).strict(),
+  z
+    .object({
+      type: z.literal('time'),
+      seconds: z.number().positive().max(36_000),
+      repeat: z.boolean().default(false),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('enterRegion'),
+      region: IdSchema,
+      player: PlayerRefSchema,
+      kind: AnyKindSchema,
+    })
+    .strict(),
+  z.object({ type: z.literal('unitDies'), player: PlayerRefSchema, kind: AnyKindSchema }).strict(),
+  z
+    .object({ type: z.literal('buildingBuilt'), player: PlayerRefSchema, kind: AnyKindSchema })
+    .strict(),
+  z
+    .object({
+      type: z.literal('resource'),
+      player: PlayerRefSchema,
+      resource: z.string().min(1),
+      amount: z.number().int().min(1),
+    })
+    .strict(),
+  z
+    .object({ type: z.literal('variable'), name: IdSchema, op: CompareSchema, value: z.number() })
+    .strict(),
+]);
+
+const TriggerConditionSchema = z.discriminatedUnion('type', [
+  z
+    .object({ type: z.literal('variable'), name: IdSchema, op: CompareSchema, value: z.number() })
+    .strict(),
+  z
+    .object({
+      type: z.literal('count'),
+      player: PlayerRefSchema,
+      kind: AnyKindSchema,
+      region: IdSchema.nullable().default(null),
+      op: CompareSchema,
+      value: z.number().int().min(0),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('resource'),
+      player: PlayerRefSchema,
+      resource: z.string().min(1),
+      op: CompareSchema,
+      value: z.number().int().min(0),
+    })
+    .strict(),
+]);
+
+const TriggerActionSchema = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('spawn'),
+      player: PlayerRefSchema,
+      kind: z.string().min(1),
+      count: z.number().int().min(1).max(MAX_SPAWN),
+      region: IdSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('order'),
+      player: PlayerRefSchema,
+      kind: AnyKindSchema,
+      from: IdSchema.nullable().default(null),
+      to: IdSchema,
+      attack: z.boolean().default(false),
+    })
+    .strict(),
+  z.object({ type: z.literal('showObjective'), objective: IdSchema }).strict(),
+  z.object({ type: z.literal('message'), text: z.string().min(1).max(300) }).strict(),
+  z
+    .object({
+      type: z.literal('setVariable'),
+      name: IdSchema,
+      op: z.enum(['set', 'add']).default('set'),
+      value: z.number(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('enableTrigger'),
+      trigger: IdSchema,
+      enabled: z.boolean().default(true),
+    })
+    .strict(),
+  z.object({ type: z.literal('victory') }).strict(),
+  z.object({ type: z.literal('defeat') }).strict(),
+]);
+
+/** Un trigger: cuándo salta, qué tiene que cumplirse y qué hace. */
+const TriggerSchema = z
+  .object({
+    id: IdSchema,
+    name: z.string().max(80).default(''),
+    enabled: z.boolean().default(true),
+    once: z.boolean().default(true),
+    event: TriggerEventSchema,
+    conditions: z.array(TriggerConditionSchema).default([]),
+    actions: z.array(TriggerActionSchema).default([]),
+  })
+  .strict();
 
 const UnitSpawnSchema = z.object({
   owner: z.number().int(),
@@ -140,6 +264,10 @@ export const MapFileSchema = z
     /** Objetivos de la misión; sin ninguno, es un mapa libre y se gana conquistando. */
     objectives: z.array(ObjectiveSchema).default([]),
     defeat: z.array(DefeatSchema).default([]),
+    /** Variables numéricas de los triggers, con su valor al empezar. */
+    variables: z.record(IdSchema, z.number()).default({}),
+    /** Triggers: eventos, condiciones y acciones (Fase 6). */
+    triggers: z.array(TriggerSchema).default([]),
   })
   .superRefine((map, ctx) => {
     const issue = (message: string, path: (string | number)[]): void => {
@@ -265,6 +393,7 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
   }
   for (const p of objectProblems(map, catalog)) problems.push(p.text);
   checkMission(map, catalog, problems);
+  checkTriggers(map, catalog, problems);
   if (problems.length > 0) throw new MapError('El mapa no es válido', problems);
   return map;
 }
@@ -426,6 +555,115 @@ function checkMission(map: MapFile, catalog: Catalog, problems: string[]): void 
   }
 }
 
+/** Lo que nombran los triggers existe: jugadores, regiones, tipos, recursos, variables, objetivos y triggers. */
+function checkTriggers(map: MapFile, catalog: Catalog, problems: string[]): void {
+  const players = new Set([0, ...map.players.map((p) => p.id)]);
+  const regions = new Set(map.regions.map((r) => r.id));
+  const variables = new Set(Object.keys(map.variables));
+  const objectives = new Set(map.objectives.map((o) => o.id));
+  const triggers = map.triggers.map((t) => t.id);
+  if (new Set(triggers).size !== triggers.length) problems.push('Hay triggers con el mismo id');
+  const shown = new Set<string>();
+  for (const t of map.triggers) {
+    const label = `Trigger "${t.id}"`;
+    const player = (id: number) => {
+      if (!players.has(id)) problems.push(`${label}: jugador ${id} desconocido`);
+    };
+    const region = (id: string | null) => {
+      if (id !== null && !regions.has(id)) problems.push(`${label}: región "${id}" desconocida`);
+    };
+    const kind = (id: string | null, what: 'unit' | 'any') => {
+      if (id === null) return;
+      const ok = what === 'unit' ? catalog.units[id] : (catalog.units[id] ?? catalog.buildings[id]);
+      if (!ok) problems.push(`${label}: tipo desconocido "${id}"`);
+    };
+    const resource = (id: string) => {
+      if (!catalog.resources.some((r) => r.id === id)) {
+        problems.push(`${label}: recurso desconocido "${id}"`);
+      }
+    };
+    const variable = (name: string) => {
+      if (!variables.has(name)) problems.push(`${label}: variable "${name}" sin declarar`);
+    };
+    const e = t.event;
+    if (e.type === 'enterRegion') {
+      region(e.region);
+      player(e.player);
+      kind(e.kind, 'unit');
+    } else if (e.type === 'unitDies') {
+      player(e.player);
+      kind(e.kind, 'unit');
+    } else if (e.type === 'buildingBuilt') {
+      player(e.player);
+      if (e.kind !== null && !catalog.buildings[e.kind]) {
+        problems.push(`${label}: edificio desconocido "${e.kind}"`);
+      }
+    } else if (e.type === 'resource') {
+      player(e.player);
+      resource(e.resource);
+    } else if (e.type === 'variable') {
+      variable(e.name);
+    }
+    for (const c of t.conditions) {
+      if (c.type === 'variable') variable(c.name);
+      else if (c.type === 'resource') {
+        player(c.player);
+        resource(c.resource);
+      } else {
+        player(c.player);
+        kind(c.kind, 'any');
+        region(c.region);
+      }
+    }
+    for (const a of t.actions) {
+      if (a.type === 'spawn') {
+        player(a.player);
+        kind(a.kind, 'unit');
+        region(a.region);
+        const type = catalog.units[a.kind];
+        if (a.player === 0 && type && !type.animal) {
+          problems.push(`${label}: solo los animales pueden ser de la naturaleza`);
+        }
+      } else if (a.type === 'order') {
+        player(a.player);
+        kind(a.kind, 'unit');
+        region(a.from);
+        region(a.to);
+      } else if (a.type === 'showObjective') {
+        if (!objectives.has(a.objective)) {
+          problems.push(`${label}: objetivo "${a.objective}" desconocido`);
+        }
+        shown.add(a.objective);
+      } else if (a.type === 'setVariable') {
+        variable(a.name);
+      } else if (a.type === 'enableTrigger' && !triggers.includes(a.trigger)) {
+        problems.push(`${label}: trigger "${a.trigger}" desconocido`);
+      }
+    }
+  }
+  for (const o of map.objectives) {
+    if (o.hidden && !shown.has(o.id)) {
+      problems.push(`Objetivo "${o.id}": está escondido y ningún trigger lo enseña`);
+    }
+  }
+}
+
+/** Los triggers del mapa, o null si no tiene. */
+export function scriptOf(map: MapFile): ScriptSetup | null {
+  if (map.triggers.length === 0) return null;
+  return {
+    player: map.players[0]?.id ?? 1,
+    triggers: map.triggers.map((t) => ({
+      ...t,
+      event: { ...t.event },
+      conditions: t.conditions.map((c) => ({ ...c })),
+      actions: t.actions.map((a) => ({ ...a })),
+    })),
+    variables: { ...map.variables },
+    regions: map.regions.map((r) => ({ ...r })),
+  };
+}
+
 /** La misión del mapa, o null si es un mapa libre (sin objetivos). */
 export function missionOf(map: MapFile): Omit<MissionState, 'done'> | null {
   const player = map.players[0]?.id;
@@ -458,5 +696,6 @@ export function mapToWorldOptions(map: MapFile, seed: number): WorldOptions {
     nodes: map.nodes.map((n) => ({ ...n })),
     fog: map.fog,
     mission: missionOf(map),
+    script: scriptOf(map),
   };
 }

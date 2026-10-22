@@ -17,6 +17,7 @@ import {
 } from './structures';
 import { tileAt } from './terrain';
 import type { Building, BuildTask, ResourceNode, Unit, World } from './world';
+import { noteEvent } from './triggers';
 
 /** Trabajo que necesita un edificio, en ticks de un aldeano. */
 export function workNeeded(rules: Rules, kind: string): number {
@@ -168,6 +169,7 @@ export function updateConstruction(world: World, rules: Rules): void {
     building.work += 1;
     if (building.work >= workNeeded(rules, building.kind)) {
       building.built = true;
+      noteEvent(world, { type: 'built', owner: building.owner, kind: building.kind });
       finish(world, rules, unit, building);
     }
   }

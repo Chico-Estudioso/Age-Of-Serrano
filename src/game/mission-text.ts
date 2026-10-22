@@ -14,12 +14,15 @@ export interface ObjectiveLine {
 
 /** Los objetivos de la misión con su estado (vacío si no hay misión). */
 export function objectiveLines(mission: MissionState | null): ObjectiveLine[] {
-  return (mission?.objectives ?? []).map((o) => ({
-    id: o.id,
-    text: o.text,
-    done: mission?.done.includes(o.id) ?? false,
-    optional: o.optional,
-  }));
+  // Los escondidos no se enseñan hasta que un trigger los saca.
+  return (mission?.objectives ?? [])
+    .filter((o) => !o.hidden)
+    .map((o) => ({
+      id: o.id,
+      text: o.text,
+      done: mission?.done.includes(o.id) ?? false,
+      optional: o.optional,
+    }));
 }
 
 /** Cuándo se pierde la misión, en palabras (además de quedarse sin nada). */
@@ -33,6 +36,8 @@ export function defeatLines(mission: MissionState | null, catalog: Catalog): str
 
 /** Lo que dice la pantalla del final: por qué se ha ganado o perdido. */
 export function endDetail(world: World, rules: Rules, catalog: Catalog, outcome: Outcome): string {
+  // Lo ha decidido un trigger (también en un mapa sin objetivos).
+  if (world.script?.result) return scriptedEnd(world.script.result);
   const result = missionResult(world, rules);
   if (!result) {
     return outcome === 'victoria'
@@ -48,7 +53,13 @@ export function endDetail(world: World, rules: Rules, catalog: Catalog, outcome:
       return 'Se ha acabado el tiempo.';
     case 'lose':
       return `Has perdido lo que no podías perder: ${kindName(catalog, result.kind ?? '')}.`;
+    case 'script':
+      return scriptedEnd(result.outcome);
   }
+}
+
+function scriptedEnd(outcome: Outcome): string {
+  return outcome === 'victoria' ? 'Has cumplido la misión.' : 'Has perdido la misión.';
 }
 
 /**

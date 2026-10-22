@@ -1,0 +1,305 @@
+import { describe, expect, it } from 'vitest';
+import type { MissionState } from './mission';
+import { missionResult, outcomeFor } from './outcome';
+import type { Rules } from './rules';
+import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
+import { spawnUnit } from './spawn';
+import { flatMap } from './terrain';
+import type { Trigger, TriggerAction, TriggerEvent } from './triggers';
+import { type Command, createWorld, step, type World } from './world';
+
+const RULES: Rules = {
+  units: {
+    aldeano: {
+      id: 'aldeano',
+      speed: 2,
+      sight: 4,
+      radius: 0.25,
+      domain: 'land',
+      builds: ['casa'],
+      hp: 25,
+    },
+    soldado: {
+      id: 'soldado',
+      speed: 2,
+      sight: 4,
+      radius: 0.3,
+      domain: 'land',
+      hp: 20,
+      attack: { damage: { corte: 10 }, range: 0.25, reload: 0.5 },
+    },
+  },
+  terrains: { h: { id: 'hierba', land: true, water: false, buildable: true } },
+  economy: { startingResources: { oro: 0 }, basePopulationCap: 50, maxPopulation: 200 },
+  buildings: {
+    centro: { id: 'centro', size: [2, 2], sight: 2, population: 5, dropSite: [], hp: 100 },
+    casa: {
+      id: 'casa',
+      size: [2, 2],
+      sight: 2,
+      population: 5,
+      dropSite: [],
+      buildTime: 1,
+      hp: 50,
+    },
+  },
+};
+
+const SECOND = 20;
+
+const REGIONS = [
+  { id: 'vado', name: 'El vado', x: 10, y: 10, width: 3, height: 3 },
+  { id: 'bosque', name: 'El bosque', x: 2, y: 14, width: 4, height: 4 },
+];
+
+/** Un trigger con lo que no se diga: activo, de una vez y sin condiciones. */
+function trigger(
+  id: string,
+  event: TriggerEvent,
+  actions: TriggerAction[],
+  more: Partial<Trigger> = {},
+): Trigger {
+  return { id, name: id, enabled: true, once: true, event, conditions: [], actions, ...more };
+}
+
+function newWorld(
+  triggers: Trigger[],
+  options: { variables?: Record<string, number>; mission?: Omit<MissionState, 'done'> } = {},
+): World {
+  return createWorld(
+    {
+      seed: 7,
+      map: flatMap(20, 20),
+      players: [
+        { id: 1, name: 'Jugador', team: 'azul' },
+        { id: 2, name: 'Rival', team: 'rojo' },
+      ],
+      buildings: [
+        { owner: 1, kind: 'centro', x: 1, y: 1 },
+        { owner: 2, kind: 'centro', x: 17, y: 1 },
+      ],
+      units: [
+        { owner: 1, kind: 'soldado', x: 5.5, y: 5.5 },
+        { owner: 1, kind: 'soldado', x: 11.5, y: 11.5 },
+      ],
+      fog: false,
+      mission: options.mission ?? null,
+      script: { player: 1, triggers, variables: options.variables ?? {}, regions: REGIONS },
+    },
+    RULES,
+  );
+}
+
+function run(world: World, ticks: number, commands: Command[] = []): void {
+  for (let t = 0; t < ticks; t++) step(world, RULES, t === 0 ? commands : []);
+}
+
+const texts = (world: World) => world.script!.messages.map((m) => m.text);
+
+describe('triggers', () => {
+  it('al empezar, a su segundo y cada tantos segundos', () => {
+    const world = newWorld([
+      trigger('hola', { type: 'start' }, [{ type: 'message', text: 'Empieza' }]),
+      trigger('dos', { type: 'time', seconds: 2, repeat: false }, [
+        { type: 'message', text: 'Dos' },
+      ]),
+      trigger(
+        'oleada',
+        { type: 'time', seconds: 1, repeat: true },
+        [{ type: 'setVariable', name: 'oleadas', op: 'add', value: 1 }],
+        { once: false },
+      ),
+    ]);
+    run(world, 1);
+    expect(texts(world)).toEqual(['Empieza']);
+    run(world, 3 * SECOND);
+    expect(texts(world)).toEqual(['Empieza', 'Dos']);
+    expect(world.script!.messages[1]!.tick).toBe(2 * SECOND);
+    expect(world.script!.variables['oleadas']).toBe(3);
+  });
+
+  it('entrar en una región salta al entrar, no por estar dentro al empezar', () => {
+    const world = newWorld([
+      trigger(
+        'vado',
+        { type: 'enterRegion', region: 'vado', player: 1, kind: null },
+        [{ type: 'message', text: 'Alguien cruza el vado' }],
+        { once: false },
+      ),
+    ]);
+    // El segundo soldado empieza dentro del vado: no cuenta.
+    run(world, SECOND);
+    expect(texts(world)).toEqual([]);
+    const [first, second] = world.units.filter((u) => u.kind === 'soldado').map((u) => u.id);
+    // Sale del vado y vuelve a entrar: salta una vez.
+    run(world, 3 * SECOND, [{ type: 'move', player: 1, units: [second!], x: 16.5, y: 16.5 }]);
+    run(world, 4 * SECOND, [{ type: 'move', player: 1, units: [second!], x: 11.5, y: 11.5 }]);
+    expect(texts(world)).toEqual(['Alguien cruza el vado']);
+    // Con otro dentro, entrar uno más no es entrar "alguien": ya había.
+    run(world, 6 * SECOND, [{ type: 'move', player: 1, units: [first!], x: 10.5, y: 10.5 }]);
+    expect(texts(world)).toEqual(['Alguien cruza el vado']);
+  });
+
+  it('crea unidades en una región y las manda a otra atacando', () => {
+    const world = newWorld([
+      trigger('emboscada', { type: 'start' }, [
+        { type: 'spawn', player: 2, kind: 'soldado', count: 3, region: 'bosque' },
+        { type: 'order', player: 2, kind: 'soldado', from: 'bosque', to: 'vado', attack: true },
+      ]),
+    ]);
+    run(world, 1);
+    const enemies = world.units.filter((u) => u.owner === 2);
+    expect(enemies).toHaveLength(3);
+    // Del centro del bosque hacia fuera, una por casilla.
+    expect(enemies.map((u) => [u.x, u.y])).toEqual([
+      [3.5, 15.5],
+      [4.5, 15.5],
+      [3.5, 16.5],
+    ]);
+    // La orden se da en el tick siguiente, como las del jugador: van al vado atacando.
+    run(world, 1);
+    expect(enemies.every((u) => u.task?.type === 'attack' || u.target !== null)).toBe(true);
+  });
+
+  it('al morir una unidad y con condiciones', () => {
+    const world = newWorld(
+      [
+        trigger(
+          'baja',
+          { type: 'unitDies', player: 2, kind: 'aldeano' },
+          [{ type: 'setVariable', name: 'bajas', op: 'add', value: 1 }],
+          { once: false },
+        ),
+        trigger(
+          'victoria',
+          { type: 'variable', name: 'bajas', op: '>=', value: 1 },
+          [{ type: 'victory' }],
+          {
+            conditions: [
+              { type: 'count', player: 1, kind: 'soldado', region: null, op: '>=', value: 1 },
+            ],
+          },
+        ),
+      ],
+      { variables: { bajas: 0 } },
+    );
+    expect(outcomeFor(world, RULES, 1)).toBeNull();
+    // Un aldeano rival junto a un soldado nuestro: lo ve, lo ataca y no se puede defender.
+    spawnUnit(world, RULES, { owner: 2, kind: 'aldeano', x: 6.5, y: 5.5 });
+    run(world, 10 * SECOND);
+    expect(world.units.some((u) => u.owner === 2)).toBe(false);
+    expect(world.script!.variables['bajas']).toBe(1);
+    expect(outcomeFor(world, RULES, 1)).toBe('victoria');
+  });
+
+  it('al acabar un edificio y al llegar a un recurso', () => {
+    const world = newWorld([
+      trigger('casa', { type: 'buildingBuilt', player: 1, kind: 'casa' }, [
+        { type: 'message', text: 'Casa hecha' },
+      ]),
+      trigger('oro', { type: 'resource', player: 1, resource: 'oro', amount: 100 }, [
+        { type: 'message', text: 'Rico' },
+      ]),
+    ]);
+    const builder = spawnUnit(world, RULES, { owner: 1, kind: 'aldeano', x: 8.5, y: 8.5 });
+    run(world, 1, [{ type: 'build', player: 1, units: [builder.id], kind: 'casa', x: 8, y: 6 }]);
+    run(world, 10 * SECOND);
+    expect(texts(world)).toEqual(['Casa hecha']);
+    world.players[0]!.resources['oro'] = 150;
+    run(world, 1);
+    expect(texts(world)).toEqual(['Casa hecha', 'Rico']);
+  });
+
+  it('activa y desactiva triggers; desactivado no hace nada', () => {
+    const world = newWorld([
+      trigger('a', { type: 'time', seconds: 1, repeat: false }, [{ type: 'message', text: 'A' }], {
+        enabled: false,
+      }),
+      trigger('b', { type: 'start' }, [{ type: 'enableTrigger', trigger: 'c', enabled: true }]),
+      trigger('c', { type: 'time', seconds: 1, repeat: false }, [{ type: 'message', text: 'C' }], {
+        enabled: false,
+      }),
+    ]);
+    run(world, 2 * SECOND);
+    expect(texts(world)).toEqual(['C']);
+    expect(world.script!.triggers.map((t) => t.enabled)).toEqual([false, false, false]);
+  });
+
+  it('enseña un objetivo escondido, que desde entonces cuenta, y la derrota la decide un trigger', () => {
+    const mission: Omit<MissionState, 'done'> = {
+      player: 1,
+      objectives: [
+        {
+          id: 'secreto',
+          text: 'Resiste',
+          optional: false,
+          hidden: true,
+          type: 'survive',
+          minutes: 1 / 60,
+        },
+      ],
+      defeat: [],
+      regions: REGIONS,
+    };
+    const world = newWorld(
+      [
+        trigger('ensena', { type: 'time', seconds: 3, repeat: false }, [
+          { type: 'showObjective', objective: 'secreto' },
+        ]),
+      ],
+      { mission },
+    );
+    // Escondido: aunque se cumpla, ni se apunta ni hace ganar.
+    run(world, 2 * SECOND + 1);
+    expect(world.mission!.done).toEqual([]);
+    expect(missionResult(world, RULES)).toBeNull();
+    run(world, 2 * SECOND);
+    expect(world.mission!.objectives[0]!.hidden).toBe(false);
+    expect(missionResult(world, RULES)).toEqual({ outcome: 'victoria', end: 'objectives' });
+
+    const lost = newWorld(
+      [trigger('fin', { type: 'start' }, [{ type: 'defeat' }, { type: 'victory' }])],
+      {
+        mission,
+      },
+    );
+    run(lost, 1);
+    // La primera que llega manda.
+    expect(missionResult(lost, RULES)).toEqual({ outcome: 'derrota', end: 'script' });
+    expect(outcomeFor(lost, RULES, 1)).toBe('derrota');
+  });
+
+  it('es determinista y sigue igual al guardar y cargar a medias', () => {
+    const make = () =>
+      newWorld(
+        [
+          trigger(
+            'oleada',
+            { type: 'time', seconds: 2, repeat: true },
+            [
+              { type: 'spawn', player: 2, kind: 'soldado', count: 2, region: 'bosque' },
+              { type: 'order', player: 2, kind: null, from: 'bosque', to: 'vado', attack: true },
+              { type: 'setVariable', name: 'oleadas', op: 'add', value: 1 },
+            ],
+            { once: false },
+          ),
+          trigger(
+            'baja',
+            { type: 'unitDies', player: 2, kind: null },
+            [{ type: 'message', text: 'Cae uno' }],
+            { once: false },
+          ),
+        ],
+        { variables: { oleadas: 0 } },
+      );
+    const straight = make();
+    run(straight, 30 * SECOND);
+    const halves = make();
+    run(halves, 13 * SECOND);
+    const reloaded = restoreWorld(JSON.parse(JSON.stringify(serializeWorld(halves))));
+    run(reloaded, 17 * SECOND);
+    expect(hashWorld(reloaded)).toBe(hashWorld(straight));
+    // Cada 2 s en 30 s: en los segundos 2, 4… 28 (el 30 es el primer tick que ya no se juega).
+    expect(straight.script!.variables['oleadas']).toBe(14);
+  });
+});

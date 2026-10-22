@@ -7,6 +7,7 @@ import { hasLineOfSight } from './path';
 import { approach, distance, distanceToFootprint, REACH } from './reach';
 import type { AttackRules, Rules } from './rules';
 import { buildingFootprint, footprintCenter, removeBuilding } from './structures';
+import { noteEvent } from './triggers';
 import { clampToMap } from './terrain';
 import type { AttackTask, Building, Point, Unit, World } from './world';
 
@@ -409,6 +410,7 @@ function removeDestroyed(world: World, rules: Rules): void {
     if (!isDeadUnit(rules, unit)) continue;
     cancelPath(world, unit);
     world.units.splice(k, 1);
+    noteEvent(world, { type: 'death', owner: unit.owner, kind: unit.kind });
   }
   const ruined = world.buildings.filter(
     (b) => rules.buildings?.[b.kind]?.hp && b.damage >= buildingMaxHp(rules, b),

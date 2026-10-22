@@ -20,6 +20,7 @@ import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
 import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/fog';
+import type { MissionState } from '../sim/mission';
 import { outcomeFor } from '../sim/outcome';
 import { navGrid, passableTile } from '../sim/nav';
 import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
@@ -350,6 +351,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // Misión: avisos al cumplir un objetivo y, en una partida nueva, su pantalla al empezar.
   const notice = new Notice(byIdOrThrow('menu'));
   let noticed = session.world.mission?.done.length ?? 0;
+  // Triggers: sus mensajes y los objetivos que enseñan, también como avisos.
+  let messagesSeen = session.world.script?.messages.length ?? 0;
+  let objectivesSeen = new Set(objectiveLines(session.world.mission).map((o) => o.id));
   const brief = briefing
     ? new MissionBrief(
         byIdOrThrow('menu'),
@@ -566,6 +570,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         sound?.objective();
       }
       noticed = session.world.mission?.done.length ?? 0;
+      const messages = session.world.script?.messages ?? [];
+      for (const m of messages.slice(messagesSeen)) notice.show(m.text);
+      messagesSeen = messages.length;
+      const lines = objectiveLines(session.world.mission);
+      for (const line of lines) {
+        if (!objectivesSeen.has(line.id)) notice.show(`Objetivo nuevo: ${line.text}`);
+      }
+      objectivesSeen = new Set(lines.map((o) => o.id));
       const result = outcomeShown ? null : outcomeFor(session.world, rules, viewer);
       if (result) {
         outcomeShown = true;
@@ -660,9 +672,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       sites: String(sites),
       placing: controller.placing?.kind ?? controller.targeting ?? '',
       sounds: String(sound?.played ?? 0),
-      objectives: session.world.mission
-        ? `${session.world.mission.done.length}/${session.world.mission.objectives.length}`
-        : '',
+      objectives: session.world.mission ? objectiveCount(session.world.mission) : '',
+      messages: String(session.world.script?.messages.length ?? 0),
     };
     for (const [key, value] of Object.entries(states)) {
       if (host.dataset[key] !== value) host.dataset[key] = value;
@@ -673,4 +684,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   refreshFog();
 
   return session;
+}
+
+/** "cumplidos/total" de los objetivos que se ven (los escondidos no cuentan). */
+function objectiveCount(mission: MissionState): string {
+  const lines = objectiveLines(mission);
+  return `${lines.filter((l) => l.done).length}/${lines.length}`;
 }

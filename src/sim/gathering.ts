@@ -21,6 +21,7 @@ import {
   removeNode,
 } from './structures';
 import type { Building, GatherTask, ResourceNode, Unit, World } from './world';
+import { noteEvent } from './triggers';
 
 /** Radio (casillas) en el que busca otro nodo igual cuando se agota el suyo. */
 export const SEARCH_RADIUS = 8;
@@ -344,7 +345,10 @@ export function updateGathering(world: World, rules: Rules): void {
       if (animal) cancelPath(world, animal);
     }
     for (let k = world.units.length - 1; k >= 0; k--) {
-      if (dead.has(world.units[k]!.id)) world.units.splice(k, 1);
+      const unit = world.units[k]!;
+      if (!dead.has(unit.id)) continue;
+      world.units.splice(k, 1);
+      noteEvent(world, { type: 'death', owner: unit.owner, kind: unit.kind });
     }
   }
 }
