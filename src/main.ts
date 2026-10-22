@@ -1,7 +1,7 @@
 import './style.css';
 import { keepAudioAlive, unlockAudio } from './audio/unlock';
 import { type MapFile, MapError, parseMap } from './data/map-format';
-import { readEditorTest, sessionStore, wantsTest } from './game/editor-test';
+import { previewMap, readEditorTest, sessionStore, wantsTest } from './game/editor-test';
 import { openIndexedDbSaves } from './game/idb-saves';
 import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
 import { skirmishFrom, skirmishUrl } from './game/skirmish';
@@ -61,6 +61,8 @@ if (wantsTest(location.search)) {
     const test = readEditorTest(sessionStore());
     if (!test) throw new MapError('No hay ningún mapa del editor que probar', []);
     testMap = parseMap(test.map);
+    // La vista previa de una cinemática: la pone al empezar.
+    if (test.preview) testMap = previewMap(testMap, test.preview);
     start.textContent = 'Toca para probar el mapa';
   } catch (error) {
     say(error instanceof MapError ? `${error.message.split(':')[0]}.` : String(error));

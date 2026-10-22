@@ -71,4 +71,62 @@ test.describe('cinemáticas', () => {
     await expect(game).toHaveAttribute('data-cinematics', '1');
     await expect(page.locator('.hud')).toBeVisible();
   });
+
+  test('el editor de cinemáticas: línea de tiempo, arrastrar, elegir en el mapa y verla en la partida', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    const vp = page.viewportSize()!;
+    await page.keyboard.press('p');
+    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await page.mouse.click(vp.width / 2 - 200, vp.height / 2);
+    await page.getByLabel('Dueño').selectOption('2');
+    await page.mouse.click(vp.width / 2 + 100, vp.height / 2 - 150);
+
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Cinemáticas' }).click();
+    await panel.getByRole('button', { name: 'Añadir cinemática' }).click();
+    // Se abre su línea de tiempo, con el fundido desde negro y la cámara en el centro.
+    const timeline = page.getByRole('region', { name: 'Línea de tiempo' });
+    await expect(timeline).toBeVisible();
+    await expect(timeline.locator('.editor-block')).toHaveCount(3);
+
+    // Una línea de diálogo en el cursor (segundo 0): sale elegida, con su formulario.
+    await timeline.getByLabel('Añadir a Diálogo').selectOption({ label: 'Línea de diálogo' });
+    await expect(timeline.locator('.editor-block')).toHaveCount(4);
+    const text = timeline.locator('[data-key="evento-3-texto"]');
+    await text.fill('Empieza la aventura.');
+    await text.press('Enter');
+    await expect(timeline.locator('[data-key="evento-3"]')).toContainText('Empieza la aventura.');
+
+    // Arrastrarla dos segundos a la derecha (48 px por segundo).
+    const block = timeline.locator('[data-key="evento-3"]');
+    const box = (await block.boundingBox())!;
+    await page.mouse.move(box.x + 10, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 10 + 48, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.move(box.x + 10 + 96, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect(timeline.locator('[data-key="evento-3-segundo"]')).toHaveValue('2');
+
+    // La cámara: su punto se elige tocando el mapa.
+    await timeline.locator('[data-key="evento-2"]').click();
+    await expect(timeline.locator('[data-key="evento-2-x"]')).toHaveValue('24.5');
+    await timeline.locator('[data-key="evento-2-punto"]').click();
+    await page.mouse.click(vp.width / 2 - 60, vp.height / 2 - 120);
+    await expect(timeline.locator('[data-key="evento-2-x"]')).not.toHaveValue('24.5');
+    await expect(page.getByRole('status').first()).toHaveText('El mapa está bien.');
+
+    // Verla en la partida, sin trigger: la pone al empezar.
+    await timeline.getByRole('button', { name: '▶ Ver en la partida' }).click();
+    await page.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+    const cinematic = page.getByRole('dialog', { name: 'Cinemática' });
+    await expect(page.locator('#game')).toHaveAttribute('data-cinematic', 'cinematica-1');
+    await expect(cinematic).toContainText('Empieza la aventura.', { timeout: 8000 });
+  });
 });

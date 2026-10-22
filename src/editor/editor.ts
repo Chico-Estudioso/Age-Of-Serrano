@@ -59,6 +59,7 @@ import { buildPackage, readPackage } from './mission-package';
 import { MissionPanel } from './mission-panel';
 import { type Ghost, ObjectsLayer } from './objects-layer';
 import { RegionsLayer } from './regions-layer';
+import { Timeline } from './timeline';
 import { isZip } from './zip';
 
 const BACKGROUND = 0x1b1f2a;
@@ -257,18 +258,42 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       url.searchParams.delete('editor');
       location.assign(url.href);
     },
-    onTest: testMap,
+    onTest: () => testMap(),
   });
   item = ui.item();
+  const cinematicTools = {
+    timeline: (id: string) => timeline.open(id),
+    preview: (id: string) => testMap(id),
+    pick: (done: (x: number, y: number) => void) => {
+      picking = done;
+      ui.showHint('Toca el mapa para elegir el punto (Esc: no elegir).');
+    },
+  };
   const panel = new MissionPanel({
     current: () => doc,
     media: () => media,
     change: (next, key) => {
       setDoc(next);
       commit(key);
+      timeline.render();
     },
+    cinematics: cinematicTools,
   });
   root.append(panel.root);
+  // La línea de tiempo de una cinemática, abajo.
+  const timeline = new Timeline({
+    current: () => doc,
+    change: (next) => {
+      setDoc(next);
+      commit();
+      if (panel.visible) panel.render(doc);
+    },
+    pick: cinematicTools.pick,
+    preview: cinematicTools.preview,
+  });
+  root.append(timeline.root);
+  /** Elegir un punto con el siguiente clic en el mapa (para las cinemáticas), o null. */
+  let picking: ((x: number, y: number) => void) | null = null;
 
   function showPanel(visible: boolean): void {
     if (visible && !panel.visible) panel.render(doc);
@@ -298,6 +323,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     owner = doc.players[0]?.id ?? 1;
     ui.showMap(doc, owner);
     if (panel.visible) panel.render(doc);
+    timeline.render();
     report();
   }
   // Al volver de probarlo, el mapa sigue como estaba (también lo que no se había guardado).
@@ -481,6 +507,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     if (owner !== 0 && !doc.players.some((p) => p.id === owner)) owner = doc.players[0]?.id ?? 1;
     ui.showMap(doc, owner);
     if (panel.visible) panel.render(doc);
+    timeline.render();
     ui.showHistory(history.canUndo, history.canRedo);
     report();
     refresh();
@@ -629,7 +656,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
    * Probar el mapa: si el juego lo acepta, se deja en la sesión del navegador y
    * se abre la portada para jugarlo; al salir de la partida se vuelve aquí con él.
    */
-  function testMap(): void {
+  function testMap(preview?: string): void {
     try {
       parseMap(doc);
     } catch (error) {
@@ -642,7 +669,12 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       alert('Este navegador no deja probar el mapa.');
       return;
     }
-    saveEditorTest(session, { map: doc, mapId, saved: doc === savedDoc });
+    saveEditorTest(session, {
+      map: doc,
+      mapId,
+      saved: doc === savedDoc,
+      preview: preview ?? null,
+    });
     leaving = true;
     location.assign(testUrl(location.href));
   }
@@ -727,6 +759,16 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     point = pointAt(e.x, e.y);
     hover = point ? { i: Math.floor(point.x), j: Math.floor(point.y) } : null;
     ui.showCursor(hover, hover ? cornerLevel(doc, hover.i, hover.j) : null);
+    // Eligiendo un punto para una cinemática: el clic es para eso (de media en media casilla).
+    if (picking) {
+      if (e.kind === 'down' && e.button === 0 && point) {
+        const done = picking;
+        picking = null;
+        ui.showHint('');
+        done(Math.round(point.x * 2) / 2, Math.round(point.y * 2) / 2);
+      }
+      return;
+    }
     if (isObjectTool(tool)) {
       handleObjects(e);
       return;
@@ -760,6 +802,11 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       return true;
     }
     if (ui.dialogOpen() || typing()) return false;
+    if (picking && k === 'escape') {
+      picking = null;
+      ui.showHint('');
+      return true;
+    }
     if (ctrl && (k === 'z' || k === 'y')) {
       step(k === 'y' || mods.shift ? history.redo() : history.undo());
       return true;
