@@ -1,0 +1,367 @@
+import { SIM_TICKS_PER_SECOND } from './constants';
+import type { Region } from './mission';
+import { navGrid, passableTile } from './nav';
+import type { Outcome } from './outcome';
+import type { Rules } from './rules';
+import { spawnUnit } from './spawn';
+import { buildingFootprint, footprintCenter } from './structures';
+import type { Command, World } from './world';
+
+/** Cómo se compara un número (una variable, cuántos hay, un recurso). */
+export type CompareOp = '<' | '<=' | '=' | '>=' | '>';
+
+/** Cuándo salta un trigger. */
+export type TriggerEvent =
+  /** Al empezar la partida. */
+  | { type: 'start' }
+  /** Al llegar a ese segundo de juego (con `repeat`, cada tantos segundos). */
+  | { type: 'time'; seconds: number; repeat: boolean }
+  /** Al entrar en la región una unidad del jugador (de un tipo, o cualquiera) que no había. */
+  | { type: 'enterRegion'; region: string; player: number; kind: string | null }
+  /** Al morir una unidad del jugador (0: un animal de la naturaleza). */
+  | { type: 'unitDies'; player: number; kind: string | null }
+  /** Al acabar de construir el jugador un edificio. */
+  | { type: 'buildingBuilt'; player: number; kind: string | null }
+  /** Al llegar el jugador a tener tanto de un recurso. */
+  | { type: 'resource'; player: number; resource: string; amount: number }
+  /** Al pasar a cumplirse una comparación de una variable. */
+  | { type: 'variable'; name: string; op: CompareOp; value: number };
+
+/** Lo que tiene que cumplirse, además del evento, para que haga algo. */
+export type TriggerCondition =
+  | { type: 'variable'; name: string; op: CompareOp; value: number }
+  /** Cuántas unidades (o, con tipo, unidades o edificios de ese tipo) tiene, en una región o en todo el mapa. */
+  | {
+      type: 'count';
+      player: number;
+      kind: string | null;
+      region: string | null;
+      op: CompareOp;
+      value: number;
+    }
+  | { type: 'resource'; player: number; resource: string; op: CompareOp; value: number };
+
+/** Lo que hace un trigger, en orden. */
+export type TriggerAction =
+  /** Unidades nuevas de un jugador en una región. */
+  | { type: 'spawn'; player: number; kind: string; count: number; region: string }
+  /** Mandar sus unidades (de un tipo y de una región, o todas) a otra región, atacando o no. */
+  | {
+      type: 'order';
+      player: number;
+      kind: string | null;
+      from: string | null;
+      to: string;
+      attack: boolean;
+    }
+  /** Enseñar un objetivo escondido de la misión (desde entonces cuenta). */
+  | { type: 'showObjective'; objective: string }
+  /** Un aviso en pantalla (hasta que lleguen los diálogos). */
+  | { type: 'message'; text: string }
+  | { type: 'setVariable'; name: string; op: 'set' | 'add'; value: number }
+  /** Activar o desactivar otro trigger (o el mismo). */
+  | { type: 'enableTrigger'; trigger: string; enabled: boolean }
+  /** Acabar la partida: gana o pierde quien juega. */
+  | { type: 'victory' }
+  | { type: 'defeat' };
+
+/** Un trigger tal como va en el mapa. */
+export interface Trigger {
+  id: string;
+  name: string;
+  /** Activo al empezar. */
+  enabled: boolean;
+  /** Solo una vez: al saltar se desactiva. */
+  once: boolean;
+  event: TriggerEvent;
+  conditions: TriggerCondition[];
+  actions: TriggerAction[];
+}
+
+/** Lo que ha pasado en el tick que interesa a los triggers; se vacía al acabarlo. */
+export type ScriptEvent =
+  { type: 'death'; owner: number; kind: string } | { type: 'built'; owner: number; kind: string };
+
+/** Los triggers de la partida y lo que llevan hecho. */
+export interface ScriptState {
+  /** El jugador que juega (el que gana o pierde con las acciones de fin). */
+  player: number;
+  triggers: (Trigger & {
+    /** En los eventos que saltan al pasar a cumplirse algo: si se cumplía en el tick anterior. */
+    was: boolean;
+  })[];
+  variables: Record<string, number>;
+  regions: Region[];
+  /** Avisos de las acciones de mensaje, en orden (la interfaz enseña los nuevos). */
+  messages: { tick: number; text: string }[];
+  /** Fin de la partida que ha decidido un trigger, o null. */
+  result: Outcome | null;
+  /** Órdenes de los triggers: se dan al empezar el tick siguiente, como las del jugador. */
+  commands: Command[];
+  /** Muertes y edificios acabados de este tick. */
+  events: ScriptEvent[];
+}
+
+/** Lo que trae el mapa para los triggers. */
+export type ScriptSetup = Pick<ScriptState, 'player' | 'variables' | 'regions'> & {
+  triggers: Trigger[];
+};
+
+/** Lo máximo que puede crear una acción de una vez. */
+export const MAX_SPAWN = 50;
+
+export function createScript(setup: ScriptSetup): ScriptState {
+  return {
+    player: setup.player,
+    triggers: setup.triggers.map((t) => ({ ...structuredCopy(t), was: false })),
+    variables: { ...setup.variables },
+    regions: setup.regions.map((r) => ({ ...r })),
+    messages: [],
+    result: null,
+    commands: [],
+    events: [],
+  };
+}
+
+/** Apunta algo que ha pasado en el tick (si hay triggers que lo puedan querer). */
+export function noteEvent(world: World, event: ScriptEvent): void {
+  world.script?.events.push(event);
+}
+
+/** Las órdenes que dejaron los triggers en el tick anterior (y las quita). */
+export function takeScriptCommands(world: World): Command[] {
+  const script = world.script;
+  if (!script || script.commands.length === 0) return [];
+  const commands = script.commands;
+  script.commands = [];
+  return commands;
+}
+
+/**
+ * Mira los triggers (cada tick, al final): los que saltan con lo que ha pasado
+ * y cumplen sus condiciones hacen sus acciones, en el orden del mapa.
+ */
+export function updateTriggers(world: World, rules: Rules): void {
+  const script = world.script;
+  if (!script) return;
+  for (const trigger of script.triggers) {
+    // El evento se mira aunque esté desactivado: al activarlo, no salta por lo que ya había.
+    const fires = eventFires(world, script, trigger);
+    if (!fires || !trigger.enabled) continue;
+    if (!trigger.conditions.every((c) => holds(world, rules, script, c))) continue;
+    if (trigger.once) trigger.enabled = false;
+    for (const action of trigger.actions) run(world, rules, script, action);
+  }
+  script.events = [];
+}
+
+function eventFires(
+  world: World,
+  script: ScriptState,
+  trigger: ScriptState['triggers'][number],
+): boolean {
+  const e = trigger.event;
+  switch (e.type) {
+    case 'start':
+      return world.tick === 0;
+    case 'time': {
+      const at = Math.max(1, Math.round(e.seconds * SIM_TICKS_PER_SECOND));
+      return e.repeat ? world.tick > 0 && world.tick % at === 0 : world.tick === at;
+    }
+    case 'unitDies':
+      return script.events.some(
+        (ev) =>
+          ev.type === 'death' && ev.owner === e.player && (e.kind === null || ev.kind === e.kind),
+      );
+    case 'buildingBuilt':
+      return script.events.some(
+        (ev) =>
+          ev.type === 'built' && ev.owner === e.player && (e.kind === null || ev.kind === e.kind),
+      );
+    case 'enterRegion':
+    case 'resource':
+    case 'variable': {
+      // Saltan al pasar a cumplirse; lo que ya se cumple al empezar no cuenta.
+      const now = levelHolds(world, script, e);
+      const rising = now && !trigger.was && world.tick > 0;
+      trigger.was = now;
+      return rising;
+    }
+  }
+}
+
+function levelHolds(
+  world: World,
+  script: ScriptState,
+  e: Extract<TriggerEvent, { type: 'enterRegion' | 'resource' | 'variable' }>,
+): boolean {
+  if (e.type === 'enterRegion') {
+    const region = script.regions.find((r) => r.id === e.region);
+    return Boolean(
+      region &&
+      world.units.some(
+        (u) =>
+          u.owner === e.player &&
+          (e.kind === null || u.kind === e.kind) &&
+          inRegion(region, u.x, u.y),
+      ),
+    );
+  }
+  if (e.type === 'resource') return resourceOf(world, e.player, e.resource) >= e.amount;
+  return compare(script.variables[e.name] ?? 0, e.op, e.value);
+}
+
+function holds(world: World, rules: Rules, script: ScriptState, c: TriggerCondition): boolean {
+  switch (c.type) {
+    case 'variable':
+      return compare(script.variables[c.name] ?? 0, c.op, c.value);
+    case 'resource':
+      return compare(resourceOf(world, c.player, c.resource), c.op, c.value);
+    case 'count':
+      return compare(countOf(world, rules, script, c), c.op, c.value);
+  }
+}
+
+/** Unidades del jugador (o, con tipo, unidades y edificios de ese tipo), en la región o en todo el mapa. */
+function countOf(
+  world: World,
+  rules: Rules,
+  script: ScriptState,
+  c: Extract<TriggerCondition, { type: 'count' }>,
+): number {
+  const region = c.region === null ? null : script.regions.find((r) => r.id === c.region);
+  if (c.region !== null && !region) return 0;
+  const inside = (x: number, y: number) => !region || inRegion(region, x, y);
+  let n = 0;
+  for (const u of world.units) {
+    if (u.owner === c.player && (c.kind === null || u.kind === c.kind) && inside(u.x, u.y)) n++;
+  }
+  if (c.kind !== null) {
+    for (const b of world.buildings) {
+      if (b.owner !== c.player || b.kind !== c.kind) continue;
+      const center = footprintCenter(buildingFootprint(rules, b));
+      if (inside(center.x, center.y)) n++;
+    }
+  }
+  return n;
+}
+
+function run(world: World, rules: Rules, script: ScriptState, a: TriggerAction): void {
+  switch (a.type) {
+    case 'spawn':
+      spawnIn(world, rules, script, a);
+      return;
+    case 'order': {
+      const to = script.regions.find((r) => r.id === a.to);
+      const from = a.from === null ? null : script.regions.find((r) => r.id === a.from);
+      if (!to || (a.from !== null && !from)) return;
+      const units = world.units
+        .filter(
+          (u) =>
+            u.owner === a.player &&
+            (a.kind === null || u.kind === a.kind) &&
+            (!from || inRegion(from, u.x, u.y)),
+        )
+        .map((u) => u.id);
+      if (units.length === 0) return;
+      const x = to.x + to.width / 2;
+      const y = to.y + to.height / 2;
+      script.commands.push(
+        a.attack
+          ? { type: 'attackMove', player: a.player, units, x, y }
+          : { type: 'move', player: a.player, units, x, y },
+      );
+      return;
+    }
+    case 'showObjective': {
+      const objective = world.mission?.objectives.find((o) => o.id === a.objective);
+      if (objective) objective.hidden = false;
+      return;
+    }
+    case 'message':
+      script.messages.push({ tick: world.tick, text: a.text });
+      return;
+    case 'setVariable': {
+      const old = script.variables[a.name] ?? 0;
+      script.variables[a.name] = a.op === 'add' ? old + a.value : a.value;
+      return;
+    }
+    case 'enableTrigger': {
+      const target = script.triggers.find((t) => t.id === a.trigger);
+      if (target) target.enabled = a.enabled;
+      return;
+    }
+    case 'victory':
+      script.result ??= 'victoria';
+      return;
+    case 'defeat':
+      script.result ??= 'derrota';
+      return;
+  }
+}
+
+/**
+ * Pone las unidades en la región, una por casilla donde puedan estar, de la del
+ * centro hacia fuera; si no caben, vuelve a empezar por el centro.
+ */
+function spawnIn(
+  world: World,
+  rules: Rules,
+  script: ScriptState,
+  a: Extract<TriggerAction, { type: 'spawn' }>,
+): void {
+  const region = script.regions.find((r) => r.id === a.region);
+  const type = rules.units[a.kind];
+  if (!region || !type) return;
+  if (a.player !== 0 && !world.players.some((p) => p.id === a.player)) return;
+  const grid = navGrid(world, rules, type.domain);
+  const cx = region.x + region.width / 2 - 0.5;
+  const cy = region.y + region.height / 2 - 0.5;
+  const tiles: [number, number][] = [];
+  for (let j = region.y; j < region.y + region.height; j++) {
+    for (let i = region.x; i < region.x + region.width; i++) {
+      if (passableTile(grid, i, j)) tiles.push([i, j]);
+    }
+  }
+  if (tiles.length === 0) return;
+  const far = ([i, j]: [number, number]) => (i - cx) * (i - cx) + (j - cy) * (j - cy);
+  tiles.sort((a, b) => far(a) - far(b) || a[1] - b[1] || a[0] - b[0]);
+  const count = Math.min(MAX_SPAWN, Math.max(0, Math.floor(a.count)));
+  for (let k = 0; k < count; k++) {
+    const [i, j] = tiles[k % tiles.length]!;
+    spawnUnit(world, rules, { owner: a.player, kind: a.kind, x: i + 0.5, y: j + 0.5 });
+  }
+}
+
+export function inRegion(r: Region, x: number, y: number): boolean {
+  return x >= r.x && x < r.x + r.width && y >= r.y && y < r.y + r.height;
+}
+
+function resourceOf(world: World, player: number, resource: string): number {
+  return world.players.find((p) => p.id === player)?.resources[resource] ?? 0;
+}
+
+function compare(a: number, op: CompareOp, b: number): boolean {
+  switch (op) {
+    case '<':
+      return a < b;
+    case '<=':
+      return a <= b;
+    case '=':
+      return a === b;
+    case '>=':
+      return a >= b;
+    case '>':
+      return a > b;
+  }
+}
+
+/** Copia de un trigger (sus listas y lo que llevan dentro son datos planos). */
+function structuredCopy(t: Trigger): Trigger {
+  return {
+    ...t,
+    event: { ...t.event },
+    conditions: t.conditions.map((c) => ({ ...c })),
+    actions: t.actions.map((a) => ({ ...a })),
+  };
+}

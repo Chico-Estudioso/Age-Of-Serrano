@@ -1,13 +1,28 @@
 import type { RngState } from './rng';
+import type { ScriptState } from './triggers';
 import type { UnitTask, World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 13;
+export const SNAPSHOT_VERSION = 14;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v14: triggers, y objetivos escondidos. Las partidas antiguas no tenían triggers.
+  13: (world) => {
+    const mission = world.mission as Doc | null;
+    return {
+      ...world,
+      script: null,
+      mission: mission
+        ? {
+            ...mission,
+            objectives: (mission.objectives as Doc[]).map((o) => ({ ...o, hidden: false })),
+          }
+        : null,
+    };
+  },
   // v13: misiones. Las partidas antiguas eran libres (se gana conquistando).
   12: (world) => ({ ...world, mission: null }),
   // v12: la IA. En las partidas antiguas todos los jugadores eran personas.
@@ -170,5 +185,27 @@ function structuredCloneWorld(world: World): World {
           done: [...world.mission.done],
         }
       : null,
+    script: world.script ? cloneScript(world.script) : null,
+  };
+}
+
+function cloneScript(script: ScriptState): ScriptState {
+  return {
+    player: script.player,
+    triggers: script.triggers.map((t) => ({
+      ...t,
+      event: { ...t.event },
+      conditions: t.conditions.map((c) => ({ ...c })),
+      actions: t.actions.map((a) => ({ ...a })),
+    })),
+    variables: { ...script.variables },
+    regions: script.regions.map((r) => ({ ...r })),
+    messages: script.messages.map((m) => ({ ...m })),
+    result: script.result,
+    commands: script.commands.map((c) => ({
+      ...c,
+      ...('units' in c ? { units: [...c.units] } : {}),
+    })),
+    events: script.events.map((e) => ({ ...e })),
   };
 }

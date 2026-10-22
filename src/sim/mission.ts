@@ -19,6 +19,8 @@ interface ObjectiveBase {
   text: string;
   /** Secundario: no hace falta para ganar. */
   optional: boolean;
+  /** Escondido hasta que un trigger lo enseña: mientras, ni se ve ni cuenta. */
+  hidden: boolean;
 }
 
 /** Lo que hay que conseguir en una misión. Cumplido una vez, queda cumplido. */
@@ -64,7 +66,8 @@ export function updateMission(world: World, rules: Rules): void {
   const mission = world.mission;
   if (!mission || world.tick % LOOK !== 0) return;
   for (const objective of mission.objectives) {
-    if (mission.done.includes(objective.id)) continue;
+    // Los escondidos no cuentan hasta que un trigger los enseña.
+    if (objective.hidden || mission.done.includes(objective.id)) continue;
     if (achieved(world, rules, mission, objective)) mission.done.push(objective.id);
   }
 }

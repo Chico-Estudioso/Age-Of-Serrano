@@ -15,14 +15,17 @@ export function isDefeated(world: World, rules: Rules, player: number): boolean 
   return !world.units.some((u) => u.owner === player && rules.units[u.kind]?.hp);
 }
 
-/** Por qué ha acabado una misión. */
-export type MissionEnd = 'objectives' | 'defeated' | 'timeLimit' | 'lose';
+/** Por qué ha acabado una misión (`script`: lo ha decidido un trigger). */
+export type MissionEnd = 'objectives' | 'defeated' | 'timeLimit' | 'lose' | 'script';
 
 /**
  * Victoria si han perdido todos los demás jugadores; derrota si ha perdido él;
  * null mientras se sigue jugando. En una misión, lo que digan sus objetivos.
  */
 export function outcomeFor(world: World, rules: Rules, player: number): Outcome | null {
+  // Un trigger que acaba la partida manda sobre todo lo demás para quien juega.
+  const scripted = world.script?.result ?? null;
+  if (scripted && world.script?.player === player) return scripted;
   if (world.mission?.player === player) return missionResult(world, rules)?.outcome ?? null;
   if (isDefeated(world, rules, player)) return 'derrota';
   const others = world.players.filter((p) => p.id !== player);
@@ -41,7 +44,11 @@ export function missionResult(
 ): { outcome: Outcome; end: MissionEnd; kind?: string } | null {
   const mission: MissionState | null = world.mission;
   if (!mission) return null;
-  const required = mission.objectives.filter((o) => !o.optional);
+  const scripted = world.script?.result ?? null;
+  if (scripted && world.script?.player === mission.player)
+    return { outcome: scripted, end: 'script' };
+  // Los escondidos no hacen falta mientras no se enseñen.
+  const required = mission.objectives.filter((o) => !o.optional && !o.hidden);
   if (required.length > 0 && required.every((o) => mission.done.includes(o.id))) {
     return { outcome: 'victoria', end: 'objectives' };
   }

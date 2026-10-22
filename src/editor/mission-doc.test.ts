@@ -133,7 +133,7 @@ describe('objetivos del editor', () => {
 
   it('textos de todos los casos', () => {
     const map = addRegion(doc(), { i0: 6, j0: 6, i1: 8, j1: 8 }).doc;
-    const base = { id: 'x', text: '', optional: false };
+    const base = { id: 'x', text: '', optional: false, hidden: false };
     expect(objectiveText(map, { ...base, type: 'survive', minutes: 1 })).toBe('Resiste 1 minuto');
     expect(objectiveText(map, { ...base, type: 'reach', region: 'zona-1', kind: 'soldado' })).toBe(
       'Llega a Zona 1 con: Soldado',
