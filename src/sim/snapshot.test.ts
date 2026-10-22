@@ -239,4 +239,27 @@ describe('guardar y cargar el estado', () => {
     } as unknown as WorldSnapshot;
     expect(restoreWorld(v14).script).toMatchObject({ characters: [], dialogs: [], said: [] });
   });
+
+  it('una partida de la versión 15 se carga con los triggers sin cinemáticas', () => {
+    const old: Record<string, unknown> = { ...serializeWorld(newWorld()).world };
+    old.script = {
+      player: 1,
+      triggers: [],
+      variables: {},
+      regions: [],
+      messages: [],
+      characters: [],
+      dialogs: [],
+      said: [],
+      result: null,
+      commands: [],
+      events: [],
+    };
+    const v15 = {
+      format: 'age-of-serrano/partida',
+      version: 15,
+      world: old,
+    } as unknown as WorldSnapshot;
+    expect(restoreWorld(v15).script).toMatchObject({ cinematics: [], played: [] });
+  });
 });

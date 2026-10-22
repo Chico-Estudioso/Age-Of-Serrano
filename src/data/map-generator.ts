@@ -19,7 +19,7 @@ interface Spawn {
 
 export interface GeneratedMap {
   format: 'age-of-serrano/mapa';
-  version: 4;
+  version: 5;
   name: string;
   description: string;
   width: number;
@@ -306,7 +306,7 @@ export function generateMap({ size, seed, name }: MapOptions, sizes: MapSizes): 
 
   return {
     format: 'age-of-serrano/mapa',
-    version: 4,
+    version: 5,
     name,
     description:
       'Mapa de dos jugadores hecho con tools/maps/generate.ts: colinas, dos lagos con orilla, un ' +

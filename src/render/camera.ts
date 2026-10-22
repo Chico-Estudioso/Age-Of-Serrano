@@ -52,6 +52,17 @@ export class Camera {
     this.viewHeight = height;
   }
 
+  /** Pone el nivel de zoom más cercano a `zoom` (lo usan las cinemáticas). */
+  setZoom(zoom: number): void {
+    let best = 0;
+    this.levels.forEach((z, k) => {
+      if (Math.abs(z - zoom) < Math.abs((this.levels[best] ?? 1) - zoom)) best = k;
+    });
+    this.level = best;
+    this.pending = 1;
+    this.clamp();
+  }
+
   centerOn(wx: number, wy: number): void {
     this.x = wx;
     this.y = wy;

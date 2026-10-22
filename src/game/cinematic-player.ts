@@ -1,0 +1,213 @@
+import type { Camera } from '../render/camera';
+import type { ActorLook } from '../render/cinematic-actors';
+import type { Cinematic } from '../sim/cinematics';
+import { cinematicCues, cinematicFrame, type LineEvent } from './cinematic';
+
+/** Lo que la cinemática mueve y suena en la partida. */
+export interface CinematicStage {
+  camera: Camera;
+  /** Punto del mapa a punto del mundo (con su altura). */
+  toWorld(x: number, y: number): { x: number; y: number };
+  actors: { sync(actors: readonly ActorLook[]): void; clear(): void };
+  sound: { cue(id: string): boolean; stopMusic(): void; resumeMusic(): void } | null;
+  /** Nombre y retrato (dirección de imagen) de quien habla. */
+  speaker(character: string): { name: string; portrait: string | null };
+  /** Dirección de la voz de una línea, o null. */
+  voice(audio: string | null): string | null;
+  /** Volumen de las voces (0 a 1). */
+  volume(): number;
+}
+
+/**
+ * Reproduce las cinemáticas que lanzan los triggers: con la partida parada,
+ * franjas negras arriba y abajo, la cámara, los actores, los fundidos, los
+ * subtítulos con su voz, los sonidos y la música. Un toque (o Esc, Espacio o
+ * Intro) la salta.
+ */
+export class CinematicPlayer {
+  private readonly queue: Cinematic[] = [];
+  private current: Cinematic | null = null;
+  /** Segundos desde que empezó la actual. */
+  private t = 0;
+  private line: LineEvent | null = null;
+  private music: boolean | null = null;
+  private voiceAudio: HTMLAudioElement | null = null;
+  /** Dónde estaba la cámara antes (se deja igual al acabar). */
+  private before: { x: number; y: number; zoom: number } | null = null;
+  private readonly overlay: HTMLElement;
+  private readonly fade: HTMLElement;
+  private readonly subtitle: HTMLElement;
+  private readonly portrait: HTMLImageElement;
+  private readonly name: HTMLElement;
+  private readonly text: HTMLElement;
+  /** Cinemáticas que han empezado (para los tests e2e). */
+  played = 0;
+
+  constructor(
+    root: HTMLElement,
+    private readonly stage: CinematicStage,
+    /** Al empezar y al acabar cada una (la partida se para o sigue). */
+    private readonly onChange: (playing: Cinematic | null) => void = () => {},
+  ) {
+    this.overlay = document.createElement('div');
+    this.overlay.className = 'cinematic';
+    this.overlay.setAttribute('role', 'dialog');
+    this.overlay.setAttribute('aria-label', 'Cinemática');
+    this.overlay.hidden = true;
+    const top = document.createElement('div');
+    top.className = 'cinematic-bar';
+    const hint = document.createElement('small');
+    hint.textContent = 'Toca para saltar';
+    top.append(hint);
+    const bottom = document.createElement('div');
+    bottom.className = 'cinematic-bar';
+    this.subtitle = document.createElement('div');
+    this.subtitle.className = 'cinematic-subtitle';
+    this.subtitle.hidden = true;
+    this.portrait = document.createElement('img');
+    this.portrait.className = 'dialog-portrait';
+    this.portrait.alt = '';
+    this.portrait.addEventListener('error', () => {
+      this.portrait.hidden = true;
+    });
+    const words = document.createElement('div');
+    this.name = document.createElement('strong');
+    this.name.className = 'dialog-name';
+    this.text = document.createElement('p');
+    this.text.className = 'dialog-text';
+    words.append(this.name, this.text);
+    this.subtitle.append(this.portrait, words);
+    bottom.append(this.subtitle);
+    this.fade = document.createElement('div');
+    this.fade.className = 'cinematic-fade';
+    this.overlay.append(this.fade, top, bottom);
+    this.overlay.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      this.skip();
+    });
+    // Mientras dura, el teclado no llega a la partida; Esc, Espacio e Intro la saltan.
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (!this.current) return;
+        e.stopPropagation();
+        e.preventDefault();
+        if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') this.skip();
+      },
+      { capture: true },
+    );
+    root.append(this.overlay);
+  }
+
+  /** Hay una cinemática en marcha (o esperando): la partida no avanza. */
+  get active(): boolean {
+    return this.current !== null || this.queue.length > 0;
+  }
+
+  /** La que se está viendo, o null. */
+  get playing(): Cinematic | null {
+    return this.current;
+  }
+
+  /** Pone una en la cola; si no hay otra, empieza ya. */
+  play(cinematic: Cinematic): void {
+    this.queue.push(cinematic);
+    if (!this.current) this.next();
+  }
+
+  /** Avanza `deltaMs` y dibuja ese instante. */
+  update(deltaMs: number): void {
+    const c = this.current;
+    if (!c) return;
+    const from = this.t;
+    this.t += deltaMs / 1000;
+    this.apply(c, from);
+  }
+
+  /** Salta la que se está viendo (sus sonidos y su voz se cortan). */
+  skip(): void {
+    if (this.current) this.finish();
+  }
+
+  private next(): void {
+    const c = this.queue.shift() ?? null;
+    this.current = c;
+    if (!c) return;
+    this.played++;
+    this.t = 0;
+    this.line = null;
+    this.music = null;
+    const cam = this.stage.camera;
+    this.before ??= { x: cam.x, y: cam.y, zoom: cam.zoom };
+    this.overlay.hidden = false;
+    this.onChange(c);
+    this.apply(c, -1);
+  }
+
+  private apply(c: Cinematic, from: number): void {
+    const frame = cinematicFrame(c, this.t);
+    const { camera } = this.stage;
+    if (frame.camera) {
+      camera.setZoom(frame.camera.zoom);
+      const p = this.stage.toWorld(frame.camera.x, frame.camera.y);
+      camera.centerOn(p.x, p.y);
+    }
+    this.fade.style.opacity = String(frame.fade);
+    this.stage.actors.sync(frame.actors);
+    for (const cue of cinematicCues(c, from, this.t)) {
+      if (cue.type === 'sound') this.stage.sound?.cue(cue.sound);
+    }
+    if (frame.line !== this.line) this.showLine(frame.line);
+    if (frame.music !== null && frame.music !== this.music) {
+      if (frame.music) this.stage.sound?.resumeMusic();
+      else this.stage.sound?.stopMusic();
+    }
+    this.music = frame.music;
+    if (frame.done) this.finish();
+  }
+
+  private showLine(line: LineEvent | null): void {
+    this.line = line;
+    this.stopVoice();
+    this.subtitle.hidden = line === null;
+    if (!line) return;
+    const who = this.stage.speaker(line.character);
+    this.name.textContent = who.name;
+    this.text.textContent = line.text;
+    this.portrait.hidden = who.portrait === null;
+    if (who.portrait) this.portrait.src = who.portrait;
+    const url = this.stage.voice(line.audio);
+    if (!url) return;
+    // Si no está el archivo, se queda en subtítulo.
+    const audio = new Audio(url);
+    audio.volume = Math.min(1, Math.max(0, this.stage.volume()));
+    audio.play().catch(() => {});
+    this.voiceAudio = audio;
+  }
+
+  private stopVoice(): void {
+    this.voiceAudio?.pause();
+    this.voiceAudio = null;
+  }
+
+  private finish(): void {
+    this.stopVoice();
+    this.stage.actors.clear();
+    // Si la calló, vuelve la música.
+    if (this.music === false) this.stage.sound?.resumeMusic();
+    this.current = null;
+    if (this.queue.length > 0) {
+      this.next();
+      return;
+    }
+    this.overlay.hidden = true;
+    this.subtitle.hidden = true;
+    const before = this.before;
+    if (before) {
+      this.stage.camera.setZoom(before.zoom);
+      this.stage.camera.centerOn(before.x, before.y);
+    }
+    this.before = null;
+    this.onChange(null);
+  }
+}

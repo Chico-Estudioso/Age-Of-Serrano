@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Cinematic } from './cinematics';
 import type { MissionState } from './mission';
 import { missionResult, outcomeFor } from './outcome';
 import type { Rules } from './rules';
@@ -60,6 +61,18 @@ const DIALOGS = [
   },
 ];
 
+const CINEMATICS: Cinematic[] = [
+  {
+    id: 'llegada',
+    name: 'Llegada',
+    actors: [{ id: 'heroe', kind: 'soldado', team: 'azul', x: 5.5, y: 5.5 }],
+    events: [
+      { type: 'show', at: 0, actor: 'heroe' },
+      { type: 'move', at: 0, duration: 2, actor: 'heroe', x: 8.5, y: 5.5 },
+    ],
+  },
+];
+
 /** Un trigger con lo que no se diga: activo, de una vez y sin condiciones. */
 function trigger(
   id: string,
@@ -99,6 +112,7 @@ function newWorld(
         regions: REGIONS,
         characters: [],
         dialogs: DIALOGS,
+        cinematics: CINEMATICS,
       },
     },
     RULES,
@@ -328,5 +342,36 @@ describe('triggers', () => {
     run(world, 1);
     expect(world.script!.said).toEqual([{ tick: 0, dialog: 'intro' }]);
     expect(world.script!.dialogs[0]!.lines[0]!.text).toBe('Llegáis al vado.');
+  });
+
+  it('lanza una cinemática (y no una que no existe), sin tocar el mundo', () => {
+    const world = newWorld([
+      trigger('ver', { type: 'start' }, [
+        { type: 'cinematic', cinematic: 'llegada' },
+        { type: 'cinematic', cinematic: 'nada' },
+      ]),
+    ]);
+    const before = world.units.map((u) => [u.x, u.y]);
+    run(world, 3 * SECOND);
+    expect(world.script!.played).toEqual([{ tick: 0, cinematic: 'llegada' }]);
+    // El actor de la cinemática no es una unidad: el mundo sigue con las suyas.
+    expect(world.units.map((u) => [u.x, u.y])).toEqual(before);
+  });
+
+  it('al acabar la partida, también si la acaba otro trigger que va después en la lista', () => {
+    const world = newWorld([
+      trigger('fin', { type: 'missionEnd', result: 'victoria' }, [
+        { type: 'cinematic', cinematic: 'llegada' },
+      ]),
+      trigger('perder-no', { type: 'missionEnd', result: 'derrota' }, [
+        { type: 'message', text: 'Nunca' },
+      ]),
+      trigger('ganar', { type: 'time', seconds: 1, repeat: false }, [{ type: 'victory' }]),
+    ]);
+    run(world, 2 * SECOND);
+    expect(world.script!.result).toBe('victoria');
+    // En el mismo tick en que se gana, para que la interfaz la vea antes del final.
+    expect(world.script!.played).toEqual([{ tick: SECOND, cinematic: 'llegada' }]);
+    expect(texts(world)).toEqual([]);
   });
 });

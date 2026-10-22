@@ -103,6 +103,8 @@ export function newEvent(doc: MapFile, type: EventType): MapEvent | null {
       return { type, player: d.self, resource: d.resource, amount: 500 };
     case 'variable':
       return d.variable === null ? null : { type, name: d.variable, op: '>=', value: 1 };
+    case 'missionEnd':
+      return { type, result: 'victoria' };
   }
 }
 
@@ -147,6 +149,10 @@ export function newAction(doc: MapFile, type: ActionType): MapAction | null {
     case 'dialog': {
       const dialog = doc.dialogs[0];
       return dialog ? { type, dialog: dialog.id } : null;
+    }
+    case 'cinematic': {
+      const cinematic = doc.cinematics[0];
+      return cinematic ? { type, cinematic: cinematic.id } : null;
     }
   }
 }
@@ -197,6 +203,8 @@ function eventWords(doc: MapFile, e: MapEvent, catalog: Catalog): string {
       return `${playerName(doc, e.player)} llegue a ${e.amount} de ${resourceName(catalog, e.resource)}`;
     case 'variable':
       return `${e.name} ${OPS[e.op]} ${e.value}`;
+    case 'missionEnd':
+      return e.result === 'victoria' ? 'gane quien juega' : 'pierda quien juega';
   }
 }
 
@@ -234,6 +242,10 @@ function actionWords(doc: MapFile, a: MapAction, catalog: Catalog): string {
     case 'dialog': {
       const name = doc.dialogs.find((d) => d.id === a.dialog)?.name || a.dialog;
       return `lanza el diálogo "${name}"`;
+    }
+    case 'cinematic': {
+      const name = doc.cinematics.find((c) => c.id === a.cinematic)?.name || a.cinematic;
+      return `pon la cinemática "${name}"`;
     }
   }
 }

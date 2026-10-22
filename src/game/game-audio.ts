@@ -163,6 +163,11 @@ export class GameAudio {
     this.cue(outcome === 'victoria' ? this.data.triggers.victory : this.data.triggers.defeat);
   }
 
+  /** Para la música (una cinemática que la quiere callada). */
+  stopMusic(): void {
+    this.music.stop();
+  }
+
   /** Sigue la música (al seguir mirando tras el final). */
   resumeMusic(): void {
     if (!this.music.playing) this.music.start(this.synth.now + MUSIC_DELAY);

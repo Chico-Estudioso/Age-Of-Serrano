@@ -1,6 +1,6 @@
 {
   "format": "age-of-serrano/mapa",
-  "version": 4,
+  "version": 5,
   "name": "Misión de ejemplo",
   "description": "Una misión corta para probar el formato: prepara un ejército y destruye el centro urbano del rival antes de que pase el tiempo. Sin perder el tuyo.",
   "author": "Age of Serrano",
@@ -719,7 +719,13 @@
       "id": "vigias",
       "name": "Vigías en la colina",
       "event": { "type": "enterRegion", "region": "colina", "player": 1, "kind": "soldado" },
-      "actions": [{ "type": "dialog", "dialog": "colina" }]
+      "actions": [{ "type": "cinematic", "cinematic": "colina" }]
+    },
+    {
+      "id": "fin",
+      "name": "Final",
+      "event": { "type": "missionEnd", "result": "victoria" },
+      "actions": [{ "type": "cinematic", "cinematic": "victoria" }]
     }
   ],
   "characters": [
@@ -739,13 +745,56 @@
           "text": "Construye un cuartel, reúne oro y acaba con él antes del minuto 40."
         }
       ]
-    },
+    }
+  ],
+  "cinematics": [
     {
       "id": "colina",
       "name": "Desde la colina",
-      "lines": [
-        { "character": "vigia", "text": "¡Desde aquí arriba se ve su campamento!" },
-        { "character": "narrador", "text": "Ya sabes dónde está el centro urbano rival." }
+      "actors": [{ "id": "vigia", "kind": "soldado", "team": "azul", "x": 7.5, "y": 22.5 }],
+      "events": [
+        { "type": "fade", "at": 0, "duration": 0, "to": 1 },
+        { "type": "fade", "at": 0, "duration": 1, "to": 0 },
+        { "type": "camera", "at": 0, "duration": 0, "x": 8, "y": 23, "zoom": 1 },
+        { "type": "show", "at": 0, "actor": "vigia" },
+        { "type": "move", "at": 0.5, "duration": 1.5, "actor": "vigia", "x": 9.5, "y": 23.5 },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 3,
+          "character": "vigia",
+          "text": "¡Desde aquí arriba se ve su campamento!",
+          "audio": null
+        },
+        { "type": "camera", "at": 3.5, "duration": 3, "x": 26, "y": 24, "zoom": 1 },
+        { "type": "sound", "at": 6.5, "sound": "alarma" },
+        {
+          "type": "line",
+          "at": 6.5,
+          "duration": 3.5,
+          "character": "narrador",
+          "text": "Ya sabes dónde está el centro urbano rival.",
+          "audio": null
+        },
+        { "type": "fade", "at": 9.5, "duration": 0.5, "to": 1 }
+      ]
+    },
+    {
+      "id": "victoria",
+      "name": "Victoria",
+      "actors": [],
+      "events": [
+        { "type": "music", "at": 0, "play": false },
+        { "type": "camera", "at": 0, "duration": 0, "x": 16, "y": 16, "zoom": 0.5 },
+        {
+          "type": "line",
+          "at": 0.5,
+          "duration": 3.5,
+          "character": "narrador",
+          "text": "El valle es tuyo. Nadie volverá a discutírtelo.",
+          "audio": null
+        },
+        { "type": "fade", "at": 3, "duration": 1.5, "to": 1 }
       ]
     }
   ]

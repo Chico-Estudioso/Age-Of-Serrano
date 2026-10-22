@@ -1,6 +1,6 @@
 {
   "format": "age-of-serrano/mapa",
-  "version": 4,
+  "version": 5,
   "name": "Prueba",
   "description": "Mapa de prueba: hierba, un lago con orilla, dos colinas, un camino, un centro urbano por jugador, bosques, minas de oro, arbustos de bayas, ciervos y cabras.",
   "width": 32,

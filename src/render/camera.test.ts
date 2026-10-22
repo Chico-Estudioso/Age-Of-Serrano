@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Camera, mapBounds } from './camera';
+import { CINEMATIC_ZOOMS } from '../sim/cinematics';
+import { Camera, mapBounds, ZOOM_LEVELS } from './camera';
 
 const BOUNDS = { minX: -1000, maxX: 1000, minY: -500, maxY: 500 };
 
@@ -34,6 +35,18 @@ describe('cámara', () => {
     expect(cam.zoom).toBe(2);
     cam.zoomBy(0.5, 400, 300);
     expect(cam.zoom).toBe(1);
+  });
+
+  it('las cinemáticas ponen el nivel de zoom más cercano al que piden', () => {
+    // Los zooms que dejan pedir los mapas son los de la cámara.
+    expect([...CINEMATIC_ZOOMS]).toEqual([...ZOOM_LEVELS]);
+    const cam = new Camera(800, 600, BOUNDS);
+    cam.setZoom(3);
+    expect(cam.zoom).toBe(3);
+    cam.setZoom(0.7);
+    expect(cam.zoom).toBe(0.5);
+    cam.setZoom(100);
+    expect(cam.zoom).toBe(4);
   });
 
   it('el pellizco acumula hasta llegar al siguiente nivel, de uno en uno', () => {

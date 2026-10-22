@@ -1,7 +1,8 @@
+import type { Cinematic } from './cinematics';
 import { SIM_TICKS_PER_SECOND } from './constants';
 import type { Region } from './mission';
 import { navGrid, passableTile } from './nav';
-import type { Outcome } from './outcome';
+import { type Outcome, outcomeFor } from './outcome';
 import type { Rules } from './rules';
 import { spawnUnit } from './spawn';
 import { buildingFootprint, footprintCenter } from './structures';
@@ -25,7 +26,13 @@ export type TriggerEvent =
   /** Al llegar el jugador a tener tanto de un recurso. */
   | { type: 'resource'; player: number; resource: string; amount: number }
   /** Al pasar a cumplirse una comparación de una variable. */
-  | { type: 'variable'; name: string; op: CompareOp; value: number };
+  | { type: 'variable'; name: string; op: CompareOp; value: number }
+  /**
+   * Al acabar la partida para quien juega, con victoria o con derrota. Se mira
+   * después de los demás triggers del tick, para ver también el final que
+   * decidan ellos.
+   */
+  | { type: 'missionEnd'; result: Outcome };
 
 /** Lo que tiene que cumplirse, además del evento, para que haga algo. */
 export type TriggerCondition =
@@ -65,7 +72,9 @@ export type TriggerAction =
   | { type: 'victory' }
   | { type: 'defeat' }
   /** Lanzar un diálogo del mapa (sale en pantalla sin parar la partida). */
-  | { type: 'dialog'; dialog: string };
+  | { type: 'dialog'; dialog: string }
+  /** Lanzar una cinemática del mapa (la partida se para mientras dura). */
+  | { type: 'cinematic'; cinematic: string };
 
 /** Un trigger tal como va en el mapa. */
 export interface Trigger {
@@ -118,6 +127,10 @@ export interface ScriptState {
   dialogs: ScriptDialog[];
   /** Diálogos lanzados, en orden (la interfaz enseña los nuevos). */
   said: { tick: number; dialog: string }[];
+  /** Cinemáticas del mapa (las reproduce la interfaz). */
+  cinematics: Cinematic[];
+  /** Cinemáticas lanzadas, en orden (la interfaz reproduce las nuevas). */
+  played: { tick: number; cinematic: string }[];
   /** Fin de la partida que ha decidido un trigger, o null. */
   result: Outcome | null;
   /** Órdenes de los triggers: se dan al empezar el tick siguiente, como las del jugador. */
@@ -129,7 +142,7 @@ export interface ScriptState {
 /** Lo que trae el mapa para los triggers. */
 export type ScriptSetup = Pick<
   ScriptState,
-  'player' | 'variables' | 'regions' | 'characters' | 'dialogs'
+  'player' | 'variables' | 'regions' | 'characters' | 'dialogs' | 'cinematics'
 > & {
   triggers: Trigger[];
 };
@@ -147,6 +160,8 @@ export function createScript(setup: ScriptSetup): ScriptState {
     characters: setup.characters.map((c) => ({ ...c, portrait: c.portrait && { ...c.portrait } })),
     dialogs: setup.dialogs.map((d) => ({ ...d, lines: d.lines.map((l) => ({ ...l })) })),
     said: [],
+    cinematics: setup.cinematics.map(copyCinematic),
+    played: [],
     result: null,
     commands: [],
     events: [],
@@ -174,19 +189,25 @@ export function takeScriptCommands(world: World): Command[] {
 export function updateTriggers(world: World, rules: Rules): void {
   const script = world.script;
   if (!script) return;
-  for (const trigger of script.triggers) {
-    // El evento se mira aunque esté desactivado: al activarlo, no salta por lo que ya había.
-    const fires = eventFires(world, script, trigger);
-    if (!fires || !trigger.enabled) continue;
-    if (!trigger.conditions.every((c) => holds(world, rules, script, c))) continue;
-    if (trigger.once) trigger.enabled = false;
-    for (const action of trigger.actions) run(world, rules, script, action);
+  // Los de fin de la partida, al final: así ven el final que decidan los demás en este tick.
+  const last = (t: Trigger) => t.event.type === 'missionEnd';
+  for (const pass of [false, true]) {
+    for (const trigger of script.triggers) {
+      if (last(trigger) !== pass) continue;
+      // El evento se mira aunque esté desactivado: al activarlo, no salta por lo que ya había.
+      const fires = eventFires(world, rules, script, trigger);
+      if (!fires || !trigger.enabled) continue;
+      if (!trigger.conditions.every((c) => holds(world, rules, script, c))) continue;
+      if (trigger.once) trigger.enabled = false;
+      for (const action of trigger.actions) run(world, rules, script, action);
+    }
   }
   script.events = [];
 }
 
 function eventFires(
   world: World,
+  rules: Rules,
   script: ScriptState,
   trigger: ScriptState['triggers'][number],
 ): boolean {
@@ -210,9 +231,13 @@ function eventFires(
       );
     case 'enterRegion':
     case 'resource':
-    case 'variable': {
+    case 'variable':
+    case 'missionEnd': {
       // Saltan al pasar a cumplirse; lo que ya se cumple al empezar no cuenta.
-      const now = levelHolds(world, script, e);
+      const now =
+        e.type === 'missionEnd'
+          ? outcomeFor(world, rules, script.player) === e.result
+          : levelHolds(world, script, e);
       const rising = now && !trigger.was && world.tick > 0;
       trigger.was = now;
       return rising;
@@ -332,6 +357,11 @@ function run(world: World, rules: Rules, script: ScriptState, a: TriggerAction):
         script.said.push({ tick: world.tick, dialog: a.dialog });
       }
       return;
+    case 'cinematic':
+      if (script.cinematics.some((c) => c.id === a.cinematic)) {
+        script.played.push({ tick: world.tick, cinematic: a.cinematic });
+      }
+      return;
   }
 }
 
@@ -389,6 +419,15 @@ function compare(a: number, op: CompareOp, b: number): boolean {
     case '>':
       return a > b;
   }
+}
+
+/** Copia de una cinemática (datos planos). */
+export function copyCinematic(c: Cinematic): Cinematic {
+  return {
+    ...c,
+    actors: c.actors.map((a) => ({ ...a })),
+    events: c.events.map((e) => ({ ...e })),
+  };
 }
 
 /** Copia de un trigger (sus listas y lo que llevan dentro son datos planos). */

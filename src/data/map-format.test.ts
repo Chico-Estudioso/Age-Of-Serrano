@@ -507,3 +507,102 @@ describe('personajes y diálogos (versión 4)', () => {
     expect(() => parseMap(withDialogs(overrides))).toThrow(message);
   });
 });
+
+describe('cinemáticas (versión 5)', () => {
+  const withCinematic = (extra: Record<string, unknown>) =>
+    missionMap({
+      cinematics: [
+        {
+          id: 'llegada',
+          name: 'Llegada',
+          actors: [{ id: 'heroe', kind: 'soldado', x: 1.5, y: 1.5 }],
+          events: [
+            { type: 'fade', at: 0, duration: 1, to: 0 },
+            { type: 'camera', at: 0, x: 2, y: 2 },
+            { type: 'show', at: 0.5, actor: 'heroe' },
+            { type: 'move', at: 1, duration: 2, actor: 'heroe', x: 4.5, y: 4.5 },
+            { type: 'line', at: 1, duration: 3, character: 'narrador', text: 'Llega el héroe.' },
+            { type: 'sound', at: 3, sound: 'espada' },
+            { type: 'music', at: 0, play: false },
+          ],
+        },
+      ],
+      triggers: [
+        {
+          id: 't',
+          event: { type: 'missionEnd', result: 'victoria' },
+          actions: [{ type: 'cinematic', cinematic: 'llegada' }],
+        },
+      ],
+      ...extra,
+    });
+
+  it('lee cinemáticas con sus valores por defecto y las lleva a la partida', () => {
+    const map = parseMap(withCinematic({}));
+    const c = map.cinematics[0]!;
+    expect(c.actors[0]).toEqual({ id: 'heroe', kind: 'soldado', team: 'azul', x: 1.5, y: 1.5 });
+    expect(c.events[1]).toEqual({ type: 'camera', at: 0, duration: 0, x: 2, y: 2, zoom: 1 });
+    expect(c.events[4]).toMatchObject({ type: 'line', audio: null });
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.script!.cinematics.map((x) => x.id)).toEqual(['llegada']);
+    expect(world.script!.triggers[0]!.event).toEqual({ type: 'missionEnd', result: 'victoria' });
+  });
+
+  it('un mapa de la versión 4 se convierte sin cinemáticas', () => {
+    expect(parseMap(missionMap({ version: 4 })).cinematics).toEqual([]);
+  });
+
+  const cinematic = (events: unknown[], actors: unknown[] = []) => ({
+    cinematics: [{ id: 'c', actors, events }],
+  });
+
+  it.each([
+    [
+      'cinemática desconocida',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'cinematic', cinematic: 'otra' }],
+          },
+        ],
+      },
+      /cinemática "otra" desconocida/,
+    ],
+    ['actor desconocido', cinematic([{ type: 'show', at: 0, actor: 'nadie' }]), /actor "nadie"/],
+    [
+      'actor de una unidad desconocida',
+      cinematic([], [{ id: 'a', kind: 'dragon', x: 1, y: 1 }]),
+      /unidad desconocida "dragon"/,
+    ],
+    [
+      'punto fuera del mapa',
+      cinematic([{ type: 'camera', at: 0, x: 500, y: 2 }]),
+      /fuera del mapa/,
+    ],
+    ['zoom que no existe', cinematic([{ type: 'camera', at: 0, x: 2, y: 2, zoom: 1.5 }]), /zoom/],
+    [
+      'quien habla no existe',
+      cinematic([{ type: 'line', at: 0, duration: 2, character: 'nadie', text: 'Hola' }]),
+      /personaje "nadie" desconocido/,
+    ],
+    ['sonido desconocido', cinematic([{ type: 'sound', at: 0, sound: 'trueno' }]), /"trueno"/],
+    [
+      'animación que no existe',
+      cinematic(
+        [{ type: 'animate', at: 0, duration: 1, actor: 'a', anim: 'bailar' }],
+        [{ id: 'a', kind: 'soldado', x: 1, y: 1 }],
+      ),
+      /anim/,
+    ],
+    [
+      'más larga que el máximo',
+      cinematic([{ type: 'fade', at: 299, duration: 5, to: 1 }]),
+      /dura más de 300 s/,
+    ],
+  ])('rechaza: %s', (_, overrides, message) => {
+    expect(() => parseMap(withCinematic(overrides))).toThrow(MapError);
+    expect(() => parseMap(withCinematic(overrides))).toThrow(message);
+  });
+});
