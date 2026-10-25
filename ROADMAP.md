@@ -101,7 +101,7 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 7: Pulido táctil y PWA
 - [ ] Pulido táctil: zonas seguras, doble toque, mantener pulsado, botones grandes
 - [x] Ajuste: esquema táctil alternativo (un dedo mueve la cámara; la caja, mantener pulsado y arrastrar), en el menú de la partida y recordado en el navegador
-- [ ] PWA offline, caché versionada, exportar/importar partidas
+- [x] PWA offline, caché versionada, exportar/importar partidas (archivo `.json` con versión; en el iPad, con el menú de compartir)
 - [ ] docs/IPAD_CHECKLIST.md
 
 ## Fase 8: Razas 3 y 4 y campaña
@@ -127,7 +127,8 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
 - [ ] Guardado e IndexedDB tras reiniciar: guardar en la PWA instalada, cerrarla del todo, abrirla otra vez y "Continuar partida"; y que las partidas sigan ahí pasados unos días
-- [ ] Instalación como PWA y modo offline
+- [ ] Instalación como PWA y modo offline: abrirla una vez con conexión, ver "funciona sin conexión" en la portada, poner el modo avión, cerrarla del todo y jugar (partida, escaramuza y misión con su voz)
+- [ ] Exportar una partida desde el menú (menú de compartir → "Guardar en Archivos"), borrarla e importarla en la portada desde Archivos; y el aviso de versión nueva al publicar otra
 - [ ] Rotación y zonas seguras
 - [ ] Tamaño del zoom inicial (0,5: un píxel del arte por píxel de la pantalla): que unidades y edificios se distingan bien sin acercar
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene

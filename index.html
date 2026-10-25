@@ -26,6 +26,14 @@
       <button id="continue" class="continue" type="button" hidden>Continuar partida</button>
       <button id="skirmish" class="continue" type="button">Escaramuza</button>
       <button id="editor-open" class="continue" type="button" hidden>Editor de niveles</button>
+      <button id="import-save" class="start-link" type="button">Importar partida…</button>
+      <input
+        id="import-save-file"
+        type="file"
+        accept="application/json,.json"
+        aria-label="Archivo de partida"
+        hidden
+      />
       <p id="start-notice" class="start-notice" role="status" hidden></p>
     </div>
     <div id="update" class="update" role="status" hidden>
@@ -33,7 +41,10 @@
       <button type="button">Actualizar</button>
     </div>
     <div id="debug" class="debug" hidden></div>
-    <footer id="version" class="version"></footer>
+    <footer class="version">
+      <span id="version"></span>
+      <span id="offline-ready" class="offline-ready" hidden>· funciona sin conexión</span>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

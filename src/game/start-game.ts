@@ -41,6 +41,7 @@ import { GameOver } from '../ui/game-over';
 import { MissionBrief, type MissionBriefing } from '../ui/mission-brief';
 import { Notice } from '../ui/notice';
 import { DialogBox } from '../ui/dialog-box';
+import { saveTextFile } from '../ui/download';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
 import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
@@ -52,6 +53,7 @@ import { type AudioView, GameAudio } from './game-audio';
 import { hudModel } from './hud-model';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
 import { CinematicPlayer } from './cinematic-player';
+import { exportSave, parseSaveFile, saveFileName } from './save-file';
 import { loadSettings, saveSettings } from './settings';
 import { dialogLines, readingTime } from './dialog-text';
 import { localMediaUrls, openIndexedDbMedia } from './media-store';
@@ -337,6 +339,17 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       list: () => saves.store?.list() ?? Promise.resolve([]),
       load: (id) => location.assign(loadUrl(location.href, id)),
       remove: (id) => saves.store?.remove(id) ?? Promise.resolve(),
+      exportSave: async (id) => {
+        const game = await saves.store?.get(id);
+        if (!game) throw new Error('ya no está guardada');
+        await saveTextFile(exportSave(game), saveFileName(game));
+      },
+      importSave: async (file) => {
+        if (!saves.store) throw new Error(saves.problem ?? 'no hay dónde guardar');
+        const game = parseSaveFile(await file.text(), Date.now());
+        await saves.store.put(game);
+        return game.name;
+      },
       setVolumes: (v) => {
         sound?.setVolumes(v);
         saveVolumes(browserStorage(), v);

@@ -3,6 +3,7 @@ import { keepAudioAlive, unlockAudio } from './audio/unlock';
 import { type MapFile, MapError, parseMap } from './data/map-format';
 import { previewMap, readEditorTest, sessionStore, wantsTest } from './game/editor-test';
 import { openIndexedDbSaves } from './game/idb-saves';
+import { parseSaveFile } from './game/save-file';
 import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
 import { skirmishFrom, skirmishUrl } from './game/skirmish';
 import { startGame } from './game/start-game';
@@ -18,7 +19,11 @@ function byId<T extends HTMLElement>(id: string): T {
 
 const body = document.body;
 byId('version').textContent = __APP_VERSION__;
-setupUpdatePrompt(byId('update'));
+// Ya está todo en el aparato: se puede jugar sin conexión.
+setupUpdatePrompt(byId('update'), () => {
+  body.dataset.offline = 'lista';
+  byId('offline-ready').hidden = false;
+});
 
 const start = byId<HTMLButtonElement>('start');
 const resume = byId<HTMLButtonElement>('continue');
@@ -114,9 +119,33 @@ function begin(pick: () => string | null, test: MapFile | null = null): void {
   })();
 }
 
-function say(text: string): void {
+function say(text: string, ok = false): void {
   notice.textContent = text;
+  notice.classList.toggle('start-notice-ok', ok);
   notice.hidden = false;
+}
+
+// Importar una partida exportada (una copia de seguridad, o de otro aparato).
+const importFile = byId<HTMLInputElement>('import-save-file');
+byId('import-save').addEventListener('click', () => importFile.click());
+importFile.addEventListener('change', () => {
+  const file = importFile.files?.[0];
+  importFile.value = '';
+  if (file) void importSave(file);
+});
+
+async function importSave(file: File): Promise<void> {
+  try {
+    const game = parseSaveFile(await file.text(), Date.now());
+    await (await saves).put(game);
+    // "Continuar partida" sigue la importada.
+    await ready;
+    latestId = game.id;
+    resume.hidden = false;
+    say(`Partida importada: ${game.name}. Toca «Continuar partida» para seguirla.`, true);
+  } catch (error) {
+    say(`No se ha podido importar: ${saveErrorText(error)}.`);
+  }
 }
 
 start.addEventListener('click', () => begin(() => loadId, testMap));
