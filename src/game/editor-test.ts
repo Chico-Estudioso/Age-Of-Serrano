@@ -1,3 +1,5 @@
+import type { MapFile } from '../data/map-format';
+
 /**
  * Probar un mapa desde el editor: el editor deja aquí el mapa que se está
  * editando, la portada (`?probar`) empieza una partida con él, y al volver el
@@ -10,6 +12,8 @@ export interface EditorTest {
   mapId: string | null;
   /** ¿Estaba guardado tal cual? Si no, el editor lo marca como "Sin guardar" al volver. */
   saved: boolean;
+  /** Una cinemática que ver al empezar (la "vista previa" de la línea de tiempo), o null. */
+  preview?: string | null;
 }
 
 /** Lo justo de `Storage` (sessionStorage en el navegador; un Map en los tests). */
@@ -47,7 +51,27 @@ export function readEditorTest(storage: TestStorage | null): EditorTest | null {
     map: test.map,
     mapId: typeof test.mapId === 'string' ? test.mapId : null,
     saved: test.saved === true,
+    preview: typeof test.preview === 'string' ? test.preview : null,
   };
+}
+
+/**
+ * El mapa para ver una cinemática: el mismo con un trigger más, el primero, que
+ * la pone al empezar. Solo para la partida: el editor recupera el mapa sin él.
+ */
+export function previewMap(map: MapFile, cinematic: string): MapFile {
+  let id = 'vista-previa';
+  while (map.triggers.some((t) => t.id === id)) id += '-1';
+  const trigger: MapFile['triggers'][number] = {
+    id,
+    name: 'Vista previa',
+    enabled: true,
+    once: true,
+    event: { type: 'start' },
+    conditions: [],
+    actions: [{ type: 'cinematic', cinematic }],
+  };
+  return { ...map, triggers: [trigger, ...map.triggers] };
 }
 
 export function clearEditorTest(storage: TestStorage): void {
