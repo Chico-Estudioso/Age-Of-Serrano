@@ -149,6 +149,33 @@ Un **paquete** es la misión en un solo `.zip`, con todo lo que necesita: sirve 
 - **Importar:** Archivo → **Importar…** y el `.zip`. Abre el mapa y guarda sus voces y retratos en este navegador, donde los usa la partida (y "▶ Probar"). Si se rehízo el `.zip` con la carpeta dentro, vale igual; lo que no es del paquete se deja fuera y lo dice.
 - Las voces y retratos guardados en el navegador sirven para todos los mapas: una voz con el mismo nombre que una del juego la sustituye en ese navegador.
 
+## Cinemáticas
+
+En el panel **"Jugadores y misión"**, el apartado **Cinemáticas**: escenas con la partida parada (cámara que se mueve sola, personajes que andan, subtítulos con voz, fundidos, sonidos y música). El formato está en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#cinemáticas).
+
+- **"Añadir cinemática"** crea una que empieza desde negro, con la cámara en el centro del mapa, y abre su **línea de tiempo**.
+- Cada cinemática tiene su **nombre**, **Línea de tiempo**, **▶ Ver** (prueba el mapa con ella al empezar, sin tener que poner un trigger) y **Quitar**.
+- **Actores:** se escribe el nombre y **"Añadir actor"**. Cada uno tiene:
+  - el **sprite** de un tipo de unidad y su **color**;
+  - **📍 En el mapa** para elegir dónde empieza (se toca el mapa; Esc no elige).
+  - Empiezan escondidos: los enseña el evento "Enseñar un actor".
+
+### Línea de tiempo
+
+Abajo, una pista por clase de evento: **Cámara**, **Personajes**, **Diálogo**, **Pantalla** (fundidos) y **Sonido** (efectos y música). Cada evento es un bloque, tan largo como lo que dura.
+
+- **Tocar la regla o una pista vacía** pone ahí el **cursor** (la raya roja). **"+"** en una pista añade en el cursor un evento de esa pista.
+- **Tocar un bloque** lo elige, y sus datos salen a la derecha:
+  - el segundo en que empieza y lo que dura;
+  - el actor, el punto (con **📍 Elegir en el mapa**) y el zoom;
+  - la animación, quién habla, el texto y la voz;
+  - el fundido, el sonido o la música.
+  - **Quitar evento** lo borra.
+- **Arrastrar un bloque** lo cambia de segundo, de décima en décima.
+- **▶ Ver en la partida** la pone al empezar una partida en el mapa, como "▶ Probar".
+- Para que salga en una misión, un trigger con la acción **"Cinemática"**: al empezar, al cumplir un hito (cualquier evento) o al acabar la partida.
+- Todo se deshace y se rehace como lo demás.
+
 ## Variables y triggers
 
 En el panel **"Jugadores y misión"**, los apartados **Variables** y **Triggers** dan vida a la misión: emboscadas, refuerzos, avisos, objetivos que aparecen a mitad de partida… Qué hace cada cosa, con detalle, está en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#triggers).
@@ -159,7 +186,7 @@ En el panel **"Jugadores y misión"**, los apartados **Variables** y **Triggers*
   - **Activo al empezar** (si no, otro trigger lo tiene que activar) y **Solo una vez** (si no, salta cada vez que pase);
   - **Cuando:** el evento (al empezar, a un tiempo, al entrar en una región, al morir una unidad, al acabar un edificio, al llegar a un recurso, al cumplirse una variable o al acabar la partida), con sus datos;
   - **Si:** las condiciones que se tienen que cumplir además (una variable, cuántas unidades hay, cuánto tiene de un recurso). Sin ninguna, siempre;
-  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, diálogo, cinemática, cambiar una variable, activar o desactivar un trigger, ganar o perder). Las cinemáticas aún se escriben a mano en el JSON del mapa ([`docs/MAP_FORMAT.md`](MAP_FORMAT.md#cinemáticas)); su línea de tiempo en el editor llega en la tarea siguiente.
+  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, diálogo, cinemática, cambiar una variable, activar o desactivar un trigger, ganar o perder). Las cinemáticas se hacen en su apartado ([Cinemáticas](#cinemáticas)).
 - Debajo del nombre, el trigger **en palabras** ("Cuando entre en El vado un soldado de Jugador, si oleadas = 0: crea 3 de soldado de Rival en El bosque…") para ver de un vistazo lo que hace.
 - Lo que no se puede en ese mapa sale apagado: por ejemplo, entrar en una región si no hay regiones, o cambiar una variable si no hay variables.
 - **Objetivos escondidos:** en "Objetivos", la casilla **Escondido** hace que no se vea ni cuente hasta que un trigger lo enseñe ("Enseñar un objetivo").

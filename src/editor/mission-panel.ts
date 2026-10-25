@@ -4,6 +4,7 @@ import { TEAMS } from '../data/teams';
 import type { MediaStore } from '../game/media-store';
 import { DIFFICULTIES, type Difficulty } from '../sim/ai';
 import { button, element, field, select } from './dom';
+import { cinematicItems, type CinematicTools } from './cinematic-panel';
 import { characterItems, dialogItems } from './dialog-panel';
 import { triggerSummary } from './trigger-doc';
 import { triggerItems, variableItems } from './trigger-panel';
@@ -88,6 +89,8 @@ export interface PanelForm {
 }
 
 interface PanelCallbacks {
+  /** Lo del editor para las cinemáticas: su línea de tiempo, verlas y elegir puntos. */
+  cinematics: CinematicTools;
   /** El mapa tal como está ahora (lo pueden haber cambiado otras herramientas). */
   current(): MapFile;
   /** Las voces y retratos guardados en el navegador (null si no deja). */
@@ -158,6 +161,11 @@ export class MissionPanel {
         characterItems(doc, this.form),
       ),
       this.section('dialogos', `Diálogos (${doc.dialogs.length})`, dialogItems(doc, this.form)),
+      this.section(
+        'cinematicas',
+        `Cinemáticas (${doc.cinematics.length})`,
+        cinematicItems(doc, this.form, this.callbacks.cinematics),
+      ),
       this.section(
         'variables',
         `Variables (${Object.keys(doc.variables).length})`,
