@@ -262,9 +262,24 @@ describe('catálogo', () => {
     expect(bad({ effects: [{ type: 'speed', multiply: 2, units: ['dragon'] }] })).toThrow(
       /unidades que no existen: dragon/,
     );
+    expect(bad({ effects: [{ type: 'equipment', material: 'cobre' }] })).toThrow(
+      /material que no existe: cobre/,
+    );
+    expect(bad({ effects: [{ type: 'armor', add: 2 }] })).toThrow();
     expect(bad({ effects: [{ type: 'volar', multiply: 2 }] })).toThrow();
     expect(bad({ effects: [{ type: 'farmRate', multipy: 2 }] })).toThrow();
     expect(bad({ id: 'aldeano' })).toThrow(/Ids repetidos.*aldeano/);
+  });
+
+  it('los materiales del equipo tienen color y el cuartel mejora el equipo con ellos', () => {
+    expect(CATALOG.materials.bronce).toEqual({ id: 'bronce', name: 'Bronce', color: '#e8a35a' });
+    const equipment = Object.values(CATALOG.techs).flatMap((t) =>
+      t.effects.flatMap((e) => (e.type === 'equipment' ? [e.material] : [])),
+    );
+    expect(equipment).toEqual(['bronce', 'plata', 'oro']);
+    expect(() =>
+      buildCatalog({ materials: [{ id: 'oro', name: 'Oro', color: 'amarillo' }] }),
+    ).toThrow();
   });
 
   it('rechaza requisitos en círculo y más tecnologías de las que caben en la botonera', () => {

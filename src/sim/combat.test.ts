@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingMaxHp, damageAgainst, SITE_HP } from './combat';
+import { buildingMaxHp, damageAgainst, MAX_ARMOR, SITE_HP } from './combat';
 import type { Rules } from './rules';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
 import { flatMap } from './terrain';
@@ -82,6 +82,18 @@ const RULES: Rules = {
     },
   },
   nodes: { carne: { id: 'carne', resource: 'comida', amount: 100, size: [1, 1], blocking: false } },
+  techs: {
+    forja: {
+      id: 'forja',
+      building: 'torre',
+      researchTime: 1,
+      effects: [
+        { type: 'attack', multiply: 2, units: ['espada'] },
+        { type: 'armor', add: 0.5, units: ['espada'] },
+        { type: 'equipment', material: 'bronce', units: ['espada'] },
+      ],
+    },
+  },
 };
 
 function newWorld(units: UnitSpawn[], buildings: World['buildings'] = []): World {
@@ -117,6 +129,17 @@ describe('daño', () => {
     expect(damageAgainst(lanza, { corte: 0.2 }, ['caballeria'])).toBeCloseTo(12);
     const mixed = { damage: { corte: 4, perforacion: 6 }, range: 0, reload: 1 };
     expect(damageAgainst(mixed, { corte: 0.5, perforacion: 0.5 }, [])).toBe(5);
+  });
+
+  it('las mejoras multiplican el golpe y suman armadura de cada tipo, hasta el máximo', () => {
+    const mixed = { damage: { corte: 4, perforacion: 6 }, range: 0, reload: 1 };
+    expect(damageAgainst(mixed, { corte: 0.5 }, [], 1.5)).toBeCloseTo(12);
+    // +0,25 a cada tipo: corte 0,75 y perforación 0,25.
+    expect(damageAgainst(mixed, { corte: 0.5 }, [], 1, 0.25)).toBeCloseTo(5.5);
+    // La armadura no pasa de MAX_ARMOR: siempre entra algo.
+    expect(damageAgainst(mixed, { corte: 0.9 }, [], 1, 0.5)).toBeCloseTo(
+      4 * (1 - MAX_ARMOR) + 6 * 0.5,
+    );
   });
 
   it('unos cimientos tienen poca vida y les crece al construirlos', () => {
@@ -161,6 +184,18 @@ describe('combate', () => {
     // Al siguiente tick ve que no queda nadie y se queda parado.
     run(world, 1);
     expect(unit(world, 1)!.task).toBeNull();
+  });
+
+  it('con la forja, pega el doble y para más de lo que le pegan; el rival, igual que antes', () => {
+    const world = newWorld([
+      { owner: 1, kind: 'espada', x: 5.5, y: 5.5 },
+      { owner: 2, kind: 'espada', x: 6.3, y: 5.5 },
+    ]);
+    world.players[0]!.techs.push('forja');
+    for (let t = 0; t < 100 && unit(world, 2)!.damage === 0; t++) run(world, 1);
+    // 10 de corte contra el 20 % de armadura, por 2; y 10 contra el 20 % + 50 %.
+    expect(unit(world, 2)!.damage).toBeCloseTo(16);
+    expect(unit(world, 1)!.damage).toBeCloseTo(3);
   });
 
   it('el contador gana: la lanza tumba al jinete aunque tenga más vida', () => {

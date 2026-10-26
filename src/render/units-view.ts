@@ -16,6 +16,11 @@ export interface UnitLooks {
   colorOf: Readonly<Record<number, string>>;
   /** Vida máxima por tipo de unidad (sin ella, no lleva barra de vida). */
   hpOf?: Readonly<Record<string, number>>;
+  /**
+   * Color del metal del equipo (#rrggbb) de las unidades de un tipo y un dueño,
+   * según sus mejoras; null, el de siempre. Sin él, el equipo no cambia.
+   */
+  metalOf?: (owner: number, kind: string) => string | null;
 }
 
 const RING_COLOR = 0xf1e6c4;
@@ -73,6 +78,9 @@ export class UnitsView {
       }
     }
     const alive = new Set<number>();
+    // Una vez por dueño y tipo en cada dibujo: muchas unidades, pocas combinaciones.
+    const metals = new Map<string, string | null>();
+    const metalOf = this.looks.metalOf;
     for (const unit of world.units) {
       alive.add(unit.id);
       let entry = this.tracked.get(unit.id);
@@ -104,6 +112,16 @@ export class UnitsView {
         entry = { node, ring, sprite, bar, facing, owner: unit.owner };
         this.tracked.set(unit.id, entry);
         this.layer.addChild(node);
+      }
+
+      if (metalOf) {
+        const key = `${unit.owner}/${unit.kind}`;
+        let color = metals.get(key);
+        if (color === undefined) {
+          color = metalOf(unit.owner, unit.kind);
+          metals.set(key, color);
+        }
+        entry.sprite.setMetal(color);
       }
 
       const x = unit.px + (unit.x - unit.px) * alpha;

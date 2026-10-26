@@ -62,6 +62,12 @@ describe.each(assets)('atlas $id', (asset) => {
     }
   });
 
+  it('con colores de metal en la ficha, lleva la capa de metal; sin ellos, no', () => {
+    const metal = Object.keys(atlas.animations).filter((key) => key.endsWith('/metal'));
+    const expected = asset.metal ? Object.keys(asset.animations).length * directions.length : 0;
+    expect(metal).toHaveLength(expected);
+  });
+
   it('cada fotograma cabe en la imagen, mide una celda y lleva el ancla', () => {
     const [w, h] = asset.cell;
     for (const [name, { frame, anchor }] of Object.entries(atlas.frames)) {

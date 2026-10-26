@@ -65,6 +65,42 @@ export function unitSpeed(world: World, rules: Rules, unit: Unit): number {
   return speed;
 }
 
+/** Lo que se multiplica el daño de cada golpe de una unidad. */
+export function attackMultiplier(world: World, rules: Rules, unit: Unit): number {
+  let multiply = 1;
+  for (const effect of effectsOf(world, rules, unit.owner)) {
+    if (effect.type === 'attack' && appliesTo(effect, unit.kind)) multiply *= effect.multiply;
+  }
+  return multiply;
+}
+
+/** Lo que se suma a la armadura de una unidad contra cada tipo de daño. */
+export function armorBonus(world: World, rules: Rules, unit: Unit): number {
+  let add = 0;
+  for (const effect of effectsOf(world, rules, unit.owner)) {
+    if (effect.type === 'armor' && appliesTo(effect, unit.kind)) add += effect.add;
+  }
+  return add;
+}
+
+/**
+ * Material del equipo de las unidades de ese tipo de un jugador (bronce,
+ * plata…): el de la última tecnología investigada que lo cambia, o null si
+ * llevan el de siempre. Solo es para dibujarlas.
+ */
+export function equipmentOf(
+  world: World,
+  rules: Rules,
+  owner: number,
+  kind: string,
+): string | null {
+  let material: string | null = null;
+  for (const effect of effectsOf(world, rules, owner)) {
+    if (effect.type === 'equipment' && appliesTo(effect, kind)) material = effect.material;
+  }
+  return material;
+}
+
 /** ¿Tiene ya investigada esa tecnología? */
 export function hasTech(world: World, owner: number, tech: string): boolean {
   return world.players.find((p) => p.id === owner)?.techs.includes(tech) ?? false;

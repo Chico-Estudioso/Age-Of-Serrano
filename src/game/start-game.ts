@@ -34,6 +34,7 @@ import type { MissionState } from '../sim/mission';
 import { type Outcome, outcomeFor } from '../sim/outcome';
 import { navGrid, passableTile } from '../sim/nav';
 import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
+import { equipmentOf } from '../sim/techs';
 import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
 import { createWorld, spawnUnit, type World } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
@@ -238,7 +239,12 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const hpOf = Object.fromEntries(
     Object.values(CATALOG.units).flatMap((u) => (u.hp ? [[u.id, u.hp]] : [])),
   );
-  const units = new UnitsView({ sheets, spriteOf, colorOf, hpOf }, objects);
+  // El metal de cada unidad, del color del material de sus mejoras (bronce, plata…).
+  const metalOf = (owner: number, kind: string): string | null => {
+    const material = equipmentOf(session.world, rules, owner, kind);
+    return material ? (CATALOG.materials[material]?.color ?? null) : null;
+  };
+  const units = new UnitsView({ sheets, spriteOf, colorOf, hpOf, metalOf }, objects);
   const structures = new StructuresView({ sheets, spriteOf, colorOf }, objects);
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
   const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });

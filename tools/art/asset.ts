@@ -49,6 +49,15 @@ export const AssetSchema = z
     directions: z.array(z.enum(DIRECTIONS)).min(1).optional(),
     /** Giro fijo en grados (edificios: no giran con la dirección). */
     fixedFacing: z.number().optional(),
+    /**
+     * Colores del metal del equipo (armas, escudos, cascos) en las hojas. Con
+     * ellos, el atlas lleva una capa más, "metal", que el juego tiñe con el
+     * material de las mejoras (bronce, plata…). Sin ellos, el equipo no cambia.
+     */
+    metal: z
+      .array(z.string().regex(/^#[0-9a-f]{6}$/i, 'Color en formato #rrggbb'))
+      .min(1)
+      .optional(),
     animations: z
       .record(
         z.string().regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones'),

@@ -180,7 +180,16 @@ export type TechEffect =
   /** Lo que da por segundo cada granja del jugador: se multiplica. */
   | { type: 'farmRate'; multiply: number }
   /** Velocidad al andar: se multiplica. */
-  | { type: 'speed'; multiply: number; units?: readonly string[] };
+  | { type: 'speed'; multiply: number; units?: readonly string[] }
+  /** Daño de cada golpe (de todos sus tipos): se multiplica. */
+  | { type: 'attack'; multiply: number; units?: readonly string[] }
+  /** Lo que para de cada tipo de daño: se suma (0,05 es un 5 % más), hasta MAX_ARMOR. */
+  | { type: 'armor'; add: number; units?: readonly string[] }
+  /**
+   * Material del equipo (bronce, plata…): solo cambia cómo se ven las armas y los
+   * escudos. Si hay varios, vale el de la última tecnología investigada.
+   */
+  | { type: 'equipment'; material: string; units?: readonly string[] };
 
 export interface Rules {
   units: Readonly<Record<string, UnitRules>>;

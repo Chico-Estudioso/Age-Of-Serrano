@@ -111,6 +111,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 9: Aldea y respeto
 - [x] Diseño aprobado (docs/VILLAGE_DESIGN.md): aprobado con las respuestas del autor (jornadas, respeto que no se gasta y desbloquea personajes, tiendas de guerra de dos niveles, construir al momento, una aldea para todo con la sesión iniciada); queda concretar las cuentas y si la aldea va en la nube
+- [x] Mejoras de equipo que se ven: las tecnologías de equipo (bronce, plata, oro; diamante para la aldea) mejoran ataque y armadura y tiñen el metal de soldado, lancero y jinete del color del material. Las tres del cuartel son provisionales hasta el árbol de cada raza
 - [ ] Modo aldea, mercado de abastecimiento, respeto persistente
 
 ## Fase 10: Endurecimiento para 1.0
@@ -135,6 +136,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Rotación y zonas seguras
 - [ ] Tamaño del zoom inicial (0,5: un píxel del arte por píxel de la pantalla): que unidades y edificios se distingan bien sin acercar
 - [ ] Campaña: que el progreso siga al cerrar la app del todo y pasados unos días
+- [ ] Mejoras de equipo: que el color del metal (bronce, plata, oro) se distinga en el iPad al zoom inicial
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
 ## Pendiente de validar con Blockbench real
@@ -143,7 +145,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Que el hermano del autor haga el recorrido del guion (`docs/ARTISTAS.md`, caminos 1 y 2) en su Blockbench
 
 ## Pendiente del autor
-- Qué tecnologías habrá en el árbol de cada raza (las cinco de ahora son de prueba)
+- Qué tecnologías habrá en el árbol de cada raza (las ocho de ahora son de prueba: las cinco de economía y las tres de equipo del cuartel)
 - Cómo es cada raza (unidades, héroes, edificios): Sergones y Lohloboh antes de la Fase 4
 - Guiños familiares y contenido con nombre propio: la lista entera, con dónde va cada cosa, en docs/FAMILY_EASTER_EGGS.md (héroes, personajes del respeto, decoraciones de la aldea, mascotas, retratos, voces, nombres de tecnologías…)
 - Aldea: cómo son las cuentas (las da el autor) y si la aldea se guarda en la nube (docs/VILLAGE_DESIGN.md, apartado 9)

@@ -17,14 +17,18 @@ export function atlasMeta(sheet: Spritesheet): AtlasMeta {
 }
 
 /**
- * Sprite de dos capas sincronizadas: la base y la capa de equipo (gris)
- * teñida con el color del jugador. Elige dirección y refleja si hace falta.
+ * Sprite de capas sincronizadas: la base y la capa de equipo (gris) teñida con
+ * el color del jugador. Si el atlas la tiene, también la de metal (armas,
+ * escudos), que se tiñe con el material de las mejoras y solo se ve con una.
+ * Elige dirección y refleja si hace falta.
  */
 export class LayeredSprite extends Container {
   private readonly base: AnimatedSprite;
   private readonly team: AnimatedSprite;
+  private readonly metal: AnimatedSprite | null;
   private readonly meta: AtlasMeta;
   private current = '';
+  private metalColor: string | null = null;
 
   constructor(
     private readonly sheet: Spritesheet,
@@ -40,7 +44,22 @@ export class LayeredSprite extends Container {
     this.base = new AnimatedSprite({ textures: placeholder.base, updateAnchor: true });
     this.team = new AnimatedSprite({ textures: placeholder.team, updateAnchor: true });
     this.team.tint = teamColor;
+    this.metal = placeholder.metal
+      ? new AnimatedSprite({ textures: placeholder.metal, updateAnchor: true })
+      : null;
     this.addChild(this.base, this.team);
+    if (this.metal) {
+      this.metal.visible = false;
+      this.addChild(this.metal);
+    }
+  }
+
+  /** Color del material del equipo (#rrggbb), o null para el metal de siempre. */
+  setMetal(color: string | null): void {
+    if (!this.metal || color === this.metalColor) return;
+    this.metalColor = color;
+    this.metal.visible = color !== null;
+    if (color !== null) this.metal.tint = color;
   }
 
   /** ¿Tiene el atlas esta animación? */
@@ -58,21 +77,27 @@ export class LayeredSprite extends Container {
 
     const textures = this.texturesFor(anim, resolved.direction);
     const speed = (this.meta.fps[anim] ?? 8) / 60;
-    for (const [sprite, frames] of [
+    const layers: [AnimatedSprite, Texture[]][] = [
       [this.base, textures.base],
       [this.team, textures.team],
-    ] as const) {
+    ];
+    if (this.metal && textures.metal) layers.push([this.metal, textures.metal]);
+    for (const [sprite, frames] of layers) {
       sprite.textures = frames;
       sprite.animationSpeed = speed;
       sprite.gotoAndPlay(0);
     }
   }
 
-  private texturesFor(anim: string, direction: string): { base: Texture[]; team: Texture[] } {
+  private texturesFor(
+    anim: string,
+    direction: string,
+  ): { base: Texture[]; team: Texture[]; metal?: Texture[] } {
     const key = `${this.assetId}/${anim}/${direction}`;
     const base = this.sheet.animations[key];
     const team = this.sheet.animations[`${key}/equipo`];
     if (!base || !team) throw new Error(`El atlas no tiene la animación ${key}`);
-    return { base, team };
+    const metal = this.sheet.animations[`${key}/metal`];
+    return metal ? { base, team, metal } : { base, team };
   }
 }

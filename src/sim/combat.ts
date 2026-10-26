@@ -7,6 +7,7 @@ import { hasLineOfSight } from './path';
 import { approach, distance, distanceToFootprint, REACH } from './reach';
 import type { AttackRules, Rules } from './rules';
 import { buildingFootprint, footprintCenter, removeBuilding } from './structures';
+import { armorBonus, attackMultiplier } from './techs';
 import { noteEvent } from './triggers';
 import { clampToMap } from './terrain';
 import type { AttackTask, Building, Point, Unit, World } from './world';
@@ -43,22 +44,29 @@ export function buildingMaxHp(rules: Rules, building: Building): number {
   return hp * (SITE_HP + (1 - SITE_HP) * done);
 }
 
+/** Lo más que para la armadura de un tipo de daño, con las mejoras. */
+export const MAX_ARMOR = 0.95;
+
 /**
- * Daño de un golpe: el de cada tipo, menos lo que para la armadura de ese tipo,
- * multiplicado por el mayor bonus del ataque contra las clases del objetivo.
+ * Daño de un golpe: el de cada tipo, menos lo que para la armadura de ese tipo
+ * (más `armorBonus`, de las mejoras del golpeado, hasta MAX_ARMOR), multiplicado
+ * por el mayor bonus del ataque contra las clases del objetivo y por `multiply`
+ * (las mejoras del atacante).
  */
 export function damageAgainst(
   attack: AttackRules,
   armor: Readonly<Record<string, number>> | undefined,
   classes: readonly string[] | undefined,
+  multiply = 1,
+  armorBonus = 0,
 ): number {
   let total = 0;
   for (const [type, amount] of Object.entries(attack.damage)) {
-    total += amount * (1 - (armor?.[type] ?? 0));
+    total += amount * (1 - Math.min(MAX_ARMOR, (armor?.[type] ?? 0) + armorBonus));
   }
   let multiplier = 1;
   for (const c of classes ?? []) multiplier = Math.max(multiplier, attack.bonus?.[c] ?? 1);
-  return total * multiplier;
+  return total * multiplier * multiply;
 }
 
 /**
@@ -207,14 +215,21 @@ function fight(ctx: Context, unit: Unit, task: AttackTask, attack: AttackRules):
 /** Golpea: suma el daño y, si el golpeado estaba parado y sabe pelear, se defiende. */
 function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRules): void {
   const { world, rules } = ctx;
+  const multiply = attackMultiplier(world, rules, unit);
   if ('queue' in target) {
     const type = rules.buildings?.[target.kind];
-    target.damage += damageAgainst(attack, type?.armor, type?.classes);
+    target.damage += damageAgainst(attack, type?.armor, type?.classes, multiply);
     if (target.damage >= buildingMaxHp(rules, target)) ctx.killed = true;
     return;
   }
   const type = rules.units[target.kind];
-  target.damage += damageAgainst(attack, type?.armor, type?.classes);
+  target.damage += damageAgainst(
+    attack,
+    type?.armor,
+    type?.classes,
+    multiply,
+    armorBonus(world, rules, target),
+  );
   if (isDeadUnit(rules, target)) {
     ctx.killed = true;
     return;

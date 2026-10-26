@@ -5,6 +5,7 @@ import rawBuildings from './buildings.json';
 import rawCombat from './combat.json';
 import rawCommands from './commands.json';
 import rawEconomy from './economy.json';
+import rawMaterials from './materials.json';
 import rawNodes from './nodes.json';
 import rawResources from './resources.json';
 import rawTechs from './technologies.json';
@@ -218,7 +219,38 @@ export const TechEffectSchema = z.discriminatedUnion('type', [
       units: EffectUnits,
     })
     .strict(),
+  z
+    .object({
+      type: z.literal('attack'),
+      multiply: z.number().positive().max(10),
+      units: EffectUnits,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('armor'),
+      /** Fracción que se suma a lo que para de cada tipo de daño (0,05 es un 5 %). */
+      add: z.number().min(-0.95).max(0.95),
+      units: EffectUnits,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('equipment'),
+      /** Id de materials.json: el color del metal de esas unidades. */
+      material: z.string().min(1),
+      units: EffectUnits,
+    })
+    .strict(),
 ]);
+
+/**
+ * Material del equipo (src/data/materials.json): el color con que se tiñe el
+ * metal de las unidades que lo llevan (armas, escudos, cascos).
+ */
+export const MaterialSchema = z
+  .object({ id: z.string().min(1), name: z.string().min(1), color: HEX_COLOR })
+  .strict();
 
 /** Tecnología que se investiga en un edificio (valores provisionales hasta el equilibrado). */
 export const TechTypeSchema = z.object({
@@ -270,6 +302,7 @@ export type TechType = z.infer<typeof TechTypeSchema>;
 export type AgeType = z.infer<typeof AgeTypeSchema>;
 export type TechEffectType = z.infer<typeof TechEffectSchema>;
 export type Combat = z.infer<typeof CombatSchema>;
+export type Material = z.infer<typeof MaterialSchema>;
 
 function unique<T>(items: T[], key: (item: T) => string): boolean {
   return new Set(items.map(key)).size === items.length;
@@ -307,6 +340,10 @@ const TechListSchema = z
   .array(TechTypeSchema)
   .refine((techs) => unique(techs, (t) => t.id), 'ids de tecnología repetidos');
 
+const MaterialListSchema = z
+  .array(MaterialSchema)
+  .refine((materials) => unique(materials, (m) => m.id), 'ids de material repetidos');
+
 const ResourceListSchema = z
   .array(ResourceTypeSchema)
   .min(1)
@@ -328,6 +365,8 @@ export interface Catalog {
   ages: readonly AgeType[];
   /** Tipos de daño y clases, con sus nombres. */
   combat: Combat;
+  /** Materiales del equipo, por id. */
+  materials: Readonly<Record<string, Material>>;
 }
 
 /** Datos sin validar de cada archivo; lo que no se da es el del juego. */
@@ -342,6 +381,7 @@ export interface CatalogData {
   techs?: unknown;
   ages?: unknown;
   combat?: unknown;
+  materials?: unknown;
 }
 
 export function buildCatalog(data: CatalogData = {}): Catalog {
@@ -436,8 +476,11 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   }
   const combat = CombatSchema.parse(data.combat ?? rawCombat);
   checkCombat(combat, unitList, buildingList);
+  const materialList = MaterialListSchema.parse(data.materials ?? rawMaterials);
   const techList = TechListSchema.parse(data.techs ?? rawTechs);
-  checkTechs(techList, unitList, buildingList, isResource);
+  checkTechs(techList, unitList, buildingList, isResource, (id) =>
+    materialList.some((m) => m.id === id),
+  );
   const ageList = AgeListSchema.parse(data.ages ?? rawAges);
   checkAges(ageList, unitList, buildingList, techList, isResource);
   // Un mismo id no puede ser a la vez unidad, edificio, nodo, tecnología o edad: la
@@ -462,6 +505,7 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
     techs: Object.fromEntries(techList.map((t) => [t.id, t])),
     ages: ageList,
     combat,
+    materials: Object.fromEntries(materialList.map((m) => [m.id, m])),
   };
 }
 
@@ -542,6 +586,7 @@ function checkTechs(
   units: UnitType[],
   buildings: BuildingType[],
   isResource: (id: string) => boolean,
+  isMaterial: (id: string) => boolean,
 ): void {
   const byId = new Map(techs.map((t) => [t.id, t]));
   for (const tech of techs) {
@@ -565,6 +610,9 @@ function checkTechs(
     for (const effect of tech.effects) {
       if (effect.type === 'gatherRate' && !isResource(effect.resource)) {
         throw new Error(`${where} cambia un recurso que no existe: ${effect.resource}`);
+      }
+      if (effect.type === 'equipment' && !isMaterial(effect.material)) {
+        throw new Error(`${where} usa un material que no existe: ${effect.material}`);
       }
       const unknownUnits = ('units' in effect ? (effect.units ?? []) : []).filter(
         (id) => !units.some((u) => u.id === id),
