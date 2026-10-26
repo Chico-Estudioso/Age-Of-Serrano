@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCatalog, CATALOG, rulesFrom } from './catalog';
+import { buildCatalog, CATALOG, rulesFrom, trainedBy } from './catalog';
 import CATALOG_UNITS from './units.json';
 
 describe('catálogo', () => {
@@ -17,6 +17,7 @@ describe('catálogo', () => {
       population: 1,
       cost: { comida: 60, oro: 20 },
       trainTime: 18,
+      race: 'sergones',
       hp: 60,
       armor: { corte: 0.25, perforacion: 0.15, aplastamiento: 0.1 },
       classes: ['infanteria'],
@@ -269,6 +270,40 @@ describe('catálogo', () => {
     expect(bad({ effects: [{ type: 'volar', multiply: 2 }] })).toThrow();
     expect(bad({ effects: [{ type: 'farmRate', multipy: 2 }] })).toThrow();
     expect(bad({ id: 'aldeano' })).toThrow(/Ids repetidos.*aldeano/);
+  });
+
+  it('cuatro razas, cada una con sus cinco tropas en el cuartel y el muelle', () => {
+    expect(CATALOG.races.map((r) => r.name)).toEqual([
+      'Sergones',
+      'Lohloboh',
+      'Querberos',
+      'Sevix',
+    ]);
+    const names = (building: string, race: string) =>
+      trainedBy(CATALOG.buildings[building]!, Object.values(CATALOG.units), race).map(
+        (id) => CATALOG.units[id]!.name,
+      );
+    expect(names('cuartel', 'sergones')).toEqual(['Soldado', 'Lancero', 'Pistolero', 'Jinete']);
+    expect(names('cuartel', 'lohloboh')).toEqual([
+      'Can',
+      'Colmillo Alto',
+      'Colmillar',
+      'Jinete de Caos',
+    ]);
+    expect(names('cuartel', 'querberos')).toEqual([
+      'Acólito Despertado',
+      'Sangriento',
+      'BlodPum',
+      'PortaPlagas',
+    ]);
+    expect(names('cuartel', 'sevix')).toEqual(['SixSeven', 'Punta Asteroidal', 'Orbital', 'OCNO']);
+    expect(names('muelle', 'sevix')).toEqual(['Barco pesquero', 'Barco Sevix']);
+    expect(names('centro-urbano', 'querberos')).toEqual(['Aldeano']);
+    // El arquero ya no se entrena: el Pistolero es su mejora.
+    expect(Object.values(CATALOG.buildings).some((b) => b.trains.includes('arquero'))).toBe(false);
+    const units = (data: object) => () =>
+      buildCatalog({ units: [{ ...CATALOG.units.soldado!, ...data }] });
+    expect(units({ race: 'elfos' })).toThrow(/raza que no existe: elfos/);
   });
 
   it('los materiales del equipo tienen color y el cuartel mejora el equipo con ellos', () => {

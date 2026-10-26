@@ -10,9 +10,17 @@ import { createWorld, step, type World } from '../src/sim/world';
 const rules = rulesFrom(CATALOG);
 const MINUTE = 20 * 60;
 
-function game(map: unknown, ai: Record<number, Difficulty>): World {
+function game(
+  map: unknown,
+  ai: Record<number, Difficulty>,
+  races: Record<number, string> = {},
+): World {
   const options = mapToWorldOptions(parseMap(map), 7);
-  options.players = options.players.map((p) => ({ ...p, ai: ai[p.id] ?? null }));
+  options.players = options.players.map((p) => ({
+    ...p,
+    ai: ai[p.id] ?? null,
+    race: races[p.id] ?? p.race,
+  }));
   return createWorld(options, rules);
 }
 
@@ -37,9 +45,15 @@ describe('IA', () => {
     expect(count(world, 1, 'aldeano')).toBe(3);
   });
 
-  it('en normal ataca al jugador que no se defiende', () => {
-    const world = game(prueba, { 2: 'normal' });
+  it('en normal ataca al jugador que no se defiende, con las tropas de su raza', () => {
+    const world = game(prueba, { 2: 'normal' }, { 2: 'lohloboh' });
     play(world, 12 * MINUTE);
+    // Lo que entrena es de su raza (los 5 soldados del mapa no cuentan: son de antes).
+    const trained = world.units.filter(
+      (u) => u.owner === 2 && rules.units[u.kind]?.race && u.kind !== 'soldado',
+    );
+    expect(trained.length).toBeGreaterThan(0);
+    expect(trained.every((u) => rules.units[u.kind]?.race === 'lohloboh')).toBe(true);
     const hurt =
       world.units.some((u) => u.owner === 1 && u.damage > 0) ||
       world.buildings.some((b) => b.owner === 1 && b.damage > 0) ||

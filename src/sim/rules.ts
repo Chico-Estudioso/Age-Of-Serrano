@@ -27,6 +27,8 @@ export interface UnitRules {
   builds?: readonly string[];
   /** Edad desde la que se puede entrenar (id); sin ella, desde la primera. */
   age?: string;
+  /** Raza que la entrena (id); sin ella, la entrenan todas (el aldeano). */
+  race?: string;
   /** Vida; sin ella no se le puede atacar (los animales se cazan aparte). */
   hp?: number;
   /** Lo que para de cada tipo de daño (0 a 1), por id de tipo de daño. */
@@ -205,4 +207,6 @@ export interface Rules {
   techs?: Readonly<Record<string, TechRules>>;
   /** Edades en orden; sin ellas (tests), no hay edades y nada las pide. */
   ages?: readonly AgeRules[];
+  /** Ids de las razas; la primera es la de quien no dice otra. Sin ellas (tests), no hay razas. */
+  races?: readonly string[];
 }

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "sergones",
+    "name": "Sergones",
+    "description": "Humanos"
+  },
+  {
+    "id": "lohloboh",
+    "name": "Lohloboh",
+    "description": "Hombres lobo"
+  },
+  {
+    "id": "querberos",
+    "name": "Querberos",
+    "description": "Cultistas del infierno"
+  },
+  {
+    "id": "sevix",
+    "name": "Sevix",
+    "description": "Extraterrestres"
+  }
+]

@@ -1,8 +1,8 @@
-# Formato de mapa y misión (versión 5)
+# Formato de mapa y misión (versión 6)
 
 Los mapas son archivos JSON legibles. El editor (Fase 5) los creará por ti, pero también se pueden editar a mano. Ejemplo completo: `src/data/maps/prueba.json`.
 
-Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas pueden llevar además **triggers** (sección [Triggers](#triggers)), **diálogos** (sección [Personajes y diálogos](#personajes-y-diálogos)) y **cinemáticas** (sección [Cinemáticas](#cinemáticas)). Los mapas de versiones anteriores se convierten solos a la 5 al cargarlos.
+Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas pueden llevar además **triggers** (sección [Triggers](#triggers)), **diálogos** (sección [Personajes y diálogos](#personajes-y-diálogos)) y **cinemáticas** (sección [Cinemáticas](#cinemáticas)). Los mapas de versiones anteriores se convierten solos a la 6 al cargarlos (los jugadores de los mapas de antes de la 6 juegan con los Sergones).
 
 Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la dirección:
 
@@ -14,7 +14,7 @@ Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la direcci�
 ```json
 {
   "format": "age-of-serrano/mapa",
-  "version": 5,
+  "version": 6,
   "name": "Prueba",
   "description": "Texto libre",
   "width": 32,
@@ -22,7 +22,7 @@ Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la direcci�
   "terrain": ["hhhh…", "…"],
   "heights": ["1111…", "…"],
   "fog": true,
-  "players": [{ "id": 1, "name": "Jugador", "team": "azul" }],
+  "players": [{ "id": 1, "name": "Jugador", "team": "azul", "race": "sergones" }],
   "units": [{ "owner": 1, "kind": "soldado", "x": 3.5, "y": 5.5 }],
   "buildings": [{ "owner": 1, "kind": "centro-urbano", "x": 3, "y": 8 }],
   "nodes": [{ "kind": "arbol", "x": 12, "y": 0 }, { "kind": "mina-oro", "x": 10, "y": 4, "amount": 800 }]
@@ -39,7 +39,7 @@ Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la direcci�
 | `heights` | `height + 1` filas de `width + 1` dígitos (0-9): la altura de cada esquina de casilla. Así una casilla puede estar inclinada. |
 | `fog` | Niebla de guerra activada (`true`) o no. |
 | `author` | Quién lo ha hecho (opcional). |
-| `players` | Hasta 8 jugadores: `id` (1-8), nombre y color de equipo (`src/data/teams.json`). Opcional: `resources`, los recursos con los que empieza (por ejemplo `{ "oro": 500 }`); si no se dan, los de `src/data/economy.json`. En una misión, `ai` dice quién lleva la IA y con qué dificultad (`"facil"`, `"normal"` o `"dificil"`; `null` o sin poner, nadie). El primer jugador es siempre quien juega. |
+| `players` | Hasta 8 jugadores: `id` (1-8), nombre, color de equipo (`src/data/teams.json`) y `race`, su raza (`src/data/races.json`: `sergones`, `lohloboh`, `querberos` o `sevix`), que dice qué tropas entrena. Opcional: `resources`, los recursos con los que empieza (por ejemplo `{ "oro": 500 }`); si no se dan, los de `src/data/economy.json`. En una misión, `ai` dice quién lleva la IA y con qué dificultad (`"facil"`, `"normal"` o `"dificil"`; `null` o sin poner, nadie). El primer jugador es siempre quien juega. |
 | `units` | Unidades iniciales: dueño, tipo (`src/data/units.json`) y posición en casillas (pueden ser decimales; 3.5 es el centro de la casilla 3). No pueden empezar encima de un edificio o un recurso. Los animales (`ciervo`, `cabra`) pueden tener dueño `0`: la naturaleza. |
 | `buildings` | Edificios iniciales (opcional): dueño, tipo (`src/data/buildings.json`) y la casilla de su esquina de arriba (`x`, `y` enteros; el centro urbano ocupa de ahí 3 x 3 casillas). Tienen que caber en el mapa, en terreno donde se pueda construir y sin pisar otra cosa. El muelle va en el agua (somera o profunda) pegado a la orilla. |
 | `nodes` | Recursos (opcional): árboles, minas de oro y arbustos de bayas (`src/data/nodes.json`), con la casilla de su esquina de arriba y, si se quiere, `amount` (lo que tienen, si no es lo normal del tipo). Van en tierra (también en agua somera) y sin pisar otra cosa; los bancos de peces, en el agua. |
@@ -74,8 +74,8 @@ Además de quedarse sin edificios ni unidades, se pierde con estas condiciones d
 
 ```json
 "players": [
-  { "id": 1, "name": "Jugador", "team": "azul" },
-  { "id": 2, "name": "Rival", "team": "rojo", "ai": "facil" }
+  { "id": 1, "name": "Jugador", "team": "azul", "race": "sergones" },
+  { "id": 2, "name": "Rival", "team": "rojo", "ai": "facil", "race": "lohloboh" }
 ],
 "regions": [{ "id": "colina", "name": "La colina del sur", "x": 6, "y": 21, "width": 4, "height": 4 }],
 "objectives": [

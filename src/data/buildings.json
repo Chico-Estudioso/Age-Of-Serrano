@@ -99,7 +99,7 @@
     "dropSite": ["comida"],
     "dock": true,
     "sprite": "muelle",
-    "trains": ["barco-pesquero", "galera"],
+    "trains": ["barco-pesquero", "galera", "barco-lohloboh", "barco-querberos", "barco-sevix"],
     "cost": {
       "madera": 100
     },
@@ -118,7 +118,24 @@
     "sight": 5,
     "population": 0,
     "dropSite": [],
-    "trains": ["soldado", "lancero", "arquero", "jinete"],
+    "trains": [
+      "soldado",
+      "lancero",
+      "pistolero",
+      "jinete",
+      "can",
+      "colmillo-alto",
+      "colmillar",
+      "jinete-de-caos",
+      "acolito-despertado",
+      "sangriento",
+      "blodpum",
+      "portaplagas",
+      "sixseven",
+      "punta-asteroidal",
+      "orbital",
+      "ocno"
+    ],
     "cost": {
       "madera": 150
     },

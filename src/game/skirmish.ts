@@ -1,5 +1,5 @@
 import type { Difficulty } from '../sim/ai';
-import type { Catalog } from '../data/catalog';
+import { type Catalog, CATALOG } from '../data/catalog';
 import { generateMap, type MapSizes } from '../data/map-generator';
 import { DEFAULT_MAP, MAPS } from '../data/maps';
 import { aiDifficultyFrom } from './ai-setup';
@@ -21,19 +21,32 @@ export interface Skirmish {
   seed: number;
   /** Dificultad del rival, o null si no lo maneja nadie. */
   ai: Difficulty | null;
+  /** Raza de quien juega (id de races.json). */
+  race: string;
+  /** Raza del rival. */
+  rivalRace: string;
 }
 
-/** La escaramuza que pide la dirección: `?mapa=`, `&tamano=`, `&semilla=` e `&ia=`. */
-export function skirmishFrom(search: string): Skirmish {
+/**
+ * La escaramuza que pide la dirección: `?mapa=`, `&tamano=`, `&semilla=`, `&ia=`,
+ * `&raza=` y `&raza-rival=` (sin raza, o con una que no existe, la primera).
+ */
+export function skirmishFrom(search: string, catalog: Catalog = CATALOG): Skirmish {
   const params = new URLSearchParams(search);
   const map = params.get('mapa') ?? DEFAULT_MAP;
   const size = Number(params.get('tamano'));
   const seed = Number.parseInt(params.get('semilla') ?? '', 10);
+  const race = (key: string) => {
+    const id = params.get(key);
+    return catalog.races.find((r) => r.id === id)?.id ?? catalog.races[0]?.id ?? '';
+  };
   return {
     map: map in MAPS || map === RANDOM_MAP ? map : DEFAULT_MAP,
     size: (RANDOM_SIZES as readonly number[]).includes(size) ? size : DEFAULT_SIZE,
     seed: Number.isFinite(seed) ? Math.min(Math.max(seed, 0), MAX_SEED) : 1,
     ai: aiDifficultyFrom(search),
+    race: race('raza'),
+    rivalRace: race('raza-rival'),
   };
 }
 
@@ -49,6 +62,8 @@ export function skirmishUrl(href: string, choice: Skirmish): string {
     url.searchParams.delete('semilla');
   }
   url.searchParams.set('ia', choice.ai ?? 'no');
+  url.searchParams.set('raza', choice.race);
+  url.searchParams.set('raza-rival', choice.rivalRace);
   url.searchParams.delete('cargar');
   // Una escaramuza no es parte de ninguna campaña.
   url.searchParams.delete('campana');

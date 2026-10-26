@@ -17,6 +17,18 @@ function queuedCost(rules: Rules, id: string): Readonly<Record<string, number>> 
   return rules.units[id]?.cost ?? rules.techs?.[id]?.cost ?? {};
 }
 
+/** ¿Entrena un jugador de esa raza ese tipo de unidad? (los que no son de ninguna, todos) */
+export function raceTrains(rules: Rules, race: string, kind: string): boolean {
+  const unitRace = rules.units[kind]?.race;
+  return !unitRace || unitRace === race;
+}
+
+/** Lo que entrena un edificio para su dueño, en el orden de su botonera: lo de su raza. */
+export function trainable(world: World, rules: Rules, building: Building): string[] {
+  const race = world.players.find((p) => p.id === building.owner)?.race ?? '';
+  return (rules.buildings?.[building.kind]?.trains ?? []).filter((k) => raceTrains(rules, race, k));
+}
+
 /** ¿Por qué no se puede poner esa unidad en la cola? (en español), o null si se puede. */
 export function trainProblem(
   world: World,
@@ -27,7 +39,7 @@ export function trainProblem(
 ): string | null {
   if (building.owner !== player) return 'el edificio no es tuyo';
   if (!building.built) return 'aún está en construcción';
-  if (!rules.buildings?.[building.kind]?.trains?.includes(kind)) return 'aquí no se entrena';
+  if (!trainable(world, rules, building).includes(kind)) return 'aquí no se entrena';
   if (!reachedAge(world, rules, player, rules.units[kind]?.age)) return 'hace falta otra edad';
   if (building.queue.length >= MAX_QUEUE) return 'la cola está llena';
   const owner = world.players.find((p) => p.id === player);

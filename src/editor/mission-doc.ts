@@ -28,14 +28,18 @@ export function addPlayer(doc: MapFile): MapFile {
   while (ids.has(id)) id++;
   const teams = new Set(doc.players.map((p) => p.team));
   const team = TEAMS.find((t) => !teams.has(t.id))?.id ?? TEAMS[0]?.id ?? 'azul';
-  return { ...doc, players: [...doc.players, { id, name: `Jugador ${id}`, team, ai: null }] };
+  const race = CATALOG.races[0]?.id ?? '';
+  return {
+    ...doc,
+    players: [...doc.players, { id, name: `Jugador ${id}`, team, ai: null, race }],
+  };
 }
 
-/** Cambia el nombre, el color o la IA de un jugador. */
+/** Cambia el nombre, el color, la IA o la raza de un jugador. */
 export function updatePlayer(
   doc: MapFile,
   id: number,
-  patch: Partial<Pick<MapPlayer, 'name' | 'team' | 'ai'>>,
+  patch: Partial<Pick<MapPlayer, 'name' | 'team' | 'ai' | 'race'>>,
 ): MapFile {
   const next = {
     ...doc,

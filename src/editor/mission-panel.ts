@@ -294,6 +294,17 @@ export class MissionPanel {
         this.edit((d) => updatePlayer(d, p.id, { name: name.value.trim() || `Jugador ${p.id}` })),
       );
       head.append(color, name);
+      const race = select(
+        CATALOG.races.map((r) => [r.id, `${r.name} (${r.description.toLowerCase()})`]),
+        p.race,
+      );
+      race.dataset.key = `jugador-${p.id}-raza`;
+      race.setAttribute('aria-label', `Raza del jugador ${p.id}`);
+      race.addEventListener('change', () =>
+        this.update((d) => updatePlayer(d, p.id, { race: race.value })),
+      );
+      const raceLine = element('div', 'editor-line');
+      field(raceLine, 'Raza', race);
       const second = element('div', 'editor-line');
       if (k === 0) {
         const who = element('span', 'editor-note');
@@ -349,7 +360,7 @@ export class MissionPanel {
         });
         field(resources, r.name, input);
       }
-      item.append(head, second, resources);
+      item.append(head, raceLine, second, resources);
       return item;
     });
     const add = button('Añadir jugador');

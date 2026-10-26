@@ -30,6 +30,11 @@ export interface Area {
   j1: number;
 }
 
+/** La raza de los jugadores nuevos: la primera del catálogo. */
+function firstRace(): string {
+  return CATALOG.races[0]?.id ?? '';
+}
+
 /** Un mapa nuevo, todo del mismo terreno y a la misma altura, con dos jugadores. */
 export function blankMap(options: NewMapOptions): MapFile {
   const level = String(clamp(Math.round(options.level), 0, MAX_LEVEL));
@@ -45,8 +50,8 @@ export function blankMap(options: NewMapOptions): MapFile {
     heights: Array.from({ length: options.height + 1 }, () => level.repeat(options.width + 1)),
     fog: true,
     players: [
-      { id: 1, name: 'Jugador', team: 'azul', ai: null },
-      { id: 2, name: 'Rival', team: 'rojo', ai: null },
+      { id: 1, name: 'Jugador', team: 'azul', ai: null, race: firstRace() },
+      { id: 2, name: 'Rival', team: 'rojo', ai: null, race: firstRace() },
     ],
     units: [],
     buildings: [],

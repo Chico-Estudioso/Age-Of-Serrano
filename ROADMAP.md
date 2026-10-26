@@ -69,7 +69,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Combate, armaduras, contadores (vida, ataque, tipos de daño, armaduras, bonus contra clases, atacar, atacar-mover, ataque automático, barras de vida y flechas; lancero, arquero y jinete, que se contrarrestan, en el cuartel; valores provisionales)
 - [x] Diseño de razas, héroes y tropas aprobado (docs/RACES_DESIGN.md): característica especial de cada raza (y otra desde la Etapa Serrana), cinco tropas por raza con sus nombres, 4 héroes por raza entrenados en el centro urbano, personajes del respeto, mascotas, decoraciones y murallas
 - [x] Voces en cualquier formato en el editor, que suenen en el iPad (Subir acepta MP3, WAV, WebM, OGG o M4A y ● Grabar la guarda en el navegador; las que no son `.m4a` se convierten a WAV; `tools/campaigns/install.ts` las pasa a AAC)
-- [ ] Raza por jugador (formato de mapa, escaramuza y editor); las tropas de ahora pasan a ser de los Sergones, con el Pistolero en lugar del arquero
+- [x] Raza por jugador (formato de mapa v6, escaramuza y editor); las tropas de ahora pasan a ser de los Sergones, con el Pistolero en lugar del arquero. Las de Lohloboh, Querberos y Sevix ya se entrenan, con los números y el dibujo provisionales de la tropa de los Sergones del mismo papel
 - [ ] Mecánicas pasivas: golpe especial cada N golpes (empujar, aturdir), ralentizar, robo de vida, daño en área y regeneración
 - [ ] Habilidades activas con botón, recarga, objetivo y estados
 - [ ] Héroes con habilidades (únicos, en el centro urbano): los cuatro de los Sergones, con Milo siguiendo a Durotan
