@@ -131,3 +131,4 @@ Formato: Keep a Changelog. Versionado semántico.
   - "cambiar de bando" libre en el editor;
   - estatuas de cosas cualquiera;
   - voces en cualquier formato que suenen en el iPad.
+- Voces en cualquier formato: en el editor, **Subir** acepta la voz de una línea en cualquier formato que lea el navegador (MP3, WAV, WebM de Chrome, OGG, M4A…), y **● Grabar** la guarda también en el navegador (además de descargar el original). Las que no son `.m4a` se convierten a WAV mono, sin el silencio de los extremos y con el volumen igualado, que suena en todas partes, también en el iPad: se graba en el ordenador y se escucha en el iPad con el paquete de la misión. El paquete las lleva como `voces/<nombre>.wav`, y `tools/campaigns/install.ts` las pasa a AAC con ffmpeg al meter la campaña en el juego.

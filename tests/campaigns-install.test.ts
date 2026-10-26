@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -5,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { campaignsFrom } from '../src/data/campaigns';
 import { parseCampaign } from '../src/data/campaign-format';
 import { makeZip } from '../src/editor/zip';
-import { installCampaign } from '../tools/campaigns/install';
+import { encodeWav } from '../src/editor/voice-file';
+import { looksLike } from '../src/game/media-paths';
+import { ffmpegToAac, installCampaign } from '../tools/campaigns/install';
 import llegada from '../src/data/campaigns/ejemplo/la-llegada.json';
 
 const m4a = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20, 7]);
@@ -62,6 +65,32 @@ describe('instalar una campaña exportada', () => {
     await expect(installCampaign(pack(), { root, force: true })).resolves.toMatchObject({
       id: 'la-saga',
     });
+  });
+
+  it('las voces en WAV (convertidas en el editor) se pasan a AAC en public/', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'campana-'));
+    const wav = new TextEncoder().encode('RIFF\0\0\0\0WAVEfmt ');
+    const converted: string[] = [];
+    const done = await installCampaign(pack([{ name: 'voces/saga-02.wav', data: wav }]), {
+      root,
+      toAac: (data) => {
+        converted.push(new TextDecoder().decode(data.subarray(0, 4)));
+        return m4a;
+      },
+    });
+    expect(converted).toEqual(['RIFF']);
+    expect(done.media).toEqual(['voces/saga-01.m4a', 'voces/saga-02.m4a']);
+    expect(new Uint8Array(readFileSync(join(root, 'public/voces/saga-02.m4a')))).toEqual(m4a);
+    expect(existsSync(join(root, 'public/voces/saga-02.wav'))).toBe(false);
+  });
+
+  const ffmpeg = !spawnSync('ffmpeg', ['-version']).error;
+  it.skipIf(!ffmpeg)('con ffmpeg, una voz WAV de verdad sale en AAC', () => {
+    // Medio segundo de un pitido a 440 Hz, como los que escribe el editor.
+    const samples = new Float32Array(11_025).map(
+      (_, k) => 0.5 * Math.sin((2 * Math.PI * 440 * k) / 22_050),
+    );
+    expect(looksLike('voces/a.m4a', ffmpegToAac(encodeWav(samples, 22_050)))).toBe(true);
   });
 
   it('dice por qué no instala un paquete que no vale', async () => {

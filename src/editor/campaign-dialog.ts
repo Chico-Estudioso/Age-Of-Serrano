@@ -1,7 +1,7 @@
 import { parseCampaign } from '../data/campaign-format';
 import { MapError, type MapFile, readMap } from '../data/map-format';
 import type { CampaignTest } from '../game/editor-test';
-import { type MediaStore, mediaType } from '../game/media-store';
+import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
 import {
   addDraft,
   addMission,
@@ -366,7 +366,7 @@ export class CampaignDialog {
     const media = await this.deps.media;
     for (const entry of pack.media) {
       await media?.put(
-        entry.name,
+        mediaKey(entry.name),
         new Blob([entry.data as BlobPart], { type: mediaType(entry.name) }),
       );
     }

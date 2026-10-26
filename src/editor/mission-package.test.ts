@@ -71,6 +71,16 @@ describe('paquete de misión', () => {
     expect(read.ignored).toEqual([]);
   });
 
+  it('una voz convertida a WAV en el editor va como .wav y se lee igual', async () => {
+    const wav = new TextEncoder().encode('RIFF\0\0\0\0WAVEfmt ');
+    const { zip, missing } = await buildPackage(mission(), async (path) =>
+      path === 'voces/mision-1-01.m4a' ? wav : null,
+    );
+    expect(missing).toEqual(['retratos/abuela.png']);
+    expect((await readZip(zip)).map((e) => e.name)).toEqual([PACKAGE_MAP, 'voces/mision-1-01.wav']);
+    expect((await readPackage(zip)).media).toEqual([{ name: 'voces/mision-1-01.wav', data: wav }]);
+  });
+
   it('vale un paquete rehecho con su carpeta dentro, y deja fuera lo que no es suyo', async () => {
     const json = new TextEncoder().encode(JSON.stringify(mission()));
     const zip = makeZip([

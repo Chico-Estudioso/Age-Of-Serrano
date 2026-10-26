@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { isMediaPath, localMediaUrls, looksLike, MemoryMediaStore, mediaType } from './media-store';
+import {
+  isMediaPath,
+  localMediaUrls,
+  looksLike,
+  MemoryMediaStore,
+  mediaFile,
+  mediaKey,
+  mediaType,
+} from './media-store';
 
 const m4a = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20]);
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]);
+const wav = new TextEncoder().encode('RIFF\0\0\0\0WAVEfmt ');
 
 describe('voces y retratos guardados en el navegador', () => {
-  it('solo voces .m4a y retratos .png con nombre estable', () => {
+  it('solo voces .m4a o .wav y retratos .png con nombre estable', () => {
     expect(isMediaPath('voces/intro-01.m4a')).toBe(true);
+    expect(isMediaPath('voces/intro-01.wav')).toBe(true);
     expect(isMediaPath('retratos/abuela.png')).toBe(true);
     expect(isMediaPath('voces/Intro.m4a')).toBe(false);
     expect(isMediaPath('voces/intro.mp3')).toBe(false);
@@ -19,8 +29,23 @@ describe('voces y retratos guardados en el navegador', () => {
     expect(looksLike('retratos/a.png', png)).toBe(true);
     expect(looksLike('voces/a.m4a', png)).toBe(false);
     expect(looksLike('voces/a.m4a', new TextEncoder().encode('<!doctype html>'))).toBe(false);
+    expect(looksLike('voces/a.wav', wav)).toBe(true);
+    expect(looksLike('voces/a.wav', m4a)).toBe(false);
     expect(mediaType('voces/a.m4a')).toBe('audio/mp4');
+    expect(mediaType('voces/a.wav')).toBe('audio/wav');
     expect(mediaType('retratos/a.png')).toBe('image/png');
+  });
+
+  it('una voz WAV se guarda con la ruta de la partida (.m4a) y va al paquete como .wav', () => {
+    expect(mediaKey('voces/a-01.wav')).toBe('voces/a-01.m4a');
+    expect(mediaKey('voces/a-01.m4a')).toBe('voces/a-01.m4a');
+    expect(mediaKey('retratos/a.png')).toBe('retratos/a.png');
+    expect(mediaFile('voces/a-01.m4a', wav)).toBe('voces/a-01.wav');
+    expect(mediaFile('voces/a-01.m4a', m4a)).toBe('voces/a-01.m4a');
+    expect(mediaFile('retratos/a.png', png)).toBe('retratos/a.png');
+    // Lo que no es lo que dice (la página de "no encontrado"), fuera.
+    expect(mediaFile('voces/a-01.m4a', png)).toBeNull();
+    expect(mediaFile('retratos/a.png', wav)).toBeNull();
   });
 
   it('da dirección solo a lo guardado; lo demás sale de public/', async () => {

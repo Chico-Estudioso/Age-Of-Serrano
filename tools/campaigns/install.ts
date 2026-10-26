@@ -8,13 +8,18 @@
  *
  * - Con `--force` cambia una campaña que ya esté (si no, no la toca).
  * - Una voz o un retrato que ya esté y sea distinto no se pisa: lo dice.
+ * - Las voces en WAV (las subidas o grabadas en el editor en otro formato) se
+ *   pasan a AAC (`.m4a`) con ffmpeg, como hace `tools/voices/compress.ts`.
  * - Después: `npm test` comprueba que la campaña y sus mapas son válidos.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readCampaignPackage } from '../../src/editor/campaign-package.ts';
+import { mediaKey } from '../../src/game/media-paths.ts';
+import { ffmpegArgs } from '../voices/compress.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
 
@@ -23,6 +28,28 @@ export interface InstallOptions {
   root?: string;
   /** Cambiar la campaña si ya está. */
   force?: boolean;
+  /** Pasa una voz WAV a AAC (`.m4a`); por defecto, con ffmpeg. */
+  toAac?: (wav: Uint8Array) => Uint8Array;
+}
+
+/** Una voz WAV en AAC, con ffmpeg (iguala el volumen como las demás voces del juego). */
+export function ffmpegToAac(wav: Uint8Array): Uint8Array {
+  const dir = mkdtempSync(join(tmpdir(), 'voz-'));
+  try {
+    const from = join(dir, 'voz.wav');
+    const to = join(dir, 'voz.m4a');
+    writeFileSync(from, wav);
+    const run = spawnSync('ffmpeg', ffmpegArgs(from, to), { encoding: 'utf8' });
+    if (run.error) {
+      throw new Error(
+        'hay voces en WAV y no se encuentra ffmpeg para pasarlas a .m4a (docs/EDITOR.md, "Grabar las voces")',
+      );
+    }
+    if (run.status !== 0) throw new Error(`ffmpeg no ha podido con una voz: ${run.stderr}`);
+    return new Uint8Array(readFileSync(to));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 export interface Installed {
@@ -41,7 +68,7 @@ export interface Installed {
 /** Instala el paquete; falla (con el motivo en español) si no es una campaña o ya está. */
 export async function installCampaign(
   zip: Uint8Array,
-  { root = ROOT, force = false }: InstallOptions = {},
+  { root = ROOT, force = false, toAac = ffmpegToAac }: InstallOptions = {},
 ): Promise<Installed> {
   const pack = await readCampaignPackage(zip);
   const campaign = (pack.campaign ?? {}) as {
@@ -77,14 +104,19 @@ export async function installCampaign(
   const media: string[] = [];
   const kept: string[] = [];
   for (const entry of pack.media) {
-    const target = join(root, 'public', entry.name);
+    // En public/ las voces van siempre en AAC: una WAV se convierte.
+    const name = mediaKey(entry.name);
+    const wav = name !== entry.name;
+    const target = join(root, 'public', name);
     if (existsSync(target)) {
-      if (!Buffer.from(readFileSync(target)).equals(Buffer.from(entry.data))) kept.push(entry.name);
+      // Una WAV convertida nunca sale igual byte a byte: si ya está, se deja.
+      const same = !wav && Buffer.from(readFileSync(target)).equals(Buffer.from(entry.data));
+      if (!same) kept.push(name);
       continue;
     }
     mkdirSync(join(target, '..'), { recursive: true });
-    writeFileSync(target, entry.data);
-    media.push(entry.name);
+    writeFileSync(target, wav ? toAac(entry.data) : entry.data);
+    media.push(name);
   }
   return {
     id,

@@ -166,9 +166,7 @@ Para la aldea y para el editor. **Decidido:** la lista entera. Solo adornan. Las
 
 ## 8. Voces
 
-Hoy, en el editor, **Subir** guarda la voz de una línea si es `.m4a`.
-
-**Decidido:** se podrá subir **en cualquier formato** que lea el navegador (MP3, WAV, WebM de Chrome, OGG, M4A…). Antes de guardarla, el editor la convierte a un formato que suena en todas partes, también en el iPad. Así se graba en el ordenador y se escucha en el iPad sin volver a subirla desde él. Las del juego (`public/voces/`) siguen pasando por `node tools/voices/compress.ts`.
+**Hecho:** en el editor, **Subir** acepta la voz **en cualquier formato** que lea el navegador (MP3, WAV, WebM de Chrome, OGG, M4A…), y **● Grabar** la guarda también en el navegador. El editor la convierte a WAV, que suena en todas partes, también en el iPad. Así se graba en el ordenador y se escucha en el iPad sin volver a subirla desde él (`docs/EDITOR.md`, "Grabar las voces"). Las del juego (`public/voces/`) van en AAC: `node tools/campaigns/install.ts` convierte las WAV al meter la campaña.
 
 ## Fuera de alcance
 
@@ -176,7 +174,7 @@ Niveles y experiencia de los héroes, objetos e inventario, más de cuatro héro
 
 ## Plan por PRs
 
-1. **Voces en cualquier formato** en el editor, que suenen en el iPad.
+1. **Voces en cualquier formato** en el editor, que suenen en el iPad. Hecho.
 2. **Raza por jugador:** en el formato de mapa, la escaramuza y el editor. Las tropas de ahora pasan a ser de los Sergones, con el Pistolero en lugar del arquero.
 3. **Mecánicas pasivas:** golpe especial cada N golpes, empujar, aturdir, ralentizar, robo de vida, daño en área y regeneración.
 4. **Habilidades activas:** botón, recarga, objetivo y estados.

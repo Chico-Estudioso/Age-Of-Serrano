@@ -68,7 +68,7 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 4: Combate, IA y razas 1 y 2
 - [x] Combate, armaduras, contadores (vida, ataque, tipos de daño, armaduras, bonus contra clases, atacar, atacar-mover, ataque automático, barras de vida y flechas; lancero, arquero y jinete, que se contrarrestan, en el cuartel; valores provisionales)
 - [x] Diseño de razas, héroes y tropas aprobado (docs/RACES_DESIGN.md): característica especial de cada raza (y otra desde la Etapa Serrana), cinco tropas por raza con sus nombres, 4 héroes por raza entrenados en el centro urbano, personajes del respeto, mascotas, decoraciones y murallas
-- [ ] Voces en cualquier formato en el editor, que suenen en el iPad
+- [x] Voces en cualquier formato en el editor, que suenen en el iPad (Subir acepta MP3, WAV, WebM, OGG o M4A y ● Grabar la guarda en el navegador; las que no son `.m4a` se convierten a WAV; `tools/campaigns/install.ts` las pasa a AAC)
 - [ ] Raza por jugador (formato de mapa, escaramuza y editor); las tropas de ahora pasan a ser de los Sergones, con el Pistolero en lugar del arquero
 - [ ] Mecánicas pasivas: golpe especial cada N golpes (empujar, aturdir), ralentizar, robo de vida, daño en área y regeneración
 - [ ] Habilidades activas con botón, recarga, objetivo y estados
@@ -144,6 +144,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Tamaño del zoom inicial (0,5: un píxel del arte por píxel de la pantalla): que unidades y edificios se distingan bien sin acercar
 - [ ] Campaña: que el progreso siga al cerrar la app del todo y pasados unos días
 - [ ] Mejoras de equipo: que el color del metal (bronce, plata, oro) se distinga en el iPad al zoom inicial
+- [ ] Voces convertidas en el editor (WAV): que suenen en el iPad al importar el paquete de una misión grabada en el ordenador
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
 ## Pendiente de validar con Blockbench real

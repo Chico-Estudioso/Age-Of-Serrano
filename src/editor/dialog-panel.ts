@@ -22,12 +22,33 @@ import {
 } from './dialog-doc';
 import type { PanelForm } from './mission-panel';
 import { variableName } from './trigger-doc';
+import { voiceForStore } from './voice-file';
 import { recordButton } from './voice-recorder';
 
 /**
- * Botón para subir al navegador una voz (`.m4a`) o un retrato (`.png`) con esa
- * ruta: la partida y el paquete de la misión los toman de ahí antes que de
- * `public/`.
+ * Guarda en el navegador la voz de una línea con su ruta: el `.m4a` tal cual o,
+ * en otro formato, convertida a WAV para que suene también en el iPad. Dice el
+ * motivo si no se puede.
+ */
+async function saveVoice(form: PanelForm, path: string, file: Blob): Promise<boolean> {
+  const store = await form.media();
+  if (!store) {
+    alert('Este navegador no deja guardar archivos.');
+    return false;
+  }
+  try {
+    await store.put(path, await voiceForStore(file));
+    return true;
+  } catch (error) {
+    alert(`No se puede guardar la voz: ${error instanceof Error ? error.message : error}.`);
+    return false;
+  }
+}
+
+/**
+ * Botón para subir al navegador una voz (en cualquier formato de audio) o un
+ * retrato (`.png`) con esa ruta: la partida y el paquete de la misión los toman
+ * de ahí antes que de `public/`.
  */
 function uploadButton(
   form: PanelForm,
@@ -40,7 +61,7 @@ function uploadButton(
   const input = element('input');
   input.type = 'file';
   input.hidden = true;
-  input.accept = png ? '.png,image/png' : '.m4a,audio/mp4,audio/x-m4a';
+  input.accept = png ? '.png,image/png' : 'audio/*,.m4a,.mp3,.wav,.webm,.ogg,.opus,.flac,.aac';
   input.setAttribute('aria-label', label);
   const b = button('Subir');
   b.title = `${label} (se guarda en este navegador como ${path})`;
@@ -51,13 +72,13 @@ function uploadButton(
     if (file) void upload(file);
   });
   async function upload(file: File): Promise<void> {
+    if (!png) {
+      if (await saveVoice(form, path, file)) after();
+      return;
+    }
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!looksLike(path, bytes)) {
-      alert(
-        png
-          ? 'Tiene que ser una imagen PNG.'
-          : 'Tiene que ser una voz en AAC (.m4a): pásala antes por tools/voices/compress.ts (docs/EDITOR.md).',
-      );
+      alert('Tiene que ser una imagen PNG.');
       return;
     }
     const store = await form.media();
@@ -260,7 +281,16 @@ function dialogBox(
     const actions = element('div', 'editor-line');
     // Graba y sube con el nombre que tenga (o el sugerido, que es el que se pondrá).
     const voice = line.audio ?? suggestedAudio(doc, dialog.id, k);
-    const record = recordButton(voice);
+    const record = recordButton(voice, (blob) => {
+      void saveVoice(form, voiceUrl(voice)!, blob).then((saved) => {
+        if (saved && line.audio === null) {
+          form.update((d) => {
+            const current = d.dialogs[index]?.lines[k];
+            return current ? updateLine(d, index, k, { ...current, audio: voice }) : d;
+          });
+        }
+      });
+    });
     const upload = uploadButton(
       form,
       voiceUrl(voice)!,
