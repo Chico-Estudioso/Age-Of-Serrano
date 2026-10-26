@@ -107,6 +107,36 @@ describe('modelo del HUD', () => {
     });
   });
 
+  it('un héroe enseña sus pasivas y, si lo está, que está aturdido', () => {
+    const soldier = CATALOG.units.soldado!;
+    const hero = {
+      ...soldier,
+      regen: 2,
+      attack: {
+        ...soldier.attack!,
+        strike: { every: 3, push: 1.5, stun: 2 },
+        splash: { radius: 1.5, fraction: 0.5 },
+        lifesteal: 0.2,
+      },
+    };
+    const catalog = buildCatalog({ units: [hero, ...Object.values(CATALOG.units).slice(1)] });
+    const w = world();
+    w.units[0]!.effects.push({ type: 'stun', ticks: 20, amount: 0 });
+    const model = hudModel(w, catalog, rulesFrom(catalog), 1, [1], onlyStop);
+    const stats = model.selection?.type === 'single' ? model.selection.stats : [];
+    expect(
+      stats.filter(
+        (s) => !['Vida', 'Ataque', 'Bonus', 'Armadura', 'Velocidad', 'Visión'].includes(s.label),
+      ),
+    ).toEqual([
+      { label: 'Especial', value: 'cada 3 golpes: empuja 1,5 casillas y aturde 2 s' },
+      { label: 'En área', value: '50 % a 1,5 casillas' },
+      { label: 'Roba vida', value: '20 %' },
+      { label: 'Se cura', value: '2 por segundo' },
+      { label: 'Estado', value: 'Aturdido' },
+    ]);
+  });
+
   it('el cuartel enseña las tropas de la raza de quien mira', () => {
     const w = world();
     w.players[0]!.race = 'lohloboh';

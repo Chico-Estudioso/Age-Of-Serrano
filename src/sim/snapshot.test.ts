@@ -134,6 +134,24 @@ describe('guardar y cargar el estado', () => {
     step(world, RULES);
   });
 
+  it('una partida de la versión 17 se carga sin golpes contados ni estados', () => {
+    const old = serializeWorld(newWorld()).world as unknown as Record<string, unknown>;
+    const units = (old.units as Record<string, unknown>[]).map((unit) => {
+      const copy = { ...unit };
+      delete copy.hits;
+      delete copy.effects;
+      return copy;
+    });
+    const v17 = {
+      format: 'age-of-serrano/partida',
+      version: 17,
+      world: { ...old, units },
+    } as unknown as WorldSnapshot;
+    const world = restoreWorld(v17);
+    expect(world.units.every((u) => u.hits === 0 && u.effects.length === 0)).toBe(true);
+    step(world, RULES);
+  });
+
   it('una partida de la versión 5 se carga sin animales ni caza', () => {
     const old = serializeWorld(newWorld()).world as unknown as Record<string, unknown>;
     const units = (old.units as Record<string, unknown>[]).map((unit) => {

@@ -32,6 +32,8 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
     carry: null,
     food: type.animal?.food ?? 0,
     damage: 0,
+    hits: 0,
+    effects: [],
   };
   world.units.push(unit);
   return unit;

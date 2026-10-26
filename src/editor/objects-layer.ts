@@ -223,6 +223,8 @@ export function previewWorld(doc: MapFile, rules: Rules): World {
       carry: null,
       food: 0,
       damage: 0,
+      hits: 0,
+      effects: [],
     });
   });
   doc.buildings.forEach((b, index) => {

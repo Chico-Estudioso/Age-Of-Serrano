@@ -24,6 +24,7 @@ import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } f
 import { type RngState, seedRng } from './rng';
 import type { Rules } from './rules';
 import { spawnUnit } from './spawn';
+import { updateStatus } from './status';
 import { type BuildingSpawn, type NodeSpawn, placeBuilding, placeNode } from './structures';
 import { clampToMap, type MapState } from './terrain';
 
@@ -89,6 +90,20 @@ export interface Unit {
   food: number;
   /** Daño recibido: muere cuando llega a su vida. */
   damage: number;
+  /** Golpes dados (para el golpe especial cada tantos). */
+  hits: number;
+  /** Estados que le duran un rato (aturdida, lenta…). */
+  effects: UnitEffect[];
+}
+
+/** Un estado que le dura un rato a una unidad. */
+export interface UnitEffect {
+  /** Aturdida: ni se mueve ni ataca. Lenta: anda a `amount` de su velocidad. */
+  type: 'stun' | 'slow';
+  /** Ticks que le quedan. */
+  ticks: number;
+  /** Cuánto (en `slow`, lo que se multiplica la velocidad); 0 si no hace falta. */
+  amount: number;
 }
 
 export type UnitTask = GatherTask | BuildTask | AttackTask;
@@ -342,6 +357,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   separateUnits(world, rules);
   detectStalls(world, rules);
   updateCombat(world, rules);
+  updateStatus(world, rules);
   updateAnimals(world, rules);
   updateGathering(world, rules);
   updateConstruction(world, rules);
