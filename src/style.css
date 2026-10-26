@@ -1200,6 +1200,100 @@ body.in-cinematic .notice {
   color: var(--ink-dim);
 }
 
+/* Campañas del editor: la elegida, sus datos y sus misiones en orden. */
+.editor-campaigns {
+  width: min(40rem, 94vw);
+}
+
+.editor-campaigns h3 {
+  margin: 12px 0 6px;
+  font-size: 1rem;
+  color: var(--ink-dim);
+}
+
+.editor-campaign-top,
+.editor-campaign-add,
+.editor-campaign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.editor-campaign-add,
+.editor-campaign-actions {
+  margin-top: 10px;
+}
+
+.editor-campaign-add small {
+  flex-basis: 100%;
+  color: var(--ink-dim);
+}
+
+.editor-campaign-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.editor-campaign-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.editor-campaign-fields label:last-child {
+  grid-column: 1 / -1;
+}
+
+.editor-campaign-fields input,
+.editor-campaign-fields textarea,
+.editor-campaigns select {
+  font: inherit;
+}
+
+.editor-campaign-missions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 34dvh;
+  margin: 0;
+  padding: 0 0 0 1.6em;
+  overflow: auto;
+}
+
+.editor-campaign-missions li {
+  padding: 4px 0;
+}
+
+.editor-campaign-missions li > span {
+  display: inline-block;
+  min-width: 12em;
+}
+
+.editor-campaign-missions button {
+  margin-left: 4px;
+}
+
+.editor-campaign-empty {
+  margin: 8px 0;
+  color: var(--ink-dim);
+}
+
+.editor-campaign-status:empty {
+  display: none;
+}
+
+.editor-campaign-status {
+  margin-top: 10px;
+}
+
+.editor-campaign-status ul {
+  margin: 4px 0 0;
+  color: #f08a6c;
+}
+
 .editor-maps {
   display: flex;
   flex-direction: column;

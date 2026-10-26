@@ -1,0 +1,164 @@
+import { CAMPAIGN_FORMAT, CAMPAIGN_VERSION } from '../data/campaign-format';
+import { fileSlug } from './map-store';
+
+/**
+ * Una campaña a medio hacer en el editor: su nombre y sus misiones en orden,
+ * que son mapas guardados en el navegador (por su id del editor).
+ */
+export interface CampaignDraft {
+  /** Clave de la campaña en el editor (la del juego sale de su nombre al montarla). */
+  id: string;
+  name: string;
+  description: string;
+  author: string;
+  /** Ids de los mapas guardados en el editor, en orden. */
+  missions: string[];
+}
+
+/** Dónde guarda el editor las campañas (localStorage: son pocas y pequeñas). */
+export const DRAFTS_KEY = 'age-of-serrano/editor-campanas';
+
+const MAX_ID = 40;
+
+/** Las campañas guardadas; lo que no se entienda se deja fuera. */
+export function parseDrafts(text: string | null): CampaignDraft[] {
+  let data: unknown;
+  try {
+    data = text ? JSON.parse(text) : [];
+  } catch {
+    data = [];
+  }
+  if (!Array.isArray(data)) return [];
+  return data.flatMap((item): CampaignDraft[] => {
+    if (typeof item !== 'object' || item === null) return [];
+    const d = item as Partial<CampaignDraft>;
+    if (typeof d.id !== 'string' || typeof d.name !== 'string' || !Array.isArray(d.missions)) {
+      return [];
+    }
+    return [
+      {
+        id: d.id,
+        name: d.name,
+        description: typeof d.description === 'string' ? d.description : '',
+        author: typeof d.author === 'string' ? d.author : '',
+        missions: d.missions.filter((m): m is string => typeof m === 'string'),
+      },
+    ];
+  });
+}
+
+export function loadDrafts(storage: Pick<Storage, 'getItem'> | null | undefined): CampaignDraft[] {
+  try {
+    return parseDrafts(storage?.getItem(DRAFTS_KEY) ?? null);
+  } catch {
+    return [];
+  }
+}
+
+/** Las guarda; si el navegador no deja, lanza el error para decirlo. */
+export function saveDrafts(
+  storage: Pick<Storage, 'setItem'> | null | undefined,
+  drafts: readonly CampaignDraft[],
+): void {
+  if (!storage) throw new Error('este navegador no deja guardar campañas');
+  storage.setItem(DRAFTS_KEY, JSON.stringify(drafts));
+}
+
+/** Un id del nombre que no esté en `taken` (con -2, -3… si hace falta). */
+export function uniqueId(name: string, taken: ReadonlySet<string>, fallback: string): string {
+  const base =
+    fileSlug(name, fallback)
+      .slice(0, MAX_ID - 3)
+      .replace(/-+$/, '') || fallback;
+  let id = base;
+  for (let k = 2; taken.has(id); k++) id = `${base}-${k}`;
+  return id;
+}
+
+/** Una campaña nueva, sin misiones, al final de la lista. */
+export function addDraft(
+  drafts: readonly CampaignDraft[],
+  name: string,
+): { drafts: CampaignDraft[]; draft: CampaignDraft } {
+  const id = uniqueId(name, new Set(drafts.map((d) => d.id)), 'campana');
+  const draft: CampaignDraft = { id, name, description: '', author: '', missions: [] };
+  return { drafts: [...drafts, draft], draft };
+}
+
+/** Cambia el nombre, la descripción o el autor. */
+export function updateDraft(
+  drafts: readonly CampaignDraft[],
+  id: string,
+  patch: Partial<Pick<CampaignDraft, 'name' | 'description' | 'author'>>,
+): CampaignDraft[] {
+  return drafts.map((d) => (d.id === id ? { ...d, ...patch } : d));
+}
+
+export function removeDraft(drafts: readonly CampaignDraft[], id: string): CampaignDraft[] {
+  return drafts.filter((d) => d.id !== id);
+}
+
+/** Cambia las misiones de una campaña. */
+export function setMissions(
+  drafts: readonly CampaignDraft[],
+  id: string,
+  change: (missions: string[]) => string[],
+): CampaignDraft[] {
+  return drafts.map((d) => (d.id === id ? { ...d, missions: change([...d.missions]) } : d));
+}
+
+/** Añade un mapa al final (si ya está, no: cada mapa va una vez). */
+export function addMission(missions: string[], mapId: string): string[] {
+  return missions.includes(mapId) ? missions : [...missions, mapId];
+}
+
+/** Mueve la misión `index` un puesto arriba (-1) o abajo (+1); en los bordes, nada. */
+export function moveMission(missions: string[], index: number, delta: -1 | 1): string[] {
+  const to = index + delta;
+  if (index < 0 || index >= missions.length || to < 0 || to >= missions.length) return missions;
+  const next = [...missions];
+  [next[index], next[to]] = [next[to]!, next[index]!];
+  return next;
+}
+
+export function removeMission(missions: string[], index: number): string[] {
+  return missions.filter((_, k) => k !== index);
+}
+
+/** Un mapa guardado del editor tal como lo pide la campaña: su nombre y su JSON. */
+export interface DraftMap {
+  name: string;
+  map: unknown;
+}
+
+/**
+ * La campaña en su formato, con sus mapas por id (del nombre de cada mapa, sin
+ * repetir), lista para comprobarla, jugarla o exportarla. Su id sale de su
+ * nombre, y los de los mapas del suyo: son los que guarda el progreso, así que
+ * cambiar un nombre empieza ese progreso de cero.
+ */
+export function buildCampaign(
+  draft: CampaignDraft,
+  maps: readonly DraftMap[],
+): { campaign: Record<string, unknown>; maps: Record<string, unknown> } {
+  const ids = new Set<string>();
+  const byId: Record<string, unknown> = {};
+  const nodes = maps.map((m) => {
+    const id = uniqueId(m.name, ids, 'mision');
+    ids.add(id);
+    byId[id] = m.map;
+    return { type: 'mision', map: id };
+  });
+  return {
+    campaign: {
+      format: CAMPAIGN_FORMAT,
+      version: CAMPAIGN_VERSION,
+      id: uniqueId(draft.name, new Set(), 'campana'),
+      name: draft.name,
+      description: draft.description,
+      author: draft.author,
+      nodes,
+    },
+    maps: byId,
+  };
+}

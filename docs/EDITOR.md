@@ -201,6 +201,19 @@ Para ver si funcionan, **"▶ Probar"**: los triggers saltan en la partida igual
 2. Si no, se abre la portada con **"Toca para probar el mapa"**. Al tocar empieza la partida. Juegas con el primer jugador y los demás llevan la IA que les hayas puesto en "Jugadores y misión". Si el mapa tiene objetivos, es una misión: sale su pantalla al empezar, los objetivos en el menú y su final.
 3. Para volver, **"Volver al editor"** en el menú de la partida (pausa) o en la pantalla del final. El mapa sigue como estaba, también lo que no estaba guardado.
 
+## Campañas
+
+Una **campaña** son tus misiones en orden: en el juego, cada una se abre al ganar la anterior (formato en `docs/MAP_FORMAT.md`, "Campañas"). Se hacen en Archivo → **Campañas…**:
+
+1. **Nueva** empieza una. Arriba se elige con cuál trabajar; se le pone **Nombre**, **Autor** y **Descripción**, que es lo que enseña el menú de campaña del juego.
+2. **Misiones, en orden:** "Añadir misión" pone al final un mapa guardado (Archivo → Guardar: solo los guardados). Cada una se sube (↑), se baja (↓) o se quita (✕); un mapa va una vez. Las cinemáticas de antes y después de cada misión se ponen en su mapa, con triggers "al empezar" y "al acabar la partida".
+3. **▶ Jugar la campaña** la juega en la partida desde la primera, y "▶ Desde aquí" desde esa misión. Al ganar, "Siguiente misión" sigue con la próxima; "Volver al editor" (en la pausa o en el final) vuelve con el mapa que tenías abierto, tal como estaba. Si algún mapa tiene problemas, dice cuáles y en qué misión antes de jugar.
+4. **Exportar paquete (ZIP)** descarga la campaña entera: `campana.json`, sus mapas en `mapas/` y las voces y retratos de todos (de este navegador o del juego; si falta alguno, lo dice). **Importar paquete…** la trae a otro navegador: sus mapas se guardan como tuyos y sus voces y retratos en el navegador.
+
+- El id de la campaña (el que va en la dirección y en el progreso) sale de su nombre, y el de cada misión del nombre de su mapa: si cambias un nombre, el progreso de esa campaña o misión empieza de cero.
+- Las campañas se guardan en este navegador. Para que salgan en el juego para todos, el paquete se mete en `src/data/campaigns/` (ver la guía de la herramienta de campañas cuando esté).
+- Borrar una campaña no borra sus mapas.
+
 ## Moverse
 
 | Acción | Cómo |

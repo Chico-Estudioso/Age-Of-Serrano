@@ -1,7 +1,7 @@
 import './style.css';
 import { keepAudioAlive, unlockAudio } from './audio/unlock';
 import { browserStorage } from './audio/volume';
-import type { LoadedCampaign } from './data/campaign-format';
+import { type LoadedCampaign, parseCampaign } from './data/campaign-format';
 import { type MapFile, MapError, parseMap } from './data/map-format';
 import {
   type CampaignChoice,
@@ -12,7 +12,13 @@ import {
   loadProgress,
   nodeStates,
 } from './game/campaign';
-import { previewMap, readEditorTest, sessionStore, wantsTest } from './game/editor-test';
+import {
+  previewMap,
+  readCampaignTest,
+  readEditorTest,
+  sessionStore,
+  wantsTest,
+} from './game/editor-test';
 import { openIndexedDbSaves } from './game/idb-saves';
 import { parseSaveFile } from './game/save-file';
 import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
@@ -90,7 +96,7 @@ if (wantsTest(location.search)) {
 }
 
 // `?campana=<id>&mision=<n>` (lo ponen el menú de campaña y "Siguiente misión"): esa misión.
-let campaign: { loaded: LoadedCampaign; index: number } | null = null;
+let campaign: { loaded: LoadedCampaign; index: number; test: boolean } | null = null;
 const campaignChoice = campaignFrom(location.search);
 if (campaignChoice && !wanted && !testMap) {
   campaign = campaignOf(campaignChoice);
@@ -102,11 +108,30 @@ if (campaignChoice && !wanted && !testMap) {
   }
 }
 
-/** La campaña del juego y la misión que se pide, si existen. */
-function campaignOf(choice: CampaignChoice): { loaded: LoadedCampaign; index: number } | null {
-  const loaded = gameCampaign(choice.campaign);
+/**
+ * La campaña y la misión que se piden, si existen: la que se está probando desde
+ * el editor (si es esa) o una del juego.
+ */
+function campaignOf(
+  choice: CampaignChoice,
+): { loaded: LoadedCampaign; index: number; test: boolean } | null {
+  let loaded: LoadedCampaign | null = null;
+  let test = false;
+  const tried = readCampaignTest(sessionStore());
+  if (tried) {
+    try {
+      const parsed = parseCampaign(tried.campaign, tried.maps);
+      if (parsed.campaign.id === choice.campaign) {
+        loaded = parsed;
+        test = true;
+      }
+    } catch {
+      // Si no vale, como si no hubiera: la del juego, si la hay.
+    }
+  }
+  loaded ??= gameCampaign(choice.campaign);
   return loaded && choice.index < loaded.campaign.nodes.length
-    ? { loaded, index: choice.index }
+    ? { loaded, index: choice.index, test }
     : null;
 }
 

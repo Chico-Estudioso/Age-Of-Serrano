@@ -7,6 +7,12 @@ import { makeZip, readZip, type ZipEntry } from './zip';
 /** El mapa dentro del paquete. Las voces van en `voces/` y los retratos en `retratos/`, como en `public/`. */
 export const PACKAGE_MAP = 'mapa.json';
 
+/** Las voces y retratos que usa un mapa: los de sus diálogos, sus cinemáticas y sus personajes. */
+export function missionMediaPaths(doc: MapFile): string[] {
+  const lines = [...doc.dialogs, ...doc.cinematics.map((c) => ({ lines: cinematicLines(c) }))];
+  return [...mediaPaths(lines, doc.characters)];
+}
+
 /**
  * Hace el paquete de una misión: el mapa y las voces y retratos que usen sus
  * diálogos y sus cinemáticas y que encuentre `find` (en el navegador o en el
@@ -20,9 +26,7 @@ export async function buildPackage(
   const json = new TextEncoder().encode(`${JSON.stringify(doc, null, 2)}\n`);
   const entries: ZipEntry[] = [{ name: PACKAGE_MAP, data: json }];
   const missing: string[] = [];
-  // Las líneas de los diálogos y las de las cinemáticas.
-  const lines = [...doc.dialogs, ...doc.cinematics.map((c) => ({ lines: cinematicLines(c) }))];
-  for (const path of mediaPaths(lines, doc.characters)) {
+  for (const path of missionMediaPaths(doc)) {
     const data = await find(path);
     if (data && looksLike(path, data)) entries.push({ name: path, data });
     else missing.push(path);
