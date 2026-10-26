@@ -23,8 +23,11 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 | Tocar unos cimientos propios con aldeanos seleccionados | Ayudar a construirlos |
 | Tocar una granja propia con aldeanos seleccionados | Cultivarla (uno por granja) |
 | Con un edificio que entrena elegido, botón "Reunión" (V) y tocar el mapa | Punto de reunión: las unidades nuevas van allí (sobre un recurso, se ponen a recogerlo) |
+| Mantener pulsado un botón de la botonera, un recurso de la barra de arriba o algo del panel de selección | Ver su ayuda (lo que cuesta, lo que hace o por qué no se puede todavía) en un bocadillo encima; al soltar no se pulsa |
 
 Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero, granja, muelle, cuartel). El muelle va en el agua pegado a la orilla y entrena barcos pesqueros y galeras. Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
+
+El navegador no se mete por medio: pellizcar no amplía la página (solo el mapa), mantener pulsado no saca el menú del sistema ni selecciona texto y el doble toque no hace zoom.
 
 Botones grandes (al menos 44 puntos) siempre a mano:
 

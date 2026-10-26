@@ -6,6 +6,7 @@ import {
   type QueueItemView,
   type SelectionView,
 } from '../game/hud-model';
+import { TouchHelp } from './touch-help';
 
 export interface HudCallbacks {
   /** Se ha pulsado un botón de la botonera. */
@@ -63,6 +64,11 @@ export class Hud {
       grid.append(button);
     }
     root.append(this.resources, this.selection, this.hint, grid);
+    // Con el dedo, mantener pulsado enseña la ayuda (lo que cuesta, por qué no se puede…).
+    const help = new TouchHelp();
+    help.watch(this.resources);
+    help.watch(this.selection);
+    help.watch(grid);
   }
 
   set visible(value: boolean) {
@@ -200,14 +206,17 @@ export class Hud {
     commands.forEach((command, slot) => {
       const button = this.buttons[slot]!;
       button.replaceChildren();
-      button.disabled = !command?.enabled;
+      // La que no se puede usar no lleva `disabled`: así recibe el dedo y enseña por qué.
+      button.disabled = !command;
       button.classList.toggle('hud-command-empty', !command);
       if (!command) {
         button.removeAttribute('title');
         button.removeAttribute('aria-keyshortcuts');
+        button.removeAttribute('aria-disabled');
         button.setAttribute('aria-hidden', 'true');
         return;
       }
+      button.setAttribute('aria-disabled', String(!command.enabled));
       button.removeAttribute('aria-hidden');
       button.setAttribute('aria-keyshortcuts', command.key);
       const state = command.enabled ? '' : ' (todavía no disponible)';
