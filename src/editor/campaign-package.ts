@@ -1,6 +1,6 @@
 // Con la extensión: tools/campaigns/install.ts lo usa desde Node.
 import type { MapFile } from '../data/map-format';
-import { isMediaPath, looksLike } from '../game/media-paths.ts';
+import { isMediaPath, looksLike, mediaFile } from '../game/media-paths.ts';
 import { makeZip, readZip, type ZipEntry } from './zip.ts';
 
 /** El guion de la campaña dentro del paquete; sus mapas van en `mapas/<id>.json`. */
@@ -27,7 +27,8 @@ export async function buildCampaignPackage(
   const paths = new Set(Object.values(maps).flatMap((map) => mediaPaths(map)));
   for (const path of paths) {
     const data = await find(path);
-    if (data && looksLike(path, data)) entries.push({ name: path, data });
+    const name = data && mediaFile(path, data);
+    if (data && name) entries.push({ name, data });
     else missing.push(path);
   }
   return { zip: makeZip(entries), missing };

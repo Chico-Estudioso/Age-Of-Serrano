@@ -116,7 +116,7 @@ En el panel **"Jugadores y misión"**, los apartados **Personajes** y **Diálogo
   - **quién** la dice;
   - el **texto**;
   - la **voz**: el nombre de su archivo de audio. Vacía, la línea sale solo con el subtítulo. Gris, el nombre que se le sugiere;
-  - **● Grabar**, **Subir** (una voz ya en `.m4a`), **▶** para escucharla y **Quitar línea**.
+  - **● Grabar**, **Subir** (una voz en cualquier formato de audio), **▶** para escucharla y **Quitar línea**.
   - **"Añadir línea"** pone otra al final, del mismo personaje que la última.
 - Para que salga un diálogo, un trigger con la acción **"Diálogo"** (en "Haz"). Por ejemplo, "Al empezar" para la presentación, o "Entra en una región" para que hable un vigía.
 - Si se quita un personaje que habla en alguna línea, el aviso de abajo dice cuál hay que cambiar.
@@ -127,7 +127,7 @@ Las voces son opcionales: se puede escribir toda la misión y grabar después. E
 
 1. **Nombres:** **"Poner nombres de voz"** (debajo de los diálogos) pone a cada línea sin voz el nombre sugerido, `<mapa>-<diálogo>-<número>` (por ejemplo `mision-1-intro-01`), para que no se pisen entre misiones.
 2. **Guion:** **"Guion para grabar"** descarga un texto con cada línea, quién la dice y el archivo que le toca. Sirve para leerlo mientras se graba.
-3. **Grabar:** **● Grabar** en una línea graba con el micrófono del ordenador (el navegador pide permiso la primera vez) y **■ Parar** termina. Se descarga el archivo con el nombre de la línea, en el formato del navegador (`.webm` en Chrome, `.m4a` en Safari). También vale grabar con otro programa (Audacity, el móvil…) y poner al archivo el nombre de la línea.
+3. **Grabar:** **● Grabar** en una línea graba con el micrófono del ordenador (el navegador pide permiso la primera vez) y **■ Parar** termina. La voz queda guardada en este navegador, lista para la partida y el paquete, y además se descarga el original con el nombre de la línea, en el formato del navegador (`.webm` en Chrome, `.m4a` en Safari). También vale grabar con otro programa (Audacity, el móvil…) y subirla con **Subir**.
    - Consejos: un sitio sin eco, a un palmo del micrófono, y un segundo de silencio antes y después (se quita solo).
 4. **Comprimir:** se dejan las grabaciones en `art-source/voces/` (no se sube a git) y se ejecuta:
 
@@ -138,14 +138,14 @@ Las voces son opcionales: se puede escribir toda la misión y grabar después. E
    Deja cada una en `public/voces/<nombre>.m4a`: AAC mono a 64 kbit/s, con el volumen igualado y sin el silencio de los extremos (unos 8 KB por segundo). Las que ya están no se rehacen (`--force` para rehacerlas). Con `--map` (el JSON que exporta el editor, se puede repetir) dice qué líneas no tienen todavía su voz. Necesita [ffmpeg](https://ffmpeg.org/download.html) (en Windows, `winget install ffmpeg`; en macOS, `brew install ffmpeg`).
 5. **Ponerlas en la misión**, de una de estas dos formas:
    - **En el juego** (misiones que van con el juego): las de `public/voces/` se suben a git con la PR de la misión.
-   - **En el navegador** (sin tocar el repositorio): **Subir** en cada línea guarda su `.m4a` en este navegador. Para llevarla a otro, [el paquete](#paquete-de-misión).
+   - **En el navegador** (sin tocar el repositorio): **Subir** en cada línea guarda su voz en este navegador, **en cualquier formato que lea el navegador** (MP3, WAV, WebM, OGG, M4A…). Un `.m4a` se guarda tal cual; los demás se convierten a WAV (mono, sin el silencio de los extremos y con el volumen igualado), que suena en todas partes, también en el iPad. Así se graba en el ordenador y se escucha en el iPad: se lleva con [el paquete](#paquete-de-misión), sin volver a subirla desde él.
 6. **Escuchar:** **▶** en la línea la reproduce (la subida al navegador o, si no, la del juego, con `npm run dev`).
 
 ## Paquete de misión
 
 Un **paquete** es la misión en un solo `.zip`, con todo lo que necesita: sirve para pasársela a otra persona o llevarla a otro ordenador sin perder las voces.
 
-- **Exportar:** Archivo → **Exportar paquete (ZIP)**. Lleva `mapa.json` (el mismo que "Exportar JSON"), las voces de las líneas en `voces/` y los retratos dibujados en `retratos/`. Los toma de los subidos a este navegador o, si no, de los del juego. Si falta alguno, avisa: la misión va sin él (la línea sale con subtítulo, el personaje sin retrato).
+- **Exportar:** Archivo → **Exportar paquete (ZIP)**. Lleva `mapa.json` (el mismo que "Exportar JSON"), las voces de las líneas en `voces/` (`.m4a`, o `.wav` las convertidas en el editor) y los retratos dibujados en `retratos/`. Los toma de los subidos a este navegador o, si no, de los del juego. Si falta alguno, avisa: la misión va sin él (la línea sale con subtítulo, el personaje sin retrato).
 - **Importar:** Archivo → **Importar…** y el `.zip`. Abre el mapa y guarda sus voces y retratos en este navegador, donde los usa la partida (y "▶ Probar"). Si se rehízo el `.zip` con la carpeta dentro, vale igual; lo que no es del paquete se deja fuera y lo dice.
 - Las voces y retratos guardados en el navegador sirven para todos los mapas: una voz con el mismo nombre que una del juego la sustituye en ese navegador.
 
@@ -224,6 +224,7 @@ npm test
 
 - Deja el guion y los mapas en `src/data/campaigns/<id>/` (una carpeta por campaña; el juego toma todas las que haya) y las voces y retratos en `public/voces/` y `public/retratos/`.
 - Si ya hay una campaña con ese id, no la toca; con `--force` la cambia por la del paquete. Una voz o un retrato que ya esté y sea distinto no se pisa: lo dice.
+- Las voces en `.wav` (las convertidas en el editor) se pasan a `.m4a` con ffmpeg, como hace `tools/voices/compress.ts`: en el juego todas van en AAC.
 - `npm test` comprueba que la campaña y todos sus mapas son válidos. Después, con una PR como siempre, sale en el menú de campaña del juego publicado.
 - Borrar una campaña no borra sus mapas.
 

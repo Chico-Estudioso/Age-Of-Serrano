@@ -1,4 +1,30 @@
 import { expect, test } from '@playwright/test';
+import { readZip } from '../src/editor/zip';
+
+/** Un WAV estéreo a 44 100 Hz: medio segundo de silencio, otro de pitido y otro de silencio. */
+function stereoWav(): Buffer {
+  const rate = 44_100;
+  const frames = rate * 1.5;
+  const wav = Buffer.alloc(44 + frames * 4);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + frames * 4, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(2, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 4, 28);
+  wav.writeUInt16LE(4, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(frames * 4, 40);
+  for (let k = rate / 2; k < rate; k++) {
+    const s = Math.round(8000 * Math.sin((2 * Math.PI * 440 * k) / rate));
+    wav.writeInt16LE(s, 44 + k * 4);
+    wav.writeInt16LE(s, 46 + k * 4);
+  }
+  return wav;
+}
 
 test.describe('editor de niveles', () => {
   test('en el iPad (táctil) no sale: es solo para escritorio', async ({ page }) => {
@@ -6,6 +32,42 @@ test.describe('editor de niveles', () => {
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Toca para empezar' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Editor de niveles' })).toBeHidden();
+  });
+
+  test('una voz en otro formato se guarda convertida, para que suene también en el iPad', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304');
+    await page.locator('.editor-bar').getByLabel('Nombre').fill('Otra voz');
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Diálogos' }).click();
+    await panel.getByRole('button', { name: 'Añadir diálogo' }).click();
+    await panel
+      .getByLabel('Subir la voz de la línea 1 del diálogo 1')
+      .setInputFiles({ name: 'grabacion.wav', mimeType: 'audio/wav', buffer: stereoWav() });
+    await expect(panel.getByLabel('Audio de la línea 1 del diálogo 1')).toHaveValue(
+      'otra-voz-dialogo-1-01',
+    );
+
+    await page.locator('.editor-menu summary').click();
+    const download = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Exportar paquete (ZIP)' }).click();
+    const file = await download;
+    const zip = Buffer.concat(await (await file.createReadStream()).toArray());
+    const voice = (await readZip(new Uint8Array(zip))).find(
+      (e) => e.name === 'voces/otra-voz-dialogo-1-01.wav',
+    );
+    expect(voice).toBeDefined();
+    const view = new DataView(voice!.data.buffer, voice!.data.byteOffset);
+    // Mono a 22 050 Hz, sin el silencio de los extremos: el pitido y una décima a cada lado.
+    expect(view.getUint16(22, true)).toBe(1);
+    expect(view.getUint32(24, true)).toBe(22_050);
+    const seconds = view.getUint32(40, true) / 2 / 22_050;
+    expect(seconds).toBeGreaterThan(0.6);
+    expect(seconds).toBeLessThan(0.8);
   });
 
   test('pinta terreno y agua, sube alturas y hace un mapa nuevo', async ({ page }) => {

@@ -1,6 +1,6 @@
 import { mediaPaths } from '../data/characters';
 import type { MapFile } from '../data/map-format';
-import { isMediaPath, looksLike } from '../game/media-store';
+import { isMediaPath, looksLike, mediaFile } from '../game/media-store';
 import { cinematicLines } from '../sim/cinematics';
 import { makeZip, readZip, type ZipEntry } from './zip';
 
@@ -28,7 +28,8 @@ export async function buildPackage(
   const missing: string[] = [];
   for (const path of missionMediaPaths(doc)) {
     const data = await find(path);
-    if (data && looksLike(path, data)) entries.push({ name: path, data });
+    const name = data && mediaFile(path, data);
+    if (data && name) entries.push({ name, data });
     else missing.push(path);
   }
   return { zip: makeZip(entries), missing };

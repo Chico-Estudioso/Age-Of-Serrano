@@ -21,7 +21,7 @@ import {
   sessionStore,
   testUrl,
 } from '../game/editor-test';
-import { type MediaStore, mediaType, openIndexedDbMedia } from '../game/media-store';
+import { type MediaStore, mediaKey, mediaType, openIndexedDbMedia } from '../game/media-store';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import type { PointerInput, WheelInput } from '../input/types';
@@ -667,7 +667,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       }
       for (const entry of pack.media) {
         await local?.put(
-          entry.name,
+          mediaKey(entry.name),
           new Blob([entry.data as BlobPart], { type: mediaType(entry.name) }),
         );
       }

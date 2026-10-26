@@ -2,7 +2,8 @@
  * Voces y retratos que no vienen con el juego: los de las misiones que se
  * importan en paquete y los que se suben en el editor. Se guardan en el
  * navegador con su ruta (`voces/<nombre>.m4a`, `retratos/<nombre>.png`), la
- * misma que tendrían en `public/`; la partida los busca aquí antes.
+ * misma que tendrían en `public/`; la partida los busca aquí antes. Una voz
+ * puede ser AAC o WAV (las convertidas en el editor): lo dice el tipo del archivo.
  */
 export interface MediaStore {
   get(path: string): Promise<Blob | null>;
@@ -12,11 +13,12 @@ export interface MediaStore {
 }
 
 // Las rutas y la comprobación del contenido, aparte: las usa también tools/campaigns/install.ts.
-export { isMediaPath, looksLike } from './media-paths.ts';
+export { isMediaPath, looksLike, mediaFile, mediaKey } from './media-paths.ts';
 
-/** El tipo para el navegador de cada ruta. */
+/** El tipo para el navegador de cada archivo. */
 export function mediaType(path: string): string {
-  return path.endsWith('.png') ? 'image/png' : 'audio/mp4';
+  if (path.endsWith('.png')) return 'image/png';
+  return path.endsWith('.wav') ? 'audio/wav' : 'audio/mp4';
 }
 
 /**
