@@ -9,7 +9,13 @@ import {
 import { buildingMaxHp, MAX_ARMOR } from '../sim/combat';
 import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
-import { hasRoomFor, researchProblem, trainProblem } from '../sim/production';
+import {
+  hasRoomFor,
+  raceTrains,
+  researchProblem,
+  trainable,
+  trainProblem,
+} from '../sim/production';
 import type { Rules } from '../sim/rules';
 import {
   armorBonus,
@@ -323,7 +329,8 @@ function buildingSlots(
   catalog: Catalog,
 ): (CommandView | null)[] {
   const building = buildings.find((b) => b.owner === viewer && b.built);
-  const trains = building ? (catalog.buildings[building.kind]?.trains ?? []) : [];
+  // Solo lo de la raza de quien mira (y lo que no es de ninguna, como el aldeano).
+  const trains = building ? trainable(world, rules, building) : [];
   const techs = building
     ? Object.values(catalog.techs).filter((t) => t.building === building.kind)
     : [];
@@ -356,7 +363,7 @@ function buildingSlots(
         key,
         id: `${RESEARCH_PREFIX}${tech.id}`,
         name: tech.name,
-        help: `investigar (${cost}, ${decimal.format(tech.researchTime)} s): ${effectsText(tech.effects, catalog)}${before}`,
+        help: `investigar (${cost}, ${decimal.format(tech.researchTime)} s): ${effectsText(tech.effects, catalog, world.players.find((p) => p.id === viewer)?.race)}${before}`,
         detail: cost,
         costs: costViews(tech.cost ?? {}, catalog),
         enabled: researchProblem(world, rules, viewer, building, tech.id) === null,
@@ -390,8 +397,14 @@ function ageButton(
   const age = catalog.ages.find((a) => a.id === next);
   if (!age || age.building !== building.kind) return null;
   const cost = costText(age.cost ?? {}, catalog);
+  const race = world.players.find((p) => p.id === viewer)?.race ?? '';
   const unlocks = [
-    ...Object.values(catalog.units),
+    // Las unidades que se entrenan en algún edificio, de su raza.
+    ...Object.values(catalog.units).filter(
+      (u) =>
+        raceTrains(rules, race, u.id) &&
+        Object.values(catalog.buildings).some((b) => b.trains.includes(u.id)),
+    ),
     ...Object.values(catalog.buildings),
     ...Object.values(catalog.techs),
   ]
@@ -412,11 +425,23 @@ function ageButton(
  * Lo que hace una tecnología, en pocas palabras: "recoger madera +15 %", "granjas
  * +20 %"… Si todos sus efectos son para las mismas unidades, se dicen una vez al
  * final: "ataque +10 %, armadura +5 % y equipo de bronce (soldado y lancero)".
+ * Con `race`, de las unidades solo se nombran las de esa raza.
  */
-export function effectsText(effects: readonly TechEffectType[], catalog: Catalog): string {
+export function effectsText(
+  effects: readonly TechEffectType[],
+  catalog: Catalog,
+  race?: string,
+): string {
   const percent = (multiply: number) => signed(Math.round((multiply - 1) * 100), ' %');
   const names = (units: readonly string[]) =>
-    andList(units.map((id) => kindName(catalog, id).toLowerCase()));
+    andList(
+      units
+        .filter(
+          (id) =>
+            race === undefined || !catalog.units[id]?.race || catalog.units[id]?.race === race,
+        )
+        .map((id) => kindName(catalog, id).toLowerCase()),
+    );
   const unitsOf = (effect: TechEffectType) => ('units' in effect ? effect.units : undefined);
   const shared = effects.length > 1 ? unitsOf(effects[0]!) : undefined;
   const together =

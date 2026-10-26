@@ -46,7 +46,10 @@ test.describe('misiones', () => {
     await expect(menu.getByRole('radio', { name: 'Fácil' })).toBeVisible();
     await menu.getByRole('radio', { name: 'Misión de ejemplo (misión)' }).check();
     await expect(menu.getByRole('radio', { name: 'Fácil' })).toBeHidden();
-    await expect(menu.getByText('el rival y lo que hay que hacer los pone el mapa')).toBeVisible();
+    await expect(menu.getByRole('group', { name: 'Tu raza' })).toBeHidden();
+    await expect(
+      menu.getByText('el rival, las razas y lo que hay que hacer los pone el mapa'),
+    ).toBeVisible();
     await press(menu.getByRole('button', { name: 'Empezar', exact: true }));
 
     const game = page.locator('#game');

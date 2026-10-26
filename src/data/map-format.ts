@@ -20,7 +20,7 @@ import { TEAMS } from './teams';
 z.config(z.locales.es());
 
 export const MAP_FORMAT = 'age-of-serrano/mapa';
-export const MAP_VERSION = 5;
+export const MAP_VERSION = 6;
 
 /** Migraciones del formato de mapa: MAP_MIGRATIONS[n] convierte de n a n + 1. */
 export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
@@ -32,6 +32,13 @@ export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
   3: (doc) => ({ ...doc, characters: [], dialogs: [] }),
   // v5: cinemáticas (Fase 6).
   4: (doc) => ({ ...doc, cinematics: [] }),
+  // v6: razas. En los mapas de antes todos jugaban con las tropas de los Sergones.
+  5: (doc) => ({
+    ...doc,
+    players: (Array.isArray(doc.players) ? doc.players : []).map((p: unknown) =>
+      typeof p === 'object' && p !== null ? { ...p, race: 'sergones' } : p,
+    ),
+  }),
 };
 
 const PlayerSchema = z.object({
@@ -45,6 +52,8 @@ const PlayerSchema = z.object({
     .enum(DIFFICULTIES as unknown as [Difficulty, ...Difficulty[]])
     .nullable()
     .default(null),
+  /** Su raza (id de src/data/races.json). */
+  race: z.string().min(1),
 });
 
 /** Zona rectangular con nombre: casillas enteras desde (x, y). */
@@ -514,6 +523,9 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
   for (const p of map.players) {
     if (!TEAMS.some((t) => t.id === p.team))
       problems.push(`Color de equipo desconocido: ${p.team}`);
+    if (!catalog.races.some((r) => r.id === p.race)) {
+      problems.push(`Jugador ${p.id}: raza desconocida "${p.race}"`);
+    }
     for (const id of Object.keys(p.resources ?? {})) {
       if (!catalog.resources.some((r) => r.id === id)) {
         problems.push(`Jugador ${p.id}: recurso desconocido "${id}"`);

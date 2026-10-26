@@ -107,6 +107,23 @@ describe('modelo del HUD', () => {
     });
   });
 
+  it('el cuartel enseña las tropas de la raza de quien mira', () => {
+    const w = world();
+    w.players[0]!.race = 'lohloboh';
+    w.players[0]!.techs.push('nueva-era');
+    placeBuilding(w, rules, { owner: 1, kind: 'cuartel', x: 0, y: 0 });
+    const barracks = w.buildings.at(-1)!.id;
+    const model = hudModel(w, CATALOG, rules, 1, [barracks], onlyStop);
+    expect(model.commands.slice(0, 4).map((c) => c?.name)).toEqual([
+      'Can',
+      'Colmillo Alto',
+      'Colmillar',
+      'Jinete de Caos',
+    ]);
+    // El equipo dice sus tropas, no las de las demás razas.
+    expect(model.commands[4]?.help).toContain('(can, colmillo alto y jinete de caos)');
+  });
+
   it('herido: la vida que le queda, redondeada hacia arriba; atacando, a quién', () => {
     const w = world();
     const unit = w.units[0]!;
@@ -252,7 +269,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (400 comida, 60 s): llegan Arquero, Jinete, Galera, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
+      help: 'avanzar de edad (400 comida, 60 s): llegan Pistolero, Jinete, Galera, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.

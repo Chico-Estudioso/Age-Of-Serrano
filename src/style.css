@@ -308,6 +308,7 @@ body.started .offline-ready {
 }
 
 .skirmish-choices[hidden],
+.skirmish-races[hidden],
 .skirmish-note[hidden] {
   display: none;
 }

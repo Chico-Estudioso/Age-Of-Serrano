@@ -151,8 +151,8 @@ function missionMap(overrides: Record<string, unknown> = {}): Record<string, unk
     terrain: Array.from({ length: 12 }, () => 'hhhhhhhhhhhh'),
     heights: Array.from({ length: 13 }, () => '1111111111111'),
     players: [
-      { id: 1, name: 'Jugador', team: 'azul' },
-      { id: 2, name: 'Rival', team: 'rojo', ai: 'facil' },
+      { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+      { id: 2, name: 'Rival', team: 'rojo', ai: 'facil', race: 'lohloboh' },
     ],
     units: [{ owner: 1, kind: 'soldado', x: 1.5, y: 1.5 }],
     buildings: [
@@ -550,6 +550,20 @@ describe('cinemáticas (versión 5)', () => {
 
   it('un mapa de la versión 4 se convierte sin cinemáticas', () => {
     expect(parseMap(missionMap({ version: 4 })).cinematics).toEqual([]);
+  });
+
+  it('razas (versión 6): los mapas de antes juegan con los Sergones; cada jugador con la suya', () => {
+    const old = parseMap(missionMap({ version: 5 }));
+    expect(old.players.map((p) => p.race)).toEqual(['sergones', 'sergones']);
+    const map = parseMap(missionMap());
+    expect(map.players.map((p) => p.race)).toEqual(['sergones', 'lohloboh']);
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.players.map((p) => p.race)).toEqual(['sergones', 'lohloboh']);
+    const players = [
+      { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+      { id: 2, name: 'Rival', team: 'rojo', race: 'elfos' },
+    ];
+    expect(() => parseMap(missionMap({ players }))).toThrow('Jugador 2: raza desconocida "elfos"');
   });
 
   const cinematic = (events: unknown[], actors: unknown[] = []) => ({

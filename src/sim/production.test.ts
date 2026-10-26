@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasRoomFor, MAX_QUEUE, trainProblem } from './production';
+import { hasRoomFor, MAX_QUEUE, trainable, trainProblem } from './production';
 import type { Rules } from './rules';
 import { placeNode } from './structures';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
@@ -69,6 +69,52 @@ const train = (n = 1): Command[] =>
     unit: 'aldeano',
   }));
 const food = (world: World) => world.players[0]!.resources.comida;
+
+describe('razas', () => {
+  it('cada jugador entrena las unidades de su raza y las que no son de ninguna', () => {
+    const villager = RULES.units.aldeano!;
+    const rules: Rules = {
+      ...RULES,
+      units: {
+        ...RULES.units,
+        humano: { id: 'humano', speed: 1, sight: 4, radius: 0.3, domain: 'land', race: 'humanos' },
+        lobo: { id: 'lobo', speed: 1, sight: 4, radius: 0.3, domain: 'land', race: 'lobos' },
+      },
+      buildings: {
+        ...RULES.buildings,
+        'centro-urbano': {
+          ...RULES.buildings!['centro-urbano']!,
+          trains: ['aldeano', 'humano', 'lobo'],
+        },
+      },
+      races: ['humanos', 'lobos'],
+    };
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(16, 16),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'lobos' },
+          // Sin raza, la primera.
+          { id: 2, name: 'Rival', team: 'rojo' },
+        ],
+        buildings: [
+          { owner: 1, kind: 'centro-urbano', x: 2, y: 2 },
+          { owner: 2, kind: 'centro-urbano', x: 10, y: 10 },
+        ],
+        fog: false,
+      },
+      rules,
+    );
+    expect(villager.race).toBeUndefined();
+    expect(world.players.map((p) => p.race)).toEqual(['lobos', 'humanos']);
+    const [mine, theirs] = world.buildings;
+    expect(trainable(world, rules, mine!)).toEqual(['aldeano', 'lobo']);
+    expect(trainable(world, rules, theirs!)).toEqual(['aldeano', 'humano']);
+    expect(trainProblem(world, rules, 1, mine!, 'humano')).toBe('aquí no se entrena');
+    expect(trainProblem(world, rules, 1, mine!, 'lobo')).toBeNull();
+  });
+});
 
 describe('producción con cola', () => {
   it('cobra al poner en la cola y la unidad sale junto al edificio al acabar', () => {

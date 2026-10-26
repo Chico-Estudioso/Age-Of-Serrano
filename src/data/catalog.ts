@@ -7,6 +7,7 @@ import rawCommands from './commands.json';
 import rawEconomy from './economy.json';
 import rawMaterials from './materials.json';
 import rawNodes from './nodes.json';
+import rawRaces from './races.json';
 import rawResources from './resources.json';
 import rawTechs from './technologies.json';
 import rawTerrains from './terrains.json';
@@ -45,6 +46,8 @@ export const UnitTypeSchema = z.object({
   id: z.string().min(1),
   /** Nombre visible en el juego (español). */
   name: z.string().min(1),
+  /** Raza que la entrena (id de races.json); sin ella, la entrenan todas (el aldeano). */
+  race: z.string().min(1).optional(),
   domain: z.enum(['land', 'water']),
   speed: z.number().positive().max(10),
   sight: z.number().positive().max(20),
@@ -137,8 +140,11 @@ export const BuildingTypeSchema = z.object({
   population: z.number().int().min(0).max(200).default(0),
   /** Recursos que se pueden dejar en él. */
   dropSite: z.array(z.string()).default([]),
-  /** Unidades que entrena, en el orden de la botonera (como mucho 12). */
-  trains: z.array(z.string()).max(12).default([]),
+  /**
+   * Unidades que entrena, en el orden de la botonera. Cada jugador ve las de su
+   * raza y las que no son de ninguna (como mucho 12).
+   */
+  trains: z.array(z.string()).default([]),
   /** Lo que cuesta construirlo, por id de recurso. */
   cost: z.record(z.string(), z.number().int().min(0)).optional(),
   /** Segundos que tarda un aldeano en construirlo; sin él, no se puede construir. */
@@ -244,6 +250,16 @@ export const TechEffectSchema = z.discriminatedUnion('type', [
     .strict(),
 ]);
 
+/** Una raza (src/data/races.json): cada jugador juega con una. */
+export const RaceSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones'),
+    name: z.string().min(1),
+    /** Lo que es, en pocas palabras ("Humanos"). */
+    description: z.string().min(1),
+  })
+  .strict();
+
 /**
  * Material del equipo (src/data/materials.json): el color con que se tiñe el
  * metal de las unidades que lo llevan (armas, escudos, cascos).
@@ -303,6 +319,7 @@ export type AgeType = z.infer<typeof AgeTypeSchema>;
 export type TechEffectType = z.infer<typeof TechEffectSchema>;
 export type Combat = z.infer<typeof CombatSchema>;
 export type Material = z.infer<typeof MaterialSchema>;
+export type Race = z.infer<typeof RaceSchema>;
 
 function unique<T>(items: T[], key: (item: T) => string): boolean {
   return new Set(items.map(key)).size === items.length;
@@ -340,6 +357,11 @@ const TechListSchema = z
   .array(TechTypeSchema)
   .refine((techs) => unique(techs, (t) => t.id), 'ids de tecnología repetidos');
 
+const RaceListSchema = z
+  .array(RaceSchema)
+  .min(1)
+  .refine((races) => unique(races, (r) => r.id), 'ids de raza repetidos');
+
 const MaterialListSchema = z
   .array(MaterialSchema)
   .refine((materials) => unique(materials, (m) => m.id), 'ids de material repetidos');
@@ -367,6 +389,8 @@ export interface Catalog {
   combat: Combat;
   /** Materiales del equipo, por id. */
   materials: Readonly<Record<string, Material>>;
+  /** En orden: la primera es la de quien no dice otra (los mapas de antes). */
+  races: readonly Race[];
 }
 
 /** Datos sin validar de cada archivo; lo que no se da es el del juego. */
@@ -382,6 +406,7 @@ export interface CatalogData {
   ages?: unknown;
   combat?: unknown;
   materials?: unknown;
+  races?: unknown;
 }
 
 export function buildCatalog(data: CatalogData = {}): Catalog {
@@ -397,6 +422,12 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
     const keys = unit.commands.map((id) => byId[id]!.key);
     if (new Set(keys).size !== keys.length) {
       throw new Error(`La unidad ${unit.id} tiene dos órdenes en la misma tecla`);
+    }
+  }
+  const raceList = RaceListSchema.parse(data.races ?? rawRaces);
+  for (const unit of unitList) {
+    if (unit.race && !raceList.some((r) => r.id === unit.race)) {
+      throw new Error(`La unidad ${unit.id} es de una raza que no existe: ${unit.race}`);
     }
   }
   const resourceList = ResourceListSchema.parse(data.resources ?? rawResources);
@@ -450,6 +481,15 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
       );
     }
   }
+  for (const building of buildingList) {
+    for (const race of raceList) {
+      if (trainedBy(building, unitList, race.id).length > COMMAND_KEYS.length) {
+        throw new Error(
+          `El edificio ${building.id} entrena más de ${COMMAND_KEYS.length} unidades para ${race.name}: no caben en su botonera`,
+        );
+      }
+    }
+  }
   for (const unit of unitList) {
     for (const id of unit.builds) {
       const building = buildingList.find((b) => b.id === id);
@@ -478,11 +518,16 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   checkCombat(combat, unitList, buildingList);
   const materialList = MaterialListSchema.parse(data.materials ?? rawMaterials);
   const techList = TechListSchema.parse(data.techs ?? rawTechs);
-  checkTechs(techList, unitList, buildingList, isResource, (id) =>
-    materialList.some((m) => m.id === id),
+  checkTechs(
+    techList,
+    unitList,
+    buildingList,
+    isResource,
+    (id) => materialList.some((m) => m.id === id),
+    raceList,
   );
   const ageList = AgeListSchema.parse(data.ages ?? rawAges);
-  checkAges(ageList, unitList, buildingList, techList, isResource);
+  checkAges(ageList, unitList, buildingList, techList, isResource, raceList);
   // Un mismo id no puede ser a la vez unidad, edificio, nodo, tecnología o edad: la
   // selección, los retratos y las colas de los edificios los mezclan.
   const kinds = [...unitList, ...buildingList, ...nodeList, ...techList, ...ageList].map(
@@ -506,6 +551,7 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
     ages: ageList,
     combat,
     materials: Object.fromEntries(materialList.map((m) => [m.id, m])),
+    races: raceList,
   };
 }
 
@@ -544,6 +590,7 @@ function checkAges(
   buildings: BuildingType[],
   techs: TechType[],
   isResource: (id: string) => boolean,
+  races: Race[],
 ): void {
   const [first, ...rest] = ages;
   if (first && (first.building || first.cost || first.researchTime)) {
@@ -558,7 +605,7 @@ function checkAges(
     if (!building) {
       throw new Error(`${where} se investiga en un edificio que no existe: ${age.building}`);
     }
-    if (building.trains.length > AGE_SLOT) {
+    if (races.some((race) => trainedBy(building, units, race.id).length > AGE_SLOT)) {
       throw new Error(
         `El edificio ${building.id} avanza de edad y entrena más de ${AGE_SLOT} unidades: el botón de la edad va en la R`,
       );
@@ -587,6 +634,7 @@ function checkTechs(
   buildings: BuildingType[],
   isResource: (id: string) => boolean,
   isMaterial: (id: string) => boolean,
+  races: Race[],
 ): void {
   const byId = new Map(techs.map((t) => [t.id, t]));
   for (const tech of techs) {
@@ -625,7 +673,7 @@ function checkTechs(
   for (const building of buildings) {
     const count = techs.filter((t) => t.building === building.id).length;
     // Las unidades van en la fila de arriba y las tecnologías en las de abajo.
-    if (count > 0 && building.trains.length > 4) {
+    if (count > 0 && races.some((race) => trainedBy(building, units, race.id).length > 4)) {
       throw new Error(
         `El edificio ${building.id} investiga y entrena más de 4 unidades: no caben en la fila de arriba`,
       );
@@ -648,6 +696,18 @@ function checkTechs(
     state.set(id, 'done');
   };
   for (const tech of techs) visit(tech.id, []);
+}
+
+/** Lo que entrena un edificio para un jugador de esa raza: lo suyo y lo que no es de ninguna. */
+export function trainedBy(
+  building: Pick<BuildingType, 'trains'>,
+  units: readonly Pick<UnitType, 'id' | 'race'>[],
+  race: string,
+): string[] {
+  return building.trains.filter((id) => {
+    const unit = units.find((u) => u.id === id);
+    return !unit?.race || unit.race === race;
+  });
 }
 
 /** Catálogo del juego, validado al cargar. */
@@ -690,6 +750,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.trainTime ? { trainTime: u.trainTime } : {}),
           ...(u.builds.length > 0 ? { builds: u.builds } : {}),
           ...(u.age ? { age: u.age } : {}),
+          ...(u.race ? { race: u.race } : {}),
           ...(u.hp ? { hp: u.hp } : {}),
           ...(Object.keys(u.armor).length > 0 ? { armor: u.armor } : {}),
           ...(u.classes.length > 0 ? { classes: u.classes } : {}),
@@ -766,5 +827,6 @@ export function rulesFrom(catalog: Catalog): Rules {
       ]),
     ]),
     ages: catalog.ages.map((a) => ({ id: a.id })),
+    races: catalog.races.map((r) => r.id),
   };
 }

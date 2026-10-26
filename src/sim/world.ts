@@ -49,16 +49,19 @@ export interface Player {
   techs: string[];
   /** Si lo maneja la IA, con qué dificultad; null si es una persona. */
   ai: Difficulty | null;
+  /** Su raza (id de src/data/races.json): entrena las unidades de esa raza. */
+  race: string;
 }
 
 /**
- * Jugador al crear la partida; sin `resources`, empieza con los de las reglas, y
- * sin `techs`, sin nada investigado.
+ * Jugador al crear la partida; sin `resources`, empieza con los de las reglas;
+ * sin `techs`, sin nada investigado; y sin `race`, con la primera de las reglas.
  */
-export type PlayerSetup = Omit<Player, 'resources' | 'techs' | 'ai'> & {
+export type PlayerSetup = Omit<Player, 'resources' | 'techs' | 'ai' | 'race'> & {
   resources?: Record<string, number>;
   techs?: string[];
   ai?: Difficulty | null;
+  race?: string;
 };
 
 export interface Unit {
@@ -292,6 +295,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
       resources: { ...(p.resources ?? rules.economy?.startingResources ?? {}) },
       techs: [...(p.techs ?? [])],
       ai: p.ai ?? null,
+      race: p.race ?? rules.races?.[0] ?? '',
     })),
     units: [],
     buildings: [],

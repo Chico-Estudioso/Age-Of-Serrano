@@ -86,7 +86,7 @@ Los edificios y los recursos se centran en el ratón como al construir en la par
 El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con cinco apartados (cada uno se abre y se cierra pulsando en su título):
 
 - **Mapa:** la descripción, el autor y si hay niebla de guerra.
-- **Jugadores:** hasta ocho. De cada uno, su color, su nombre y con cuánto de cada recurso empieza (vacío es lo normal). El primero es **quien juega la misión**; a los demás se les puede poner una **IA** (fácil, normal o difícil) o dejarlos sin nadie. **Quitar** un jugador quita también sus unidades y edificios (pregunta antes si tiene algo).
+- **Jugadores:** hasta ocho. De cada uno, su color, su nombre, su **raza** (Sergones, Lohloboh, Querberos o Sevix: dice qué tropas entrena) y con cuánto de cada recurso empieza (vacío es lo normal). El primero es **quien juega la misión**; a los demás se les puede poner una **IA** (fácil, normal o difícil) o dejarlos sin nadie. **Quitar** un jugador quita también sus unidades y edificios (pregunta antes si tiene algo).
 - **Regiones:** zonas del mapa con nombre, para los objetivos de llegar (y, más adelante, para los eventos). Se dibujan con la herramienta **Región** (R): se arrastra sobre el mapa de una esquina a la otra y, al soltar, se escribe su nombre en el panel (Intro para terminar). Se ven en el mapa en amarillo con su nombre.
 - **Objetivos:** lo que hay que hacer para ganar. Se elige el tipo y **"Añadir objetivo"**:
 

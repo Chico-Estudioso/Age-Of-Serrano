@@ -2,7 +2,7 @@ import { buildProblem } from './construction';
 import { canAfford, populationCap, populationUsed } from './economy';
 import { farmTaken } from './gathering';
 import { isDefeated } from './outcome';
-import { MAX_QUEUE, researchProblem, trainProblem } from './production';
+import { MAX_QUEUE, raceTrains, researchProblem, trainable, trainProblem } from './production';
 import { distance, distanceToFootprint } from './reach';
 import type { BuildingRules, Rules } from './rules';
 import { buildingFootprint, footprintCenter, nodeFootprint, occupancy } from './structures';
@@ -136,9 +136,9 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
   };
   const villagers = units.filter((u) => isVillager(u.kind));
   const center =
-    buildings.find((b) => b.built && trains(rules, b).some(isVillager)) ??
-    buildings.find((b) => trains(rules, b).some(isVillager));
-  const villagerKind = center ? trains(rules, center).find(isVillager) : villagers[0]?.kind;
+    buildings.find((b) => b.built && trains(world, rules, b).some(isVillager)) ??
+    buildings.find((b) => trains(world, rules, b).some(isVillager));
+  const villagerKind = center ? trains(world, rules, center).find(isVillager) : villagers[0]?.kind;
   const home = center
     ? footprintCenter(buildingFootprint(rules, center))
     : (units[0] ?? { x: world.map.width / 2, y: world.map.height / 2 });
@@ -167,9 +167,9 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
   return plan.out;
 }
 
-/** Unidades que entrena un edificio. */
-function trains(rules: Rules, building: Building): readonly string[] {
-  return rules.buildings?.[building.kind]?.trains ?? [];
+/** Unidades que entrena un edificio para su dueño (las de su raza). */
+function trains(world: World, rules: Rules, building: Building): readonly string[] {
+  return trainable(world, rules, building);
 }
 
 function isMilitary(rules: Rules, kind: string): boolean {
@@ -266,7 +266,8 @@ function enemyTarget(world: World, rules: Rules, player: number, from: Point): P
     if (b.owner === player || b.owner === 0) continue;
     const c = footprintCenter(buildingFootprint(rules, b));
     // Los que entrenan (el centro, los cuarteles) antes que las casas.
-    const score = distance(c.x, c.y, from.x, from.y) - (trains(rules, b).length > 0 ? 20 : 0);
+    const score =
+      distance(c.x, c.y, from.x, from.y) - (trains(world, rules, b).length > 0 ? 20 : 0);
     if (score < bestScore) {
       bestScore = score;
       best = c;
@@ -348,7 +349,10 @@ function build(plan: Plan): void {
     // Un cuartel entrena militares de tierra (el muelle entrena barcos de guerra: no vale).
     const barracks = buildable.find((k) =>
       (kinds[k]?.trains ?? []).some(
-        (u) => isMilitary(rules, u) && rules.units[u]?.domain === 'land',
+        (u) =>
+          isMilitary(rules, u) &&
+          rules.units[u]?.domain === 'land' &&
+          raceTrains(rules, player.race, u),
       ),
     );
     const count = barracks ? plan.buildings.filter((b) => b.kind === barracks).length : 0;
@@ -472,7 +476,7 @@ function trainArmy(plan: Plan): void {
   for (const b of plan.buildings) army += b.queue.filter((k) => isMilitary(rules, k)).length;
   for (const b of plan.buildings) {
     if (!b.built || b === plan.center || b.queue.length >= Math.min(2, MAX_QUEUE)) continue;
-    const options = trains(rules, b).filter(
+    const options = trains(world, rules, b).filter(
       (k) =>
         isMilitary(rules, k) &&
         rules.units[k]?.domain === 'land' &&

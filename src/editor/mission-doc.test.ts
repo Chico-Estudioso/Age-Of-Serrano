@@ -33,7 +33,13 @@ function doc() {
 describe('jugadores del editor', () => {
   it('añade con el primer número y color libres, hasta ocho', () => {
     let map = addPlayer(doc());
-    expect(map.players[2]).toEqual({ id: 3, name: 'Jugador 3', team: 'amarillo', ai: null });
+    expect(map.players[2]).toEqual({
+      id: 3,
+      name: 'Jugador 3',
+      team: 'amarillo',
+      ai: null,
+      race: 'sergones',
+    });
     for (let k = 0; k < 10; k++) map = addPlayer(map);
     expect(map.players).toHaveLength(MAX_PLAYERS);
     expect(new Set(map.players.map((p) => p.team)).size).toBe(MAX_PLAYERS);
@@ -41,8 +47,19 @@ describe('jugadores del editor', () => {
   });
 
   it('cambia nombre, color e IA, y los recursos con los que empieza', () => {
-    let map = updatePlayer(doc(), 2, { name: 'Lobos', team: 'gris', ai: 'dificil' });
-    expect(map.players[1]).toEqual({ id: 2, name: 'Lobos', team: 'gris', ai: 'dificil' });
+    let map = updatePlayer(doc(), 2, {
+      name: 'Lobos',
+      team: 'gris',
+      ai: 'dificil',
+      race: 'lohloboh',
+    });
+    expect(map.players[1]).toEqual({
+      id: 2,
+      name: 'Lobos',
+      team: 'gris',
+      ai: 'dificil',
+      race: 'lohloboh',
+    });
     map = setStartingResource(map, 2, 'oro', 750.4);
     map = setStartingResource(map, 2, 'madera', 0);
     expect(map.players[1]?.resources).toEqual({ oro: 750, madera: 0 });

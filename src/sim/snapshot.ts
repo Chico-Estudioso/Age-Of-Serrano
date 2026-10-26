@@ -3,12 +3,17 @@ import { copyCinematic, type ScriptState } from './triggers';
 import type { UnitTask, World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 16;
+export const SNAPSHOT_VERSION = 17;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v17: razas. En las partidas de antes todos jugaban con las tropas de los Sergones.
+  16: (world) => ({
+    ...world,
+    players: (world.players as Doc[]).map((p) => ({ ...p, race: 'sergones' })),
+  }),
   // v16: cinemáticas. Los triggers de las partidas antiguas no tenían.
   15: (world) => {
     const script = world.script as Doc | null;

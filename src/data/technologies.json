@@ -5,9 +5,18 @@
     "building": "almacen",
     "age": "nueva-era",
     "icon": "madera",
-    "cost": { "comida": 100, "madera": 50 },
+    "cost": {
+      "comida": 100,
+      "madera": 50
+    },
     "researchTime": 25,
-    "effects": [{ "type": "gatherRate", "resource": "madera", "multiply": 1.15 }]
+    "effects": [
+      {
+        "type": "gatherRate",
+        "resource": "madera",
+        "multiply": 1.15
+      }
+    ]
   },
   {
     "id": "sierra-arco",
@@ -16,9 +25,18 @@
     "age": "etapa-serrana",
     "icon": "madera",
     "requires": ["hacha-doble"],
-    "cost": { "comida": 150, "madera": 100 },
+    "cost": {
+      "comida": 150,
+      "madera": 100
+    },
     "researchTime": 35,
-    "effects": [{ "type": "gatherRate", "resource": "madera", "multiply": 1.15 }]
+    "effects": [
+      {
+        "type": "gatherRate",
+        "resource": "madera",
+        "multiply": 1.15
+      }
+    ]
   },
   {
     "id": "pico-minero",
@@ -26,9 +44,18 @@
     "building": "almacen",
     "age": "nueva-era",
     "icon": "oro",
-    "cost": { "comida": 100, "madera": 75 },
+    "cost": {
+      "comida": 100,
+      "madera": 75
+    },
     "researchTime": 30,
-    "effects": [{ "type": "gatherRate", "resource": "oro", "multiply": 1.15 }]
+    "effects": [
+      {
+        "type": "gatherRate",
+        "resource": "oro",
+        "multiply": 1.15
+      }
+    ]
   },
   {
     "id": "arado",
@@ -36,9 +63,17 @@
     "building": "granero",
     "age": "nueva-era",
     "icon": "comida",
-    "cost": { "comida": 75, "madera": 100 },
+    "cost": {
+      "comida": 75,
+      "madera": 100
+    },
     "researchTime": 25,
-    "effects": [{ "type": "farmRate", "multiply": 1.2 }]
+    "effects": [
+      {
+        "type": "farmRate",
+        "multiply": 1.2
+      }
+    ]
   },
   {
     "id": "carretilla",
@@ -46,11 +81,22 @@
     "building": "centro-urbano",
     "age": "nueva-era",
     "icon": "poblacion",
-    "cost": { "comida": 175, "madera": 50 },
+    "cost": {
+      "comida": 175,
+      "madera": 50
+    },
     "researchTime": 45,
     "effects": [
-      { "type": "speed", "multiply": 1.1, "units": ["aldeano"] },
-      { "type": "carryCapacity", "add": 3, "units": ["aldeano"] }
+      {
+        "type": "speed",
+        "multiply": 1.1,
+        "units": ["aldeano"]
+      },
+      {
+        "type": "carryCapacity",
+        "add": 3,
+        "units": ["aldeano"]
+      }
     ]
   },
   {
@@ -58,12 +104,66 @@
     "name": "Equipo de bronce",
     "building": "cuartel",
     "age": "nueva-era",
-    "cost": { "comida": 100, "oro": 50 },
+    "cost": {
+      "comida": 100,
+      "oro": 50
+    },
     "researchTime": 40,
     "effects": [
-      { "type": "attack", "multiply": 1.1, "units": ["soldado", "lancero", "jinete"] },
-      { "type": "armor", "add": 0.05, "units": ["soldado", "lancero", "jinete"] },
-      { "type": "equipment", "material": "bronce", "units": ["soldado", "lancero", "jinete"] }
+      {
+        "type": "attack",
+        "multiply": 1.1,
+        "units": [
+          "soldado",
+          "lancero",
+          "jinete",
+          "can",
+          "colmillo-alto",
+          "jinete-de-caos",
+          "acolito-despertado",
+          "sangriento",
+          "portaplagas",
+          "sixseven",
+          "punta-asteroidal",
+          "ocno"
+        ]
+      },
+      {
+        "type": "armor",
+        "add": 0.05,
+        "units": [
+          "soldado",
+          "lancero",
+          "jinete",
+          "can",
+          "colmillo-alto",
+          "jinete-de-caos",
+          "acolito-despertado",
+          "sangriento",
+          "portaplagas",
+          "sixseven",
+          "punta-asteroidal",
+          "ocno"
+        ]
+      },
+      {
+        "type": "equipment",
+        "material": "bronce",
+        "units": [
+          "soldado",
+          "lancero",
+          "jinete",
+          "can",
+          "colmillo-alto",
+          "jinete-de-caos",
+          "acolito-despertado",
+          "sangriento",
+          "portaplagas",
+          "sixseven",
+          "punta-asteroidal",
+          "ocno"
+        ]
+      }
     ]
   },
   {
@@ -72,12 +172,66 @@
     "building": "cuartel",
     "age": "etapa-serrana",
     "requires": ["equipo-bronce"],
-    "cost": { "comida": 200, "oro": 125 },
+    "cost": {
+      "comida": 200,
+      "oro": 125
+    },
     "researchTime": 50,
     "effects": [
-      { "type": "attack", "multiply": 1.1, "units": ["soldado", "lancero", "jinete"] },
-      { "type": "armor", "add": 0.05, "units": ["soldado", "lancero", "jinete"] },
-      { "type": "equipment", "material": "plata", "units": ["soldado", "lancero", "jinete"] }
+      {
+        "type": "attack",
+        "multiply": 1.1,
+        "units": [
+          "soldado",
+          "lancero",
+          "jinete",
+          "can",
+          "colmillo-alto",
+          "jinete-de-caos",
+          "acolito-despertado",
+          "sangriento",
+          "portaplagas",
+          "sixseven",
+          "punta-asteroidal",
+          "ocno"
+        ]
+      },
+      {
+        "type": "armor",
+        "add": 0.05,
+        "units": [
+          "soldado",
+          "lancero",
+          "jinete",
+          "can",
+          "colmillo-alto",
+          "jinete-de-caos",
+          "acolito-despertado",
+          "sangriento",
+          "portaplagas",
+          "sixseven",
+          "punta-asteroidal",
+          "ocno"
+        ]
+      },
+      {
+        "type": "equipment",
+        "material": "plata",
+        "units": [
+          "soldado",
+          "lancero",
+          "jinete",
+          "can",
+          "colmillo-alto",
+          "jinete-de-caos",
+          "acolito-despertado",
+          "sangriento",
+          "portaplagas",
+          "sixseven",
+          "punta-asteroidal",
+          "ocno"
+        ]
+      }
     ]
   },
   {
@@ -86,12 +240,66 @@
     "building": "cuartel",
     "age": "futuro-arcano",
     "requires": ["equipo-plata"],
-    "cost": { "comida": 300, "oro": 250 },
+    "cost": {
+      "comida": 300,
+      "oro": 250
+    },
     "researchTime": 60,
     "effects": [
-      { "type": "attack", "multiply": 1.1, "units": ["soldado", "lancero", "jinete"] },
-      { "type": "armor", "add": 0.05, "units": ["soldado", "lancero", "jinete"] },
-      { "type": "equipment", "material": "oro", "units": ["soldado", "lancero", "jinete"] }
+      {
+        "type": "attack",
+        "multiply": 1.1,
+        "units": [
+          "soldado",
+          "lancero",
+          "jinete",
+          "can",
+          "colmillo-alto",
+          "jinete-de-caos",
+          "acolito-despertado",
+          "sangriento",
+          "portaplagas",
+          "sixseven",
+          "punta-asteroidal",
+          "ocno"
+        ]
+      },
+      {
+        "type": "armor",
+        "add": 0.05,
+        "units": [
+          "soldado",
+          "lancero",
+          "jinete",
+          "can",
+          "colmillo-alto",
+          "jinete-de-caos",
+          "acolito-despertado",
+          "sangriento",
+          "portaplagas",
+          "sixseven",
+          "punta-asteroidal",
+          "ocno"
+        ]
+      },
+      {
+        "type": "equipment",
+        "material": "oro",
+        "units": [
+          "soldado",
+          "lancero",
+          "jinete",
+          "can",
+          "colmillo-alto",
+          "jinete-de-caos",
+          "acolito-despertado",
+          "sangriento",
+          "portaplagas",
+          "sixseven",
+          "punta-asteroidal",
+          "ocno"
+        ]
+      }
     ]
   }
 ]

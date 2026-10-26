@@ -7,7 +7,7 @@ async function press(button: Locator) {
 }
 
 test.describe('escaramuza', () => {
-  test('el menú elige mapa aleatorio, tamaño, semilla y rival', async ({ page }) => {
+  test('el menú elige mapa aleatorio, tamaño, semilla, rival y razas', async ({ page }) => {
     await page.goto('/');
     await press(page.getByRole('button', { name: 'Escaramuza' }));
     const menu = page.getByRole('dialog', { name: 'Escaramuza' });
@@ -21,6 +21,14 @@ test.describe('escaramuza', () => {
     await size.check();
     await menu.getByRole('spinbutton', { name: 'Semilla' }).fill('7');
     await menu.getByRole('radio', { name: 'Fácil' }).check();
+    await menu
+      .getByRole('group', { name: 'Tu raza' })
+      .getByRole('radio', { name: 'Lohloboh (hombres lobo)' })
+      .check();
+    await menu
+      .getByRole('group', { name: 'Raza del rival' })
+      .getByRole('radio', { name: 'Sevix (extraterrestres)' })
+      .check();
     await press(menu.getByRole('button', { name: 'Empezar' }));
 
     await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
@@ -31,6 +39,8 @@ test.describe('escaramuza', () => {
       tamano: '64',
       semilla: '7',
       ia: 'facil',
+      raza: 'lohloboh',
+      'raza-rival': 'sevix',
     });
     // El jugador empieza con su centro urbano.
     await expect(page.locator('#game')).toHaveAttribute('data-buildings', '1');

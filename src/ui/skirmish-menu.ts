@@ -1,3 +1,4 @@
+import { CATALOG } from '../data/catalog';
 import { RANDOM_MAP, RANDOM_SIZES, type Skirmish } from '../game/skirmish';
 import type { Difficulty } from '../sim/ai';
 
@@ -17,13 +18,14 @@ const DIFFICULTY_NAMES: Record<Difficulty, string> = {
 
 /**
  * Menú de escaramuza de la portada: mapa (fijo o aleatorio, con tamaño y
- * semilla) y dificultad del rival. "Empezar" devuelve lo elegido.
+ * semilla), dificultad del rival y la raza de cada uno. "Empezar" devuelve lo elegido.
  */
 export class SkirmishMenu {
   private readonly dialog: HTMLDialogElement;
   private readonly seed: HTMLInputElement;
   private readonly randomOnly: HTMLElement;
   private readonly rival: HTMLElement;
+  private readonly races: HTMLElement;
   private readonly missionNote: HTMLElement;
   private readonly missions: ReadonlySet<string>;
 
@@ -88,9 +90,18 @@ export class SkirmishMenu {
       ],
       initial.ai ?? 'no',
     );
+    const raceOptions = CATALOG.races.map((r): [string, string] => [
+      r.id,
+      `${r.name} (${r.description.toLowerCase()})`,
+    ]);
+    this.races = element('div', 'skirmish-races');
+    this.races.append(
+      choices('Tu raza', 'raza', raceOptions, initial.race),
+      choices('Raza del rival', 'raza-rival', raceOptions, initial.rivalRace),
+    );
     this.missionNote = element('p', 'skirmish-note');
     this.missionNote.textContent =
-      'En una misión, el rival y lo que hay que hacer los pone el mapa.';
+      'En una misión, el rival, las razas y lo que hay que hacer los pone el mapa.';
 
     const start = button('Empezar');
     start.addEventListener('click', () => this.start());
@@ -99,7 +110,15 @@ export class SkirmishMenu {
     const actions = element('div', 'menu-actions');
     actions.append(start, cancel);
 
-    this.dialog.append(title, mapGroup, this.randomOnly, this.rival, this.missionNote, actions);
+    this.dialog.append(
+      title,
+      mapGroup,
+      this.randomOnly,
+      this.rival,
+      this.races,
+      this.missionNote,
+      actions,
+    );
     this.dialog.addEventListener('change', () => this.update());
     root.append(this.dialog);
     this.update();
@@ -109,11 +128,15 @@ export class SkirmishMenu {
     if (!this.dialog.open) this.dialog.showModal();
   }
 
-  /** El tamaño y la semilla solo cuentan para el mapa aleatorio; el rival, si no es una misión. */
+  /**
+   * El tamaño y la semilla solo cuentan para el mapa aleatorio; el rival y las
+   * razas, si no es una misión.
+   */
   private update(): void {
     const map = this.value('mapa');
     this.randomOnly.hidden = map !== RANDOM_MAP;
     this.rival.hidden = this.missions.has(map);
+    this.races.hidden = this.missions.has(map);
     this.missionNote.hidden = !this.missions.has(map);
   }
 
@@ -132,6 +155,8 @@ export class SkirmishMenu {
       size: Number(this.value('tamano')),
       seed: Number.isFinite(seed) ? Math.min(Math.max(seed, 0), 999_999) : 1,
       ai: ai === 'no' ? null : (ai as Difficulty),
+      race: this.value('raza'),
+      rivalRace: this.value('raza-rival'),
     });
   }
 }

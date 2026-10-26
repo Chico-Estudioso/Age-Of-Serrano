@@ -2,6 +2,7 @@
   {
     "id": "soldado",
     "name": "Soldado",
+    "race": "sergones",
     "domain": "land",
     "speed": 1.2,
     "sight": 5,
@@ -34,6 +35,7 @@
   {
     "id": "lancero",
     "name": "Lancero",
+    "race": "sergones",
     "domain": "land",
     "speed": 1.1,
     "sight": 5,
@@ -96,8 +98,42 @@
     }
   },
   {
+    "id": "pistolero",
+    "name": "Pistolero",
+    "race": "sergones",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 7,
+    "radius": 0.28,
+    "sprite": "arquero",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 35,
+      "oro": 25
+    },
+    "trainTime": 18,
+    "age": "nueva-era",
+    "hp": 45,
+    "armor": {
+      "corte": 0.05,
+      "perforacion": 0.3
+    },
+    "classes": ["arqueria"],
+    "attack": {
+      "damage": {
+        "perforacion": 6
+      },
+      "range": 5,
+      "reload": 2,
+      "bonus": {
+        "infanteria": 3
+      }
+    }
+  },
+  {
     "id": "jinete",
     "name": "Jinete",
+    "race": "sergones",
     "domain": "land",
     "speed": 2,
     "sight": 6,
@@ -188,6 +224,508 @@
   {
     "id": "galera",
     "name": "Galera",
+    "race": "sergones",
+    "domain": "water",
+    "speed": 1.5,
+    "sight": 7,
+    "radius": 0.55,
+    "sprite": "galera",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 90,
+      "oro": 40
+    },
+    "trainTime": 35,
+    "age": "nueva-era",
+    "hp": 160,
+    "armor": {
+      "corte": 0.25,
+      "perforacion": 0.45,
+      "aplastamiento": 0.1
+    },
+    "classes": ["barco"],
+    "attack": {
+      "damage": {
+        "perforacion": 6
+      },
+      "range": 5,
+      "reload": 2,
+      "bonus": {
+        "barco": 1.5
+      }
+    }
+  },
+  {
+    "id": "can",
+    "name": "Can",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 5,
+    "radius": 0.3,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 60,
+      "oro": 20
+    },
+    "trainTime": 18,
+    "hp": 60,
+    "armor": {
+      "corte": 0.25,
+      "perforacion": 0.15,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 7
+      },
+      "range": 0.25,
+      "reload": 1.5,
+      "bonus": {
+        "edificio": 1.5
+      }
+    }
+  },
+  {
+    "id": "colmillo-alto",
+    "name": "Colmillo Alto",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 5,
+    "radius": 0.3,
+    "sprite": "lancero",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 50,
+      "madera": 25
+    },
+    "trainTime": 16,
+    "hp": 55,
+    "armor": {
+      "corte": 0.2,
+      "perforacion": 0.1,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "perforacion": 5
+      },
+      "range": 0.35,
+      "reload": 1.5,
+      "bonus": {
+        "caballeria": 4
+      }
+    }
+  },
+  {
+    "id": "colmillar",
+    "name": "Colmillar",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 7,
+    "radius": 0.28,
+    "sprite": "arquero",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 35,
+      "oro": 25
+    },
+    "trainTime": 18,
+    "age": "nueva-era",
+    "hp": 45,
+    "armor": {
+      "corte": 0.05,
+      "perforacion": 0.3
+    },
+    "classes": ["arqueria"],
+    "attack": {
+      "damage": {
+        "perforacion": 6
+      },
+      "range": 5,
+      "reload": 2,
+      "bonus": {
+        "infanteria": 3
+      }
+    }
+  },
+  {
+    "id": "jinete-de-caos",
+    "name": "Jinete de Caos",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 2,
+    "sight": 6,
+    "radius": 0.45,
+    "sprite": "jinete",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 70,
+      "oro": 50
+    },
+    "trainTime": 24,
+    "age": "nueva-era",
+    "hp": 110,
+    "armor": {
+      "corte": 0.2,
+      "perforacion": 0.3,
+      "aplastamiento": 0.1
+    },
+    "classes": ["caballeria"],
+    "attack": {
+      "damage": {
+        "corte": 8
+      },
+      "range": 0.3,
+      "reload": 1.6,
+      "bonus": {
+        "arqueria": 2
+      }
+    }
+  },
+  {
+    "id": "barco-lohloboh",
+    "name": "Barco Lohloboh",
+    "race": "lohloboh",
+    "domain": "water",
+    "speed": 1.5,
+    "sight": 7,
+    "radius": 0.55,
+    "sprite": "galera",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 90,
+      "oro": 40
+    },
+    "trainTime": 35,
+    "age": "nueva-era",
+    "hp": 160,
+    "armor": {
+      "corte": 0.25,
+      "perforacion": 0.45,
+      "aplastamiento": 0.1
+    },
+    "classes": ["barco"],
+    "attack": {
+      "damage": {
+        "perforacion": 6
+      },
+      "range": 5,
+      "reload": 2,
+      "bonus": {
+        "barco": 1.5
+      }
+    }
+  },
+  {
+    "id": "acolito-despertado",
+    "name": "Acólito Despertado",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 5,
+    "radius": 0.3,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 60,
+      "oro": 20
+    },
+    "trainTime": 18,
+    "hp": 60,
+    "armor": {
+      "corte": 0.25,
+      "perforacion": 0.15,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 7
+      },
+      "range": 0.25,
+      "reload": 1.5,
+      "bonus": {
+        "edificio": 1.5
+      }
+    }
+  },
+  {
+    "id": "sangriento",
+    "name": "Sangriento",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 5,
+    "radius": 0.3,
+    "sprite": "lancero",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 50,
+      "madera": 25
+    },
+    "trainTime": 16,
+    "hp": 55,
+    "armor": {
+      "corte": 0.2,
+      "perforacion": 0.1,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "perforacion": 5
+      },
+      "range": 0.35,
+      "reload": 1.5,
+      "bonus": {
+        "caballeria": 4
+      }
+    }
+  },
+  {
+    "id": "blodpum",
+    "name": "BlodPum",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 7,
+    "radius": 0.28,
+    "sprite": "arquero",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 35,
+      "oro": 25
+    },
+    "trainTime": 18,
+    "age": "nueva-era",
+    "hp": 45,
+    "armor": {
+      "corte": 0.05,
+      "perforacion": 0.3
+    },
+    "classes": ["arqueria"],
+    "attack": {
+      "damage": {
+        "perforacion": 6
+      },
+      "range": 5,
+      "reload": 2,
+      "bonus": {
+        "infanteria": 3
+      }
+    }
+  },
+  {
+    "id": "portaplagas",
+    "name": "PortaPlagas",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 2,
+    "sight": 6,
+    "radius": 0.45,
+    "sprite": "jinete",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 70,
+      "oro": 50
+    },
+    "trainTime": 24,
+    "age": "nueva-era",
+    "hp": 110,
+    "armor": {
+      "corte": 0.2,
+      "perforacion": 0.3,
+      "aplastamiento": 0.1
+    },
+    "classes": ["caballeria"],
+    "attack": {
+      "damage": {
+        "corte": 8
+      },
+      "range": 0.3,
+      "reload": 1.6,
+      "bonus": {
+        "arqueria": 2
+      }
+    }
+  },
+  {
+    "id": "barco-querberos",
+    "name": "Barco Querberos",
+    "race": "querberos",
+    "domain": "water",
+    "speed": 1.5,
+    "sight": 7,
+    "radius": 0.55,
+    "sprite": "galera",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 90,
+      "oro": 40
+    },
+    "trainTime": 35,
+    "age": "nueva-era",
+    "hp": 160,
+    "armor": {
+      "corte": 0.25,
+      "perforacion": 0.45,
+      "aplastamiento": 0.1
+    },
+    "classes": ["barco"],
+    "attack": {
+      "damage": {
+        "perforacion": 6
+      },
+      "range": 5,
+      "reload": 2,
+      "bonus": {
+        "barco": 1.5
+      }
+    }
+  },
+  {
+    "id": "sixseven",
+    "name": "SixSeven",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 5,
+    "radius": 0.3,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 60,
+      "oro": 20
+    },
+    "trainTime": 18,
+    "hp": 60,
+    "armor": {
+      "corte": 0.25,
+      "perforacion": 0.15,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 7
+      },
+      "range": 0.25,
+      "reload": 1.5,
+      "bonus": {
+        "edificio": 1.5
+      }
+    }
+  },
+  {
+    "id": "punta-asteroidal",
+    "name": "Punta Asteroidal",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 5,
+    "radius": 0.3,
+    "sprite": "lancero",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 50,
+      "madera": 25
+    },
+    "trainTime": 16,
+    "hp": 55,
+    "armor": {
+      "corte": 0.2,
+      "perforacion": 0.1,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "perforacion": 5
+      },
+      "range": 0.35,
+      "reload": 1.5,
+      "bonus": {
+        "caballeria": 4
+      }
+    }
+  },
+  {
+    "id": "orbital",
+    "name": "Orbital",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 7,
+    "radius": 0.28,
+    "sprite": "arquero",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 35,
+      "oro": 25
+    },
+    "trainTime": 18,
+    "age": "nueva-era",
+    "hp": 45,
+    "armor": {
+      "corte": 0.05,
+      "perforacion": 0.3
+    },
+    "classes": ["arqueria"],
+    "attack": {
+      "damage": {
+        "perforacion": 6
+      },
+      "range": 5,
+      "reload": 2,
+      "bonus": {
+        "infanteria": 3
+      }
+    }
+  },
+  {
+    "id": "ocno",
+    "name": "OCNO",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 2,
+    "sight": 6,
+    "radius": 0.45,
+    "sprite": "jinete",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 70,
+      "oro": 50
+    },
+    "trainTime": 24,
+    "age": "nueva-era",
+    "hp": 110,
+    "armor": {
+      "corte": 0.2,
+      "perforacion": 0.3,
+      "aplastamiento": 0.1
+    },
+    "classes": ["caballeria"],
+    "attack": {
+      "damage": {
+        "corte": 8
+      },
+      "range": 0.3,
+      "reload": 1.6,
+      "bonus": {
+        "arqueria": 2
+      }
+    }
+  },
+  {
+    "id": "barco-sevix",
+    "name": "Barco Sevix",
+    "race": "sevix",
     "domain": "water",
     "speed": 1.5,
     "sight": 7,

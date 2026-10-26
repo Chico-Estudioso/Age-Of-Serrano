@@ -159,8 +159,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     // El primer jugador del mapa es quien juega; los demás, la IA (salvo en el modo de estrés).
     const viewerId = options.players[0]?.id ?? 1;
     const difficulty = stressCountFrom(location.search) > 0 ? null : choice.ai;
-    // En una misión, quién lleva la IA lo dice el propio mapa.
-    if (!options.mission) options.players = withAi(options.players, viewerId, difficulty);
+    // En una misión, quién lleva la IA y con qué raza lo dice el propio mapa.
+    if (!options.mission) {
+      options.players = withAi(options.players, viewerId, difficulty).map((p) => ({
+        ...p,
+        race: p.id === viewerId ? choice.race : choice.rivalRace,
+      }));
+    }
     created = createWorld(options, rules);
     mapInfo = { id: choice.map, name: skirmishMapName(choice, parsed.name) };
     if (options.mission) {
