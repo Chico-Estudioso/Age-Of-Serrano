@@ -110,7 +110,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Estructura de campaña + campaña de ejemplo (3 misiones): en el juego (formato, menú, progreso, "Siguiente misión" y la campaña de ejemplo), en el editor (Archivo → Campañas…: ordenar misiones, jugarla, exportar e importar el paquete) y `tools/campaigns/install.ts` para meter en el juego una exportada
 
 ## Fase 9: Aldea y respeto
-- [ ] Diseño aprobado (docs/VILLAGE_DESIGN.md)
+- [~] Diseño aprobado (docs/VILLAGE_DESIGN.md): propuesta escrita, con sus preguntas; a la espera de que el autor la apruebe
 - [ ] Modo aldea, mercado de abastecimiento, respeto persistente
 
 ## Fase 10: Endurecimiento para 1.0
