@@ -99,7 +99,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Lanzar cinemáticas al inicio/fin de nivel y por hitos (acción de trigger "cinemática" con cualquier evento, y evento "al acabar la partida"; la pantalla del final espera a que termine)
 
 ## Fase 7: Pulido táctil y PWA
-- [ ] Pulido táctil: zonas seguras, doble toque, mantener pulsado, botones grandes
+- [x] Pulido táctil: zonas seguras, doble toque, mantener pulsado (enseña la ayuda de los botones, también de los que no se pueden usar), botones grandes (un e2e mide todo lo que se toca en el perfil de iPad), el HUD también en vertical y sin zoom de la página al pellizcar
 - [x] Ajuste: esquema táctil alternativo (un dedo mueve la cámara; la caja, mantener pulsado y arrastrar), en el menú de la partida y recordado en el navegador
 - [x] PWA offline, caché versionada, exportar/importar partidas (archivo `.json` con versión; en el iPad, con el menú de compartir)
 - [ ] docs/IPAD_CHECKLIST.md
@@ -126,6 +126,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Audio tras el primer toque
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
+- [ ] Mantener pulsado un botón de la botonera: sale su ayuda encima y al soltar no se pulsa; pellizcar sobre la barra de recursos o el menú no amplía la página
 - [ ] Guardado e IndexedDB tras reiniciar: guardar en la PWA instalada, cerrarla del todo, abrirla otra vez y "Continuar partida"; y que las partidas sigan ahí pasados unos días
 - [ ] Instalación como PWA y modo offline: abrirla una vez con conexión, ver "funciona sin conexión" en la portada, poner el modo avión, cerrarla del todo y jugar (partida, escaramuza y misión con su voz)
 - [ ] Exportar una partida desde el menú (menú de compartir → "Guardar en Archivos"), borrarla e importarla en la portada desde Archivos; y el aviso de versión nueva al publicar otra

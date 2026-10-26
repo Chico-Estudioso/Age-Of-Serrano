@@ -103,10 +103,10 @@ export class GameMenu {
       importInput.value = '';
       if (file) void this.importFile(file);
     });
-    const importButton = button('Importar partida…');
+    const importButton = button('Importar partida…', 'menu-secondary');
     importButton.title = 'Una partida exportada (archivo .json)';
     importButton.addEventListener('click', () => importInput.click());
-    const backup = element('div', 'menu-actions');
+    const backup = element('div', 'menu-actions menu-backup');
     backup.append(importButton, importInput);
     backup.hidden = !callbacks.importSave;
     // Objetivos de la misión (se rellenan al abrir el menú).
@@ -271,7 +271,7 @@ export class GameMenu {
       item.append(text, load);
       const exportSave = this.callbacks.exportSave;
       if (exportSave) {
-        const copy = button('Exportar');
+        const copy = button('Exportar', 'menu-secondary');
         copy.title = 'Descargar la partida en un archivo (copia por si el navegador la borra)';
         copy.addEventListener('click', () => {
           exportSave(info.id).catch((error: unknown) =>

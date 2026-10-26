@@ -18,6 +18,8 @@ function byId<T extends HTMLElement>(id: string): T {
 }
 
 const body = document.body;
+// Safari amplía la página al pellizcar aunque el viewport lo prohíba; el juego tiene su propio zoom.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
 byId('version').textContent = __APP_VERSION__;
 // Ya está todo en el aparato: se puede jugar sin conexión.
 setupUpdatePrompt(byId('update'), () => {
