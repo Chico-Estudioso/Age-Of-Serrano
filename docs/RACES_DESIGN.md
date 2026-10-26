@@ -14,7 +14,7 @@ Ordena lo que el autor ha puesto en `docs/FAMILY_EASTER_EGGS.md` (héroes, tropa
 ## 2. Característica especial de cada raza
 
 **[Propuesta]** Una por raza, que se note en la partida y salga de su tema. Todas van por datos y se pueden equilibrar. Al lado, otra opción por si el autor prefiere esa.
-
+Está bien, pero deberíamos de barajar el tema de una segunda habilidad cuando se llegue a la 3ra edad en el juego y demás si?
 | Raza | Característica | Otra opción |
 |---|---|---|
 | **Sergones** (humanos) | **Oficio:** sus tecnologías cuestan un 20 % menos y se investigan un 20 % más rápido | **Constructores:** sus edificios tienen un 25 % más de vida y las murallas cuestan la mitad |
@@ -39,7 +39,7 @@ Hoy hay unas tropas humanas de prueba: soldado (infantería), lancero (contra ca
 **Tropas a distancia (del autor).** Una por raza, extra y barata, sin sustituir a ninguna: Pistolero, Colmillar, BlodPum y Orbital.
 
 - **[Propuesta]** Que estén en el cuartel desde el principio, en todas las partidas, desde la Nueva Era, como el arquero de ahora. Sin sesión iniciada no hay respeto, y en la escaramuza tampoco, así que si se desbloquean con él una raza se quedaría sin tropas a distancia. En los Sergones, el Pistolero ocuparía el sitio del arquero.
-
+Propuesta aceptada, que estén desde el principio, balancealo
 **Personajes del respeto (del autor).** Sustituyen a una tropa de su raza al entrenarla (`docs/VILLAGE_DESIGN.md`, apartado 6). **[Propuesta]** A cuál sustituye cada uno y cómo se ve:
 
 | Raza | Personaje | Qué hace (del autor) | Sustituye a **[Propuesta]** | Aspecto **[Propuesta]** |
@@ -48,7 +48,7 @@ Hoy hay unas tropas humanas de prueba: soldado (infantería), lancero (contra ca
 | Lohloboh | **Cerbero** | Menos vida, pero salen 3 por cada uno que entrenas | la infantería | Tres lobos pequeños y rápidos, con collar de pinchos |
 | Querberos | **AceiteQuePalma** | Demonio con una habilidad que rocía aceite en un área delante y ralentiza | la infantería | Demonio grande con un bidón a la espalda y una manguera |
 | Sevix | **MiloBético** | Perro grande verde y blanco con un ladrido que aturde | la caballería | Perro alienígena enorme a rayas verdes y blancas |
-
+Propuesta Aceptada
 ## 4. Héroes
 
 Cuatro por raza (del autor). Un héroe es único, más fuerte que una tropa normal y con habilidades.
@@ -79,9 +79,12 @@ Cuatro por raza (del autor). Un héroe es único, más fuerte que una tropa norm
 | Sevix | **TheHitano** | Roba vida y puede esconderse unos segundos en edificios enemigos | Pasiva: robo de vida. Activa: se mete en un edificio enemigo cercano y no se le puede atacar durante unos segundos |
 | Sevix | **Habitación** | Un 40 % más de daño a los edificios | Solo números: bonus contra la clase "edificio", que ya existe |
 
+Adelante con esto.
 ### Villanos
 
 Los villanos de la campaña son otros héroes que, en ciertos momentos, pueden cambiar de bando o pasar a ser jugables, como en Warcraft (del autor). Para eso, el editor tendrá una acción de trigger nueva, **"cambiar de bando"**: una unidad, o todas las de una región, pasan a otro jugador.
+
+pero tiene que ser para el editor algo totalmente libre si?
 
 ## 5. Mecánicas nuevas
 
@@ -135,15 +138,16 @@ Para la aldea y para el editor (del autor: "cuantas más mejor"). **[Propuesta]*
   - charca de Tritonman.
 - **Agua:** barca amarrada, boya y embarcadero pequeño.
 
+Lista aceptada
 ## 8. Voces
 
 **Ya se puede** subir un archivo de voz en vez de grabarlo: en el editor, en cada línea de diálogo, el botón **Subir** guarda la voz (`.m4a`, el formato de las notas de voz del iPhone) en el navegador, y la partida la usa. Con un MP3, un WAV u otro formato, `node tools/voices/compress.ts` (necesita ffmpeg) lo deja en `.m4a` para el juego (`docs/EDITOR.md`, "Grabar las voces").
 
 ## 9. Preguntas para el autor
 
-1. **Características de raza:** ¿la propuesta del apartado 2, la otra opción o una tuya?
-2. **Tropas a distancia:** ¿desde el principio en todas las partidas (propuesta), o solo desbloqueadas con respeto? En los Sergones, ¿el Pistolero sustituye al arquero de ahora?
-3. **Tropas de cada raza:** ¿te valen los cinco papeles del apartado 3? ¿Cómo se llaman las de Lohloboh, Querberos y Sevix? Si quieres, propongo nombres.
+1. **Características de raza:** ¿la propuesta del apartado 2, la otra opción o una tuya? Respondida ahi
+2. **Tropas a distancia:** ¿desde el principio en todas las partidas (propuesta), o solo desbloqueadas con respeto? En los Sergones, ¿el Pistolero sustituye al arquero de ahora? Respondida ahi
+3. **Tropas de cada raza:** ¿te valen los cinco papeles del apartado 3? ¿Cómo se llaman las de Lohloboh, Querberos y Sevix? Si quieres, propongo nombres. Te las he puesto en el prompt de la sesión
 4. **Personajes del respeto:** ¿a quién sustituye cada uno y cómo se ven (apartado 3)?
 5. **Héroes:** ¿uno por jugador al empezar, elegido en la escaramuza, y que se reviva en el centro urbano?
 6. **Titoh:** "se vuelve un hombre lobo rojo": ¿los Lohloboh se transforman (de humano a lobo al pelear) o son siempre lobos? Transformarse pide el doble de arte. ¿Titoh tiene además alguna habilidad?
