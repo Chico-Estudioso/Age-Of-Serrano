@@ -1,0 +1,127 @@
+/**
+ * Mete en el juego una campaña exportada del editor (Archivo → Campañas… →
+ * Exportar paquete): su guion y sus mapas van a `src/data/campaigns/<id>/` y
+ * sus voces y retratos a `public/voces/` y `public/retratos/`. Desde ahí sale en
+ * el menú de campaña para todos, también sin conexión.
+ *
+ * Uso: node tools/campaigns/install.ts <paquete.zip> [--force]
+ *
+ * - Con `--force` cambia una campaña que ya esté (si no, no la toca).
+ * - Una voz o un retrato que ya esté y sea distinto no se pisa: lo dice.
+ * - Después: `npm test` comprueba que la campaña y sus mapas son válidos.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { readCampaignPackage } from '../../src/editor/campaign-package.ts';
+
+const ROOT = join(import.meta.dirname, '../..');
+
+export interface InstallOptions {
+  /** Raíz del repositorio (en los tests, una carpeta temporal). */
+  root?: string;
+  /** Cambiar la campaña si ya está. */
+  force?: boolean;
+}
+
+export interface Installed {
+  id: string;
+  name: string;
+  folder: string;
+  missions: number;
+  /** Voces y retratos escritos en `public/`. */
+  media: string[];
+  /** Los que ya estaban, distintos, y no se han pisado. */
+  kept: string[];
+  /** Lo del paquete que no es de campaña. */
+  ignored: string[];
+}
+
+/** Instala el paquete; falla (con el motivo en español) si no es una campaña o ya está. */
+export async function installCampaign(
+  zip: Uint8Array,
+  { root = ROOT, force = false }: InstallOptions = {},
+): Promise<Installed> {
+  const pack = await readCampaignPackage(zip);
+  const campaign = (pack.campaign ?? {}) as {
+    format?: unknown;
+    id?: unknown;
+    name?: unknown;
+    nodes?: { map?: unknown }[];
+  };
+  if (campaign.format !== 'age-of-serrano/campana')
+    throw new Error('campana.json no es una campaña');
+  const id = campaign.id;
+  if (typeof id !== 'string' || !/^[a-z0-9-]{1,40}$/.test(id)) {
+    throw new Error('la campaña no tiene un id válido');
+  }
+  const nodes = Array.isArray(campaign.nodes) ? campaign.nodes : [];
+  const missing = nodes
+    .map((n) => n.map)
+    .filter((map) => typeof map !== 'string' || !(map in pack.maps));
+  if (nodes.length === 0 || missing.length > 0) {
+    throw new Error(`a la campaña le faltan mapas: ${missing.join(', ') || 'no tiene misiones'}`);
+  }
+  const folder = join(root, 'src/data/campaigns', id);
+  if (existsSync(folder)) {
+    if (!force) throw new Error(`ya hay una campaña "${id}" (con --force se cambia)`);
+    rmSync(folder, { recursive: true });
+  }
+  mkdirSync(folder, { recursive: true });
+  const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
+  writeFileSync(join(folder, 'campana.json'), json(pack.campaign));
+  for (const [map, data] of Object.entries(pack.maps)) {
+    writeFileSync(join(folder, `${map}.json`), json(data));
+  }
+  const media: string[] = [];
+  const kept: string[] = [];
+  for (const entry of pack.media) {
+    const target = join(root, 'public', entry.name);
+    if (existsSync(target)) {
+      if (!Buffer.from(readFileSync(target)).equals(Buffer.from(entry.data))) kept.push(entry.name);
+      continue;
+    }
+    mkdirSync(join(target, '..'), { recursive: true });
+    writeFileSync(target, entry.data);
+    media.push(entry.name);
+  }
+  return {
+    id,
+    name: typeof campaign.name === 'string' ? campaign.name : id,
+    folder,
+    missions: nodes.length,
+    media,
+    kept,
+    ignored: pack.ignored,
+  };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  const file = args.find((a) => !a.startsWith('--'));
+  if (!file) {
+    console.error('Uso: node tools/campaigns/install.ts <paquete.zip> [--force]');
+    process.exit(1);
+  }
+  try {
+    const done = await installCampaign(new Uint8Array(readFileSync(file)), {
+      force: args.includes('--force'),
+    });
+    // Con el mismo formato que el resto del repositorio.
+    spawnSync('npx', ['prettier', '--write', done.folder], { cwd: ROOT, stdio: 'ignore' });
+    const missions = `${done.missions} ${done.missions === 1 ? 'misión' : 'misiones'}`;
+    console.log(`Campaña instalada: ${done.name} (${missions}) en ${done.folder}`);
+    if (done.media.length > 0)
+      console.log(`Voces y retratos nuevos:\n- ${done.media.join('\n- ')}`);
+    if (done.kept.length > 0) {
+      console.log(`Ya estaban y son distintos (no se han cambiado):\n- ${done.kept.join('\n- ')}`);
+    }
+    if (done.ignored.length > 0)
+      console.log(`Se han dejado fuera:\n- ${done.ignored.join('\n- ')}`);
+    console.log('Ahora: npm test (comprueba la campaña) y npm run dev para jugarla.');
+  } catch (error) {
+    console.error(`No se ha podido instalar: ${error instanceof Error ? error.message : error}.`);
+    process.exit(1);
+  }
+}

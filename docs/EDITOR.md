@@ -211,7 +211,20 @@ Una **campaña** son tus misiones en orden: en el juego, cada una se abre al gan
 4. **Exportar paquete (ZIP)** descarga la campaña entera: `campana.json`, sus mapas en `mapas/` y las voces y retratos de todos (de este navegador o del juego; si falta alguno, lo dice). **Importar paquete…** la trae a otro navegador: sus mapas se guardan como tuyos y sus voces y retratos en el navegador.
 
 - El id de la campaña (el que va en la dirección y en el progreso) sale de su nombre, y el de cada misión del nombre de su mapa: si cambias un nombre, el progreso de esa campaña o misión empieza de cero.
-- Las campañas se guardan en este navegador. Para que salgan en el juego para todos, el paquete se mete en `src/data/campaigns/` (ver la guía de la herramienta de campañas cuando esté).
+- Las campañas se guardan en este navegador. Para que salgan en el juego para todos (también en el iPad y sin conexión), el paquete se mete en el repositorio con la herramienta de campañas (abajo).
+
+### Meter una campaña en el juego
+
+Con el paquete exportado (`mi-campana.zip`), en el repositorio:
+
+```
+node tools/campaigns/install.ts mi-campana.zip
+npm test
+```
+
+- Deja el guion y los mapas en `src/data/campaigns/<id>/` (una carpeta por campaña; el juego toma todas las que haya) y las voces y retratos en `public/voces/` y `public/retratos/`.
+- Si ya hay una campaña con ese id, no la toca; con `--force` la cambia por la del paquete. Una voz o un retrato que ya esté y sea distinto no se pisa: lo dice.
+- `npm test` comprueba que la campaña y todos sus mapas son válidos. Después, con una PR como siempre, sale en el menú de campaña del juego publicado.
 - Borrar una campaña no borra sus mapas.
 
 ## Moverse
