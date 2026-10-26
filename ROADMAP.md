@@ -146,7 +146,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
 ## Pendiente del autor
 - Qué tecnologías habrá en el árbol de cada raza (las ocho de ahora son de prueba: las cinco de economía y las tres de equipo del cuartel)
-- Cómo es cada raza (unidades, héroes, edificios): Sergones y Lohloboh antes de la Fase 4
+- Cómo es cada raza (unidades, héroes, edificios): Sergones y Lohloboh antes de la Fase 4. Propuesta con lo que ha puesto el autor (héroes, tropas a distancia, personajes del respeto, mascotas y decoraciones) y sus preguntas en docs/RACES_DESIGN.md
 - Guiños familiares y contenido con nombre propio: la lista entera, con dónde va cada cosa, en docs/FAMILY_EASTER_EGGS.md (héroes, personajes del respeto, decoraciones de la aldea, mascotas, retratos, voces, nombres de tecnologías…)
 - Aldea: cómo son las cuentas (las da el autor) y si la aldea se guarda en la nube (docs/VILLAGE_DESIGN.md, apartado 9)
 
