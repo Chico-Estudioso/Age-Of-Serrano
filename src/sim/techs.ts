@@ -1,5 +1,5 @@
 import type { Rules, TechEffect } from './rules';
-import { speedFactor } from './status';
+import { armorLoss, rageFactor, speedFactor } from './status';
 import type { Building, Unit, World } from './world';
 
 /**
@@ -66,22 +66,22 @@ export function unitSpeed(world: World, rules: Rules, unit: Unit): number {
   return speed;
 }
 
-/** Lo que se multiplica el daño de cada golpe de una unidad. */
+/** Lo que se multiplica el daño de cada golpe de una unidad (mejoras y furia). */
 export function attackMultiplier(world: World, rules: Rules, unit: Unit): number {
-  let multiply = 1;
+  let multiply = rageFactor(unit);
   for (const effect of effectsOf(world, rules, unit.owner)) {
     if (effect.type === 'attack' && appliesTo(effect, unit.kind)) multiply *= effect.multiply;
   }
   return multiply;
 }
 
-/** Lo que se suma a la armadura de una unidad contra cada tipo de daño. */
+/** Lo que se suma a la armadura de una unidad contra cada tipo de daño (resta sin armadura). */
 export function armorBonus(world: World, rules: Rules, unit: Unit): number {
   let add = 0;
   for (const effect of effectsOf(world, rules, unit.owner)) {
     if (effect.type === 'armor' && appliesTo(effect, unit.kind)) add += effect.add;
   }
-  return add;
+  return add - armorLoss(unit);
 }
 
 /**

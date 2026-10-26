@@ -34,6 +34,7 @@ Botones grandes (al menos 44 puntos) siempre a mano:
 - Grupos 1 a 4: mantener pulsado guarda la selección en el grupo, tocar lo selecciona y un doble toque centra la cámara en él.
 - Ejército: todas las unidades militares (sin los aldeanos).
 - Ocioso: el siguiente aldeano sin trabajo, con la cámara en él; el número dice cuántos hay. Atacar y mover y Parar están en la botonera: para atacar y mover, tocar el botón (A) y después el destino; las unidades van atacando a los enemigos que encuentran por el camino y siguen hasta allí.
+- Habilidades (los héroes): en la fila de arriba de la botonera (Q, W, E, R). Las de alrededor o sobre sí mismo se usan al tocar el botón; las que piden un aliado, un enemigo o un sitio esperan al siguiente toque. Mientras se recargan, el botón sale desactivado y dice cuánto falta.
 - Los grupos y el ejército van en una fila de botones encima del minimapa.
 - Panel de órdenes de la selección (construir, entrenar, habilidades…).
 
@@ -64,7 +65,7 @@ Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botoner
 
 Atajos de teclado:
 
-- El panel de órdenes es una cuadrícula de 4 x 3 botones y cada botón responde a la tecla de su posición: `Q W E R` / `A S D F` / `Z X C V`. Cada botón muestra su letra. Para cualquier unidad militar, `A` es atacar-mover (después, clic en el destino) y `S` parar; los aldeanos y los edificios usan la misma cuadrícula para construir y entrenar.
+- El panel de órdenes es una cuadrícula de 4 x 3 botones y cada botón responde a la tecla de su posición: `Q W E R` / `A S D F` / `Z X C V`. Cada botón muestra su letra. Para cualquier unidad militar, `A` es atacar-mover (después, clic en el destino) y `S` parar; las habilidades de los héroes van en `Q W E R` (las que piden objetivo, después clic en él); los aldeanos y los edificios usan la misma cuadrícula para construir y entrenar.
 
 | Tecla | Acción |
 |---|---|
@@ -72,7 +73,7 @@ Atajos de teclado:
 | Espacio | Centrar la cámara en la selección |
 | `.` | Siguiente aldeano ocioso |
 | `,` | Todo el ejército (sin los aldeanos) |
-| Esc | Dejar de colocar un edificio o de elegir el punto de reunión o el destino de atacar y mover; si no, deseleccionar. Con el menú abierto, cerrarlo |
+| Esc | Dejar de colocar un edificio o de elegir el punto de reunión, el destino de atacar y mover o el objetivo de una habilidad; si no, deseleccionar. Con el menú abierto, cerrarlo |
 | F10 | Abrir o cerrar el menú de la partida (pausa, guardar y cargar) |
 | Flechas | Mover la cámara (alternativa al ratón) |
 

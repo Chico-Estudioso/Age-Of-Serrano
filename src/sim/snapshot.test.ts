@@ -134,6 +134,23 @@ describe('guardar y cargar el estado', () => {
     step(world, RULES);
   });
 
+  it('una partida de la versión 18 se carga con las habilidades listas', () => {
+    const old = serializeWorld(newWorld()).world as unknown as Record<string, unknown>;
+    const units = (old.units as Record<string, unknown>[]).map((unit) => {
+      const copy = { ...unit };
+      delete copy.cooldowns;
+      return copy;
+    });
+    const v18 = {
+      format: 'age-of-serrano/partida',
+      version: 18,
+      world: { ...old, units },
+    } as unknown as WorldSnapshot;
+    const world = restoreWorld(v18);
+    expect(world.units.every((u) => Object.keys(u.cooldowns).length === 0)).toBe(true);
+    step(world, RULES);
+  });
+
   it('una partida de la versión 17 se carga sin golpes contados ni estados', () => {
     const old = serializeWorld(newWorld()).world as unknown as Record<string, unknown>;
     const units = (old.units as Record<string, unknown>[]).map((unit) => {

@@ -7,7 +7,7 @@ import { hasLineOfSight } from './path';
 import { approach, distance, distanceToFootprint, REACH } from './reach';
 import type { AttackRules, Rules } from './rules';
 import { buildingFootprint, footprintCenter, removeBuilding } from './structures';
-import { addEffect, isStunned } from './status';
+import { addEffect, canAttack, isHidden } from './status';
 import { armorBonus, attackMultiplier } from './techs';
 import { noteEvent } from './triggers';
 import { clampToMap } from './terrain';
@@ -52,7 +52,8 @@ export const MAX_ARMOR = 0.95;
 
 /**
  * Daño de un golpe: el de cada tipo, menos lo que para la armadura de ese tipo
- * (más `armorBonus`, de las mejoras del golpeado, hasta MAX_ARMOR), multiplicado
+ * (más `armorBonus`, de las mejoras del golpeado o menos si está sin armadura;
+ * entre 0 y MAX_ARMOR), multiplicado
  * por el mayor bonus del ataque contra las clases del objetivo y por `multiply`
  * (las mejoras del atacante).
  */
@@ -65,7 +66,8 @@ export function damageAgainst(
 ): number {
   let total = 0;
   for (const [type, amount] of Object.entries(attack.damage)) {
-    total += amount * (1 - Math.min(MAX_ARMOR, (armor?.[type] ?? 0) + armorBonus));
+    const stops = Math.max(0, Math.min(MAX_ARMOR, (armor?.[type] ?? 0) + armorBonus));
+    total += amount * (1 - stops);
   }
   let multiplier = 1;
   for (const c of classes ?? []) multiplier = Math.max(multiplier, attack.bonus?.[c] ?? 1);
@@ -146,8 +148,8 @@ export function updateCombat(world: World, rules: Rules): void {
   const ctx: Context = { world, rules, units, buildings, killed: false };
   for (const unit of world.units) {
     const type = rules.units[unit.kind];
-    // Aturdida, ni persigue ni pega ni busca enemigos.
-    if (!type?.attack || unit.owner === 0 || isStunned(unit)) continue;
+    // Aturdida, huyendo o escondida, ni persigue ni pega ni busca enemigos.
+    if (!type?.attack || unit.owner === 0 || !canAttack(unit)) continue;
     const task = unit.task;
     if (task?.type === 'attack') {
       fight(ctx, unit, task, type.attack);
@@ -432,7 +434,7 @@ function nearestEnemy(ctx: Context, unit: Unit, radius: number, buildings: boole
   for (const other of world.units) {
     if (!isEnemy(unit.owner, other.owner)) continue;
     const otherType = rules.units[other.kind];
-    if (!otherType?.hp || isDeadUnit(rules, other)) continue;
+    if (!otherType?.hp || isDeadUnit(rules, other) || isHidden(other)) continue;
     if (!ranged && otherType.domain !== type?.domain) continue;
     const dx = other.x - unit.x;
     const dy = other.y - unit.y;
@@ -474,7 +476,7 @@ function inRange(
 }
 
 /** Quita las unidades muertas y los edificios destruidos. */
-function removeDestroyed(world: World, rules: Rules): void {
+export function removeDestroyed(world: World, rules: Rules): void {
   for (let k = world.units.length - 1; k >= 0; k--) {
     const unit = world.units[k]!;
     if (!isDeadUnit(rules, unit)) continue;
@@ -490,7 +492,8 @@ function removeDestroyed(world: World, rules: Rules): void {
 
 function liveTarget(ctx: Context, id: number): Unit | Building | undefined {
   const unit = ctx.units.get(id);
-  if (unit) return isDeadUnit(ctx.rules, unit) ? undefined : unit;
+  // A una escondida no se le puede pegar: quien la perseguía busca otra cosa.
+  if (unit) return isDeadUnit(ctx.rules, unit) || isHidden(unit) ? undefined : unit;
   const building = ctx.buildings.get(id);
   if (!building || building.damage >= buildingMaxHp(ctx.rules, building)) return undefined;
   return building;

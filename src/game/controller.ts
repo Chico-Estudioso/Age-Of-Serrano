@@ -12,7 +12,11 @@ import {
 import { heightAt } from '../sim/terrain';
 import type { Point } from '../sim/world';
 import { ControlGroups, DOUBLE_RECALL_MS } from './control-groups';
+import { abilityOf, abilityProblem } from '../sim/abilities';
+import type { AbilityRules } from '../sim/rules';
+import { isHidden } from '../sim/status';
 import {
+  ABILITY_PREFIX,
   BUILD_PREFIX,
   CANCEL_COMMAND,
   PLACE_COMMAND,
@@ -70,9 +74,11 @@ export class Controller {
   placing: Placement | null = null;
   /**
    * Se está eligiendo un sitio del mapa: el punto de reunión de los edificios
-   * elegidos o adónde atacar y mover.
+   * elegidos, adónde atacar y mover, o a quién o dónde usar una habilidad.
    */
   targeting: TargetingState['kind'] | null = null;
+  /** La habilidad que se está apuntando (con `targeting` 'ability'). */
+  private targetAbility = '';
   /** La última acción fue con el dedo: cambia las instrucciones de colocar. */
   private touch = false;
 
@@ -138,6 +144,7 @@ export class Controller {
       commandId === PLACE_COMMAND ||
       commandId === CANCEL_COMMAND ||
       commandId === RALLY_COMMAND ||
+      commandId.startsWith(ABILITY_PREFIX) ||
       commandId.startsWith(TRAIN_PREFIX) ||
       commandId.startsWith(RESEARCH_PREFIX) ||
       commandId.startsWith(BUILD_PREFIX)
@@ -151,7 +158,9 @@ export class Controller {
     else if (commandId === CANCEL_COMMAND) this.cancelPlacing();
     else if (commandId === RALLY_COMMAND) this.startRally();
     else if (commandId === ATTACK_MOVE_COMMAND) this.startAttackMove();
-    else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
+    else if (commandId.startsWith(ABILITY_PREFIX)) {
+      this.startAbility(commandId.slice(ABILITY_PREFIX.length));
+    } else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
     else if (commandId.startsWith(RESEARCH_PREFIX)) {
       this.research(commandId.slice(RESEARCH_PREFIX.length));
     } else if (commandId.startsWith(BUILD_PREFIX)) {
@@ -310,7 +319,73 @@ export class Controller {
 
   /** Lo que el HUD necesita saber mientras se elige un sitio, o null. */
   targetingState(): TargetingState | null {
-    return this.targeting ? { kind: this.targeting, touch: this.touch } : null;
+    if (!this.targeting) return null;
+    return this.targeting === 'ability'
+      ? { kind: 'ability', touch: this.touch, ability: this.targetAbility }
+      : { kind: this.targeting, touch: this.touch };
+  }
+
+  /**
+   * Una habilidad de la selección: las que no piden objetivo se usan ya; las
+   * demás esperan al siguiente toque o clic (en una unidad o en el mapa).
+   */
+  startAbility(id: string): void {
+    const ability = this.abilityRules(id);
+    if (!ability) return;
+    if (['self', 'around', 'enemyBuilding'].includes(ability.target)) {
+      this.useAbility(id, {});
+      return;
+    }
+    this.targeting = 'ability';
+    this.targetAbility = id;
+  }
+
+  /** Usa la habilidad sobre lo tocado: una unidad propia, una enemiga o el sitio del mapa. */
+  abilityAt(sx: number, sy: number): void {
+    const ability = this.abilityRules(this.targetAbility);
+    if (!ability) return;
+    if (ability.target === 'point') {
+      const point = this.mapPointAt(sx, sy);
+      this.useAbility(this.targetAbility, point);
+      return;
+    }
+    const pick = ability.target === 'ally' ? this.ownUnitAt(sx, sy) : this.otherUnitAt(sx, sy);
+    if (pick) this.useAbility(this.targetAbility, { target: pick.id });
+  }
+
+  /**
+   * La manda con la primera elegida que pueda usarla así (lista y a su alcance);
+   * si ninguna puede, no pasa nada.
+   */
+  private useAbility(id: string, aim: { target?: number; x?: number; y?: number }): void {
+    const { world, rules } = this.session;
+    for (const unitId of this.ownSelected()) {
+      const command = {
+        type: 'ability' as const,
+        player: this.viewer,
+        unit: unitId,
+        ability: id,
+        ...aim,
+      };
+      if (abilityProblem(world, rules, command)) continue;
+      this.session.queue(command);
+      const at = aim.target ? world.units.find((u) => u.id === aim.target) : aim;
+      if (at?.x !== undefined && at.y !== undefined) {
+        this.markers.push({ x: at.x, y: at.y, age: 0 });
+      }
+      return;
+    }
+  }
+
+  /** Las reglas de la habilidad `id` de alguna unidad elegida. */
+  private abilityRules(id: string): AbilityRules | undefined {
+    const { world, rules } = this.session;
+    for (const unitId of this.ownSelected()) {
+      const unit = world.units.find((u) => u.id === unitId);
+      const ability = unit && abilityOf(rules, unit, id);
+      if (ability) return ability;
+    }
+    return undefined;
   }
 
   /**
@@ -342,6 +417,7 @@ export class Controller {
     switch (action.type) {
       case 'tap':
         if (this.targeting === 'attackMove') this.attackMoveAt(action.x, action.y);
+        else if (this.targeting === 'ability') this.abilityAt(action.x, action.y);
         else this.rallyAt(action.x, action.y);
         this.targeting = null;
         return true;
@@ -538,6 +614,9 @@ export class Controller {
     if (this.targeting === 'attackMove' && this.selectedAttackers().length === 0) {
       this.targeting = null;
     }
+    if (this.targeting === 'ability' && !this.abilityRules(this.targetAbility)) {
+      this.targeting = null;
+    }
   }
 
   /** Cómo se ven ahora las unidades: pies en píxeles de mundo y si el jugador las ve. */
@@ -552,7 +631,9 @@ export class Controller {
         wx: p.x,
         wy: p.y,
         depth: depthOf(u.x, u.y),
-        visible: u.owner === this.viewer || isVisibleTo(world, this.viewer, u.x, u.y),
+        // Una enemiga escondida (en un edificio) no se ve ni se puede tocar.
+        visible:
+          u.owner === this.viewer || (isVisibleTo(world, this.viewer, u.x, u.y) && !isHidden(u)),
       };
     });
   }

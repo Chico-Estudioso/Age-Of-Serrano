@@ -39,7 +39,44 @@ export interface UnitRules {
   attack?: AttackRules;
   /** Vida que recupera por segundo, sola. */
   regen?: number;
+  /** Habilidades que se usan con un botón (los héroes), en el orden de su botonera. */
+  abilities?: readonly AbilityRules[];
 }
+
+/**
+ * Una habilidad activa. A quién llega, según `target`:
+ * - `self`: a quien la usa;
+ * - `around`: a las unidades (aliadas o enemigas, `affects`) a `radius` casillas de quien la usa;
+ * - `ally` o `enemy`: a una unidad aliada o enemiga a `range` casillas o menos;
+ * - `point`: a las unidades (`affects`) a `radius` casillas de un punto a `range` o menos;
+ * - `enemyBuilding`: a quien la usa, con un edificio enemigo a `range` casillas o menos.
+ */
+export interface AbilityRules {
+  id: string;
+  /** Segundos hasta que se puede volver a usar. */
+  cooldown: number;
+  target: 'self' | 'around' | 'ally' | 'enemy' | 'point' | 'enemyBuilding';
+  range?: number;
+  radius?: number;
+  affects?: 'allies' | 'enemies';
+  effects: readonly AbilityEffect[];
+}
+
+/** Lo que hace una habilidad a cada unidad a la que llega. */
+export type AbilityEffect =
+  /** Le cura esa vida. */
+  | { type: 'heal'; amount: number }
+  /** Le cura esa vida, y quien la usa la pierde (sin bajar de 1). */
+  | { type: 'transfer'; amount: number }
+  /** Le hace ese daño, sin contar la armadura; quien la usa se cura esa parte (`lifesteal`). */
+  | { type: 'damage'; amount: number; lifesteal?: number }
+  /** Le pone un estado esos segundos (en `flee`, huye de quien la usa). */
+  | {
+      type: 'status';
+      status: 'stun' | 'slow' | 'haste' | 'rage' | 'armorDown' | 'flee' | 'hidden';
+      seconds: number;
+      amount?: number;
+    };
 
 /** Un ataque: daño de cada golpe, alcance, ritmo y bonus contra clases (los contadores). */
 export interface AttackRules {
