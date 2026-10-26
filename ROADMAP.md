@@ -110,7 +110,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Estructura de campaña + campaña de ejemplo (3 misiones): en el juego (formato, menú, progreso, "Siguiente misión" y la campaña de ejemplo), en el editor (Archivo → Campañas…: ordenar misiones, jugarla, exportar e importar el paquete) y `tools/campaigns/install.ts` para meter en el juego una exportada
 
 ## Fase 9: Aldea y respeto
-- [~] Diseño aprobado (docs/VILLAGE_DESIGN.md): propuesta escrita, con sus preguntas; a la espera de que el autor la apruebe
+- [x] Diseño aprobado (docs/VILLAGE_DESIGN.md): aprobado con las respuestas del autor (jornadas, respeto que no se gasta y desbloquea personajes, tiendas de guerra de dos niveles, construir al momento, una aldea para todo con la sesión iniciada); queda concretar las cuentas y si la aldea va en la nube
 - [ ] Modo aldea, mercado de abastecimiento, respeto persistente
 
 ## Fase 10: Endurecimiento para 1.0
@@ -145,7 +145,8 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 ## Pendiente del autor
 - Qué tecnologías habrá en el árbol de cada raza (las cinco de ahora son de prueba)
 - Cómo es cada raza (unidades, héroes, edificios): Sergones y Lohloboh antes de la Fase 4
-- Guiños familiares: en nombres de héroes y en la historia que hará con el editor (docs/FAMILY_EASTER_EGGS.md)
+- Guiños familiares y contenido con nombre propio: la lista entera, con dónde va cada cosa, en docs/FAMILY_EASTER_EGGS.md (héroes, personajes del respeto, decoraciones de la aldea, mascotas, retratos, voces, nombres de tecnologías…)
+- Aldea: cómo son las cuentas (las da el autor) y si la aldea se guarda en la nube (docs/VILLAGE_DESIGN.md, apartado 9)
 
 ## Riesgos abiertos
 - Coste de arte isométrico de 8 direcciones x 4 razas

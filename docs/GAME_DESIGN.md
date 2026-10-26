@@ -21,6 +21,9 @@
 - Voces: grabadas por el autor y su familia, algunas sintetizadas; si falta audio, subtítulo.
 - Idioma: solo español.
 - Campaña: misiones con cinemáticas al inicio/fin y por hitos. Nodos de aldea entre misiones (Fase 9).
+- Aldea (Fase 9, diseño en docs/VILLAGE_DESIGN.md): una sola aldea para todas las campañas, con la sesión iniciada. Produce por jornadas (misiones ganadas); construir y mejorar es al momento; tiendas de guerra por tipo de unidad (nivel 1, mejora general breve; nivel 2, una tecnología nueva para las misiones).
+- Respeto: lo produce el mercado de abastecimiento de la aldea, no se gasta y solo sube. Al pasar ciertos umbrales desbloquea **personajes**: unidades especiales, con guiño familiar si se quiere, que pueden sustituir a otra al entrenarlas en el cuartel y en los demás edificios (en la aldea se elige qué versión se entrena). Los umbrales se ponen para que al final del juego esté todo desbloqueado.
+- Mejoras de equipo visibles: las tecnologías de armas y escudos (bronce, plata, oro, diamante…) cambian el color del metal de las unidades a las que afectan.
 - Tras 1.0: solo corrección de errores.
 
 Pendiente de concretar con el autor: héroes, mascotas, árbol tecnológico, efecto del relieve en combate y unidades navales por raza. Los guiños familiares irán en nombres de algunos héroes y demás, y sobre todo en la historia que el autor creará con el editor (Fase 5).
