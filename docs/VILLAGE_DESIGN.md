@@ -1,38 +1,39 @@
-# Aldea y respeto: propuesta de diseño
+# Aldea y respeto: diseño
 
-**Estado:** propuesta, pendiente de que la apruebe el autor. No se programa nada de la Fase 9 hasta entonces.
+**Estado:** aprobado por el autor el 2026-10-26, con sus respuestas a las preguntas de la propuesta. Antes de programar la parte de las cuentas queda concretar lo del apartado 9, "Sesión iniciada".
 
-Lo que sigue es lo más sencillo que cumple lo pedido. Cada punto lleva entre corchetes lo que hay que decidir y las preguntas van juntas al final.
+Es lo más sencillo que cumple lo pedido. Los nombres, decoraciones y personajes con guiño familiar los pone el autor: van en `docs/FAMILY_EASTER_EGGS.md`.
 
 ## En una frase
 
 Entre algunas misiones de la campaña, un paso "aldea" lleva a la aldea del jugador:
 
-- es un mapa pequeño, siempre el mismo;
+- es un mapa pequeño, siempre el mismo y para todas las campañas;
 - se construyen y mejoran edificios que producen recursos solos;
 - el héroe se pasea por ella;
-- las tiendas de guerra mejoran unidades para las misiones;
-- el mercado de abastecimiento convierte parte de lo producido en **respeto**, una cifra de la campaña que desbloquea cosas.
+- las tiendas de guerra mejoran unidades y desbloquean tecnologías para las misiones;
+- el mercado de abastecimiento convierte parte de lo producido en **respeto**, que desbloquea personajes.
 
 ## 1. Cuándo se visita
 
-- Un paso nuevo en las campañas, `{ "type": "aldea" }`, que el autor pone donde quiera entre misiones. En el editor de campañas se añade con "Añadir aldea". Ya está previsto en el formato de campaña: los pasos tienen tipo.
+- Un paso nuevo en las campañas, `{ "type": "aldea" }`, que el autor pone donde quiera entre misiones. En el editor de campañas se añade con "Añadir aldea".
 - Al llegar a ese paso se abre la aldea; **"Seguir con la campaña"** pasa a la misión siguiente.
-- Un paso de aldea ya abierto se puede volver a visitar desde el menú de campaña, como una misión ganada.
+- La aldea también se puede abrir desde la portada en cualquier momento, con la sesión iniciada (apartado 9).
 
-## 2. Producción: por misiones, no por reloj
+## 2. Producción: por jornadas
 
-- **Propuesta:** la aldea produce por **jornadas**. Cada misión ganada desde la última visita es una jornada. Al entrar sale "Desde tu última visita: +120 de oro, +80 de madera, +5 de respeto" y se recoge con un toque.
-- **Por qué no por horas de verdad, como en Clash of Clans:**
-  - en un juego sin conexión y para jugar en familia, esperar no aporta nada;
-  - adelantando el reloj del iPad se hace trampa;
-  - la simulación no puede usar la hora; esta lógica quedaría fuera de ella igualmente, pero las jornadas son deterministas y se prueban con tests.
-- [Decidir: jornadas por misión ganada (propuesta) o tiempo real con un tope.]
+**Decidido:** la aldea produce por **jornadas**. Cada misión ganada, de cualquier campaña, desde la última visita es una jornada.
+
+- Al entrar sale "Desde tu última visita: +120 de oro, +80 de madera, +5 de respeto" y se recoge con un toque.
+- No hay que esperar horas reales ni sirve adelantar el reloj del aparato.
+- Las jornadas son deterministas y se prueban con tests.
 
 ## 3. Recursos
 
-- La aldea tiene sus propios oro, madera y comida, y el **respeto**. Son de la campaña y no se mezclan con los de cada misión, que empiezan como diga su mapa.
-- [Decidir: si además la aldea puede mandar algo de abastecimiento a la misión siguiente, como recursos de más al empezar. Propuesta: no, al menos al principio.]
+**Decidido:** la aldea tiene sus propios oro, madera y comida, más el **respeto**.
+
+- No se mezclan con los de cada misión, que empiezan como diga su mapa.
+- La aldea no manda abastecimiento a las misiones.
 
 ## 4. Edificios
 
@@ -43,79 +44,87 @@ Todo por datos, en `src/data/village.json`: costes, producción por nivel, casil
 | Casa del héroe | El centro de la aldea. Su nivel es el de la aldea y limita el de los demás | 1 a 5 |
 | Granja, aserradero y mina | Producen comida, madera y oro por jornada; cada nivel, más | 1 a 5 |
 | Almacén | Hasta cuánto se guarda de cada recurso | 1 a 5 |
-| Tienda de guerra | Mejora un tipo de unidad para las misiones (apartado 6) | 1 a 3 |
-| Mercado de abastecimiento | Edificio avanzado (desde el nivel 3 de la casa del héroe). Cada jornada convierte en respeto un porcentaje de lo producido (por ejemplo, el 10 %, y más con cada nivel) | 1 a 3 |
-| Decoración | Estatuas, flores, banderas, fuentes. Solo para que quede bonita | — |
+| Tiendas de guerra | Una por tipo de unidad que haga falta (apartado 5) | 1 y 2 |
+| Mercado de abastecimiento | Edificio avanzado, desde el nivel 3 de la casa del héroe. Cada jornada convierte en respeto un porcentaje de lo producido (por ejemplo, el 10 %), más con cada nivel | 1 a 3 |
+| Decoraciones | Estatuas, mascotas, fuentes… con guiños familiares (`docs/FAMILY_EASTER_EGGS.md`). Solo adornan | — |
 
-- **Construir y mejorar:** se paga con los recursos de la aldea y queda hecho al momento. [Decidir: al momento (propuesta) o tardando jornadas.]
-- **Colocar:** en una cuadrícula como la de las misiones. Los edificios se mueven tocándolos y arrastrándolos, con el mismo fantasma verde o rojo que al construir en la partida.
+- **Decidido:** construir y mejorar es **al momento**: se paga y ya está.
+- **Colocar:** en una cuadrícula como la de las misiones. Los edificios se mueven tocándolos y arrastrándolos, con el fantasma verde o rojo de la partida.
 
-## 5. El héroe en la aldea
+## 5. Tiendas de guerra
 
-- El héroe de la campaña se pasea por la aldea:
+**Decidido:** hay **todas las tiendas que hagan falta**, una por tipo de unidad (infantería, arquería, caballería, barcos… y las de cada raza cuando lleguen). Cada una tiene dos niveles:
+
+1. **Mejora general breve de la unidad** en todas las misiones, por ejemplo +5 % de vida y +5 % de ataque. Al empezar la misión se aplica como una tecnología ya investigada: el sistema de tecnologías que ya existe, sin tocar el combate.
+2. **Una tecnología desbloqueada:** desde entonces se puede investigar en las misiones, en su edificio. Por ejemplo, "Edad de Diamante serrano", que deja el equipo de esas unidades de diamante.
+
+Las mejoras de equipo (armas y escudos de bronce, plata, oro, diamante…) **se ven en las unidades**: el metal cambia de color con la mejora.
+
+## 6. Respeto y personajes desbloqueables
+
+**Decidido:** el respeto **no se gasta**. Es una cifra que solo sube y, al pasar de ciertos umbrales, **desbloquea personajes**.
+
+- **Qué son:** unidades especiales, como un guardia veterano o un arquero de élite, cada una con su guiño familiar si el autor quiere. **Pueden reemplazar a otra al entrenar:** con el personaje desbloqueado, en el cuartel (y en los demás edificios) se puede entrenar en lugar de la unidad a la que sustituye.
+- **Cómo se elige:** en la aldea, en la tienda de guerra de ese tipo de unidad, se elige qué versión se entrena en las misiones, la normal o el personaje. En la misión, el botón de la botonera entrena la elegida. [Propuesta de cómo se elige; el resto está decidido.]
+- **Cuánto hace falta:** los umbrales se ponen para que **al llegar al final del juego esté todo desbloqueado**. Un test comprueba que el respeto que se consigue jugando todas las campañas, con una aldea normal, llega al último umbral.
+- Va por datos: una lista de "con N de respeto, el personaje X, que sustituye a Y".
+- Se ve en la barra de recursos de la aldea y en el menú de campaña.
+
+## 7. El héroe en la aldea
+
+- El héroe se pasea por la aldea:
   - tocar el suelo lo lleva allí;
   - tocar un edificio lo lleva a la puerta y abre su panel (mejorar, recoger, mover).
 - No hay combate en la aldea.
 - Depende de los héroes, que siguen pendientes (Fase 4). Mientras no estén, el panel se abre al tocar el edificio y no se ve ningún héroe.
 
-## 6. Tiendas de guerra
-
-- Cada tienda mejora un tipo de unidad: infantería, arquería, caballería o barcos.
-- Cada nivel da un bonus pequeño, por ejemplo +5 % de vida y +5 % de ataque, hasta 3 niveles.
-- Al empezar cada misión de la campaña, las mejoras compradas se aplican como **tecnologías ya investigadas** del jugador. Es el sistema de tecnologías que ya existe, con sus efectos por datos, así que no hace falta tocar el combate.
-- [Decidir: qué tiendas hay y qué mejora cada una.]
-
-## 7. Respeto
-
-- Es una cifra de la campaña que solo produce el mercado de abastecimiento y que se guarda con ella.
-- **Propuesta:** el respeto no se gasta. Funciona como una reputación que sube, y al pasar de ciertas cifras desbloquea cosas, por ejemplo: con 100, el héroe tiene una habilidad nueva.
-- Lo que desbloquea lo decide el autor (lo dijo así). Va por datos: una lista de "con N de respeto, X".
-- Se ve en la barra de recursos de la aldea y en el menú de campaña.
-- [Decidir: si se gasta o solo sube, y qué desbloquea.]
-
 ## 8. Guardado
 
-- **Estado de campaña:** el progreso, que ya existe, más la aldea:
-  - jornadas sin recoger;
-  - recursos de la aldea;
-  - edificios (tipo, sitio y nivel);
-  - respeto;
-  - mejoras de las tiendas.
-- Se guarda en el navegador junto a las partidas guardadas, **versionado y con migraciones**, como los mapas y las partidas.
-- Va también en la exportación de partidas: si iOS borra lo del navegador, no se pierde la aldea.
-- La lógica es de funciones puras y deterministas, con sus tests. No usa la hora, igual que la simulación.
+El estado de la aldea:
 
-## 9. Pantalla
+- jornadas sin recoger;
+- recursos;
+- edificios (tipo, sitio y nivel);
+- respeto;
+- tiendas de guerra y personaje elegido para cada unidad.
 
-- Un mapa isométrico pequeño (por ejemplo, 24 x 24), dibujado con el mismo motor que las misiones.
+Va **versionado y con migraciones**, como los mapas y las partidas. La lógica es de funciones puras y deterministas, con sus tests, y no usa la hora, igual que la simulación.
+
+## 9. Sesión iniciada
+
+**Decidido:** una sola aldea, **la misma para todas las campañas**, y **solo con la sesión iniciada**.
+
+- La aldea va ligada a la cuenta: cada cuenta, una aldea. Sin sesión iniciada se juegan las campañas, pero el paso de aldea se salta y no se acumula respeto.
+- Encaja con lo que ya estaba previsto en el ROADMAP (apartado "Opcional"): cuentas que da el autor, con Firebase Auth, que es gratis en el plan Spark.
+
+Antes de programarlo, hay que concretar:
+
+- ¿Las cuentas las da el autor (nadie se registra solo), como dice el ROADMAP?
+- ¿La aldea se guarda en la nube, para tenerla igual en el iPad y en el ordenador? Sería Firestore, también gratis en Spark dentro de sus límites. ¿O basta con que esté en el aparato con la sesión iniciada?
+- Sin conexión: con la sesión iniciada antes, ¿se puede jugar la aldea y se sincroniza al volver la conexión? Es la propuesta.
+
+## 10. Pantalla
+
+- Un mapa isométrico pequeño, más grande que el de la propuesta porque es una aldea para todo el juego (por ejemplo, 32 x 32). Se dibuja con el mismo motor que las misiones.
 - Barra de recursos arriba, con el respeto.
 - Abajo, el panel del edificio elegido.
 - Botón "Seguir con la campaña".
-- Pensada para el dedo primero, como el resto.
-- **Arte:** al principio, los edificios que ya hay. Los nuevos (aserradero, tienda de guerra, mercado, decoraciones) se hacen como plantillas de cajas con skin, como los demás (`docs/ARTISTAS.md`), para que los pueda pintar el colaborador.
+- Pensada para el dedo primero.
+- **Arte:** al principio, los edificios que ya hay. Los nuevos (aserradero, tiendas, mercado, decoraciones) se hacen como plantillas de cajas con skin, como los demás (`docs/ARTISTAS.md`).
 
-## 10. Editor
+## 11. Editor
 
 - En el editor de campañas, "Añadir aldea" pone el paso de aldea.
-- La aldea en sí no se edita: es del jugador. Lo que se ajusta (costes, producción, umbrales de respeto) está en `src/data/village.json`.
+- La aldea en sí no se edita: es del jugador. Lo que se ajusta (costes, producción, umbrales de respeto, personajes) está en `src/data/village.json`.
 
 ## Fuera de alcance
 
 Ataques a la aldea, otros jugadores, compras, temporizadores de horas reales, constructores limitados, gemas o cualquier moneda de pago, y misiones dentro de la aldea.
 
-## Preguntas para el autor
+## Plan por PRs
 
-1. ¿Producción por jornadas (misiones ganadas, propuesta) o por tiempo real?
-2. El respeto: ¿solo sube (propuesta) o se gasta? ¿Qué desbloquea y con cuánto?
-3. ¿Recursos de la aldea separados de los de las misiones (propuesta), o que la aldea pueda mandar abastecimiento a la misión siguiente?
-4. ¿Qué tiendas de guerra hay y qué mejora cada una?
-5. Construir y mejorar: ¿al momento (propuesta) o tardando jornadas?
-6. ¿Una aldea por campaña (propuesta) o una para todas?
-7. ¿Qué decoraciones quieres? Pueden llevar guiños familiares, como mascotas o estatuas.
-
-## Plan por PRs (cuando se apruebe)
-
-1. Formato: el paso `aldea` en la campaña, el estado de la aldea versionado y `village.json`, con la lógica pura y sus tests (producir, construir, mejorar, convertir en respeto).
-2. Pantalla de la aldea: dibujarla, construir, mejorar, mover, recoger y seguir con la campaña.
-3. Tiendas de guerra aplicadas en las misiones, y los umbrales de respeto.
-4. Editor de campañas ("Añadir aldea"), e2e y lista de comprobación en iPad.
+1. **Formato:** el paso `aldea` en la campaña, el estado de la aldea versionado y `village.json`, con la lógica pura y sus tests (producir, construir, mejorar, respeto y umbrales).
+2. **Pantalla de la aldea:** dibujarla, construir, mejorar, mover, recoger y seguir con la campaña.
+3. **Tiendas de guerra:** mejoras y tecnologías aplicadas en las misiones; personajes desbloqueados que sustituyen a su unidad al entrenar.
+4. **Sesión y guardado de la aldea** en la cuenta, cuando esté concretado el apartado 9.
+5. **Editor de campañas** ("Añadir aldea"), e2e y lista de comprobación en iPad.
