@@ -18,6 +18,7 @@ type Mode =
   | 'touchPending'
   | 'touchBox'
   | 'touchHeld'
+  | 'touchPan'
   | 'twoFingers';
 
 interface Point {
@@ -29,7 +30,9 @@ interface Point {
  * Convierte eventos de puntero en acciones abstractas (docs/CONTROLS.md).
  * - Ratón: clic izquierdo = toque, arrastrar = caja, derecho = orden, central = cámara, rueda = zoom.
  * - Táctil: toque (orden contextual), doble toque, mantener pulsado, un dedo = caja,
- *   dos dedos = cámara y pellizco = zoom.
+ *   dos dedos = cámara y pellizco = zoom. Con `oneFingerPan` (el esquema
+ *   alternativo), un dedo mueve la cámara y la caja se dibuja manteniendo
+ *   pulsado y arrastrando después.
  * Es puro: el tiempo llega en los eventos y en `tick`, para poder probarlo sin navegador.
  */
 export class GestureRecognizer {
@@ -39,6 +42,9 @@ export class GestureRecognizer {
   private readonly touches = new Map<number, Point>();
   private pinch = { distance: 0, mid: { x: 0, y: 0 } };
   private lastTap: { x: number; y: number; t: number } | null = null;
+
+  /** `oneFingerPan`: un dedo mueve la cámara (y la caja, mantener pulsado y arrastrar). */
+  constructor(public oneFingerPan = false) {}
 
   handle(event: PointerInput | WheelInput): InputAction[] {
     if (event.kind === 'wheel') {
@@ -112,8 +118,21 @@ export class GestureRecognizer {
         this.touches.set(e.id, { x: e.x, y: e.y });
         if (this.mode === 'twoFingers') return this.pinchStep();
         if (e.id !== this.start.id) return [];
-        if (this.mode === 'touchPending' && this.movedFromStart(e)) this.mode = 'touchBox';
-        return this.mode === 'touchBox' ? [this.box(e, false)] : [];
+        const out: InputAction[] = [];
+        if (this.mode === 'touchPending' && this.movedFromStart(e)) {
+          // Arrastrar enseguida: caja o, en el esquema alternativo, cámara.
+          this.mode = this.oneFingerPan ? 'touchPan' : 'touchBox';
+          if (this.oneFingerPan) this.last = { x: this.start.x, y: this.start.y };
+        } else if (this.mode === 'touchHeld' && this.oneFingerPan && this.movedFromStart(e)) {
+          // Mantener pulsado y arrastrar: la caja del esquema alternativo.
+          this.mode = 'touchBox';
+        }
+        if (this.mode === 'touchPan') {
+          out.push({ type: 'pan', dx: e.x - this.last.x, dy: e.y - this.last.y });
+          this.last = { x: e.x, y: e.y };
+        }
+        if (this.mode === 'touchBox') out.push(this.box(e, false));
+        return out;
       }
       case 'up':
       case 'cancel': {

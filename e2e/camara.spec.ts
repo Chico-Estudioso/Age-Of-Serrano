@@ -91,6 +91,38 @@ test.describe('cámara táctil', () => {
     const after = await camera(page);
     expect([after.x, after.y]).toEqual([before.x, before.y]);
   });
+
+  test('con el esquema alternativo, un dedo mueve la cámara (y se recuerda)', async ({ page }) => {
+    await startGame(page);
+    const tap = async (name: string) => {
+      const target = page.getByRole('button', { name });
+      if (test.info().project.use.hasTouch) await target.tap();
+      else await target.click();
+    };
+    await tap('Menú');
+    const scheme = page.getByLabel('Un dedo mueve la cámara', { exact: false });
+    await expect(scheme).not.toBeChecked();
+    await scheme.check();
+    await tap('Volver a la partida');
+
+    const before = await camera(page);
+    await touches(page, [
+      { kind: 'down', id: 1, x: 500, y: 450 },
+      { kind: 'move', id: 1, x: 450, y: 420 },
+      { kind: 'move', id: 1, x: 380, y: 380 },
+      { kind: 'up', id: 1, x: 380, y: 380 },
+    ]);
+    // El mundo sigue al dedo: la cámara va en sentido contrario.
+    await expect.poll(async () => (await camera(page)).x).toBeGreaterThan(before.x);
+    expect((await camera(page)).y).toBeGreaterThan(before.y);
+    // Sin caja: no se ha elegido nada.
+    await expect(page.locator('#game')).toHaveAttribute('data-selection', '0');
+
+    await page.reload();
+    await startGame(page);
+    await tap('Menú');
+    await expect(page.getByLabel('Un dedo mueve la cámara', { exact: false })).toBeChecked();
+  });
 });
 
 test.describe('cámara con ratón y teclado', () => {

@@ -15,6 +15,8 @@ export interface GameMenuCallbacks {
   remove(id: string): Promise<void>;
   /** Han cambiado los volúmenes del sonido. */
   setVolumes(volumes: Volumes): void;
+  /** Ha cambiado el esquema táctil: con `true`, un dedo mueve la cámara. */
+  setOneFingerPan?(on: boolean): void;
   /** Los objetivos de la misión con su estado; vacío si es una partida libre. */
   objectives?(): ObjectiveLine[];
   /** Un botón más para dejar la partida (al probar un mapa: "Volver al editor"). */
@@ -49,6 +51,7 @@ export class GameMenu {
     private readonly callbacks: GameMenuCallbacks,
     private readonly unavailable: string | null,
     volumes: Volumes,
+    oneFingerPan = false,
   ) {
     root.replaceChildren();
     const opener = button('Menú', 'menu-open');
@@ -112,6 +115,19 @@ export class GameMenu {
       label.append(name, slider);
       sliders.append(label);
     }
+    // Controles táctiles: el esquema alternativo, para quien prefiera mover la cámara con un dedo.
+    const controls = element('h3');
+    controls.id = 'menu-controls-title';
+    controls.textContent = 'Controles';
+    const scheme = element('label', 'menu-check');
+    const check = element('input');
+    check.type = 'checkbox';
+    check.checked = oneFingerPan;
+    check.addEventListener('change', () => this.callbacks.setOneFingerPan?.(check.checked));
+    const words = element('span');
+    words.textContent =
+      'Un dedo mueve la cámara (la caja de selección: mantener pulsado y arrastrar)';
+    scheme.append(check, words);
     this.dialog.append(
       title,
       actions,
@@ -119,6 +135,8 @@ export class GameMenu {
       this.goals,
       sound,
       sliders,
+      controls,
+      scheme,
       heading,
       this.saves,
       this.empty,

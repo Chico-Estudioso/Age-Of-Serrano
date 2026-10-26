@@ -100,7 +100,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 7: Pulido táctil y PWA
 - [ ] Pulido táctil: zonas seguras, doble toque, mantener pulsado, botones grandes
-- [ ] Ajuste: esquema táctil alternativo (un dedo mueve la cámara)
+- [x] Ajuste: esquema táctil alternativo (un dedo mueve la cámara; la caja, mantener pulsado y arrastrar), en el menú de la partida y recordado en el navegador
 - [ ] PWA offline, caché versionada, exportar/importar partidas
 - [ ] docs/IPAD_CHECKLIST.md
 
