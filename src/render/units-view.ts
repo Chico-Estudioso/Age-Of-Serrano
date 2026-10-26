@@ -1,5 +1,6 @@
 import { Container, Graphics, type Spritesheet } from 'pixi.js';
 import { isVisibleTo } from '../sim/fog';
+import { isHidden } from '../sim/status';
 import { heightAt } from '../sim/terrain';
 import type { Unit, World } from '../sim/world';
 import { type Direction, directionFromVector } from './directions';
@@ -126,8 +127,13 @@ export class UnitsView {
 
       const x = unit.px + (unit.x - unit.px) * alpha;
       const y = unit.py + (unit.y - unit.py) * alpha;
+      // Escondida (en un edificio enemigo): el rival no la ve; su dueño, medio transparente.
+      const hidden = isHidden(unit);
       entry.node.visible =
-        viewer === undefined || unit.owner === viewer || isVisibleTo(world, viewer, x, y);
+        viewer === undefined ||
+        unit.owner === viewer ||
+        (isVisibleTo(world, viewer, x, y) && !hidden);
+      entry.sprite.alpha = hidden ? 0.45 : 1;
       const p = mapToWorld(x, y, heightAt(world.map, x, y));
       entry.node.position.set(Math.round(p.x), Math.round(p.y));
       entry.node.zIndex = depthOf(x, y);

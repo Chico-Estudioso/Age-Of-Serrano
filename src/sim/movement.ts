@@ -10,7 +10,7 @@ import {
   reachableGoal,
 } from './path';
 import type { Domain, Rules } from './rules';
-import { isStunned } from './status';
+import { canMove } from './status';
 import { unitSpeed } from './techs';
 import type { Point, Unit, World } from './world';
 
@@ -270,7 +270,7 @@ export function moveUnits(world: World, rules: Rules): void {
   const dt = 1 / SIM_TICKS_PER_SECOND;
   const grids: Partial<Record<Domain, NavGrid>> = {};
   for (const unit of world.units) {
-    if (!unit.target || unit.path.length === 0 || isStunned(unit)) continue;
+    if (!unit.target || unit.path.length === 0 || !canMove(unit)) continue;
     const type = rules.units[unit.kind];
     if (!type) continue;
     let x = unit.x;

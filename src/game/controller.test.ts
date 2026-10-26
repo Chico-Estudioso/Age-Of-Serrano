@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATALOG, rulesFrom } from '../data/catalog';
+import { buildCatalog, CATALOG, rulesFrom } from '../data/catalog';
 import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld } from '../render/iso';
 import { placeBuilding, placeNode } from '../sim/structures';
@@ -12,8 +12,12 @@ const W = 800;
 const H = 600;
 
 /** Mapa llano con unidades bien separadas: 1, 2 y 3 son mías; 4 es del rival. */
-function setup(): { controller: Controller; session: GameSession; camera: Camera } {
-  const rules = rulesFrom(CATALOG);
+function setup(catalog = CATALOG): {
+  controller: Controller;
+  session: GameSession;
+  camera: Camera;
+} {
+  const rules = rulesFrom(catalog);
   const map = flatMap(20, 20);
   const world = createWorld(
     {
@@ -201,6 +205,54 @@ describe('Controller', () => {
     expect(session.world.units[0]!.task).toMatchObject({ type: 'attack', phase: 'marching' });
     expect(session.world.units[0]!.target).not.toBeNull();
     expect(controller.markers.at(-1)).toMatchObject({ attack: true });
+  });
+
+  it('habilidades: las de alrededor se usan ya; las de un aliado esperan al toque', () => {
+    const soldier = CATALOG.units.soldado!;
+    const hero = {
+      ...soldier,
+      abilities: [
+        {
+          id: 'ladrido',
+          name: 'Ladrido',
+          help: 'Aturde a los de alrededor',
+          cooldown: 10,
+          target: 'around' as const,
+          radius: 2,
+          affects: 'enemies' as const,
+          effects: [{ type: 'status' as const, status: 'stun' as const, seconds: 1 }],
+        },
+        {
+          id: 'pizza',
+          name: 'Pizza',
+          help: 'Cura a uno de los tuyos',
+          cooldown: 10,
+          target: 'ally' as const,
+          range: 3,
+          effects: [{ type: 'heal' as const, amount: 20 }],
+        },
+      ],
+    };
+    const catalog = buildCatalog({ units: [hero, ...Object.values(CATALOG.units).slice(1)] });
+    const { controller, session, camera } = setup(catalog);
+    session.world.units[1]!.damage = 30;
+    const s = focus(camera, session, 1);
+    controller.handle(tap(s.x, s.y - 10));
+    expect(controller.supports('habilidad:ladrido')).toBe(true);
+    controller.command('habilidad:ladrido');
+    expect(controller.targeting).toBeNull();
+    controller.command('habilidad:pizza');
+    expect(controller.targetingState()).toEqual({
+      kind: 'ability',
+      touch: false,
+      ability: 'pizza',
+    });
+    const ally = focus(camera, session, 2);
+    controller.handle(tap(ally.x, ally.y - 10));
+    expect(controller.targeting).toBeNull();
+    session.advance(50);
+    expect(Object.keys(session.world.units[0]!.cooldowns).sort()).toEqual(['ladrido', 'pizza']);
+    expect(session.world.units[1]!.damage).toBe(10);
   });
 
   it('filtrar por tipo deja o quita las unidades de ese tipo', () => {

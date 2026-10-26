@@ -137,6 +137,51 @@ describe('modelo del HUD', () => {
     ]);
   });
 
+  it('las habilidades van de la Q a la R, con su recarga', () => {
+    const soldier = CATALOG.units.soldado!;
+    const hero = {
+      ...soldier,
+      abilities: [
+        {
+          id: 'pizza',
+          name: 'Pizza',
+          help: 'Cura a uno de los tuyos',
+          cooldown: 12,
+          target: 'ally' as const,
+          range: 3,
+          effects: [{ type: 'heal' as const, amount: 20 }],
+        },
+      ],
+    };
+    const catalog = buildCatalog({ units: [hero, ...Object.values(CATALOG.units).slice(1)] });
+    const rules2 = rulesFrom(catalog);
+    const w = world();
+    const ready = hudModel(w, catalog, rules2, 1, [1], onlyStop);
+    expect(ready.commands[0]).toMatchObject({
+      key: 'Q',
+      id: 'habilidad:pizza',
+      name: 'Pizza',
+      help: 'Cura a uno de los tuyos (se recarga en 12 s)',
+      enabled: true,
+    });
+    // Las órdenes de siempre siguen en su sitio.
+    expect(ready.commands[5]).toMatchObject({ key: 'S', id: 'parar' });
+    w.units[0]!.cooldowns.pizza = 70;
+    const waiting = hudModel(w, catalog, rules2, 1, [1], onlyStop);
+    expect(waiting.commands[0]).toMatchObject({
+      help: 'Cura a uno de los tuyos (se recarga en 12 s); lista en 4 s',
+      detail: '4 s',
+      enabled: false,
+    });
+    // Mientras se apunta, la ayuda dice a quién.
+    const aiming = hudModel(w, catalog, rules2, 1, [1], onlyStop, null, {
+      kind: 'ability',
+      touch: true,
+      ability: 'pizza',
+    });
+    expect(aiming.placement?.text).toBe('Pizza: toca a uno de los tuyos (a 3 casillas o menos)');
+  });
+
   it('el cuartel enseña las tropas de la raza de quien mira', () => {
     const w = world();
     w.players[0]!.race = 'lohloboh';

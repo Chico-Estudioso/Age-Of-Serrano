@@ -34,6 +34,7 @@ import type { MissionState } from '../sim/mission';
 import { type Outcome, outcomeFor } from '../sim/outcome';
 import { navGrid, passableTile } from '../sim/nav';
 import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
+import { isHidden } from '../sim/status';
 import { equipmentOf } from '../sim/techs';
 import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
 import { createWorld, spawnUnit, type World } from '../sim/world';
@@ -791,7 +792,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     for (const u of session.world.units) {
       // Los animales salvajes no salen en el minimapa; el ganado, con el color de su dueño.
       if (u.owner === 0) continue;
-      if (u.owner !== viewer && !isVisibleTo(session.world, viewer, u.x, u.y)) continue;
+      if (u.owner !== viewer && (!isVisibleTo(session.world, viewer, u.x, u.y) || isHidden(u))) {
+        continue;
+      }
       const p = mapToWorld(u.x, u.y);
       minimapDots.push({
         wx: p.x,

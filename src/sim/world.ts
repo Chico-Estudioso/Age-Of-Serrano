@@ -1,3 +1,4 @@
+import { useAbility } from './abilities';
 import { aiCommands, type Difficulty } from './ai';
 import { separateUnits } from './avoidance';
 import { orderAttack, orderAttackMove, updateCombat } from './combat';
@@ -94,15 +95,27 @@ export interface Unit {
   hits: number;
   /** Estados que le duran un rato (aturdida, lenta…). */
   effects: UnitEffect[];
+  /** Ticks que le faltan a cada habilidad para estar lista (por id); sin clave, lista. */
+  cooldowns: Record<string, number>;
 }
+
+/**
+ * Estados que le duran un rato a una unidad:
+ * - `stun`, aturdida: ni se mueve ni ataca;
+ * - `slow`, lenta, y `haste`, con prisa: anda a `amount` de su velocidad;
+ * - `rage`, con furia: su golpe se multiplica por `amount`;
+ * - `armorDown`, sin armadura: para `amount` menos de cada tipo de daño;
+ * - `flee`, huyendo: no ataca;
+ * - `hidden`, escondida: ni se mueve ni ataca, y nadie la puede atacar.
+ */
+export type UnitEffectType = 'stun' | 'slow' | 'haste' | 'rage' | 'armorDown' | 'flee' | 'hidden';
 
 /** Un estado que le dura un rato a una unidad. */
 export interface UnitEffect {
-  /** Aturdida: ni se mueve ni ataca. Lenta: anda a `amount` de su velocidad. */
-  type: 'stun' | 'slow';
+  type: UnitEffectType;
   /** Ticks que le quedan. */
   ticks: number;
-  /** Cuánto (en `slow`, lo que se multiplica la velocidad); 0 si no hace falta. */
+  /** Cuánto (según el estado); 0 si no hace falta. */
   amount: number;
 }
 
@@ -276,7 +289,20 @@ export type Command =
   /** Atacar a una unidad o un edificio enemigo (`target`: su id). */
   | { type: 'attack'; player: number; units: number[]; target: number }
   /** Ir a un punto atacando a los enemigos que se encuentren por el camino. */
-  | { type: 'attackMove'; player: number; units: number[]; x: number; y: number };
+  | { type: 'attackMove'; player: number; units: number[]; x: number; y: number }
+  /**
+   * Usar una habilidad de una unidad: sobre una unidad o un edificio (`target`, su
+   * id) o en un punto (`x`, `y`), según lo que pida.
+   */
+  | {
+      type: 'ability';
+      player: number;
+      unit: number;
+      ability: string;
+      target?: number;
+      x?: number;
+      y?: number;
+    };
 
 export interface UnitSpawn {
   owner: number;
@@ -385,6 +411,10 @@ function applyCommands(world: World, rules: Rules, commands: readonly Command[])
     }
     if (command.type === 'rally') {
       setRally(world, rules, command.player, command.building, command);
+      continue;
+    }
+    if (command.type === 'ability') {
+      useAbility(world, rules, command);
       continue;
     }
     const units: Unit[] = [];

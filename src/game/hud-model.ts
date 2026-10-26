@@ -5,7 +5,10 @@ import {
   type CommandKey,
   kindName,
   type TechEffectType,
+  type UnitType,
 } from '../data/catalog';
+import { abilityWait } from '../sim/abilities';
+import { canMove } from '../sim/status';
 import { buildingMaxHp, MAX_ARMOR } from '../sim/combat';
 import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
@@ -111,11 +114,17 @@ export const PLACE_COMMAND = 'colocar';
 export const CANCEL_COMMAND = 'cancelar';
 /** Botón de un edificio que entrena: elegir su punto de reunión. */
 export const RALLY_COMMAND = 'reunion';
+/** Prefijo de las habilidades de la botonera de una unidad: `habilidad:<id>`. */
+export const ABILITY_PREFIX = 'habilidad:';
 
-/** Se está eligiendo un sitio del mapa: el punto de reunión o adónde atacar y mover. */
+/**
+ * Se está eligiendo un sitio del mapa: el punto de reunión, adónde atacar y
+ * mover, o a quién o dónde usar una habilidad (`ability`, su id).
+ */
 export interface TargetingState {
-  kind: 'rally' | 'attackMove';
+  kind: 'rally' | 'attackMove' | 'ability';
   touch: boolean;
+  ability?: string;
 }
 
 /** Edificio que se está colocando: tipo, por qué no se puede ahí (o null) y si se usa el dedo. */
@@ -192,11 +201,11 @@ export function hudModel(
               viewer,
               own,
               catalog,
-              commandSlots(own, catalog, available),
+              withAbilitySlots(own, catalog, commandSlots(own, catalog, available)),
             )
           : buildingSlots(world, rules, viewer, buildings, catalog),
     placement: targeting
-      ? targetingHint(targeting)
+      ? targetingHint(targeting, own, catalog)
       : placing
         ? placementHint(placing, catalog)
         : null,
@@ -220,7 +229,23 @@ function ageNote(
     : `; disponible desde la edad ${kindName(catalog, age!)}`;
 }
 
-function targetingHint(targeting: TargetingState): PlacementHint {
+function targetingHint(
+  targeting: TargetingState,
+  own: World['units'],
+  catalog: Catalog,
+): PlacementHint {
+  if (targeting.kind === 'ability') {
+    const ability = selectedAbility(own, catalog, targeting.ability ?? '');
+    const range = decimal.format(ability?.range ?? 0);
+    const who =
+      ability?.target === 'ally'
+        ? `a uno de los tuyos (a ${range} casillas o menos)`
+        : ability?.target === 'enemy'
+          ? `a un enemigo (a ${range} casillas o menos)`
+          : `dónde (a ${range} casillas o menos)`;
+    const how = targeting.touch ? `toca ${who}` : `clic ${who}; clic derecho o Esc para cancelar`;
+    return { text: `${ability?.name ?? 'Habilidad'}: ${how}`, problem: null };
+  }
   if (targeting.kind === 'attackMove') {
     const how = targeting.touch
       ? 'toca adónde ir; atacarán a los enemigos que encuentren por el camino'
@@ -309,6 +334,48 @@ function withBuildSlots(
         reachedAge(world, rules, viewer, building.age),
     };
   }
+  return out;
+}
+
+/** La habilidad `id` de alguna de las unidades elegidas, o undefined. */
+export function selectedAbility(
+  units: World['units'],
+  catalog: Catalog,
+  id: string,
+): UnitType['abilities'][number] | undefined {
+  for (const unit of units) {
+    const ability = catalog.units[unit.kind]?.abilities.find((a) => a.id === id);
+    if (ability) return ability;
+  }
+  return undefined;
+}
+
+/**
+ * Las habilidades, de la Q a la R: las del primer tipo elegido que tenga. Se
+ * pueden usar si alguna de las elegidas de ese tipo está lista y puede actuar.
+ */
+function withAbilitySlots(
+  units: World['units'],
+  catalog: Catalog,
+  slots: (CommandView | null)[],
+): (CommandView | null)[] {
+  const kind = units.find((u) => (catalog.units[u.kind]?.abilities.length ?? 0) > 0)?.kind;
+  if (!kind) return slots;
+  const casters = units.filter((u) => u.kind === kind);
+  const out = [...slots];
+  catalog.units[kind]!.abilities.forEach((ability, slot) => {
+    const wait = Math.min(...casters.map((u) => abilityWait(u, ability.id)));
+    // Aturdida o escondida no puede usar ninguna.
+    const able = casters.some(canMove);
+    out[slot] = {
+      key: COMMAND_KEYS[slot]!,
+      id: `${ABILITY_PREFIX}${ability.id}`,
+      name: ability.name,
+      help: `${ability.help} (se recarga en ${decimal.format(ability.cooldown)} s)${wait > 0 ? `; lista en ${Math.ceil(wait)} s` : ''}`,
+      detail: wait > 0 ? `${Math.ceil(wait)} s` : undefined,
+      enabled: wait === 0 && able,
+    };
+  });
   return out;
 }
 
@@ -718,7 +785,15 @@ function combatStats(
   return stats;
 }
 
-const STATUS_NAMES: Record<UnitEffect['type'], string> = { stun: 'Aturdido', slow: 'Lento' };
+const STATUS_NAMES: Record<UnitEffect['type'], string> = {
+  stun: 'Aturdido',
+  slow: 'Lento',
+  haste: 'Rápido',
+  rage: 'Con furia',
+  armorDown: 'Sin armadura',
+  flee: 'Huyendo',
+  hidden: 'Escondido',
+};
 
 const WORK: Record<GatherTask['phase'] | BuildTask['phase'], string> = {
   toNode: 'Va a por',

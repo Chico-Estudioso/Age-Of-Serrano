@@ -295,6 +295,37 @@ describe('catálogo', () => {
     ).toThrow();
   });
 
+  it('las habilidades van en los datos, con su objetivo, alcance y área', () => {
+    const soldier = CATALOG.units.soldado!;
+    const ability = {
+      id: 'ladrido',
+      name: 'Ladrido',
+      help: 'Aturde a los de alrededor',
+      cooldown: 10,
+      target: 'around',
+      radius: 2,
+      affects: 'enemies',
+      effects: [{ type: 'status', status: 'stun', seconds: 1 }],
+    };
+    const withAbility = (a: object) => () =>
+      buildCatalog({
+        units: [{ ...soldier, abilities: [a] }, ...Object.values(CATALOG.units).slice(1)],
+      });
+    expect(rulesFrom(withAbility(ability)()).units.soldado?.abilities).toEqual([
+      {
+        id: 'ladrido',
+        cooldown: 10,
+        target: 'around',
+        radius: 2,
+        affects: 'enemies',
+        effects: [{ type: 'status', status: 'stun', seconds: 1 }],
+      },
+    ]);
+    expect(withAbility({ ...ability, radius: undefined })).toThrow(/radius/);
+    expect(withAbility({ ...ability, target: 'enemy' })).toThrow(/range/);
+    expect(withAbility({ ...ability, effects: [{ type: 'volar' }] })).toThrow();
+  });
+
   it('cuatro razas, cada una con sus cinco tropas en el cuartel y el muelle', () => {
     expect(CATALOG.races.map((r) => r.name)).toEqual([
       'Sergones',

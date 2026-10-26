@@ -34,6 +34,7 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
     damage: 0,
     hits: 0,
     effects: [],
+    cooldowns: {},
   };
   world.units.push(unit);
   return unit;

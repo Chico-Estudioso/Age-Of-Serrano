@@ -225,6 +225,7 @@ export function previewWorld(doc: MapFile, rules: Rules): World {
       damage: 0,
       hits: 0,
       effects: [],
+      cooldowns: {},
     });
   });
   doc.buildings.forEach((b, index) => {

@@ -59,6 +59,58 @@ const CombatSchema = z
   .refine((c) => unique(c.damageTypes, (t) => t.id), 'tipos de daño repetidos')
   .refine((c) => unique(c.classes, (k) => k.id), 'clases repetidas');
 
+/** Lo que hace una habilidad a cada unidad a la que llega (ver AbilityEffect en src/sim/rules.ts). */
+const AbilityEffectSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('heal'), amount: z.number().positive().max(1000) }).strict(),
+  z.object({ type: z.literal('transfer'), amount: z.number().positive().max(1000) }).strict(),
+  z
+    .object({
+      type: z.literal('damage'),
+      amount: z.number().positive().max(1000),
+      lifesteal: z.number().positive().max(1).optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('status'),
+      status: z.enum(['stun', 'slow', 'haste', 'rage', 'armorDown', 'flee', 'hidden']),
+      seconds: z.number().positive().max(60),
+      /** Lenta o con prisa: lo que se multiplica la velocidad; furia: el golpe; sin armadura: lo que se quita. */
+      amount: z.number().positive().max(10).optional(),
+    })
+    .strict(),
+]);
+
+/** Una habilidad que se usa con un botón (ver AbilityRules en src/sim/rules.ts). */
+export const AbilitySchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones'),
+    /** Nombre del botón (español). */
+    name: z.string().min(1),
+    /** Lo que hace, para la ayuda del botón. */
+    help: z.string().min(1),
+    /** Segundos hasta que se puede volver a usar. */
+    cooldown: z.number().positive().max(600),
+    target: z.enum(['self', 'around', 'ally', 'enemy', 'point', 'enemyBuilding']),
+    /** Hasta dónde llega (aliado, enemigo, punto o edificio enemigo), en casillas. */
+    range: z.number().positive().max(20).optional(),
+    /** Radio del área (alrededor o en un punto), en casillas. */
+    radius: z.number().positive().max(10).optional(),
+    /** En un área, a quién llega. */
+    affects: z.enum(['allies', 'enemies']).optional(),
+    effects: z.array(AbilityEffectSchema).min(1),
+  })
+  .strict()
+  .superRefine((a, ctx) => {
+    const needsRange = ['ally', 'enemy', 'point', 'enemyBuilding'].includes(a.target);
+    const area = a.target === 'around' || a.target === 'point';
+    if (needsRange && !a.range)
+      ctx.addIssue({ code: 'custom', message: `${a.id}: le falta "range"` });
+    if (area && (!a.radius || !a.affects)) {
+      ctx.addIssue({ code: 'custom', message: `${a.id}: un área necesita "radius" y "affects"` });
+    }
+  });
+
 export const UnitTypeSchema = z.object({
   id: z.string().min(1),
   /** Nombre visible en el juego (español). */
@@ -101,6 +153,8 @@ export const UnitTypeSchema = z.object({
   attack: AttackSchema.optional(),
   /** Vida que recupera por segundo, sola. */
   regen: z.number().positive().max(100).optional(),
+  /** Habilidades que se usan con un botón (de la Q a la R), como mucho 4. */
+  abilities: z.array(AbilitySchema).max(4).default([]),
   /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
   animal: z
     .object({
@@ -775,6 +829,19 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.classes.length > 0 ? { classes: u.classes } : {}),
           ...(u.attack ? { attack: u.attack } : {}),
           ...(u.regen ? { regen: u.regen } : {}),
+          ...(u.abilities.length > 0
+            ? {
+                abilities: u.abilities.map((a) => ({
+                  id: a.id,
+                  cooldown: a.cooldown,
+                  target: a.target,
+                  effects: a.effects,
+                  ...(a.range ? { range: a.range } : {}),
+                  ...(a.radius ? { radius: a.radius } : {}),
+                  ...(a.affects ? { affects: a.affects } : {}),
+                })),
+              }
+            : {}),
         },
       ]),
     ),
