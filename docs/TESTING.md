@@ -6,7 +6,7 @@ No hay iPad disponible por ahora. Capas:
 3. Entrada táctil: Playwright con WebKit y perfil de iPad, eventos táctiles sintéticos.
 4. Capturas de pantalla de escenas clave.
 5. Presupuestos conservadores de memoria, texturas y número de unidades.
-6. Lo no verificable se anota en ROADMAP.md, "Pendiente de validar en iPad real", y se pasa en docs/IPAD_CHECKLIST.md cuando haya dispositivo.
+6. Lo no verificable se anota en ROADMAP.md, "Pendiente de validar en iPad real", y se pasa con `docs/IPAD_CHECKLIST.md` (paso a paso, con lo que debe salir) cuando haya dispositivo.
 La emulación de WebKit no sustituye a un iPad real.
 
 ## Cómo se ejecutan

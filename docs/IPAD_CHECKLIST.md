@@ -1,0 +1,128 @@
+# Lista de comprobación en iPad
+
+Lo que no se puede probar sin un iPad de verdad: los e2e corren en WebKit con el perfil de iPad, pero no son Safari en un iPad. Hay que pasarla en un **iPad 10.ª generación** y repetirla antes de la versión 1.0.
+
+Cómo apuntarlo:
+
+- Marca cada casilla cuando salga como se espera.
+- Si algo falla, escribe debajo qué pasó y en qué versión. La versión es la que sale abajo a la derecha en la portada (por ejemplo, `v0.1.0 · 1a2b3c4`).
+- Al acabar, marca lo comprobado en ROADMAP.md, "Pendiente de validar en iPad real". Los fallos se arreglan con su PR.
+
+Anota también:
+
+- **iPad:**
+- **iPadOS:**
+- **Versión del juego:**
+- **Fecha:**
+
+## 0. Preparación
+
+- [ ] Abrir https://age-of-serrano.web.app en Safari con conexión. Sale la portada con "Toca para empezar".
+- [ ] Compartir → **Añadir a pantalla de inicio**. Sale el icono de Age of Serrano.
+- [ ] Abrir el juego desde el icono: va a pantalla completa, sin barras de Safari.
+
+Desde aquí, todo con el juego abierto desde el icono, salvo donde se diga.
+
+## 1. Instalación y sin conexión
+
+- [ ] La primera vez, con conexión: al rato, junto a la versión de la portada sale "funciona sin conexión".
+- [ ] Cerrar el juego del todo (deslizar hacia arriba en el selector de apps), poner el **modo avión** y abrirlo otra vez desde el icono. Sale la portada.
+- [ ] Sin conexión, empezar una partida: se ve el mapa con su arte y sus unidades, y suena.
+- [ ] Sin conexión, abrir una escaramuza: Escaramuza → Valle contra la IA normal.
+- [ ] Sin conexión, abrir la misión: Escaramuza → Misión de ejemplo. Salen su pantalla, sus diálogos y sus cinemáticas. Si ya hay voces grabadas, suenan.
+- [ ] Quitar el modo avión.
+
+## 2. Audio
+
+- [ ] El primer toque ("Toca para empezar") desbloquea el sonido: al elegir una unidad suena.
+- [ ] La música suena bajita y no tapa los efectos. Por defecto, general y efectos al 80 % y música al 60 %.
+- [ ] En el menú de la partida, los tres deslizadores de volumen se mueven bien con el dedo. Al cerrar y abrir el juego siguen como se dejaron.
+- [ ] Ir a otra app y volver (o recibir una llamada): el sonido sigue.
+- [ ] Bajar el volumen del iPad a cero y volver a subirlo: el sonido vuelve sin chasquidos.
+
+## 3. Gestos
+
+Esquema normal (la casilla "Un dedo mueve la cámara" del menú, desmarcada):
+
+- [ ] Tocar una unidad propia la elige. Tocar el suelo con unidades elegidas las manda allí.
+- [ ] Arrastrar con un dedo por el suelo dibuja la caja de selección y elige lo que queda dentro.
+- [ ] Arrastrar con dos dedos mueve la cámara, suave y sin saltos.
+- [ ] Pellizcar acerca y aleja el mapa. **La página no se amplía:** la barra de recursos y los botones siguen del mismo tamaño.
+- [ ] Doble toque en una unidad elige todas las de ese tipo que se ven.
+- [ ] Mantener pulsada una unidad la añade a la selección o la quita.
+- [ ] Mantener pulsado nunca saca el menú del sistema (copiar, compartir…) ni selecciona texto.
+- [ ] Minimapa:
+  - tocarlo lleva la cámara;
+  - arrastrar la va moviendo;
+  - mantenerlo pulsado con algo elegido lo manda allí.
+- [ ] Construir con el dedo:
+  - con aldeanos elegidos, tocar Casa;
+  - el fantasma sale en el centro;
+  - tocar el suelo lo mueve;
+  - tocarlo otra vez pone los cimientos;
+  - "Cancelar" (V) lo quita.
+
+Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
+
+- [ ] Arrastrar con un dedo mueve la cámara y no elige nada.
+- [ ] Mantener pulsado medio segundo y arrastrar después dibuja la caja de selección.
+- [ ] Tocar, el doble toque, los dos dedos y el pellizco siguen igual.
+- [ ] Al cerrar y abrir el juego, la casilla sigue marcada. Desmarcarla para seguir.
+
+## 4. Botones, ayuda y pantalla
+
+- [ ] Todos los botones se aciertan con el dedo a la primera, sin tocar el de al lado: botonera, botones rápidos, menú, cola del edificio y portada.
+- [ ] Mantener pulsado un botón de la botonera (por ejemplo, Aldeano en el centro urbano):
+  - sale encima un bocadillo con lo que cuesta y lo que hace;
+  - al soltar **no** se entrena.
+- [ ] Mantener pulsado un botón que aún no se puede usar (Nueva Era, al empezar): el bocadillo dice que todavía no está disponible.
+- [ ] Mantener pulsado un recurso de la barra de arriba: dice cuál es.
+- [ ] **Zonas seguras:** nada queda debajo de la barra de inicio de abajo ni pegado a los bordes redondeados (barra de recursos, botón Menú, minimapa, botonera, franjas de las cinemáticas).
+- [ ] **Rotación:** girar el iPad a vertical en mitad de la partida.
+  - El mapa se ajusta y los paneles no se tapan: el de selección sube encima de la botonera.
+  - Al volver a horizontal, todo vuelve a su sitio sin perder la partida.
+- [ ] Zoom inicial (0,5, un píxel del arte por píxel de la pantalla): las unidades y los edificios se distinguen bien sin acercar.
+
+## 5. Rendimiento y memoria
+
+- [ ] En Safari (no desde el icono: hace falta escribir la dirección), abrir https://age-of-serrano.web.app/?estres=300 y tocar para empezar. Arriba a la izquierda sale el panel con los FPS.
+  - Objetivo: 60 FPS.
+  - Mínimo: 30, también moviendo la cámara y con zoom.
+  - Apunta los FPS que salen.
+- [ ] Con ese mapa, mandar a todas las unidades a la otra punta: no se para ni da tirones largos.
+- [ ] Jugar una escaramuza normal 20 minutos seguidos: el juego no se recarga solo ni se cierra (Safari cierra las páginas que gastan demasiada memoria).
+- [ ] El iPad no se calienta mucho ni la batería baja deprisa (apunta cuánto bajó en esos 20 minutos).
+
+## 6. Guardar, exportar e importar
+
+- [ ] Menú → Guardar partida. Cerrar el juego del todo, abrirlo y tocar "Continuar partida": sigue donde estaba (recursos, unidades, cámara).
+- [ ] Pasados unos días sin abrirlo, la partida guardada sigue ahí. iOS puede borrar lo guardado de una web que no se usa: por eso existe exportar.
+- [ ] Menú → en la partida guardada, **Exportar**:
+  - sale el menú de compartir del iPad;
+  - "Guardar en Archivos" deja un `.json` con el nombre del mapa y la fecha.
+- [ ] Borrar esa partida en el menú (Borrar → Sí, borrar). Volver a la portada.
+- [ ] En la portada, "Importar partida…" abre Archivos.
+  - Elegir el `.json`: dice "Partida importada: …".
+  - "Continuar partida" la sigue.
+- [ ] Lo mismo desde el menú de la partida: "Importar partida…" la añade a la lista.
+- [ ] Importar un archivo que no es una partida (por ejemplo, una foto o un mapa del editor): dice por qué no se puede y no rompe nada.
+
+## 7. Misión, diálogos y cinemáticas
+
+- [ ] Escaramuza → Misión de ejemplo: sale la pantalla de la misión (objetivos y cuándo se pierde). "Empezar" arranca.
+- [ ] Al subir un soldado a la colina del sur salta una cinemática:
+  - franjas negras arriba y abajo que respetan las zonas seguras;
+  - no se ve la interfaz;
+  - se ve el subtítulo.
+- [ ] Un toque salta la cinemática. La cámara vuelve a donde estaba y la partida sigue.
+- [ ] Los diálogos salen con su retrato y su texto, y se pasan tocando la caja. Si la línea tiene voz grabada, suena (con el volumen general y el de los efectos).
+- [ ] Al ganar sale su cinemática y después "¡Victoria!".
+
+## 8. Actualizaciones
+
+Cuando se publique una versión nueva (cada fusión a `main`):
+
+- [ ] Con conexión, abrir el juego desde el icono. Al rato, en la portada, sale "Hay una versión nueva" con "Actualizar".
+- [ ] "Actualizar" recarga y la versión de abajo a la derecha cambia.
+- [ ] En mitad de una partida **no** sale el aviso.
+- [ ] Las partidas guardadas siguen ahí después de actualizar y se cargan.

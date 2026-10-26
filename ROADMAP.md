@@ -102,7 +102,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Pulido táctil: zonas seguras, doble toque, mantener pulsado (enseña la ayuda de los botones, también de los que no se pueden usar), botones grandes (un e2e mide todo lo que se toca en el perfil de iPad), el HUD también en vertical y sin zoom de la página al pellizcar
 - [x] Ajuste: esquema táctil alternativo (un dedo mueve la cámara; la caja, mantener pulsado y arrastrar), en el menú de la partida y recordado en el navegador
 - [x] PWA offline, caché versionada, exportar/importar partidas (archivo `.json` con versión; en el iPad, con el menú de compartir)
-- [ ] docs/IPAD_CHECKLIST.md
+- [x] docs/IPAD_CHECKLIST.md: la lista paso a paso de lo que hay que probar en el iPad (instalación y sin conexión, audio, los dos esquemas de gestos, botones y ayuda, zonas seguras y rotación, rendimiento y memoria, guardar, exportar e importar, misión y cinemáticas, actualizaciones)
 
 ## Fase 8: Razas 3 y 4 y campaña
 - [ ] Razas 3 y 4 por datos y arte: Querberos (cultistas del infierno) y Sevix (extraterrestres)
@@ -122,6 +122,8 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Login obligatorio con cuentas que da el autor (Firebase Auth, gratis en Spark) para restringir la URL
 
 ## Pendiente de validar en iPad real
+Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
+
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] Audio tras el primer toque
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga
