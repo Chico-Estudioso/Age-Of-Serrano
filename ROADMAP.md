@@ -67,10 +67,17 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 4: Combate, IA y razas 1 y 2
 - [x] Combate, armaduras, contadores (vida, ataque, tipos de daño, armaduras, bonus contra clases, atacar, atacar-mover, ataque automático, barras de vida y flechas; lancero, arquero y jinete, que se contrarrestan, en el cuartel; valores provisionales)
-- [ ] Héroes con habilidades
+- [x] Diseño de razas, héroes y tropas aprobado (docs/RACES_DESIGN.md): característica especial de cada raza (y otra desde la Etapa Serrana), cinco tropas por raza con sus nombres, 4 héroes por raza entrenados en el centro urbano, personajes del respeto, mascotas, decoraciones y murallas
+- [ ] Voces en cualquier formato en el editor, que suenen en el iPad
+- [ ] Raza por jugador (formato de mapa, escaramuza y editor); las tropas de ahora pasan a ser de los Sergones, con el Pistolero en lugar del arquero
+- [ ] Mecánicas pasivas: golpe especial cada N golpes (empujar, aturdir), ralentizar, robo de vida, daño en área y regeneración
+- [ ] Habilidades activas con botón, recarga, objetivo y estados
+- [ ] Héroes con habilidades (únicos, en el centro urbano): los cuatro de los Sergones, con Milo siguiendo a Durotan
+- [ ] Características de raza (la segunda, desde la Etapa Serrana)
 - [x] Unidades navales (la galera, en el muelle: dispara a los barcos y a la orilla; las de cada raza, con las razas)
 - [x] IA básica con dificultades (fácil, normal y difícil: economía, casas, granjas, cuartel, edades, ejército, ataques y defensa; la dificultad se elige en el menú de escaramuza o con `?ia=`)
-- [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo)
+- [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo), con sus héroes, su arte y la IA jugando con cualquier raza
+- [ ] Murallas (edificio de verdad y decoración), mascotas y decoraciones en el editor, y el trigger "cambiar de bando"
 - [x] Efectos de sonido y música básicos, con volumen (sintetizados con Web Audio desde `src/data/sounds.json` y `src/data/music.json`, sin archivos; volumen general, de efectos y de música en el menú)
 - [x] Menú de escaramuza contra la IA, con victoria y derrota (Valle, Prueba o un mapa aleatorio del generador con tamaño y semilla; rival fácil, normal, difícil o nadie; se gana por conquista)
 - [x] Simulaciones IA vs IA de equilibrio (`npm run balance`, informe en `docs/balance/informe.md` y conclusiones en `docs/BALANCE.md`; arreglados tres sesgos que daban ventaja a un lado del mapa y la difícil pasa a 3 cuarteles; el equilibrio entre razas, cuando lleguen las razas)
@@ -146,7 +153,6 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
 ## Pendiente del autor
 - Qué tecnologías habrá en el árbol de cada raza (las ocho de ahora son de prueba: las cinco de economía y las tres de equipo del cuartel)
-- Cómo es cada raza (unidades, héroes, edificios): Sergones y Lohloboh antes de la Fase 4. Propuesta con lo que ha puesto el autor (héroes, tropas a distancia, personajes del respeto, mascotas y decoraciones) y sus preguntas en docs/RACES_DESIGN.md
 - Guiños familiares y contenido con nombre propio: la lista entera, con dónde va cada cosa, en docs/FAMILY_EASTER_EGGS.md (héroes, personajes del respeto, decoraciones de la aldea, mascotas, retratos, voces, nombres de tecnologías…)
 - Aldea: cómo son las cuentas (las da el autor) y si la aldea se guarda en la nube (docs/VILLAGE_DESIGN.md, apartado 9)
 

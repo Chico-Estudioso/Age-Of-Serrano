@@ -7,7 +7,7 @@
   3. Querberos: cultistas del infierno.
   4. Sevix: extraterrestres.
 
-  Las dos primeras llegan en la Fase 4 y las dos últimas en la Fase 8. Propuesta de razas, héroes, tropas, mascotas y decoraciones en docs/RACES_DESIGN.md.
+  Las dos primeras llegan en la Fase 4 y las dos últimas en la Fase 8. Cada una con su característica especial (y otra desde la Etapa Serrana), cinco tropas (lancero, infantería, a distancia, caballería y barco) y 4 héroes que se entrenan en el centro urbano. Diseño en docs/RACES_DESIGN.md.
 - Recursos: oro, madera, comida (granjas, caza, pesca, ganado, estilo Age of Mythology). Población máxima. El recurso "respeto" llegará con la aldea (Fase 9).
 - Edades: avance de edad que desbloquea unidades, edificios y tecnologías. Son cuatro, en este orden: Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano.
 - Modo: un jugador (campaña y escaramuzas contra la IA). Sin multijugador antes de 1.0.
@@ -26,4 +26,4 @@
 - Mejoras de equipo visibles: las tecnologías de armas y escudos (bronce, plata, oro, diamante…) cambian el color del metal de las unidades a las que afectan.
 - Tras 1.0: solo corrección de errores.
 
-Pendiente de concretar con el autor: héroes, mascotas, árbol tecnológico, efecto del relieve en combate y unidades navales por raza. Los guiños familiares irán en nombres de algunos héroes y demás, y sobre todo en la historia que el autor creará con el editor (Fase 5).
+Pendiente de concretar con el autor: árbol tecnológico y efecto del relieve en combate. Héroes, tropas, mascotas y decoraciones, en docs/RACES_DESIGN.md. Los guiños familiares irán en nombres de algunos héroes y demás, y sobre todo en la historia que el autor creará con el editor (Fase 5).
