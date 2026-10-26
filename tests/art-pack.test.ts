@@ -6,6 +6,7 @@ import type { Asset } from '../tools/art/asset';
 import {
   encodePng,
   isTeamColor,
+  metalShades,
   packAsset,
   type Rgba,
   splitFrame,
@@ -87,6 +88,30 @@ describe('color de equipo en magenta', () => {
   });
 });
 
+describe('capa de metal', () => {
+  it('cada color de metal va a un gris según su luz, con el más claro en blanco', () => {
+    const shades = metalShades(['#a3a9b8', '#737a8c', '#d5d9e0']);
+    expect(shades.get(0xd5d9e0)).toBe(255);
+    expect(shades.get(0xa3a9b8)).toBe(199);
+    expect(shades.get(0x737a8c)).toBe(144);
+    expect(shades.size).toBe(3);
+  });
+
+  it('saca el metal en gris y lo deja también en la base', () => {
+    const s = sheet(1);
+    s.data.set([0xa3, 0xa9, 0xb8, 255], 2 * 4); // (0,1): metal
+    const metal = metalShades(['#a3a9b8']);
+    const { base, team, metal: shine } = splitFrame(s, 0, 2, 2, RAMP, metal);
+    expect(pixel(shine!, 0, 1)).toEqual([255, 255, 255, 255]);
+    expect(pixel(base, 0, 1)).toEqual([0xa3, 0xa9, 0xb8, 255]);
+    // Lo que no es metal no entra en la capa.
+    expect(pixel(shine!, 0, 0)).toEqual([0, 0, 0, 0]);
+    expect(pixel(shine!, 1, 0)).toEqual([0, 0, 0, 0]);
+    expect(pixel(team, 1, 0)[3]).toBe(255);
+    expect(splitFrame(s, 0, 2, 2, RAMP).metal).toBeUndefined();
+  });
+});
+
 describe('empaquetado de un asset', () => {
   it('monta el atlas con todas las direcciones, la capa de equipo y los metadatos', () => {
     const dir = artDir({ 'andar-S.png': sheet(3), 'andar-N.png': sheet(3) });
@@ -119,6 +144,26 @@ describe('empaquetado de un asset', () => {
     expect(packAsset(ASSET, { ...CONFIG, mirrored: {} }, RAMP, still).json.meta).toMatchObject({
       bounds: { x: -1, y: -2, w: 1, h: 1 },
     });
+  });
+
+  it('con colores de metal en la ficha, cada fotograma lleva también su capa de metal', () => {
+    const metal = { ...sheet(3), data: sheet(3).data.slice() };
+    for (let f = 0; f < 3; f++) metal.data.set([0xa3, 0xa9, 0xb8, 255], (f * 2 + 6) * 4);
+    const dir = artDir({ 'andar-S.png': metal, 'andar-N.png': metal });
+    const { image, json } = packAsset({ ...ASSET, metal: ['#a3a9b8'] }, CONFIG, RAMP, dir);
+    const frames = json.frames as Record<string, { frame: { x: number; y: number } }>;
+    const animations = json.animations as Record<string, string[]>;
+    expect(Object.keys(frames)).toHaveLength(18);
+    expect(animations['prueba/andar/S/metal']).toEqual([
+      'prueba/andar/S/0/metal',
+      'prueba/andar/S/1/metal',
+      'prueba/andar/S/2/metal',
+    ]);
+    const cell = frames['prueba/andar/N/1/metal']!.frame;
+    expect(pixel(image, cell.x, cell.y + 1)).toEqual([255, 255, 255, 255]);
+    // Sin colores de metal, no hay capa.
+    const plain = packAsset(ASSET, CONFIG, RAMP, dir).json.animations as Record<string, unknown>;
+    expect(plain).not.toHaveProperty('prueba/andar/S/metal');
   });
 
   it('dice qué hoja falta', () => {

@@ -40,6 +40,8 @@ Esta guía es para quien quiera dibujar o modelar para Age of Serrano sin saber 
 
 **El color de equipo es magenta** (rosa fuerte: mucho rojo y mucho azul, nada de verde). Lo que esté en magenta el juego lo pinta del color de cada jugador: azul, rojo, verde… En los modelos low poly es la textura magenta (`tunica_equipo.png` en el aldeano, `equipo.png` en la plantilla). En las skins y los sprites, usa los 4 magentas de la paleta, del oscuro al claro, para las sombras y las luces.
 
+**El metal es gris.** Las armas, los escudos y los cascos de los soldados van con la textura `metal` (el gris `#a3a9b8` de la paleta). Cuando el jugador mejora el equipo, el juego pinta ese metal de bronce, plata, oro o diamante. Por eso, en el soldado, el lancero y el jinete, ese gris es solo para el metal: si otra pieza (una capa, un caballo) lleva ese gris, también cambiará de color.
+
 **Cómo está organizado.** Cada cosa del juego tiene su carpeta en `art/`:
 
 ```
@@ -239,6 +241,8 @@ Si hay un recurso nuevo, su icono se llama como el id del recurso (`src/data/res
 | Sale muy grande o muy pequeño | En low poly, 1 casilla = 64 píxeles y `"scale": 0.25`; en los de cajas, 16 píxeles y `"scale": 1` |
 | Sale cortado por arriba | Sube el alto de `cell` (y ajusta `anchor`, ver el [camino 2](#camino-2-un-modelo-low-poly-nuevo)) |
 | El color de equipo no cambia | Tiene que ser magenta: mucho rojo y mucho azul, nada de verde |
+| Con una mejora de equipo, cambia de color algo que no es metal | Esa pieza lleva el gris del metal (`#a3a9b8`) o sus sombras: dale otro gris de la paleta |
+| Con una mejora de equipo, el metal nuevo no cambia | Tiene que llevar la textura `metal` (`#a3a9b8`) y estar en un asset con `"metal"` en su `asset.json` |
 | Aviso: "no tiene la animación «andar»" | En el modo Animar, ponle a la animación ese nombre exacto y vuelve a exportar |
 | Aviso: "no coincide con … .bbmodel" | Has guardado en Blockbench pero no has vuelto a exportar el glTF (o al revés) |
 | Una pieza no se mueve con su brazo, pierna… | En el *Esquema*, arrástrala dentro de la carpeta (hueso) que la mueve |

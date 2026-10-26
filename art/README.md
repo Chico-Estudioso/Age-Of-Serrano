@@ -16,6 +16,7 @@ art/
 - Para retocar una hoja: copia `render/andar-S.png` a `sprites/andar-S.png` y edítala con Piskel, LibreSprite o Aseprite. Se usa la de `sprites/` en lugar de la del render; para volver atrás, bórrala.
 - Las direcciones SE, E y NE normalmente se dibujan reflejando SO, O y NO. Si dibujas `sprites/andar-E.png`, se usa tal cual y deja de reflejarse.
 - Un asset sin modelo (`"source": { "kind": "sprites" }`) tiene todas sus hojas en `sprites/`.
+- `"metal"` en `asset.json` (opcional): los colores del metal de las armas, escudos y cascos. Con él, el juego tiñe ese metal de bronce, plata, oro… cuando se investiga la mejora de equipo (`docs/ART_PIPELINE.md`, "Metal que mejora").
 - Los atlas del juego (`public/art/`) se generan solos con `npm run art`, que también se ejecuta antes de `npm run dev` y `npm run build`: no hace falta Python para eso.
 - Al empaquetar se comprueban las hojas: si algo está mal (tamaño, número de fotogramas, exportada al 200 %…) el mensaje dice qué hoja, qué pasa y cómo arreglarlo. Los colores fuera de la paleta y los píxeles semitransparentes dan un aviso. También los modelos de Blockbench: avisa si falta el glTF, si le falta una animación de `asset.json` o si no coincide con su `.bbmodel` (`tools/art/model.ts`).
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.

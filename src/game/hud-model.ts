@@ -6,12 +6,20 @@ import {
   kindName,
   type TechEffectType,
 } from '../data/catalog';
-import { buildingMaxHp } from '../sim/combat';
+import { buildingMaxHp, MAX_ARMOR } from '../sim/combat';
 import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
 import { hasRoomFor, researchProblem, trainProblem } from '../sim/production';
 import type { Rules } from '../sim/rules';
-import { currentAge, hasTech, missingRequirements, nextAge, reachedAge } from '../sim/techs';
+import {
+  armorBonus,
+  attackMultiplier,
+  currentAge,
+  hasTech,
+  missingRequirements,
+  nextAge,
+  reachedAge,
+} from '../sim/techs';
 import type { BuildTask, GatherTask, World } from '../sim/world';
 
 export interface ResourceView {
@@ -389,8 +397,7 @@ function ageButton(
   ]
     .filter((thing) => thing.age === age.id)
     .map((thing) => thing.name);
-  const list =
-    unlocks.length > 1 ? `${unlocks.slice(0, -1).join(', ')} y ${unlocks.at(-1)}` : unlocks[0];
+  const list = andList(unlocks);
   return {
     id: `${RESEARCH_PREFIX}${age.id}`,
     name: age.name,
@@ -401,30 +408,55 @@ function ageButton(
   };
 }
 
-/** Lo que hace una tecnología, en pocas palabras: "recoger madera +15 %, granjas +20 %"… */
+/**
+ * Lo que hace una tecnología, en pocas palabras: "recoger madera +15 %", "granjas
+ * +20 %"… Si todos sus efectos son para las mismas unidades, se dicen una vez al
+ * final: "ataque +10 %, armadura +5 % y equipo de bronce (soldado y lancero)".
+ */
 export function effectsText(effects: readonly TechEffectType[], catalog: Catalog): string {
-  const percent = (multiply: number) => {
-    const value = Math.round((multiply - 1) * 100);
-    return `${value >= 0 ? '+' : ''}${value} %`;
-  };
-  const of = (units?: readonly string[]) =>
-    units ? ` de ${units.map((id) => kindName(catalog, id).toLowerCase()).join(' y ')}` : '';
-  return effects
-    .map((effect) => {
+  const percent = (multiply: number) => signed(Math.round((multiply - 1) * 100), ' %');
+  const names = (units: readonly string[]) =>
+    andList(units.map((id) => kindName(catalog, id).toLowerCase()));
+  const unitsOf = (effect: TechEffectType) => ('units' in effect ? effect.units : undefined);
+  const shared = effects.length > 1 ? unitsOf(effects[0]!) : undefined;
+  const together =
+    shared !== undefined && effects.every((e) => unitsOf(e)?.join() === shared.join());
+  const of = (units?: readonly string[]) => (units && !together ? ` de ${names(units)}` : '');
+  const text = andList(
+    effects.map((effect) => {
       switch (effect.type) {
         case 'gatherRate': {
           const resource = catalog.resources.find((r) => r.id === effect.resource);
           return `recoger ${(resource?.name ?? effect.resource).toLowerCase()}${of(effect.units)} ${percent(effect.multiply)}`;
         }
         case 'carryCapacity':
-          return `carga${of(effect.units)} ${effect.add >= 0 ? '+' : ''}${effect.add}`;
+          return `carga${of(effect.units)} ${signed(effect.add)}`;
         case 'farmRate':
           return `granjas ${percent(effect.multiply)}`;
         case 'speed':
           return `velocidad${of(effect.units)} ${percent(effect.multiply)}`;
+        case 'attack':
+          return `ataque${of(effect.units)} ${percent(effect.multiply)}`;
+        case 'armor':
+          return `armadura${of(effect.units)} ${signed(Math.round(effect.add * 100), ' %')}`;
+        case 'equipment': {
+          const material = catalog.materials[effect.material]?.name ?? effect.material;
+          return `equipo${of(effect.units)} de ${material.toLowerCase()}`;
+        }
       }
-    })
-    .join(', ');
+    }),
+  );
+  return together ? `${text} (${names(shared)})` : text;
+}
+
+/** "+3", "-10 %"… */
+function signed(value: number, unit = ''): string {
+  return `${value >= 0 ? '+' : ''}${value}${unit}`;
+}
+
+/** "a", "a y b", "a, b y c". */
+function andList(items: readonly string[]): string {
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items.at(-1)}` : (items[0] ?? '');
 }
 
 /** "50 comida", "60 comida y 20 oro"… */
@@ -439,8 +471,7 @@ function costText(cost: Readonly<Record<string, number>>, catalog: Catalog): str
   const parts = catalog.resources
     .filter((r) => (cost[r.id] ?? 0) > 0)
     .map((r) => `${cost[r.id]} ${r.name.toLowerCase()}`);
-  if (parts.length === 0) return 'gratis';
-  return parts.length === 1 ? parts[0]! : `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}`;
+  return parts.length === 0 ? 'gratis' : andList(parts);
 }
 
 function selectionView(
@@ -528,7 +559,7 @@ function selectionView(
       owner: unit.owner,
       stats: type
         ? [
-            ...combatStats(rules, catalog, unit),
+            ...combatStats(world, rules, catalog, unit),
             { label: 'Velocidad', value: decimal.format(type.speed) },
             { label: 'Visión', value: decimal.format(type.sight) },
             ...workStats(world, unit, catalog),
@@ -600,10 +631,16 @@ function buildingLife(rules: Rules, building: World['buildings'][number]): StatV
 }
 
 /**
- * Vida, ataque (daño, tipo, alcance y bonus) y armadura de una unidad:
- * "7 de corte", "×1,5 contra edificio", "corte 25 %, perforación 15 %".
+ * Vida, ataque (daño, tipo, alcance y bonus) y armadura de una unidad, con las
+ * mejoras de su dueño: "7 de corte", "×1,5 contra edificio", "corte 25 %,
+ * perforación 15 %".
  */
-function combatStats(rules: Rules, catalog: Catalog, unit: World['units'][number]): StatView[] {
+function combatStats(
+  world: World,
+  rules: Rules,
+  catalog: Catalog,
+  unit: World['units'][number],
+): StatView[] {
   const type = rules.units[unit.kind];
   if (!type?.hp) return [];
   const typeName = (id: string) =>
@@ -613,8 +650,9 @@ function combatStats(rules: Rules, catalog: Catalog, unit: World['units'][number
   const stats: StatView[] = [{ label: 'Vida', value: lifeText(type.hp - unit.damage, type.hp) }];
   const attack = type.attack;
   if (attack) {
+    const multiply = attackMultiplier(world, rules, unit);
     const damage = Object.entries(attack.damage)
-      .map(([id, amount]) => `${decimal.format(amount)} de ${typeName(id)}`)
+      .map(([id, amount]) => `${decimal.format(amount * multiply)} de ${typeName(id)}`)
       .join(' y ');
     stats.push({ label: 'Ataque', value: damage });
     if (attack.range >= 2) stats.push({ label: 'Alcance', value: decimal.format(attack.range) });
@@ -623,7 +661,9 @@ function combatStats(rules: Rules, catalog: Catalog, unit: World['units'][number
     );
     if (bonus.length > 0) stats.push({ label: 'Bonus', value: bonus.join(', ') });
   }
-  const armor = Object.entries(type.armor ?? {})
+  const bonus = armorBonus(world, rules, unit);
+  const armor = catalog.combat.damageTypes
+    .map((t): [string, number] => [t.id, Math.min(MAX_ARMOR, (type.armor?.[t.id] ?? 0) + bonus)])
     .filter(([, amount]) => amount > 0)
     .map(([id, amount]) => `${typeName(id)} ${Math.round(amount * 100)} %`);
   stats.push({ label: 'Armadura', value: armor.length > 0 ? armor.join(', ') : 'Ninguna' });

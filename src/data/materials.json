@@ -1,0 +1,6 @@
+[
+  { "id": "bronce", "name": "Bronce", "color": "#e8a35a" },
+  { "id": "plata", "name": "Plata", "color": "#eef2f8" },
+  { "id": "oro", "name": "Oro", "color": "#ffd84a" },
+  { "id": "diamante", "name": "Diamante", "color": "#7fe3ff" }
+]

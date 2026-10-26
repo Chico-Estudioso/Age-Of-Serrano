@@ -4,8 +4,11 @@ import { researchProblem, trainProblem } from './production';
 import type { Rules } from './rules';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
 import {
+  armorBonus,
+  attackMultiplier,
   carryCapacity,
   currentAge,
+  equipmentOf,
   farmRate,
   gatherRate,
   missingRequirements,
@@ -85,6 +88,26 @@ const RULES: Rules = {
       cost: { madera: 500 },
       researchTime: 1,
       effects: [{ type: 'farmRate', multiply: 2 }],
+    },
+    bronce: {
+      id: 'bronce',
+      building: 'almacen',
+      researchTime: 1,
+      effects: [
+        { type: 'attack', multiply: 1.5, units: ['aldeano'] },
+        { type: 'armor', add: 0.1 },
+        { type: 'equipment', material: 'bronce', units: ['aldeano'] },
+      ],
+    },
+    plata: {
+      id: 'plata',
+      building: 'almacen',
+      researchTime: 1,
+      requires: ['bronce'],
+      effects: [
+        { type: 'armor', add: 0.1 },
+        { type: 'equipment', material: 'plata' },
+      ],
     },
   },
 };
@@ -200,6 +223,24 @@ describe('tecnologías', () => {
     expect(unitSpeed(world, RULES, mine)).toBe(2);
     expect(unitSpeed(world, RULES, theirs)).toBe(1);
     expect(farmRate(world, RULES, building(world, 3))).toBe(1);
+  });
+
+  it('el equipo: ataque y armadura se suman; el material es el de la última investigada', () => {
+    const world = newWorld(['bronce']);
+    const mine = world.units.find((u) => u.owner === 1)!;
+    const theirs = world.units.find((u) => u.owner === 2)!;
+    expect(attackMultiplier(world, RULES, mine)).toBe(1.5);
+    expect(armorBonus(world, RULES, mine)).toBeCloseTo(0.1);
+    expect(equipmentOf(world, RULES, 1, 'aldeano')).toBe('bronce');
+    // Solo para las unidades que dice, y solo para su jugador.
+    expect(equipmentOf(world, RULES, 1, 'soldado')).toBeNull();
+    expect(equipmentOf(world, RULES, 2, 'aldeano')).toBeNull();
+    expect(attackMultiplier(world, RULES, theirs)).toBe(1);
+    expect(armorBonus(world, RULES, theirs)).toBe(0);
+    player(world).techs.push('plata');
+    expect(equipmentOf(world, RULES, 1, 'aldeano')).toBe('plata');
+    expect(equipmentOf(world, RULES, 1, 'soldado')).toBe('plata');
+    expect(armorBonus(world, RULES, mine)).toBeCloseTo(0.2);
   });
 
   it('un aldeano con la tecnología recoge más madera en el mismo tiempo', () => {

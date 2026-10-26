@@ -52,5 +52,46 @@
       { "type": "speed", "multiply": 1.1, "units": ["aldeano"] },
       { "type": "carryCapacity", "add": 3, "units": ["aldeano"] }
     ]
+  },
+  {
+    "id": "equipo-bronce",
+    "name": "Equipo de bronce",
+    "building": "cuartel",
+    "age": "nueva-era",
+    "cost": { "comida": 100, "oro": 50 },
+    "researchTime": 40,
+    "effects": [
+      { "type": "attack", "multiply": 1.1, "units": ["soldado", "lancero", "jinete"] },
+      { "type": "armor", "add": 0.05, "units": ["soldado", "lancero", "jinete"] },
+      { "type": "equipment", "material": "bronce", "units": ["soldado", "lancero", "jinete"] }
+    ]
+  },
+  {
+    "id": "equipo-plata",
+    "name": "Equipo de plata",
+    "building": "cuartel",
+    "age": "etapa-serrana",
+    "requires": ["equipo-bronce"],
+    "cost": { "comida": 200, "oro": 125 },
+    "researchTime": 50,
+    "effects": [
+      { "type": "attack", "multiply": 1.1, "units": ["soldado", "lancero", "jinete"] },
+      { "type": "armor", "add": 0.05, "units": ["soldado", "lancero", "jinete"] },
+      { "type": "equipment", "material": "plata", "units": ["soldado", "lancero", "jinete"] }
+    ]
+  },
+  {
+    "id": "equipo-oro",
+    "name": "Equipo de oro",
+    "building": "cuartel",
+    "age": "futuro-arcano",
+    "requires": ["equipo-plata"],
+    "cost": { "comida": 300, "oro": 250 },
+    "researchTime": 60,
+    "effects": [
+      { "type": "attack", "multiply": 1.1, "units": ["soldado", "lancero", "jinete"] },
+      { "type": "armor", "add": 0.05, "units": ["soldado", "lancero", "jinete"] },
+      { "type": "equipment", "material": "oro", "units": ["soldado", "lancero", "jinete"] }
+    ]
   }
 ]

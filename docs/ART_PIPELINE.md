@@ -66,7 +66,8 @@ Por partes:
 - Direcciones guardadas: S, SO, O, NO y N. SE, E y NE se dibujan reflejando SO, O y NO en el juego (`meta.mirrored` del atlas).
 - Color de equipo: en las hojas de sprites va en magenta (rojo y azul iguales, sin verde), en 4 tonos. El empaquetado lo pasa a una capa gris aparte (`…/equipo`) que el juego dibuja encima de la base y tiñe con el color del jugador (`src/data/teams.json`).
 - Luz: sol principal desde arriba a la izquierda, con sombras, y relleno frontal sin sombras ni luz ambiente. Así cada cara queda de un tono plano y la paleta no produce bandas.
-- Nombres de fotograma: `<asset>/<animación>/<dirección>/<n>` y `<asset>/<animación>/<dirección>/<n>/equipo`.
+- Metal que mejora: si `asset.json` dice los colores del metal del equipo (`"metal": ["#737a8c", "#a3a9b8", "#d5d9e0"]`: el material "metal" del modelo, `#a3a9b8`, y sus sombras y luces), el empaquetado saca esos píxeles en otra capa gris (`…/metal`), con su luz (el más claro, en blanco). La base no cambia. Cuando una tecnología de equipo (bronce, plata, oro…) vale para esa unidad, el juego dibuja la capa encima teñida con el color del material (`src/data/materials.json`). Solo se ponen los grises que en ese modelo son metal: en el jinete, `#4a5162` no, porque es también la luz de los cascos del caballo. Hoy lo llevan `soldado`, `lancero` y `jinete`.
+- Nombres de fotograma: `<asset>/<animación>/<dirección>/<n>`, `<asset>/<animación>/<dirección>/<n>/equipo` y, con metal, `<asset>/<animación>/<dirección>/<n>/metal`.
 
 ## Modelos propios
 

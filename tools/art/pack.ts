@@ -34,16 +34,34 @@ export interface ArtConfig {
   mirrored: Record<string, string>;
 }
 
-/** Separa un fotograma de la hoja en base y capa de equipo (gris). */
+/**
+ * Tono de gris de la capa de metal para cada color de metal de la ficha
+ * (0xrrggbb): su luminosidad, con el más claro en blanco. Así, teñido con un
+ * material, el metal conserva sus luces y sombras.
+ */
+export function metalShades(colors: readonly string[]): Map<number, number> {
+  const rgb = colors.map((c) => Number.parseInt(c.slice(1), 16));
+  const luma = (v: number) => 0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255);
+  const brightest = Math.max(1, ...rgb.map(luma));
+  return new Map(rgb.map((v) => [v, Math.round((255 * luma(v)) / brightest)]));
+}
+
+/**
+ * Separa un fotograma de la hoja en base y capa de equipo (gris). Con `metal`
+ * (de metalShades), saca además la capa de metal: los píxeles de esos colores en
+ * gris, que siguen también en la base (sin mejora, el metal se ve como siempre).
+ */
 export function splitFrame(
   sheet: Rgba,
   frame: number,
   cellW: number,
   cellH: number,
   ramp: readonly number[],
-): { base: Rgba; team: Rgba } {
+  metal?: ReadonlyMap<number, number>,
+): { base: Rgba; team: Rgba; metal?: Rgba } {
   const base = blank(cellW, cellH);
   const team = blank(cellW, cellH);
+  const shine = metal ? blank(cellW, cellH) : undefined;
   for (let y = 0; y < cellH; y++) {
     for (let x = 0; x < cellW; x++) {
       const src = (y * sheet.width + frame * cellW + x) * 4;
@@ -61,10 +79,12 @@ export function splitFrame(
         team.data.set([gray, gray, gray, 255], dst);
       } else {
         base.data.set([r, g, b, 255], dst);
+        const gray = metal?.get((r << 16) | (g << 8) | b);
+        if (gray !== undefined) shine!.data.set([gray, gray, gray, 255], dst);
       }
     }
   }
-  return { base, team };
+  return shine ? { base, team, metal: shine } : { base, team };
 }
 
 /**
@@ -131,6 +151,7 @@ export function packAsset(
   let drawn = 0;
   const warnings: string[] = [];
   const animations: Record<string, string[]> = {};
+  const metal = asset.metal ? metalShades(asset.metal) : undefined;
 
   for (const [anim, spec] of Object.entries(asset.animations)) {
     for (const direction of directions) {
@@ -152,8 +173,10 @@ export function packAsset(
       const key = `${asset.id}/${anim}/${direction}`;
       const baseFrames: string[] = [];
       const teamFrames: string[] = [];
+      const metalFrames: string[] = [];
       for (let frame = 0; frame < spec.frames; frame++) {
-        const { base, team } = splitFrame(sheet, frame, cellW, cellH, ramp);
+        const layers = splitFrame(sheet, frame, cellW, cellH, ramp, metal);
+        const { base, team } = layers;
         growBounds(seen, base);
         growBounds(seen, team);
         if (anim === restAnim) {
@@ -163,9 +186,14 @@ export function packAsset(
         cells.push([`${key}/${frame}`, base], [`${key}/${frame}/equipo`, team]);
         baseFrames.push(`${key}/${frame}`);
         teamFrames.push(`${key}/${frame}/equipo`);
+        if (layers.metal) {
+          cells.push([`${key}/${frame}/metal`, layers.metal]);
+          metalFrames.push(`${key}/${frame}/metal`);
+        }
       }
       animations[key] = baseFrames;
       animations[`${key}/equipo`] = teamFrames;
+      if (metal) animations[`${key}/metal`] = metalFrames;
     }
   }
 

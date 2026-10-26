@@ -71,6 +71,42 @@ describe('modelo del HUD', () => {
     });
   });
 
+  it('con equipo mejorado, el ataque y la armadura que se ven ya llevan la mejora', () => {
+    const w = world();
+    w.players[0]!.techs.push('equipo-bronce', 'equipo-plata');
+    const model = hudModel(w, CATALOG, rules, 1, [1], onlyStop);
+    // 7 × 1,1 × 1,1 de ataque; +10 % de armadura de cada tipo.
+    expect(model.selection).toMatchObject({
+      stats: [
+        { label: 'Vida', value: '60/60' },
+        { label: 'Ataque', value: '8,5 de corte' },
+        { label: 'Bonus', value: '×1,5 contra edificio' },
+        { label: 'Armadura', value: 'corte 35 %, perforación 25 %, aplastamiento 20 %' },
+        { label: 'Velocidad', value: '1,2' },
+        { label: 'Visión', value: '5' },
+      ],
+    });
+    // Las del rival, sin mejorar.
+    const rival = hudModel(w, CATALOG, rules, 1, [4], onlyStop).selection;
+    expect(rival?.type === 'single' && rival.stats[1]).toEqual({
+      label: 'Ataque',
+      value: '7 de corte',
+    });
+  });
+
+  it('el cuartel investiga el equipo: lo que mejora y para qué unidades', () => {
+    const w = world();
+    placeBuilding(w, rules, { owner: 1, kind: 'cuartel', x: 0, y: 0 });
+    const barracks = w.buildings.at(-1)!.id;
+    w.players[0]!.techs.push('nueva-era');
+    const model = hudModel(w, CATALOG, rules, 1, [barracks], onlyStop);
+    expect(model.commands[4]).toMatchObject({
+      key: 'A',
+      name: 'Equipo de bronce',
+      help: 'investigar (50 oro y 100 comida, 40 s): ataque +10 %, armadura +5 % y equipo de bronce (soldado, lancero y jinete)',
+    });
+  });
+
   it('herido: la vida que le queda, redondeada hacia arriba; atacando, a quién', () => {
     const w = world();
     const unit = w.units[0]!;
@@ -187,7 +223,7 @@ describe('modelo del HUD', () => {
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       id: 'investigar:carretilla',
-      help: 'investigar (50 madera y 175 comida, 45 s): velocidad de aldeano +10 %, carga de aldeano +3',
+      help: 'investigar (50 madera y 175 comida, 45 s): velocidad +10 % y carga +3 (aldeano)',
     });
     const center = w.buildings[0]!;
     center.queue = ['carretilla', 'aldeano'];
@@ -216,7 +252,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (400 comida, 60 s): llegan Arquero, Jinete, Galera, Hacha de doble filo, Pico de minero, Arado y Carretilla',
+      help: 'avanzar de edad (400 comida, 60 s): llegan Arquero, Jinete, Galera, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -228,7 +264,7 @@ describe('modelo del HUD', () => {
     expect(later.age).toBe('Nueva Era');
     expect(later.commands[3]).toMatchObject({
       id: 'investigar:etapa-serrana',
-      help: 'avanzar de edad (200 oro y 800 comida, 90 s): llegan Sierra de arco',
+      help: 'avanzar de edad (200 oro y 800 comida, 90 s): llegan Sierra de arco y Equipo de plata',
       enabled: false,
     });
     w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');
