@@ -13,6 +13,7 @@ Formato: Keep a Changelog. Versionado semántico.
 - CI en cada PR y despliegue automático a Firebase Hosting en cada fusión a `main`, con presupuesto de tamaño del build.
 - Pantalla inicial provisional: título, rombo isométrico y versión del build.
 - El despliegue comprueba que la URL pública sirve el juego del commit recién fusionado.
+- Arreglado: el despliegue a Firebase fallaba desde el 22 de octubre (desde la #55 no se publicaba nada) porque la CLI 15.34.1 pide un permiso más a la cuenta de servicio. Se fija la 15.34.0, la última que funcionó; el README explica cómo dar el permiso para volver a la última.
 - Fase 0.5: pipeline de arte con Blender headless (render isométrico en 8 direcciones, 5 guardadas y 3 reflejadas), posprocesado a paleta fija con contorno y capa de color de equipo, y atlas para PixiJS.
 - Primer soldado animado y primera casa, mostrados en el juego con 3 colores de equipo sobre suelo isométrico.
 - Colores de equipo como datos validados con zod (`src/data/teams.json`).

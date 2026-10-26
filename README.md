@@ -26,3 +26,5 @@ La primera vez en tu PC, instala los navegadores de Playwright con `npx playwrig
 ## Despliegue
 
 Cada fusión a `main` despliega en Firebase Hosting (proyecto `age-of-serrano`, plan Spark) con GitHub Actions (`.github/workflows/deploy.yml`). Necesita el secreto de repositorio `FIREBASE_SERVICE_ACCOUNT`.
+
+La versión de la CLI de Firebase está fijada en la 15.34.0: desde la 15.34.1 pide además el permiso `serviceusage.services.get`. Para volver a la última, en Google Cloud (proyecto `age-of-serrano`) → IAM, dar a la cuenta de servicio del secreto (si se creó con `firebase init hosting:github`, se llama `github-action-…`) el rol **Consumidor de Service Usage** (`roles/serviceusage.serviceUsageConsumer`) y quitar `firebaseToolsVersion` de `.github/workflows/deploy.yml`.
