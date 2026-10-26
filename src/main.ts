@@ -1,12 +1,24 @@
 import './style.css';
 import { keepAudioAlive, unlockAudio } from './audio/unlock';
+import { browserStorage } from './audio/volume';
+import type { LoadedCampaign } from './data/campaign-format';
 import { type MapFile, MapError, parseMap } from './data/map-format';
+import {
+  type CampaignChoice,
+  campaignFrom,
+  campaignUrl,
+  gameCampaign,
+  gameCampaigns,
+  loadProgress,
+  nodeStates,
+} from './game/campaign';
 import { previewMap, readEditorTest, sessionStore, wantsTest } from './game/editor-test';
 import { openIndexedDbSaves } from './game/idb-saves';
 import { parseSaveFile } from './game/save-file';
 import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
 import { skirmishFrom, skirmishUrl } from './game/skirmish';
 import { startGame } from './game/start-game';
+import { CampaignMenu } from './ui/campaign-menu';
 import { SkirmishMenu } from './ui/skirmish-menu';
 import { setupUpdatePrompt } from './ui/update-prompt';
 import { MAPS } from './data/maps';
@@ -77,6 +89,27 @@ if (wantsTest(location.search)) {
   }
 }
 
+// `?campana=<id>&mision=<n>` (lo ponen el menú de campaña y "Siguiente misión"): esa misión.
+let campaign: { loaded: LoadedCampaign; index: number } | null = null;
+const campaignChoice = campaignFrom(location.search);
+if (campaignChoice && !wanted && !testMap) {
+  campaign = campaignOf(campaignChoice);
+  if (campaign) {
+    start.textContent = `Toca para empezar la misión ${campaignChoice.index + 1}`;
+  } else {
+    say('Esa misión de campaña no existe.');
+    history.replaceState(null, '', campaignUrl(location.href, null));
+  }
+}
+
+/** La campaña del juego y la misión que se pide, si existen. */
+function campaignOf(choice: CampaignChoice): { loaded: LoadedCampaign; index: number } | null {
+  const loaded = gameCampaign(choice.campaign);
+  return loaded && choice.index < loaded.campaign.nodes.length
+    ? { loaded, index: choice.index }
+    : null;
+}
+
 let starting = false;
 
 /**
@@ -102,7 +135,20 @@ function begin(pick: () => string | null, test: MapFile | null = null): void {
       if (id) load = await (await saves).get(id);
       if (id && !load) throw new Error('ya no está guardada');
       body.classList.add('started');
-      await startGame(byId('game'), { saves, load, audio, test: id ? null : test });
+      await startGame(byId('game'), {
+        saves,
+        load,
+        audio,
+        test: id ? null : test,
+        // La guardada, la misión de campaña que era; una nueva, la que pide la dirección.
+        campaign: load
+          ? load.campaign
+            ? campaignOf(load.campaign)
+            : null
+          : test
+            ? null
+            : campaign,
+      });
     } catch (error) {
       // Lo que falla al cargar falla antes de dibujar nada: se vuelve a la portada.
       if (!id) throw error;
@@ -163,10 +209,32 @@ const skirmish = new SkirmishMenu(
   (choice) => {
     history.replaceState(null, '', skirmishUrl(location.href, choice));
     loadId = null;
+    campaign = null;
     begin(() => null);
   },
 );
 byId('skirmish').addEventListener('click', () => skirmish.open());
+
+// Campaña: sus misiones en orden; la elegida va a la dirección (?campana=, &mision=) y empieza.
+const campaignMenu = new CampaignMenu(document.body, (id, index) => {
+  const choice = { campaign: id, index };
+  history.replaceState(null, '', campaignUrl(location.href, choice));
+  loadId = null;
+  campaign = campaignOf(choice);
+  begin(() => null);
+});
+byId('campaign-open').addEventListener('click', () => {
+  const progress = loadProgress(browserStorage());
+  campaignMenu.open(
+    gameCampaigns().map(({ campaign: c, maps }) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description,
+      author: c.author,
+      missions: nodeStates(c, progress).map((state, k) => ({ name: maps[k]!.name, state })),
+    })),
+  );
+});
 
 // Editor de niveles: solo en escritorio (con ratón). Se carga aparte, al abrirlo.
 const editorButton = byId<HTMLButtonElement>('editor-open');

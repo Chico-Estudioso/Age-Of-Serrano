@@ -204,6 +204,51 @@ body.started .offline-ready {
   display: none;
 }
 
+/* Menú de campaña: cada campaña con sus misiones en orden. */
+.campaign-author {
+  margin: -6px 0 8px;
+  color: var(--ink-dim);
+}
+
+.campaign-description {
+  margin: 0 0 12px;
+}
+
+.campaign-missions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.campaign-mission {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.campaign-mission-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.campaign-mission-text span {
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.campaign-mission[data-state='ganada'] .campaign-mission-text span {
+  color: var(--accent);
+}
+
+.campaign-mission[data-state='ganada'] button {
+  background: transparent;
+}
+
 /* Menú de escaramuza: opciones en botones grandes (también con el dedo). */
 .skirmish-choices {
   display: flex;
@@ -312,6 +357,14 @@ body.started .offline-ready {
 
 .mission-brief p {
   margin: 0 0 12px;
+}
+
+/* En una campaña, encima del nombre: cuál y qué misión es. */
+.mission-brief .mission-campaign {
+  margin: 0 0 4px;
+  color: var(--ink-dim);
+  text-align: center;
+  letter-spacing: 0.04em;
 }
 
 /* Avisos cortos (objetivo cumplido), arriba en el centro, debajo de la barra de recursos. */

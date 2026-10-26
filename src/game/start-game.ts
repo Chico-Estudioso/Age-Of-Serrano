@@ -9,6 +9,7 @@ import {
   portraitImageUrl,
   voiceUrl,
 } from '../data/characters';
+import type { LoadedCampaign } from '../data/campaign-format';
 import { type MapFile, mapToWorldOptions, parseMap } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
@@ -30,7 +31,7 @@ import { UnitsView } from '../render/units-view';
 import { cinematicLines } from '../sim/cinematics';
 import { HIDDEN, isVisibleTo, VISIBLE, visibilityAt } from '../sim/fog';
 import type { MissionState } from '../sim/mission';
-import { outcomeFor } from '../sim/outcome';
+import { type Outcome, outcomeFor } from '../sim/outcome';
 import { navGrid, passableTile } from '../sim/nav';
 import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
 import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
@@ -53,6 +54,7 @@ import { type AudioView, GameAudio } from './game-audio';
 import { hudModel } from './hud-model';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
 import { CinematicPlayer } from './cinematic-player';
+import { campaignUrl, loadProgress, markWon, missionLabel, saveProgress } from './campaign';
 import { exportSave, parseSaveFile, saveFileName } from './save-file';
 import { loadSettings, saveSettings } from './settings';
 import { dialogLines, readingTime } from './dialog-text';
@@ -95,6 +97,11 @@ export interface StartOptions {
   /** Contexto de audio ya desbloqueado con el toque de empezar; sin él, la partida no suena. */
   audio?: AudioContext | null;
   /**
+   * Misión de campaña: la nueva es en su mapa; la guardada, la que era. Al ganarla
+   * se apunta en el progreso y se ofrece la siguiente.
+   */
+  campaign?: { loaded: LoadedCampaign; index: number } | null;
+  /**
    * Mapa del editor que se está probando (ya validado): la partida es en él, con la
    * IA que diga el propio mapa, y se sale de vuelta al editor.
    */
@@ -114,6 +121,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // De qué va la misión, para contarlo al empezar (no al cargar una partida guardada).
   let briefing: Omit<MissionBriefing, 'objectives' | 'defeat'> | null = null;
   const test = load ? null : (options.test ?? null);
+  const campaign = options.campaign ?? null;
+  const campaignNode = campaign?.loaded.campaign.nodes[campaign.index] ?? null;
   if (load) {
     created = loadSavedWorld(load, rules);
     mapInfo = { id: load.mapId, name: load.name };
@@ -124,6 +133,20 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     mapInfo = { id: TEST_MAP_ID, name: test.name };
     if (setup.mission) {
       briefing = { name: test.name, description: test.description, author: test.author };
+    }
+  } else if (campaign && campaignNode) {
+    // Misión de campaña: su mapa, con la IA que diga él.
+    const parsed = campaign.loaded.maps[campaign.index]!;
+    const setup = mapToWorldOptions(parsed, 2026);
+    created = createWorld(setup, rules);
+    mapInfo = { id: campaignNode.map, name: parsed.name };
+    if (setup.mission) {
+      briefing = {
+        campaign: `${campaign.loaded.campaign.name} · ${missionLabel(campaign.loaded.campaign, campaign.index)}`,
+        name: parsed.name,
+        description: parsed.description,
+        author: parsed.author,
+      };
     }
   } else {
     // La escaramuza que pide la dirección: el mapa (fijo o aleatorio) y la IA del rival.
@@ -332,7 +355,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       save: async () => {
         if (!saves.store) throw new Error(saves.problem ?? 'no hay dónde guardar');
         const view = { x: camera.x, y: camera.y, zoom: camera.zoom };
-        await saves.store.put(newSave(session.world, mapInfo, Date.now(), view));
+        const where = campaign
+          ? { campaign: campaign.loaded.campaign.id, index: campaign.index }
+          : null;
+        await saves.store.put(newSave(session.world, mapInfo, Date.now(), view, where));
         // Que el navegador no borre las partidas por falta de espacio (Safari, sobre todo).
         void navigator.storage?.persist?.().catch(() => false);
       },
@@ -384,6 +410,20 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     },
     onExit: () => location.assign(test ? editorUrl(location.href) : loadUrl(location.href, null)),
     ...(test ? { exitLabel: 'Volver al editor' } : {}),
+    // En una campaña: la siguiente al ganar (si la hay) y otra vez la misma al perder.
+    ...(campaign
+      ? {
+          action: (outcome: Outcome) => {
+            const id = campaign.loaded.campaign.id;
+            const index = outcome === 'victoria' ? campaign.index + 1 : campaign.index;
+            if (index >= campaign.loaded.campaign.nodes.length) return null;
+            return {
+              label: outcome === 'victoria' ? 'Siguiente misión' : 'Reintentar',
+              run: () => location.assign(campaignUrl(location.href, { campaign: id, index })),
+            };
+          },
+        }
+      : {}),
   });
   let outcomeShown = false;
   // Misión: avisos al cumplir un objetivo y, en una partida nueva, su pantalla al empezar.
@@ -703,7 +743,19 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         host.dataset.outcome = result;
         session.paused = true;
         host.dataset.paused = 'true';
-        gameOver.show(result, endDetail(session.world, rules, CATALOG, result));
+        let detail = endDetail(session.world, rules, CATALOG, result);
+        if (campaign && campaignNode && result === 'victoria') {
+          // La campaña sigue: esta queda ganada y se abre la siguiente.
+          const id = campaign.loaded.campaign.id;
+          saveProgress(
+            browserStorage(),
+            markWon(loadProgress(browserStorage()), id, campaignNode.map),
+          );
+          if (campaign.index === campaign.loaded.campaign.nodes.length - 1) {
+            detail = `${detail} Has terminado la campaña.`;
+          }
+        }
+        gameOver.show(result, detail);
         sound?.end(result);
       }
     }

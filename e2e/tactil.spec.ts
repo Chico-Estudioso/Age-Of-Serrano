@@ -84,6 +84,12 @@ test.describe('táctil', () => {
     test.skip(!test.info().project.use.hasTouch, 'perfil de iPad');
     await page.goto('/?mapa=prueba');
     expect(await smallTargets(page, '.start-menu')).toEqual([]);
+    await page.getByRole('button', { name: 'Campaña' }).tap();
+    expect(await smallTargets(page, 'dialog[open]')).toEqual([]);
+    await page
+      .getByRole('dialog', { name: 'Campaña' })
+      .getByRole('button', { name: 'Cerrar' })
+      .tap();
 
     await startGame(page);
     expect(await smallTargets(page, '#hud')).toEqual([]);

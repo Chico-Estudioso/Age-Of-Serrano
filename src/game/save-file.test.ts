@@ -30,6 +30,18 @@ describe('partidas guardadas en un archivo', () => {
     expect(hashWorld(loadSavedWorld(back, rules))).toBe(hashWorld(world));
   });
 
+  it('una misión de campaña sigue siéndolo; las de antes, sin campaña', () => {
+    const { world } = game();
+    const saved = newSave(world, { id: 'la-llegada', name: 'La llegada' }, 1, null, {
+      campaign: 'ejemplo',
+      index: 0,
+    });
+    expect(parseSaveFile(exportSave(saved), 2).campaign).toEqual({ campaign: 'ejemplo', index: 0 });
+    const old: Partial<typeof saved> = { ...saved };
+    delete old.campaign;
+    expect(parseSaveFile(exportSave(old as typeof saved), 2).campaign).toBeNull();
+  });
+
   it('el nombre del archivo dice el mapa y cuándo se guardó', () => {
     expect(saveFileName({ name: 'Misión del Río', savedAt: 1_761_140_700_000 })).toBe(
       'mision-del-rio-2025-10-22-1345.json',

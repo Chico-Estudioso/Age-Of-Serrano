@@ -2,6 +2,7 @@ import { SIM_TICKS_PER_SECOND } from '../sim/constants';
 import type { Rules } from '../sim/rules';
 import { restoreWorld, serializeWorld, type WorldSnapshot } from '../sim/snapshot';
 import type { World } from '../sim/world';
+import type { CampaignChoice } from './campaign';
 
 /** Lo que dice la lista de partidas guardadas, sin cargar el mundo. */
 export interface SaveInfo {
@@ -26,6 +27,8 @@ export interface SavedView {
 export interface SavedGame extends SaveInfo {
   snapshot: WorldSnapshot;
   view: SavedView | null;
+  /** La misión de campaña que era, para seguir la campaña al ganarla (no en las de antes). */
+  campaign?: CampaignChoice | null;
 }
 
 /** Dónde se guardan las partidas: IndexedDB en el navegador y memoria en los tests. */
@@ -43,6 +46,7 @@ export function newSave(
   map: { id: string; name: string },
   savedAt: number,
   view: SavedView | null = null,
+  campaign: CampaignChoice | null = null,
 ): SavedGame {
   return {
     id: `partida-${savedAt}`,
@@ -52,6 +56,7 @@ export function newSave(
     tick: world.tick,
     snapshot: serializeWorld(world),
     view,
+    campaign,
   };
 }
 

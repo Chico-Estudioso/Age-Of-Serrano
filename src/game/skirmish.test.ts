@@ -29,8 +29,14 @@ describe('escaramuza', () => {
 
   it('escribe la dirección y al leerla sale lo mismo', () => {
     const choice = { map: 'aleatorio', size: 128, seed: 7, ai: 'facil' } as const;
-    const url = skirmishUrl('https://x.app/?debug&cargar=partida-1', choice);
+    const url = skirmishUrl(
+      'https://x.app/?debug&cargar=partida-1&campana=ejemplo&mision=2',
+      choice,
+    );
     expect(new URL(url).searchParams.has('cargar')).toBe(false);
+    // Ya no es la misión de la campaña.
+    expect(new URL(url).searchParams.has('campana')).toBe(false);
+    expect(new URL(url).searchParams.has('mision')).toBe(false);
     expect(skirmishFrom(new URL(url).search)).toEqual(choice);
     expect(
       new URL(skirmishUrl(url, { ...choice, map: 'prueba' })).searchParams.has('semilla'),

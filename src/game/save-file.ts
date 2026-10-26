@@ -59,6 +59,7 @@ export function parseSaveFile(text: string, now: number): SavedGame {
   // Que se pueda cargar (convierte las de versiones anteriores y falla con las más nuevas).
   restoreWorld(structuredClone(game.snapshot) as WorldSnapshot);
   const view = game.view;
+  const campaign = game.campaign;
   return {
     id: `partida-${now}`,
     name: game.name,
@@ -69,6 +70,10 @@ export function parseSaveFile(text: string, now: number): SavedGame {
     view:
       view && typeof view.x === 'number' && typeof view.y === 'number'
         ? { x: view.x, y: view.y, zoom: typeof view.zoom === 'number' ? view.zoom : 1 }
+        : null,
+    campaign:
+      campaign && typeof campaign.campaign === 'string' && Number.isInteger(campaign.index)
+        ? { campaign: campaign.campaign, index: campaign.index }
         : null,
   };
 }
