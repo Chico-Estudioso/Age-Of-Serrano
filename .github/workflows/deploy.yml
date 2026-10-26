@@ -34,6 +34,11 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: age-of-serrano
           channelId: live
+          # Desde la 15.34.1, la CLI pregunta antes si la API de Hosting está activa y
+          # eso pide el permiso serviceusage.services.get, que la cuenta de servicio no
+          # tiene: fallan todos los despliegues. Con ese permiso (rol "Consumidor de
+          # Service Usage") se puede volver a "latest" (README, "Despliegue").
+          firebaseToolsVersion: 15.34.0
       # Comprueba que la URL pública sirve el juego y que es este mismo commit.
       - name: Comprobación de humo en la URL pública
         env:

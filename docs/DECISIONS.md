@@ -4,6 +4,7 @@
 |---|---|---|
 | 2026-10-09 | Web primero: TypeScript + Vite + PixiJS, PWA en iPad | Sin Mac; el port a navegador sale gratis |
 | 2026-10-09 | Hosting en Firebase Hosting plan Spark | Gratis; Blaze solo si hace falta, con alertas de presupuesto |
+| 2026-10-26 | La CLI de Firebase del despliegue se fija en la 15.34.0 en vez de `latest` | La 15.34.1 pide `serviceusage.services.get`, que la cuenta de servicio no tiene, y rompió todos los despliegues; fijarla lo arregla sin tocar permisos en Google Cloud. Dar el rol "Consumidor de Service Usage" a la cuenta y volver a `latest` queda en manos del autor |
 | 2026-10-09 | Vista isométrica pura 2:1 | Fidelidad con Age of Empires/Mythology |
 | 2026-10-09 | Arte: 3D low-poly renderizado a sprites de 8 direcciones, baja resolución y paleta limitada | No hay artista; automatizable |
 | 2026-10-09 | Niebla de guerra obligatoria | Pilar del género |
