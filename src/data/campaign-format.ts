@@ -1,0 +1,98 @@
+import { z } from 'zod';
+import { type Catalog, CATALOG } from './catalog';
+import { IdSchema } from './ids';
+import { MapError, type MapFile, parseMap } from './map-format';
+import { migrate, type Migration } from './migrations';
+
+z.config(z.locales.es());
+
+export const CAMPAIGN_FORMAT = 'age-of-serrano/campana';
+export const CAMPAIGN_VERSION = 1;
+
+/** Migraciones del formato de campaña: CAMPAIGN_MIGRATIONS[n] convierte de n a n + 1. */
+export const CAMPAIGN_MIGRATIONS: Readonly<Record<number, Migration>> = {};
+
+/**
+ * Un paso de la campaña. De momento, solo misiones (un mapa); la Fase 9 añadirá
+ * los nodos de aldea entre una y otra.
+ */
+const NodeSchema = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('mision'),
+      /** Id del mapa, entre los de la campaña. */
+      map: IdSchema,
+    })
+    .strict(),
+]);
+
+export const CampaignSchema = z
+  .object({
+    format: z.literal(CAMPAIGN_FORMAT),
+    version: z.literal(CAMPAIGN_VERSION),
+    id: IdSchema,
+    name: z.string().trim().min(1).max(60),
+    description: z.string().max(600).default(''),
+    author: z.string().max(60).default(''),
+    /** En orden: cada misión se abre al ganar la anterior. */
+    nodes: z.array(NodeSchema).min(1).max(40),
+  })
+  .strict();
+
+export type Campaign = z.infer<typeof CampaignSchema>;
+export type CampaignNode = Campaign['nodes'][number];
+
+/** Una campaña lista para jugar: su guion y sus mapas, ya comprobados. */
+export interface LoadedCampaign {
+  campaign: Campaign;
+  /** Mapa de cada nodo, en el mismo orden. */
+  maps: MapFile[];
+}
+
+/**
+ * Lee una campaña desde JSON con sus mapas (`maps`, por id): migra a la versión
+ * actual, valida la estructura y comprueba que cada nodo tiene su mapa y que el
+ * mapa es válido. Falla con todos los problemas en español.
+ */
+export function parseCampaign(
+  raw: unknown,
+  maps: Readonly<Record<string, unknown>>,
+  catalog: Catalog = CATALOG,
+): LoadedCampaign {
+  let doc: Record<string, unknown>;
+  try {
+    doc = migrate(raw, CAMPAIGN_VERSION, CAMPAIGN_MIGRATIONS, 'Campaña');
+  } catch (err) {
+    throw new MapError('No se puede leer la campaña', [(err as Error).message]);
+  }
+  const parsed = CampaignSchema.safeParse(doc);
+  if (!parsed.success) {
+    throw new MapError(
+      'La campaña no es válida',
+      parsed.error.issues.map((i) => `${i.path.join('.') || 'campaña'}: ${i.message}`),
+    );
+  }
+  const campaign = parsed.data;
+  const problems: string[] = [];
+  const loaded: MapFile[] = [];
+  campaign.nodes.forEach((node, k) => {
+    const label = `Misión ${k + 1} (${node.map})`;
+    if (campaign.nodes.findIndex((n) => n.map === node.map) !== k) {
+      problems.push(`${label}: el mapa ya está antes en la campaña`);
+      return;
+    }
+    const raw = maps[node.map];
+    if (raw === undefined) {
+      problems.push(`${label}: no está el mapa`);
+      return;
+    }
+    try {
+      loaded.push(parseMap(raw, catalog));
+    } catch (err) {
+      const inner = err instanceof MapError ? err.problems : [(err as Error).message];
+      for (const p of inner) problems.push(`${label}: ${p}`);
+    }
+  });
+  if (problems.length > 0) throw new MapError('La campaña no es válida', problems);
+  return { campaign, maps: loaded };
+}

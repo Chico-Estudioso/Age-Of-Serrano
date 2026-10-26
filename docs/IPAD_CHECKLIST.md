@@ -117,6 +117,8 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
 - [ ] Un toque salta la cinemática. La cámara vuelve a donde estaba y la partida sigue.
 - [ ] Los diálogos salen con su retrato y su texto, y se pasan tocando la caja. Si la línea tiene voz grabada, suena (con el volumen general y el de los efectos).
 - [ ] Al ganar sale su cinemática y después "¡Victoria!".
+- [ ] Campaña → Campaña de ejemplo: solo se puede jugar "La llegada". Ganarla (llevar a alguien al claro) da "Siguiente misión", que lleva a "Toca para empezar la misión 2".
+- [ ] Cerrar el juego del todo y abrirlo: en Campaña, "La llegada" sigue ganada y "El cuartel" abierta.
 
 ## 8. Actualizaciones
 

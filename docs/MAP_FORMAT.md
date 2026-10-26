@@ -232,6 +232,37 @@ retratos/<image>.png       los retratos dibujados de quien habla
 
 Al importarlo, el editor guarda las voces y los retratos en el navegador (IndexedDB, `age-of-serrano-archivos`) con esas mismas rutas, y la partida los busca ahí antes que en `public/`. Se leen también los `.zip` comprimidos (deflate), como los que hacen las herramientas del sistema, y los que llevan todo dentro de una carpeta. Solo se toman voces `.m4a` (AAC) y retratos `.png` con nombre estable y contenido de verdad; lo demás se deja fuera.
 
+## Campañas
+
+Una campaña es una lista de misiones en orden: cada una se abre al ganar la anterior. Su guion va en un JSON aparte (`campana.json`) que nombra sus mapas por id; los mapas son mapas normales (de este formato) y solo se juegan dentro de su campaña, no en la escaramuza. Las del juego están en `src/data/campaigns/<id>/` y se apuntan en `src/data/campaigns/index.ts`.
+
+```json
+{
+  "format": "age-of-serrano/campana",
+  "version": 1,
+  "id": "ejemplo",
+  "name": "Campaña de ejemplo",
+  "description": "Tres misiones cortas…",
+  "author": "Age of Serrano",
+  "nodes": [
+    { "type": "mision", "map": "la-llegada" },
+    { "type": "mision", "map": "el-cuartel" },
+    { "type": "mision", "map": "el-asalto" }
+  ]
+}
+```
+
+| Campo | Qué es |
+|---|---|
+| `id` | Minúsculas, números y guiones. Va en la dirección (`?campana=ejemplo&mision=2`) y en el progreso guardado |
+| `name`, `description`, `author` | Lo que enseña el menú de campaña (descripción y autor, opcionales) |
+| `nodes` | Los pasos en orden (de 1 a 40). De momento solo hay `mision`, con el id de su mapa (cada mapa, una vez); la Fase 9 añadirá los de aldea |
+
+- Las cinemáticas de antes y después de cada misión van en su propio mapa: un trigger "al empezar" y otro "al acabar la partida" (victoria) con la acción de cinemática.
+- Al ganar una misión se apunta en el navegador (`age-of-serrano/campanas`: los ids de mapa ganados de cada campaña) y la pantalla del final ofrece **"Siguiente misión"**; al perder, **"Reintentar"**. Las ganadas se pueden repetir desde el menú.
+- Una partida guardada en una misión de campaña recuerda cuál era: al ganarla después de cargarla, la campaña sigue igual.
+- `version` sube con cada cambio del formato, con su migración, como el de los mapas.
+
 ## Terrenos
 
 | Letra | Terreno | Tierra | Barcos | Se puede construir |

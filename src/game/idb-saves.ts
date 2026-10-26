@@ -1,4 +1,5 @@
 import type { WorldSnapshot } from '../sim/snapshot';
+import type { CampaignChoice } from './campaign';
 import {
   type SavedGame,
   type SavedView,
@@ -19,6 +20,8 @@ interface StoredState {
   id: string;
   snapshot: string;
   view: SavedView | null;
+  /** Las guardadas antes de las campañas no lo tienen. */
+  campaign?: CampaignChoice | null;
 }
 
 /** Abre (o crea) la base de datos de partidas guardadas del navegador. */
@@ -60,7 +63,12 @@ class IndexedDbSaves implements SaveStore {
       request<StoredState | undefined>(tx.objectStore(STATES).get(id)),
     ]);
     if (!info || !state) return null;
-    return { ...info, snapshot: JSON.parse(state.snapshot) as WorldSnapshot, view: state.view };
+    return {
+      ...info,
+      snapshot: JSON.parse(state.snapshot) as WorldSnapshot,
+      view: state.view,
+      campaign: state.campaign ?? null,
+    };
   }
 
   async put(game: SavedGame): Promise<void> {
@@ -69,6 +77,7 @@ class IndexedDbSaves implements SaveStore {
       id: game.id,
       snapshot: JSON.stringify(game.snapshot),
       view: game.view,
+      campaign: game.campaign ?? null,
     };
     tx.objectStore(STATES).put(state);
     tx.objectStore(INFO).put(saveInfo(game));

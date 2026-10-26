@@ -1,39 +1,9 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
+import { wipeOut } from './helpers';
 
 async function press(button: Locator) {
   if (test.info().project.use.hasTouch) await button.tap();
   else await button.click();
-}
-
-/** Quita del mundo guardado todo lo del jugador `owner` (la partida queda decidida). */
-async function wipeOut(page: Page, owner: number) {
-  await page.evaluate(async (player) => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const open = indexedDB.open('age-of-serrano');
-      open.onsuccess = () => resolve(open.result);
-      open.onerror = () => reject(open.error);
-    });
-    const tx = db.transaction('estados', 'readwrite');
-    const store = tx.objectStore('estados');
-    const all = await new Promise<{ id: string; snapshot: string }[]>((resolve, reject) => {
-      const req = store.getAll();
-      req.onsuccess = () => resolve(req.result as { id: string; snapshot: string }[]);
-      req.onerror = () => reject(req.error);
-    });
-    for (const state of all) {
-      const snapshot = JSON.parse(state.snapshot) as {
-        world: { units: { owner: number }[]; buildings: { owner: number }[] };
-      };
-      snapshot.world.units = snapshot.world.units.filter((u) => u.owner !== player);
-      snapshot.world.buildings = snapshot.world.buildings.filter((b) => b.owner !== player);
-      store.put({ ...state, snapshot: JSON.stringify(snapshot) });
-    }
-    await new Promise<void>((resolve, reject) => {
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    db.close();
-  }, owner);
 }
 
 test.describe('escaramuza', () => {

@@ -50,6 +50,9 @@ export function skirmishUrl(href: string, choice: Skirmish): string {
   }
   url.searchParams.set('ia', choice.ai ?? 'no');
   url.searchParams.delete('cargar');
+  // Una escaramuza no es parte de ninguna campaña.
+  url.searchParams.delete('campana');
+  url.searchParams.delete('mision');
   return url.href;
 }
 

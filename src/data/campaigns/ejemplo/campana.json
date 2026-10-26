@@ -1,0 +1,13 @@
+{
+  "format": "age-of-serrano/campana",
+  "version": 1,
+  "id": "ejemplo",
+  "name": "Campaña de ejemplo",
+  "description": "Tres misiones cortas para probar cómo va una campaña: cada una se abre al ganar la anterior. La historia de verdad la pondrá el autor con el editor.",
+  "author": "Age of Serrano",
+  "nodes": [
+    { "type": "mision", "map": "la-llegada" },
+    { "type": "mision", "map": "el-cuartel" },
+    { "type": "mision", "map": "el-asalto" }
+  ]
+}

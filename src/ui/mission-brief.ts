@@ -3,6 +3,8 @@ import { objectiveList } from './objectives';
 
 /** Lo que cuenta la pantalla de la misión al empezar. */
 export interface MissionBriefing {
+  /** En una campaña: cuál y qué misión es ("Campaña de ejemplo · Misión 2 de 3"). */
+  campaign?: string;
   name: string;
   description: string;
   author: string;
@@ -22,6 +24,12 @@ export class MissionBrief {
     this.dialog = document.createElement('dialog');
     this.dialog.className = 'menu-dialog mission-brief';
     this.dialog.setAttribute('aria-labelledby', 'mission-title');
+    if (brief.campaign) {
+      const campaign = document.createElement('p');
+      campaign.className = 'mission-campaign';
+      campaign.textContent = brief.campaign;
+      this.dialog.append(campaign);
+    }
     const title = document.createElement('h2');
     title.id = 'mission-title';
     title.textContent = brief.name;

@@ -107,7 +107,7 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 8: Razas 3 y 4 y campaña
 - [ ] Razas 3 y 4 por datos y arte: Querberos (cultistas del infierno) y Sevix (extraterrestres)
 - [ ] Equilibrio de las 4 razas
-- [ ] Estructura de campaña + campaña de ejemplo (3 misiones)
+- [~] Estructura de campaña + campaña de ejemplo (3 misiones): en el juego, hecha (formato de campaña, menú, progreso, "Siguiente misión" y la campaña de ejemplo); falta hacerlas desde el editor
 
 ## Fase 9: Aldea y respeto
 - [ ] Diseño aprobado (docs/VILLAGE_DESIGN.md)
@@ -134,6 +134,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Exportar una partida desde el menú (menú de compartir → "Guardar en Archivos"), borrarla e importarla en la portada desde Archivos; y el aviso de versión nueva al publicar otra
 - [ ] Rotación y zonas seguras
 - [ ] Tamaño del zoom inicial (0,5: un píxel del arte por píxel de la pantalla): que unidades y edificios se distingan bien sin acercar
+- [ ] Campaña: que el progreso siga al cerrar la app del todo y pasados unos días
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
 ## Pendiente de validar con Blockbench real
