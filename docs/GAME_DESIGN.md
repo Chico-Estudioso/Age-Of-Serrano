@@ -7,7 +7,7 @@
   3. Querberos: cultistas del infierno.
   4. Sevix: extraterrestres.
 
-  Las dos primeras llegan en la Fase 4 y las dos últimas en la Fase 8.
+  Las dos primeras llegan en la Fase 4 y las dos últimas en la Fase 8. Propuesta de razas, héroes, tropas, mascotas y decoraciones en docs/RACES_DESIGN.md.
 - Recursos: oro, madera, comida (granjas, caza, pesca, ganado, estilo Age of Mythology). Población máxima. El recurso "respeto" llegará con la aldea (Fase 9).
 - Edades: avance de edad que desbloquea unidades, edificios y tecnologías. Son cuatro, en este orden: Pasado Profundo, Nueva Era, Etapa Serrana y Futuro Arcano.
 - Modo: un jugador (campaña y escaramuzas contra la IA). Sin multijugador antes de 1.0.

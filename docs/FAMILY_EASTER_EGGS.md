@@ -4,6 +4,8 @@ Todo lo que pone el autor, con guiños a la familia, y dónde va en el juego. Re
 
 Las casillas `[ ]` son lo que falta; márcalas `[x]` cuando esté.
 
+Lo de las razas (héroes, tropas a distancia, personajes del respeto, mascotas y decoraciones) está ordenado, con lo que falta por decidir, en `docs/RACES_DESIGN.md`.
+
 ## 1. Héroes y villanos
 
 - [X] **Héroes:** nombre, de qué raza son, cómo son (aspecto, arma) y su habilidad. Van en la Fase 4 ("Héroes con habilidades"), que espera este diseño.
