@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildingMaxHp, damageAgainst, MAX_ARMOR, SITE_HP } from './combat';
 import type { Rules } from './rules';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
+import { addEffect } from './status';
+import { unitSpeed } from './techs';
 import { flatMap } from './terrain';
 import { type Command, createWorld, step, type UnitSpawn, type World } from './world';
 
@@ -351,5 +353,185 @@ describe('combate', () => {
     run(loaded, 300);
     expect(hashWorld(loaded)).toBe(hashWorld(straight));
     expect(straight.units.length).toBeLessThan(16);
+  });
+});
+
+/** Reglas con un héroe que tiene de todo y un saco que aguanta golpes. */
+const HEROES: Rules = {
+  ...RULES,
+  units: {
+    ...RULES.units,
+    heroe: {
+      id: 'heroe',
+      speed: 1,
+      sight: 6,
+      radius: 0.3,
+      domain: 'land',
+      hp: 100,
+      regen: 2,
+      attack: {
+        damage: { corte: 10 },
+        range: 0.25,
+        reload: 1,
+        strike: { every: 3, multiply: 2, push: 1, stun: 2 },
+        lifesteal: 0.5,
+      },
+    },
+    bala: {
+      id: 'bala',
+      speed: 1,
+      sight: 8,
+      radius: 0.3,
+      domain: 'land',
+      hp: 100,
+      attack: {
+        damage: { perforacion: 10 },
+        range: 5,
+        reload: 1,
+        splash: { radius: 1.5, fraction: 0.5 },
+      },
+    },
+    saco: { id: 'saco', speed: 1, sight: 2, radius: 0.3, domain: 'land', hp: 1000 },
+  },
+};
+
+function heroWorld(units: UnitSpawn[]): World {
+  return createWorld(
+    {
+      seed: 1,
+      map: flatMap(30, 30),
+      players: [
+        { id: 1, name: 'Jugador', team: 'azul' },
+        { id: 2, name: 'Rival', team: 'rojo' },
+      ],
+      units,
+      fog: false,
+    },
+    HEROES,
+  );
+}
+
+function runHeroes(world: World, ticks: number, commands: Command[] = []): void {
+  step(world, HEROES, commands);
+  for (let t = 1; t < ticks; t++) step(world, HEROES);
+}
+
+/** Ticks hasta que la unidad `id` haya recibido `hits` golpes (o 400). */
+function untilHit(world: World, id: number, hits: number): void {
+  for (let t = 0, seen = 0, last = unit(world, id)!.damage; t < 400 && seen < hits; t++) {
+    runHeroes(world, 1);
+    const now = unit(world, id)!.damage;
+    if (now > last) seen++;
+    last = now;
+  }
+}
+
+describe('mecánicas pasivas', () => {
+  it('cada 3 golpes, uno especial: el doble de daño, lo empuja y lo deja aturdido', () => {
+    const world = heroWorld([
+      { owner: 1, kind: 'heroe', x: 5.5, y: 5.5 },
+      { owner: 2, kind: 'saco', x: 6.1, y: 5.5 },
+    ]);
+    runHeroes(world, 1, [{ type: 'attack', player: 1, units: [1], target: 2 }]);
+    untilHit(world, 2, 2);
+    expect(unit(world, 2)!.damage).toBeCloseTo(20);
+    const before = unit(world, 2)!.x;
+    untilHit(world, 2, 1);
+    expect(unit(world, 2)!.damage).toBeCloseTo(40);
+    // Hacia el este, alejándose de quien le pega.
+    expect(unit(world, 2)!.x - before).toBeCloseTo(1);
+    // 2 s aturdido, menos el tick que ya ha pasado.
+    expect(unit(world, 2)!.effects).toEqual([{ type: 'stun', ticks: 39, amount: 0 }]);
+    expect(unit(world, 1)!.hits).toBe(3);
+  });
+
+  it('un empujón no atraviesa lo que no se pisa', () => {
+    const world = heroWorld([
+      { owner: 1, kind: 'heroe', x: 27.5, y: 5.5 },
+      { owner: 2, kind: 'saco', x: 28.1, y: 5.5 },
+    ]);
+    // Una pared de roca justo al lado.
+    world.map.terrain[5] = `${'h'.repeat(29)}r`;
+    world.obstacleRevision++;
+    unit(world, 1)!.hits = 2;
+    runHeroes(world, 1, [{ type: 'attack', player: 1, units: [1], target: 2 }]);
+    untilHit(world, 2, 1);
+    expect(unit(world, 2)!.x).toBeLessThan(29);
+  });
+
+  it('aturdido, ni se mueve ni pega; al pasarse, sigue', () => {
+    const world = heroWorld([
+      { owner: 1, kind: 'heroe', x: 5.5, y: 5.5 },
+      { owner: 2, kind: 'saco', x: 6.1, y: 5.5 },
+    ]);
+    addEffect(unit(world, 1)!, 'stun', 2);
+    runHeroes(world, 1, [{ type: 'attack', player: 1, units: [1], target: 2 }]);
+    runHeroes(world, 30);
+    expect(unit(world, 2)!.damage).toBe(0);
+    runHeroes(world, 30);
+    expect(unit(world, 1)!.effects).toEqual([]);
+    expect(unit(world, 2)!.damage).toBeGreaterThan(0);
+  });
+
+  it('lento, anda más despacio; el estado se gasta solo', () => {
+    const world = heroWorld([{ owner: 1, kind: 'heroe', x: 5.5, y: 5.5 }]);
+    addEffect(unit(world, 1)!, 'slow', 1, 0.5);
+    expect(unitSpeed(world, HEROES, unit(world, 1)!)).toBe(0.5);
+    runHeroes(world, 20);
+    expect(unitSpeed(world, HEROES, unit(world, 1)!)).toBe(1);
+  });
+
+  it('se cura solo con el tiempo y roba vida al pegar', () => {
+    const alone = heroWorld([{ owner: 1, kind: 'heroe', x: 5.5, y: 5.5 }]);
+    unit(alone, 1)!.damage = 50;
+    // Un segundo: 2 de vida.
+    runHeroes(alone, 20);
+    expect(unit(alone, 1)!.damage).toBeCloseTo(48);
+    runHeroes(alone, 600);
+    expect(unit(alone, 1)!.damage).toBe(0);
+
+    const world = heroWorld([
+      { owner: 1, kind: 'heroe', x: 5.5, y: 5.5 },
+      { owner: 2, kind: 'saco', x: 6.1, y: 5.5 },
+    ]);
+    unit(world, 1)!.damage = 50;
+    runHeroes(world, 1, [{ type: 'attack', player: 1, units: [1], target: 2 }]);
+    const before = unit(world, 1)!.damage;
+    untilHit(world, 2, 1);
+    // La mitad de los 10 del golpe, y lo poco que se ha curado mientras tanto.
+    expect(unit(world, 1)!.damage).toBeLessThan(before - 5);
+    expect(unit(world, 1)!.damage).toBeGreaterThan(before - 7);
+  });
+
+  it('el daño en área alcanza a los enemigos de alrededor, no a los suyos ni a los lejanos', () => {
+    const world = heroWorld([
+      { owner: 1, kind: 'bala', x: 5.5, y: 5.5 },
+      { owner: 2, kind: 'saco', x: 9.5, y: 5.5 },
+      { owner: 2, kind: 'saco', x: 10.5, y: 5.5 },
+      { owner: 2, kind: 'saco', x: 13.5, y: 5.5 },
+      { owner: 1, kind: 'saco', x: 9.5, y: 6.5 },
+    ]);
+    runHeroes(world, 1, [{ type: 'attack', player: 1, units: [1], target: 2 }]);
+    untilHit(world, 2, 1);
+    expect(unit(world, 2)!.damage).toBeCloseTo(10);
+    expect(unit(world, 3)!.damage).toBeCloseTo(5);
+    expect(unit(world, 4)!.damage).toBe(0);
+    expect(unit(world, 5)!.damage).toBe(0);
+  });
+
+  it('con estados a medias, sigue igual tras guardar y cargar', () => {
+    const make = () =>
+      heroWorld([
+        { owner: 1, kind: 'heroe', x: 5.5, y: 5.5 },
+        { owner: 2, kind: 'heroe', x: 6.1, y: 5.5 },
+      ]);
+    const straight = make();
+    const saved = make();
+    runHeroes(straight, 90);
+    runHeroes(saved, 90);
+    const loaded = restoreWorld(JSON.parse(JSON.stringify(serializeWorld(saved))));
+    runHeroes(straight, 200);
+    runHeroes(loaded, 200);
+    expect(hashWorld(loaded)).toBe(hashWorld(straight));
   });
 });

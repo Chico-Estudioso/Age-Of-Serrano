@@ -272,6 +272,29 @@ describe('catálogo', () => {
     expect(bad({ id: 'aldeano' })).toThrow(/Ids repetidos.*aldeano/);
   });
 
+  it('las pasivas de los héroes van en los datos y pasan a la simulación', () => {
+    const soldier = CATALOG.units.soldado!;
+    const hero = {
+      ...soldier,
+      regen: 2,
+      attack: {
+        ...soldier.attack!,
+        strike: { every: 3, push: 1, stun: 2 },
+        splash: { radius: 1.5, fraction: 0.5 },
+        lifesteal: 0.2,
+      },
+    };
+    const catalog = buildCatalog({ units: [hero, ...Object.values(CATALOG.units).slice(1)] });
+    expect(rulesFrom(catalog).units.soldado).toMatchObject({
+      regen: 2,
+      attack: { strike: { every: 3, push: 1, stun: 2 }, lifesteal: 0.2 },
+    });
+    const bad = { ...hero, attack: { ...hero.attack, strike: { every: 1 } } };
+    expect(() =>
+      buildCatalog({ units: [bad, ...Object.values(CATALOG.units).slice(1)] }),
+    ).toThrow();
+  });
+
   it('cuatro razas, cada una con sus cinco tropas en el cuartel y el muelle', () => {
     expect(CATALOG.races.map((r) => r.name)).toEqual([
       'Sergones',

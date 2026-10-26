@@ -1,4 +1,5 @@
 import type { Rules, TechEffect } from './rules';
+import { speedFactor } from './status';
 import type { Building, Unit, World } from './world';
 
 /**
@@ -56,9 +57,9 @@ export function farmRate(world: World, rules: Rules, farm: Building): number {
   return rate;
 }
 
-/** Casillas por segundo al andar. */
+/** Casillas por segundo al andar (con lo que la frene, como el aceite). */
 export function unitSpeed(world: World, rules: Rules, unit: Unit): number {
-  let speed = rules.units[unit.kind]?.speed ?? 0;
+  let speed = (rules.units[unit.kind]?.speed ?? 0) * speedFactor(unit);
   for (const effect of effectsOf(world, rules, unit.owner)) {
     if (effect.type === 'speed' && appliesTo(effect, unit.kind)) speed *= effect.multiply;
   }

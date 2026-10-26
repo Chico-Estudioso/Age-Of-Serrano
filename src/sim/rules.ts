@@ -37,6 +37,8 @@ export interface UnitRules {
   classes?: readonly string[];
   /** Cómo ataca; sin él, no ataca. */
   attack?: AttackRules;
+  /** Vida que recupera por segundo, sola. */
+  regen?: number;
 }
 
 /** Un ataque: daño de cada golpe, alcance, ritmo y bonus contra clases (los contadores). */
@@ -49,6 +51,23 @@ export interface AttackRules {
   reload: number;
   /** Multiplicador del daño contra objetivos de esas clases (vale el mayor). */
   bonus?: Readonly<Record<string, number>>;
+  /** Cada `every` golpes, uno especial (los héroes). */
+  strike?: StrikeRules;
+  /** Daño en área: los enemigos a `radius` casillas del golpeado reciben esa parte del golpe. */
+  splash?: { radius: number; fraction: number };
+  /** Parte del daño que hace que se cura (0,2: un 20 %). */
+  lifesteal?: number;
+}
+
+/** Un golpe especial cada tantos: más daño, empuja y aturde (lo que diga). */
+export interface StrikeRules {
+  every: number;
+  /** Lo que se multiplica su daño. */
+  multiply?: number;
+  /** Casillas que empuja al golpeado, alejándolo. */
+  push?: number;
+  /** Segundos que lo deja aturdido. */
+  stun?: number;
 }
 
 export interface AnimalRules {

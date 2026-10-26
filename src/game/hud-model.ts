@@ -26,7 +26,7 @@ import {
   nextAge,
   reachedAge,
 } from '../sim/techs';
-import type { BuildTask, GatherTask, World } from '../sim/world';
+import type { BuildTask, GatherTask, UnitEffect, World } from '../sim/world';
 
 export interface ResourceView {
   id: string;
@@ -685,15 +685,40 @@ function combatStats(
       ([id, times]) => `×${decimal.format(times)} contra ${className(id)}`,
     );
     if (bonus.length > 0) stats.push({ label: 'Bonus', value: bonus.join(', ') });
+    const strike = attack.strike;
+    if (strike) {
+      const what = [
+        strike.multiply ? `×${decimal.format(strike.multiply)}` : '',
+        strike.push ? `empuja ${decimal.format(strike.push)} casillas` : '',
+        strike.stun ? `aturde ${decimal.format(strike.stun)} s` : '',
+      ].filter(Boolean);
+      stats.push({ label: 'Especial', value: `cada ${strike.every} golpes: ${andList(what)}` });
+    }
+    if (attack.splash) {
+      const { fraction, radius } = attack.splash;
+      stats.push({
+        label: 'En área',
+        value: `${Math.round(fraction * 100)} % a ${decimal.format(radius)} casillas`,
+      });
+    }
+    if (attack.lifesteal) {
+      stats.push({ label: 'Roba vida', value: `${Math.round(attack.lifesteal * 100)} %` });
+    }
   }
+  if (type.regen)
+    stats.push({ label: 'Se cura', value: `${decimal.format(type.regen)} por segundo` });
   const bonus = armorBonus(world, rules, unit);
   const armor = catalog.combat.damageTypes
     .map((t): [string, number] => [t.id, Math.min(MAX_ARMOR, (type.armor?.[t.id] ?? 0) + bonus)])
     .filter(([, amount]) => amount > 0)
     .map(([id, amount]) => `${typeName(id)} ${Math.round(amount * 100)} %`);
   stats.push({ label: 'Armadura', value: armor.length > 0 ? armor.join(', ') : 'Ninguna' });
+  const status = unit.effects.map((e) => STATUS_NAMES[e.type]);
+  if (status.length > 0) stats.push({ label: 'Estado', value: andList(status) });
   return stats;
 }
+
+const STATUS_NAMES: Record<UnitEffect['type'], string> = { stun: 'Aturdido', slow: 'Lento' };
 
 const WORK: Record<GatherTask['phase'] | BuildTask['phase'], string> = {
   toNode: 'Va a por',

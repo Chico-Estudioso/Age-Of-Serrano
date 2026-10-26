@@ -2,11 +2,12 @@ import { SIM_TICKS_PER_SECOND } from './constants';
 import { workNeeded } from './construction';
 import { HIDDEN, isVisibleTo, visibilityAt } from './fog';
 import { cancelPath, orderMove, stopUnit } from './movement';
-import { navGrid } from './nav';
+import { navGrid, passableTile } from './nav';
 import { hasLineOfSight } from './path';
 import { approach, distance, distanceToFootprint, REACH } from './reach';
 import type { AttackRules, Rules } from './rules';
 import { buildingFootprint, footprintCenter, removeBuilding } from './structures';
+import { addEffect, isStunned } from './status';
 import { armorBonus, attackMultiplier } from './techs';
 import { noteEvent } from './triggers';
 import { clampToMap } from './terrain';
@@ -20,6 +21,8 @@ const FOLLOW = 1;
 const MAX_CHASES = 8;
 /** Holgura del alcance mientras golpea: los empujones no le hacen perseguir por nada. */
 const RANGE_SLACK = 0.3;
+/** Lo que avanza cada paso de un empujón (casillas): no salta por encima de lo que no se pisa. */
+const PUSH_STEP = 0.1;
 /** Alcance a partir del cual un ataque es a distancia (puede disparar a otro dominio). */
 const RANGED = 2;
 /** Vida con la que empiezan unos cimientos (fracción de la del edificio); crece al construir. */
@@ -143,7 +146,8 @@ export function updateCombat(world: World, rules: Rules): void {
   const ctx: Context = { world, rules, units, buildings, killed: false };
   for (const unit of world.units) {
     const type = rules.units[unit.kind];
-    if (!type?.attack || unit.owner === 0) continue;
+    // Aturdida, ni persigue ni pega ni busca enemigos.
+    if (!type?.attack || unit.owner === 0 || isStunned(unit)) continue;
     const task = unit.task;
     if (task?.type === 'attack') {
       fight(ctx, unit, task, type.attack);
@@ -212,32 +216,83 @@ function fight(ctx: Context, unit: Unit, task: AttackTask, attack: AttackRules):
   hit(ctx, unit, target, attack);
 }
 
-/** Golpea: suma el daño y, si el golpeado estaba parado y sabe pelear, se defiende. */
+/**
+ * Golpea: suma el daño (con el golpe especial, si le toca, el área y el robo de
+ * vida) y, si el golpeado estaba parado y sabe pelear, se defiende.
+ */
 function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRules): void {
   const { world, rules } = ctx;
-  const multiply = attackMultiplier(world, rules, unit);
+  let multiply = attackMultiplier(world, rules, unit);
+  unit.hits++;
+  const strike = attack.strike && unit.hits % attack.strike.every === 0 ? attack.strike : null;
+  if (strike?.multiply) multiply *= strike.multiply;
+  let dealt: number;
   if ('queue' in target) {
     const type = rules.buildings?.[target.kind];
-    target.damage += damageAgainst(attack, type?.armor, type?.classes, multiply);
+    dealt = damageAgainst(attack, type?.armor, type?.classes, multiply);
+    target.damage += dealt;
     if (target.damage >= buildingMaxHp(rules, target)) ctx.killed = true;
-    return;
+  } else {
+    dealt = harm(ctx, target, attack, multiply);
+    if (strike?.push) push(world, rules, unit, target, strike.push);
+    if (strike?.stun) addEffect(target, 'stun', strike.stun);
   }
+  if (attack.splash) {
+    const { radius, fraction } = attack.splash;
+    const center = centerOf(rules, target);
+    for (const other of world.units) {
+      if (other === target || !isEnemy(unit.owner, other.owner) || !unitMaxHp(rules, other))
+        continue;
+      if (isDeadUnit(rules, other) || distance(other.x, other.y, center.x, center.y) > radius)
+        continue;
+      dealt += harm(ctx, other, attack, multiply * fraction);
+    }
+  }
+  if (attack.lifesteal) unit.damage = Math.max(0, unit.damage - dealt * attack.lifesteal);
+  if ('queue' in target || isDeadUnit(rules, target)) return;
   const type = rules.units[target.kind];
-  target.damage += damageAgainst(
-    attack,
-    type?.armor,
-    type?.classes,
-    multiply,
-    armorBonus(world, rules, target),
-  );
-  if (isDeadUnit(rules, target)) {
-    ctx.killed = true;
-    return;
-  }
   // Se defiende si puede alcanzarlo: cuerpo a cuerpo no se llega a un barco desde tierra.
   const reachable = isRanged(rules, target.kind) || type?.domain === rules.units[unit.kind]?.domain;
   if (type?.attack && !type.gatherer && !target.task && !target.target && reachable) {
     startAttack(world, rules, target, unit.id, null);
+  }
+}
+
+/** Le hace a una unidad el daño de un golpe; devuelve cuánto (y apunta si muere). */
+function harm(ctx: Context, victim: Unit, attack: AttackRules, multiply: number): number {
+  const { world, rules } = ctx;
+  const type = rules.units[victim.kind];
+  const dealt = damageAgainst(
+    attack,
+    type?.armor,
+    type?.classes,
+    multiply,
+    armorBonus(world, rules, victim),
+  );
+  victim.damage += dealt;
+  if (isDeadUnit(rules, victim)) ctx.killed = true;
+  return dealt;
+}
+
+/**
+ * Empuja al golpeado `tiles` casillas, alejándolo de quien le pega, hasta donde
+ * pueda pisar (no atraviesa agua profunda, rocas ni edificios).
+ */
+function push(world: World, rules: Rules, from: Unit, target: Unit, tiles: number): void {
+  const dx = target.x - from.x;
+  const dy = target.y - from.y;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  const domain = rules.units[target.kind]?.domain;
+  if (length === 0 || !domain) return;
+  const grid = navGrid(world, rules, domain);
+  for (let moved = 0; moved < tiles;) {
+    const step = Math.min(PUSH_STEP, tiles - moved);
+    const x = clampToMap(target.x + (dx / length) * step, world.map.width);
+    const y = clampToMap(target.y + (dy / length) * step, world.map.height);
+    if (!passableTile(grid, Math.floor(x), Math.floor(y))) return;
+    target.x = x;
+    target.y = y;
+    moved += step;
   }
 }
 

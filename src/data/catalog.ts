@@ -30,6 +30,23 @@ const AttackSchema = z
     reload: z.number().positive().max(30),
     /** Multiplicador contra cada clase (los contadores). */
     bonus: z.record(z.string(), z.number().positive().max(20)).default({}),
+    /** Cada `every` golpes, uno especial: más daño, empuja casillas o aturde segundos. */
+    strike: z
+      .object({
+        every: z.number().int().min(2).max(20),
+        multiply: z.number().positive().max(10).optional(),
+        push: z.number().positive().max(5).optional(),
+        stun: z.number().positive().max(10).optional(),
+      })
+      .strict()
+      .optional(),
+    /** Daño en área: a los enemigos a `radius` casillas del golpeado, esa parte del golpe. */
+    splash: z
+      .object({ radius: z.number().positive().max(5), fraction: z.number().positive().max(1) })
+      .strict()
+      .optional(),
+    /** Parte del daño que hace que se cura (0,2: un 20 %). */
+    lifesteal: z.number().positive().max(1).optional(),
   })
   .strict();
 
@@ -82,6 +99,8 @@ export const UnitTypeSchema = z.object({
   classes: z.array(z.string()).default([]),
   /** Cómo ataca; sin él, no ataca. */
   attack: AttackSchema.optional(),
+  /** Vida que recupera por segundo, sola. */
+  regen: z.number().positive().max(100).optional(),
   /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
   animal: z
     .object({
@@ -755,6 +774,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(Object.keys(u.armor).length > 0 ? { armor: u.armor } : {}),
           ...(u.classes.length > 0 ? { classes: u.classes } : {}),
           ...(u.attack ? { attack: u.attack } : {}),
+          ...(u.regen ? { regen: u.regen } : {}),
         },
       ]),
     ),

@@ -3,12 +3,17 @@ import { copyCinematic, type ScriptState } from './triggers';
 import type { UnitTask, World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 17;
+export const SNAPSHOT_VERSION = 18;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v18: golpes especiales y estados (aturdida, lenta). Nadie los tenía.
+  17: (world) => ({
+    ...world,
+    units: (world.units as Doc[]).map((u) => ({ ...u, hits: 0, effects: [] })),
+  }),
   // v17: razas. En las partidas de antes todos jugaban con las tropas de los Sergones.
   16: (world) => ({
     ...world,
@@ -176,6 +181,7 @@ function structuredCloneWorld(world: World): World {
       path: u.path.map((p) => ({ ...p })),
       task: u.task ? cloneTask(u.task) : null,
       carry: u.carry ? { ...u.carry } : null,
+      effects: u.effects.map((e) => ({ ...e })),
     })),
     buildings: world.buildings.map((b) => ({
       ...b,
