@@ -33,15 +33,15 @@ export function newMapId(now: number, random: number): string {
   return `mapa-${now.toString(36)}-${Math.floor(random * 36 ** 4).toString(36)}`;
 }
 
-/** El nombre del mapa en minúsculas, sin tildes ni signos, para los archivos. */
-function fileSlug(name: string): string {
+/** Un nombre en minúsculas, sin tildes ni signos (para archivos e ids), o `fallback` si no queda nada. */
+export function fileSlug(name: string, fallback = 'mapa'): string {
   const slug = name
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return slug || 'mapa';
+  return slug || fallback;
 }
 
 /** Nombre del archivo al exportar: el del mapa en minúsculas, sin tildes ni signos. */

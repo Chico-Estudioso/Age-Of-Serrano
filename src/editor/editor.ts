@@ -9,9 +9,14 @@ import {
   toMapState,
 } from '../data/map-format';
 import { MAPS } from '../data/maps';
+import { browserStorage } from '../audio/volume';
+import { campaignUrl } from '../game/campaign';
 import {
+  type CampaignTest,
+  clearCampaignTest,
   clearEditorTest,
   readEditorTest,
+  saveCampaignTest,
   saveEditorTest,
   sessionStore,
   testUrl,
@@ -43,6 +48,7 @@ import {
   removeObject,
   unitSpot,
 } from './map-doc';
+import { CampaignDialog } from './campaign-dialog';
 import { button, download, element, field, radio, select } from './dom';
 import { History } from './history';
 import { addRegion } from './mission-doc';
@@ -251,6 +257,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     onExport: exportMap,
     onExportPackage: () => void exportPackage(),
     onImport: (file) => void importMap(file),
+    onCampaigns: () => void campaigns.open(),
     onExit: () => {
       if (!discardChanges()) return;
       leaving = true;
@@ -292,6 +299,16 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     preview: cinematicTools.preview,
   });
   root.append(timeline.root);
+  // Campañas: misiones en orden (mapas guardados), para jugarlas y exportarlas.
+  const campaigns = new CampaignDialog(root, {
+    storage: browserStorage(),
+    maps: store,
+    media,
+    play: playCampaign,
+    find: findMedia,
+  });
+  /** ¿Hay un diálogo abierto? Entonces las teclas no son atajos del editor. */
+  const dialogOpen = (): boolean => ui.dialogOpen() || campaigns.isOpen;
   /** Elegir un punto con el siguiente clic en el mapa (para las cinemáticas), o null. */
   let picking: ((x: number, y: number) => void) | null = null;
 
@@ -330,6 +347,8 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   const storage = sessionStore();
   const back = readEditorTest(storage);
   if (storage && back) clearEditorTest(storage);
+  // Y la campaña que se estaba jugando, si se volvía de una.
+  if (storage) clearCampaignTest(storage);
   let restored = false;
   if (back) {
     try {
@@ -590,20 +609,40 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
    * retratos que use, de los subidos al navegador o de los del juego.
    */
   async function exportPackage(): Promise<void> {
-    const local = await media;
-    const find = async (path: string): Promise<Uint8Array | null> => {
-      const blob = await local?.get(path);
-      if (blob) return new Uint8Array(await blob.arrayBuffer());
-      const response = await fetch(path).catch(() => null);
-      return response?.ok ? new Uint8Array(await response.arrayBuffer()) : null;
-    };
-    const { zip, missing } = await buildPackage(doc, find);
+    const { zip, missing } = await buildPackage(doc, findMedia);
     download(new Blob([zip as BlobPart], { type: 'application/zip' }), packageFileName(doc.name));
     if (missing.length > 0) {
       alert(
         `El paquete va sin estos archivos (no están ni en el navegador ni en el juego):\n- ${missing.join('\n- ')}`,
       );
     }
+  }
+
+  /** Una voz o un retrato para un paquete: el subido al navegador o, si no, el del juego. */
+  async function findMedia(path: string): Promise<Uint8Array | null> {
+    const blob = await (await media)?.get(path);
+    if (blob) return new Uint8Array(await blob.arrayBuffer());
+    const response = await fetch(path).catch(() => null);
+    return response?.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+  }
+
+  /**
+   * Jugar una campaña desde la misión `index`: se deja en la sesión del navegador
+   * con el mapa de ahora (al volver, sigue como estaba) y se abre esa misión.
+   */
+  function playCampaign(test: CampaignTest, index: number): void {
+    const session = sessionStore();
+    if (!session) {
+      alert('Este navegador no deja probar la campaña.');
+      return;
+    }
+    saveEditorTest(session, { map: doc, mapId, saved: doc === savedDoc });
+    saveCampaignTest(session, test);
+    leaving = true;
+    const url = new URL(location.href);
+    url.searchParams.delete('editor');
+    const id = String((test.campaign as { id?: unknown }).id);
+    location.assign(campaignUrl(url.href, { campaign: id, index }));
   }
 
   /** Abre un mapa en JSON o un paquete (ZIP), cuyas voces y retratos se guardan en el navegador. */
@@ -798,10 +837,10 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     const k = key.toLowerCase();
     // Ctrl+S guarda aunque se esté escribiendo (si no, el navegador guardaría la página).
     if (ctrl && k === 's') {
-      if (!ui.dialogOpen()) void save();
+      if (!dialogOpen()) void save();
       return true;
     }
-    if (ui.dialogOpen() || typing()) return false;
+    if (dialogOpen() || typing()) return false;
     if (picking && k === 'escape') {
       picking = null;
       ui.showHint('');
@@ -834,7 +873,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   app.ticker.add((ticker) => {
     let sx = 0;
     let sy = 0;
-    for (const key of ui.dialogOpen() || typing() ? [] : input.keys) {
+    for (const key of dialogOpen() || typing() ? [] : input.keys) {
       const dir = ARROWS[key];
       if (dir) {
         sx += dir[0];
@@ -905,6 +944,7 @@ interface UiCallbacks {
   onExport(): void;
   onExportPackage(): void;
   onImport(file: File): void;
+  onCampaigns(): void;
   onExit(): void;
   onTest(): void;
 }
@@ -987,6 +1027,9 @@ function buildUi(
     callbacks.onExportPackage(),
   );
   menuItem('Importar…', 'Abrir un mapa (JSON) o un paquete (ZIP)', () => importInput.click());
+  menuItem('Campañas…', 'Tus campañas: misiones en orden, jugarlas y exportarlas', () =>
+    callbacks.onCampaigns(),
+  );
   menuItem('Mapa nuevo', 'Empezar otro mapa', () => dialog.showModal());
   fileMenu.append(fileSummary, menu, importInput);
   // Un clic fuera cierra el menú.

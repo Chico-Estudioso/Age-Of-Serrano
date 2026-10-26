@@ -87,13 +87,46 @@ export function testUrl(href: string): string {
   return url.href;
 }
 
-/** La dirección del editor al volver de una prueba. */
+/** La dirección del editor al volver de una prueba (de un mapa o de una campaña). */
 export function editorUrl(href: string): string {
   const url = new URL(href);
-  url.searchParams.delete('probar');
-  url.searchParams.delete('cargar');
+  for (const key of ['probar', 'cargar', 'campana', 'mision']) url.searchParams.delete(key);
   url.searchParams.set('editor', '');
   return url.href;
+}
+
+/**
+ * Probar una campaña desde el editor: su guion y sus mapas por id (JSON del
+ * formato de campaña y de mapa; se validan al usarlos). La portada juega la
+ * misión que pida la dirección (`?campana=<id>&mision=<n>`) con estos datos.
+ */
+export interface CampaignTest {
+  campaign: unknown;
+  maps: Record<string, unknown>;
+}
+
+const CAMPAIGN_KEY = 'age-of-serrano:probar-campana';
+
+export function saveCampaignTest(storage: TestStorage, test: CampaignTest): void {
+  storage.setItem(CAMPAIGN_KEY, JSON.stringify(test));
+}
+
+/** La campaña que se está probando, o null si no hay (o no se entiende). */
+export function readCampaignTest(storage: TestStorage | null): CampaignTest | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(storage?.getItem(CAMPAIGN_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+  if (typeof data !== 'object' || data === null) return null;
+  const test = data as Partial<CampaignTest>;
+  if (typeof test.maps !== 'object' || test.maps === null || Array.isArray(test.maps)) return null;
+  return { campaign: test.campaign, maps: test.maps };
+}
+
+export function clearCampaignTest(storage: TestStorage): void {
+  storage.removeItem(CAMPAIGN_KEY);
 }
 
 /** ¿Pide la dirección probar un mapa del editor? */

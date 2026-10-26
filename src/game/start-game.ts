@@ -100,7 +100,7 @@ export interface StartOptions {
    * Misión de campaña: la nueva es en su mapa; la guardada, la que era. Al ganarla
    * se apunta en el progreso y se ofrece la siguiente.
    */
-  campaign?: { loaded: LoadedCampaign; index: number } | null;
+  campaign?: { loaded: LoadedCampaign; index: number; test?: boolean } | null;
   /**
    * Mapa del editor que se está probando (ya validado): la partida es en él, con la
    * IA que diga el propio mapa, y se sale de vuelta al editor.
@@ -122,6 +122,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   let briefing: Omit<MissionBriefing, 'objectives' | 'defeat'> | null = null;
   const test = load ? null : (options.test ?? null);
   const campaign = options.campaign ?? null;
+  // Probando desde el editor (un mapa o una campaña): se sale de vuelta a él.
+  const fromEditor = Boolean(test) || Boolean(campaign?.test);
   const campaignNode = campaign?.loaded.campaign.nodes[campaign.index] ?? null;
   if (load) {
     created = loadSavedWorld(load, rules);
@@ -387,7 +389,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         saveSettings(browserStorage(), settings);
       },
       objectives: () => objectiveLines(session.world.mission),
-      ...(test
+      ...(fromEditor
         ? {
             leave: {
               label: 'Volver al editor',
@@ -408,8 +410,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       host.dataset.paused = String(session.paused);
       sound?.resumeMusic();
     },
-    onExit: () => location.assign(test ? editorUrl(location.href) : loadUrl(location.href, null)),
-    ...(test ? { exitLabel: 'Volver al editor' } : {}),
+    onExit: () =>
+      location.assign(fromEditor ? editorUrl(location.href) : loadUrl(location.href, null)),
+    ...(fromEditor ? { exitLabel: 'Volver al editor' } : {}),
     // En una campaña: la siguiente al ganar (si la hay) y otra vez la misma al perder.
     ...(campaign
       ? {

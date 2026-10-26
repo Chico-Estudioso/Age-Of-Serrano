@@ -3,10 +3,13 @@ import { parseMap } from '../data/map-format';
 import { addCinematic } from '../editor/cinematic-doc';
 import { blankMap } from '../editor/map-doc';
 import {
+  clearCampaignTest,
   clearEditorTest,
   editorUrl,
   previewMap,
+  readCampaignTest,
   readEditorTest,
+  saveCampaignTest,
   saveEditorTest,
   type TestStorage,
   testUrl,
@@ -54,6 +57,26 @@ describe('probar un mapa del editor', () => {
     expect(wantsTest(new URL(test).search)).toBe(true);
     expect(editorUrl(test)).toBe('https://juego.test/?editor=');
     expect(wantsTest('?editor')).toBe(false);
+    // De una misión de campaña también se vuelve al editor sin ella.
+    expect(editorUrl('https://juego.test/?campana=mia&mision=2')).toBe(
+      'https://juego.test/?editor=',
+    );
+  });
+
+  it('una campaña del editor va a la partida y se quita al volver', () => {
+    const storage = memory();
+    expect(readCampaignTest(storage)).toBeNull();
+    saveCampaignTest(storage, { campaign: { id: 'mia' }, maps: { uno: { name: 'Uno' } } });
+    expect(readCampaignTest(storage)).toEqual({
+      campaign: { id: 'mia' },
+      maps: { uno: { name: 'Uno' } },
+    });
+    clearCampaignTest(storage);
+    expect(readCampaignTest(storage)).toBeNull();
+    storage.setItem('age-of-serrano:probar-campana', '{"campaign":{},"maps":[]}');
+    expect(readCampaignTest(storage)).toBeNull();
+    storage.setItem('age-of-serrano:probar-campana', '{roto');
+    expect(readCampaignTest(storage)).toBeNull();
   });
 
   it('la vista previa de una cinemática la pone al empezar, solo en la partida', () => {
