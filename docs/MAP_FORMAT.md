@@ -234,7 +234,7 @@ Al importarlo, el editor guarda las voces y los retratos en el navegador (Indexe
 
 ## Campañas
 
-Una campaña es una lista de misiones en orden: cada una se abre al ganar la anterior. Su guion va en un JSON aparte (`campana.json`) que nombra sus mapas por id; los mapas son mapas normales (de este formato) y solo se juegan dentro de su campaña, no en la escaramuza. Las del juego están en `src/data/campaigns/<id>/` y se apuntan en `src/data/campaigns/index.ts`.
+Una campaña es una lista de misiones en orden: cada una se abre al ganar la anterior. Su guion va en un JSON aparte (`campana.json`) que nombra sus mapas por id; los mapas son mapas normales (de este formato) y solo se juegan dentro de su campaña, no en la escaramuza. Las del juego están en `src/data/campaigns/<id>/`, una carpeta por campaña con su `campana.json` y un `<id del mapa>.json` por misión: el juego toma todas las carpetas que haya (en orden de nombre). Una exportada del editor se mete con `node tools/campaigns/install.ts` (`docs/EDITOR.md`, "Meter una campaña en el juego").
 
 ```json
 {

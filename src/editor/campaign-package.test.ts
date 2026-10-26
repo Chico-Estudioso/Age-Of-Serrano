@@ -4,6 +4,7 @@ import { addDraft, buildCampaign } from './campaign-doc';
 import { buildCampaignPackage, CAMPAIGN_FILE, readCampaignPackage } from './campaign-package';
 import { addCharacter, addDialog, updateCharacter, updateLine } from './dialog-doc';
 import { blankMap } from './map-doc';
+import { missionMediaPaths } from './mission-package';
 import { makeZip, readZip } from './zip';
 
 const m4a = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20, 7]);
@@ -32,6 +33,7 @@ describe('paquete de campaña', () => {
       built.campaign,
       { uno: one, dos: two },
       async (path) => files[path] ?? null,
+      missionMediaPaths,
     );
     expect(missing).toEqual(['voces/dos-01.m4a']);
     expect((await readZip(zip)).map((e) => e.name)).toEqual([

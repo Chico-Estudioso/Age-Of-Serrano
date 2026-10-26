@@ -63,13 +63,14 @@ describe('formato de campaña', () => {
   });
 
   describe('campañas del juego', () => {
-    it('todas son válidas y sus mapas crean el mundo', () => {
+    it('todas son válidas, se llaman como su carpeta y sus mapas crean el mundo', () => {
       for (const [id, data] of Object.entries(CAMPAIGNS)) {
         const loaded = parseCampaign(data.campaign, data.maps);
         expect(loaded.campaign.id, id).toBe(id);
         for (const map of loaded.maps) {
+          // Con objetivos (misión) o sin ellos (conquista): que se pueda jugar.
           const world = createWorld(mapToWorldOptions(map, 1), rules);
-          expect(world.mission?.player, `${id}: ${map.name}`).toBe(1);
+          expect(world.players.length, `${id}: ${map.name}`).toBeGreaterThan(0);
         }
       }
     });

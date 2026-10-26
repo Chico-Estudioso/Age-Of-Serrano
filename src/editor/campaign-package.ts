@@ -1,7 +1,7 @@
+// Con la extensión: tools/campaigns/install.ts lo usa desde Node.
 import type { MapFile } from '../data/map-format';
-import { isMediaPath, looksLike } from '../game/media-store';
-import { missionMediaPaths } from './mission-package';
-import { makeZip, readZip, type ZipEntry } from './zip';
+import { isMediaPath, looksLike } from '../game/media-paths.ts';
+import { makeZip, readZip, type ZipEntry } from './zip.ts';
 
 /** El guion de la campaña dentro del paquete; sus mapas van en `mapas/<id>.json`. */
 export const CAMPAIGN_FILE = 'campana.json';
@@ -9,13 +9,14 @@ const MAPS_DIR = 'mapas/';
 
 /**
  * Hace el paquete de una campaña: su guion, sus mapas y las voces y retratos
- * que usen todos ellos y que encuentre `find` (una vez cada uno). Devuelve
- * también los que faltan.
+ * que usen todos ellos (`mediaPaths`, los de cada mapa) y que encuentre `find`,
+ * una vez cada uno. Devuelve también los que faltan.
  */
 export async function buildCampaignPackage(
   campaign: Record<string, unknown>,
   maps: Readonly<Record<string, MapFile>>,
   find: (path: string) => Promise<Uint8Array | null>,
+  mediaPaths: (map: MapFile) => readonly string[],
 ): Promise<{ zip: Uint8Array; missing: string[] }> {
   const json = (value: unknown) => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
   const entries: ZipEntry[] = [{ name: CAMPAIGN_FILE, data: json(campaign) }];
@@ -23,7 +24,7 @@ export async function buildCampaignPackage(
     entries.push({ name: `${MAPS_DIR}${id}.json`, data: json(map) });
   }
   const missing: string[] = [];
-  const paths = new Set(Object.values(maps).flatMap((map) => missionMediaPaths(map)));
+  const paths = new Set(Object.values(maps).flatMap((map) => mediaPaths(map)));
   for (const path of paths) {
     const data = await find(path);
     if (data && looksLike(path, data)) entries.push({ name: path, data });

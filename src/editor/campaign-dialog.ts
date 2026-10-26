@@ -17,6 +17,7 @@ import {
   updateDraft,
 } from './campaign-doc';
 import { buildCampaignPackage, readCampaignPackage } from './campaign-package';
+import { missionMediaPaths } from './mission-package';
 import { button, download, element } from './dom';
 import { fileSlug, type MapInfo, type MapStore, newMapId } from './map-store';
 
@@ -318,7 +319,12 @@ export class CampaignDialog {
     if (!built) return;
     const ids = Object.keys(built.maps);
     const maps = Object.fromEntries(ids.map((id, k) => [id, built.parsed[k]!]));
-    const { zip, missing } = await buildCampaignPackage(built.campaign, maps, this.deps.find);
+    const { zip, missing } = await buildCampaignPackage(
+      built.campaign,
+      maps,
+      this.deps.find,
+      missionMediaPaths,
+    );
     download(
       new Blob([zip as BlobPart], { type: 'application/zip' }),
       `${fileSlug(String(built.campaign.name), 'campana')}.zip`,
@@ -374,7 +380,7 @@ export class CampaignDialog {
     this.selected = draft.id;
     this.change(next);
     this.say(
-      `Campaña importada: ${name} (${missions.length} misiones).`,
+      `Campaña importada: ${name} (${missions.length} ${missions.length === 1 ? 'misión' : 'misiones'}).`,
       pack.media.length > 0 && !media
         ? ['Sin sus voces y retratos: este navegador no deja guardarlos.']
         : [],
