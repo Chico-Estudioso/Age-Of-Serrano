@@ -86,4 +86,78 @@ test.describe('guardar y cargar', () => {
     await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
     await expect(page.locator('#game')).toHaveAttribute('data-map', 'prueba');
   });
+
+  test('una partida exportada se importa en otro navegador y se sigue desde la portada', async ({
+    page,
+    browser,
+  }) => {
+    // En el iPad sale el menú de compartir del sistema; aquí se prueba la descarga.
+    test.skip(Boolean(test.info().project.use.hasTouch), 'la descarga, en escritorio');
+    await startGame(page);
+    const resources = page.getByRole('status', { name: 'Recursos' });
+    const center = await screenOf(page, 4.5, 9.5, 1);
+    await tapAt(page, center.x, center.y - 20);
+    await page
+      .getByRole('toolbar', { name: 'Órdenes' })
+      .getByRole('button', { name: /Aldeano/ })
+      .click();
+    await expect(resources.getByLabel('Comida: 150')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Menú' }).click();
+    const menu = page.getByRole('dialog', { name: 'Partida en pausa' });
+    await menu.getByRole('button', { name: 'Guardar partida' }).click();
+    const saves = menu.getByRole('list', { name: 'Partidas guardadas' }).getByRole('listitem');
+    await expect(saves).toHaveCount(1);
+    const download = page.waitForEvent('download');
+    await saves.first().getByRole('button', { name: 'Exportar' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(/^prueba-\d{4}-\d\d-\d\d-\d{4}\.json$/);
+    const text = Buffer.concat(await (await file.createReadStream()).toArray());
+    // La partida de esta página ya no hace falta: que no le quite tiempo a la otra.
+    await page.close();
+
+    // Otro navegador, sin nada guardado: se importa en la portada.
+    const other = await browser.newContext();
+    const fresh = await other.newPage();
+    await fresh.goto('/?mapa=prueba');
+    await expect(fresh.getByRole('button', { name: 'Continuar partida' })).toBeHidden();
+    await fresh.getByRole('button', { name: 'Importar partida…' }).click();
+    // Un archivo que no es una partida no se guarda.
+    await fresh.getByLabel('Archivo de partida').setInputFiles({
+      name: 'otra-cosa.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('{"format":"age-of-serrano/mapa"}'),
+    });
+    await expect(fresh.getByRole('status')).toHaveText(
+      'No se ha podido importar: no es una partida guardada.',
+    );
+    await fresh.getByLabel('Archivo de partida').setInputFiles({
+      name: file.suggestedFilename(),
+      mimeType: 'application/json',
+      buffer: text,
+    });
+    await expect(fresh.getByRole('status')).toHaveText(/^Partida importada: Prueba\./);
+    await fresh.getByRole('button', { name: 'Continuar partida' }).click();
+    // Sin nada en la caché del navegador, cargar todo el arte tarda más con los tests en paralelo.
+    await expect(fresh.locator('body')).toHaveAttribute('data-scene', 'partida', {
+      timeout: 15_000,
+    });
+    await expect(
+      fresh.getByRole('status', { name: 'Recursos' }).getByLabel('Comida: 150'),
+    ).toBeVisible();
+
+    // También se importa desde el menú de la partida (queda una copia más).
+    await fresh.getByRole('button', { name: 'Menú' }).click();
+    const freshMenu = fresh.getByRole('dialog', { name: 'Partida en pausa' });
+    await freshMenu.getByLabel('Archivo de partida').setInputFiles({
+      name: file.suggestedFilename(),
+      mimeType: 'application/json',
+      buffer: text,
+    });
+    await expect(freshMenu.getByRole('status')).toHaveText('Partida importada: Prueba.');
+    await expect(
+      freshMenu.getByRole('list', { name: 'Partidas guardadas' }).getByRole('listitem'),
+    ).toHaveCount(2);
+    await other.close();
+  });
 });

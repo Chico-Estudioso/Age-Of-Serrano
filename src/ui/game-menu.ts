@@ -13,6 +13,10 @@ export interface GameMenuCallbacks {
   /** Carga la partida `id` (deja la de ahora). */
   load(id: string): void;
   remove(id: string): Promise<void>;
+  /** Descarga la partida `id` en un archivo (copia fuera del navegador). */
+  exportSave?(id: string): Promise<void>;
+  /** Guarda en el navegador la partida de un archivo; devuelve su nombre o lanza el motivo. */
+  importSave?(file: File): Promise<string>;
   /** Han cambiado los volúmenes del sonido. */
   setVolumes(volumes: Volumes): void;
   /** Ha cambiado el esquema táctil: con `true`, un dedo mueve la cámara. */
@@ -88,6 +92,23 @@ export class GameMenu {
     this.saves.setAttribute('aria-labelledby', heading.id);
     this.empty = element('p', 'menu-empty');
     this.empty.textContent = 'No hay partidas guardadas.';
+    // Importar una partida de un archivo (la copia de "Exportar").
+    const importInput = element('input');
+    importInput.type = 'file';
+    importInput.accept = '.json,application/json';
+    importInput.hidden = true;
+    importInput.setAttribute('aria-label', 'Archivo de partida');
+    importInput.addEventListener('change', () => {
+      const file = importInput.files?.[0];
+      importInput.value = '';
+      if (file) void this.importFile(file);
+    });
+    const importButton = button('Importar partida…');
+    importButton.title = 'Una partida exportada (archivo .json)';
+    importButton.addEventListener('click', () => importInput.click());
+    const backup = element('div', 'menu-actions');
+    backup.append(importButton, importInput);
+    backup.hidden = !callbacks.importSave;
     // Objetivos de la misión (se rellenan al abrir el menú).
     this.goals = element('section', 'menu-objectives');
     this.goals.hidden = true;
@@ -140,6 +161,7 @@ export class GameMenu {
       heading,
       this.saves,
       this.empty,
+      backup,
     );
     // Esc cierra el diálogo por su cuenta; venga de donde venga, la partida sigue.
     this.dialog.addEventListener('close', () => {
@@ -204,6 +226,16 @@ export class GameMenu {
     await this.refresh();
   }
 
+  private async importFile(file: File): Promise<void> {
+    try {
+      const name = await this.callbacks.importSave!(file);
+      this.say(`Partida importada: ${name}.`);
+    } catch (error) {
+      this.say(`No se ha podido importar: ${error instanceof Error ? error.message : error}.`);
+    }
+    await this.refresh();
+  }
+
   private async refresh(): Promise<void> {
     if (this.unavailable) {
       this.shown = [];
@@ -236,7 +268,19 @@ export class GameMenu {
       const remove = button(confirming ? 'Sí, borrar' : 'Borrar', 'menu-remove');
       remove.classList.toggle('menu-remove-confirm', confirming);
       remove.addEventListener('click', () => void this.remove(info.id));
-      item.append(text, load, remove);
+      item.append(text, load);
+      const exportSave = this.callbacks.exportSave;
+      if (exportSave) {
+        const copy = button('Exportar');
+        copy.title = 'Descargar la partida en un archivo (copia por si el navegador la borra)';
+        copy.addEventListener('click', () => {
+          exportSave(info.id).catch((error: unknown) =>
+            this.say(`No se ha podido exportar: ${saveErrorText(error)}.`),
+          );
+        });
+        item.append(copy);
+      }
+      item.append(remove);
       return item;
     });
     this.saves.replaceChildren(...items);
