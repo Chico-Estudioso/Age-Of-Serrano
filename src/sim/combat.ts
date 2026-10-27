@@ -9,6 +9,7 @@ import type { AttackRules, Rules } from './rules';
 import { buildingFootprint, footprintCenter, removeBuilding } from './structures';
 import { addEffect, canAttack, isHidden } from './status';
 import { armorBonus, attackMultiplier } from './techs';
+import { buildingHpFactor, harvestSouls, packFactor, takeDamage } from './traits';
 import { noteEvent } from './triggers';
 import { clampToMap } from './terrain';
 import type { AttackTask, Building, Point, Unit, World } from './world';
@@ -38,9 +39,14 @@ export function unitMaxHp(rules: Rules, unit: Unit): number {
   return rules.units[unit.kind]?.hp ?? 0;
 }
 
-/** Vida máxima de un edificio; la de unos cimientos crece según se construyen. */
-export function buildingMaxHp(rules: Rules, building: Building): number {
-  const hp = rules.buildings?.[building.kind]?.hp ?? 0;
+/**
+ * Vida máxima de un edificio; la de unos cimientos crece según se construyen.
+ * Con `world`, también la de la raza de su dueño (Constructores).
+ */
+export function buildingMaxHp(rules: Rules, building: Building, world?: World): number {
+  const hp =
+    (rules.buildings?.[building.kind]?.hp ?? 0) *
+    (world ? buildingHpFactor(world, rules, building.owner) : 1);
   if (building.built) return hp;
   const needed = workNeeded(rules, building.kind);
   const done = needed > 0 ? Math.min(1, building.work / needed) : 1;
@@ -224,7 +230,7 @@ function fight(ctx: Context, unit: Unit, task: AttackTask, attack: AttackRules):
  */
 function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRules): void {
   const { world, rules } = ctx;
-  let multiply = attackMultiplier(world, rules, unit);
+  let multiply = attackMultiplier(world, rules, unit) * packFactor(world, rules, unit);
   unit.hits++;
   const strike = attack.strike && unit.hits % attack.strike.every === 0 ? attack.strike : null;
   if (strike?.multiply) multiply *= strike.multiply;
@@ -233,7 +239,7 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
     const type = rules.buildings?.[target.kind];
     dealt = damageAgainst(attack, type?.armor, type?.classes, multiply);
     target.damage += dealt;
-    if (target.damage >= buildingMaxHp(rules, target)) ctx.killed = true;
+    if (target.damage >= buildingMaxHp(rules, target, world)) ctx.killed = true;
   } else {
     dealt = harm(ctx, target, attack, multiply);
     if (strike?.push) push(world, rules, unit, target, strike.push);
@@ -271,7 +277,7 @@ function harm(ctx: Context, victim: Unit, attack: AttackRules, multiply: number)
     multiply,
     armorBonus(world, rules, victim),
   );
-  victim.damage += dealt;
+  takeDamage(world, rules, victim, dealt);
   if (isDeadUnit(rules, victim)) ctx.killed = true;
   return dealt;
 }
@@ -448,7 +454,7 @@ function nearestEnemy(ctx: Context, unit: Unit, radius: number, buildings: boole
   let bestB = radius;
   for (const b of world.buildings) {
     if (!isEnemy(unit.owner, b.owner) || !rules.buildings?.[b.kind]?.hp) continue;
-    if (b.damage >= buildingMaxHp(rules, b)) continue;
+    if (b.damage >= buildingMaxHp(rules, b, world)) continue;
     const d = distanceToFootprint(unit, buildingFootprint(rules, b));
     if (d < bestB || (d === bestB && best === 0)) {
       bestB = d;
@@ -477,6 +483,8 @@ function inRange(
 
 /** Quita las unidades muertas y los edificios destruidos. */
 export function removeDestroyed(world: World, rules: Rules): void {
+  const dead = world.units.filter((u) => isDeadUnit(rules, u));
+  if (dead.length > 0) harvestSouls(world, rules, dead);
   for (let k = world.units.length - 1; k >= 0; k--) {
     const unit = world.units[k]!;
     if (!isDeadUnit(rules, unit)) continue;
@@ -485,7 +493,7 @@ export function removeDestroyed(world: World, rules: Rules): void {
     noteEvent(world, { type: 'death', owner: unit.owner, kind: unit.kind });
   }
   const ruined = world.buildings.filter(
-    (b) => rules.buildings?.[b.kind]?.hp && b.damage >= buildingMaxHp(rules, b),
+    (b) => rules.buildings?.[b.kind]?.hp && b.damage >= buildingMaxHp(rules, b, world),
   );
   for (const b of ruined) removeBuilding(world, b.id);
 }
@@ -495,7 +503,9 @@ function liveTarget(ctx: Context, id: number): Unit | Building | undefined {
   // A una escondida no se le puede pegar: quien la perseguía busca otra cosa.
   if (unit) return isDeadUnit(ctx.rules, unit) || isHidden(unit) ? undefined : unit;
   const building = ctx.buildings.get(id);
-  if (!building || building.damage >= buildingMaxHp(ctx.rules, building)) return undefined;
+  if (!building || building.damage >= buildingMaxHp(ctx.rules, building, ctx.world)) {
+    return undefined;
+  }
   return building;
 }
 

@@ -1,14 +1,19 @@
 import type { RngState } from './rng';
 import { copyCinematic, type ScriptState } from './triggers';
-import type { UnitTask, World } from './world';
+import { NEVER_HURT, type UnitTask, type World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 19;
+export const SNAPSHOT_VERSION = 20;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v20: escudos y regeneración de las razas. Nadie tenía escudo gastado.
+  19: (world) => ({
+    ...world,
+    units: (world.units as Doc[]).map((u) => ({ ...u, shieldLost: 0, hurtAt: NEVER_HURT })),
+  }),
   // v19: habilidades activas. Nadie había usado ninguna.
   18: (world) => ({
     ...world,

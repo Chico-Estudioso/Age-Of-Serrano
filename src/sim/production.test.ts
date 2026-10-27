@@ -87,7 +87,10 @@ describe('razas', () => {
           trains: ['aldeano', 'humano', 'lobo'],
         },
       },
-      races: ['humanos', 'lobos'],
+      races: [
+        { id: 'humanos', traits: [] },
+        { id: 'lobos', traits: [] },
+      ],
     };
     const world = createWorld(
       {

@@ -33,6 +33,15 @@ Ordena lo que el autor ha puesto en `docs/FAMILY_EASTER_EGGS.md` (héroes, tropa
 
 Una tercera, con la cuarta edad, queda abierta.
 
+**Hecho** (`src/data/races.json`, `traits`): las ocho, con los números de las tablas. Lo que cambia de la propuesta, hasta que haya lo que falta:
+
+- **Escudos:** el escudo va además de la vida (la cuarta parte de ella), se lleva el daño primero y, tras 5 s sin golpes, se recarga entero en 2 s. Se ve en el panel ("Escudo") y en una franja azul bajo la barra de vida.
+- **Constructores:** de momento, solo la vida de los edificios; lo de las murallas, cuando lleguen las murallas.
+- **Regeneración:** 1 de vida por segundo, tras 5 s sin golpes.
+- **Sacrificio:** aún no hay templo, así que el aldeano se sacrifica donde esté (botón en la Q): cura 60 de vida a los suyos a 4 casillas o menos.
+- **Teletransporte:** los cimientos avanzan solos como con medio aldeano; si además hay aldeanos, se suma.
+- **Oficio:** no abarata ni acelera los avances de edad, solo las tecnologías.
+
 ## 3. Tropas de cada raza
 
 **Decidido:** las cuatro razas tienen los mismos cinco papeles. Así sigue valiendo el triángulo de Age of Empires: el lancero gana al jinete, el jinete al de a distancia y el de a distancia a la infantería.
@@ -179,7 +188,7 @@ Niveles y experiencia de los héroes, objetos e inventario, más de cuatro héro
 3. **Mecánicas pasivas:** golpe especial cada N golpes, empujar, aturdir, ralentizar, robo de vida, daño en área y regeneración. Hecho.
 4. **Habilidades activas:** botón, recarga, objetivo y estados. Hecho.
 5. **Héroes:** únicos, en el centro urbano. Los cuatro de los Sergones, con Milo siguiendo a Durotan. Hecho, con los 16 de las cuatro razas.
-6. **Características de raza**, la segunda desde la Etapa Serrana.
+6. **Características de raza**, la segunda desde la Etapa Serrana. Hecho.
 7. **Lohloboh:** tropas, héroes y Cerbero por datos, con su arte. La IA juega con cualquier raza.
 8. **Murallas** (edificio y decoración), **mascotas y decoraciones** en el editor, y el trigger **"cambiar de bando"**.
 9. **Querberos y Sevix** (Fase 8), con su arte, y el equilibrio de las cuatro razas.

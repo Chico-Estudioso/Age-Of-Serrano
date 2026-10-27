@@ -26,6 +26,8 @@ export class SkirmishMenu {
   private readonly randomOnly: HTMLElement;
   private readonly rival: HTMLElement;
   private readonly races: HTMLElement;
+  /** Lo que tiene de especial la raza elegida. */
+  private readonly raceHelp: HTMLElement;
   private readonly missionNote: HTMLElement;
   private readonly missions: ReadonlySet<string>;
 
@@ -95,8 +97,10 @@ export class SkirmishMenu {
       `${r.name} (${r.description.toLowerCase()})`,
     ]);
     this.races = element('div', 'skirmish-races');
+    this.raceHelp = element('p', 'skirmish-note skirmish-race-help');
     this.races.append(
       choices('Tu raza', 'raza', raceOptions, initial.race),
+      this.raceHelp,
       choices('Raza del rival', 'raza-rival', raceOptions, initial.rivalRace),
     );
     this.missionNote = element('p', 'skirmish-note');
@@ -138,6 +142,7 @@ export class SkirmishMenu {
     this.rival.hidden = this.missions.has(map);
     this.races.hidden = this.missions.has(map);
     this.missionNote.hidden = !this.missions.has(map);
+    this.raceHelp.textContent = raceTraitsText(this.value('raza'));
   }
 
   private value(name: string): string {
@@ -159,6 +164,20 @@ export class SkirmishMenu {
       rivalRace: this.value('raza-rival'),
     });
   }
+}
+
+/**
+ * Lo que tiene de especial una raza, para el menú: "Oficio: … Constructores
+ * (desde la edad Etapa Serrana): …".
+ */
+export function raceTraitsText(raceId: string): string {
+  const race = CATALOG.races.find((r) => r.id === raceId);
+  return (race?.traits ?? [])
+    .map((t) => {
+      const age = t.age ? CATALOG.ages.find((a) => a.id === t.age)?.name : undefined;
+      return `${t.name}${age ? ` (desde la edad ${age})` : ''}: ${t.help}`;
+    })
+    .join(' ');
 }
 
 /** Grupo de opciones (botones de radio grandes) con su leyenda. */

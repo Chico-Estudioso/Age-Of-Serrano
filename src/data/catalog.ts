@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Rules } from '../sim/rules';
+import type { AbilityRules, Rules } from '../sim/rules';
 import rawAges from './ages.json';
 import rawBuildings from './buildings.json';
 import rawCombat from './combat.json';
@@ -63,6 +63,7 @@ const CombatSchema = z
 const AbilityEffectSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('heal'), amount: z.number().positive().max(1000) }).strict(),
   z.object({ type: z.literal('transfer'), amount: z.number().positive().max(1000) }).strict(),
+  z.object({ type: z.literal('sacrifice') }).strict(),
   z
     .object({
       type: z.literal('damage'),
@@ -331,6 +332,68 @@ export const TechEffectSchema = z.discriminatedUnion('type', [
     .strict(),
 ]);
 
+/** Lo que hace una característica de raza (ver TraitEffect en src/sim/rules.ts). */
+const TraitEffectSchema = z.discriminatedUnion('type', [
+  z
+    .object({
+      type: z.literal('research'),
+      cost: z.number().positive().max(2),
+      time: z.number().positive().max(2),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('pack'),
+      per: z.number().positive().max(1),
+      max: z.number().positive().max(2),
+      radius: z.number().positive().max(10),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('souls'),
+      resource: z.string().min(1),
+      amount: z.number().int().positive().max(1000),
+      radius: z.number().positive().max(20),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('shield'),
+      fraction: z.number().positive().max(1),
+      delay: z.number().positive().max(60),
+      recharge: z.number().positive().max(60),
+    })
+    .strict(),
+  z.object({ type: z.literal('buildingHp'), multiply: z.number().positive().max(5) }).strict(),
+  z
+    .object({
+      type: z.literal('regen'),
+      amount: z.number().positive().max(100),
+      delay: z.number().min(0).max(60),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('ability'),
+      units: z.array(z.string().min(1)).min(1),
+      ability: AbilitySchema,
+    })
+    .strict(),
+  z.object({ type: z.literal('selfBuild'), rate: z.number().positive().max(10) }).strict(),
+]);
+
+/** Una característica de una raza, desde una edad (sin ella, desde el principio). */
+const TraitSchema = z
+  .object({
+    name: z.string().min(1),
+    /** Lo que hace, en una frase, para el menú y la ayuda. */
+    help: z.string().min(1),
+    age: z.string().min(1).optional(),
+    effects: z.array(TraitEffectSchema).min(1),
+  })
+  .strict();
+
 /** Una raza (src/data/races.json): cada jugador juega con una. */
 export const RaceSchema = z
   .object({
@@ -338,6 +401,8 @@ export const RaceSchema = z
     name: z.string().min(1),
     /** Lo que es, en pocas palabras ("Humanos"). */
     description: z.string().min(1),
+    /** Sus características especiales, en orden. */
+    traits: z.array(TraitSchema).default([]),
   })
   .strict();
 
@@ -617,6 +682,7 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   );
   const ageList = AgeListSchema.parse(data.ages ?? rawAges);
   checkAges(ageList, unitList, buildingList, techList, isResource, raceList);
+  checkRaces(raceList, unitList, ageList, isResource);
   // Un mismo id no puede ser a la vez unidad, edificio, nodo, tecnología o edad: la
   // selección, los retratos y las colas de los edificios los mezclan.
   const kinds = [...unitList, ...buildingList, ...nodeList, ...techList, ...ageList].map(
@@ -712,6 +778,35 @@ function checkAges(
   for (const { what, age } of things) {
     if (age && !ages.some((a) => a.id === age)) {
       throw new Error(`${what} pide una edad que no existe: ${age}`);
+    }
+  }
+}
+
+/** Comprueba que las características de las razas nombran edades, recursos y unidades que existen. */
+function checkRaces(
+  races: Race[],
+  units: UnitType[],
+  ages: AgeType[],
+  isResource: (id: string) => boolean,
+): void {
+  for (const race of races) {
+    for (const trait of race.traits) {
+      const where = `La característica ${trait.name} de ${race.name}`;
+      if (trait.age && !ages.some((a) => a.id === trait.age)) {
+        throw new Error(`${where} pide una edad que no existe: ${trait.age}`);
+      }
+      for (const effect of trait.effects) {
+        if (effect.type === 'souls' && !isResource(effect.resource)) {
+          throw new Error(`${where} da un recurso que no existe: ${effect.resource}`);
+        }
+        const unknown =
+          effect.type === 'ability'
+            ? effect.units.filter((id) => !units.some((u) => u.id === id))
+            : [];
+        if (unknown.length > 0) {
+          throw new Error(`${where} es para unidades que no existen: ${unknown.join(', ')}`);
+        }
+      }
     }
   }
 }
@@ -830,6 +925,19 @@ export function kindSprite(catalog: Catalog, kind: string): string {
   return (catalog.units[kind] ?? catalog.buildings[kind] ?? catalog.nodes[kind])?.sprite ?? kind;
 }
 
+/** Una habilidad tal como la usa la simulación (sin nombre ni ayuda). */
+function abilityRules(a: z.infer<typeof AbilitySchema>): AbilityRules {
+  return {
+    id: a.id,
+    cooldown: a.cooldown,
+    target: a.target,
+    effects: a.effects,
+    ...(a.range ? { range: a.range } : {}),
+    ...(a.radius ? { radius: a.radius } : {}),
+    ...(a.affects ? { affects: a.affects } : {}),
+  };
+}
+
 /** Las reglas que necesita la simulación salen del catálogo. */
 export function rulesFrom(catalog: Catalog): Rules {
   return {
@@ -858,19 +966,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.hero ? { hero: true } : {}),
           ...(u.companion ? { companion: u.companion } : {}),
           ...(u.follows ? { follows: u.follows } : {}),
-          ...(u.abilities.length > 0
-            ? {
-                abilities: u.abilities.map((a) => ({
-                  id: a.id,
-                  cooldown: a.cooldown,
-                  target: a.target,
-                  effects: a.effects,
-                  ...(a.range ? { range: a.range } : {}),
-                  ...(a.radius ? { radius: a.radius } : {}),
-                  ...(a.affects ? { affects: a.affects } : {}),
-                })),
-              }
-            : {}),
+          ...(u.abilities.length > 0 ? { abilities: u.abilities.map(abilityRules) } : {}),
         },
       ]),
     ),
@@ -943,6 +1039,14 @@ export function rulesFrom(catalog: Catalog): Rules {
       ]),
     ]),
     ages: catalog.ages.map((a) => ({ id: a.id })),
-    races: catalog.races.map((r) => r.id),
+    races: catalog.races.map((r) => ({
+      id: r.id,
+      traits: r.traits.map((t) => ({
+        ...(t.age ? { age: t.age } : {}),
+        effects: t.effects.map((e) =>
+          e.type === 'ability' ? { ...e, ability: abilityRules(e.ability) } : e,
+        ),
+      })),
+    })),
   };
 }

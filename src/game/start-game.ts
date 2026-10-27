@@ -36,8 +36,9 @@ import { navGrid, passableTile } from '../sim/nav';
 import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
 import { isHidden } from '../sim/status';
 import { equipmentOf } from '../sim/techs';
+import { shieldMax } from '../sim/traits';
 import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
-import { createWorld, spawnUnit, type World } from '../sim/world';
+import { createWorld, spawnUnit, type Unit, type World } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
 import { GameMenu } from '../ui/game-menu';
 import { GameOver } from '../ui/game-over';
@@ -251,7 +252,12 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     return material ? (CATALOG.materials[material]?.color ?? null) : null;
   };
   const scaleOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.scale]));
-  const units = new UnitsView({ sheets, spriteOf, colorOf, hpOf, metalOf, scaleOf }, objects);
+  // El escudo de las razas que lo llevan (los Sevix), debajo de la barra de vida.
+  const shieldOf = (unit: Unit): number => shieldMax(session.world, rules, unit);
+  const units = new UnitsView(
+    { sheets, spriteOf, colorOf, hpOf, metalOf, scaleOf, shieldOf },
+    objects,
+  );
   const structures = new StructuresView({ sheets, spriteOf, colorOf }, objects);
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
   const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });

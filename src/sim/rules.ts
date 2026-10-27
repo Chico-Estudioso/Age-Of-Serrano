@@ -76,6 +76,8 @@ export type AbilityEffect =
   | { type: 'transfer'; amount: number }
   /** Le hace ese daño, sin contar la armadura; quien la usa se cura esa parte (`lifesteal`). */
   | { type: 'damage'; amount: number; lifesteal?: number }
+  /** Quien la usa muere (después de lo demás). */
+  | { type: 'sacrifice' }
   /** Le pone un estado esos segundos (en `flee`, huye de quien la usa). */
   | {
       type: 'status';
@@ -269,6 +271,39 @@ export interface Rules {
   techs?: Readonly<Record<string, TechRules>>;
   /** Edades en orden; sin ellas (tests), no hay edades y nada las pide. */
   ages?: readonly AgeRules[];
-  /** Ids de las razas; la primera es la de quien no dice otra. Sin ellas (tests), no hay razas. */
-  races?: readonly string[];
+  /** Las razas; la primera es la de quien no dice otra. Sin ellas (tests), no hay razas. */
+  races?: readonly RaceRules[];
 }
+
+/** Una raza: sus características, cada una desde su edad (sin ella, desde el principio). */
+export interface RaceRules {
+  id: string;
+  traits: readonly TraitRules[];
+}
+
+export interface TraitRules {
+  age?: string;
+  effects: readonly TraitEffect[];
+}
+
+/** Lo que hace una característica de raza a todo lo de un jugador de esa raza. */
+export type TraitEffect =
+  /** Las tecnologías (no las edades): su coste y su tiempo se multiplican. */
+  | { type: 'research'; cost: number; time: number }
+  /** Cada unidad pega `per` más por cada otra suya a `radius` casillas, hasta `max`. */
+  | { type: 'pack'; per: number; max: number; radius: number }
+  /** Cada enemigo que muere a `radius` casillas de una suya le da `amount` de ese recurso. */
+  | { type: 'souls'; resource: string; amount: number; radius: number }
+  /**
+   * Escudo: `fraction` de la vida de cada unidad para los golpes antes que la vida, y se
+   * recarga entero en `recharge` segundos si no le pegan en `delay`.
+   */
+  | { type: 'shield'; fraction: number; delay: number; recharge: number }
+  /** La vida de sus edificios se multiplica. */
+  | { type: 'buildingHp'; multiply: number }
+  /** Sus unidades recuperan `amount` de vida por segundo si no les pegan en `delay` segundos. */
+  | { type: 'regen'; amount: number; delay: number }
+  /** Esas unidades tienen además esta habilidad. */
+  | { type: 'ability'; units: readonly string[]; ability: AbilityRules }
+  /** Sus cimientos se construyen solos, como si trabajaran `rate` aldeanos. */
+  | { type: 'selfBuild'; rate: number };

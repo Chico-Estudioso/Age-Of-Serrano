@@ -394,6 +394,68 @@ describe('catálogo', () => {
     expect(units({ race: 'elfos' })).toThrow(/raza que no existe: elfos/);
   });
 
+  it('cada raza tiene dos características: una desde el principio y otra desde la Etapa Serrana', () => {
+    expect(CATALOG.races.map((r) => r.traits.map((t) => [t.name, t.age ?? '']))).toEqual([
+      [
+        ['Oficio', ''],
+        ['Constructores', 'etapa-serrana'],
+      ],
+      [
+        ['Manada', ''],
+        ['Regeneración', 'etapa-serrana'],
+      ],
+      [
+        ['Cosecha de almas', ''],
+        ['Sacrificio', 'etapa-serrana'],
+      ],
+      [
+        ['Escudos', ''],
+        ['Teletransporte', 'etapa-serrana'],
+      ],
+    ]);
+    // A la simulación le llegan sin nombre ni ayuda (también la habilidad).
+    const querberos = rulesFrom(CATALOG).races?.find((r) => r.id === 'querberos');
+    expect(querberos?.traits[1]).toEqual({
+      age: 'etapa-serrana',
+      effects: [
+        {
+          type: 'ability',
+          units: ['aldeano'],
+          ability: {
+            id: 'sacrificio',
+            cooldown: 1,
+            target: 'around',
+            radius: 4,
+            affects: 'allies',
+            effects: [{ type: 'heal', amount: 60 }, { type: 'sacrifice' }],
+          },
+        },
+      ],
+    });
+    // Rechaza edades, recursos y unidades que no existen.
+    const withTrait = (trait: object) => () =>
+      buildCatalog({
+        races: CATALOG.races.map((r, k) => (k === 0 ? { ...r, traits: [trait] } : r)),
+      });
+    const shield = { type: 'shield', fraction: 0.25, delay: 5, recharge: 2 };
+    expect(withTrait({ name: 'X', help: 'x', effects: [shield] })).not.toThrow();
+    expect(withTrait({ name: 'X', help: 'x', age: 'futuro', effects: [shield] })).toThrow(
+      /pide una edad que no existe: futuro/,
+    );
+    expect(
+      withTrait({
+        name: 'X',
+        help: 'x',
+        effects: [{ type: 'souls', resource: 'diamantes', amount: 5, radius: 5 }],
+      }),
+    ).toThrow(/da un recurso que no existe: diamantes/);
+    const ability = CATALOG.races[2]!.traits[1]!.effects[0]!;
+    expect(
+      withTrait({ name: 'X', help: 'x', effects: [{ ...ability, units: ['dragon'] }] }),
+    ).toThrow(/es para unidades que no existen: dragon/);
+    expect(withTrait({ name: 'X', help: 'x', effects: [] })).toThrow();
+  });
+
   it('los materiales del equipo tienen color y el cuartel mejora el equipo con ellos', () => {
     expect(CATALOG.materials.bronce).toEqual({ id: 'bronce', name: 'Bronce', color: '#e8a35a' });
     const equipment = Object.values(CATALOG.techs).flatMap((t) =>
@@ -455,10 +517,12 @@ describe('catálogo', () => {
       delete copy.age;
       return copy;
     });
+    // Y las razas sin características: las del juego piden edades del juego.
+    const races = CATALOG.races.map((r) => ({ ...r, traits: [] }));
     const ages =
       (...list: object[]) =>
       () =>
-        buildCatalog({ ages: list, techs: [], units });
+        buildCatalog({ ages: list, techs: [], units, races });
     expect(ages(first, second)).not.toThrow();
     expect(ages({ ...first, researchTime: 5 }, second)).toThrow(/es la de partida/);
     expect(ages(first, { ...second, building: undefined })).toThrow(/necesita el edificio/);
