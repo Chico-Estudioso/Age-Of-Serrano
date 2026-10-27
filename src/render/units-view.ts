@@ -17,6 +17,8 @@ export interface UnitLooks {
   colorOf: Readonly<Record<number, string>>;
   /** Vida máxima por tipo de unidad (sin ella, no lleva barra de vida). */
   hpOf?: Readonly<Record<string, number>>;
+  /** Lo que se agranda el dibujo de cada tipo de unidad (los héroes); sin él, 1. */
+  scaleOf?: Readonly<Record<string, number>>;
   /**
    * Color del metal del equipo (#rrggbb) de las unidades de un tipo y un dueño,
    * según sus mejoras; null, el de siempre. Sin él, el equipo no cambia.
@@ -25,6 +27,8 @@ export interface UnitLooks {
 }
 
 const RING_COLOR = 0xf1e6c4;
+/** Tinte de las unidades con furia. */
+const RAGE_TINT = 0xff6a5a;
 /** Ancho de la barra de vida de una unidad (px de mundo). */
 const BAR_WIDTH = 26;
 /** Lo que tarda en desvanecerse una unidad que desaparece (muerta o cazada), en ms. */
@@ -94,10 +98,12 @@ export class UnitsView {
         const spriteId = this.looks.spriteOf[unit.kind] ?? unit.kind;
         const sheet = this.looks.sheets[spriteId];
         if (!sheet) continue;
+        const size = this.looks.scaleOf?.[unit.kind] ?? 1;
         const sprite = new LayeredSprite(
           sheet,
           spriteId,
           this.looks.colorOf[unit.owner] ?? '#ffffff',
+          size,
         );
         // Anillo de selección: una elipse isométrica a los pies, debajo del sprite.
         const ring = new Graphics().ellipse(0, 0, 20, 10).stroke({ width: 2, color: RING_COLOR });
@@ -105,7 +111,7 @@ export class UnitsView {
         // Barra de vida justo encima de lo que se ve del sprite.
         const bar = new HealthBar(BAR_WIDTH);
         const meta = atlasMeta(sheet);
-        bar.y = (meta.restTop ?? meta.bounds?.y ?? -60) - 8;
+        bar.y = (meta.restTop ?? meta.bounds?.y ?? -60) * size - 8;
         const node = new Container();
         node.addChild(ring, sprite, bar);
         // Al principio, de medio lado (unas a cada lado): de frente, un animal es solo un palo.
@@ -134,6 +140,8 @@ export class UnitsView {
         unit.owner === viewer ||
         (isVisibleTo(world, viewer, x, y) && !hidden);
       entry.sprite.alpha = hidden ? 0.45 : 1;
+      // Con furia (Titoh, el canto de LaYahYah), en rojo.
+      entry.sprite.setTint(unit.effects.some((e) => e.type === 'rage') ? RAGE_TINT : 0xffffff);
       const p = mapToWorld(x, y, heightAt(world.map, x, y));
       entry.node.position.set(Math.round(p.x), Math.round(p.y));
       entry.node.zIndex = depthOf(x, y);

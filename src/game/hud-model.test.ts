@@ -182,6 +182,41 @@ describe('modelo del HUD', () => {
     expect(aiming.placement?.text).toBe('Pizza: toca a uno de los tuyos (a 3 casillas o menos)');
   });
 
+  it('los héroes, en su página: un botón en el centro urbano la abre; uno de cada a la vez', () => {
+    const w = world();
+    const normal = hudModel(w, CATALOG, rules, 1, [5], onlyStop);
+    expect(normal.commands[1]).toMatchObject({
+      key: 'W',
+      id: 'heroes',
+      name: 'Héroes',
+      help: 'entrenar a tus héroes (Durotan, Carterista, Gominolo y Trofollo): uno de cada a la vez',
+    });
+    const page = hudModel(w, CATALOG, rules, 1, [5], onlyStop, null, null, 'heroes');
+    expect(page.commands.map((c) => c?.name ?? '·').join(',')).toBe(
+      'Durotan,Carterista,Gominolo,Trofollo,·,·,·,·,·,·,·,Volver',
+    );
+    expect(page.commands[3]).toMatchObject({
+      id: 'entrenar:trofollo',
+      help: 'entrenar al héroe (150 oro y 200 comida, 40 s); habilidad: Dar vida',
+    });
+    // Con Durotan en el mapa, no se puede otro.
+    spawnUnit(w, rules, { owner: 1, kind: 'durotan', x: 8.5, y: 1.5 });
+    const after = hudModel(w, CATALOG, rules, 1, [5], onlyStop, null, null, 'heroes');
+    expect(after.commands[0]).toMatchObject({ enabled: false });
+    expect(after.commands[0]?.help).toContain('; ya lo tienes');
+    // Durotan sale con Milo.
+    expect(w.units.some((u) => u.kind === 'milo' && u.owner === 1)).toBe(true);
+    // Los de otra raza.
+    w.players[0]!.race = 'sevix';
+    const sevix = hudModel(w, CATALOG, rules, 1, [5], onlyStop, null, null, 'heroes');
+    expect(sevix.commands.slice(0, 4).map((c) => c?.name)).toEqual([
+      'Yeti',
+      'Perla',
+      'TheHitano',
+      'Habitación',
+    ]);
+  });
+
   it('el cuartel enseña las tropas de la raza de quien mira', () => {
     const w = world();
     w.players[0]!.race = 'lohloboh';

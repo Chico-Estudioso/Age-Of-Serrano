@@ -29,11 +29,14 @@ export class LayeredSprite extends Container {
   private readonly meta: AtlasMeta;
   private current = '';
   private metalColor: string | null = null;
+  private baseTint = 0xffffff;
 
   constructor(
     private readonly sheet: Spritesheet,
     private readonly assetId: string,
     teamColor: string,
+    /** Lo que se agranda el dibujo (los héroes). */
+    private readonly size = 1,
   ) {
     super();
     this.meta = atlasMeta(sheet);
@@ -54,6 +57,13 @@ export class LayeredSprite extends Container {
     }
   }
 
+  /** Tiñe el dibujo (por ejemplo, de rojo con furia); blanco, como es. */
+  setTint(color: number): void {
+    if (color === this.baseTint) return;
+    this.baseTint = color;
+    this.base.tint = color;
+  }
+
   /** Color del material del equipo (#rrggbb), o null para el metal de siempre. */
   setMetal(color: string | null): void {
     if (!this.metal || color === this.metalColor) return;
@@ -70,7 +80,7 @@ export class LayeredSprite extends Container {
   /** Reproduce una animación mirando hacia `direction` (8 direcciones de pantalla). */
   play(anim: string, direction: Direction): void {
     const resolved = resolveDirection(direction, this.meta.directions, this.meta.mirrored);
-    this.scale.x = resolved.flip ? -1 : 1;
+    this.scale.set(resolved.flip ? -this.size : this.size, this.size);
     const key = `${anim}/${resolved.direction}`;
     if (key === this.current) return;
     this.current = key;

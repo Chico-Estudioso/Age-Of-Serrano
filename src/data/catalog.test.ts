@@ -326,6 +326,34 @@ describe('catálogo', () => {
     expect(withAbility({ ...ability, effects: [{ type: 'volar' }] })).toThrow();
   });
 
+  it('cuatro héroes por raza en el centro urbano, con Milo siguiendo a Durotan', () => {
+    const heroes = Object.values(CATALOG.units).filter((u) => u.hero);
+    expect(heroes).toHaveLength(16);
+    for (const race of CATALOG.races) {
+      expect(heroes.filter((h) => h.race === race.id)).toHaveLength(4);
+    }
+    expect(CATALOG.buildings['centro-urbano']!.trains).toEqual([
+      'aldeano',
+      ...heroes.map((h) => h.id),
+    ]);
+    expect(CATALOG.units.durotan?.companion).toBe('milo');
+    expect(CATALOG.units.milo?.follows).toBe('durotan');
+    // Los que tienen habilidad, y los que no (solo pasivas o solo números).
+    const withAbility = heroes.filter((h) => h.abilities.length > 0).map((h) => h.name);
+    expect(withAbility).toEqual([
+      'Trofollo',
+      'Titoh',
+      'RolCa',
+      'Elma',
+      'VINAGRE',
+      'LaYahYah',
+      'Optimus Teeth',
+      'Silvidos del Campanario',
+      'Perla',
+      'TheHitano',
+    ]);
+  });
+
   it('cuatro razas, cada una con sus cinco tropas en el cuartel y el muelle', () => {
     expect(CATALOG.races.map((r) => r.name)).toEqual([
       'Sergones',
@@ -352,7 +380,13 @@ describe('catálogo', () => {
     ]);
     expect(names('cuartel', 'sevix')).toEqual(['SixSeven', 'Punta Asteroidal', 'Orbital', 'OCNO']);
     expect(names('muelle', 'sevix')).toEqual(['Barco pesquero', 'Barco Sevix']);
-    expect(names('centro-urbano', 'querberos')).toEqual(['Aldeano']);
+    expect(names('centro-urbano', 'querberos')).toEqual([
+      'Aldeano',
+      'VINAGRE',
+      'LaYahYah',
+      'Optimus Teeth',
+      'Silvidos del Campanario',
+    ]);
     // El arquero ya no se entrena: el Pistolero es su mejora.
     expect(Object.values(CATALOG.buildings).some((b) => b.trains.includes('arquero'))).toBe(false);
     const units = (data: object) => () =>

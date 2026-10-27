@@ -250,7 +250,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     const material = equipmentOf(session.world, rules, owner, kind);
     return material ? (CATALOG.materials[material]?.color ?? null) : null;
   };
-  const units = new UnitsView({ sheets, spriteOf, colorOf, hpOf, metalOf }, objects);
+  const scaleOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.scale]));
+  const units = new UnitsView({ sheets, spriteOf, colorOf, hpOf, metalOf, scaleOf }, objects);
   const structures = new StructuresView({ sheets, spriteOf, colorOf }, objects);
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
   const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });
@@ -818,6 +819,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         (id) => controller.supports(id),
         placing,
         controller.targetingState(),
+        controller.page,
       ),
     );
     debug.update(ticker.deltaMS, {

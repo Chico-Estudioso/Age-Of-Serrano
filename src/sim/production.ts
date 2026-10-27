@@ -29,6 +29,14 @@ export function trainable(world: World, rules: Rules, building: Building): strin
   return (rules.buildings?.[building.kind]?.trains ?? []).filter((k) => raceTrains(rules, race, k));
 }
 
+/** ¿Tiene ya ese héroe? (en el mapa o en la cola de algún edificio) */
+export function hasHero(world: World, player: number, kind: string): boolean {
+  return (
+    world.units.some((u) => u.owner === player && u.kind === kind) ||
+    world.buildings.some((b) => b.owner === player && b.queue.includes(kind))
+  );
+}
+
 /** ¿Por qué no se puede poner esa unidad en la cola? (en español), o null si se puede. */
 export function trainProblem(
   world: World,
@@ -41,6 +49,7 @@ export function trainProblem(
   if (!building.built) return 'aún está en construcción';
   if (!trainable(world, rules, building).includes(kind)) return 'aquí no se entrena';
   if (!reachedAge(world, rules, player, rules.units[kind]?.age)) return 'hace falta otra edad';
+  if (rules.units[kind]?.hero && hasHero(world, player, kind)) return 'ya lo tienes';
   if (building.queue.length >= MAX_QUEUE) return 'la cola está llena';
   const owner = world.players.find((p) => p.id === player);
   if (!owner || !canAfford(owner, rules.units[kind]?.cost ?? {})) return 'faltan recursos';

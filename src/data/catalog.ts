@@ -155,6 +155,14 @@ export const UnitTypeSchema = z.object({
   regen: z.number().positive().max(100).optional(),
   /** Habilidades que se usan con un botón (de la Q a la R), como mucho 4. */
   abilities: z.array(AbilitySchema).max(4).default([]),
+  /** Héroe: único (uno a la vez por jugador); se entrena en su página de la botonera. */
+  hero: z.boolean().default(false),
+  /** Unidad que sale con ella y la sigue (Milo con Durotan). */
+  companion: z.string().min(1).optional(),
+  /** Tipo de unidad a la que sigue (la mascota de un héroe); sin él, se va. */
+  follows: z.string().min(1).optional(),
+  /** Lo que se agranda su dibujo (los héroes, para que se distingan). */
+  scale: z.number().min(0.5).max(3).default(1),
   /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
   animal: z
     .object({
@@ -502,6 +510,14 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
     if (unit.race && !raceList.some((r) => r.id === unit.race)) {
       throw new Error(`La unidad ${unit.id} es de una raza que no existe: ${unit.race}`);
     }
+    for (const [what, id] of [
+      ['sale con', unit.companion],
+      ['sigue a', unit.follows],
+    ] as const) {
+      if (id && !unitList.some((u) => u.id === id)) {
+        throw new Error(`La unidad ${unit.id} ${what} una unidad que no existe: ${id}`);
+      }
+    }
   }
   const resourceList = ResourceListSchema.parse(data.resources ?? rawResources);
   const isResource = (id: string): boolean => resourceList.some((r) => r.id === id);
@@ -678,7 +694,7 @@ function checkAges(
     if (!building) {
       throw new Error(`${where} se investiga en un edificio que no existe: ${age.building}`);
     }
-    if (races.some((race) => trainedBy(building, units, race.id).length > AGE_SLOT)) {
+    if (races.some((race) => topRow(building, units, race.id) > AGE_SLOT)) {
       throw new Error(
         `El edificio ${building.id} avanza de edad y entrena más de ${AGE_SLOT} unidades: el botón de la edad va en la R`,
       );
@@ -746,7 +762,7 @@ function checkTechs(
   for (const building of buildings) {
     const count = techs.filter((t) => t.building === building.id).length;
     // Las unidades van en la fila de arriba y las tecnologías en las de abajo.
-    if (count > 0 && races.some((race) => trainedBy(building, units, race.id).length > 4)) {
+    if (count > 0 && races.some((race) => topRow(building, units, race.id) > 4)) {
       throw new Error(
         `El edificio ${building.id} investiga y entrena más de 4 unidades: no caben en la fila de arriba`,
       );
@@ -769,6 +785,16 @@ function checkTechs(
     state.set(id, 'done');
   };
   for (const tech of techs) visit(tech.id, []);
+}
+
+/** Botones de la fila de arriba de un edificio para esa raza: sus unidades y, si tiene héroes, el suyo. */
+function topRow(building: BuildingType, units: readonly UnitType[], race: string): number {
+  const trained = trainedBy(building, units, race);
+  const heroes = trained.filter((id) => units.find((u) => u.id === id)?.hero).length;
+  if (heroes > 4) {
+    throw new Error(`El edificio ${building.id} entrena más de 4 héroes de una raza: no caben`);
+  }
+  return trained.length - heroes + (heroes > 0 ? 1 : 0);
 }
 
 /** Lo que entrena un edificio para un jugador de esa raza: lo suyo y lo que no es de ninguna. */
@@ -829,6 +855,9 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.classes.length > 0 ? { classes: u.classes } : {}),
           ...(u.attack ? { attack: u.attack } : {}),
           ...(u.regen ? { regen: u.regen } : {}),
+          ...(u.hero ? { hero: true } : {}),
+          ...(u.companion ? { companion: u.companion } : {}),
+          ...(u.follows ? { follows: u.follows } : {}),
           ...(u.abilities.length > 0
             ? {
                 abilities: u.abilities.map((a) => ({
