@@ -50,6 +50,7 @@ const ACTION_TYPES: readonly [ActionType, string][] = [
   ['enableTrigger', 'Activar o desactivar un trigger'],
   ['dialog', 'Diálogo'],
   ['cinematic', 'Cinemática'],
+  ['changeOwner', 'Cambiar de bando'],
   ['victory', 'Gana quien juega'],
   ['defeat', 'Pierde quien juega'],
 ];
@@ -573,6 +574,33 @@ function actionParams(
     case 'cinematic':
       form.choice(parent, 'Cinemática', l.cinematics, a.cinematic, `${key}-cinematica`, (v) =>
         set({ ...a, cinematic: v }),
+      );
+      return;
+    case 'changeOwner':
+      form.choice(parent, 'De', l.playersAndNature, String(a.player), `${key}-jugador`, (v) =>
+        set({ ...a, player: Number(v) }),
+      );
+      form.choice(
+        parent,
+        'Tipo',
+        [['', 'Cualquiera'], ...l.units, ...l.buildings],
+        a.kind ?? '',
+        `${key}-tipo`,
+        (v) => set({ ...a, kind: orNull(v) }),
+      );
+      form.choice(
+        parent,
+        'Dónde',
+        [['', 'Todo el mapa'], ...l.regions],
+        a.region ?? '',
+        `${key}-region`,
+        (v) => set({ ...a, region: orNull(v) }),
+      );
+      form.choice(parent, 'Pasan a', l.players, String(a.to), `${key}-a`, (v) =>
+        set({ ...a, to: Number(v) }),
+      );
+      form.check(parent, 'También los edificios', a.buildings, `${key}-edificios`, (buildings) =>
+        set({ ...a, buildings }),
       );
       return;
     case 'victory':

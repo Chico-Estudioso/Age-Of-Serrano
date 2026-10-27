@@ -220,6 +220,16 @@ const TriggerActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('defeat') }).strict(),
   z.object({ type: z.literal('dialog'), dialog: IdSchema }).strict(),
   z.object({ type: z.literal('cinematic'), cinematic: IdSchema }).strict(),
+  z
+    .object({
+      type: z.literal('changeOwner'),
+      player: PlayerRefSchema,
+      kind: AnyKindSchema,
+      region: IdSchema.nullable().default(null),
+      to: PlayerRefSchema,
+      buildings: z.boolean().default(false),
+    })
+    .strict(),
 ]);
 
 /** Nombre estable del audio de una línea: `public/voces/<nombre>.m4a`. */
@@ -785,6 +795,13 @@ function checkTriggers(map: MapFile, catalog: Catalog, problems: string[]): void
         problems.push(`${label}: diálogo "${a.dialog}" desconocido`);
       } else if (a.type === 'cinematic' && !map.cinematics.some((c) => c.id === a.cinematic)) {
         problems.push(`${label}: cinemática "${a.cinematic}" desconocida`);
+      } else if (a.type === 'changeOwner') {
+        player(a.player);
+        player(a.to);
+        kind(a.kind, 'any');
+        region(a.region);
+        if (a.to === 0) problems.push(`${label}: no se puede pasar al bando de la naturaleza`);
+        else if (a.to === a.player) problems.push(`${label}: cambia de bando al mismo jugador`);
       }
     }
   }

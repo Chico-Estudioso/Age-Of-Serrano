@@ -154,6 +154,10 @@ export function newAction(doc: MapFile, type: ActionType): MapAction | null {
       const cinematic = doc.cinematics[0];
       return cinematic ? { type, cinematic: cinematic.id } : null;
     }
+    case 'changeOwner':
+      return d.rival === d.self
+        ? null
+        : { type, player: d.rival, kind: null, region: null, to: d.self, buildings: false };
   }
 }
 
@@ -247,5 +251,7 @@ function actionWords(doc: MapFile, a: MapAction, catalog: Catalog): string {
       const name = doc.cinematics.find((c) => c.id === a.cinematic)?.name || a.cinematic;
       return `pon la cinemática "${name}"`;
     }
+    case 'changeOwner':
+      return `pasa ${kindWords(catalog, a.kind, 'las unidades')}${a.buildings ? ' (y los edificios)' : ''} de ${playerName(doc, a.player)}${a.region === null ? '' : ` de ${regionName(doc, a.region)}`} al bando de ${playerName(doc, a.to)}`;
   }
 }

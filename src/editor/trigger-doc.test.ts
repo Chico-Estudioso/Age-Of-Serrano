@@ -83,6 +83,7 @@ describe('triggers del editor', () => {
       'message',
       'setVariable',
       'enableTrigger',
+      'changeOwner',
       'victory',
       'defeat',
     ] as const;
@@ -140,6 +141,45 @@ describe('triggers del editor', () => {
       type: 'missionEnd',
       result: 'victoria',
     });
+  });
+
+  it('cambiar de bando: del rival a quien juega por defecto, también en palabras', () => {
+    const map = doc();
+    const action = newAction(map, 'changeOwner');
+    expect(action).toEqual({
+      type: 'changeOwner',
+      player: 2,
+      kind: null,
+      region: null,
+      to: 1,
+      buildings: false,
+    });
+    const trigger: MapTrigger = {
+      id: 'traicion',
+      name: 'Traición',
+      enabled: true,
+      once: true,
+      event: { type: 'start' },
+      conditions: [],
+      actions: [
+        action!,
+        {
+          type: 'changeOwner',
+          player: 1,
+          kind: 'soldado',
+          region: 'zona-1',
+          to: 2,
+          buildings: true,
+        },
+      ],
+    };
+    expect(triggerSummary(map, trigger)).toBe(
+      'Cuando empiece la partida: pasa las unidades de Rival al bando de Jugador; ' +
+        'pasa soldado (y los edificios) de Jugador de Zona 1 al bando de Rival.',
+    );
+    expect(parseMap({ ...map, triggers: [trigger] }).triggers[0]!.actions).toHaveLength(2);
+    // Con un solo jugador no hay a quién pasarse.
+    expect(newAction({ ...map, players: map.players.slice(0, 1) }, 'changeOwner')).toBeNull();
   });
 
   it('un trigger en palabras', () => {

@@ -1,8 +1,10 @@
 import type { Cinematic } from './cinematics';
 import { SIM_TICKS_PER_SECOND } from './constants';
 import type { Region } from './mission';
+import { cancelPath, stopUnit } from './movement';
 import { navGrid, passableTile } from './nav';
 import { type Outcome, outcomeFor } from './outcome';
+import { cancelTraining } from './production';
 import type { Rules } from './rules';
 import { spawnUnit } from './spawn';
 import { buildingFootprint, footprintCenter } from './structures';
@@ -74,7 +76,19 @@ export type TriggerAction =
   /** Lanzar un diálogo del mapa (sale en pantalla sin parar la partida). */
   | { type: 'dialog'; dialog: string }
   /** Lanzar una cinemática del mapa (la partida se para mientras dura). */
-  | { type: 'cinematic'; cinematic: string };
+  | { type: 'cinematic'; cinematic: string }
+  /**
+   * Cambiar de bando: las unidades de un jugador (de un tipo y de una región, o
+   * todas) pasan a otro, con sus mascotas; con `buildings`, también sus edificios.
+   */
+  | {
+      type: 'changeOwner';
+      player: number;
+      kind: string | null;
+      region: string | null;
+      to: number;
+      buildings: boolean;
+    };
 
 /** Un trigger tal como va en el mapa. */
 export interface Trigger {
@@ -362,6 +376,49 @@ function run(world: World, rules: Rules, script: ScriptState, a: TriggerAction):
         script.played.push({ tick: world.tick, cinematic: a.cinematic });
       }
       return;
+    case 'changeOwner':
+      changeOwner(world, rules, script, a);
+      return;
+  }
+}
+
+/**
+ * Pasa al otro bando lo que diga la acción. Las unidades dejan lo que hacían;
+ * los edificios devuelven a su dueño de antes lo que tenían en la cola.
+ */
+function changeOwner(
+  world: World,
+  rules: Rules,
+  script: ScriptState,
+  a: Extract<TriggerAction, { type: 'changeOwner' }>,
+): void {
+  if (a.to === a.player || !world.players.some((p) => p.id === a.to)) return;
+  const region = a.region === null ? null : script.regions.find((r) => r.id === a.region);
+  if (a.region !== null && !region) return;
+  const inside = (x: number, y: number) => !region || inRegion(region, x, y);
+  const units = world.units.filter(
+    (u) => u.owner === a.player && (a.kind === null || u.kind === a.kind) && inside(u.x, u.y),
+  );
+  // Las mascotas se van con su héroe.
+  const heroes = new Set(units.map((u) => u.kind));
+  for (const u of world.units) {
+    const follows = rules.units[u.kind]?.follows;
+    if (u.owner === a.player && follows && heroes.has(follows) && !units.includes(u)) units.push(u);
+  }
+  for (const unit of units) {
+    unit.owner = a.to;
+    unit.task = null;
+    cancelPath(world, unit);
+    stopUnit(unit);
+  }
+  if (!a.buildings) return;
+  for (const b of world.buildings) {
+    if (b.owner !== a.player || (a.kind !== null && b.kind !== a.kind)) continue;
+    const center = footprintCenter(buildingFootprint(rules, b));
+    if (!inside(center.x, center.y)) continue;
+    for (let k = b.queue.length - 1; k >= 0; k--) cancelTraining(world, rules, b.owner, b.id, k);
+    b.owner = a.to;
+    b.rally = null;
   }
 }
 
