@@ -1,6 +1,16 @@
 # Guía para artistas
 
-Esta guía es para quien quiera dibujar o modelar para Age of Serrano sin saber programar. Si es la primera vez, lee [Antes de empezar](#antes-de-empezar) y luego el camino que necesites.
+Esta guía es para quien quiera dibujar o modelar para Age of Serrano sin saber programar. Si es la primera vez, lee [Antes de empezar](#antes-de-empezar) y luego el camino que necesites. Lo que falta por hacer está en [Lo que falta por dibujar](#lo-que-falta-por-dibujar).
+
+## Con qué se trabaja (decidido)
+
+| Para | Con |
+|---|---|
+| Modelar y animar: personajes, animales, edificios, decoraciones | **Blockbench**. Todo el arte del juego sale de un `.bbmodel` y su `.gltf` |
+| Retocar un dibujo tal como sale en el juego, pintar skins e iconos | Un editor de píxeles: Piskel, LibreSprite o Aseprite |
+| Convertir los modelos en los dibujos del juego | **Blender, pero sin abrirlo**: lo hace un script (`tools/art/build.py`) con Blender como módulo de Python. Lo ejecuta Mauro o Claude en sus sesiones en la nube, donde se instala solo con `pip` |
+
+No hace falta saber Blender ni tenerlo instalado para hacer arte. Tampoco se modela en Blender: así todo está en el mismo formato y cualquiera lo puede abrir en Blockbench, también en el navegador o en una tablet.
 
 ## Los dos estilos
 
@@ -24,7 +34,7 @@ Esta guía es para quien quiera dibujar o modelar para Age of Serrano sin saber 
 | Modelos low poly y edificios de cajas | [Blockbench](https://web.blockbench.net): funciona en el navegador, también en tablet. Si lo prefieres instalado, se descarga de [blockbench.net](https://www.blockbench.net) |
 | Pintar skins y retocar sprites | [Piskel](https://www.piskelapp.com) (en el navegador), LibreSprite o Aseprite |
 | Ver el juego con tus cambios | El proyecto en el ordenador de Mauro (o en el tuyo, con Node instalado): `npm run dev` |
-| Convertir un modelo en los dibujos del juego | Python con Blender (ver `docs/ART_PIPELINE.md`). Si no lo tienes, pásale tus archivos a Mauro |
+| Convertir un modelo en los dibujos del juego | Lo hace un script con Blender como módulo de Python (`docs/ART_PIPELINE.md`), sin abrir Blender. Si no lo tienes, pásale tus archivos a Mauro |
 
 ## Antes de empezar
 
@@ -62,7 +72,12 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Modelo | Carpeta | Huesos y animaciones |
 |---|---|---|
 | Aldeano | `aldeano` | andar, reposo y trabajar (con su azada) |
-| Soldado | `soldado` | andar y reposo |
+| Soldado | `soldado` | andar, reposo y atacar (con la espada) |
+| Lancero | `lancero` | andar, reposo y atacar (la lanza al frente) |
+| Arquero | `arquero` | andar, reposo y atacar (dispara con el arco) |
+| Jinete | `jinete` | andar, reposo y atacar (tajo desde el caballo) |
+| Galera | `galera` | andar (con los remos) y reposo |
+| Cuartel | `cuartel` | quieto (un edificio low poly) |
 | Ciervo | `ciervo` | andar y reposo |
 | Cabra | `cabra` | andar y reposo |
 | Barco pesquero | `barco-pesquero` | andar, reposo y trabajar (la pértiga con la red) |
@@ -175,6 +190,26 @@ Por ejemplo, una torre de 2 x 2 casillas.
 
 Una unidad o un animal nuevos: parte del modelo más parecido (por ejemplo, `soldado.bbmodel`) y conserva sus huesos y los nombres de sus animaciones. Su `asset.json`, copiado del de ese modelo, cambiando `id`, `name` y `file`, y quitando `model`.
 
+### Una muralla o una puerta
+
+La muralla y su puerta ocupan **una casilla** (64 x 64 píxeles de Blockbench) y van una al lado de otra, en fila: el tramo tiene que llegar a los bordes de la casilla para que la fila se vea seguida. La puerta tiene que verse **abierta**, con un hueco por el que pasar, porque por ella pasan las tropas de su dueño. Las dos llevan algo con el color del jugador (`equipo.png`). Su `asset.json`, en lugar del que hay ahora (cambia `muralla` por `puerta` en la otra):
+
+```json
+{
+  "id": "muralla",
+  "name": "Muralla",
+  "type": "building",
+  "source": { "kind": "gltf", "file": "modelo/muralla.gltf", "scale": 0.25, "rotation": 180 },
+  "cell": [96, 112],
+  "anchor": [0.5, 0.75],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}
+```
+
+Ahora mismo se ven con un dibujo provisional hecho por código (`art/muralla/sprites/` y `art/puerta/sprites/`). Cuando haya modelo, borra esas carpetas `sprites/`: si no, mandan sobre el render del modelo.
+
 ## Camino 3: pintar la skin de un edificio de cajas
 
 Los cinco edificios de cajas son muñecos de cajas con su **skin**, igual que en Minecraft. Cada caja se despliega en una cruz: arriba y abajo en la fila de encima; delante, los lados y detrás, debajo.
@@ -232,6 +267,24 @@ Los iconos de la barra de recursos y de los costes de los botones son PNG suelto
 3. Guárdalo con el mismo nombre y `npm run dev`: el juego lo usa.
 
 Si hay un recurso nuevo, su icono se llama como el id del recurso (`src/data/resources.json`). Un test avisa si falta alguno.
+
+## Lo que falta por dibujar
+
+Todo esto ya funciona en el juego, pero con el dibujo de otra cosa. Los nombres, lo que hace cada uno y su aspecto están en [`docs/RACES_DESIGN.md`](RACES_DESIGN.md).
+
+| Qué | Cuántos | Ahora se ve con | Cómo hacerlo |
+|---|---|---|---|
+| Tropas de los Lohloboh, los Querberos y los Sevix (apartado 3) | 5 por raza (infantería, contra caballería, a distancia, caballería y barco) | El dibujo de la tropa de los Sergones del mismo papel | Parte del modelo de ese papel (`soldado`, `lancero`, `arquero`, `jinete`, `galera`) y conserva sus huesos y animaciones |
+| Pistolero (Sergones, a distancia) | 1 | El arquero | Parte de `arquero.bbmodel` y cambia el arco por su arma (por el nombre, una pistola) |
+| Héroes (apartado 4) | 4 por raza, 16 en total | El dibujo de una tropa, más grande | Parte de la tropa más parecida. Cada uno, con lo que le distingue (por ejemplo, la pizza de RolCa) |
+| Milo, el perro de Durotan (apartado 6) | 1 | La cabra, más pequeña | Parte de `cabra.bbmodel`: andar y reposo |
+| Muralla y puerta de muralla | 2 | Un dibujo provisional hecho por código | [Una muralla o una puerta](#una-muralla-o-una-puerta) |
+| Mascotas que pasean (apartado 6) | 5 más | Aún no están en el juego | Como Milo: andar y reposo |
+| Decoraciones (apartado 7) | Muchas, pequeñas | Aún no están en el juego | Modelos sin animación (`quieto`), de una casilla o menos casi todas |
+
+- La carpeta de cada uno se llama como su id en el juego (`src/data/units.json`): `can`, `colmillo-alto`, `durotan`, `milo`…
+- Las armas, escudos y cascos con la textura `metal`, para que se vean las mejoras de equipo.
+- Cuando esté su modelo, Mauro (o Claude) cambia en los datos qué dibujo usa (`sprite`) y lo convierte.
 
 ## Si algo no sale bien
 

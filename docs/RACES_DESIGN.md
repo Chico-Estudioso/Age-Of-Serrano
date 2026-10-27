@@ -191,7 +191,7 @@ Niveles y experiencia de los héroes, objetos e inventario, más de cuatro héro
 4. **Habilidades activas:** botón, recarga, objetivo y estados. Hecho.
 5. **Héroes:** únicos, en el centro urbano. Los cuatro de los Sergones, con Milo siguiendo a Durotan. Hecho, con los 16 de las cuatro razas.
 6. **Características de raza**, la segunda desde la Etapa Serrana. Hecho.
-7. **Lohloboh:** tropas, héroes y Cerbero por datos, con su arte. La IA juega con cualquier raza. Hecho: la IA juega con cualquier raza, entrena sus héroes y usa las habilidades (también el Sacrificio). Falta el arte, que pide Blender.
+7. **Lohloboh:** tropas, héroes y Cerbero por datos, con su arte. La IA juega con cualquier raza. Hecho: la IA juega con cualquier raza, entrena sus héroes y usa las habilidades (también el Sacrificio). Falta el arte: los modelos, en Blockbench (`docs/ARTISTAS.md`, "Lo que falta por dibujar"); convertirlos en dibujos ya se puede hacer también en las sesiones en la nube.
 8. **Murallas** (edificio y decoración), **mascotas y decoraciones** en el editor, y el trigger **"cambiar de bando"**. Hecho el trigger (`changeOwner`), totalmente libre en el editor, y las murallas como edificio de verdad (tramo a tramo, con puerta para las tropas de su dueño, y con dibujo provisional). Faltan las murallas como decoración, las mascotas y las decoraciones.
 9. **Querberos y Sevix** (Fase 8), con su arte, y el equilibrio de las cuatro razas. Hecho el equilibrio de las características (y la IA investiga tecnologías); falta el arte.
 10. **Personajes del respeto**, con la aldea (Fase 9).
