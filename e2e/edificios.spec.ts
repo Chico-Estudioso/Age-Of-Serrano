@@ -72,6 +72,25 @@ test.describe('edificios y recursos', () => {
     await expect(resources.getByLabel('Población: 9 de 15')).toBeVisible({ timeout: 20_000 });
   });
 
+  test('el centro urbano tiene la página de los héroes de tu raza', async ({ page }) => {
+    await startGame(page);
+    const touch = !!test.info().project.use.hasTouch;
+    const press = async (name: string | RegExp) => {
+      const button = page.getByRole('toolbar', { name: 'Órdenes' }).getByRole('button', { name });
+      if (touch) await button.tap();
+      else await button.click();
+    };
+    const center = await screenOf(page, 4.5, 9.5, 1);
+    await tapAt(page, center.x, center.y - 20);
+    await press(/^Héroes/);
+    const orders = page.getByRole('toolbar', { name: 'Órdenes' });
+    for (const hero of ['Durotan', 'Carterista', 'Gominolo', 'Trofollo']) {
+      await expect(orders.getByRole('button', { name: new RegExp(`^${hero}`) })).toBeVisible();
+    }
+    await press(/^Volver/);
+    await expect(orders.getByRole('button', { name: /^Aldeano/ })).toBeVisible();
+  });
+
   test('con el punto de reunión en la mina, el aldeano nuevo se pone a sacar oro', async ({
     page,
   }) => {

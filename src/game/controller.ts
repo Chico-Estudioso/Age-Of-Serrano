@@ -17,8 +17,11 @@ import type { AbilityRules } from '../sim/rules';
 import { isHidden } from '../sim/status';
 import {
   ABILITY_PREFIX,
+  BACK_COMMAND,
   BUILD_PREFIX,
   CANCEL_COMMAND,
+  type CommandPage,
+  HEROES_COMMAND,
   PLACE_COMMAND,
   type PlacingState,
   RALLY_COMMAND,
@@ -79,6 +82,10 @@ export class Controller {
   targeting: TargetingState['kind'] | null = null;
   /** La habilidad que se está apuntando (con `targeting` 'ability'). */
   private targetAbility = '';
+  /** Página de la botonera del edificio elegido (la de los héroes), o null. */
+  page: CommandPage = null;
+  /** Edificio cuya página de héroes está abierta. */
+  private pageOf = 0;
   /** La última acción fue con el dedo: cambia las instrucciones de colocar. */
   private touch = false;
 
@@ -145,6 +152,8 @@ export class Controller {
       commandId === CANCEL_COMMAND ||
       commandId === RALLY_COMMAND ||
       commandId.startsWith(ABILITY_PREFIX) ||
+      commandId === HEROES_COMMAND ||
+      commandId === BACK_COMMAND ||
       commandId.startsWith(TRAIN_PREFIX) ||
       commandId.startsWith(RESEARCH_PREFIX) ||
       commandId.startsWith(BUILD_PREFIX)
@@ -160,7 +169,15 @@ export class Controller {
     else if (commandId === ATTACK_MOVE_COMMAND) this.startAttackMove();
     else if (commandId.startsWith(ABILITY_PREFIX)) {
       this.startAbility(commandId.slice(ABILITY_PREFIX.length));
-    } else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
+    } else if (commandId === HEROES_COMMAND) {
+      // El edificio propio elegido, el mismo que enseña la botonera.
+      const building = this.session.world.buildings.find(
+        (b) => b.owner === this.viewer && b.built && this.selection.has(b.id),
+      );
+      this.page = 'heroes';
+      this.pageOf = building?.id ?? 0;
+    } else if (commandId === BACK_COMMAND) this.page = null;
+    else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
     else if (commandId.startsWith(RESEARCH_PREFIX)) {
       this.research(commandId.slice(RESEARCH_PREFIX.length));
     } else if (commandId.startsWith(BUILD_PREFIX)) {
@@ -617,6 +634,8 @@ export class Controller {
     if (this.targeting === 'ability' && !this.abilityRules(this.targetAbility)) {
       this.targeting = null;
     }
+    // Al elegir otra cosa, la botonera vuelve a su página normal.
+    if (this.page && !this.selection.has(this.pageOf)) this.page = null;
   }
 
   /** Cómo se ven ahora las unidades: pies en píxeles de mundo y si el jugador las ve. */

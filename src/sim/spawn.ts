@@ -1,3 +1,4 @@
+import { companionSpot } from './companions';
 import { navGrid, passableTile } from './nav';
 import type { Rules } from './rules';
 import { clampToMap } from './terrain';
@@ -37,5 +38,10 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
     cooldowns: {},
   };
   world.units.push(unit);
+  // Su mascota sale con él, al lado (si hay sitio).
+  if (type.companion) {
+    const spot = companionSpot(world, rules, unit, type.companion);
+    if (spot) spawnUnit(world, rules, { owner: spawn.owner, kind: type.companion, ...spot });
+  }
   return unit;
 }

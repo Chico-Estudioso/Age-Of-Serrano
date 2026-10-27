@@ -41,6 +41,12 @@ export interface UnitRules {
   regen?: number;
   /** Habilidades que se usan con un botón (los héroes), en el orden de su botonera. */
   abilities?: readonly AbilityRules[];
+  /** Héroe: un jugador solo puede tener uno de cada a la vez. */
+  hero?: boolean;
+  /** Tipo de unidad que sale con ella (la mascota de un héroe). */
+  companion?: string;
+  /** Tipo de unidad a la que sigue; si su dueño no tiene ninguna, se va. */
+  follows?: string;
 }
 
 /**

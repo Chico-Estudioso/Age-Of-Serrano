@@ -116,6 +116,12 @@ export const CANCEL_COMMAND = 'cancelar';
 export const RALLY_COMMAND = 'reunion';
 /** Prefijo de las habilidades de la botonera de una unidad: `habilidad:<id>`. */
 export const ABILITY_PREFIX = 'habilidad:';
+/** Botón del centro urbano que abre la página de los héroes, y el que vuelve de ella. */
+export const HEROES_COMMAND = 'heroes';
+export const BACK_COMMAND = 'volver';
+
+/** Página de la botonera de un edificio: la normal o la de los héroes. */
+export type CommandPage = 'heroes' | null;
 
 /**
  * Se está eligiendo un sitio del mapa: el punto de reunión, adónde atacar y
@@ -170,6 +176,7 @@ export function hudModel(
   available: (commandId: string) => boolean,
   placing: PlacingState | null = null,
   targeting: TargetingState | null = null,
+  page: CommandPage = null,
 ): HudModel {
   const ids = new Set(selected);
   const units = world.units.filter((u) => ids.has(u.id));
@@ -203,7 +210,7 @@ export function hudModel(
               catalog,
               withAbilitySlots(own, catalog, commandSlots(own, catalog, available)),
             )
-          : buildingSlots(world, rules, viewer, buildings, catalog),
+          : buildingSlots(world, rules, viewer, buildings, catalog, page),
     placement: targeting
       ? targetingHint(targeting, own, catalog)
       : placing
@@ -394,14 +401,31 @@ function buildingSlots(
   viewer: number,
   buildings: World['buildings'],
   catalog: Catalog,
+  page: CommandPage,
 ): (CommandView | null)[] {
   const building = buildings.find((b) => b.owner === viewer && b.built);
   // Solo lo de la raza de quien mira (y lo que no es de ninguna, como el aldeano).
-  const trains = building ? trainable(world, rules, building) : [];
+  const all = building ? trainable(world, rules, building) : [];
+  const heroes = all.filter((k) => rules.units[k]?.hero);
+  if (building && page === 'heroes' && heroes.length > 0) {
+    return heroSlots(world, rules, viewer, building, catalog, heroes);
+  }
+  // Los héroes tienen su página: en la fila de arriba, un botón que la abre.
+  const trains = all.filter((k) => !rules.units[k]?.hero);
+  const heroSlot = heroes.length > 0 ? trains.length : -1;
   const techs = building
     ? Object.values(catalog.techs).filter((t) => t.building === building.kind)
     : [];
   return COMMAND_KEYS.map((key, slot) => {
+    if (slot === heroSlot) {
+      return {
+        key,
+        id: HEROES_COMMAND,
+        name: 'Héroes',
+        help: `entrenar a tus héroes (${andList(heroes.map((k) => kindName(catalog, k)))}): uno de cada a la vez`,
+        enabled: true,
+      };
+    }
     if (slot === COMMAND_KEYS.length - 1 && trains.length > 0) {
       return {
         key,
@@ -448,6 +472,43 @@ function buildingSlots(
       detail: cost,
       costs: costViews(unit.cost ?? {}, catalog),
       enabled: trainProblem(world, rules, viewer, building, kind) === null,
+    };
+  });
+}
+
+/** Página de los héroes de un edificio: uno por botón desde la Q y, en la V, volver. */
+function heroSlots(
+  world: World,
+  rules: Rules,
+  viewer: number,
+  building: World['buildings'][number],
+  catalog: Catalog,
+  heroes: readonly string[],
+): (CommandView | null)[] {
+  return COMMAND_KEYS.map((key, slot) => {
+    if (slot === COMMAND_KEYS.length - 1) {
+      return {
+        key,
+        id: BACK_COMMAND,
+        name: 'Volver',
+        help: 'volver a la botonera del edificio',
+        enabled: true,
+      };
+    }
+    const kind = heroes[slot];
+    const unit = kind ? catalog.units[kind] : undefined;
+    if (!kind || !unit) return null;
+    const cost = costText(unit.cost ?? {}, catalog);
+    const problem = trainProblem(world, rules, viewer, building, kind);
+    const abilities = unit.abilities.map((a) => a.name);
+    return {
+      key,
+      id: `${TRAIN_PREFIX}${kind}`,
+      name: unit.name,
+      help: `entrenar al héroe (${cost}, ${decimal.format(unit.trainTime ?? 0)} s)${abilities.length > 0 ? `; habilidad: ${andList(abilities)}` : ''}${problem === 'ya lo tienes' ? '; ya lo tienes' : ''}${ageNote(world, rules, catalog, viewer, unit.age)}`,
+      detail: cost,
+      costs: costViews(unit.cost ?? {}, catalog),
+      enabled: problem === null,
     };
   });
 }

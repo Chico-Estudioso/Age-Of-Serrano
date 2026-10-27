@@ -12,6 +12,7 @@ import {
   updateTriggers,
 } from './triggers';
 import { updateAnimals } from './animals';
+import { updateCompanions } from './companions';
 import { orderBuild, orderConstruct, updateConstruction } from './construction';
 import {
   cancelTraining,
@@ -384,6 +385,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   detectStalls(world, rules);
   updateCombat(world, rules);
   updateStatus(world, rules);
+  updateCompanions(world, rules);
   updateAnimals(world, rules);
   updateGathering(world, rules);
   updateConstruction(world, rules);

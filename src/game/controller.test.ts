@@ -255,6 +255,26 @@ describe('Controller', () => {
     expect(session.world.units[1]!.damage).toBe(10);
   });
 
+  it('la página de los héroes se abre con su botón y se cierra al volver o al elegir otra cosa', () => {
+    const { controller, session } = setup();
+    const center = placeBuilding(session.world, session.rules, {
+      owner: 1,
+      kind: 'centro-urbano',
+      x: 12,
+      y: 2,
+    });
+    controller.selection.set([center.id]);
+    expect(controller.supports('heroes')).toBe(true);
+    controller.command('heroes');
+    expect(controller.page).toBe('heroes');
+    controller.command('volver');
+    expect(controller.page).toBeNull();
+    controller.command('heroes');
+    controller.selection.set([1]);
+    controller.update(16);
+    expect(controller.page).toBeNull();
+  });
+
   it('filtrar por tipo deja o quita las unidades de ese tipo', () => {
     const { controller } = setup();
     controller.selection.set([1, 2, 3]);

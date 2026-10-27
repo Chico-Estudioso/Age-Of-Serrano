@@ -757,6 +757,742 @@
     }
   },
   {
+    "id": "durotan",
+    "name": "Durotan",
+    "race": "sergones",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 320,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 14
+      },
+      "range": 0.3,
+      "reload": 1.5,
+      "strike": {
+        "every": 3,
+        "multiply": 1.5,
+        "push": 1.5
+      }
+    },
+    "hero": true,
+    "scale": 1.25,
+    "companion": "milo"
+  },
+  {
+    "id": "carterista",
+    "name": "Carterista",
+    "race": "sergones",
+    "domain": "land",
+    "speed": 1.32,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "lancero",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 200,
+    "armor": {
+      "corte": 0.2,
+      "perforacion": 0.2
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 10
+      },
+      "range": 0.3,
+      "reload": 1.2,
+      "lifesteal": 0.35
+    },
+    "hero": true,
+    "scale": 1.25
+  },
+  {
+    "id": "gominolo",
+    "name": "Gominolo",
+    "race": "sergones",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 8,
+    "radius": 0.32,
+    "sprite": "arquero",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 180,
+    "armor": {
+      "corte": 0.1,
+      "perforacion": 0.3
+    },
+    "classes": ["arqueria"],
+    "attack": {
+      "damage": {
+        "perforacion": 12
+      },
+      "range": 5,
+      "reload": 2,
+      "splash": {
+        "radius": 1.25,
+        "fraction": 0.5
+      }
+    },
+    "hero": true,
+    "scale": 1.25
+  },
+  {
+    "id": "trofollo",
+    "name": "Trofollo",
+    "race": "sergones",
+    "domain": "land",
+    "speed": 0.9,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 520,
+    "armor": {
+      "corte": 0.4,
+      "perforacion": 0.3,
+      "aplastamiento": 0.2
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "aplastamiento": 9
+      },
+      "range": 0.3,
+      "reload": 2
+    },
+    "hero": true,
+    "scale": 1.45,
+    "regen": 2,
+    "abilities": [
+      {
+        "id": "dar-vida",
+        "name": "Dar vida",
+        "help": "Le pasa 60 de vida a uno de los tuyos; él la recupera poco a poco.",
+        "cooldown": 20,
+        "target": "ally",
+        "range": 3,
+        "effects": [
+          {
+            "type": "transfer",
+            "amount": 60
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "titoh",
+    "name": "Titoh",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.3,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 300,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 13
+      },
+      "range": 0.3,
+      "reload": 1.4
+    },
+    "hero": true,
+    "scale": 1.25,
+    "abilities": [
+      {
+        "id": "furia-roja",
+        "name": "Furia roja",
+        "help": "Se vuelve un hombre lobo rojo: 6 segundos con un 50 % más de golpe y un 30 % más rápido.",
+        "cooldown": 45,
+        "target": "self",
+        "effects": [
+          {
+            "type": "status",
+            "status": "rage",
+            "seconds": 6,
+            "amount": 1.5
+          },
+          {
+            "type": "status",
+            "status": "haste",
+            "seconds": 6,
+            "amount": 1.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rolca",
+    "name": "RolCa",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "lancero",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 240,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 10
+      },
+      "range": 0.3,
+      "reload": 1.5
+    },
+    "hero": true,
+    "scale": 1.25,
+    "abilities": [
+      {
+        "id": "pizza",
+        "name": "Pizza",
+        "help": "Le da pizza a uno de los tuyos y le cura 40 de vida.",
+        "cooldown": 12,
+        "target": "ally",
+        "range": 3,
+        "effects": [
+          {
+            "type": "heal",
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "elma",
+    "name": "Elma",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 280,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 10
+      },
+      "range": 0.3,
+      "reload": 1.5
+    },
+    "hero": true,
+    "scale": 1.25,
+    "regen": 3,
+    "abilities": [
+      {
+        "id": "compartir-vida",
+        "name": "Compartir vida",
+        "help": "Pasa hasta 25 de su vida a cada uno de los tuyos de alrededor; él la recupera rápido.",
+        "cooldown": 25,
+        "target": "around",
+        "radius": 3,
+        "affects": "allies",
+        "effects": [
+          {
+            "type": "transfer",
+            "amount": 25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ledal",
+    "name": "Ledal",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.4,
+    "sight": 6,
+    "radius": 0.45,
+    "sprite": "jinete",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 280,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["caballeria"],
+    "attack": {
+      "damage": {
+        "corte": 12
+      },
+      "range": 0.3,
+      "reload": 1.4,
+      "strike": {
+        "every": 4,
+        "multiply": 1.25,
+        "stun": 2
+      }
+    },
+    "hero": true,
+    "scale": 1.25
+  },
+  {
+    "id": "vinagre",
+    "name": "VINAGRE",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "arquero",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 220,
+    "armor": {
+      "corte": 0.1,
+      "perforacion": 0.3
+    },
+    "classes": ["arqueria"],
+    "attack": {
+      "damage": {
+        "perforacion": 9
+      },
+      "range": 4,
+      "reload": 2
+    },
+    "hero": true,
+    "scale": 1.25,
+    "abilities": [
+      {
+        "id": "escupir-vinagre",
+        "name": "Escupir vinagre",
+        "help": "Le escupe vinagre a un enemigo: 8 segundos con un 30 % menos de armadura.",
+        "cooldown": 15,
+        "target": "enemy",
+        "range": 5,
+        "effects": [
+          {
+            "type": "status",
+            "status": "armorDown",
+            "seconds": 8,
+            "amount": 0.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "layahyah",
+    "name": "LaYahYah",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "lancero",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 260,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 11
+      },
+      "range": 0.3,
+      "reload": 1.5
+    },
+    "hero": true,
+    "scale": 1.25,
+    "abilities": [
+      {
+        "id": "canto",
+        "name": "Canto",
+        "help": "Los tuyos de alrededor pegan un 30 % más durante 8 segundos.",
+        "cooldown": 30,
+        "target": "around",
+        "radius": 4,
+        "affects": "allies",
+        "effects": [
+          {
+            "type": "status",
+            "status": "rage",
+            "seconds": 8,
+            "amount": 1.3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "optimus-teeth",
+    "name": "Optimus Teeth",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 300,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 12
+      },
+      "range": 0.3,
+      "reload": 1.5
+    },
+    "hero": true,
+    "scale": 1.25,
+    "abilities": [
+      {
+        "id": "mordisco",
+        "name": "Mordisco",
+        "help": "Un mordisco de 45 de daño a un enemigo pegado; se cura lo que quita.",
+        "cooldown": 15,
+        "target": "enemy",
+        "range": 1,
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 45,
+            "lifesteal": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "silvidos-del-campanario",
+    "name": "Silvidos del Campanario",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 250,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 10
+      },
+      "range": 0.3,
+      "reload": 1.5
+    },
+    "hero": true,
+    "scale": 1.25,
+    "abilities": [
+      {
+        "id": "silbido",
+        "name": "Silbido",
+        "help": "Los enemigos de alrededor huyen 4 segundos.",
+        "cooldown": 30,
+        "target": "around",
+        "radius": 4,
+        "affects": "enemies",
+        "effects": [
+          {
+            "type": "status",
+            "status": "flee",
+            "seconds": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "yeti",
+    "name": "Yeti",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 0.9,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 480,
+    "armor": {
+      "corte": 0.4,
+      "perforacion": 0.3,
+      "aplastamiento": 0.2
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "aplastamiento": 16
+      },
+      "range": 0.3,
+      "reload": 1.8
+    },
+    "hero": true,
+    "scale": 1.45
+  },
+  {
+    "id": "perla",
+    "name": "Perla",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "arquero",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 220,
+    "armor": {
+      "corte": 0.1,
+      "perforacion": 0.3
+    },
+    "classes": ["arqueria"],
+    "attack": {
+      "damage": {
+        "perforacion": 8
+      },
+      "range": 4,
+      "reload": 2
+    },
+    "hero": true,
+    "scale": 1.25,
+    "abilities": [
+      {
+        "id": "curar",
+        "name": "Curar",
+        "help": "Cura 40 de vida a los tuyos de alrededor.",
+        "cooldown": 20,
+        "target": "around",
+        "radius": 4,
+        "affects": "allies",
+        "effects": [
+          {
+            "type": "heal",
+            "amount": 40
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "thehitano",
+    "name": "TheHitano",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 1.3,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "lancero",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 240,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 11
+      },
+      "range": 0.3,
+      "reload": 1.5,
+      "lifesteal": 0.3
+    },
+    "hero": true,
+    "scale": 1.25,
+    "abilities": [
+      {
+        "id": "esconderse",
+        "name": "Esconderse",
+        "help": "Se esconde 5 segundos en un edificio enemigo cercano: nadie lo ve ni lo puede atacar.",
+        "cooldown": 30,
+        "target": "enemyBuilding",
+        "range": 2,
+        "effects": [
+          {
+            "type": "status",
+            "status": "hidden",
+            "seconds": 5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "habitacion",
+    "name": "Habitación",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.32,
+    "sprite": "soldado",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 300,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "aplastamiento": 12
+      },
+      "range": 0.3,
+      "reload": 1.5,
+      "bonus": {
+        "edificio": 1.4
+      }
+    },
+    "hero": true,
+    "scale": 1.25
+  },
+  {
+    "id": "milo",
+    "name": "Milo",
+    "domain": "land",
+    "speed": 1.6,
+    "sight": 3,
+    "radius": 0.25,
+    "sprite": "cabra",
+    "population": 0,
+    "follows": "durotan",
+    "scale": 0.8
+  },
+  {
     "id": "ciervo",
     "name": "Ciervo",
     "domain": "land",
