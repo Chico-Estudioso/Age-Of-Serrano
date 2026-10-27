@@ -145,6 +145,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Campaña: que el progreso siga al cerrar la app del todo y pasados unos días
 - [ ] Mejoras de equipo: que el color del metal (bronce, plata, oro) se distinga en el iPad al zoom inicial
 - [ ] Voces convertidas en el editor (WAV): que suenen en el iPad al importar el paquete de una misión grabada en el ordenador
+- [ ] Murallas con el dedo: tocar dos veces donde empieza y dos donde acaba pone los tramos, y el fantasma con las casillas de cada tramo se ve bien
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
 ## Pendiente de validar con Blockbench real
