@@ -59,6 +59,29 @@ export interface Placement {
   kind: string;
   x: number;
   y: number;
+  /** Casilla donde empieza la fila, en los que se ponen tramo a tramo (la muralla). */
+  start?: { x: number; y: number };
+}
+
+/** Tramos que se ponen de una vez, como mucho, al colocar una muralla. */
+export const MAX_LINE = 30;
+
+/** Las casillas de una fila de `from` a `to` (en línea recta o diagonal), hasta MAX_LINE. */
+export function lineBetween(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+): { x: number; y: number }[] {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const steps = Math.min(MAX_LINE - 1, Math.max(Math.abs(dx), Math.abs(dy)));
+  const total = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
+  const tiles: { x: number; y: number }[] = [];
+  for (let k = 0; k <= steps; k++) {
+    const x = from.x + Math.round((dx * k) / total);
+    const y = from.y + Math.round((dy * k) / total);
+    tiles.push({ x, y });
+  }
+  return tiles;
 }
 
 /**
@@ -224,23 +247,54 @@ export class Controller {
     return { ...f, x: Math.floor(p.x - f.w / 2 + 0.5), y: Math.floor(p.y - f.h / 2 + 0.5) };
   }
 
-  /** Por qué no se puede construir donde está el fantasma (o null). */
+  /** Por qué no se puede construir donde está el fantasma (o null). En una fila, si no cabe ningún tramo. */
   placementProblem(): string | null {
     const p = this.placing;
     if (!p) return null;
+    const tiles = this.lineTiles();
+    if (tiles.length > 0) {
+      return tiles.some((t) => t.problem === null) ? null : (tiles[0]?.problem ?? null);
+    }
     const { world, rules } = this.session;
     return buildProblem(world, rules, this.viewer, p.kind, p.x, p.y);
+  }
+
+  /**
+   * Los tramos de la fila que se está poniendo (desde donde empieza hasta el
+   * fantasma), con lo que impide cada uno; vacío si no es una fila o aún no empieza.
+   */
+  lineTiles(): { x: number; y: number; problem: string | null }[] {
+    const p = this.placing;
+    if (!p?.start) return [];
+    const { world, rules } = this.session;
+    return lineBetween(p.start, p).map((t) => ({
+      ...t,
+      problem: buildProblem(world, rules, this.viewer, p.kind, t.x, t.y),
+    }));
+  }
+
+  /** ¿Se pone tramo a tramo (la muralla)? */
+  private isLine(kind: string): boolean {
+    return this.session.rules.buildings?.[kind]?.line === true;
   }
 
   /** Lo que el HUD necesita saber del fantasma, o null si no se está colocando nada. */
   placingState(): PlacingState | null {
     if (!this.placing) return null;
-    return { kind: this.placing.kind, problem: this.placementProblem(), touch: this.touch };
+    const line = this.isLine(this.placing.kind);
+    return {
+      kind: this.placing.kind,
+      problem: this.placementProblem(),
+      touch: this.touch,
+      ...(line ? { line: { started: this.placing.start !== undefined } } : {}),
+    };
   }
 
   /**
    * Pone los cimientos donde está el fantasma y manda a construirlos a los
    * aldeanos elegidos. Con `keep` sigue colocando otro igual. Devuelve si se pudo.
+   * En una fila (la muralla), la primera vez marca dónde empieza y la segunda
+   * pone todos los tramos que caben hasta el fantasma.
    */
   confirmPlacing(keep: boolean): boolean {
     const p = this.placing;
@@ -250,10 +304,39 @@ export class Controller {
       this.placing = null;
       return false;
     }
+    if (this.isLine(p.kind)) return this.confirmLine(p, units, keep);
     this.session.queue({ type: 'build', player: this.viewer, units, kind: p.kind, x: p.x, y: p.y });
     const c = footprintCenter(buildingFootprint(this.session.rules, p));
     this.markers.push({ x: c.x, y: c.y, age: 0 });
     if (!keep) this.placing = null;
+    return true;
+  }
+
+  /**
+   * Una fila: sin empezar, marca el principio; empezada, pone los tramos que
+   * caben, del último al primero, para que los aldeanos acaben por donde empieza
+   * y desde ahí sigan tramo a tramo.
+   */
+  private confirmLine(p: Placement, units: number[], keep: boolean): boolean {
+    if (!p.start) {
+      p.start = { x: p.x, y: p.y };
+      return true;
+    }
+    const tiles = this.lineTiles().filter((t) => t.problem === null);
+    for (const t of [...tiles].reverse()) {
+      this.session.queue({
+        type: 'build',
+        player: this.viewer,
+        units,
+        kind: p.kind,
+        x: t.x,
+        y: t.y,
+      });
+    }
+    const first = tiles[0];
+    if (first) this.markers.push({ x: first.x + 0.5, y: first.y + 0.5, age: 0 });
+    if (keep) delete p.start;
+    else this.placing = null;
     return true;
   }
 

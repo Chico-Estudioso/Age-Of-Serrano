@@ -292,7 +292,7 @@ function push(world: World, rules: Rules, from: Unit, target: Unit, tiles: numbe
   const length = Math.sqrt(dx * dx + dy * dy);
   const domain = rules.units[target.kind]?.domain;
   if (length === 0 || !domain) return;
-  const grid = navGrid(world, rules, domain);
+  const grid = navGrid(world, rules, domain, target.owner);
   for (let moved = 0; moved < tiles;) {
     const step = Math.min(PUSH_STEP, tiles - moved);
     const x = clampToMap(target.x + (dx / length) * step, world.map.width);
@@ -343,7 +343,9 @@ function follow(ctx: Context, unit: Unit, task: AttackTask, target: Unit | Build
  */
 function goToward(world: World, rules: Rules, unit: Unit, point: Point): void {
   const domain = rules.units[unit.kind]?.domain ?? 'land';
-  if (!hasLineOfSight(navGrid(world, rules, domain), unit.x, unit.y, point.x, point.y)) {
+  if (
+    !hasLineOfSight(navGrid(world, rules, domain, unit.owner), unit.x, unit.y, point.x, point.y)
+  ) {
     orderMove(world, rules, [unit], point);
     return;
   }

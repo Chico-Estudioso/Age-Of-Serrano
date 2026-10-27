@@ -77,7 +77,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Unidades navales (la galera, en el muelle: dispara a los barcos y a la orilla; las de cada raza, con las razas)
 - [x] IA básica con dificultades (fácil, normal y difícil: economía, casas, granjas, cuartel, edades, ejército, ataques y defensa; la dificultad se elige en el menú de escaramuza o con `?ia=`)
 - [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo), con sus héroes, su arte y la IA jugando con cualquier raza (la IA ya juega con cualquiera: sus tropas, sus héroes, sus habilidades y el Sacrificio; falta el arte)
-- [ ] Murallas (edificio de verdad y decoración), mascotas y decoraciones en el editor, y el trigger "cambiar de bando" (hecho el trigger: las unidades, y si se quiere los edificios, de un jugador pasan a otro, por tipo y región)
+- [ ] Murallas (edificio de verdad y decoración), mascotas y decoraciones en el editor, y el trigger "cambiar de bando" (hecho el trigger: las unidades, y si se quiere los edificios, de un jugador pasan a otro, por tipo y región; y las murallas como edificio: se ponen tramo a tramo con dos clics o toques, los aldeanos las hacen una detrás de otra, y la puerta deja pasar a las tropas de su dueño. Dibujo provisional hasta su modelo)
 - [x] Efectos de sonido y música básicos, con volumen (sintetizados con Web Audio desde `src/data/sounds.json` y `src/data/music.json`, sin archivos; volumen general, de efectos y de música en el menú)
 - [x] Menú de escaramuza contra la IA, con victoria y derrota (Valle, Prueba o un mapa aleatorio del generador con tamaño y semilla; rival fácil, normal, difícil o nadie; se gana por conquista)
 - [x] Simulaciones IA vs IA de equilibrio (`npm run balance`, informe en `docs/balance/informe.md` y conclusiones en `docs/BALANCE.md`; arreglados tres sesgos que daban ventaja a un lado del mapa y la difícil pasa a 3 cuarteles; y entre las cuatro razas, con las características ajustadas para que ninguna domine)
@@ -145,6 +145,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Campaña: que el progreso siga al cerrar la app del todo y pasados unos días
 - [ ] Mejoras de equipo: que el color del metal (bronce, plata, oro) se distinga en el iPad al zoom inicial
 - [ ] Voces convertidas en el editor (WAV): que suenen en el iPad al importar el paquete de una misión grabada en el ordenador
+- [ ] Murallas con el dedo: tocar dos veces donde empieza y dos donde acaba pone los tramos, y el fantasma con las casillas de cada tramo se ve bien
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
 ## Pendiente de validar con Blockbench real

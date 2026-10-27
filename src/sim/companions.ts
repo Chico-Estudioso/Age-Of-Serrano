@@ -38,7 +38,7 @@ export function companionSpot(
 ): { x: number; y: number } | null {
   const domain = rules.units[kind]?.domain;
   if (!domain) return null;
-  const grid = navGrid(world, rules, domain);
+  const grid = navGrid(world, rules, domain, unit.owner);
   for (const [dx, dy] of AROUND) {
     const x = clampToMap(unit.x + dx, world.map.width);
     const y = clampToMap(unit.y + dy, world.map.height);

@@ -224,7 +224,7 @@ function exitPoint(
   domain: 'land' | 'water',
 ): { x: number; y: number } | null {
   const f = buildingFootprint(rules, building);
-  const grid = navGrid(world, rules, domain);
+  const grid = navGrid(world, rules, domain, building.owner);
   const front = footprintCenter(f);
   front.x += f.w / 2;
   front.y += f.h / 2;

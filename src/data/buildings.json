@@ -165,5 +165,44 @@
       "perforacion": 0.7
     },
     "classes": ["edificio"]
+  },
+  {
+    "id": "muralla",
+    "name": "Muralla",
+    "size": [1, 1],
+    "sight": 1,
+    "sprite": "muralla",
+    "cost": {
+      "madera": 4
+    },
+    "buildTime": 4,
+    "line": true,
+    "hp": 350,
+    "armor": {
+      "corte": 0.6,
+      "perforacion": 0.9,
+      "aplastamiento": 0.2
+    },
+    "classes": ["edificio"]
+  },
+  {
+    "id": "puerta",
+    "name": "Puerta de muralla",
+    "size": [1, 1],
+    "sight": 2,
+    "sprite": "puerta",
+    "cost": {
+      "madera": 12
+    },
+    "buildTime": 8,
+    "line": true,
+    "gate": true,
+    "hp": 450,
+    "armor": {
+      "corte": 0.6,
+      "perforacion": 0.9,
+      "aplastamiento": 0.2
+    },
+    "classes": ["edificio"]
   }
 ]

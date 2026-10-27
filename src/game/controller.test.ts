@@ -5,7 +5,7 @@ import { mapToWorld } from '../render/iso';
 import { placeBuilding, placeNode } from '../sim/structures';
 import { flatMap, heightAt } from '../sim/terrain';
 import { createWorld, spawnUnit } from '../sim/world';
-import { Controller, MARKER_LIFETIME_MS } from './controller';
+import { Controller, lineBetween, MARKER_LIFETIME_MS, MAX_LINE } from './controller';
 import { GameSession } from './session';
 
 const W = 800;
@@ -427,6 +427,69 @@ describe('Controller', () => {
         building: site.id,
       });
       expect(session.world.players[0]!.resources.madera).toBe(200 - 25);
+    });
+
+    it('una muralla: el primer clic marca dónde empieza y el segundo pone los tramos', () => {
+      const { controller, session, camera } = withStructures();
+      controller.selection.set([7]);
+      controller.command('construir:muralla');
+      const from = focusTiles(camera, session, 10.5, 12.5);
+      controller.hover(from.x, from.y);
+      expect(controller.placingState()).toMatchObject({ line: { started: false } });
+      controller.handle(tap(from.x, from.y));
+      expect(controller.placing).toMatchObject({ kind: 'muralla', start: { x: 10, y: 12 } });
+      expect(controller.placingState()).toMatchObject({ line: { started: true } });
+      // Hasta el fantasma, en diagonal: tres tramos, uno por casilla.
+      const to = camera.worldToScreen(mapToWorld(12.5, 14.5).x, mapToWorld(12.5, 14.5).y);
+      controller.hover(to.x, to.y);
+      expect(controller.lineTiles().map((t) => [t.x, t.y, t.problem])).toEqual([
+        [10, 12, null],
+        [11, 13, null],
+        [12, 14, null],
+      ]);
+      controller.handle(tap(to.x, to.y));
+      expect(controller.placing).toBeNull();
+      session.advance(50);
+      const sections = session.world.buildings.filter((b) => b.kind === 'muralla');
+      expect(sections.map((b) => [b.x, b.y])).toEqual([
+        [12, 14],
+        [11, 13],
+        [10, 12],
+      ]);
+      // El aldeano empieza por donde empieza la fila.
+      expect(session.world.units.find((u) => u.id === 7)?.task).toMatchObject({
+        type: 'build',
+        building: sections[2]!.id,
+      });
+    });
+
+    it('una muralla con el dedo: tocar lleva el fantasma y tocarlo encima confirma cada punto', () => {
+      const { controller, session, camera } = withStructures();
+      controller.selection.set([7]);
+      focusTiles(camera, session, 10.5, 12.5);
+      controller.command('construir:muralla');
+      const from = camera.worldToScreen(mapToWorld(10.5, 11.5).x, mapToWorld(10.5, 11.5).y);
+      const to = camera.worldToScreen(mapToWorld(10.5, 14.5).x, mapToWorld(10.5, 14.5).y);
+      controller.handle(tap(from.x, from.y, true));
+      expect(controller.placing?.start).toBeUndefined();
+      controller.handle(tap(from.x, from.y, true));
+      expect(controller.placing?.start).toEqual({ x: 10, y: 11 });
+      controller.handle(tap(to.x, to.y, true));
+      expect(controller.placing).not.toBeNull();
+      controller.handle(tap(to.x, to.y, true));
+      expect(controller.placing).toBeNull();
+      session.advance(50);
+      expect(session.world.buildings.filter((b) => b.kind === 'muralla')).toHaveLength(4);
+    });
+
+    it('en una fila larga, como mucho MAX_LINE tramos', () => {
+      expect(lineBetween({ x: 0, y: 0 }, { x: 3, y: 1 })).toEqual([
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+        { x: 2, y: 1 },
+        { x: 3, y: 1 },
+      ]);
+      expect(lineBetween({ x: 0, y: 0 }, { x: 100, y: 0 })).toHaveLength(MAX_LINE);
     });
 
     it('con mayúsculas se siguen poniendo; clic derecho deja de colocar', () => {

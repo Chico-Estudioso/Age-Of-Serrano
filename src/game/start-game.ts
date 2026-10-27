@@ -715,7 +715,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
     sound?.update(session.world, rules, audioView, controller.selection.list(), controller.markers);
     const placing = controller.placingState();
-    ghost.update(session.world, rules, controller.placing, placing?.problem === null, viewer);
+    ghost.update(
+      session.world,
+      rules,
+      controller.placing,
+      placing?.problem === null,
+      viewer,
+      controller.lineTiles(),
+    );
     const flags: RallyFlag[] = [];
     for (const b of session.world.buildings) {
       if (b.owner !== viewer || !b.rally || !controller.selection.has(b.id)) continue;

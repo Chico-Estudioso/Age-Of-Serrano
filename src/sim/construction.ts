@@ -18,7 +18,7 @@ import {
 import { tileAt } from './terrain';
 import type { Building, BuildTask, ResourceNode, Unit, World } from './world';
 import { noteEvent } from './triggers';
-import { selfBuildRate } from './traits';
+import { buildingCost, selfBuildRate } from './traits';
 
 /** Trabajo que necesita un edificio, en ticks de un aldeano. */
 export function workNeeded(rules: Rules, kind: string): number {
@@ -67,7 +67,7 @@ export function buildProblem(
       return 'hay unidades en medio';
     }
   }
-  if (!canAfford(owner, type.cost ?? {})) return 'faltan recursos';
+  if (!canAfford(owner, buildingCost(world, rules, player, kind))) return 'faltan recursos';
   return null;
 }
 
@@ -87,7 +87,7 @@ export function orderBuild(
   const builders = units.filter((u) => canBuild(rules, u.kind, kind));
   if (builders.length === 0 || buildProblem(world, rules, player, kind, x, y)) return;
   const owner = world.players.find((p) => p.id === player)!;
-  spend(owner, rules.buildings?.[kind]?.cost ?? {});
+  spend(owner, buildingCost(world, rules, player, kind));
   const building = placeBuilding(world, rules, { owner: player, kind, x, y });
   building.built = false;
   orderConstruct(world, rules, builders, building.id);
@@ -191,6 +191,26 @@ function buildThemselves(world: World, rules: Rules): void {
   }
 }
 
+/** Casillas a las que busca el siguiente tramo de muralla quien acaba uno. */
+const LINE_RADIUS = 3;
+
+/** El tramo sin acabar de su dueño más cercano a `done` (a LINE_RADIUS casillas o menos). */
+function nextSection(world: World, rules: Rules, unit: Unit, done: Building): Building | null {
+  const from = footprintCenter(buildingFootprint(rules, done));
+  let best: Building | null = null;
+  let bestDistance = Infinity;
+  for (const b of world.buildings) {
+    if (b.built || b.owner !== unit.owner || !rules.buildings?.[b.kind]?.line) continue;
+    const c = footprintCenter(buildingFootprint(rules, b));
+    const d = distance(c.x, c.y, from.x, from.y);
+    if (d <= LINE_RADIUS && d < bestDistance) {
+      bestDistance = d;
+      best = b;
+    }
+  }
+  return best;
+}
+
 /**
  * Edificio acabado: el aldeano deja de construir. Si es una granja, se pone a
  * cultivarla (si nadie lo hace); si es un sitio donde dejar recursos (almacén,
@@ -200,6 +220,12 @@ function finish(world: World, rules: Rules, unit: Unit, building: Building): voi
   unit.task = null;
   cancelPath(world, unit);
   stopUnit(unit);
+  // Un tramo de muralla: sigue con el siguiente que quede por hacer cerca.
+  if (rules.buildings?.[building.kind]?.line) {
+    const next = nextSection(world, rules, unit, building);
+    if (next) orderConstruct(world, rules, [unit], next.id);
+    return;
+  }
   // Una granja: el primero que acaba se queda a cultivarla.
   if (rules.buildings?.[building.kind]?.farm) {
     if (!farmTaken(world, building.id)) orderGather(world, rules, [unit], building.id);

@@ -542,8 +542,8 @@ describe('modelo del HUD', () => {
       'construir:muelle',
       'parar',
       'construir:cuartel',
-      '·',
-      '·',
+      'construir:muralla',
+      'construir:puerta',
       '·',
       '·',
       '·',
@@ -558,6 +558,11 @@ describe('modelo del HUD', () => {
     const poor = hudModel(w, CATALOG, rules, 1, [7], onlyStop).commands;
     expect(poor[0]?.enabled).toBe(true);
     expect(poor[1]?.enabled).toBe(false);
+    // Los Sergones, desde la Etapa Serrana (Constructores), pagan la mitad por las murallas.
+    expect(commands[7]).toMatchObject({ id: 'construir:muralla', detail: '4 madera' });
+    w.players[0]!.techs.push('nueva-era', 'etapa-serrana');
+    const builders = hudModel(w, CATALOG, rules, 1, [7], onlyStop).commands;
+    expect(builders[7]).toMatchObject({ id: 'construir:muralla', detail: '2 madera' });
   });
 
   it('colocando un edificio: construir aquí, cancelar y el aviso con el motivo', () => {

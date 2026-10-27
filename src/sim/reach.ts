@@ -70,7 +70,7 @@ function bestSpot(
   penalty: (spot: number) => number,
 ): number {
   const domain = rules.units[unit.kind]?.domain ?? 'land';
-  const grid = navGrid(world, rules, domain);
+  const grid = navGrid(world, rules, domain, unit.owner);
   const zone = zoneAt(grid, unit.x, unit.y);
   let best = -1;
   let bestCost = Infinity;

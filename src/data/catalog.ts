@@ -239,6 +239,10 @@ export const BuildingTypeSchema = z.object({
   age: z.string().min(1).optional(),
   /** Muelle: va en el agua junto a la orilla; lo que admite solo lo dejan los barcos. */
   dock: z.boolean().default(false),
+  /** Se pone en fila, tramo a tramo (la muralla), y quien acaba uno sigue con el de al lado. */
+  line: z.boolean().default(false),
+  /** Puerta: las unidades de su dueño pasan por ella; las demás, no. */
+  gate: z.boolean().default(false),
   /** Vida (acabado); sin ella no se le puede atacar. */
   hp: z.number().positive().max(100000).optional(),
   /** Lo que para de cada tipo de daño (combat.json). */
@@ -366,6 +370,13 @@ const TraitEffectSchema = z.discriminatedUnion('type', [
     })
     .strict(),
   z.object({ type: z.literal('buildingHp'), multiply: z.number().positive().max(5) }).strict(),
+  z
+    .object({
+      type: z.literal('buildCost'),
+      buildings: z.array(z.string().min(1)).min(1),
+      multiply: z.number().positive().max(5),
+    })
+    .strict(),
   z
     .object({
       type: z.literal('regen'),
@@ -682,7 +693,7 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   );
   const ageList = AgeListSchema.parse(data.ages ?? rawAges);
   checkAges(ageList, unitList, buildingList, techList, isResource, raceList);
-  checkRaces(raceList, unitList, ageList, isResource);
+  checkRaces(raceList, unitList, buildingList, ageList, isResource);
   // Un mismo id no puede ser a la vez unidad, edificio, nodo, tecnología o edad: la
   // selección, los retratos y las colas de los edificios los mezclan.
   const kinds = [...unitList, ...buildingList, ...nodeList, ...techList, ...ageList].map(
@@ -786,6 +797,7 @@ function checkAges(
 function checkRaces(
   races: Race[],
   units: UnitType[],
+  buildings: BuildingType[],
   ages: AgeType[],
   isResource: (id: string) => boolean,
 ): void {
@@ -805,6 +817,13 @@ function checkRaces(
             : [];
         if (unknown.length > 0) {
           throw new Error(`${where} es para unidades que no existen: ${unknown.join(', ')}`);
+        }
+        const missing =
+          effect.type === 'buildCost'
+            ? effect.buildings.filter((id) => !buildings.some((b) => b.id === id))
+            : [];
+        if (missing.length > 0) {
+          throw new Error(`${where} es para edificios que no existen: ${missing.join(', ')}`);
         }
       }
     }
@@ -993,6 +1012,8 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(b.farm ? { farm: b.farm } : {}),
           ...(b.age ? { age: b.age } : {}),
           ...(b.dock ? { dock: true } : {}),
+          ...(b.line ? { line: true } : {}),
+          ...(b.gate ? { gate: true } : {}),
           ...(b.hp ? { hp: b.hp } : {}),
           ...(Object.keys(b.armor).length > 0 ? { armor: b.armor } : {}),
           ...(b.classes.length > 0 ? { classes: b.classes } : {}),

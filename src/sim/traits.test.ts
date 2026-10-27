@@ -7,7 +7,14 @@ import type { Rules } from './rules';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
 import { placeBuilding } from './structures';
 import { flatMap } from './terrain';
-import { packFactor, researchCost, researchTime, shieldMax, takeDamage } from './traits';
+import {
+  buildingCost,
+  packFactor,
+  researchCost,
+  researchTime,
+  shieldMax,
+  takeDamage,
+} from './traits';
 import { type Command, createWorld, step, type UnitSpawn, type World } from './world';
 
 /**
@@ -46,6 +53,7 @@ const RULES: Rules = {
       dropSite: [],
       hp: 200,
       buildTime: 10,
+      cost: { madera: 10 },
     },
   },
   techs: {
@@ -79,7 +87,15 @@ const RULES: Rules = {
     },
     {
       id: 'muros',
-      traits: [{ age: 'segunda', effects: [{ type: 'buildingHp', multiply: 1.25 }] }],
+      traits: [
+        {
+          age: 'segunda',
+          effects: [
+            { type: 'buildingHp', multiply: 1.25 },
+            { type: 'buildCost', buildings: ['casa'], multiply: 0.5 },
+          ],
+        },
+      ],
     },
     {
       id: 'lobos',
@@ -223,12 +239,15 @@ describe('características de raza', () => {
     expect(unit(other, 2)!.damage).toBe(30);
   });
 
-  it('constructores: desde la segunda edad, los edificios tienen un 25 % más de vida', () => {
+  it('constructores: desde la segunda edad, edificios con un 25 % más de vida y casas a mitad de precio', () => {
     const world = newWorld('muros');
     const center = world.buildings[0]!;
     expect(buildingMaxHp(RULES, center, world)).toBe(1000);
+    expect(buildingCost(world, RULES, 1, 'casa')).toEqual({ madera: 10 });
     world.players[0]!.techs.push('segunda');
     expect(buildingMaxHp(RULES, center, world)).toBe(1250);
+    expect(buildingCost(world, RULES, 1, 'casa')).toEqual({ madera: 5 });
+    expect(buildingCost(world, RULES, 2, 'casa')).toEqual({ madera: 10 });
     // El daño que no llega a la vida de antes ya no lo tira.
     center.damage = 1100;
     run(world, 1);

@@ -192,4 +192,49 @@ test.describe('edificios y recursos', () => {
     await expect(game).toHaveAttribute('data-buildings', '2', { timeout: 30_000 });
     await expect(resources.getByLabel('Población: 8 de 25')).toBeVisible();
   });
+
+  test('una muralla: dónde empieza, dónde acaba, y los aldeanos hacen los tramos', async ({
+    page,
+  }) => {
+    await startGame(page);
+    const vp = page.viewportSize()!;
+    const touch = !!test.info().project.use.hasTouch;
+    const game = page.locator('#game');
+    const press = async (x: number, y: number) => {
+      if (touch) await page.touchscreen.tap(x, y);
+      else {
+        await page.mouse.move(x, y);
+        await page.mouse.click(x, y);
+      }
+    };
+    await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.6);
+    const villagers = page
+      .getByRole('region', { name: 'Selección' })
+      .getByRole('button', { name: 'Aldeano, 3' });
+    if (touch) await villagers.tap();
+    else await villagers.click();
+    const wall = page.getByRole('toolbar', { name: 'Órdenes' }).getByRole('button', {
+      name: /^Muralla/,
+    });
+    if (touch) await wall.tap();
+    else await wall.click();
+    await expect(game).toHaveAttribute('data-placing', 'muralla');
+
+    // De la casilla (8, 7) a la (9, 8), en diagonal: dos tramos. Con el dedo, un toque
+    // lleva el fantasma y otro encima lo confirma (si ya estaba allí, basta uno).
+    const start = await screenOf(page, 8.5, 7.5, 1);
+    const end = await screenOf(page, 9.5, 8.5, 1);
+    const until = page.getByText(/^Muralla: (toca|clic) donde acaba/);
+    await press(start.x, start.y);
+    if (touch && !(await until.isVisible())) await press(start.x, start.y);
+    await expect(until).toBeVisible();
+    await press(end.x, end.y);
+    if (touch) await press(end.x, end.y);
+    await expect(game).toHaveAttribute('data-placing', '');
+    await expect(game).toHaveAttribute('data-sites', '2');
+    const resources = page.getByRole('status', { name: 'Recursos' });
+    await expect(resources.getByLabel('Madera: 192')).toBeVisible();
+    // Acaban un tramo y siguen con el otro.
+    await expect(game).toHaveAttribute('data-buildings', '3', { timeout: 30_000 });
+  });
 });

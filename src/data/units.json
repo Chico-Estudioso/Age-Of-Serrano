@@ -173,7 +173,7 @@
     "radius": 0.25,
     "sprite": "aldeano",
     "commands": ["parar"],
-    "builds": ["casa", "almacen", "granero", "granja", "muelle", "cuartel"],
+    "builds": ["casa", "almacen", "granero", "granja", "muelle", "cuartel", "muralla", "puerta"],
     "gatherer": {
       "capacity": 10,
       "rates": {
