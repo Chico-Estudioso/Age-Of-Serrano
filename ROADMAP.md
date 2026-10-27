@@ -80,7 +80,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Murallas (edificio de verdad y decoración), mascotas y decoraciones en el editor, y el trigger "cambiar de bando" (hecho el trigger: las unidades, y si se quiere los edificios, de un jugador pasan a otro, por tipo y región)
 - [x] Efectos de sonido y música básicos, con volumen (sintetizados con Web Audio desde `src/data/sounds.json` y `src/data/music.json`, sin archivos; volumen general, de efectos y de música en el menú)
 - [x] Menú de escaramuza contra la IA, con victoria y derrota (Valle, Prueba o un mapa aleatorio del generador con tamaño y semilla; rival fácil, normal, difícil o nadie; se gana por conquista)
-- [x] Simulaciones IA vs IA de equilibrio (`npm run balance`, informe en `docs/balance/informe.md` y conclusiones en `docs/BALANCE.md`; arreglados tres sesgos que daban ventaja a un lado del mapa y la difícil pasa a 3 cuarteles; el equilibrio entre razas, cuando lleguen las razas)
+- [x] Simulaciones IA vs IA de equilibrio (`npm run balance`, informe en `docs/balance/informe.md` y conclusiones en `docs/BALANCE.md`; arreglados tres sesgos que daban ventaja a un lado del mapa y la difícil pasa a 3 cuarteles; y entre las cuatro razas, con las características ajustadas para que ninguna domine)
 
 ## Fase 5: Datos y editor de niveles (escritorio)
 - [x] Formato de misión versionado + esquema + migraciones (amplía el formato de mapa de la Fase 1: versión 2 con autor, IA por jugador, regiones, objetivos y condiciones de derrota; misión de ejemplo)
