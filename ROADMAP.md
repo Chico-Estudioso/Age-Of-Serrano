@@ -126,6 +126,8 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Documentación de usuario en español
 - [ ] Lanzamiento 1.0 (después: solo corrección de errores)
 
+MUY IMPORTANTE. Tendremos una nueva Fase, la Fase 11 en la que mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema de UIS GUIS Y demás ( y si eso algún modelo de personajes )
+
 ## Opcional (solo si hace falta)
 - [ ] Login obligatorio con cuentas que da el autor (Firebase Auth, gratis en Spark) para restringir la URL
 
