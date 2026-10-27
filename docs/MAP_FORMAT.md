@@ -150,6 +150,7 @@ Los que saltan "al pasar a cumplirse algo" (`enterRegion`, `resource`, `variable
 | `victory`, `defeat` | Acaba la partida: gana o pierde quien juega | — |
 | `dialog` | Lanza un diálogo del mapa (sale en pantalla sin parar la partida) | `dialog` |
 | `cinematic` | Pone una cinemática del mapa (la partida se para mientras dura) | `cinematic` |
+| `changeOwner` | Cambia de bando: las unidades del jugador (de un tipo y de una región, o todas) pasan a otro, con las mascotas de los héroes que se pasan; dejan lo que hacían. Con `buildings`, también sus edificios, que devuelven a su dueño de antes lo que tenían en la cola. No se puede pasar a la naturaleza (0), pero sí pasar sus animales a un jugador | `player`, `kind` (opcional), `region` (opcional), `to`, `buildings` (`false` si no se pone) |
 
 Al cargar el mapa se comprueba lo que nombran los triggers (regiones, jugadores, tipos, recursos, variables declaradas, objetivos y otros triggers) y que todo objetivo escondido lo enseñe algún trigger.
 

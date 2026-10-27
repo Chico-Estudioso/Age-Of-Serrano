@@ -376,6 +376,32 @@ describe('triggers en el mapa (versión 3)', () => {
       /tipo desconocido "dragon"/,
     ],
     [
+      'cambiar de bando a la naturaleza',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'changeOwner', player: 2, to: 0 }],
+          },
+        ],
+      },
+      /no se puede pasar al bando de la naturaleza/,
+    ],
+    [
+      'cambiar de bando al mismo jugador',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'changeOwner', player: 2, to: 2, region: 'colina' }],
+          },
+        ],
+      },
+      /cambia de bando al mismo jugador/,
+    ],
+    [
       'trigger desconocido',
       {
         triggers: [

@@ -190,6 +190,67 @@ describe('triggers', () => {
     expect(enemies.every((u) => u.task?.type === 'attack' || u.target !== null)).toBe(true);
   });
 
+  it('cambiar de bando: las unidades (de un tipo y de una región) dejan lo que hacían', () => {
+    const world = newWorld([
+      trigger('traicion', { type: 'time', seconds: 1, repeat: false }, [
+        {
+          type: 'changeOwner',
+          player: 1,
+          kind: 'soldado',
+          region: 'vado',
+          to: 2,
+          buildings: false,
+        },
+      ]),
+    ]);
+    const [far, near] = world.units;
+    run(world, 1, [{ type: 'move', player: 1, units: [near!.id], x: 18.5, y: 18.5 }]);
+    expect(near!.target).not.toBeNull();
+    run(world, SECOND);
+    // El del vado se pasa y se para; el de fuera sigue siendo del jugador.
+    expect(near!.owner).toBe(2);
+    expect(near!.target).toBeNull();
+    expect(far!.owner).toBe(1);
+  });
+
+  it('cambiar de bando con los edificios: la cola vuelve a su dueño de antes, y las mascotas van con su héroe', () => {
+    const rules: Rules = {
+      ...RULES,
+      units: {
+        ...RULES.units,
+        aldeano: { ...RULES.units.aldeano!, cost: { oro: 50 }, trainTime: 10 },
+        heroe: { ...RULES.units.soldado!, id: 'heroe', hero: true, companion: 'perro' },
+        perro: { id: 'perro', speed: 2, sight: 3, radius: 0.25, domain: 'land', follows: 'heroe' },
+      },
+      buildings: {
+        ...RULES.buildings,
+        centro: { ...RULES.buildings!.centro!, trains: ['aldeano'] },
+      },
+    };
+    const world = newWorld([
+      trigger('traicion', { type: 'time', seconds: 1, repeat: false }, [
+        { type: 'changeOwner', player: 1, kind: null, region: null, to: 2, buildings: true },
+      ]),
+    ]);
+    world.players[0]!.resources.oro = 100;
+    spawnUnit(world, rules, { owner: 1, kind: 'heroe', x: 8.5, y: 8.5 });
+    const center = world.buildings[0]!;
+    for (let t = 0; t < SECOND + 1; t++) {
+      step(
+        world,
+        rules,
+        t === 0 ? [{ type: 'train', player: 1, building: center.id, unit: 'aldeano' }] : [],
+      );
+    }
+    expect(world.units.every((u) => u.owner === 2)).toBe(true);
+    expect(world.units.some((u) => u.kind === 'perro')).toBe(true);
+    expect(center.owner).toBe(2);
+    expect(center.queue).toEqual([]);
+    expect(world.players[0]!.resources.oro).toBe(100);
+    // Quien juega se ha quedado sin nada: ha perdido.
+    expect(outcomeFor(world, rules, 1)).toBe('derrota');
+  });
+
   it('al morir una unidad y con condiciones', () => {
     const world = newWorld(
       [
