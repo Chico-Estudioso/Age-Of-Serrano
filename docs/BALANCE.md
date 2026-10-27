@@ -9,15 +9,19 @@ Cómo se equilibra el juego con partidas IA contra IA sin pantalla, qué se ha e
 - Grupos de partidas:
   - espejo normal contra normal en Valle;
   - espejo normal en mapas aleatorios del generador (96 y 64);
-  - difícil contra normal, normal contra fácil y difícil contra fácil, la mitad de las partidas con cada uno en cada lado.
+  - difícil contra normal, normal contra fácil y difícil contra fácil, la mitad de las partidas con cada uno en cada lado;
+  - cada pareja de razas en Valle, normal contra normal, la mitad con cada raza en cada lado.
 - Cada partida dura como mucho 45 minutos de juego; si nadie ha ganado, cuenta como "sin ganador".
 - Opciones (variables de entorno):
   - `BALANCE_GAMES`: partidas por grupo (6);
+  - `BALANCE_RACE_GAMES`: partidas por pareja de razas (6);
   - `BALANCE_MINUTES`: minutos como mucho (45);
+  - `BALANCE_ONLY`: solo los grupos cuyo título lo contenga (por ejemplo, `BALANCE_ONLY=Razas`, unos 5 minutos);
   - `BALANCE_OUT`: dónde escribir el informe.
 - El informe trae:
   - victorias por grupo y por lado;
   - victorias de cada dificultad contra cada otra;
+  - victorias de cada raza contra cada otra;
   - unidades entrenadas y perdidas por tipo;
   - minuto medio de cada edad;
   - una fila por partida.
@@ -54,17 +58,55 @@ Con la IA construyendo igual en los dos lados, la difícil dejó de ganar a la n
 
 ### IA con héroes, habilidades y ahorro (octubre de 2026)
 
-La IA ya entrena héroes, usa sus habilidades y guarda para granjas y casas. En Valle, la difícil llega ahora a la Etapa Serrana hacia el minuto 18, cuando antes no pasaba de la Nueva Era en 15 minutos (se quedaba sin madera para granjas). Los números de abajo son de antes: se vuelven a sacar con el equilibrio de las cuatro razas.
+La IA ya entrena héroes, usa sus habilidades, investiga tecnologías y guarda para granjas y casas. En Valle, la difícil llega a la Etapa Serrana hacia el minuto 14, cuando antes no pasaba de la Nueva Era en 15 minutos (se quedaba sin madera para granjas). Con todo eso, la difícil empezó a perder contra la normal: ahorraba 1800 de comida y oro para el Futuro Arcano, que aún solo trae tecnologías, y se quedaba sin ejército. Ahora se queda en la Etapa Serrana, como la normal, y vuelve a ganarle.
+
+## Las cuatro razas (octubre de 2026)
+
+Cada pareja de razas en Valle, normal contra normal, 6 partidas por pareja (3 con cada raza en cada lado). Las tropas son iguales en las cuatro razas (de momento con los números de las de los Sergones), así que lo que cambia son las características y los héroes.
+
+**Con los números del diseño**, los Sevix ganaban 9 partidas y perdían 1, y los Sergones ganaban 1 y perdían 9:
+
+- Oficio no le servía de nada a la IA, que no investigaba tecnologías. Aunque las investigue, una característica de economía pesa menos en las peleas que las otras tres, que funcionan desde el primer minuto.
+- Los escudos de los Sevix se recargaban enteros entre pelea y pelea. Sus tropas duraban el doble: llegaban a tener 24 militares a la vez y los Sergones 12, entrenando más o menos lo mismo.
+- El Yeti (480 de vida y 16 de daño), el primer héroe de los Sevix, era mucho más fuerte que los primeros de las otras razas.
+
+**Cambios**, probados de uno en uno con `BALANCE_ONLY=Razas`:
+
+| Característica | Antes | Ahora |
+|---|---|---|
+| Oficio (Sergones) | tecnologías un 20 % más baratas y rápidas | tecnologías y avances de edad a mitad de precio y de tiempo |
+| Constructores (Sergones) | edificios +25 % de vida | +50 % |
+| Manada (Lohloboh) | +5 % por unidad cerca, hasta +25 % | +6 %, hasta +30 % |
+| Cosecha de almas (Querberos) | 5 de oro | 3 de oro |
+| Escudos (Sevix) | 25 % de la vida; espera 5 s, se recarga en 2 s | 12 %; espera 10 s, se recarga en 8 s |
+| Yeti (héroe Sevix) | 480 de vida, 16 de daño | 400 de vida, 14 de daño |
+
+**Resultado** (las partidas sin ganador no cuentan):
+
+| Raza | Victorias | Derrotas |
+|---|---|---|
+| Lohloboh | 7 | 5 |
+| Querberos | 4 | 2 |
+| Sergones | 3 | 5 |
+| Sevix | 4 | 6 |
+
+18 de las 36 partidas acaban sin ganador; los Sergones contra los Querberos, las 6 (con los edificios de los Sergones más duros, nadie derriba al otro). Ninguna raza domina, pero con 6 partidas por pareja una diferencia de 2 victorias es ruido.
+
+**Lo que queda abierto:**
+
+- El jugador 1 gana más en Valle entre razas (13 contra 5), aunque cada raza juega la mitad de las veces en cada lado. En el espejo normal de Valle no pasa.
+- Cuando cada raza tenga sus tropas propias (no las de los Sergones), habrá que repetir todo esto.
 
 ### Números de la última tanda
 
 | | Resultado |
 |---|---|
-| Difícil contra normal | 4 victorias, 0 derrotas, 2 sin ganador |
+| Difícil contra normal | 5 victorias, 1 derrota |
 | Difícil contra fácil | 3 victorias, 0 derrotas |
 | Normal contra fácil | 6 victorias, 0 derrotas |
-| Espejo normal (Valle y aleatorios) | 2 y 4 victorias por lado, 6 sin ganador |
-| Edad Nueva Era | minuto 6 (fácil), 6,8 (normal) y 7,3 (difícil) |
-| Etapa Serrana | minuto 20,3 (normal) y 25,3 (difícil) |
+| Espejo normal (Valle y aleatorios) | 4 y 3 victorias por lado, 5 sin ganador |
+| Entre razas (normal contra normal, Valle) | Lohloboh 7-5, Querberos 4-2, Sergones 3-5, Sevix 4-6; 18 de 36 sin ganador |
+| Edad Nueva Era | minuto 4,1 (fácil), 6 (normal) y 5,8 (difícil) |
+| Etapa Serrana | minuto 14,8 (normal) y 13,5 (difícil) |
 
 El resto, en [`docs/balance/informe.md`](balance/informe.md).

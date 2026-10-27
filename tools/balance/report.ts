@@ -66,6 +66,35 @@ export function balanceReport(
     );
   }
 
+  out.push('', '## Por raza', '');
+  out.push(
+    'Victorias de cada raza contra cada otra, en las partidas entre razas distintas (las partidas sin ganador no cuentan).',
+    '',
+  );
+  out.push('| Raza | Contra | Partidas | Victorias | Derrotas |', '|---|---|---|---|---|');
+  const races = new Map<string, { games: number; wins: number; losses: number }>();
+  for (const r of all) {
+    const [a, b] = Object.entries(r.players);
+    if (!a || !b || a[1].race === b[1].race) continue;
+    for (const [me, them] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      const key = `${me[1].race}|${them[1].race}`;
+      const row = races.get(key) ?? { games: 0, wins: 0, losses: 0 };
+      row.games++;
+      if (r.winner === Number(me[0])) row.wins++;
+      if (r.winner === Number(them[0])) row.losses++;
+      races.set(key, row);
+    }
+  }
+  for (const [key, row] of [...races].sort()) {
+    const [me, them] = key.split('|') as [string, string];
+    out.push(
+      `| ${names[me] ?? me} | ${names[them] ?? them} | ${row.games} | ${row.wins} | ${row.losses} |`,
+    );
+  }
+
   out.push('', '## Unidades', '');
   out.push(
     'Entrenadas y perdidas en todas las partidas, por tipo. "Pérdidas por entrenada" cerca de 1 es que casi todas acaban muertas.',

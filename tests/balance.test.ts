@@ -19,6 +19,7 @@ describe('simulaciones de equilibrio', () => {
     expect(result.winner).toBeNull();
     expect(result.minutes).toBe(3);
     expect(result.players[1]?.difficulty).toBe('normal');
+    expect(result.players[1]?.race).toBe('sergones');
     expect(result.players[1]?.trained.aldeano).toBeGreaterThan(0);
     expect(result.players[2]?.peakVillagers).toBeGreaterThanOrEqual(3);
     expect(playMatch(setup, rules)).toEqual(result);
@@ -34,6 +35,28 @@ describe('simulaciones de equilibrio', () => {
     );
     expect(result.winner).toBe(1);
     expect(result.minutes).toBeLessThan(0.1);
+  });
+
+  it('cada jugador juega con la raza que se le dé, y el informe las compara', () => {
+    const result = playMatch(
+      {
+        label: 'Prueba entre razas',
+        map: prueba,
+        ai: { 1: 'normal', 2: 'normal' },
+        races: { 1: 'lohloboh', 2: 'sevix' },
+        seed: 1,
+        maxMinutes: 2,
+      },
+      rules,
+    );
+    expect(result.players[1]?.race).toBe('lohloboh');
+    expect(result.players[2]?.race).toBe('sevix');
+    const report = balanceReport([{ title: 'Razas', results: [result] }], {
+      lohloboh: 'Lohloboh',
+      sevix: 'Sevix',
+    });
+    expect(report).toContain('| Lohloboh | Sevix | 1 | 0 | 0 |');
+    expect(report).toContain('| Sevix | Lohloboh | 1 | 0 | 0 |');
   });
 
   it('el informe resume los grupos, las dificultades, las unidades y cada partida', () => {

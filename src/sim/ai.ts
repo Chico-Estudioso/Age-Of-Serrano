@@ -10,7 +10,7 @@ import type { AbilityRules, BuildingRules, Rules } from './rules';
 import { isHidden } from './status';
 import { buildingFootprint, footprintCenter, nodeFootprint, occupancy } from './structures';
 import { currentAge, nextAge, reachedAge } from './techs';
-import { unitAbilities } from './traits';
+import { researchCost, unitAbilities } from './traits';
 import type { Building, Command, Player, Point, Unit, World } from './world';
 
 /**
@@ -46,6 +46,8 @@ interface Settings {
   armyCap: number;
   /** Héroes que entrena como mucho: uno por cada edad a la que ha avanzado, hasta este. */
   heroes: number;
+  /** ¿Investiga tecnologías (cuando ya tiene sus aldeanos de la edad)? */
+  techs: boolean;
 }
 
 const MINUTE = 20 * 60;
@@ -61,6 +63,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     barracks: 1,
     armyCap: 10,
     heroes: 0,
+    techs: false,
   },
   normal: {
     period: 30,
@@ -72,17 +75,19 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     barracks: 1,
     armyCap: 24,
     heroes: 1,
+    techs: true,
   },
   dificil: {
     period: 20,
     villagers: 26,
     attackArmy: 14,
     firstAttack: 5 * MINUTE,
-    maxAge: 3,
+    maxAge: 2,
     ageVillagers: 16,
     barracks: 3,
     armyCap: 40,
-    heroes: 3,
+    heroes: 2,
+    techs: true,
   },
 };
 
@@ -180,6 +185,7 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
   advanceAge(plan);
   trainVillagers(plan);
   build(plan);
+  research(plan);
   trainArmy(plan);
   gather(plan);
   return plan.out;
@@ -527,6 +533,27 @@ function trainHeroes(plan: Plan): void {
     plan.out.push({ type: 'train', player: player.id, building: center.id, unit: kind });
   } else if (problem === 'faltan recursos') {
     save(plan, rules.units[kind]?.cost ?? {});
+  }
+}
+
+/**
+ * Tecnologías (no las edades, que van aparte): en cada edificio que no tenga ya
+ * una en la cola, la primera de la lista que pueda investigar y pagar.
+ */
+function research(plan: Plan): void {
+  const { world, rules, player, settings } = plan;
+  if (!settings.techs || plan.villagers.length < settings.ageVillagers) return;
+  const ages = new Set((rules.ages ?? []).map((a) => a.id));
+  const techs = Object.values(rules.techs ?? {}).filter((t) => !ages.has(t.id));
+  for (const b of plan.buildings) {
+    if (!b.built || b.queue.some((k) => rules.techs?.[k])) continue;
+    const tech = techs.find(
+      (t) =>
+        t.building === b.kind &&
+        affordable(plan, researchCost(world, rules, player.id, t.id)) &&
+        researchProblem(world, rules, player.id, b, t.id) === null,
+    );
+    if (tech) plan.out.push({ type: 'research', player: player.id, building: b.id, tech: tech.id });
   }
 }
 

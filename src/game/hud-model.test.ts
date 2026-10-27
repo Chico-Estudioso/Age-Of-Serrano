@@ -100,11 +100,11 @@ describe('modelo del HUD', () => {
     const barracks = w.buildings.at(-1)!.id;
     w.players[0]!.techs.push('nueva-era');
     const model = hudModel(w, CATALOG, rules, 1, [barracks], onlyStop);
-    // Con el 20 % menos de coste y de tiempo de los Sergones (Oficio).
+    // A mitad de coste y de tiempo, por el Oficio de los Sergones.
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       name: 'Equipo de bronce',
-      help: 'investigar (40 oro y 80 comida, 32 s): ataque +10 %, armadura +5 % y equipo de bronce (soldado, lancero y jinete)',
+      help: 'investigar (25 oro y 50 comida, 20 s): ataque +10 %, armadura +5 % y equipo de bronce (soldado, lancero y jinete)',
     });
   });
 
@@ -320,21 +320,21 @@ describe('modelo del HUD', () => {
     );
     expect(early.commands[4]).toMatchObject({
       enabled: false,
-      help: 'investigar (40 madera y 80 comida, 20 s): recoger madera +15 %; disponible desde la edad Nueva Era',
+      help: 'investigar (25 madera y 50 comida, 12,5 s): recoger madera +15 %; disponible desde la edad Nueva Era',
     });
     w.players[0]!.techs.push('nueva-era');
     const model = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       name: 'Hacha de doble filo',
-      help: 'investigar (40 madera y 80 comida, 20 s): recoger madera +15 %',
-      detail: '40 madera y 80 comida',
+      help: 'investigar (25 madera y 50 comida, 12,5 s): recoger madera +15 %',
+      detail: '25 madera y 50 comida',
       enabled: true,
     });
     expect(model.commands[5]).toMatchObject({
       key: 'S',
       enabled: false,
-      help: 'investigar (80 madera y 120 comida, 28 s): recoger madera +15 %; antes hace falta Hacha de doble filo; disponible desde la edad Etapa Serrana',
+      help: 'investigar (50 madera y 75 comida, 17,5 s): recoger madera +15 %; antes hace falta Hacha de doble filo; disponible desde la edad Etapa Serrana',
     });
     // Investigada, su botón desaparece (las demás no se mueven) y la siguiente ya se puede.
     w.players[0]!.techs.push('hacha-doble', 'etapa-serrana');
@@ -351,7 +351,7 @@ describe('modelo del HUD', () => {
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       id: 'investigar:carretilla',
-      help: 'investigar (40 madera y 140 comida, 36 s): velocidad +10 % y carga +3 (aldeano)',
+      help: 'investigar (25 madera y 88 comida, 22,5 s): velocidad +10 % y carga +3 (aldeano)',
     });
     const center = w.buildings[0]!;
     center.queue = ['carretilla', 'aldeano'];
@@ -362,7 +362,7 @@ describe('modelo del HUD', () => {
         kind: 'carretilla',
         name: 'Carretilla',
         icon: 'art/iconos/poblacion.png',
-        progress: 0.2,
+        progress: 0.4,
         waiting: false,
       },
       { kind: 'aldeano', name: 'Aldeano', progress: 0, waiting: false },
@@ -380,24 +380,26 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (400 comida, 60 s): llegan Pistolero, Jinete, Galera, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
+      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
     w.buildings[0]!.queue = ['nueva-era'];
     expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[3]?.enabled).toBe(false);
-    // La cola va según los 60 s del avance (antes se llenaba en un segundo).
-    w.buildings[0]!.progress = 30;
+    // La cola va según los 30 s del avance (antes se llenaba en un segundo).
+    w.buildings[0]!.progress = 15;
     const advancing = hudModel(w, CATALOG, rules, 1, [5], onlyStop).selection;
     expect(advancing.type === 'single' && advancing.queue?.[0]?.progress).toBe(0.5);
     w.buildings[0]!.progress = 0;
     w.buildings[0]!.queue = [];
     w.players[0]!.techs.push('nueva-era');
+    // Sin el oro que pide, la R sale desactivada.
+    w.players[0]!.resources.oro = 50;
     const later = hudModel(w, CATALOG, rules, 1, [5], onlyStop);
     expect(later.age).toBe('Nueva Era');
     expect(later.commands[3]).toMatchObject({
       id: 'investigar:etapa-serrana',
-      help: 'avanzar de edad (200 oro y 800 comida, 90 s): llegan Sierra de arco y Equipo de plata',
+      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Sierra de arco y Equipo de plata',
       enabled: false,
     });
     w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');
@@ -628,22 +630,21 @@ describe('modelo del HUD', () => {
       rules,
     );
     placeBuilding(w, rules, { owner: 3, kind: 'casa', x: 5, y: 5 });
-    // Los Sevix llevan un escudo de la cuarta parte de su vida.
+    // Los Sevix llevan un escudo del 12 % de su vida (60): 7,2, que se enseña hacia arriba.
     const alien = w.units[1]!;
     alien.shieldLost = 5;
-    const shield = (rules.units.sixseven!.hp ?? 0) / 4;
     const stats = (id: number) => {
       const view = hudModel(w, CATALOG, rules, 1, [id], onlyStop).selection;
       return view.type === 'single' ? view.stats : [];
     };
-    expect(stats(alien.id)[1]).toEqual({ label: 'Escudo', value: `${shield - 5}/${shield}` });
+    expect(stats(alien.id)[1]).toEqual({ label: 'Escudo', value: '3/8' });
     expect(stats(1).some((s) => s.label === 'Escudo')).toBe(false);
-    // Los Sergones, desde la Etapa Serrana, tienen los edificios con un 25 % más de vida.
+    // Los Sergones, desde la Etapa Serrana, tienen los edificios con un 50 % más de vida.
     const house = w.buildings[0]!;
     const hp = rules.buildings!.casa!.hp!;
     expect(stats(house.id)[0]).toEqual({ label: 'Vida', value: `${hp}/${hp}` });
     w.players[2]!.techs.push('nueva-era', 'etapa-serrana');
-    expect(stats(house.id)[0]).toEqual({ label: 'Vida', value: `${hp * 1.25}/${hp * 1.25}` });
+    expect(stats(house.id)[0]).toEqual({ label: 'Vida', value: `${hp * 1.5}/${hp * 1.5}` });
     // El aldeano de los Querberos puede sacrificarse desde la Etapa Serrana, en la Q.
     const before = hudModel(w, CATALOG, rules, 1, [1], onlyStop).commands;
     expect(before.some((c) => c?.id === 'habilidad:sacrificio')).toBe(false);

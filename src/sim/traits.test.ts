@@ -138,12 +138,12 @@ const unit = (world: World, id: number) => world.units.find((u) => u.id === id);
 const research = (tech: string): Command => ({ type: 'research', player: 1, building: 1, tech });
 
 describe('características de raza', () => {
-  it('oficio: las tecnologías cuestan y tardan un 20 % menos, pero las edades no', () => {
+  it('oficio: las tecnologías y los avances de edad cuestan y tardan un 20 % menos', () => {
     const world = newWorld('oficio');
     expect(researchCost(world, RULES, 1, 'mejora')).toEqual({ comida: 80 });
     expect(researchTime(world, RULES, 1, 'mejora')).toBe(8);
-    expect(researchCost(world, RULES, 1, 'segunda')).toEqual({ comida: 100 });
-    expect(researchTime(world, RULES, 1, 'segunda')).toBe(10);
+    expect(researchCost(world, RULES, 1, 'segunda')).toEqual({ comida: 80 });
+    expect(researchTime(world, RULES, 1, 'segunda')).toBe(8);
     // Los demás pagan lo de siempre.
     expect(researchCost(world, RULES, 2, 'mejora')).toEqual({ comida: 100 });
     run(world, 1, [research('mejora')]);
@@ -152,6 +152,7 @@ describe('características de raza', () => {
     expect(world.players[0]!.techs).toContain('mejora');
     // Al cancelar, se devuelve lo que se pagó.
     run(world, 1, [research('segunda')]);
+    expect(world.players[0]!.resources.comida).toBe(340);
     run(world, 1, [{ type: 'cancelTrain', player: 1, building: 1, index: 0 }]);
     expect(world.players[0]!.resources.comida).toBe(420);
   });

@@ -13,6 +13,8 @@ export interface MatchSetup {
   map: unknown;
   /** Dificultad de cada jugador del mapa, por id. */
   ai: Readonly<Record<number, Difficulty>>;
+  /** Raza de cada jugador, por id; sin ella, la que diga el mapa. */
+  races?: Readonly<Record<number, string>>;
   /** Semilla del azar de la partida. */
   seed: number;
   /** Minutos de juego como mucho: si nadie ha ganado, empate. */
@@ -22,6 +24,7 @@ export interface MatchSetup {
 /** Lo que hizo cada jugador en una partida. */
 export interface PlayerStats {
   difficulty: Difficulty | null;
+  race: string;
   /** Unidades entrenadas por tipo (las del principio no cuentan). */
   trained: Record<string, number>;
   /** Unidades que ha perdido, por tipo. */
@@ -65,13 +68,18 @@ function isVillager(rules: Rules, kind: string): boolean {
 /** Juega una partida IA contra IA sin pantalla y cuenta lo que pasa en ella. */
 export function playMatch(setup: MatchSetup, rules: Rules): MatchResult {
   const options = mapToWorldOptions(parseMap(setup.map), setup.seed);
-  options.players = options.players.map((p) => ({ ...p, ai: setup.ai[p.id] ?? null }));
+  options.players = options.players.map((p) => ({
+    ...p,
+    ai: setup.ai[p.id] ?? null,
+    race: setup.races?.[p.id] ?? p.race,
+  }));
   const world = createWorld(options, rules);
   const ids = world.players.map((p) => p.id);
   const players: Record<number, PlayerStats> = {};
   for (const p of world.players) {
     players[p.id] = {
       difficulty: p.ai,
+      race: p.race,
       trained: {},
       lost: {},
       buildingsLost: 0,

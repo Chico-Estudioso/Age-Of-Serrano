@@ -6,23 +6,23 @@
     "traits": [
       {
         "name": "Oficio",
-        "help": "Sus tecnologías cuestan un 20 % menos y se investigan un 20 % más rápido.",
+        "help": "Sus tecnologías y sus avances de edad cuestan la mitad y se investigan el doble de rápido.",
         "effects": [
           {
             "type": "research",
-            "cost": 0.8,
-            "time": 0.8
+            "cost": 0.5,
+            "time": 0.5
           }
         ]
       },
       {
         "name": "Constructores",
         "age": "etapa-serrana",
-        "help": "Sus edificios tienen un 25 % más de vida.",
+        "help": "Sus edificios tienen un 50 % más de vida.",
         "effects": [
           {
             "type": "buildingHp",
-            "multiply": 1.25
+            "multiply": 1.5
           }
         ]
       }
@@ -35,12 +35,12 @@
     "traits": [
       {
         "name": "Manada",
-        "help": "Cada unidad pega un 5 % más por cada otra suya a 3 casillas o menos, hasta un 25 % más.",
+        "help": "Cada unidad pega un 6 % más por cada otra suya a 3 casillas o menos, hasta un 30 % más.",
         "effects": [
           {
             "type": "pack",
-            "per": 0.05,
-            "max": 0.25,
+            "per": 0.06,
+            "max": 0.3,
             "radius": 3
           }
         ]
@@ -66,12 +66,12 @@
     "traits": [
       {
         "name": "Cosecha de almas",
-        "help": "Cada enemigo que muere a 5 casillas o menos de una de sus unidades les da 5 de oro.",
+        "help": "Cada enemigo que muere a 5 casillas o menos de una de sus unidades les da 3 de oro.",
         "effects": [
           {
             "type": "souls",
             "resource": "oro",
-            "amount": 5,
+            "amount": 3,
             "radius": 5
           }
         ]
@@ -114,13 +114,13 @@
     "traits": [
       {
         "name": "Escudos",
-        "help": "Cada unidad lleva, además de su vida, un escudo de la cuarta parte de ella, que se lleva el daño primero y se recarga solo si no le pegan en 5 segundos.",
+        "help": "Cada unidad lleva, además de su vida, un escudo del 12 % de ella, que se lleva el daño primero y se recarga solo si no le pegan en 10 segundos.",
         "effects": [
           {
             "type": "shield",
-            "fraction": 0.25,
-            "delay": 5,
-            "recharge": 2
+            "fraction": 0.12,
+            "delay": 10,
+            "recharge": 8
           }
         ]
       },

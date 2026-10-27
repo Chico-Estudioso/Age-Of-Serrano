@@ -31,12 +31,7 @@ function traitOf<T extends TraitEffect['type']>(
   );
 }
 
-/** ¿Es un avance de edad? (las características de investigar no los tocan) */
-function isAge(rules: Rules, tech: string): boolean {
-  return rules.ages?.some((a) => a.id === tech) ?? false;
-}
-
-/** Lo que le cuesta a un jugador una tecnología (con su raza). */
+/** Lo que le cuesta a un jugador una tecnología o un avance de edad (con su raza). */
 export function researchCost(
   world: World,
   rules: Rules,
@@ -44,7 +39,7 @@ export function researchCost(
   tech: string,
 ): Readonly<Record<string, number>> {
   const cost = rules.techs?.[tech]?.cost ?? {};
-  const research = isAge(rules, tech) ? undefined : traitOf(world, rules, owner, 'research');
+  const research = traitOf(world, rules, owner, 'research');
   if (!research) return cost;
   return Object.fromEntries(
     Object.entries(cost).map(([resource, amount]) => [
@@ -54,10 +49,10 @@ export function researchCost(
   );
 }
 
-/** Segundos que le tarda a un jugador una tecnología (con su raza). */
+/** Segundos que le tarda a un jugador una tecnología o un avance de edad (con su raza). */
 export function researchTime(world: World, rules: Rules, owner: number, tech: string): number {
   const time = rules.techs?.[tech]?.researchTime ?? 0;
-  const research = isAge(rules, tech) ? undefined : traitOf(world, rules, owner, 'research');
+  const research = traitOf(world, rules, owner, 'research');
   return research ? time * research.time : time;
 }
 

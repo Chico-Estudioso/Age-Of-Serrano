@@ -67,12 +67,12 @@ test.describe('táctil', () => {
     await expect(resources.getByLabel('Comida: 200')).toBeVisible();
     await expect(help).toBeHidden({ timeout: 5000 });
 
-    // También lo que aún no se puede: dice por qué.
-    const age = toolbar.getByRole('button', { name: /Nueva Era/ });
-    await expect(age).toBeDisabled();
-    await finger(age, 'down');
+    // También lo que aún no se puede (la Carretilla pide la Nueva Era): dice por qué.
+    const cart = toolbar.getByRole('button', { name: /Carretilla/ });
+    await expect(cart).toBeDisabled();
+    await finger(cart, 'down');
     await expect(help).toContainText('todavía no disponible');
-    await finger(age, 'up');
+    await finger(cart, 'up');
 
     // Y un toque corto sigue pulsando.
     if (test.info().project.use.hasTouch) await villager.tap();
