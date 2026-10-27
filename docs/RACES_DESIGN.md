@@ -33,14 +33,16 @@ Ordena lo que el autor ha puesto en `docs/FAMILY_EASTER_EGGS.md` (héroes, tropa
 
 Una tercera, con la cuarta edad, queda abierta.
 
-**Hecho** (`src/data/races.json`, `traits`): las ocho, con los números de las tablas. Lo que cambia de la propuesta, hasta que haya lo que falta:
+**Hecho** (`src/data/races.json`, `traits`): las ocho. Los números de las tablas se cambiaron con las simulaciones IA contra IA (`docs/BALANCE.md`, "Las cuatro razas"); estos son los de ahora:
 
-- **Escudos:** el escudo va además de la vida (la cuarta parte de ella), se lleva el daño primero y, tras 5 s sin golpes, se recarga entero en 2 s. Se ve en el panel ("Escudo") y en una franja azul bajo la barra de vida.
-- **Constructores:** de momento, solo la vida de los edificios; lo de las murallas, cuando lleguen las murallas.
+- **Oficio:** las tecnologías y los avances de edad, a mitad de precio y de tiempo.
+- **Constructores:** los edificios, un 50 % más de vida. Lo de las murallas, cuando lleguen las murallas.
+- **Manada:** un 6 % más por cada otra unidad suya a 3 casillas o menos, hasta un 30 %.
 - **Regeneración:** 1 de vida por segundo, tras 5 s sin golpes.
+- **Cosecha de almas:** 3 de oro por cada enemigo que muere a 5 casillas o menos de una suya.
 - **Sacrificio:** aún no hay templo, así que el aldeano se sacrifica donde esté (botón en la Q): cura 60 de vida a los suyos a 4 casillas o menos.
+- **Escudos:** un escudo del 12 % de la vida, además de ella, que se lleva el daño primero; tras 10 s sin golpes se recarga entero en 8 s. Se ve en el panel ("Escudo") y en una franja azul bajo la barra de vida.
 - **Teletransporte:** los cimientos avanzan solos como con medio aldeano; si además hay aldeanos, se suma.
-- **Oficio:** no abarata ni acelera los avances de edad, solo las tecnologías.
 
 ## 3. Tropas de cada raza
 
@@ -191,5 +193,5 @@ Niveles y experiencia de los héroes, objetos e inventario, más de cuatro héro
 6. **Características de raza**, la segunda desde la Etapa Serrana. Hecho.
 7. **Lohloboh:** tropas, héroes y Cerbero por datos, con su arte. La IA juega con cualquier raza. Hecho: la IA juega con cualquier raza, entrena sus héroes y usa las habilidades (también el Sacrificio). Falta el arte, que pide Blender.
 8. **Murallas** (edificio y decoración), **mascotas y decoraciones** en el editor, y el trigger **"cambiar de bando"**. Hecho el trigger (`changeOwner`), totalmente libre en el editor.
-9. **Querberos y Sevix** (Fase 8), con su arte, y el equilibrio de las cuatro razas.
+9. **Querberos y Sevix** (Fase 8), con su arte, y el equilibrio de las cuatro razas. Hecho el equilibrio de las características (y la IA investiga tecnologías); falta el arte.
 10. **Personajes del respeto**, con la aldea (Fase 9).

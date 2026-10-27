@@ -96,6 +96,17 @@ describe('IA: héroes y habilidades', () => {
     expect(new Set(heroes.map((u) => u.kind)).size).toBe(heroes.length);
   }, 60_000);
 
+  it('en normal investiga tecnologías (no solo las edades); en fácil, no', () => {
+    const techs = (difficulty: Difficulty) => {
+      const world = game(prueba, { 2: difficulty });
+      play(world, 12 * MINUTE);
+      const ages = new Set(CATALOG.ages.map((a) => a.id));
+      return world.players[1]!.techs.filter((t) => !ages.has(t));
+    };
+    expect(techs('normal').length).toBeGreaterThan(0);
+    expect(techs('facil')).toEqual([]);
+  }, 60_000);
+
   it('en fácil no entrena héroes', () => {
     const world = game(prueba, { 2: 'facil' });
     play(world, 12 * MINUTE);

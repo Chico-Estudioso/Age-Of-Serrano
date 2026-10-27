@@ -398,8 +398,8 @@ describe('Controller', () => {
       session.advance(50);
       const center = session.world.buildings.find((b) => b.id === 6)!;
       expect(center.queue).toEqual(['carretilla']);
-      // 175 de comida, con el 20 % menos de los Sergones (Oficio).
-      expect(session.world.players[0]!.resources.comida).toBe(food - 140);
+      // 175 de comida, a mitad de precio por el Oficio de los Sergones.
+      expect(session.world.players[0]!.resources.comida).toBe(food - 88);
       controller.cancelTrain(0);
       session.advance(50);
       expect(center.queue).toEqual([]);

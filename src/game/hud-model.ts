@@ -555,7 +555,9 @@ function ageButton(
   const next = nextAge(world, rules, viewer);
   const age = catalog.ages.find((a) => a.id === next);
   if (!age || age.building !== building.kind) return null;
-  const cost = costText(age.cost ?? {}, catalog);
+  // Con lo que cambia su raza (los Sergones, a mitad de precio y de tiempo).
+  const price = researchCost(world, rules, viewer, age.id);
+  const cost = costText(price, catalog);
   const race = world.players.find((p) => p.id === viewer)?.race ?? '';
   const unlocks = [
     // Las unidades que se entrenan en algún edificio, de su raza.
@@ -573,9 +575,9 @@ function ageButton(
   return {
     id: `${RESEARCH_PREFIX}${age.id}`,
     name: age.name,
-    help: `avanzar de edad (${cost}, ${decimal.format(age.researchTime ?? 0)} s)${list ? `: llegan ${list}` : ''}`,
+    help: `avanzar de edad (${cost}, ${decimal.format(researchTime(world, rules, viewer, age.id))} s)${list ? `: llegan ${list}` : ''}`,
     detail: cost,
-    costs: costViews(age.cost ?? {}, catalog),
+    costs: costViews(price, catalog),
     enabled: researchProblem(world, rules, viewer, building, age.id) === null,
   };
 }
