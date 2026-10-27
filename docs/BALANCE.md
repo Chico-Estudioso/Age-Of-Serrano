@@ -52,6 +52,10 @@ Con la IA construyendo igual en los dos lados, la difícil dejó de ganar a la n
 - **Pocos soldados:** la IA entrena muchos lanceros y arqueros y pocos soldados (unos 300 contra 1600 y 1800), que son lo único que derriba edificios bien (un lancero hace 0,67 de daño por segundo al centro urbano, un soldado 2,8). No es por el oro: el informe de recursos no muestra que le falte.
 - **Valores provisionales:** las unidades son humanas y provisionales. El equilibrio de verdad será entre razas (Sergones y Lohloboh), cuando el autor las defina.
 
+### IA con héroes, habilidades y ahorro (octubre de 2026)
+
+La IA ya entrena héroes, usa sus habilidades y guarda para granjas y casas. En Valle, la difícil llega ahora a la Etapa Serrana hacia el minuto 18, cuando antes no pasaba de la Nueva Era en 15 minutos (se quedaba sin madera para granjas). Los números de abajo son de antes: se vuelven a sacar con el equilibrio de las cuatro razas.
+
 ### Números de la última tanda
 
 | | Resultado |

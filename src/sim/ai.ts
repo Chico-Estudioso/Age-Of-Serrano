@@ -1,12 +1,16 @@
+import { abilityProblem } from './abilities';
+import { unitMaxHp } from './combat';
 import { buildProblem } from './construction';
 import { canAfford, populationCap, populationUsed } from './economy';
 import { farmTaken } from './gathering';
 import { isDefeated } from './outcome';
 import { MAX_QUEUE, raceTrains, researchProblem, trainable, trainProblem } from './production';
 import { distance, distanceToFootprint } from './reach';
-import type { BuildingRules, Rules } from './rules';
+import type { AbilityRules, BuildingRules, Rules } from './rules';
+import { isHidden } from './status';
 import { buildingFootprint, footprintCenter, nodeFootprint, occupancy } from './structures';
 import { currentAge, nextAge, reachedAge } from './techs';
+import { unitAbilities } from './traits';
 import type { Building, Command, Player, Point, Unit, World } from './world';
 
 /**
@@ -17,6 +21,7 @@ import type { Building, Command, Player, Point, Unit, World } from './world';
  * Todo sale de los datos, sin nombres de unidades: el "aldeano" es la unidad que
  * recoge y construye, el "centro" el edificio que lo entrena, la "casa" el que da
  * población, el "cuartel" el que entrena militares y la "granja" la que tiene `farm`.
+ * Los héroes son los que tienen `hero`, y sus habilidades las usa mirando sus efectos.
  */
 
 export type Difficulty = 'facil' | 'normal' | 'dificil';
@@ -39,6 +44,8 @@ interface Settings {
   barracks: number;
   /** Militares que tiene como mucho. */
   armyCap: number;
+  /** Héroes que entrena como mucho: uno por cada edad a la que ha avanzado, hasta este. */
+  heroes: number;
 }
 
 const MINUTE = 20 * 60;
@@ -53,6 +60,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     ageVillagers: 10,
     barracks: 1,
     armyCap: 10,
+    heroes: 0,
   },
   normal: {
     period: 30,
@@ -63,6 +71,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     ageVillagers: 14,
     barracks: 1,
     armyCap: 24,
+    heroes: 1,
   },
   dificil: {
     period: 20,
@@ -73,6 +82,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     ageVillagers: 16,
     barracks: 3,
     armyCap: 40,
+    heroes: 3,
   },
 };
 
@@ -92,6 +102,12 @@ const HOME_RADIUS = 16;
 const HOUSING_MARGIN = 4;
 /** Hasta dónde busca sitio para un edificio alrededor de su centro (casillas). */
 const SPOT_RANGE = 14;
+/** Una unidad está peleando si tiene enemigos a esta distancia (casillas). */
+const FIGHT_RADIUS = 6;
+/** Parte de la vida que le tiene que faltar a un aliado para curarlo. */
+const HURT = 0.25;
+/** Vida que tienen que necesitar los de alrededor para que un aldeano se sacrifique. */
+const SACRIFICE_WORTH = 150;
 
 /** Las órdenes de los jugadores de la IA en este tick (cada uno piensa cada cierto tiempo). */
 export function aiCommands(world: World, rules: Rules): Command[] {
@@ -157,8 +173,10 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
     villagerKind,
     reserve: {},
   };
+  useAbilities(plan);
   defend(plan);
   attack(plan);
+  trainHeroes(plan);
   advanceAge(plan);
   trainVillagers(plan);
   build(plan);
@@ -302,7 +320,7 @@ function advanceAge(plan: Plan): void {
   if (problem === null) {
     plan.out.push({ type: 'research', player: player.id, building: center.id, tech: next });
   } else if (problem === 'faltan recursos') {
-    plan.reserve = rules.techs?.[next]?.cost ?? {};
+    save(plan, rules.techs?.[next]?.cost ?? {});
   }
 }
 
@@ -341,7 +359,7 @@ function build(plan: Plan): void {
   const used = populationUsed(world, rules, player.id);
   const max = rules.economy?.maxPopulation ?? Infinity;
   if (house && cap - used < HOUSING_MARGIN && cap < max && !pending(house)) {
-    placeAndBuild(plan, house, 1);
+    placeOrSave(plan, house, 1);
   }
 
   // Cuarteles: con la economía en marcha.
@@ -367,8 +385,27 @@ function build(plan: Plan): void {
   if (farm && farmResource && !pending(farm) && !foodNearby(plan)) {
     const farms = plan.buildings.filter((b) => b.kind === farm).length;
     const share = wantedShares(plan).find(([r]) => r === farmResource)?.[1] ?? 0;
-    if (farms < Math.round(share * plan.villagers.length)) placeAndBuild(plan, farm, 1);
+    if (farms < Math.round(share * plan.villagers.length)) placeOrSave(plan, farm, 1);
   }
+}
+
+/**
+ * Lo construye si puede pagarlo; si no, lo guarda (como la edad) para que los
+ * militares no se lleven lo que hace falta para casas y granjas.
+ */
+function placeOrSave(plan: Plan, kind: string, count: number): void {
+  const cost = plan.rules.buildings?.[kind]?.cost ?? {};
+  if (canAfford(plan.player, cost)) placeAndBuild(plan, kind, count);
+  else save(plan, cost);
+}
+
+/** Guarda para algo: no gasta en aldeanos ni en militares si se quedaría por debajo. */
+function save(plan: Plan, cost: Readonly<Record<string, number>>): void {
+  const reserve = { ...plan.reserve };
+  for (const [resource, amount] of Object.entries(cost)) {
+    reserve[resource] = (reserve[resource] ?? 0) + amount;
+  }
+  plan.reserve = reserve;
 }
 
 function cheapest(kinds: string[], rules: Rules): string | undefined {
@@ -466,6 +503,31 @@ function pickWorkers(plan: Plan, near: Point, count: number): number[] {
         distance(a.x, a.y, near.x, near.y) - distance(b.x, b.y, near.x, near.y) || a.id - b.id,
     );
   return [...byDistance(idle), ...byDistance(gatherers)].slice(0, count).map((u) => u.id);
+}
+
+/**
+ * Héroes en su centro, de uno en uno y por orden: uno por cada edad a la que ha
+ * avanzado (hasta los de su dificultad), con los aldeanos de su edad. Van antes
+ * que ahorrar para la siguiente edad.
+ */
+function trainHeroes(plan: Plan): void {
+  const { world, rules, player, settings, center } = plan;
+  if (!center?.built) return;
+  const age = (rules.ages ?? []).findIndex((a) => a.id === currentAge(world, rules, player.id));
+  const wanted = Math.min(settings.heroes, age);
+  if (wanted <= 0 || plan.villagers.length < settings.ageVillagers) return;
+  if (center.queue.some((k) => rules.units[k]?.hero)) return;
+  const heroes = trains(world, rules, center).filter((k) => rules.units[k]?.hero);
+  const have = heroes.filter((k) => plan.units.some((u) => u.kind === k)).length;
+  if (have >= wanted) return;
+  const kind = heroes.find((k) => !plan.units.some((u) => u.kind === k));
+  if (!kind) return;
+  const problem = trainProblem(world, rules, player.id, center, kind);
+  if (problem === null) {
+    plan.out.push({ type: 'train', player: player.id, building: center.id, unit: kind });
+  } else if (problem === 'faltan recursos') {
+    save(plan, rules.units[kind]?.cost ?? {});
+  }
 }
 
 /** Militares en los cuarteles: el tipo del que menos tiene, si llega a la edad y puede pagarlo. */
@@ -592,6 +654,116 @@ function gatherTarget(
     if (d - 6 < bestD) {
       bestD = d - 6;
       best = b.id;
+    }
+  }
+  return best;
+}
+
+type AbilityCommand = Extract<Command, { type: 'ability' }>;
+
+/**
+ * Habilidades: cada unidad que tenga una lista usa, como mucho, una en cada
+ * turno, si le sirve ahora (lo decide `aim` por sus efectos).
+ */
+function useAbilities(plan: Plan): void {
+  const { world, rules } = plan;
+  for (const unit of plan.units) {
+    if (isHidden(unit)) continue;
+    for (const ability of unitAbilities(world, rules, unit)) {
+      if ((unit.cooldowns[ability.id] ?? 0) > 0) continue;
+      const command = aim(plan, unit, ability);
+      if (command && abilityProblem(world, rules, command) === null) {
+        plan.out.push(command);
+        break;
+      }
+    }
+  }
+}
+
+/** A quién o dónde usarla, o null si ahora no sirve. */
+function aim(plan: Plan, unit: Unit, ability: AbilityRules): AbilityCommand | null {
+  const { rules, player } = plan;
+  const use = (aimed: { target?: number; x?: number; y?: number } = {}): AbilityCommand => ({
+    type: 'ability',
+    player: player.id,
+    unit: unit.id,
+    ability: ability.id,
+    ...aimed,
+  });
+  const effects = ability.effects;
+  const heals = effects.find((e) => e.type === 'heal' || e.type === 'transfer');
+  const gives = effects.some((e) => e.type === 'transfer');
+  // Pasar vida solo con vida de sobra.
+  if (gives && unit.damage > unitMaxHp(rules, unit) / 2) return null;
+  const range = ability.range ?? 0;
+  const radius = ability.radius ?? 0;
+  const enemies = enemyUnits(plan);
+  const allies = plan.units.filter((u) => unitMaxHp(rules, u) > 0);
+  const near = (list: Unit[], from: Point, r: number) =>
+    list.filter((u) => distance(u.x, u.y, from.x, from.y) <= r);
+  const fighting = (u: Unit) => near(enemies, u, FIGHT_RADIUS).length > 0;
+  const missing = (u: Unit) => u.damage;
+  const hurt = (u: Unit) => u.damage >= unitMaxHp(rules, u) * HURT;
+  switch (ability.target) {
+    case 'self':
+      return fighting(unit) ? use() : null;
+    case 'enemyBuilding':
+      // Esconderse: cuando le queda poca vida y le están pegando.
+      return unit.damage >= unitMaxHp(rules, unit) * 0.6 && fighting(unit) ? use() : null;
+    case 'ally': {
+      const reach = near(allies, unit, range).filter((u) => (heals ? hurt(u) : fighting(u)));
+      const best = heals ? mostBy(reach, missing) : reach[0];
+      return best && !(gives && best === unit) ? use({ target: best.id }) : null;
+    }
+    case 'enemy':
+    case 'point': {
+      const target = nearest(near(enemies, unit, range), unit);
+      if (!target) return null;
+      return ability.target === 'enemy'
+        ? use({ target: target.id })
+        : use({ x: target.x, y: target.y });
+    }
+    case 'around': {
+      if (ability.affects === 'enemies')
+        return near(enemies, unit, radius).length > 0 ? use() : null;
+      const around = near(allies, unit, radius);
+      if (effects.some((e) => e.type === 'sacrifice')) {
+        const need = around.filter((u) => u !== unit).reduce((sum, u) => sum + missing(u), 0);
+        return need >= SACRIFICE_WORTH ? use() : null;
+      }
+      if (heals) {
+        const need = around
+          .filter((u) => u !== unit || !gives)
+          .reduce((sum, u) => sum + missing(u), 0);
+        return need >= heals.amount ? use() : null;
+      }
+      return fighting(unit) && around.length >= 2 ? use() : null;
+    }
+  }
+}
+
+/** Las unidades enemigas que se pueden atacar y se ven (no las escondidas). */
+function enemyUnits(plan: Plan): Unit[] {
+  const { world, rules, player } = plan;
+  return world.units.filter(
+    (u) => u.owner !== player.id && u.owner !== 0 && unitMaxHp(rules, u) > 0 && !isHidden(u),
+  );
+}
+
+/** La más cercana a `from` (con empate, la primera de la lista). */
+function nearest(list: Unit[], from: Point): Unit | undefined {
+  return mostBy(list, (u) => -distance(u.x, u.y, from.x, from.y));
+}
+
+/** La que más tiene de `score` (con empate, la primera de la lista). */
+function mostBy(list: Unit[], score: (u: Unit) => number): Unit | undefined {
+  let best: Unit | undefined;
+  let bestScore = -Infinity;
+  for (const u of list) {
+    const value = score(u);
+    if (value > bestScore) {
+      best = u;
+      bestScore = value;
     }
   }
   return best;
