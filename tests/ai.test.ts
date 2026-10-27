@@ -3,9 +3,10 @@ import { CATALOG, rulesFrom } from '../src/data/catalog';
 import { mapToWorldOptions, parseMap } from '../src/data/map-format';
 import prueba from '../src/data/maps/prueba.json';
 import valle from '../src/data/maps/valle.json';
-import type { Difficulty } from '../src/sim/ai';
+import { aiCommands, type Difficulty } from '../src/sim/ai';
 import { hashWorld } from '../src/sim/snapshot';
-import { createWorld, step, type World } from '../src/sim/world';
+import { flatMap } from '../src/sim/terrain';
+import { type Command, createWorld, step, type UnitSpawn, type World } from '../src/sim/world';
 
 const rules = rulesFrom(CATALOG);
 const MINUTE = 20 * 60;
@@ -83,4 +84,105 @@ describe('IA', () => {
       a.units.filter((u) => u.owner === 1).length < 8;
     expect(damaged).toBe(true);
   }, 120_000);
+});
+
+describe('IA: héroes y habilidades', () => {
+  it('en difícil entrena héroes de su raza, de uno en uno', () => {
+    const world = game(prueba, { 2: 'dificil' }, { 2: 'sevix' });
+    play(world, 14 * MINUTE);
+    const heroes = world.units.filter((u) => u.owner === 2 && rules.units[u.kind]?.hero);
+    expect(heroes.length).toBeGreaterThan(0);
+    expect(heroes.every((u) => rules.units[u.kind]?.race === 'sevix')).toBe(true);
+    expect(new Set(heroes.map((u) => u.kind)).size).toBe(heroes.length);
+  }, 60_000);
+
+  it('en fácil no entrena héroes', () => {
+    const world = game(prueba, { 2: 'facil' });
+    play(world, 12 * MINUTE);
+    expect(world.units.some((u) => u.owner === 2 && rules.units[u.kind]?.hero)).toBe(false);
+  });
+
+  /** La IA (normal, de `race`) es el jugador 2; sus unidades, las primeras. */
+  function fight(race: string, units: UnitSpawn[], techs: string[] = []): World {
+    return createWorld(
+      {
+        seed: 1,
+        map: flatMap(30, 30),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+          { id: 2, name: 'IA', team: 'rojo', race, ai: 'normal', techs },
+        ],
+        units,
+        fog: false,
+      },
+      rules,
+    );
+  }
+
+  /** Las habilidades que manda la IA la próxima vez que piensa (la normal, cada 30 ticks). */
+  function abilities(world: World): Command[] {
+    world.tick = 16;
+    return aiCommands(world, rules).filter((c) => c.type === 'ability');
+  }
+
+  const ai = (kind: string, x: number, y = 10.5): UnitSpawn => ({ owner: 2, kind, x, y });
+  const enemy = (x: number, y = 10.5): UnitSpawn => ({ owner: 1, kind: 'soldado', x, y });
+
+  it('usa las habilidades contra los enemigos de cerca, y no si no hay', () => {
+    // El silbido de Silvidos, alrededor; el vinagre, al enemigo más cercano a su alcance.
+    const world = fight('querberos', [
+      ai('silvidos-del-campanario', 10.5),
+      ai('vinagre', 10.5, 13.5),
+      enemy(11.5),
+      enemy(12),
+    ]);
+    expect(abilities(world)).toEqual([
+      { type: 'ability', player: 2, unit: 1, ability: 'silbido' },
+      { type: 'ability', player: 2, unit: 2, ability: 'escupir-vinagre', target: 3 },
+    ]);
+    const quiet = fight('querberos', [ai('silvidos-del-campanario', 10.5), enemy(25.5)]);
+    expect(abilities(quiet)).toEqual([]);
+  });
+
+  it('cura al más herido, pero no da vida si le falta a él', () => {
+    const world = fight('lohloboh', [ai('rolca', 10.5), ai('can', 11.5), ai('can', 10.5, 11.5)]);
+    world.units[1]!.damage = 20;
+    world.units[2]!.damage = 40;
+    expect(abilities(world)).toEqual([
+      { type: 'ability', player: 2, unit: 1, ability: 'pizza', target: 3 },
+    ]);
+    // Si nadie está herido, nada.
+    world.units[1]!.damage = 0;
+    world.units[2]!.damage = 0;
+    expect(abilities(world)).toEqual([]);
+    const tired = fight('sergones', [ai('trofollo', 10.5), ai('soldado', 11.5)]);
+    tired.units[1]!.damage = 50;
+    expect(abilities(tired)).toHaveLength(1);
+    tired.units[0]!.damage = 400;
+    expect(abilities(tired)).toEqual([]);
+  });
+
+  it('con furia o con prisa, solo cuando pelea', () => {
+    const calm = fight('lohloboh', [ai('titoh', 10.5)]);
+    expect(abilities(calm)).toEqual([]);
+    const angry = fight('lohloboh', [ai('titoh', 10.5), enemy(14.5)]);
+    expect(abilities(angry)).toEqual([
+      { type: 'ability', player: 2, unit: 1, ability: 'furia-roja' },
+    ]);
+  });
+
+  it('un aldeano de los Querberos se sacrifica si los de alrededor lo necesitan de verdad', () => {
+    const troops = (damage: number) => {
+      const world = fight(
+        'querberos',
+        [ai('aldeano', 10.5), ai('sangriento', 11.5), ai('sangriento', 10.5, 11.5)],
+        ['nueva-era', 'etapa-serrana'],
+      );
+      world.units[1]!.damage = damage;
+      world.units[2]!.damage = damage;
+      return abilities(world);
+    };
+    expect(troops(30)).toEqual([]);
+    expect(troops(80)).toEqual([{ type: 'ability', player: 2, unit: 1, ability: 'sacrificio' }]);
+  });
 });
