@@ -399,7 +399,7 @@ export class Controller {
     const { world, rules } = this.session;
     for (const unitId of this.ownSelected()) {
       const unit = world.units.find((u) => u.id === unitId);
-      const ability = unit && abilityOf(rules, unit, id);
+      const ability = unit && abilityOf(world, rules, unit, id);
       if (ability) return ability;
     }
     return undefined;

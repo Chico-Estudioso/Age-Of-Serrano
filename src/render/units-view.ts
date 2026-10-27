@@ -24,6 +24,8 @@ export interface UnitLooks {
    * según sus mejoras; null, el de siempre. Sin él, el equipo no cambia.
    */
   metalOf?: (owner: number, kind: string) => string | null;
+  /** El escudo entero de una unidad (0 si no tiene: solo las razas con escudos). */
+  shieldOf?: (unit: Unit) => number;
 }
 
 const RING_COLOR = 0xf1e6c4;
@@ -147,9 +149,11 @@ export class UnitsView {
       entry.node.zIndex = depthOf(x, y);
       entry.ring.visible = selected?.has(unit.id) ?? false;
       const hp = this.looks.hpOf?.[unit.kind] ?? 0;
+      const shield = this.looks.shieldOf?.(unit) ?? 0;
       entry.bar.update(
         hp > 0 ? 1 - unit.damage / hp : 1,
-        hp > 0 && (unit.damage > 0 || entry.ring.visible),
+        hp > 0 && (unit.damage > 0 || unit.shieldLost > 0 || entry.ring.visible),
+        shield > 0 ? 1 - unit.shieldLost / shield : undefined,
       );
 
       const dx = unit.x - unit.px;

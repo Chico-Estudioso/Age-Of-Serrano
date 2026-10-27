@@ -10,7 +10,7 @@ import { UnitsView } from '../render/units-view';
 import type { Rules } from '../sim/rules';
 import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
 import { heightAt, type MapState } from '../sim/terrain';
-import { createWorld, type World } from '../sim/world';
+import { createWorld, NEVER_HURT, type World } from '../sim/world';
 
 /** Los ids de la vista: unidades desde 1, edificios y nodos más arriba. */
 const BUILDINGS_FROM = 1_000_000;
@@ -226,6 +226,8 @@ export function previewWorld(doc: MapFile, rules: Rules): World {
       hits: 0,
       effects: [],
       cooldowns: {},
+      shieldLost: 0,
+      hurtAt: NEVER_HURT,
     });
   });
   doc.buildings.forEach((b, index) => {

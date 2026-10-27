@@ -73,7 +73,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Mecánicas pasivas: golpe especial cada N golpes (empujar, aturdir), ralentizar, robo de vida, daño en área y regeneración (por datos en el ataque y en la unidad; las usarán los héroes)
 - [x] Habilidades activas con botón, recarga, objetivo y estados (sobre sí mismo, alrededor, un aliado, un enemigo, un punto o junto a un edificio enemigo; curar, pasar vida, daño y estados: aturdido, lento, con prisa, con furia, sin armadura, huyendo y escondido)
 - [x] Héroes con habilidades (únicos, en el centro urbano, en su página de la botonera): los 16 de las cuatro razas, con sus pasivas y habilidades, y Milo siguiendo a Durotan. Números provisionales y, hasta su arte, el dibujo de otra tropa en grande (Milo, el de la cabra). La IA aún no entrena héroes
-- [ ] Características de raza (la segunda, desde la Etapa Serrana)
+- [x] Características de raza (la segunda, desde la Etapa Serrana): Oficio y Constructores (Sergones), Manada y Regeneración (Lohloboh), Cosecha de almas y Sacrificio (Querberos), Escudos y Teletransporte (Sevix), por datos en `src/data/races.json`. El menú de escaramuza dice lo que tiene cada raza. Lo de las murallas de Constructores llega con las murallas; el Sacrificio, sin templo hasta que lo haya
 - [x] Unidades navales (la galera, en el muelle: dispara a los barcos y a la orilla; las de cada raza, con las razas)
 - [x] IA básica con dificultades (fácil, normal y difícil: economía, casas, granjas, cuartel, edades, ejército, ataques y defensa; la dificultad se elige en el menú de escaramuza o con `?ia=`)
 - [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo), con sus héroes, su arte y la IA jugando con cualquier raza

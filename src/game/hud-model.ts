@@ -29,6 +29,7 @@ import {
   nextAge,
   reachedAge,
 } from '../sim/techs';
+import { researchCost, researchTime, shieldMax } from '../sim/traits';
 import type { BuildTask, GatherTask, UnitEffect, World } from '../sim/world';
 
 export interface ResourceView {
@@ -208,11 +209,11 @@ export function hudModel(
               viewer,
               own,
               catalog,
-              withAbilitySlots(own, catalog, commandSlots(own, catalog, available)),
+              withAbilitySlots(world, rules, own, catalog, commandSlots(own, catalog, available)),
             )
           : buildingSlots(world, rules, viewer, buildings, catalog, page),
     placement: targeting
-      ? targetingHint(targeting, own, catalog)
+      ? targetingHint(world, rules, targeting, own, catalog)
       : placing
         ? placementHint(placing, catalog)
         : null,
@@ -237,12 +238,14 @@ function ageNote(
 }
 
 function targetingHint(
+  world: World,
+  rules: Rules,
   targeting: TargetingState,
   own: World['units'],
   catalog: Catalog,
 ): PlacementHint {
   if (targeting.kind === 'ability') {
-    const ability = selectedAbility(own, catalog, targeting.ability ?? '');
+    const ability = selectedAbility(world, rules, own, catalog, targeting.ability ?? '');
     const range = decimal.format(ability?.range ?? 0);
     const who =
       ability?.target === 'ally'
@@ -344,14 +347,38 @@ function withBuildSlots(
   return out;
 }
 
+/**
+ * Las habilidades de una unidad, con su nombre y su ayuda: las suyas y las que
+ * le da la raza de su dueño desde la edad que toque (como `unitAbilities`).
+ */
+function abilitiesOf(
+  world: World,
+  rules: Rules,
+  catalog: Catalog,
+  unit: World['units'][number],
+): UnitType['abilities'] {
+  const own = catalog.units[unit.kind]?.abilities ?? [];
+  const race = world.players.find((p) => p.id === unit.owner)?.race;
+  const extra = (catalog.races.find((r) => r.id === race)?.traits ?? [])
+    .filter((t) => reachedAge(world, rules, unit.owner, t.age))
+    .flatMap((t) =>
+      t.effects.flatMap((e) =>
+        e.type === 'ability' && e.units.includes(unit.kind) ? [e.ability] : [],
+      ),
+    );
+  return extra.length > 0 ? [...own, ...extra] : own;
+}
+
 /** La habilidad `id` de alguna de las unidades elegidas, o undefined. */
 export function selectedAbility(
+  world: World,
+  rules: Rules,
   units: World['units'],
   catalog: Catalog,
   id: string,
 ): UnitType['abilities'][number] | undefined {
   for (const unit of units) {
-    const ability = catalog.units[unit.kind]?.abilities.find((a) => a.id === id);
+    const ability = abilitiesOf(world, rules, catalog, unit).find((a) => a.id === id);
     if (ability) return ability;
   }
   return undefined;
@@ -362,15 +389,17 @@ export function selectedAbility(
  * pueden usar si alguna de las elegidas de ese tipo está lista y puede actuar.
  */
 function withAbilitySlots(
+  world: World,
+  rules: Rules,
   units: World['units'],
   catalog: Catalog,
   slots: (CommandView | null)[],
 ): (CommandView | null)[] {
-  const kind = units.find((u) => (catalog.units[u.kind]?.abilities.length ?? 0) > 0)?.kind;
-  if (!kind) return slots;
-  const casters = units.filter((u) => u.kind === kind);
+  const first = units.find((u) => abilitiesOf(world, rules, catalog, u).length > 0);
+  if (!first) return slots;
+  const casters = units.filter((u) => u.kind === first.kind);
   const out = [...slots];
-  catalog.units[kind]!.abilities.forEach((ability, slot) => {
+  abilitiesOf(world, rules, catalog, first).forEach((ability, slot) => {
     const wait = Math.min(...casters.map((u) => abilityWait(u, ability.id)));
     // Aturdida o escondida no puede usar ninguna.
     const able = casters.some(canMove);
@@ -443,7 +472,9 @@ function buildingSlots(
     if (slot >= FIRST_TECH_SLOT) {
       const tech = techs[slot - FIRST_TECH_SLOT];
       if (!tech || hasTech(world, viewer, tech.id)) return null;
-      const cost = costText(tech.cost ?? {}, catalog);
+      // Con lo que cambia su raza (los Sergones, más baratas y rápidas).
+      const price = researchCost(world, rules, viewer, tech.id);
+      const cost = costText(price, catalog);
       const missing = missingRequirements(world, rules, viewer, tech.id).map((id) =>
         kindName(catalog, id),
       );
@@ -454,9 +485,9 @@ function buildingSlots(
         key,
         id: `${RESEARCH_PREFIX}${tech.id}`,
         name: tech.name,
-        help: `investigar (${cost}, ${decimal.format(tech.researchTime)} s): ${effectsText(tech.effects, catalog, world.players.find((p) => p.id === viewer)?.race)}${before}`,
+        help: `investigar (${cost}, ${decimal.format(researchTime(world, rules, viewer, tech.id))} s): ${effectsText(tech.effects, catalog, world.players.find((p) => p.id === viewer)?.race)}${before}`,
         detail: cost,
-        costs: costViews(tech.cost ?? {}, catalog),
+        costs: costViews(price, catalog),
         enabled: researchProblem(world, rules, viewer, building, tech.id) === null,
       };
     }
@@ -641,7 +672,7 @@ function selectionView(
   if (total === 1 && buildings.length === 1) {
     const building = buildings[0]!;
     const type = catalog.buildings[building.kind];
-    const stats: StatView[] = [...buildingLife(rules, building)];
+    const stats: StatView[] = [...buildingLife(world, rules, building)];
     if (!building.built) {
       const done = Math.floor((building.work / workNeeded(rules, building.kind)) * 100);
       stats.push({ label: 'Construcción', value: `${Math.min(done, 99)} %` });
@@ -757,7 +788,11 @@ function queueView(
 ): QueueItemView[] {
   return building.queue.map((kind, index) => {
     const tech = catalog.techs[kind];
-    const time = (tech ? tech.researchTime : catalog.units[kind]?.trainTime) ?? 1;
+    // Las edades también se investigan (están en las reglas, no entre las tecnologías del catálogo).
+    const time =
+      (rules.techs?.[kind]
+        ? researchTime(world, rules, building.owner, kind)
+        : catalog.units[kind]?.trainTime) || 1;
     return {
       kind,
       name: kindName(catalog, kind),
@@ -777,9 +812,13 @@ function lifeText(left: number, max: number): string {
 }
 
 /** Vida de un edificio (la de unos cimientos crece al construirlos). */
-function buildingLife(rules: Rules, building: World['buildings'][number]): StatView[] {
+function buildingLife(
+  world: World,
+  rules: Rules,
+  building: World['buildings'][number],
+): StatView[] {
   if (!rules.buildings?.[building.kind]?.hp) return [];
-  const max = buildingMaxHp(rules, building);
+  const max = buildingMaxHp(rules, building, world);
   return [{ label: 'Vida', value: lifeText(max - building.damage, max) }];
 }
 
@@ -801,6 +840,10 @@ function combatStats(
   const className = (id: string) =>
     (catalog.combat.classes.find((c) => c.id === id)?.name ?? id).toLowerCase();
   const stats: StatView[] = [{ label: 'Vida', value: lifeText(type.hp - unit.damage, type.hp) }];
+  const shield = shieldMax(world, rules, unit);
+  if (shield > 0) {
+    stats.push({ label: 'Escudo', value: lifeText(shield - unit.shieldLost, shield) });
+  }
   const attack = type.attack;
   if (attack) {
     const multiply = attackMultiplier(world, rules, unit);

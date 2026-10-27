@@ -3,7 +3,7 @@ import { nextFloat } from './rng';
 import type { Rules } from './rules';
 import { flatMap } from './terrain';
 import { hashWorld, restoreWorld, serializeWorld, type WorldSnapshot } from './snapshot';
-import { type Command, createWorld, step, type World } from './world';
+import { type Command, createWorld, NEVER_HURT, step, type World } from './world';
 
 const RULES: Rules = {
   units: { soldado: { id: 'soldado', speed: 1.5, sight: 5, radius: 0.3, domain: 'land' } },
@@ -131,6 +131,24 @@ describe('guardar y cargar el estado', () => {
     } as unknown as WorldSnapshot;
     const world = restoreWorld(v4);
     expect(world.units.every((u) => u.task === null && u.carry === null)).toBe(true);
+    step(world, RULES);
+  });
+
+  it('una partida de la versión 19 se carga con los escudos llenos y sin golpes recientes', () => {
+    const old = serializeWorld(newWorld()).world as unknown as Record<string, unknown>;
+    const units = (old.units as Record<string, unknown>[]).map((unit) => {
+      const copy = { ...unit };
+      delete copy.shieldLost;
+      delete copy.hurtAt;
+      return copy;
+    });
+    const v19 = {
+      format: 'age-of-serrano/partida',
+      version: 19,
+      world: { ...old, units },
+    } as unknown as WorldSnapshot;
+    const world = restoreWorld(v19);
+    expect(world.units.every((u) => u.shieldLost === 0 && u.hurtAt === NEVER_HURT)).toBe(true);
     step(world, RULES);
   });
 

@@ -5,6 +5,7 @@ import { distance, distanceToFootprint } from './reach';
 import type { AbilityRules, Rules } from './rules';
 import { addEffect, isStunned } from './status';
 import { buildingFootprint } from './structures';
+import { takeDamage, unitAbilities } from './traits';
 import { clampToMap } from './terrain';
 import type { Command, Unit, World } from './world';
 
@@ -19,9 +20,14 @@ type AbilityCommand = Extract<Command, { type: 'ability' }>;
 /** Casillas que se aleja una unidad que huye. */
 const FLEE_DISTANCE = 5;
 
-/** La habilidad `id` de esa unidad, o undefined si no la tiene. */
-export function abilityOf(rules: Rules, unit: Unit, id: string): AbilityRules | undefined {
-  return rules.units[unit.kind]?.abilities?.find((a) => a.id === id);
+/** La habilidad `id` de esa unidad (suya o de su raza), o undefined si no la tiene. */
+export function abilityOf(
+  world: World,
+  rules: Rules,
+  unit: Unit,
+  id: string,
+): AbilityRules | undefined {
+  return unitAbilities(world, rules, unit).find((a) => a.id === id);
 }
 
 /** Segundos que le faltan a una habilidad para estar lista (0 si lo está). */
@@ -37,7 +43,7 @@ export function abilityWait(unit: Unit, id: string): number {
 export function abilityProblem(world: World, rules: Rules, command: AbilityCommand): string | null {
   const unit = world.units.find((u) => u.id === command.unit);
   if (!unit || unit.owner !== command.player) return 'no es tuya';
-  const ability = abilityOf(rules, unit, command.ability);
+  const ability = abilityOf(world, rules, unit, command.ability);
   if (!ability) return 'no tiene esa habilidad';
   if (isStunned(unit) || unit.effects.some((e) => e.type === 'hidden')) return 'ahora no puede';
   if ((unit.cooldowns[ability.id] ?? 0) > 0) return 'aún no está lista';
@@ -70,7 +76,7 @@ export function abilityProblem(world: World, rules: Rules, command: AbilityComma
         (b) =>
           b.owner !== unit.owner &&
           b.owner !== 0 &&
-          b.damage < buildingMaxHp(rules, b) &&
+          b.damage < buildingMaxHp(rules, b, world) &&
           distanceToFootprint(unit, buildingFootprint(rules, b)) <= range,
       );
       return near ? null : 'no hay ningún edificio enemigo cerca';
@@ -82,16 +88,18 @@ export function abilityProblem(world: World, rules: Rules, command: AbilityComma
 export function useAbility(world: World, rules: Rules, command: AbilityCommand): void {
   if (abilityProblem(world, rules, command)) return;
   const unit = world.units.find((u) => u.id === command.unit)!;
-  const ability = abilityOf(rules, unit, command.ability)!;
+  const ability = abilityOf(world, rules, unit, command.ability)!;
   const targets = reached(world, rules, unit, ability, command);
   for (const target of targets) {
     for (const effect of ability.effects) apply(world, rules, unit, target, effect);
   }
   unit.cooldowns[ability.id] = Math.max(1, Math.round(ability.cooldown * SIM_TICKS_PER_SECOND));
+  // El sacrificio: quien la usa muere después de lo demás.
+  const sacrifice = ability.effects.some((e) => e.type === 'sacrifice');
+  if (sacrifice) unit.damage = Math.max(unit.damage, unitMaxHp(rules, unit));
   // Lo que ha matado se quita ya, como en el combate.
-  if (targets.some((t) => unitMaxHp(rules, t) > 0 && t.damage >= unitMaxHp(rules, t))) {
-    removeDestroyed(world, rules);
-  }
+  const dead = (t: Unit) => unitMaxHp(rules, t) > 0 && t.damage >= unitMaxHp(rules, t);
+  if (sacrifice || targets.some(dead)) removeDestroyed(world, rules);
 }
 
 /** Las unidades a las que llega, en el orden de la lista del mundo (determinista). */
@@ -146,10 +154,12 @@ function apply(
     case 'damage': {
       const left = Math.max(0, unitMaxHp(rules, target) - target.damage);
       const dealt = Math.min(effect.amount, left);
-      target.damage += effect.amount;
+      takeDamage(world, rules, target, effect.amount);
       if (effect.lifesteal) unit.damage = Math.max(0, unit.damage - dealt * effect.lifesteal);
       return;
     }
+    case 'sacrifice':
+      return;
     case 'status':
       addEffect(target, effect.status, effect.seconds, effect.amount ?? 0);
       if (effect.status === 'flee' && target !== unit) flee(world, rules, target, unit);

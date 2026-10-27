@@ -21,10 +21,15 @@ test.describe('escaramuza', () => {
     await size.check();
     await menu.getByRole('spinbutton', { name: 'Semilla' }).fill('7');
     await menu.getByRole('radio', { name: 'Fácil' }).check();
+    // Debajo de la raza, lo que tiene de especial.
+    await expect(menu.locator('.skirmish-race-help')).toContainText('Oficio:');
     await menu
       .getByRole('group', { name: 'Tu raza' })
       .getByRole('radio', { name: 'Lohloboh (hombres lobo)' })
       .check();
+    await expect(menu.locator('.skirmish-race-help')).toContainText(
+      'Regeneración (desde la edad Etapa Serrana):',
+    );
     await menu
       .getByRole('group', { name: 'Raza del rival' })
       .getByRole('radio', { name: 'Sevix (extraterrestres)' })

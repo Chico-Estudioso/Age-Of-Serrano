@@ -133,7 +133,7 @@ export class StructuresView {
     };
     for (const b of world.buildings) {
       const progress = b.built ? undefined : b.work / workNeeded(rules, b.kind);
-      const hp = buildingMaxHp(rules, b);
+      const hp = buildingMaxHp(rules, b, world);
       const life = hp > 0 ? 1 - b.damage / hp : undefined;
       show(b.id, b.kind, b.owner, buildingFootprint(rules, b), progress, life);
     }

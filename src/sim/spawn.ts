@@ -2,7 +2,7 @@ import { companionSpot } from './companions';
 import { navGrid, passableTile } from './nav';
 import type { Rules } from './rules';
 import { clampToMap } from './terrain';
-import type { Unit, UnitSpawn, World } from './world';
+import { NEVER_HURT, type Unit, type UnitSpawn, type World } from './world';
 
 /** Pone una unidad en el mapa (al crear la partida, al entrenarla o desde un trigger). */
 export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
@@ -36,6 +36,8 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
     hits: 0,
     effects: [],
     cooldowns: {},
+    shieldLost: 0,
+    hurtAt: NEVER_HURT,
   };
   world.units.push(unit);
   // Su mascota sale con él, al lado (si hay sitio).

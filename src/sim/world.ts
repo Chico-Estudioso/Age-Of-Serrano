@@ -27,6 +27,7 @@ import { type RngState, seedRng } from './rng';
 import type { Rules } from './rules';
 import { spawnUnit } from './spawn';
 import { updateStatus } from './status';
+import { updateTraits } from './traits';
 import { type BuildingSpawn, type NodeSpawn, placeBuilding, placeNode } from './structures';
 import { clampToMap, type MapState } from './terrain';
 
@@ -98,7 +99,14 @@ export interface Unit {
   effects: UnitEffect[];
   /** Ticks que le faltan a cada habilidad para estar lista (por id); sin clave, lista. */
   cooldowns: Record<string, number>;
+  /** Escudo gastado (las razas con escudo); 0 si está entero o no tiene. */
+  shieldLost: number;
+  /** Tick en que le pegaron por última vez (NEVER_HURT si nunca). */
+  hurtAt: number;
 }
+
+/** `hurtAt` de una unidad a la que nunca han pegado. */
+export const NEVER_HURT = -1_000_000;
 
 /**
  * Estados que le duran un rato a una unidad:
@@ -337,7 +345,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
       resources: { ...(p.resources ?? rules.economy?.startingResources ?? {}) },
       techs: [...(p.techs ?? [])],
       ai: p.ai ?? null,
-      race: p.race ?? rules.races?.[0] ?? '',
+      race: p.race ?? rules.races?.[0]?.id ?? '',
     })),
     units: [],
     buildings: [],
@@ -385,6 +393,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   detectStalls(world, rules);
   updateCombat(world, rules);
   updateStatus(world, rules);
+  updateTraits(world, rules);
   updateCompanions(world, rules);
   updateAnimals(world, rules);
   updateGathering(world, rules);

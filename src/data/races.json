@@ -2,21 +2,139 @@
   {
     "id": "sergones",
     "name": "Sergones",
-    "description": "Humanos"
+    "description": "Humanos",
+    "traits": [
+      {
+        "name": "Oficio",
+        "help": "Sus tecnologías cuestan un 20 % menos y se investigan un 20 % más rápido.",
+        "effects": [
+          {
+            "type": "research",
+            "cost": 0.8,
+            "time": 0.8
+          }
+        ]
+      },
+      {
+        "name": "Constructores",
+        "age": "etapa-serrana",
+        "help": "Sus edificios tienen un 25 % más de vida.",
+        "effects": [
+          {
+            "type": "buildingHp",
+            "multiply": 1.25
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "lohloboh",
     "name": "Lohloboh",
-    "description": "Hombres lobo"
+    "description": "Hombres lobo",
+    "traits": [
+      {
+        "name": "Manada",
+        "help": "Cada unidad pega un 5 % más por cada otra suya a 3 casillas o menos, hasta un 25 % más.",
+        "effects": [
+          {
+            "type": "pack",
+            "per": 0.05,
+            "max": 0.25,
+            "radius": 3
+          }
+        ]
+      },
+      {
+        "name": "Regeneración",
+        "age": "etapa-serrana",
+        "help": "Sus unidades recuperan 1 de vida por segundo si no les pegan en 5 segundos.",
+        "effects": [
+          {
+            "type": "regen",
+            "amount": 1,
+            "delay": 5
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "querberos",
     "name": "Querberos",
-    "description": "Cultistas del infierno"
+    "description": "Cultistas del infierno",
+    "traits": [
+      {
+        "name": "Cosecha de almas",
+        "help": "Cada enemigo que muere a 5 casillas o menos de una de sus unidades les da 5 de oro.",
+        "effects": [
+          {
+            "type": "souls",
+            "resource": "oro",
+            "amount": 5,
+            "radius": 5
+          }
+        ]
+      },
+      {
+        "name": "Sacrificio",
+        "age": "etapa-serrana",
+        "help": "Un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor.",
+        "effects": [
+          {
+            "type": "ability",
+            "units": ["aldeano"],
+            "ability": {
+              "id": "sacrificio",
+              "name": "Sacrificio",
+              "help": "El aldeano se sacrifica y cura 60 de vida a los tuyos de alrededor.",
+              "cooldown": 1,
+              "target": "around",
+              "radius": 4,
+              "affects": "allies",
+              "effects": [
+                {
+                  "type": "heal",
+                  "amount": 60
+                },
+                {
+                  "type": "sacrifice"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "sevix",
     "name": "Sevix",
-    "description": "Extraterrestres"
+    "description": "Extraterrestres",
+    "traits": [
+      {
+        "name": "Escudos",
+        "help": "Cada unidad lleva, además de su vida, un escudo de la cuarta parte de ella, que se lleva el daño primero y se recarga solo si no le pegan en 5 segundos.",
+        "effects": [
+          {
+            "type": "shield",
+            "fraction": 0.25,
+            "delay": 5,
+            "recharge": 2
+          }
+        ]
+      },
+      {
+        "name": "Teletransporte",
+        "age": "etapa-serrana",
+        "help": "Sus cimientos se construyen solos, sin aldeanos, aunque más despacio (como medio aldeano).",
+        "effects": [
+          {
+            "type": "selfBuild",
+            "rate": 0.5
+          }
+        ]
+      }
+    ]
   }
 ]

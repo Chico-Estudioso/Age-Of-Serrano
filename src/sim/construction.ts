@@ -18,6 +18,7 @@ import {
 import { tileAt } from './terrain';
 import type { Building, BuildTask, ResourceNode, Unit, World } from './world';
 import { noteEvent } from './triggers';
+import { selfBuildRate } from './traits';
 
 /** Trabajo que necesita un edificio, en ticks de un aldeano. */
 export function workNeeded(rules: Rules, kind: string): number {
@@ -132,6 +133,7 @@ export function orderConstruct(
 
 /** Avanza el trabajo de los que construyen: ir a los cimientos y construir hasta acabar. */
 export function updateConstruction(world: World, rules: Rules): void {
+  buildThemselves(world, rules);
   if (!world.units.some((u) => u.task?.type === 'build')) return;
   const buildings = new Map(world.buildings.map((b) => [b.id, b]));
   for (const unit of world.units) {
@@ -171,6 +173,20 @@ export function updateConstruction(world: World, rules: Rules): void {
       building.built = true;
       noteEvent(world, { type: 'built', owner: building.owner, kind: building.kind });
       finish(world, rules, unit, building);
+    }
+  }
+}
+
+/** Los cimientos de las razas que construyen solas (Teletransporte) avanzan sin aldeanos. */
+function buildThemselves(world: World, rules: Rules): void {
+  for (const building of world.buildings) {
+    if (building.built) continue;
+    const rate = selfBuildRate(world, rules, building.owner);
+    if (rate === 0) continue;
+    building.work += rate;
+    if (building.work >= workNeeded(rules, building.kind)) {
+      building.built = true;
+      noteEvent(world, { type: 'built', owner: building.owner, kind: building.kind });
     }
   }
 }

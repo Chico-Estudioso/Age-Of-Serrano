@@ -7,14 +7,20 @@ import type { Rules } from './rules';
 import { buildingFootprint, footprintCenter } from './structures';
 import { hasTech, isResearching, missingRequirements, reachedAge } from './techs';
 import { clampToMap } from './terrain';
+import { researchCost, researchTime } from './traits';
 import { type Building, type RallyPoint, spawnUnit, type Unit, type World } from './world';
 
 /** Unidades y tecnologías que caben en la cola de un edificio. */
 export const MAX_QUEUE = 5;
 
-/** Lo que cuesta algo de la cola: una unidad o una tecnología. */
-function queuedCost(rules: Rules, id: string): Readonly<Record<string, number>> {
-  return rules.units[id]?.cost ?? rules.techs?.[id]?.cost ?? {};
+/** Lo que le cuesta a un jugador algo de la cola: una unidad o una tecnología (con su raza). */
+function queuedCost(
+  world: World,
+  rules: Rules,
+  owner: number,
+  id: string,
+): Readonly<Record<string, number>> {
+  return rules.units[id]?.cost ?? researchCost(world, rules, owner, id);
 }
 
 /** ¿Entrena un jugador de esa raza ese tipo de unidad? (los que no son de ninguna, todos) */
@@ -89,7 +95,9 @@ export function researchProblem(
   if (missingRequirements(world, rules, player, tech).length > 0) return 'antes hace falta otra';
   if (building.queue.length >= MAX_QUEUE) return 'la cola está llena';
   const owner = world.players.find((p) => p.id === player);
-  if (!owner || !canAfford(owner, type.cost ?? {})) return 'faltan recursos';
+  if (!owner || !canAfford(owner, researchCost(world, rules, player, tech))) {
+    return 'faltan recursos';
+  }
   return null;
 }
 
@@ -104,7 +112,7 @@ export function queueResearch(
   const building = world.buildings.find((b) => b.id === buildingId);
   if (!building || researchProblem(world, rules, player, building, tech)) return;
   const owner = world.players.find((p) => p.id === player)!;
-  spend(owner, rules.techs?.[tech]?.cost ?? {});
+  spend(owner, researchCost(world, rules, player, tech));
   building.queue.push(tech);
 }
 
@@ -124,7 +132,7 @@ export function cancelTraining(
   if (index === 0) building.progress = 0;
   const owner = world.players.find((p) => p.id === player);
   if (!owner) return;
-  for (const [resource, amount] of Object.entries(queuedCost(rules, kind))) {
+  for (const [resource, amount] of Object.entries(queuedCost(world, rules, player, kind))) {
     earn(owner, resource, amount);
   }
 }
@@ -183,7 +191,7 @@ export function updateProduction(world: World, rules: Rules): void {
     const tech = rules.techs?.[kind];
     if (tech) {
       building.progress += 1 / SIM_TICKS_PER_SECOND;
-      if (building.progress + 1e-9 < tech.researchTime) continue;
+      if (building.progress + 1e-9 < researchTime(world, rules, building.owner, kind)) continue;
       const owner = world.players.find((p) => p.id === building.owner);
       if (owner && !owner.techs.includes(kind)) owner.techs.push(kind);
       building.queue.shift();
