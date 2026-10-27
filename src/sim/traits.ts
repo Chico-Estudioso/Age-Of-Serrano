@@ -56,6 +56,27 @@ export function researchTime(world: World, rules: Rules, owner: number, tech: st
   return research ? time * research.time : time;
 }
 
+/** Lo que le cuesta a un jugador un edificio (con su raza: las murallas de los Constructores). */
+export function buildingCost(
+  world: World,
+  rules: Rules,
+  owner: number,
+  kind: string,
+): Readonly<Record<string, number>> {
+  const cost = rules.buildings?.[kind]?.cost ?? {};
+  const cheaper = traitEffects(world, rules, owner).find(
+    (e): e is Extract<TraitEffect, { type: 'buildCost' }> =>
+      e.type === 'buildCost' && e.buildings.includes(kind),
+  );
+  if (!cheaper) return cost;
+  return Object.fromEntries(
+    Object.entries(cost).map(([resource, amount]) => [
+      resource,
+      Math.round(amount * cheaper.multiply),
+    ]),
+  );
+}
+
 /** Lo que se multiplica el golpe de una unidad por las suyas de alrededor (la manada). */
 export function packFactor(world: World, rules: Rules, unit: Unit): number {
   const pack = traitOf(world, rules, unit.owner, 'pack');

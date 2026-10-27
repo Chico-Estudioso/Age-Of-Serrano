@@ -140,7 +140,7 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros, granjas, muelles y cuarteles; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles y murallas; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
@@ -148,7 +148,12 @@ describe('catálogo', () => {
       'granja',
       'muelle',
       'cuartel',
+      'muralla',
+      'puerta',
     ]);
+    // La muralla va tramo a tramo; la puerta, también, y deja pasar a los suyos.
+    expect(rulesFrom(CATALOG).buildings?.muralla).toMatchObject({ size: [1, 1], line: true });
+    expect(rulesFrom(CATALOG).buildings?.puerta).toMatchObject({ line: true, gate: true });
     expect(rulesFrom(CATALOG).units.soldado?.builds).toBeUndefined();
     expect(rulesFrom(CATALOG).buildings?.['centro-urbano']?.buildTime).toBeUndefined();
     const builder = {
@@ -453,6 +458,13 @@ describe('catálogo', () => {
     expect(
       withTrait({ name: 'X', help: 'x', effects: [{ ...ability, units: ['dragon'] }] }),
     ).toThrow(/es para unidades que no existen: dragon/);
+    expect(
+      withTrait({
+        name: 'X',
+        help: 'x',
+        effects: [{ type: 'buildCost', buildings: ['torre-magica'], multiply: 0.5 }],
+      }),
+    ).toThrow(/es para edificios que no existen: torre-magica/);
     expect(withTrait({ name: 'X', help: 'x', effects: [] })).toThrow();
   });
 

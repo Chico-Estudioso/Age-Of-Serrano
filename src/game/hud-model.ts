@@ -29,7 +29,7 @@ import {
   nextAge,
   reachedAge,
 } from '../sim/techs';
-import { researchCost, researchTime, shieldMax } from '../sim/traits';
+import { buildingCost, researchCost, researchTime, shieldMax } from '../sim/traits';
 import type { BuildTask, GatherTask, UnitEffect, World } from '../sim/world';
 
 export interface ResourceView {
@@ -139,6 +139,8 @@ export interface PlacingState {
   kind: string;
   problem: string | null;
   touch: boolean;
+  /** Se pone en fila (la muralla): si ya se ha marcado dónde empieza. */
+  line?: { started: boolean };
 }
 
 /** Aviso de arriba mientras se coloca un edificio. */
@@ -279,9 +281,18 @@ function cancelOnlySlots(): (CommandView | null)[] {
 
 function placementHint(placing: PlacingState, catalog: Catalog): PlacementHint {
   const name = kindName(catalog, placing.kind);
-  const how = placing.touch
-    ? 'toca donde la quieras y otra vez encima para construir'
-    : 'clic para construir (con mayúsculas, varias); clic derecho o Esc para cancelar';
+  const line = placing.line;
+  const how = line
+    ? placing.touch
+      ? line.started
+        ? 'toca donde acaba y otra vez encima para construir los tramos'
+        : 'toca donde empieza y otra vez encima'
+      : line.started
+        ? 'clic donde acaba para construir los tramos (con mayúsculas, sigue); clic derecho o Esc para cancelar'
+        : 'clic donde empieza; clic derecho o Esc para cancelar'
+    : placing.touch
+      ? 'toca donde la quieras y otra vez encima para construir'
+      : 'clic para construir (con mayúsculas, varias); clic derecho o Esc para cancelar';
   return { text: `${name}: ${how}`, problem: placing.problem };
 }
 
@@ -292,8 +303,11 @@ function placingSlots(placing: PlacingState): (CommandView | null)[] {
       return {
         key,
         id: PLACE_COMMAND,
-        name: 'Construir aquí',
-        help: 'poner los cimientos donde está el edificio',
+        name: placing.line && !placing.line.started ? 'Empezar aquí' : 'Construir aquí',
+        help:
+          placing.line && !placing.line.started
+            ? 'marcar dónde empieza la fila'
+            : 'poner los cimientos donde está el edificio',
         enabled: placing.problem === null,
       };
     }
@@ -330,17 +344,19 @@ function withBuildSlots(
     while (slot < out.length && out[slot]) slot++;
     const building = catalog.buildings[kind];
     if (slot >= out.length || !building) break;
-    const cost = costText(building.cost ?? {}, catalog);
+    // Con lo que cambia su raza (las murallas de los Constructores, a mitad de precio).
+    const price = buildingCost(world, rules, viewer, kind);
+    const cost = costText(price, catalog);
     out[slot] = {
       key: COMMAND_KEYS[slot]!,
       id: `${BUILD_PREFIX}${kind}`,
       name: building.name,
       help: `construir (${cost}, ${decimal.format(building.buildTime ?? 0)} s)${ageNote(world, rules, catalog, viewer, building.age)}`,
       detail: cost,
-      costs: costViews(building.cost ?? {}, catalog),
+      costs: costViews(price, catalog),
       enabled:
         player !== undefined &&
-        canAfford(player, building.cost ?? {}) &&
+        canAfford(player, price) &&
         reachedAge(world, rules, viewer, building.age),
     };
   }

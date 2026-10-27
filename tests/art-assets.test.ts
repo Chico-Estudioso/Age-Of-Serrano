@@ -49,7 +49,9 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'lancero',
       'mina-oro',
       'muelle',
+      'muralla',
       'pez',
+      'puerta',
       'soldado',
     ]);
   });

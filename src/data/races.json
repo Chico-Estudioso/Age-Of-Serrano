@@ -18,11 +18,16 @@
       {
         "name": "Constructores",
         "age": "etapa-serrana",
-        "help": "Sus edificios tienen un 50 % más de vida.",
+        "help": "Sus edificios tienen un 50 % más de vida y sus murallas cuestan la mitad.",
         "effects": [
           {
             "type": "buildingHp",
             "multiply": 1.5
+          },
+          {
+            "type": "buildCost",
+            "buildings": ["muralla", "puerta"],
+            "multiply": 0.5
           }
         ]
       }

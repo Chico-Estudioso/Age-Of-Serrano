@@ -36,7 +36,7 @@ Una tercera, con la cuarta edad, queda abierta.
 **Hecho** (`src/data/races.json`, `traits`): las ocho. Los números de las tablas se cambiaron con las simulaciones IA contra IA (`docs/BALANCE.md`, "Las cuatro razas"); estos son los de ahora:
 
 - **Oficio:** las tecnologías y los avances de edad, a mitad de precio y de tiempo.
-- **Constructores:** los edificios, un 50 % más de vida. Lo de las murallas, cuando lleguen las murallas.
+- **Constructores:** los edificios, un 50 % más de vida, y las murallas y sus puertas a mitad de precio.
 - **Manada:** un 6 % más por cada otra unidad suya a 3 casillas o menos, hasta un 30 %.
 - **Regeneración:** 1 de vida por segundo, tras 5 s sin golpes.
 - **Cosecha de almas:** 3 de oro por cada enemigo que muere a 5 casillas o menos de una suya.
@@ -192,6 +192,6 @@ Niveles y experiencia de los héroes, objetos e inventario, más de cuatro héro
 5. **Héroes:** únicos, en el centro urbano. Los cuatro de los Sergones, con Milo siguiendo a Durotan. Hecho, con los 16 de las cuatro razas.
 6. **Características de raza**, la segunda desde la Etapa Serrana. Hecho.
 7. **Lohloboh:** tropas, héroes y Cerbero por datos, con su arte. La IA juega con cualquier raza. Hecho: la IA juega con cualquier raza, entrena sus héroes y usa las habilidades (también el Sacrificio). Falta el arte, que pide Blender.
-8. **Murallas** (edificio y decoración), **mascotas y decoraciones** en el editor, y el trigger **"cambiar de bando"**. Hecho el trigger (`changeOwner`), totalmente libre en el editor.
+8. **Murallas** (edificio y decoración), **mascotas y decoraciones** en el editor, y el trigger **"cambiar de bando"**. Hecho el trigger (`changeOwner`), totalmente libre en el editor, y las murallas como edificio de verdad (tramo a tramo, con puerta para las tropas de su dueño, y con dibujo provisional). Faltan las murallas como decoración, las mascotas y las decoraciones.
 9. **Querberos y Sevix** (Fase 8), con su arte, y el equilibrio de las cuatro razas. Hecho el equilibrio de las características (y la IA investiga tecnologías); falta el arte.
 10. **Personajes del respeto**, con la aldea (Fase 9).

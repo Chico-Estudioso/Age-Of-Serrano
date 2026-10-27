@@ -187,6 +187,10 @@ export interface BuildingRules {
   armor?: Readonly<Record<string, number>>;
   /** Clases a las que pertenece (edificio…): los bonus del ataque van contra ellas. */
   classes?: readonly string[];
+  /** Se pone en fila, tramo a tramo (la muralla): quien acaba uno sigue con el de al lado. */
+  line?: boolean;
+  /** Puerta: las unidades de su dueño pasan por ella; las demás, no. */
+  gate?: boolean;
 }
 
 export interface FarmRules {
@@ -301,6 +305,8 @@ export type TraitEffect =
   | { type: 'shield'; fraction: number; delay: number; recharge: number }
   /** La vida de sus edificios se multiplica. */
   | { type: 'buildingHp'; multiply: number }
+  /** Esos edificios cuestan esa parte (Constructores: las murallas, la mitad). */
+  | { type: 'buildCost'; buildings: readonly string[]; multiply: number }
   /** Sus unidades recuperan `amount` de vida por segundo si no les pegan en `delay` segundos. */
   | { type: 'regen'; amount: number; delay: number }
   /** Esas unidades tienen además esta habilidad. */

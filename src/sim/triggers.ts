@@ -419,6 +419,8 @@ function changeOwner(
     for (let k = b.queue.length - 1; k >= 0; k--) cancelTraining(world, rules, b.owner, b.id, k);
     b.owner = a.to;
     b.rally = null;
+    // Las puertas dejan pasar a su dueño: ahora, al nuevo.
+    if (rules.buildings?.[b.kind]?.gate) world.obstacleRevision++;
   }
 }
 
@@ -436,7 +438,7 @@ function spawnIn(
   const type = rules.units[a.kind];
   if (!region || !type) return;
   if (a.player !== 0 && !world.players.some((p) => p.id === a.player)) return;
-  const grid = navGrid(world, rules, type.domain);
+  const grid = navGrid(world, rules, type.domain, a.player);
   const cx = region.x + region.width / 2 - 0.5;
   const cy = region.y + region.height / 2 - 0.5;
   const tiles: [number, number][] = [];

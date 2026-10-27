@@ -1,6 +1,6 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
 import { FORMATION_GAP, formationSlots, marchDirection } from './formation';
-import { type NavGrid, navGrid, passableTile, zoneAt } from './nav';
+import { type NavGrid, navGrid, ownGrid, passableTile, zoneAt } from './nav';
 import {
   findPath,
   hasLineOfSight,
@@ -50,7 +50,7 @@ export function orderMove(world: World, rules: Rules, units: readonly Unit[], ta
     else byDomain.set(domain, [unit]);
   }
   for (const [domain, group] of byDomain) {
-    const grid = navGrid(world, rules, domain);
+    const grid = navGrid(world, rules, domain, group[0]!.owner);
     const leader = nearestTo(group, centroid(group));
     const zone = zoneAt(grid, leader.x, leader.y);
     const center = zone !== 0 ? reachableGoal(grid, zone, target) : { ...target };
@@ -117,7 +117,7 @@ export function planPaths(world: World, rules: Rules): void {
       world.pathQueue.shift();
       continue;
     }
-    const grid = navGrid(world, rules, rules.units[leader.kind]!.domain);
+    const grid = navGrid(world, rules, rules.units[leader.kind]!.domain, leader.owner);
     const center = { x: request.x, y: request.y };
     const shared = findPath(grid, leader, center);
     spent += PATH_REQUEST_COST + (shared?.expanded ?? 0);
@@ -268,14 +268,14 @@ const WAYPOINT_RADIUS = 0.75;
 /** Cada unidad con camino avanza su paso, enlazando puntos de paso sin perder velocidad. */
 export function moveUnits(world: World, rules: Rules): void {
   const dt = 1 / SIM_TICKS_PER_SECOND;
-  const grids: Partial<Record<Domain, NavGrid>> = {};
+  const grids = new Map<number, NavGrid>();
   for (const unit of world.units) {
     if (!unit.target || unit.path.length === 0 || !canMove(unit)) continue;
     const type = rules.units[unit.kind];
     if (!type) continue;
     let x = unit.x;
     let y = unit.y;
-    const grid = (grids[type.domain] ??= navGrid(world, rules, type.domain));
+    const grid = ownGrid(grids, world, rules, type.domain, unit.owner);
     let reached = 0;
     while (reached < unit.path.length - 1) {
       const wp = unit.path[reached]!;

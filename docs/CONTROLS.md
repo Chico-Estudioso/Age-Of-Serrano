@@ -27,6 +27,8 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 
 Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero, granja, muelle, cuartel). El muelle va en el agua pegado a la orilla y entrena barcos pesqueros y galeras. Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
 
+Murallas con el dedo: la muralla y la puerta se ponen en fila, tramo a tramo. Se lleva el fantasma a donde empieza y se toca encima ("Empezar aquí"); luego se lleva a donde acaba y se toca encima otra vez. Se ponen todos los tramos que caben entre los dos puntos, en recto o en diagonal (hasta 30), y los aldeanos los hacen uno detrás de otro. La puerta deja pasar a las tropas de su dueño y a las demás no.
+
 El navegador no se mete por medio: pellizcar no amplía la página (solo el mapa), mantener pulsado no saca el menú del sistema ni selecciona texto y el doble toque no hace zoom.
 
 Botones grandes (al menos 44 puntos) siempre a mano:
@@ -62,7 +64,7 @@ La cámara se mueve con el ratón y las letras del teclado son atajos.
 | Clic derecho en una granja propia con aldeanos seleccionados | Cultivarla (uno por granja) |
 | Clic derecho con un edificio que entrena elegido (sin unidades) | Punto de reunión (sobre un recurso, las unidades nuevas lo recogen) |
 
-Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla: `Q` casa, `W` almacén, `E` granero, `R` granja, `A` muelle, `D` cuartel). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo.
+Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla: `Q` casa, `W` almacén, `E` granero, `R` granja, `A` muelle, `D` cuartel). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo. La muralla y la puerta van en fila: un clic donde empieza y otro donde acaba (con mayúsculas, se sigue con otra fila); en medio se ven las casillas de cada tramo.
 
 Atajos de teclado:
 

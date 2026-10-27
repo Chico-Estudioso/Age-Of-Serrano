@@ -14,7 +14,9 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
   }
   const x = clampToMap(spawn.x, world.map.width);
   const y = clampToMap(spawn.y, world.map.height);
-  if (!passableTile(navGrid(world, rules, type.domain), Math.floor(x), Math.floor(y))) {
+  if (
+    !passableTile(navGrid(world, rules, type.domain, spawn.owner), Math.floor(x), Math.floor(y))
+  ) {
     throw new Error(`No se puede colocar ${spawn.kind} en (${x}, ${y}): casilla no transitable`);
   }
   const unit: Unit = {

@@ -1,5 +1,5 @@
 import type { Domain, Rules } from './rules';
-import { blockedTiles } from './structures';
+import { blockedTiles, buildingFootprint } from './structures';
 import { tileAt, type MapState } from './terrain';
 import type { World } from './world';
 
@@ -29,16 +29,20 @@ interface CacheEntry {
   rows: readonly string[];
   terrains: Rules['terrains'];
   obstacles: number;
-  grids: Partial<Record<Domain, NavGrid>>;
+  /** Por dominio, o por dominio y dueño (`tierra:2`) si ese jugador tiene puertas. */
+  grids: Map<string, NavGrid>;
+  /** Casillas de las puertas de cada jugador (por las que pasan sus unidades). */
+  gates: Map<number, number[]> | null;
 }
 
 const cache = new WeakMap<MapState, CacheEntry>();
 
 /**
  * Rejilla de navegación de la partida para un dominio, cacheada mientras no
- * cambien el terreno ni los edificios y nodos.
+ * cambien el terreno ni los edificios y nodos. Con `owner`, las puertas de ese
+ * jugador se pueden cruzar (las de los demás, no).
  */
-export function navGrid(world: World, rules: Rules, domain: Domain): NavGrid {
+export function navGrid(world: World, rules: Rules, domain: Domain, owner = 0): NavGrid {
   const map = world.map;
   let entry = cache.get(map);
   if (
@@ -51,18 +55,65 @@ export function navGrid(world: World, rules: Rules, domain: Domain): NavGrid {
       rows: [...map.terrain],
       terrains: rules.terrains,
       obstacles: world.obstacleRevision,
-      grids: {},
+      grids: new Map(),
+      gates: gateTiles(world, rules),
     };
     cache.set(map, entry);
   }
-  let grid = entry.grids[domain];
+  const open = owner > 0 ? entry.gates?.get(owner) : undefined;
+  const key = open ? `${domain}:${owner}` : domain;
+  let grid = entry.grids.get(key);
   if (!grid) {
-    const blocked =
+    let blocked: ArrayLike<number> | null =
       world.buildings.length + world.nodes.length > 0 ? blockedTiles(world, rules) : null;
+    if (blocked && open) {
+      const copy = Int32Array.from(blocked);
+      for (const n of open) copy[n] = 0;
+      blocked = copy;
+    }
     grid = buildNavGrid(map, rules, domain, blocked);
-    entry.grids[domain] = grid;
+    entry.grids.set(key, grid);
   }
   return grid;
+}
+
+/**
+ * La rejilla de un dominio para las unidades de un dueño, guardada en `grids`
+ * durante un recorrido por todas las unidades (para no buscarla en cada una).
+ */
+export function ownGrid(
+  grids: Map<number, NavGrid>,
+  world: World,
+  rules: Rules,
+  domain: Domain,
+  owner: number,
+): NavGrid {
+  const key = owner * 2 + (domain === 'land' ? 0 : 1);
+  let grid = grids.get(key);
+  if (!grid) {
+    grid = navGrid(world, rules, domain, owner);
+    grids.set(key, grid);
+  }
+  return grid;
+}
+
+/** Las casillas de las puertas de cada jugador, o null si no hay ninguna. */
+function gateTiles(world: World, rules: Rules): Map<number, number[]> | null {
+  let gates: Map<number, number[]> | null = null;
+  const { width, height } = world.map;
+  for (const b of world.buildings) {
+    if (!rules.buildings?.[b.kind]?.gate) continue;
+    gates ??= new Map();
+    const tiles = gates.get(b.owner) ?? [];
+    const f = buildingFootprint(rules, b);
+    for (let j = f.y; j < f.y + f.h; j++) {
+      for (let i = f.x; i < f.x + f.w; i++) {
+        if (i >= 0 && j >= 0 && i < width && j < height) tiles.push(i + j * width);
+      }
+    }
+    gates.set(b.owner, tiles);
+  }
+  return gates;
 }
 
 /** Rejilla de un mapa; `blocked` marca (distinto de 0) las casillas ocupadas por edificios o nodos. */

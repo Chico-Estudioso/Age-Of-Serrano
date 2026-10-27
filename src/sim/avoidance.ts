@@ -1,5 +1,5 @@
-import { type NavGrid, navGrid, passableTile } from './nav';
-import type { Domain, Rules } from './rules';
+import { type NavGrid, ownGrid, passableTile } from './nav';
+import type { Rules } from './rules';
 import { clampToMap } from './terrain';
 import type { World } from './world';
 
@@ -114,7 +114,7 @@ export function separateUnits(world: World, rules: Rules): void {
     }
   }
 
-  const grids: Partial<Record<Domain, NavGrid>> = {};
+  const grids = new Map<number, NavGrid>();
   const free = (grid: NavGrid, x: number, y: number): boolean =>
     passableTile(grid, Math.floor(x), Math.floor(y));
   for (let k = 0; k < n; k++) {
@@ -124,7 +124,7 @@ export function separateUnits(world: World, rules: Rules): void {
     const unit = units[k]!;
     const type = rules.units[unit.kind];
     if (!type) continue;
-    const grid = (grids[type.domain] ??= navGrid(world, rules, type.domain));
+    const grid = ownGrid(grids, world, rules, type.domain, unit.owner);
     const len = Math.sqrt(px * px + py * py);
     if (len > MAX_PUSH) {
       px = (px / len) * MAX_PUSH;
