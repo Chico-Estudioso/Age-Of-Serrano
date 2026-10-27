@@ -1,6 +1,6 @@
 # Pipeline de arte
 
-1. Modelos 3D low-poly con licencia permitida (CC0: Kenney, Quaternius, etc.) o propios en Blender. Héroes y villanos: modelos propios a partir de un kit modular.
+1. Modelos 3D low-poly propios en Blockbench (`.bbmodel` y su `.gltf`), o con licencia permitida (CC0: Kenney, Quaternius, etc.) pasados a Blockbench. Héroes y villanos: modelos propios a partir de los de las tropas. Blender solo convierte los modelos en dibujos (punto 3); no se modela en él.
 2. Animaciones: del propio pack o de Mixamo (humanoides). Los originales de Mixamo no se redistribuyen: van a `art-source/` (ignorado por git).
 3. Render con Blender headless: cámara ortográfica isométrica fija, 8 direcciones (5 y espejo), por animación y fotograma.
 4. Postproceso: baja resolución, paleta fija (`tools/art/palette.json`), contorno de 1 px, máscara de color de equipo, atlas + JSON para PixiJS.
@@ -12,7 +12,7 @@
 
 Hay dos pasos, y el segundo no necesita Python:
 
-1. **Render** (solo cuando cambia un modelo): de `art/<id>/` a las hojas de sprites `art/<id>/render/<animación>-<dirección>.png`. Necesita Python 3.13 y los paquetes de `tools/art/requirements.txt` (`bpy` es Blender como módulo de Python; no hace falta instalar Blender aparte).
+1. **Render** (solo cuando cambia un modelo): de `art/<id>/` a las hojas de sprites `art/<id>/render/<animación>-<dirección>.png`. Necesita Python 3.13 y los paquetes de `tools/art/requirements.txt` (`bpy` es Blender como módulo de Python; no hace falta instalar Blender aparte). También funciona en las sesiones de Claude en la nube: se instala con `pip` (unos 400 MB) y da los mismos dibujos (comprobado con la cabra: ni un píxel distinto).
 2. **Empaquetado** (automático): de las hojas a los atlas del juego `public/art/<id>.png` + `.json`. Lo hace `npm run art` (`tools/art/pack.ts`, en Node) y se ejecuta solo antes de `npm run dev` y de `npm run build`, también al publicar. Los atlas no se guardan en git.
 
 ```bash
