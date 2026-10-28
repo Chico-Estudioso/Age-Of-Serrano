@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="20" viewBox="0 0 240 20">
+  <!-- Filete bajo los títulos: dos líneas de oro que se afinan hacia los lados y un rombo. -->
+  <defs>
+    <linearGradient id="l" x1="0" x2="1">
+      <stop offset="0" stop-color="#c9a032" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#e8c862"/>
+      <stop offset="1" stop-color="#c9a032" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M4 10Q60 7 104 10Q60 13 4 10ZM236 10Q180 7 136 10Q180 13 236 10Z" fill="url(#l)"/>
+  <path d="M104 10C110 4 114 4 117 7M104 10C110 16 114 16 117 13M136 10C130 4 126 4 123 7M136 10C130 16 126 16 123 13" fill="none" stroke="#c9a032" stroke-width="1.2"/>
+  <path d="M120 2L128 10L120 18L112 10Z" fill="#c9a032" stroke="#140d05"/>
+  <path d="M120 6L124 10L120 14L116 10Z" fill="#9c2218"/>
+</svg>

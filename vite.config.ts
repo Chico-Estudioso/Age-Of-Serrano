@@ -34,8 +34,8 @@ export default defineConfig({
         scope: '/',
         display: 'fullscreen',
         orientation: 'landscape',
-        background_color: '#1b1f2a',
-        theme_color: '#1b1f2a',
+        background_color: '#15110d',
+        theme_color: '#15110d',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -53,7 +53,7 @@ export default defineConfig({
       // bajan solo los que cambian y se quita lo que ya no se usa.
       workbox: {
         cacheId: 'age-of-serrano',
-        globPatterns: ['**/*.{js,css,html,png,svg,webp,json,webmanifest,m4a}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webp,json,webmanifest,m4a,woff2}'],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         cleanupOutdatedCaches: true,
       },

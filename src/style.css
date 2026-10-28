@@ -1,11 +1,234 @@
+/* Cinzel y Cinzel Decorative (OFL, ver src/ui/theme/fonts/OFL.txt y CREDITS.md): títulos y
+   botones grandes. El texto corrido sigue en la serif del sistema, que se lee mejor pequeña. */
+@font-face {
+  font-family: 'Cinzel';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./ui/theme/fonts/cinzel-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cinzel';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./ui/theme/fonts/cinzel-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cinzel Decorative';
+  font-weight: 900;
+  font-display: swap;
+  src: url('./ui/theme/fonts/cinzel-decorative-900.woff2') format('woff2');
+}
+
+/* Tema medieval: madera oscura, oro y pergamino (ver docs/DECISIONS.md). */
 :root {
-  --bg: #1b1f2a;
+  --bg: #15110d;
   --ink: #f1e6c4;
-  --ink-dim: #a99e80;
-  --accent: #6fae4f;
-  --accent-dark: #3f6d2c;
+  --ink-dim: #b3a37e;
+  --gold: #d9b44a;
+  --gold-light: #f6e08f;
+  --gold-dark: #8a6a1e;
+  --line: #6b5330;
+  --accent: var(--gold);
+  --accent-dark: #5a3d12;
+  --danger: #f08a6c;
   --serif: 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  --display: 'Cinzel', var(--serif);
+  /* Marco de los paneles: 9 trozos de 24 px dibujados a 18 px, 4 px por fuera de la caja. */
+  --frame: url('./ui/theme/frame.svg') 24 / 18px / 4px stretch;
+  --panel-fill:
+    url('./ui/theme/grain.svg'), linear-gradient(170deg, rgb(48 38 27 / 96%), rgb(20 16 12 / 96%));
+  --metal: linear-gradient(to bottom, #f6e08f, #b08a2a 45%, #5a3d10) 1;
   color-scheme: dark;
+}
+
+/* Paneles con marco de oro: HUD, diálogos, avisos y paneles del editor. */
+.hud > *,
+.menu-dialog,
+.start-menu,
+.dialog-box,
+.notice,
+.touch-help,
+.update,
+.editor-tools,
+.editor-mission,
+.editor-timeline,
+.editor-menu-items,
+.editor-problems ul {
+  border: 2px solid var(--gold-dark);
+  border-image: var(--frame);
+  border-radius: 0;
+  background: var(--panel-fill);
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 55%),
+    inset 0 0 22px rgb(0 0 0 / 60%);
+  color: var(--ink);
+}
+
+/* Botones de metal: borde de oro con brillo arriba, madera oscura dentro y letra dorada. */
+.start,
+.continue,
+.menu-open,
+.menu-dialog button,
+.update button,
+.editor-bar button,
+.editor-menu summary,
+.editor-fields + .menu-actions button,
+.editor-maps button,
+.editor-open .menu-actions button,
+.editor-mission button,
+.editor-timeline-head button,
+.editor-event button {
+  border: 2px solid var(--gold-dark);
+  border-image: var(--metal);
+  border-radius: 0;
+  background: linear-gradient(to bottom, #4a3824, #2a1f14 55%, #1c140c);
+  box-shadow:
+    inset 0 1px 0 rgb(255 230 160 / 28%),
+    inset 0 -3px 6px rgb(0 0 0 / 50%),
+    0 0 0 1px #0a0704,
+    0 3px 6px rgb(0 0 0 / 45%);
+  color: var(--gold-light);
+  font: inherit;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 6px rgb(0 0 0 / 70%);
+  cursor: pointer;
+}
+
+/* Los grandes, con la letra de los títulos (en el editor no: es ancha y no cabe todo). */
+.start,
+.continue,
+.menu-open,
+.menu-dialog button,
+.update button {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+:is(
+    .continue,
+    .menu-open,
+    .menu-dialog button,
+    .update button,
+    .editor-bar button,
+    .editor-menu summary,
+    .editor-fields + .menu-actions button,
+    .editor-maps button,
+    .editor-open .menu-actions button,
+    .editor-mission button,
+    .editor-timeline-head button,
+    .editor-event button
+  ):not(:disabled):hover {
+  background: linear-gradient(to bottom, #5e4730, #35281b 55%, #22180e);
+  box-shadow:
+    inset 0 1px 0 rgb(255 230 160 / 40%),
+    inset 0 -3px 6px rgb(0 0 0 / 45%),
+    0 0 0 1px #0a0704,
+    0 0 12px rgb(240 200 90 / 35%);
+  color: #fff4c8;
+}
+
+:is(
+    .start,
+    .continue,
+    .menu-open,
+    .menu-dialog button,
+    .update button,
+    .editor-bar button,
+    .editor-menu summary,
+    .editor-fields + .menu-actions button,
+    .editor-maps button,
+    .editor-open .menu-actions button,
+    .editor-mission button,
+    .editor-timeline-head button,
+    .editor-event button
+  ):not(:disabled):active {
+  background: linear-gradient(to bottom, #1c140c, #2e2216);
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / 80%),
+    0 0 0 1px #0a0704;
+}
+
+:is(button, summary, select, input, textarea):focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+/* Campos de texto y listas: hundidos en la madera. */
+.editor-name input,
+.editor-fields input,
+.editor-fields select,
+.editor-item select,
+.editor-mission input,
+.editor-mission select,
+.editor-mission textarea,
+.editor-campaign-fields input,
+.editor-campaign-fields textarea,
+.editor-campaigns select,
+.editor-track-name select,
+.skirmish-seed input {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #0e0b08;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 70%);
+  color: var(--ink);
+}
+
+:is(
+  .editor-name input,
+  .editor-fields input,
+  .editor-fields select,
+  .editor-item select,
+  .editor-mission input,
+  .editor-mission select,
+  .editor-mission textarea,
+  .editor-campaign-fields input,
+  .editor-campaign-fields textarea,
+  .editor-campaigns select,
+  .skirmish-seed input
+):focus {
+  border-color: var(--gold);
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--gold);
+}
+
+/* Títulos de los diálogos y de sus apartados: dorados, con un filete debajo. */
+.menu-dialog h2,
+.editor-bar h2,
+.game-over h2 {
+  color: var(--gold-light);
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 2px 0 #000,
+    0 0 10px rgb(0 0 0 / 80%);
+}
+
+.menu-dialog h2::after {
+  content: '';
+  display: block;
+  height: 20px;
+  margin-top: 6px;
+  background: url('./ui/theme/divider.svg') center / contain no-repeat;
+}
+
+.menu-dialog h3,
+.editor-section summary,
+.hud-name,
+.dialog-name,
+.hud-age {
+  color: var(--gold);
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 * {
@@ -38,18 +261,48 @@ body {
   display: block;
 }
 
+/* Portada: paisaje de la sierra al atardecer (tools/make-title-art.mjs) detrás del título. */
+body:not(.started) {
+  background: #0a0810 url('./ui/theme/portada.svg') center / cover no-repeat;
+}
+
 .title {
   position: fixed;
-  inset: max(env(safe-area-inset-top), 24px) 0 auto;
+  inset: max(env(safe-area-inset-top), 20px) 0 auto;
   text-align: center;
   pointer-events: none;
 }
 
 .title h1 {
   margin: 0;
-  font-size: clamp(2rem, 6vw, 4rem);
-  letter-spacing: 0.06em;
-  text-shadow: 0 3px 0 #000;
+  background: linear-gradient(
+    180deg,
+    #fff6cf 0%,
+    #f2d26a 38%,
+    #b8862a 58%,
+    #f4dc8a 78%,
+    #8a6a1e 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font-family: 'Cinzel Decorative', var(--display);
+  font-size: clamp(2.2rem, 6.5vw, 4.6rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  filter: drop-shadow(0 2px 0 #1a0f04) drop-shadow(0 4px 10px rgb(0 0 0 / 85%));
+}
+
+/* Filete de oro bajo el título. */
+.title::after {
+  content: '';
+  display: block;
+  width: min(26rem, 80vw);
+  height: 20px;
+  margin: 2px auto 0;
+  background: url('./ui/theme/divider.svg') center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 80%));
 }
 
 /* Botones de la portada: empezar y, si hay partidas guardadas, continuar la última.
@@ -57,31 +310,35 @@ body {
 .start-menu {
   position: fixed;
   left: 50%;
-  top: max(8.5rem, 32%);
+  top: max(8.5rem, 30%);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.9rem;
   align-items: center;
+  padding: 26px 34px 14px;
+  background:
+    url('./ui/theme/grain.svg'), linear-gradient(170deg, rgb(40 31 22 / 88%), rgb(16 12 9 / 92%));
 }
 
 .start {
   min-width: 18rem;
   min-height: 4.5rem;
   padding: 1rem 2rem;
-  border: 3px solid var(--ink);
-  border-radius: 10px;
-  background: var(--accent-dark);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.6rem;
-  cursor: pointer;
-  animation: pulse 1.6s ease-in-out infinite;
+  border-width: 3px;
+  background: linear-gradient(to bottom, #b33a24, #761c11 55%, #4a0e08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 200 160 / 45%),
+    inset 0 -4px 8px rgb(0 0 0 / 50%),
+    0 0 0 1px #0a0704,
+    0 4px 10px rgb(0 0 0 / 60%);
+  color: #fff1c8;
+  font-size: 1.5rem;
+  animation: pulse 1.8s ease-in-out infinite;
 }
 
-.start:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
+.start:hover {
+  background: linear-gradient(to bottom, #c94a30, #8a2416 55%, #5a120a);
 }
 
 body.started .start-menu,
@@ -90,16 +347,10 @@ body.started .title {
 }
 
 .continue {
-  min-width: 14rem;
+  min-width: 15rem;
   min-height: 3.25rem;
   padding: 0.5rem 1.5rem;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.25rem;
-  cursor: pointer;
+  font-size: 1.15rem;
 }
 
 .continue[hidden],
@@ -113,17 +364,23 @@ body.started .title {
   padding: 0 1rem;
   border: 0;
   background: none;
-  color: var(--ink-dim);
+  color: var(--gold);
   font: inherit;
   font-size: 1.05rem;
   text-decoration: underline;
+  text-decoration-color: rgb(217 180 74 / 50%);
+  text-underline-offset: 3px;
   cursor: pointer;
+}
+
+.start-link:hover {
+  color: var(--gold-light);
 }
 
 .start-notice {
   max-width: min(28rem, calc(100vw - 32px));
   margin: 0;
-  color: #f08a6c;
+  color: var(--danger);
   text-align: center;
 }
 
@@ -139,10 +396,7 @@ body.started .title {
   display: flex;
   gap: 1rem;
   align-items: center;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: var(--bg);
+  padding: 0.75rem 1.1rem;
   font-size: 1.1rem;
 }
 
@@ -155,11 +409,6 @@ body.started .update {
 .update button {
   min-height: 3rem;
   padding: 0 1.25rem;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  background: var(--accent-dark);
-  color: var(--ink);
-  font: inherit;
 }
 
 .debug {
@@ -246,7 +495,7 @@ body.started .offline-ready {
 }
 
 .campaign-mission[data-state='ganada'] button {
-  background: transparent;
+  background: rgb(0 0 0 / 25%);
 }
 
 /* Menú de escaramuza: opciones en botones grandes (también con el dedo). */
@@ -261,27 +510,37 @@ body.started .offline-ready {
 
 .skirmish-choices legend {
   margin-bottom: 6px;
-  color: var(--ink-dim);
+  color: var(--gold);
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
+/* Cada opción, como una ficha: la elegida, con el borde de oro y brillo. */
 .skirmish-choices label {
   display: flex;
   gap: 8px;
   align-items: center;
   min-height: 44px;
   padding: 0 14px;
-  border: 2px solid #6b5d3f;
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 30%);
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 50%);
   cursor: pointer;
 }
 
-.skirmish-choices label:has(input:checked) {
-  border-color: var(--ink);
-  background: var(--accent-dark);
+.skirmish-choices label:hover {
+  border-color: var(--gold-dark);
 }
 
-.skirmish-choices input {
-  accent-color: var(--accent);
+.skirmish-choices label:has(input:checked) {
+  border-color: var(--gold);
+  background: linear-gradient(to bottom, #6a4818, #3a260c);
+  box-shadow:
+    inset 0 1px 0 rgb(255 230 160 / 30%),
+    0 0 10px rgb(240 200 90 / 30%);
+  color: var(--gold-light);
 }
 
 .skirmish-random[hidden] {
@@ -300,10 +559,6 @@ body.started .offline-ready {
   min-height: 44px;
   margin-left: 6px;
   padding: 0 8px;
-  border: 2px solid #6b5d3f;
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--ink);
   font: inherit;
 }
 
@@ -375,12 +630,12 @@ body.started .offline-ready {
   left: 50%;
   z-index: 20;
   max-width: calc(100vw - 32px);
-  padding: 10px 18px;
+  padding: 10px 20px;
   transform: translateX(-50%);
-  border: 2px solid var(--accent);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--ink);
+  color: var(--gold-light);
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: 0.03em;
   pointer-events: none;
 }
 
@@ -398,11 +653,7 @@ body.started .offline-ready {
   gap: 12px;
   align-items: flex-start;
   width: min(30rem, calc(100vw - 24px));
-  padding: 10px 14px;
-  border: 2px solid #6b5d3f;
-  border-radius: 8px;
-  background: rgb(27 31 42 / 92%);
-  color: var(--ink);
+  padding: 12px 16px;
   cursor: pointer;
 }
 
@@ -414,9 +665,12 @@ body.started .offline-ready {
   width: 64px;
   height: 64px;
   flex: none;
-  border: 2px solid #6b5d3f;
-  border-radius: 6px;
-  background: #11141c;
+  border: 2px solid var(--gold-dark);
+  border-radius: 2px;
+  background: radial-gradient(#2e241a, #0e0b08);
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 8px rgb(0 0 0 / 80%);
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -426,7 +680,7 @@ body.started .offline-ready {
 }
 
 .dialog-name {
-  color: var(--accent);
+  font-size: 0.95rem;
 }
 
 .dialog-text {
@@ -504,7 +758,9 @@ body.in-cinematic .notice {
 }
 
 .game-over h2 {
-  font-size: 2rem;
+  font-family: 'Cinzel Decorative', var(--display);
+  font-size: 2.2rem;
+  font-weight: 900;
 }
 
 .game-over-detail {
@@ -529,29 +785,19 @@ body.in-cinematic .notice {
   min-width: 44px;
   min-height: 44px;
   padding: 0 16px;
-  border: 2px solid #6b5d3f;
-  border-radius: 8px;
-  background: rgb(20 23 32 / 88%);
-  color: var(--ink);
-  font: inherit;
   font-size: 1.05rem;
-  cursor: pointer;
 }
 
 .menu-dialog {
   width: min(34rem, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
-  padding: 20px 24px 24px;
-  border: 2px solid #6b5d3f;
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--ink);
+  padding: 22px 26px 26px;
   font: inherit;
   overflow: auto;
 }
 
 .menu-dialog::backdrop {
-  background: rgb(0 0 0 / 55%);
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 40%), rgb(0 0 0 / 75%));
 }
 
 .menu-dialog h2 {
@@ -563,24 +809,19 @@ body.in-cinematic .notice {
 .menu-dialog h3 {
   margin: 20px 0 10px;
   padding-bottom: 6px;
-  border-bottom: 1px solid #6b5d3f;
-  font-size: 1.15rem;
+  background: linear-gradient(90deg, var(--gold-dark), transparent) bottom / 100% 1px no-repeat;
+  font-size: 1.05rem;
 }
 
 .menu-dialog button {
   min-height: 48px;
   padding: 0 18px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  background: var(--accent-dark);
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.1rem;
-  cursor: pointer;
+  font-size: 1.05rem;
 }
 
 .menu-dialog button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
+  filter: grayscale(0.6);
   cursor: default;
 }
 
@@ -628,14 +869,16 @@ body.in-cinematic .notice {
   font-size: 0.9rem;
 }
 
-/* Lo que no es la acción principal: sin relleno. */
+/* Lo que no es la acción principal: más apagado. */
 .menu-dialog .menu-remove,
 .menu-dialog .menu-secondary {
-  background: transparent;
+  background: linear-gradient(to bottom, #2a2118, #16110c);
+  color: var(--ink);
 }
 
 .menu-dialog .menu-remove-confirm {
-  background: #8a2f22;
+  background: linear-gradient(to bottom, #a8321f, #6e1a10 55%, #4a0e08);
+  color: #fff1c8;
 }
 
 .menu-empty {
@@ -678,15 +921,12 @@ body.in-cinematic .notice {
 .menu-volumes input {
   flex: 1;
   min-height: 44px;
-  accent-color: var(--accent);
 }
 
-/* HUD: paneles oscuros con borde de pergamino; botones de al menos 44 puntos. */
+/* HUD: paneles de madera con marco de oro; botones de al menos 44 puntos. */
 /* Sin caja propia (display: contents): cada panel es una capa fija pequeña, no hay
    una capa transparente a pantalla completa encima del lienzo. */
 .hud {
-  --panel: rgb(20 23 32 / 88%);
-  --edge: #6b5d3f;
   --gap: 12px;
   display: contents;
 }
@@ -698,9 +938,6 @@ body.in-cinematic .notice {
 
 .hud > * {
   position: fixed;
-  border: 2px solid var(--edge);
-  border-radius: 8px;
-  background: var(--panel);
 }
 
 .hud-resources {
@@ -710,8 +947,14 @@ body.in-cinematic .notice {
   gap: 18px;
   align-items: center;
   height: 40px;
-  padding: 0 14px;
+  padding: 0 16px;
   font-size: 1.05rem;
+}
+
+.hud-resource b {
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 0 #000;
 }
 
 /* Instrucciones al colocar un edificio: arriba en el centro, debajo de la barra de recursos. */
@@ -736,10 +979,6 @@ body.in-cinematic .notice {
   z-index: 30;
   max-width: min(24rem, calc(100vw - 16px));
   padding: 8px 12px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--ink);
   font-size: 1rem;
   line-height: 1.3;
   pointer-events: none;
@@ -750,7 +989,7 @@ body.in-cinematic .notice {
 }
 
 .hud-hint-reason {
-  color: #f08a6c;
+  color: var(--danger);
   font-size: 0.85rem;
 }
 
@@ -770,8 +1009,8 @@ body.in-cinematic .notice {
 /* Edad del jugador, al final de la barra de recursos. */
 .hud-age {
   padding-left: 14px;
-  border-left: 1px solid var(--edge);
-  font-size: 0.95rem;
+  border-left: 1px solid var(--gold-dark);
+  font-size: 0.9rem;
   white-space: nowrap;
 }
 
@@ -803,9 +1042,7 @@ body.in-cinematic .notice {
 
 .hud-name {
   margin: 0 0 6px;
-  font-size: 1.15rem;
-  font-weight: normal;
-  letter-spacing: 0.03em;
+  font-size: 1.05rem;
 }
 
 .hud-single {
@@ -825,6 +1062,33 @@ body.in-cinematic .notice {
 .hud-stats dd {
   margin: 0;
   color: var(--ink);
+}
+
+/* Huecos de la botonera, la cola y los grupos: piedra hundida con borde de bronce. */
+.hud-group,
+.hud-quick-button,
+.hud-command,
+.hud-queue-item {
+  border: 2px solid #5a4520;
+  border-radius: 2px;
+  background: radial-gradient(ellipse at 50% 30%, #3b3127, #1a140e 80%);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 70%),
+    inset 0 3px 6px rgb(0 0 0 / 55%),
+    0 1px 0 rgb(255 220 140 / 12%);
+  color: var(--ink);
+}
+
+:is(.hud-group, .hud-quick-button, .hud-command, .hud-queue-item):not(
+    :disabled,
+    [aria-disabled='true'],
+    .hud-command-empty
+  ):hover {
+  border-color: var(--gold);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 70%),
+    inset 0 3px 6px rgb(0 0 0 / 40%),
+    0 0 8px rgb(240 200 90 / 45%);
 }
 
 .hud-portrait {
@@ -848,10 +1112,6 @@ body.in-cinematic .notice {
   width: 60px;
   height: 60px;
   padding: 0;
-  border: 2px solid var(--ink-dim);
-  border-radius: 6px;
-  background: #2a2f3d;
-  color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
@@ -883,8 +1143,8 @@ body.in-cinematic .notice {
 
 .hud-quick {
   left: max(env(safe-area-inset-left), var(--gap));
-  /* Encima del minimapa (112 px de lienzo + relleno + borde). */
-  bottom: calc(max(env(safe-area-inset-bottom), var(--gap)) + 140px);
+  /* Encima del minimapa (112 px de lienzo + relleno + borde), con hueco para los marcos. */
+  bottom: calc(max(env(safe-area-inset-bottom), var(--gap)) + 146px);
   display: flex;
   gap: 6px;
   padding: 6px;
@@ -895,10 +1155,6 @@ body.in-cinematic .notice {
   min-width: 48px;
   height: 48px;
   padding: 0 8px;
-  border: 2px solid var(--ink-dim);
-  border-radius: 6px;
-  background: #2a2f3d;
-  color: var(--ink);
   font: inherit;
   font-size: 1.1rem;
   cursor: pointer;
@@ -919,10 +1175,6 @@ body.in-cinematic .notice {
   font-size: 0.85rem;
 }
 
-.hud-quick-button:active {
-  background: var(--accent-dark);
-}
-
 .hud-commands {
   right: max(env(safe-area-inset-right), var(--gap));
   bottom: max(env(safe-area-inset-bottom), var(--gap));
@@ -938,10 +1190,6 @@ body.in-cinematic .notice {
   display: grid;
   place-items: center;
   padding: 4px;
-  border: 2px solid var(--ink-dim);
-  border-radius: 6px;
-  background: #2a2f3d;
-  color: var(--ink);
   font: inherit;
   font-size: 0.72rem;
   line-height: 1.1;
@@ -1012,9 +1260,6 @@ body.in-cinematic .notice {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 2px solid var(--ink-dim);
-  border-radius: 6px;
-  background: #2a2f3d;
   cursor: pointer;
 }
 
@@ -1051,14 +1296,18 @@ body.in-cinematic .notice {
 
 .hud-command:not(:disabled, [aria-disabled='true']):active,
 .hud-queue-item:active,
-.hud-group:active {
-  background: var(--accent-dark);
+.hud-group:active,
+.hud-quick-button:active {
+  background: radial-gradient(ellipse at 50% 40%, #6a4818, #2a1c08 85%);
 }
 
 /* Brillo en lugar de escala: el botón no cambia de tamaño mientras late. */
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 24px 4px var(--accent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 200 160 / 45%),
+      0 0 0 1px #0a0704,
+      0 0 26px 6px rgb(240 190 80 / 55%);
   }
 }
 
@@ -1079,8 +1328,15 @@ body.in-cinematic .notice {
 .editor-status {
   position: fixed;
   z-index: 10;
-  border: 2px solid #6b5d3f;
-  background: var(--bg);
+}
+
+/* Barras de arriba y de abajo: madera con un filo de oro hacia el mapa. */
+.editor-bar,
+.editor-status {
+  border: 0 solid var(--gold-dark);
+  border-image: linear-gradient(90deg, #5a3d10, #f0d27a 50%, #5a3d10) 1;
+  background: var(--panel-fill);
+  box-shadow: 0 0 14px rgb(0 0 0 / 60%);
   color: var(--ink);
 }
 
@@ -1090,12 +1346,18 @@ body.in-cinematic .notice {
   gap: 16px;
   align-items: center;
   padding: 8px 16px;
-  border-width: 0 0 2px;
+  border-bottom-width: 3px;
 }
 
 .editor-bar h2 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
+  white-space: nowrap;
+}
+
+.editor-bar button,
+.editor-menu summary {
+  white-space: nowrap;
 }
 
 .editor-name input,
@@ -1103,10 +1365,6 @@ body.in-cinematic .notice {
 .editor-fields select {
   min-height: 36px;
   padding: 0 8px;
-  border: 2px solid #6b5d3f;
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--ink);
   font: inherit;
 }
 
@@ -1118,12 +1376,6 @@ body.in-cinematic .notice {
 .editor-fields + .menu-actions button {
   min-height: 36px;
   padding: 0 14px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  background: var(--accent-dark);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
 }
 
 .editor-bar > button:first-of-type {
@@ -1136,11 +1388,12 @@ body.in-cinematic .notice {
 }
 
 .editor-unsaved {
-  color: #f0c08f;
+  color: var(--gold-light);
 }
 
 .editor-bar button:disabled {
   opacity: 0.4;
+  filter: grayscale(0.6);
   cursor: default;
 }
 
@@ -1152,11 +1405,7 @@ body.in-cinematic .notice {
 .editor-menu summary {
   min-height: 36px;
   padding: 6px 14px;
-  border: 2px solid var(--ink);
-  border-radius: 6px;
-  background: var(--accent-dark);
   list-style: none;
-  cursor: pointer;
 }
 
 .editor-menu summary::-webkit-details-marker {
@@ -1176,10 +1425,7 @@ body.in-cinematic .notice {
   flex-direction: column;
   gap: 4px;
   min-width: 12rem;
-  padding: 6px;
-  border: 2px solid #6b5d3f;
-  border-radius: 6px;
-  background: var(--bg);
+  padding: 10px;
 }
 
 .editor-menu-items button {
@@ -1197,8 +1443,7 @@ body.in-cinematic .notice {
 
 .editor-open h3 {
   margin: 12px 0 6px;
-  font-size: 1rem;
-  color: var(--ink-dim);
+  font-size: 0.95rem;
 }
 
 /* Campañas del editor: la elegida, sus datos y sus misiones en orden. */
@@ -1208,8 +1453,7 @@ body.in-cinematic .notice {
 
 .editor-campaigns h3 {
   margin: 12px 0 6px;
-  font-size: 1rem;
-  color: var(--ink-dim);
+  font-size: 0.95rem;
 }
 
 .editor-campaign-top,
@@ -1292,7 +1536,7 @@ body.in-cinematic .notice {
 
 .editor-campaign-status ul {
   margin: 4px 0 0;
-  color: #f08a6c;
+  color: var(--danger);
 }
 
 .editor-maps {
@@ -1311,8 +1555,9 @@ body.in-cinematic .notice {
   gap: 8px;
   align-items: center;
   padding: 6px 8px;
-  border: 1px solid #6b5d3f;
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 25%);
 }
 
 .editor-maps li > div {
@@ -1329,12 +1574,6 @@ body.in-cinematic .notice {
 .editor-open .menu-actions button {
   min-height: 32px;
   padding: 0 12px;
-  border: 2px solid var(--ink-dim);
-  border-radius: 6px;
-  background: var(--accent-dark);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
 }
 
 .editor-tools {
@@ -1342,8 +1581,7 @@ body.in-cinematic .notice {
   left: 8px;
   width: 17rem;
   max-height: calc(100dvh - 128px);
-  padding: 8px 12px;
-  border-radius: 8px;
+  padding: 10px 14px;
   overflow: auto;
 }
 
@@ -1371,7 +1609,7 @@ body.in-cinematic .notice {
   position: relative;
   justify-content: center;
   padding: 0 2px;
-  border: 1px solid #6b5d3f;
+  border: 1px solid var(--line);
   white-space: nowrap;
 }
 
@@ -1400,20 +1638,20 @@ body.in-cinematic .notice {
 .editor-item select {
   width: 10.5rem;
   min-height: 30px;
-  border: 2px solid #6b5d3f;
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--ink);
   font: inherit;
 }
 
 .editor-hint {
-  color: #f0a08f;
+  color: var(--danger);
 }
 
 .editor-group legend {
   margin-bottom: 4px;
-  color: var(--ink-dim);
+  color: var(--gold);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
 }
 
 .editor-group label {
@@ -1426,8 +1664,14 @@ body.in-cinematic .notice {
   cursor: pointer;
 }
 
+.editor-group label:hover {
+  background: rgb(217 180 74 / 10%);
+}
+
 .editor-group label:has(input:checked) {
-  background: var(--accent-dark);
+  background: linear-gradient(90deg, rgb(217 180 74 / 38%), rgb(217 180 74 / 8%));
+  box-shadow: inset 0 0 0 1px var(--gold-dark);
+  color: var(--gold-light);
 }
 
 .editor-swatch {
@@ -1448,8 +1692,7 @@ body.in-cinematic .notice {
   right: 8px;
   width: 23rem;
   max-height: calc(100dvh - 128px);
-  padding: 4px 12px 12px;
-  border-radius: 8px;
+  padding: 6px 14px 14px;
   overflow: auto;
 }
 
@@ -1458,12 +1701,12 @@ body.in-cinematic .notice {
 }
 
 .editor-section {
-  border-bottom: 1px solid #6b5d3f;
+  border-bottom: 1px solid var(--line);
 }
 
 .editor-section summary {
   padding: 8px 0;
-  font-weight: bold;
+  font-size: 0.95rem;
   cursor: pointer;
 }
 
@@ -1477,8 +1720,9 @@ body.in-cinematic .notice {
   gap: 6px;
   margin-bottom: 10px;
   padding: 8px;
-  border: 1px solid #6b5d3f;
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 22%);
 }
 
 .editor-line {
@@ -1519,10 +1763,6 @@ body.in-cinematic .notice {
 .editor-mission textarea {
   min-height: 30px;
   padding: 0 6px;
-  border: 2px solid #6b5d3f;
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--ink);
   font: inherit;
 }
 
@@ -1549,12 +1789,6 @@ body.in-cinematic .notice {
 .editor-event button {
   min-height: 30px;
   padding: 0 10px;
-  border: 2px solid var(--ink-dim);
-  border-radius: 6px;
-  background: var(--accent-dark);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
 }
 
 .editor-mission button:disabled,
@@ -1576,7 +1810,7 @@ body.in-cinematic .notice {
 /* Triggers: cada uno con su "Cuando", "Si" y "Haz". */
 .editor-trigger h4 {
   margin: 6px 0 0;
-  color: var(--ink-dim);
+  color: var(--gold);
   font-size: 0.9rem;
 }
 
@@ -1587,7 +1821,7 @@ body.in-cinematic .notice {
 
 .editor-row-box {
   padding: 4px 0 4px 8px;
-  border-left: 3px solid #6b5d3f;
+  border-left: 3px solid var(--gold-dark);
 }
 
 .editor-row-box > button {
@@ -1595,8 +1829,9 @@ body.in-cinematic .notice {
 }
 
 .editor-bar button[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--bg);
+  background: linear-gradient(to bottom, #f6e08f, #c9a032 55%, #8a6a1e);
+  color: #1c140c;
+  text-shadow: 0 1px 0 rgb(255 240 200 / 50%);
 }
 
 .editor-status {
@@ -1606,7 +1841,7 @@ body.in-cinematic .notice {
   align-items: center;
   min-height: 36px;
   padding: 4px 16px;
-  border-width: 2px 0 0;
+  border-top-width: 3px;
 }
 
 .editor-cursor {
@@ -1619,7 +1854,7 @@ body.in-cinematic .notice {
 }
 
 .editor-problems-bad summary {
-  color: #f0a08f;
+  color: var(--danger);
 }
 
 /* Cerrado o vacío no se ve (absoluto, se pintaría aunque el desplegable esté cerrado). */
@@ -1633,9 +1868,7 @@ body.in-cinematic .notice {
   bottom: 40px;
   max-height: 40dvh;
   margin: 0;
-  padding: 8px 8px 8px 28px;
-  border: 2px solid #6b5d3f;
-  background: var(--bg);
+  padding: 10px 10px 10px 30px;
   overflow: auto;
 }
 
@@ -1661,10 +1894,6 @@ body.in-cinematic .notice {
   display: flex;
   flex-direction: column;
   height: min(20rem, 46dvh);
-  border: 2px solid #6b5d3f;
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--ink);
 }
 
 .editor-timeline[hidden] {
@@ -1681,11 +1910,13 @@ body.in-cinematic .notice {
   gap: 12px;
   align-items: center;
   padding: 6px 10px;
-  border-bottom: 1px solid #6b5d3f;
+  border-bottom: 1px solid var(--line);
 }
 
 .editor-timeline-head strong {
   flex: 1;
+  color: var(--gold);
+  font-family: var(--display);
 }
 
 .editor-timeline-body {
@@ -1698,7 +1929,7 @@ body.in-cinematic .notice {
   flex: none;
   width: 9rem;
   overflow: hidden;
-  border-right: 1px solid #6b5d3f;
+  border-right: 1px solid var(--line);
 }
 
 .editor-track-name {
@@ -1708,7 +1939,7 @@ body.in-cinematic .notice {
   justify-content: space-between;
   min-height: 22px;
   padding: 0 6px;
-  border-bottom: 1px solid rgb(107 93 63 / 40%);
+  border-bottom: 1px solid rgb(107 83 48 / 40%);
   font-size: 0.85rem;
 }
 
@@ -1735,7 +1966,7 @@ body.in-cinematic .notice {
 .editor-ruler {
   position: relative;
   height: 22px;
-  border-bottom: 1px solid #6b5d3f;
+  border-bottom: 1px solid var(--line);
   cursor: pointer;
 }
 
@@ -1743,7 +1974,7 @@ body.in-cinematic .notice {
   position: absolute;
   top: 2px;
   padding-left: 2px;
-  border-left: 1px solid rgb(241 230 196 / 30%);
+  border-left: 1px solid rgb(217 180 74 / 35%);
   color: var(--ink-dim);
   font-size: 0.75rem;
   pointer-events: none;
@@ -1751,7 +1982,7 @@ body.in-cinematic .notice {
 
 .editor-lane {
   position: relative;
-  border-bottom: 1px solid rgb(107 93 63 / 40%);
+  border-bottom: 1px solid rgb(107 83 48 / 40%);
   cursor: pointer;
 }
 
@@ -1761,9 +1992,9 @@ body.in-cinematic .notice {
   min-height: 0;
   padding: 0 6px;
   overflow: hidden;
-  border: 1px solid #a89260;
-  border-radius: 4px;
-  background: #3b4a2f;
+  border: 1px solid var(--gold-dark);
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #5a4424, #3a2a16);
   color: var(--ink);
   font-size: 0.75rem;
   line-height: 18px;
@@ -1775,8 +2006,9 @@ body.in-cinematic .notice {
 }
 
 .editor-block-selected {
-  border-color: var(--ink);
-  background: #5b7a3f;
+  border-color: var(--gold-light);
+  background: linear-gradient(to bottom, #8a6a2a, #5a4018);
+  box-shadow: 0 0 6px rgb(240 200 90 / 50%);
 }
 
 .editor-playhead {
@@ -1784,7 +2016,8 @@ body.in-cinematic .notice {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: #e05a4a;
+  background: #e0503a;
+  box-shadow: 0 0 4px #e0503a;
   pointer-events: none;
 }
 
@@ -1793,5 +2026,5 @@ body.in-cinematic .notice {
   width: 17rem;
   padding: 6px 10px;
   overflow: auto;
-  border-left: 1px solid #6b5d3f;
+  border-left: 1px solid var(--line);
 }

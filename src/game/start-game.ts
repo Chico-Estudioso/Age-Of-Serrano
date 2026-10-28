@@ -75,7 +75,7 @@ import { GameSession } from './session';
 import { catalogSizes, skirmishFrom, skirmishMap, skirmishMapName } from './skirmish';
 import { stressCountFrom, stressSpawns } from './stress';
 
-const BACKGROUND = 0x1b1f2a;
+const BACKGROUND = 0x15110d;
 /** Velocidad de la cámara con el ratón en el borde o con las flechas (px de pantalla/s). */
 const SCROLL_SPEED = 900;
 const FOG_REFRESH_MS = 200;

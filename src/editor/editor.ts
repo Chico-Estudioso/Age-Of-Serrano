@@ -68,7 +68,7 @@ import { RegionsLayer } from './regions-layer';
 import { Timeline } from './timeline';
 import { isZip } from './zip';
 
-const BACKGROUND = 0x1b1f2a;
+const BACKGROUND = 0x15110d;
 /** Velocidad de la cámara con las flechas (px de pantalla/s). */
 const SCROLL_SPEED = 900;
 const BRUSH_SIZES = [1, 3, 5, 7] as const;

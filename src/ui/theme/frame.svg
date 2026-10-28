@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72">
+  <!-- Marco de los paneles (9 trozos de 24 px, ver .frame en src/style.css): banda de oro
+       con filete claro y, en cada esquina, una escuadra con una gema roja. -->
+  <defs>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e08f"/>
+      <stop offset=".45" stop-color="#c9a032"/>
+      <stop offset="1" stop-color="#6e4f14"/>
+    </linearGradient>
+    <radialGradient id="gema" cx=".35" cy=".35" r=".7">
+      <stop offset="0" stop-color="#ff9a7a"/>
+      <stop offset=".45" stop-color="#b3261b"/>
+      <stop offset="1" stop-color="#4a0a06"/>
+    </radialGradient>
+    <g id="esquina">
+      <path d="M0 0H22L17 5H5V17L0 22Z" fill="url(#oro)" stroke="#140d05"/>
+      <path d="M5 5H13L10 8H8V10L5 13Z" fill="#140d05" opacity=".55"/>
+      <circle cx="10" cy="10" r="5" fill="url(#oro)" stroke="#140d05"/>
+      <circle cx="10" cy="10" r="3" fill="url(#gema)"/>
+      <circle cx="9" cy="9" r=".9" fill="#ffe2d0"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="70" height="70" fill="none" stroke="#140d05" stroke-width="2"/>
+  <rect x="3.5" y="3.5" width="65" height="65" fill="none" stroke="url(#oro)" stroke-width="3"/>
+  <rect x="5.5" y="5.5" width="61" height="61" fill="none" stroke="#f6e08f" stroke-opacity=".45"/>
+  <rect x="6.5" y="6.5" width="59" height="59" fill="none" stroke="#140d05"/>
+  <use href="#esquina"/>
+  <use href="#esquina" transform="matrix(-1 0 0 1 72 0)"/>
+  <use href="#esquina" transform="matrix(1 0 0 -1 0 72)"/>
+  <use href="#esquina" transform="rotate(180 36 36)"/>
+</svg>
