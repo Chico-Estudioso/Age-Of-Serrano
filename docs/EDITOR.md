@@ -165,7 +165,7 @@ Un **paquete** es la misión en un solo `.zip`, con todo lo que necesita: sirve 
 
 ## Cinemáticas
 
-En el panel **"Jugadores y misión"**, el apartado **Cinemáticas**: escenas con la partida parada (cámara que se mueve sola, personajes que andan, subtítulos con voz, fundidos, sonidos y música). El formato está en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#cinemáticas).
+En el panel **"Jugadores y misión"**, el apartado **Cinemáticas**: escenas con la partida parada (cámara que se mueve sola, personajes que andan, subtítulos con voz, fundidos, sonidos y música). **Paso a paso y con un ejemplo, en [`docs/CINEMATICAS.md`](CINEMATICAS.md).** El formato está en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#cinemáticas).
 
 - **"Añadir cinemática"** crea una que empieza desde negro, con la cámara en el centro del mapa, y abre su **línea de tiempo**.
 - Cada cinemática tiene su **nombre**, **Línea de tiempo**, **▶ Ver** (prueba el mapa con ella al empezar, sin tener que poner un trigger) y **Quitar**.
@@ -227,7 +227,7 @@ Una **campaña** son tus misiones en orden: en el juego, cada una se abre al gan
    - **+ Misión nueva** hace un mapa en blanco de 48 x 48 ("Misión 2", "Misión 3"…), lo guarda, lo mete y lo abre con el panel "Jugadores y misión" en **Mapa** (nombre y texto de presentación) y **Objetivos**: lo primero que hay que ponerle. Para cambiarle el tamaño, [Cambiar tamaño](#cambiar-tamaño).
    - **+ Añadir el guardado** mete cualquier otro mapa guardado (la lista de al lado).
 
-   Cada misión enseña su número, su nombre, su tamaño, cuántos objetivos tiene (en rojo si no tiene ninguno: sin objetivos no es una misión) y el principio de su texto de presentación. Sus botones: subir (↑) y bajar (↓), **Editar** (la abre en el editor para cambiarla; guarda con Ctrl+S y vuelve con Archivo → Campañas…), **▶ Desde aquí** (jugar desde ella) y quitar (✕, el mapa no se borra). Un mapa va una vez. Las cinemáticas de antes y después de cada misión se ponen en su mapa, con triggers "al empezar" y "al acabar la partida" (ver [Cinemáticas](#cinemáticas)).
+   Cada misión enseña su número, su nombre, su tamaño, cuántos objetivos tiene (en rojo si no tiene ninguno: sin objetivos no es una misión) y el principio de su texto de presentación. Sus botones: subir (↑) y bajar (↓), **Editar** (la abre en el editor para cambiarla; guarda con Ctrl+S y vuelve con Archivo → Campañas…), **▶ Desde aquí** (jugar desde ella) y quitar (✕, el mapa no se borra). Un mapa va una vez. Las cinemáticas de antes y después de cada misión se ponen en su mapa, con triggers "al empezar" y "al acabar la partida" (ver [`docs/CINEMATICAS.md`](CINEMATICAS.md)).
 4. **Pruébala y compártela.** **▶ Jugar la campaña** la juega en la partida desde la primera. Al ganar, "Siguiente misión" sigue con la próxima; "Volver al editor" (en la pausa o en el final) vuelve con el mapa que tenías abierto, tal como estaba. Si algún mapa tiene problemas, dice cuáles y en qué misión antes de jugar. **Exportar paquete (ZIP)** descarga la campaña entera: `campana.json`, sus mapas en `mapas/` y las voces y retratos de todos (de este navegador o del juego; si falta alguno, lo dice). Importado en otro navegador, sus mapas se guardan como tuyos y sus voces y retratos en el navegador.
 
 - El id de la campaña (el que va en la dirección y en el progreso) sale de su nombre, y el de cada misión del nombre de su mapa: si cambias un nombre, el progreso de esa campaña o misión empieza de cero.

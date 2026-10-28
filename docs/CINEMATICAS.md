@@ -1,0 +1,129 @@
+# Cómo hacer una cinemática
+
+Una **cinemática** es una escena con la partida parada. La cámara se mueve sola, los personajes andan y se animan, alguien habla (con subtítulo y, si la hay, su voz) y hay fundidos, sonidos y música. En la partida sale con franjas negras arriba y abajo, sin la interfaz, y **un toque la salta** ("Toca para saltar").
+
+Se hacen en el **editor de niveles** (en el ordenador), dentro del mapa de la misión. Esta guía va paso a paso con un ejemplo. La referencia corta de cada botón está en [`docs/EDITOR.md`](EDITOR.md#cinemáticas) y el formato del archivo, en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#cinemáticas).
+
+## Antes de empezar: el guion
+
+Escribe primero, en un papel, lo que pasa y cuánto dura. Por ejemplo, la presentación de una misión:
+
+> Desde negro, se ve el bosque. Un aldeano sale andando hacia el claro y la cámara le sigue. El narrador dice: "Tras días de camino, los serranos llegan al valle". El aldeano se para, trabaja un momento y dice: "Aquí levantaremos nuestro pueblo". Fundido a negro y empieza la partida.
+
+Necesitas:
+
+- **El mapa de la misión** abierto en el editor, con el bosque y el claro ya pintados.
+- **Quién habla.** El **Narrador** viene con el juego. Para los demás, en **"Jugadores y misión" → Personajes**, escribe el nombre y pulsa **"Añadir personaje"** (por ejemplo, "Aldeano jefe"). Elige su retrato. Ver [Personajes y diálogos](EDITOR.md#personajes-y-diálogos).
+
+## Paso 1: crear la cinemática
+
+1. Pulsa **"Jugadores y misión"** (arriba) y abre el apartado **Cinemáticas**.
+2. Pulsa **"Añadir cinemática"**. Se crea "Cinemática 1" y se abre su **línea de tiempo** abajo. Ya trae tres cosas:
+   - un fundido a negro en el segundo 0;
+   - otro que aclara la pantalla en 1 segundo;
+   - la cámara en el centro del mapa.
+3. Cámbiale el **nombre** (por ejemplo, "Llegada") para reconocerla en los triggers.
+
+## Paso 2: los actores
+
+Los **actores** son los que salen en la escena. Son solo dibujos: no pelean, no se pueden elegir y desaparecen al acabar. No son las unidades de la partida.
+
+1. En la cinemática, escribe el nombre del actor (por ejemplo, `jefe`) y pulsa **"Añadir actor"**.
+2. Elige su **sprite** (el dibujo de un tipo de unidad: aldeano, soldado, un héroe…) y su **color** de equipo.
+3. Pulsa **📍 En el mapa** y toca dónde empieza (en el ejemplo, en el bosque). Con Esc no se elige.
+
+Los actores **empiezan escondidos**: para que se vean hace falta el evento "Enseñar un actor" (paso 3). Caben hasta 20 por cinemática.
+
+## Paso 3: la línea de tiempo
+
+La línea de tiempo tiene una **pista** por clase de evento:
+
+| Pista | Eventos |
+|---|---|
+| **Cámara** | Mover la cámara |
+| **Personajes** | Enseñar un actor, Esconder un actor, Llevar andando, Animar |
+| **Diálogo** | Línea de diálogo |
+| **Pantalla** | Fundido |
+| **Sonido** | Sonido, Música |
+
+Cómo se usa:
+
+- **Toca la regla** (los segundos de arriba) **o una pista vacía**: ahí se pone el **cursor**, la raya roja.
+- En la lista **"+"** de una pista, elige el evento: se añade donde está el cursor.
+- **Toca un bloque** para elegirlo. Sus datos salen a la derecha: **Segundo** (cuándo empieza), **Dura (s)** (lo que dura) y lo propio de cada evento.
+- **Arrastra un bloque** para moverlo en el tiempo (de décima en décima).
+- **Quitar evento** lo borra. Todo se deshace con Ctrl+Z.
+
+Lo que pide cada evento:
+
+| Evento | Datos | Para qué |
+|---|---|---|
+| **Mover la cámara** | punto (**📍 Elegir en el mapa**), **Zoom** (x0,5 lejos … x4 muy cerca) y **Dura** | Con Dura 0 salta allí de golpe; con más, viaja suave hasta allí en ese tiempo |
+| **Enseñar un actor** / **Esconder un actor** | **Actor** | Que aparezca o se vaya |
+| **Llevar andando** | **Actor**, punto de llegada y **Dura** | Anda (con su animación) hasta el punto; Dura es lo que tarda |
+| **Animar** | **Actor**, **Animación** (`andar`, `trabajar`, `atacar`) y **Dura** | Hace esa animación sin moverse |
+| **Línea de diálogo** | **Quién**, **Texto**, **Voz** y **Dura** | El subtítulo abajo, con el retrato y el nombre, mientras dura; si tiene voz, suena |
+| **Fundido** | **A** ("Negro" o "Se ve todo") y **Dura** | Oscurecer o aclarar la pantalla poco a poco |
+| **Sonido** | **Sonido** (uno de los del juego) | Un efecto: `espada`, `golpe`, `talar`, `edificio-listo`, `alarma`, `victoria`… |
+| **Música** | "Calla" o "Vuelve" | Callar la música de la partida para la escena, o que vuelva antes de acabar (al acabar vuelve sola) |
+
+Una cinemática dura como mucho 300 segundos (5 minutos), con hasta 200 eventos; cada evento, hasta 60 segundos.
+
+## Ejemplo completo: "Llegada" (unos 14 segundos)
+
+Con el actor `jefe` (aldeano, azul) en el bosque y el personaje "Aldeano jefe":
+
+| Segundo | Pista | Evento | Datos |
+|---|---|---|---|
+| 0 | Pantalla | Fundido | A Negro, Dura 0 (ya viene) |
+| 0 | Pantalla | Fundido | A Se ve todo, Dura 1 (ya viene) |
+| 0 | Cámara | Mover la cámara | El bosque, Zoom x1, Dura 0 (cambia la que ya viene) |
+| 0 | Sonido | Música | Calla |
+| 0,5 | Personajes | Enseñar un actor | jefe |
+| 0,5 | Personajes | Llevar andando | jefe al claro, Dura 6 |
+| 1 | Diálogo | Línea de diálogo | Narrador: "Tras días de camino, los serranos llegan al valle.", Dura 4 |
+| 1 | Cámara | Mover la cámara | El claro, Zoom x2, Dura 6 (sigue al jefe) |
+| 7 | Personajes | Animar | jefe, trabajar, Dura 2 |
+| 7,5 | Diálogo | Línea de diálogo | Aldeano jefe: "Aquí levantaremos nuestro pueblo.", Dura 3 |
+| 9 | Sonido | Sonido | `talar` (el jefe trabaja) |
+| 12 | Pantalla | Fundido | A Negro, Dura 1,5 |
+
+Al acabar el último evento, la partida sigue: vuelven la interfaz, la cámara de quien juega y la música.
+
+Trucos:
+
+- **Que la cámara y el personaje vayan a la vez:** el mismo segundo de inicio y la misma Dura en "Llevar andando" y en "Mover la cámara".
+- **Tiempo para leer:** como mínimo 1 segundo por cada 3 o 4 palabras en cada línea de diálogo.
+- **Terminar en negro** (un fundido a Negro al final) hace la vuelta a la partida más suave.
+- **Las unidades del mapa se ven, pero quietas** (la partida está parada). Lo que tenga que andar, animarse o aparecer en la escena tiene que ser un actor.
+
+## Paso 4: verla
+
+- Pulsa **▶ Ver** (en el apartado Cinemáticas) o **▶ Ver en la partida** (en la línea de tiempo). Empieza una partida en el mapa con esa cinemática al principio, sin poner ningún trigger.
+- Para volver, pulsa **Menú → "Volver al editor"**. El mapa sigue como estaba, también lo que no estaba guardado.
+- Ajusta segundos y duraciones, y vuelve a verla. Guarda con **Ctrl+S**.
+
+## Paso 5: que salga en la misión (triggers)
+
+Una cinemática sale en la partida cuando la lanza un **trigger**. En **"Jugadores y misión" → Triggers**, pulsa **"Añadir trigger"**:
+
+- **Presentación** (al empezar la misión): en **Cuando**, "Al empezar"; en **Haz**, **"Añadir acción"** → "Cinemática" → "Llegada".
+- **En mitad de la misión** (un hito): en Cuando, por ejemplo "Al entrar en una región" (alguien llega al vado), "Al morir una unidad" (cae el jefe enemigo) o "Al acabar un edificio"; en Haz, "Cinemática".
+- **Final** (al ganar o al perder): en Cuando, "Al acabar la partida" (Victoria o Derrota); en Haz, "Cinemática". La pantalla del final espera a que termine.
+
+Deja marcado **"Solo una vez"** para que no se repita. Pruébalo todo con **"▶ Probar"**: los triggers saltan igual que en la misión de verdad.
+
+## En una campaña
+
+Cada misión lleva sus cinemáticas en su propio mapa: la de presentación, con "Al empezar", y la del final, con "Al acabar la partida" → Victoria. Al ganar, "Siguiente misión" pasa a la próxima, que empieza con la suya. Ver [Campañas](EDITOR.md#campañas).
+
+## Las voces
+
+La **Voz** de una línea es el nombre de su archivo de audio (por ejemplo, `llegada-01`). Vacía, la línea sale solo con el subtítulo: se puede hacer toda la cinemática y poner las voces al final.
+
+El archivo tiene que estar en uno de estos dos sitios:
+
+- **En el juego:** `public/voces/<nombre>.m4a`. Se graba y se comprime como se explica en [Grabar las voces](EDITOR.md#grabar-las-voces).
+- **En el navegador:** las voces grabadas o subidas en el editor se guardan por su nombre y valen para todo el mapa. Por ahora, el botón para grabar (**● Grabar**) o subir (**Subir**) está en las líneas de los **diálogos**, no en las de la cinemática. Para grabar la voz de una línea de la cinemática, pon el mismo nombre de voz en una línea de un diálogo, grábala allí y escríbelo también en la cinemática.
+
+Las voces de las cinemáticas van en el [paquete de misión](EDITOR.md#paquete-de-misión) y en el de la campaña, como las de los diálogos.
