@@ -104,6 +104,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Cinemáticas con línea de tiempo en el editor
   - [x] En la partida: formato de mapa v5 con cinemáticas (actores y eventos en el tiempo: cámara, enseñar y esconder, andar, animar, línea de diálogo con voz, fundidos, sonido y música), reproducidas con la partida parada y el mismo motor de dibujo; un toque las salta
   - [x] En el editor: apartado Cinemáticas con sus actores y línea de tiempo con pistas (cámara, personajes, diálogo, pantalla y sonido), bloques que se arrastran, puntos elegidos en el mapa y "Ver en la partida"
+- [x] Guía paso a paso para hacer cinemáticas, con un ejemplo completo (`docs/CINEMATICAS.md`)
 - [x] Lanzar cinemáticas al inicio/fin de nivel y por hitos (acción de trigger "cinemática" con cualquier evento, y evento "al acabar la partida"; la pantalla del final espera a que termine)
 
 ## Fase 7: Pulido táctil y PWA
