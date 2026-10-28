@@ -14,7 +14,7 @@ Lo hecho se guarda en el navegador con **Archivo → Guardar** (Ctrl+S) y se pue
 
 ## Pantalla
 
-- **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño, si está **Guardado** o **Sin guardar**, **deshacer** (↶) y **rehacer** (↷), el menú **Archivo**, **"Jugadores y misión"** (abre y cierra el panel de la derecha), **"▶ Probar"** y **"Salir"** (vuelve a la portada).
+- **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño (se pulsa para [cambiarlo](#cambiar-tamaño)), si está **Guardado** o **Sin guardar**, **deshacer** (↶) y **rehacer** (↷), el menú **Archivo**, **"Jugadores y misión"** (abre y cierra el panel de la derecha), **"▶ Probar"** y **"Salir"** (vuelve a la portada).
 - **A la izquierda:** el pincel (qué pinta) y su tamaño, las herramientas de objetos y qué se pone y de quién es.
 - **Abajo:** la casilla y la altura que hay bajo el ratón, por qué no se puede poner algo donde está el ratón (en rojo) y si el mapa tiene algún problema. Se comprueba con las mismas reglas que el juego; al pulsar en el aviso se ve la lista.
 
@@ -29,6 +29,7 @@ Lo hecho se guarda en el navegador con **Archivo → Guardar** (Ctrl+S) y se pue
 | Exportar JSON | Archivo → Exportar JSON | Descarga el mapa como archivo `.json`: el mismo formato que lee el juego ([`docs/MAP_FORMAT.md`](MAP_FORMAT.md)). Sirve de copia de seguridad y para llevarlo a otro ordenador |
 | Exportar paquete (ZIP) | Archivo → Exportar paquete (ZIP) | Descarga la misión **con sus voces y retratos** en un `.zip` (ver [Paquete de misión](#paquete-de-misión)) |
 | Importar… | Archivo → Importar… | Abre un mapa (`.json`) o un paquete (`.zip`). Si es de una versión anterior, se convierte solo; si no es un mapa, dice por qué |
+| Cambiar tamaño… | Archivo → Cambiar tamaño…, o pulsar el tamaño | Añade o quita casillas por los lados (ver [Cambiar tamaño](#cambiar-tamaño)) |
 | Mapa nuevo | Archivo → Mapa nuevo | Ver abajo |
 
 Junto al nombre pone **Guardado** o **Sin guardar**. Si hay cambios sin guardar, el editor pregunta antes de abrir otro mapa, hacer uno nuevo o salir (y el navegador, antes de cerrar la pestaña).
@@ -40,11 +41,24 @@ Lo guardado en el navegador se queda en ese navegador y en ese ordenador: para n
 **"Mapa nuevo"** pide:
 
 - el nombre;
-- el ancho y el alto (de 32 a 128 casillas);
+- el ancho y el alto (de 32 a 256 casillas);
 - el terreno con el que empieza todo;
 - la altura (de 0 a 9).
 
 Empieza con dos jugadores, el azul y el rojo, y sin nada encima.
+
+## Cambiar tamaño
+
+Un mapa ya empezado se agranda (o se recorta) por los lados que se quiera: pulsa el tamaño de la barra de arriba (por ejemplo, **48 x 48**) o **Archivo → Cambiar tamaño…**.
+
+- Hay un campo por cada lado del rombo del mapa: **arriba a la izquierda**, **arriba a la derecha**, **abajo a la izquierda** y **abajo a la derecha**. En cada uno se escribe cuántas casillas añadir por ese lado; con un número negativo, se quitan.
+- El dibujo del centro marca en dorado los lados que crecen y en rojo los que se recortan. Los botones **+8 por cada lado** y **+16 por cada lado** agrandan los cuatro a la vez.
+- **Lo nuevo, de**: el terreno de las casillas nuevas. Con "lo que haya en el borde", el mapa sigue como acaba (si el borde es agua, sigue el agua). Las esquinas nuevas siguen la altura del borde, sin escalones.
+- Antes de aceptar dice el tamaño que quedará (de 8 a 256 casillas por lado) y lo que cambia: las unidades, edificios y recursos que se quedan fuera (se quitan), las regiones que se recortan y los puntos de las cinemáticas que pasan al borde. Las regiones nunca desaparecen, para que ningún trigger ni objetivo se quede sin la suya.
+
+Todo lo que ya había se queda donde estaba sobre el terreno; la cámara sigue mirando lo mismo. Se deshace con **Ctrl+Z** como todo lo demás.
+
+Los mapas de más de 128 casillas por lado son grandes para el iPad: antes de usarlos en una misión, conviene probarlos allí (ver `docs/IPAD_CHECKLIST.md`).
 
 ## Pinceles
 

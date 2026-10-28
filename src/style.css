@@ -161,6 +161,8 @@
 .editor-name input,
 .editor-fields input,
 .editor-fields select,
+.editor-resize input,
+.editor-resize select,
 .editor-item select,
 .editor-mission input,
 .editor-mission select,
@@ -1368,8 +1370,126 @@ body.in-cinematic .notice {
   font: inherit;
 }
 
-.editor-size {
-  color: var(--ink-dim);
+/* El tamaño del mapa: se pulsa para cambiarlo. */
+.editor-bar .editor-size {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cambiar tamaño: un campo por lado alrededor del rombo del mapa. */
+.editor-resize {
+  width: min(38rem, 94vw);
+}
+
+.editor-resize-sides {
+  display: grid;
+  grid-template-columns: 1fr 9rem 1fr;
+  gap: 10px 14px;
+  align-items: center;
+  margin: 8px 0 14px;
+}
+
+.editor-resize-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.editor-resize-side input {
+  width: 6rem;
+  min-height: 40px;
+  padding: 0 8px;
+  font: inherit;
+}
+
+.editor-resize-topLeft,
+.editor-resize-bottomLeft {
+  grid-column: 1;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.editor-resize-topRight,
+.editor-resize-bottomRight {
+  grid-column: 3;
+}
+
+.editor-resize-topLeft,
+.editor-resize-topRight {
+  grid-row: 1;
+}
+
+.editor-resize-bottomLeft,
+.editor-resize-bottomRight {
+  grid-row: 2;
+}
+
+.editor-resize-map {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 100%;
+  overflow: visible;
+}
+
+.editor-resize-shape {
+  fill: rgb(111 174 79 / 45%);
+}
+
+.editor-resize-map path:not(.editor-resize-shape) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.editor-resize-same {
+  stroke: var(--line);
+}
+
+.editor-resize-grow {
+  stroke: var(--gold-light);
+  stroke-width: 6;
+}
+
+.editor-resize-shrink {
+  stroke: var(--danger);
+  stroke-dasharray: 6 5;
+}
+
+.editor-resize-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.editor-resize-quick button {
+  min-height: 40px;
+  font-size: 0.95rem;
+}
+
+.editor-resize-fill {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.editor-resize-fill select {
+  min-height: 40px;
+  padding: 0 8px;
+  font: inherit;
+}
+
+.editor-resize-result {
+  margin: 14px 0 6px;
+}
+
+.editor-resize-bad {
+  color: var(--danger);
+}
+
+.editor-resize-warnings {
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+  color: var(--gold-light);
 }
 
 .editor-bar button,
@@ -1378,7 +1498,7 @@ body.in-cinematic .notice {
   padding: 0 14px;
 }
 
-.editor-bar > button:first-of-type {
+.editor-bar > .editor-undo {
   margin-left: auto;
 }
 

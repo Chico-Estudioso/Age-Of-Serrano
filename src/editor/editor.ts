@@ -38,6 +38,7 @@ import {
   cornerFor,
   cornerLevel,
   flattenCorners,
+  type MapMargins,
   moveObject,
   type NewObject,
   objectOf,
@@ -46,6 +47,7 @@ import {
   paintTerrain,
   raiseCorners,
   removeObject,
+  resizeMap,
   unitSpot,
 } from './map-doc';
 import { CampaignDialog } from './campaign-dialog';
@@ -65,6 +67,7 @@ import { buildPackage, readPackage } from './mission-package';
 import { MissionPanel } from './mission-panel';
 import { type Ghost, ObjectsLayer } from './objects-layer';
 import { RegionsLayer } from './regions-layer';
+import { ResizeDialog } from './resize-dialog';
 import { Timeline } from './timeline';
 import { isZip } from './zip';
 
@@ -72,7 +75,7 @@ const BACKGROUND = 0x15110d;
 /** Velocidad de la cámara con las flechas (px de pantalla/s). */
 const SCROLL_SPEED = 900;
 const BRUSH_SIZES = [1, 3, 5, 7] as const;
-const SIZES = [32, 48, 64, 96, 128] as const;
+const SIZES = [32, 48, 64, 96, 128, 160, 192, 256] as const;
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -258,6 +261,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     onExportPackage: () => void exportPackage(),
     onImport: (file) => void importMap(file),
     onCampaigns: () => void campaigns.open(),
+    onResize: () => resizer.open(doc),
     onExit: () => {
       if (!discardChanges()) return;
       leaving = true;
@@ -307,8 +311,10 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     play: playCampaign,
     find: findMedia,
   });
+  // Cambiar el tamaño: casillas de más o de menos por cada lado.
+  const resizer = new ResizeDialog(root, terrains, (margins, fill) => resize(margins, fill));
   /** ¿Hay un diálogo abierto? Entonces las teclas no son atajos del editor. */
-  const dialogOpen = (): boolean => ui.dialogOpen() || campaigns.isOpen;
+  const dialogOpen = (): boolean => ui.dialogOpen() || campaigns.isOpen || resizer.isOpen;
   /** Elegir un punto con el siguiente clic en el mapa (para las cinemáticas), o null. */
   let picking: ((x: number, y: number) => void) | null = null;
 
@@ -343,6 +349,42 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     timeline.render();
     report();
   }
+  /** Rehace el terreno y la cámara para el tamaño de ahora, con el mismo zoom. */
+  function showSize(): void {
+    const old = terrain;
+    terrain = new TerrainView(toMapState(doc), looks);
+    world.addChildAt(terrain, world.getChildIndex(old));
+    world.removeChild(old);
+    old.destroy({ children: true });
+    camera = new Camera(
+      app.screen.width,
+      app.screen.height,
+      mapBounds(doc),
+      undefined,
+      camera.zoom,
+    );
+  }
+
+  /**
+   * Añade (o quita) casillas por los lados del mapa. La cámara sigue mirando lo
+   * mismo; se deshace como todo lo demás.
+   */
+  function resize(margins: MapMargins, fill: string | null): void {
+    const center = camera.screenToWorld(app.screen.width / 2, app.screen.height / 2);
+    const shift = mapToWorld(margins.topLeft, margins.topRight, 0);
+    doc = resizeMap(doc, margins, fill).doc;
+    showSize();
+    camera.centerOn(center.x + shift.x, center.y + shift.y);
+    objects.show(doc);
+    regions.show(doc);
+    ui.showMap(doc, owner);
+    if (panel.visible) panel.render(doc);
+    timeline.render();
+    commit();
+    report();
+    refresh();
+  }
+
   // Al volver de probarlo, el mapa sigue como estaba (también lo que no se había guardado).
   const storage = sessionStore();
   const back = readEditorTest(storage);
@@ -518,7 +560,12 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     stroke = null;
     regionDraft = null;
     regions.showDraft(doc, null);
-    if (next.terrain !== before.terrain || next.heights !== before.heights) {
+    if (next.width !== before.width || next.height !== before.height) {
+      // Otro tamaño (deshacer un cambio de tamaño): terreno y cámara nuevos, mirando al centro.
+      showSize();
+      const c = mapToWorld(doc.width / 2, doc.height / 2, 0);
+      camera.centerOn(c.x, c.y);
+    } else if (next.terrain !== before.terrain || next.heights !== before.heights) {
       terrain.update(toMapState(doc), 0, 0, doc.width - 1, doc.height - 1);
     }
     objects.show(doc);
@@ -945,6 +992,7 @@ interface UiCallbacks {
   onExportPackage(): void;
   onImport(file: File): void;
   onCampaigns(): void;
+  onResize(): void;
   onExit(): void;
   onTest(): void;
 }
@@ -983,10 +1031,15 @@ function buildUi(
     if (e.key === 'Enter' || e.key === 'Escape') name.blur();
   });
   nameLabel.append(name);
-  const size = element('span', 'editor-size');
+  // El tamaño, que se pulsa para cambiarlo.
+  const size = button('');
+  size.className = 'editor-size';
+  size.title = 'Cambiar el tamaño del mapa (añadir o quitar casillas por los lados)';
+  size.addEventListener('click', () => callbacks.onResize());
   const saved = element('span', 'editor-saved');
   saved.setAttribute('aria-live', 'polite');
   const undo = button('↶');
+  undo.className = 'editor-undo';
   undo.setAttribute('aria-label', 'Deshacer');
   undo.title = 'Deshacer (Ctrl+Z)';
   undo.disabled = true;
@@ -1029,6 +1082,9 @@ function buildUi(
   menuItem('Importar…', 'Abrir un mapa (JSON) o un paquete (ZIP)', () => importInput.click());
   menuItem('Campañas…', 'Tus campañas: misiones en orden, jugarlas y exportarlas', () =>
     callbacks.onCampaigns(),
+  );
+  menuItem('Cambiar tamaño…', 'Añadir o quitar casillas por los lados del mapa', () =>
+    callbacks.onResize(),
   );
   menuItem('Mapa nuevo', 'Empezar otro mapa', () => dialog.showModal());
   fileMenu.append(fileSummary, menu, importInput);
@@ -1309,6 +1365,7 @@ function buildUi(
     showMap(doc: MapFile, owner: number): void {
       name.value = doc.name;
       size.textContent = `${doc.width} x ${doc.height}`;
+      size.setAttribute('aria-label', `Tamaño: ${doc.width} x ${doc.height}. Cambiar tamaño`);
       this.showPlayers(doc, owner);
     },
     /** Los jugadores (y la naturaleza) para elegir de quién es lo que se pone. */

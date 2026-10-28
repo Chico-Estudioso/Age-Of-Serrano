@@ -241,3 +241,135 @@ export function mergeAreas(a: Area | null, b: Area): Area {
 function clamp(v: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, v));
 }
+
+/** Lo más pequeño y lo más grande que puede ser un mapa (src/data/map-format.ts). */
+export const MIN_MAP_SIZE = 8;
+export const MAX_MAP_SIZE = 256;
+
+/**
+ * Casillas que se añaden por cada lado del mapa (en negativo, se quitan), con el
+ * nombre de cómo se ve en pantalla: el rombo tiene arriba la casilla (0, 0).
+ */
+export interface MapMargins {
+  /** El lado de x = 0. */
+  topLeft: number;
+  /** El lado de y = 0. */
+  topRight: number;
+  /** El lado de x = ancho. */
+  bottomRight: number;
+  /** El lado de y = alto. */
+  bottomLeft: number;
+}
+
+/** El tamaño que queda al añadir o quitar `margins`. */
+export function resizedSize(
+  doc: Pick<MapFile, 'width' | 'height'>,
+  margins: MapMargins,
+): { width: number; height: number } {
+  return {
+    width: doc.width + margins.topLeft + margins.bottomRight,
+    height: doc.height + margins.topRight + margins.bottomLeft,
+  };
+}
+
+/** Lo que cambia al cambiar el tamaño, además del terreno. */
+export interface ResizeReport {
+  /** Unidades, edificios y recursos que se quitan porque se quedan fuera. */
+  removed: { units: number; buildings: number; nodes: number };
+  /** Regiones que se recortan (o, si se quedaban fuera del todo, pasan al borde). */
+  regions: string[];
+  /** Puntos de las cinemáticas que se quedaban fuera y pasan al borde. */
+  points: number;
+}
+
+/**
+ * El mapa con casillas de más (o de menos) por cada lado. Lo que ya había no se
+ * mueve de su sitio: se le suma lo añadido arriba. Lo nuevo es de `fill` (o, con
+ * null, del terreno del borde) y sus esquinas siguen la altura del borde, sin
+ * escalones. Lo que queda fuera se quita; las regiones y los puntos de las
+ * cinemáticas se recortan al mapa para no dejar triggers sin su región.
+ */
+export function resizeMap(
+  doc: MapFile,
+  margins: MapMargins,
+  fill: string | null,
+  catalog: Catalog = CATALOG,
+): { doc: MapFile; report: ResizeReport } {
+  const { width, height } = resizedSize(doc, margins);
+  if (Math.min(width, height) < MIN_MAP_SIZE || Math.max(width, height) > MAX_MAP_SIZE) {
+    throw new RangeError(
+      `El mapa tiene que medir de ${MIN_MAP_SIZE} a ${MAX_MAP_SIZE} casillas por lado`,
+    );
+  }
+  const dx = margins.topLeft;
+  const dy = margins.topRight;
+  const terrain = Array.from({ length: height }, (_, j) => {
+    const oj = j - dy;
+    let row = '';
+    for (let i = 0; i < width; i++) {
+      const oi = i - dx;
+      const inside = oi >= 0 && oj >= 0 && oi < doc.width && oj < doc.height;
+      row +=
+        inside || fill === null
+          ? doc.terrain[clamp(oj, 0, doc.height - 1)]![clamp(oi, 0, doc.width - 1)]!
+          : fill;
+    }
+    return row;
+  });
+  const heights = Array.from({ length: height + 1 }, (_, cj) => {
+    const old = doc.heights[clamp(cj - dy, 0, doc.height)]!;
+    let row = '';
+    for (let ci = 0; ci <= width; ci++) row += old[clamp(ci - dx, 0, doc.width)]!;
+    return row;
+  });
+
+  const fits = (x: number, y: number, size: readonly [number, number] = [1, 1]) =>
+    x >= 0 && y >= 0 && x + size[0] <= width && y + size[1] <= height;
+  const units = doc.units
+    .map((u) => ({ ...u, x: u.x + dx, y: u.y + dy }))
+    .filter((u) => u.x >= 0 && u.y >= 0 && u.x < width && u.y < height);
+  const buildings = doc.buildings
+    .map((b) => ({ ...b, x: b.x + dx, y: b.y + dy }))
+    .filter((b) => fits(b.x, b.y, catalog.buildings[b.kind]?.size));
+  const nodes = doc.nodes
+    .map((n) => ({ ...n, x: n.x + dx, y: n.y + dy }))
+    .filter((n) => fits(n.x, n.y, catalog.nodes[n.kind]?.size));
+
+  const changedRegions: string[] = [];
+  const regions = doc.regions.map((r) => {
+    const x0 = clamp(r.x + dx, 0, width - 1);
+    const y0 = clamp(r.y + dy, 0, height - 1);
+    const x1 = Math.max(x0 + 1, Math.min(width, r.x + dx + r.width));
+    const y1 = Math.max(y0 + 1, Math.min(height, r.y + dy + r.height));
+    const next = { ...r, x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+    const moved = x0 !== r.x + dx || y0 !== r.y + dy;
+    if (moved || next.width !== r.width || next.height !== r.height) changedRegions.push(r.name);
+    return next;
+  });
+
+  let points = 0;
+  const point = <T extends { x: number; y: number }>(p: T): T => {
+    const x = clamp(p.x + dx, 0, width);
+    const y = clamp(p.y + dy, 0, height);
+    if (x !== p.x + dx || y !== p.y + dy) points++;
+    return { ...p, x, y };
+  };
+  const cinematics = doc.cinematics.map((c) => ({
+    ...c,
+    actors: c.actors.map(point),
+    events: c.events.map((e) => (e.type === 'camera' || e.type === 'move' ? point(e) : e)),
+  }));
+
+  return {
+    doc: { ...doc, width, height, terrain, heights, units, buildings, nodes, regions, cinematics },
+    report: {
+      removed: {
+        units: doc.units.length - units.length,
+        buildings: doc.buildings.length - buildings.length,
+        nodes: doc.nodes.length - nodes.length,
+      },
+      regions: changedRegions,
+      points,
+    },
+  };
+}
