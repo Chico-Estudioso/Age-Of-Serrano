@@ -82,6 +82,11 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
   - El mapa se ajusta y los paneles no se tapan: el de selección sube encima de la botonera.
   - Al volver a horizontal, todo vuelve a su sitio sin perder la partida.
 - [ ] Zoom inicial (0,5, un píxel del arte por píxel de la pantalla): las unidades y los edificios se distinguen bien sin acercar.
+- [ ] **Interfaz medieval**, también sin conexión:
+  - la portada tiene su paisaje (sierra al atardecer y castillo) y el título en letras doradas con su filete;
+  - los paneles, el menú y los diálogos tienen el marco de oro con una gema roja en cada esquina y la textura de madera;
+  - los títulos y los botones grandes salen con la letra Cinzel (mayúsculas con remates), no con la serif de siempre;
+  - "Toca para empezar" brilla despacio, sin tirones.
 
 ## 5. Rendimiento y memoria
 

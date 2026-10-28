@@ -109,6 +109,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Pulido táctil: zonas seguras, doble toque, mantener pulsado (enseña la ayuda de los botones, también de los que no se pueden usar), botones grandes (un e2e mide todo lo que se toca en el perfil de iPad), el HUD también en vertical y sin zoom de la página al pellizcar
 - [x] Ajuste: esquema táctil alternativo (un dedo mueve la cámara; la caja, mantener pulsado y arrastrar), en el menú de la partida y recordado en el navegador
 - [x] PWA offline, caché versionada, exportar/importar partidas (archivo `.json` con versión; en el iPad, con el menú de compartir)
+- [x] Interfaz medieval al estilo de Warcraft 3: paneles de madera con marco de oro y gemas, botones de metal, letras Cinzel en títulos y botones, y portada con un paisaje de la sierra al atardecer. Mismos tamaños y sitios que antes (los e2e táctiles siguen pasando)
 - [x] docs/IPAD_CHECKLIST.md: la lista paso a paso de lo que hay que probar en el iPad (instalación y sin conexión, audio, los dos esquemas de gestos, botones y ayuda, zonas seguras y rotación, rendimiento y memoria, guardar, exportar e importar, misión y cinemáticas, actualizaciones)
 
 ## Fase 8: Razas 3 y 4 y campaña
@@ -148,6 +149,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Mejoras de equipo: que el color del metal (bronce, plata, oro) se distinga en el iPad al zoom inicial
 - [ ] Voces convertidas en el editor (WAV): que suenen en el iPad al importar el paquete de una misión grabada en el ordenador
 - [ ] Murallas con el dedo: tocar dos veces donde empieza y dos donde acaba pone los tramos, y el fantasma con las casillas de cada tramo se ve bien
+- [ ] Interfaz medieval en Safari: marcos, textura de los paneles, letras Cinzel (también sin conexión) y el brillo de "Toca para empezar" sin tirones
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
 ## Pendiente de validar con Blockbench real
