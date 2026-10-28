@@ -134,6 +134,9 @@ Siempre debe haber algo jugable desplegado.
 
 MUY IMPORTANTE. Tendremos una nueva Fase, la Fase 11 en la que mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema de UIS GUIS Y demás ( y si eso algún modelo de personajes )
 
+## Cuentas
+- [x] Inicio de sesión con Google (Firebase Authentication) y editor de niveles solo para la cuenta del autor (en `localhost`, para todos)
+
 ## Opcional (solo si hace falta)
 - [ ] Login obligatorio con cuentas que da el autor (Firebase Auth, gratis en Spark) para restringir la URL
 
@@ -154,6 +157,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Mejoras de equipo: que el color del metal (bronce, plata, oro) se distinga en el iPad al zoom inicial
 - [ ] Voces convertidas en el editor (WAV): que suenen en el iPad al importar el paquete de una misión grabada en el ordenador
 - [ ] Murallas con el dedo: tocar dos veces donde empieza y dos donde acaba pone los tramos, y el fantasma con las casillas de cada tramo se ve bien
+- [ ] Iniciar sesión con Google en el iPad (en Safari y en la app instalada): sale la ventana de Google, se vuelve con la sesión hecha y sigue al cerrar la app
 - [ ] Mapas grandes: una partida en un mapa aleatorio enorme (192) y otra en uno de 256 hecho en el editor van a 30 FPS o más, también moviendo la cámara
 - [ ] Interfaz medieval en Safari: marcos, textura de los paneles, letras Cinzel (también sin conexión) y el brillo de "Toca para empezar" sin tirones
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene

@@ -8,6 +8,28 @@ test.describe('pantalla de inicio', () => {
     await expect(page.locator('#version')).toHaveText(/^v\d+\.\d+\.\d+ · /);
   });
 
+  test('con Firebase, sale "Iniciar sesión con Google"; sin él (en el ordenador), no', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Toca para empezar' })).toBeVisible();
+    // El servidor de los tests no es Firebase Hosting: sin inicio de sesión.
+    await expect(page.locator('#account')).toBeHidden();
+    // Con la configuración que serviría Firebase Hosting, el botón sale.
+    await page.route('**/__/firebase/init.json', (route) =>
+      route.fulfill({
+        json: {
+          apiKey: 'clave-de-prueba',
+          authDomain: 'age-of-serrano.firebaseapp.com',
+          projectId: 'age-of-serrano',
+          appId: '1:1:web:1',
+        },
+      }),
+    );
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Iniciar sesión con Google' })).toBeVisible();
+  });
+
   test('al tocar arranca la partida en Valle y desbloquea el audio', async ({
     page,
     browserName,

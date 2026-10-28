@@ -47,6 +47,7 @@
 .hud > *,
 .menu-dialog,
 .start-menu,
+.account,
 .dialog-box,
 .notice,
 .touch-help,
@@ -72,6 +73,7 @@
 .menu-open,
 .menu-dialog button,
 .update button,
+.account button,
 .editor-bar button,
 .editor-menu summary,
 .editor-fields + .menu-actions button,
@@ -344,8 +346,53 @@ body:not(.started) {
 }
 
 body.started .start-menu,
-body.started .title {
+body.started .title,
+body.started .account {
   display: none;
+}
+
+/* La cuenta, arriba a la derecha de la portada. */
+.account {
+  position: fixed;
+  top: max(env(safe-area-inset-top), 14px);
+  right: max(env(safe-area-inset-right), 14px);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px 6px 12px;
+}
+
+.account[hidden] {
+  display: none;
+}
+
+/* Donde no cabe junto al título (iPad, ventanas estrechas), abajo a la izquierda. */
+@media (max-width: 1300px) {
+  .account {
+    top: auto;
+    right: auto;
+    bottom: max(env(safe-area-inset-bottom), 14px);
+    left: max(env(safe-area-inset-left), 14px);
+  }
+}
+
+.account button {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 0.95rem;
+}
+
+.account-name {
+  color: var(--gold-light);
+}
+
+.account-owner {
+  padding: 1px 6px;
+  border: 1px solid var(--gold-dark);
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
 }
 
 .continue {

@@ -1,6 +1,6 @@
 # Editor de niveles
 
-El editor está dentro del juego y es solo para ordenador, con ratón y teclado. Se abre con el botón **"Editor de niveles"** de la portada (sale si hay ratón) o añadiendo `?editor` a la dirección. Lo que hace es un mapa (o misión) en el mismo formato que lee el juego: [`docs/MAP_FORMAT.md`](MAP_FORMAT.md).
+El editor está dentro del juego y es solo para ordenador, con ratón y teclado, y **solo para el autor**: en la web hay que **iniciar sesión con Google** (arriba a la derecha de la portada) con su cuenta; en el propio ordenador (`npm run dev`, `localhost`) está siempre abierto. Se abre con el botón **"Editor de niveles"** de la portada (sale con ratón y con la cuenta del autor) o añadiendo `?editor` a la dirección. Lo que hace es un mapa (o misión) en el mismo formato que lee el juego: [`docs/MAP_FORMAT.md`](MAP_FORMAT.md).
 
 Se está haciendo por partes. Por ahora:
 

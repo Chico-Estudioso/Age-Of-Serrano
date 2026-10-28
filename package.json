@@ -23,6 +23,8 @@
     "balance": "vitest run --config vitest.balance.config.ts"
   },
   "dependencies": {
+    "@firebase/app": "0.16.2",
+    "@firebase/auth": "1.13.6",
     "pixi.js": "^8.22.0",
     "zod": "^4.6.5"
   },
