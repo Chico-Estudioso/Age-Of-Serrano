@@ -94,6 +94,51 @@ export function ownedBy(doc: MapFile, id: number): { units: number; buildings: n
   };
 }
 
+/** Un grupo de lo que tiene un jugador al empezar: todas las de un tipo. */
+export interface Force {
+  list: 'units' | 'buildings';
+  kind: string;
+  count: number;
+  /** El centro del grupo (para llevar la cámara allí). */
+  x: number;
+  y: number;
+}
+
+/**
+ * Con qué empieza un jugador, agrupado por tipo: primero las unidades y después
+ * los edificios, cada lista en el orden en que se pusieron.
+ */
+export function forcesOf(doc: MapFile, id: number): Force[] {
+  const groups = new Map<string, Force & { sx: number; sy: number }>();
+  const add = (list: Force['list'], kind: string, x: number, y: number) => {
+    const key = `${list}:${kind}`;
+    const g = groups.get(key) ?? { list, kind, count: 0, x: 0, y: 0, sx: 0, sy: 0 };
+    g.count++;
+    g.sx += x;
+    g.sy += y;
+    groups.set(key, g);
+  };
+  for (const u of doc.units) if (u.owner === id) add('units', u.kind, u.x, u.y);
+  for (const b of doc.buildings) {
+    if (b.owner !== id) continue;
+    const [w, h] = CATALOG.buildings[b.kind]?.size ?? [1, 1];
+    add('buildings', b.kind, b.x + w / 2, b.y + h / 2);
+  }
+  return [...groups.values()].map(({ sx, sy, ...g }) => ({
+    ...g,
+    x: sx / g.count,
+    y: sy / g.count,
+  }));
+}
+
+/** Quita todas las de un tipo de un jugador (las unidades o los edificios). */
+export function removeForce(doc: MapFile, id: number, list: Force['list'], kind: string): MapFile {
+  const keep = (o: { owner: number; kind: string }) => o.owner !== id || o.kind !== kind;
+  return list === 'units'
+    ? { ...doc, units: doc.units.filter(keep) }
+    : { ...doc, buildings: doc.buildings.filter(keep) };
+}
+
 /** Quita un jugador y lo suyo. Siempre queda uno: el que juega. */
 export function removePlayer(doc: MapFile, id: number): MapFile {
   if (doc.players.length <= 1 || !doc.players.some((p) => p.id === id)) return doc;

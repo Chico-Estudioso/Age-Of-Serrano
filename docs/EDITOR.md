@@ -84,6 +84,7 @@ Si se sube o se baja el suelo debajo de algo, sube o baja con él. Si se pinta a
 En **"Qué poner"** se elige:
 
 - **Objeto:** unidades (soldado, aldeano, barcos…), animales (ciervo, cabra), edificios (centro urbano, casa, cuartel…) y recursos (árbol, mina de oro, bayas, peces…).
+- **Cuántas:** las unidades que se ponen de un clic (hasta 50), en formación alrededor del ratón.
 - **Dueño:** uno de los jugadores o la **Naturaleza**. Solo los animales pueden ser de la naturaleza (los salvajes y el ganado que aún no es de nadie); los edificios y las demás unidades son de un jugador. Los recursos no son de nadie.
 
 Mientras se pone o se mueve algo, se ve en transparente encima del mapa con sus casillas en **verde** si cabe ahí o en **rojo** si no. No se puede poner nada donde el juego no lo aceptaría:
@@ -100,7 +101,13 @@ Los edificios y los recursos se centran en el ratón como al construir en la par
 El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con cinco apartados (cada uno se abre y se cierra pulsando en su título):
 
 - **Mapa:** la descripción, el autor y si hay niebla de guerra.
-- **Jugadores:** hasta ocho. De cada uno, su color, su nombre, su **raza** (Sergones, Lohloboh, Querberos o Sevix: dice qué tropas entrena), su **bando** y con cuánto de cada recurso empieza (vacío es lo normal). Los del mismo **bando** son aliados: no se atacan, ven lo mismo, pasan por sus puertas y ganan juntos al acabar con todos los de los otros bandos. Puede haber hasta ocho bandos (por ejemplo, tú y un aliado de la IA contra dos rivales, cada uno por su lado). El primero es **quien juega la misión**; a los demás se les puede poner una **IA** (fácil, normal o difícil) o dejarlos sin nadie. **Quitar** un jugador quita también sus unidades y edificios (pregunta antes si tiene algo).
+- **Bandos y jugadores:** hasta ocho jugadores, agrupados por **bando** (cada bando en su caja; el tuyo dice "el tuyo"). Los del mismo bando son aliados: no se atacan, ven lo mismo, pasan por sus puertas y ganan juntos al acabar con todos los de los otros bandos. De cada jugador:
+  - su **color** y su **nombre**;
+  - **Lo lleva:** el primero eres tú (quien juega la misión); a los demás, la **IA fácil, normal o difícil**, o nadie (se queda quieto);
+  - su **raza** (Sergones, Lohloboh, Querberos o Sevix: dice qué tropas entrena) y su **bando** (para pasarlo a otro);
+  - con cuánto de cada recurso empieza (vacío es lo normal);
+  - **Empieza con:** sus unidades y edificios del mapa, agrupados por tipo ("Soldado × 6"). Pulsar una ficha lleva la cámara a ese grupo; **+** pone más de ese tipo y **✕** quita todas las de ese tipo. **+ Poner tropas o edificios** elige la herramienta Poner con ese jugador de dueño: se elige qué y **Cuántas** a la izquierda y se toca el mapa (con más de una, salen en formación alrededor del ratón; las que no caben no se ponen).
+  - **+ Jugador en el bando N** añade un aliado en ese bando; **Añadir jugador**, uno en un bando nuevo (enemigo de todos). **Quitar jugador** quita también sus unidades y edificios (pregunta antes si tiene algo).
 - **Regiones:** zonas del mapa con nombre, para los objetivos de llegar (y, más adelante, para los eventos). Se dibujan con la herramienta **Región** (R): se arrastra sobre el mapa de una esquina a la otra y, al soltar, se escribe su nombre en el panel (Intro para terminar). Se ven en el mapa en amarillo con su nombre.
 - **Objetivos:** lo que hay que hacer para ganar. Se elige el tipo y **"Añadir objetivo"**:
 

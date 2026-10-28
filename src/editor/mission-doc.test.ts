@@ -6,12 +6,15 @@ import {
   addObjective,
   addPlayer,
   addRegion,
+  forcesOf,
+  freeSide,
   MAX_PLAYERS,
   newObjective,
   objectiveText,
   ownedBy,
   removeDefeat,
   removeObjective,
+  removeForce,
   removePlayer,
   removeRegion,
   renameRegion,
@@ -189,5 +192,40 @@ describe('derrota y datos del mapa', () => {
     });
     expect(map).toMatchObject({ description: 'Una aldea junto al río', author: 'M.', fog: false });
     expect(parseMap(map).fog).toBe(false);
+  });
+});
+
+describe('bandos y tropas de inicio', () => {
+  it('un jugador nuevo va en un bando nuevo o en el que se pida', () => {
+    let map = doc();
+    expect(freeSide(map)).toBe(3);
+    map = addPlayer(map, 1);
+    expect(map.players[2]).toMatchObject({ id: 3, side: 1 });
+    map = addPlayer(map);
+    expect(map.players[3]).toMatchObject({ id: 4, side: 3 });
+    map = updatePlayer(map, 4, { side: 2 });
+    expect(map.players.map((p) => p.side)).toEqual([1, 2, 1, 2]);
+    expect(parseMap(map)).toEqual(map);
+  });
+
+  it('con qué empieza cada jugador, agrupado por tipo y con el centro del grupo', () => {
+    let map = doc();
+    map = addObject(map, { list: 'units', kind: 'aldeano', owner: 2, x: 12.5, y: 10.5 }).doc;
+    map = addObject(map, { list: 'units', kind: 'soldado', owner: 2, x: 8.5, y: 8.5 }).doc;
+    expect(forcesOf(map, 2)).toEqual([
+      { list: 'units', kind: 'aldeano', count: 2, x: 11.5, y: 10.5 },
+      { list: 'units', kind: 'soldado', count: 1, x: 8.5, y: 8.5 },
+      { list: 'buildings', kind: 'centro-urbano', count: 1, x: 13.5, y: 13.5 },
+    ]);
+    expect(forcesOf(map, 1)).toEqual([
+      { list: 'buildings', kind: 'centro-urbano', count: 1, x: 2.5, y: 2.5 },
+    ]);
+    // Quitar todas las de un tipo de un jugador (las de los demás se quedan).
+    map = addObject(map, { list: 'units', kind: 'aldeano', owner: 1, x: 4.5, y: 4.5 }).doc;
+    map = removeForce(map, 2, 'units', 'aldeano');
+    expect(forcesOf(map, 2).map((f) => f.kind)).toEqual(['soldado', 'centro-urbano']);
+    expect(map.units.filter((u) => u.kind === 'aldeano')).toHaveLength(1);
+    map = removeForce(map, 2, 'buildings', 'centro-urbano');
+    expect(forcesOf(map, 2).map((f) => f.kind)).toEqual(['soldado']);
   });
 });

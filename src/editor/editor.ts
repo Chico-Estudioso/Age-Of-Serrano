@@ -38,6 +38,7 @@ import {
   cornerFor,
   cornerLevel,
   flattenCorners,
+  formationSpots,
   type MapMargins,
   moveObject,
   type NewObject,
@@ -75,6 +76,8 @@ const BACKGROUND = 0x15110d;
 /** Velocidad de la cámara con las flechas (px de pantalla/s). */
 const SCROLL_SPEED = 900;
 const BRUSH_SIZES = [1, 3, 5, 7] as const;
+/** Lo más que se pone de una vez con "Cuántas". */
+const MAX_COUNT = 50;
 const SIZES = [32, 48, 64, 96, 128, 160, 192, 256] as const;
 const ARROWS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
@@ -159,6 +162,8 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
   let brush: number = BRUSH_SIZES[1];
   let item: Item = { list: 'units', kind: 'aldeano' };
   let owner = doc.players[0]?.id ?? 1;
+  /** Cuántas unidades se ponen de una vez (en formación). */
+  let count = 1;
   let stroke: Stroke | null = null;
   let panning: { x: number; y: number } | null = null;
   let hover: { i: number; j: number } | null = null;
@@ -244,6 +249,10 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       owner = id;
       refresh();
     },
+    onCount: (n) => {
+      count = n;
+      refresh();
+    },
     onName: (name) => {
       doc = { ...doc, name };
       history.commit(doc, 'nombre');
@@ -289,6 +298,21 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       timeline.render();
     },
     cinematics: cinematicTools,
+    forces: {
+      place: (id, kind) => {
+        ui.selectTool('poner');
+        if (kind) {
+          ui.selectItem({ list: CATALOG.buildings[kind] ? 'buildings' : 'units', kind });
+        } else if (item.list === 'nodes' || CATALOG.units[item.kind]?.animal) {
+          ui.selectItem({ list: 'units', kind: 'aldeano' });
+        }
+        ui.selectOwner(id);
+      },
+      show: (x, y) => {
+        const p = mapToWorld(x, y, heightAt(toMapState(doc), x, y));
+        camera.centerOn(p.x, p.y);
+      },
+    },
   });
   root.append(panel.root);
   // La línea de tiempo de una cinemática, abajo.
@@ -514,7 +538,17 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     hovered = point ? objects.pick(doc, w.x, w.y) : null;
     const pressed = e.kind === 'down' && e.button === 0;
     const released = e.kind === 'up' || e.kind === 'cancel';
-    if (tool.kind === 'place') {
+    if (tool.kind === 'place' && item.list === 'units' && count > 1) {
+      // Varias a la vez: en formación alrededor del ratón, solo al pulsar.
+      if (pressed && point) {
+        let next = doc;
+        for (const spot of formationSpots(doc, point.x, point.y, count)) {
+          const added = addObject(next, { ...item, list: 'units', owner, ...spot });
+          if (objectProblem(added.doc, added.ref, CATALOG, rules) === null) next = added.doc;
+        }
+        setDoc(next);
+      }
+    } else if (tool.kind === 'place') {
       if (pressed) sweep = { last: '' };
       if (sweep && point && (pressed || e.kind === 'move')) {
         // Arrastrando se pone uno en cada casilla nueva (para plantar un bosque).
@@ -797,6 +831,10 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       objects.show(doc);
     }
     if (next.regions !== before.regions) regions.show(doc);
+    // Con qué empieza cada jugador, en el panel: al poner, mover o quitar algo en el mapa.
+    if (panel.visible && (next.units !== before.units || next.buildings !== before.buildings)) {
+      panel.render(doc);
+    }
     if (players) {
       // Si se ha quitado el dueño elegido, pasa a ser el primero.
       if (owner !== 0 && !doc.players.some((p) => p.id === owner)) owner = doc.players[0]?.id ?? 1;
@@ -998,6 +1036,7 @@ interface UiCallbacks {
   onBrush(size: number): void;
   onItem(item: Item): void;
   onOwner(owner: number): void;
+  onCount(count: number): void;
   onName(name: string): void;
   onNew(options: NewMap): void;
   onMission(): void;
@@ -1203,9 +1242,22 @@ function buildUi(
   const currentItem = (): Item => items.get(itemSelect.value) ?? { list: 'units', kind: '' };
   field(itemGroup, 'Objeto', itemSelect);
   const ownerSelect = field(itemGroup, 'Dueño', element('select'));
-  // Los recursos no son de nadie.
+  // Varias unidades de una vez, en formación.
+  const countInput = field(itemGroup, 'Cuántas', element('input'));
+  countInput.type = 'number';
+  countInput.min = '1';
+  countInput.max = String(MAX_COUNT);
+  countInput.value = '1';
+  countInput.title = 'Unidades que se ponen de una vez, en formación';
+  countInput.addEventListener('change', () => {
+    const n = Math.min(MAX_COUNT, Math.max(1, Math.round(Number(countInput.value)) || 1));
+    countInput.value = String(n);
+    callbacks.onCount(n);
+  });
+  // Los recursos no son de nadie; y en grupo solo se ponen unidades.
   const syncOwner = () => {
     ownerSelect.disabled = currentItem().list === 'nodes';
+    countInput.disabled = currentItem().list !== 'units';
   };
   itemSelect.addEventListener('change', () => {
     syncOwner();
@@ -1449,6 +1501,19 @@ function buildUi(
         input.checked = true;
         input.dispatchEvent(new Event('change'));
       }
+    },
+    /** Elige qué poner (si existe). */
+    selectItem(next: Item): void {
+      const value = `${next.list}:${next.kind}`;
+      if (!items.has(value)) return;
+      itemSelect.value = value;
+      syncOwner();
+      callbacks.onItem(currentItem());
+    },
+    /** Elige de quién es lo que se pone. */
+    selectOwner(id: number): void {
+      ownerSelect.value = String(id);
+      callbacks.onOwner(id);
     },
     selectBrush(n: number): void {
       const input = brushInputs.get(n);
