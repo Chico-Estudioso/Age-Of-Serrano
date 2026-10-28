@@ -116,6 +116,7 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 8: Razas 3 y 4 y campaña
 - [ ] Razas 3 y 4 por datos y arte: Querberos (cultistas del infierno) y Sevix (extraterrestres)
 - [ ] Equilibrio de las 4 razas
+- [x] Crear campañas más claro: el diálogo de campañas va por pasos numerados, con una guía de cómo se hace, cada misión con lo que tiene (tamaño, objetivos y su texto) y botones para añadir la abierta, hacer una nueva en blanco o añadir una guardada, y para abrir cualquiera en el editor
 - [x] Estructura de campaña + campaña de ejemplo (3 misiones): en el juego (formato, menú, progreso, "Siguiente misión" y la campaña de ejemplo), en el editor (Archivo → Campañas…: ordenar misiones, jugarla, exportar e importar el paquete) y `tools/campaigns/install.ts` para meter en el juego una exportada
 
 ## Fase 9: Aldea y respeto

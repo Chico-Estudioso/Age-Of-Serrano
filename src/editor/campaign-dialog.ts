@@ -33,12 +33,52 @@ export interface CampaignDeps {
   play(test: CampaignTest, index: number): void;
   /** Una voz o un retrato, del navegador o del juego, para el paquete. */
   find(path: string): Promise<Uint8Array | null>;
+  /** El nombre del mapa abierto en el editor. */
+  currentName(): string;
+  /** Guarda el mapa abierto (si hace falta) y da su id, o null si no se ha podido guardar. */
+  saveCurrent(): Promise<string | null>;
+  /** Abre una misión (un mapa guardado) en el editor para cambiarla; false si no se abre. */
+  edit(mapId: string): Promise<boolean>;
+  /** Hace una misión nueva (un mapa en blanco con ese nombre), la guarda y la abre; su id o null. */
+  create(name: string): Promise<string | null>;
+}
+
+/** Lo que se enseña de cada misión: su tamaño, sus objetivos y el principio de su texto. */
+interface MissionDetail {
+  size: string;
+  objectives: number;
+  description: string;
+}
+
+/** Lo que se lee de un mapa guardado para enseñarlo en la lista (sin validarlo entero). */
+function detailOf(info: MapInfo, raw: unknown): MissionDetail {
+  const map = (typeof raw === 'object' && raw !== null ? raw : {}) as {
+    objectives?: unknown;
+    description?: unknown;
+  };
+  return {
+    size: `${info.width} x ${info.height}`,
+    objectives: Array.isArray(map.objectives) ? map.objectives.length : 0,
+    description: typeof map.description === 'string' ? map.description.trim() : '',
+  };
+}
+
+const MAX_DESCRIPTION = 110;
+
+/** Un apartado numerado del diálogo: "1. Elige la campaña". */
+function step(number: number, title: string): HTMLElement {
+  const heading = element('h3', 'editor-campaign-step');
+  const badge = element('span', 'editor-campaign-number');
+  badge.textContent = String(number);
+  heading.append(badge, document.createTextNode(title));
+  return heading;
 }
 
 /**
  * Campañas del editor: cada una con su nombre, autor y descripción, y sus
- * misiones en orden (mapas guardados). Se juegan en la partida para probarlas
- * y se exportan e importan en paquete (ZIP) con sus voces y retratos.
+ * misiones en orden (mapas guardados). Va por pasos: elegir la campaña, sus
+ * datos, sus misiones (añadir la abierta, una nueva o una guardada, y abrir
+ * cualquiera para cambiarla) y jugarla o exportarla en paquete (ZIP).
  */
 export class CampaignDialog {
   private readonly dialog: HTMLDialogElement;
@@ -47,6 +87,7 @@ export class CampaignDialog {
   private readonly importInput: HTMLInputElement;
   private drafts: CampaignDraft[] = [];
   private saved: MapInfo[] = [];
+  private details = new Map<string, MissionDetail>();
   private selected: string | null = null;
 
   constructor(
@@ -72,6 +113,7 @@ export class CampaignDialog {
       if (file) void this.importPackage(file);
     });
     const close = button('Cerrar');
+    close.classList.add('menu-secondary');
     close.addEventListener('click', () => this.dialog.close());
     const actions = element('div', 'menu-actions');
     actions.append(close);
@@ -85,12 +127,23 @@ export class CampaignDialog {
 
   async open(): Promise<void> {
     this.drafts = loadDrafts(this.deps.storage);
-    this.saved = (await (await this.deps.maps)?.list()) ?? [];
+    await this.reload();
     if (!this.drafts.some((d) => d.id === this.selected))
       this.selected = this.drafts[0]?.id ?? null;
     this.say('');
     this.render();
     if (!this.dialog.open) this.dialog.showModal();
+  }
+
+  /** Vuelve a leer los mapas guardados y lo que se enseña de las misiones de las campañas. */
+  private async reload(): Promise<void> {
+    const store = await this.deps.maps;
+    this.saved = (await store?.list()) ?? [];
+    const used = new Set(this.drafts.flatMap((d) => d.missions));
+    this.details = new Map();
+    for (const info of this.saved) {
+      if (used.has(info.id)) this.details.set(info.id, detailOf(info, await store?.get(info.id)));
+    }
   }
 
   private get draft(): CampaignDraft | null {
@@ -106,6 +159,14 @@ export class CampaignDialog {
     }
     this.drafts = next;
     if (render) this.render();
+  }
+
+  /** Añade un mapa guardado al final de la campaña elegida. */
+  private async addToCampaign(draft: CampaignDraft, mapId: string): Promise<void> {
+    const next = setMissions(this.drafts, draft.id, (m) => addMission(m, mapId));
+    this.drafts = next;
+    await this.reload();
+    this.change(next);
   }
 
   private say(text: string, problems: readonly string[] = []): void {
@@ -126,7 +187,29 @@ export class CampaignDialog {
     }
   }
 
+  /** Cómo se hace una campaña, en cuatro pasos (abierto mientras no hay ninguna). */
+  private guide(): HTMLElement {
+    const box = element('details', 'editor-campaign-guide');
+    box.open = this.drafts.length === 0;
+    const summary = element('summary');
+    summary.textContent = '¿Cómo se hace una campaña?';
+    const steps = element('ol');
+    for (const text of [
+      'Cada misión es un mapa del editor: su terreno, sus jugadores y, en "Jugadores y misión", sus objetivos (sin objetivos no es una misión), su texto de presentación y, si quieres, triggers, diálogos y cinemáticas.',
+      'Aquí, crea la campaña y ponle nombre. Después mete las misiones en orden: la que tienes abierta, una nueva en blanco o cualquier mapa guardado.',
+      'Ábrelas con "Editar" para cambiarlas (guarda con Ctrl+S) y vuelve aquí con Archivo → Campañas….',
+      'Pruébala con "▶ Jugar la campaña". Cuando esté, "Exportar paquete (ZIP)" la lleva a otro navegador o al juego (docs/EDITOR.md, "Meter una campaña en el juego").',
+    ]) {
+      const li = element('li');
+      li.textContent = text;
+      steps.append(li);
+    }
+    box.append(summary, steps);
+    return box;
+  }
+
   private render(): void {
+    const parts: HTMLElement[] = [this.guide(), step(1, 'Elige la campaña')];
     const top = element('div', 'editor-campaign-top');
     const label = element('label');
     const span = element('span');
@@ -147,7 +230,7 @@ export class CampaignDialog {
       this.render();
     });
     label.append(span, choose);
-    const create = button('Nueva');
+    const create = button('Nueva campaña');
     create.addEventListener('click', () => {
       const { drafts, draft } = addDraft(this.drafts, 'Campaña nueva');
       this.selected = draft.id;
@@ -157,17 +240,25 @@ export class CampaignDialog {
     importButton.title = 'Una campaña exportada (ZIP): sus mapas se guardan como tuyos';
     importButton.addEventListener('click', () => this.importInput.click());
     top.append(label, create, importButton);
-    const parts: HTMLElement[] = [top];
+    parts.push(top);
 
     const draft = this.draft;
     if (!draft) {
       const empty = element('p', 'editor-campaign-empty');
-      empty.textContent = 'No hay ninguna campaña. "Nueva" empieza una.';
+      empty.textContent = 'No hay ninguna campaña. "Nueva campaña" empieza una.';
       parts.push(empty);
       this.body.replaceChildren(...parts);
       return;
     }
 
+    parts.push(step(2, 'Sus datos'), this.fields(draft));
+    parts.push(step(3, 'Sus misiones, en orden'), ...this.missions(draft));
+    parts.push(step(4, 'Pruébala y compártela'), this.actions(draft));
+    this.body.replaceChildren(...parts);
+  }
+
+  /** Nombre, autor y descripción: lo que enseña el menú de campaña del juego. */
+  private fields(draft: CampaignDraft): HTMLElement {
     const fields = element('div', 'editor-campaign-fields');
     const text = (name: string, value: string, key: 'name' | 'author', max: number) => {
       const wrap = element('label');
@@ -186,10 +277,10 @@ export class CampaignDialog {
     };
     const descriptionLabel = element('label');
     const descriptionCaption = element('span');
-    descriptionCaption.textContent = 'Descripción';
+    descriptionCaption.textContent = 'Descripción (sale en el menú de campaña)';
     const description = element('textarea');
     description.maxLength = 600;
-    description.rows = 3;
+    description.rows = 2;
     description.value = draft.description;
     description.addEventListener('change', () =>
       this.change(updateDraft(this.drafts, draft.id, { description: description.value.trim() })),
@@ -200,16 +291,45 @@ export class CampaignDialog {
       text('Autor', draft.author, 'author', 60),
       descriptionLabel,
     );
+    return fields;
+  }
 
-    const missionsTitle = element('h3');
-    missionsTitle.textContent = 'Misiones, en orden';
+  /** La lista de misiones, cada una con lo que tiene y sus botones, y las formas de añadir. */
+  private missions(draft: CampaignDraft): HTMLElement[] {
+    const parts: HTMLElement[] = [];
     const list = element('ol', 'editor-campaign-missions');
     list.setAttribute('aria-label', 'Misiones de la campaña');
     draft.missions.forEach((mapId, index) => {
-      const name = this.saved.find((m) => m.id === mapId)?.name ?? '(mapa borrado)';
-      const item = element('li');
-      const label = element('span');
-      label.textContent = name;
+      const info = this.saved.find((m) => m.id === mapId);
+      const name = info?.name ?? '(mapa borrado)';
+      const detail = this.details.get(mapId);
+      const item = element('li', 'editor-campaign-mission');
+      const number = element('span', 'editor-campaign-number');
+      number.textContent = String(index + 1);
+      const text = element('div', 'editor-campaign-mission-text');
+      const strong = element('strong');
+      strong.textContent = name;
+      const small = element('small');
+      if (!info) {
+        small.textContent = 'Ya no está guardado: quítalo de la lista.';
+        small.classList.add('editor-campaign-bad');
+      } else if (detail) {
+        const goals =
+          detail.objectives === 0
+            ? 'sin objetivos: ponle alguno en "Jugadores y misión"'
+            : `${detail.objectives} objetivo${detail.objectives === 1 ? '' : 's'}`;
+        small.textContent = `${detail.size} · ${goals}`;
+        small.classList.toggle('editor-campaign-bad', detail.objectives === 0);
+      }
+      text.append(strong, small);
+      if (detail?.description) {
+        const brief = element('em');
+        brief.textContent =
+          detail.description.length > MAX_DESCRIPTION
+            ? `${detail.description.slice(0, MAX_DESCRIPTION - 1)}…`
+            : detail.description;
+        text.append(brief);
+      }
       const missions = (change: (m: string[]) => string[]) =>
         this.change(setMissions(this.drafts, draft.id, change));
       const up = button('↑');
@@ -220,24 +340,40 @@ export class CampaignDialog {
       down.setAttribute('aria-label', `Bajar: ${name}`);
       down.disabled = index === draft.missions.length - 1;
       down.addEventListener('click', () => missions((m) => moveMission(m, index, 1)));
-      const remove = button('✕');
-      remove.setAttribute('aria-label', `Quitar: ${name}`);
-      remove.addEventListener('click', () => missions((m) => removeMission(m, index)));
+      const edit = button('Editar');
+      edit.setAttribute('aria-label', `Editar: ${name}`);
+      edit.title = 'Abrirla en el editor para cambiarla';
+      edit.disabled = !info;
+      edit.addEventListener('click', () => void this.edit(mapId));
       const from = button('▶ Desde aquí');
       from.setAttribute('aria-label', `Jugar desde: ${name}`);
       from.addEventListener('click', () => void this.play(index));
-      item.append(label, up, down, remove, from);
+      const remove = button('✕');
+      remove.setAttribute('aria-label', `Quitar: ${name}`);
+      remove.title = 'Quitarla de la campaña (el mapa no se borra)';
+      remove.addEventListener('click', () => missions((m) => removeMission(m, index)));
+      const buttons = element('div', 'editor-campaign-mission-buttons');
+      buttons.append(up, down, edit, from, remove);
+      item.append(number, text, buttons);
       list.append(item);
     });
     if (draft.missions.length === 0) {
       const none = element('p', 'editor-campaign-empty');
-      none.textContent = 'Aún no tiene misiones.';
-      parts.push(fields, missionsTitle, none);
+      none.textContent = 'Aún no tiene misiones: añade la primera con uno de estos botones.';
+      parts.push(none);
     } else {
-      parts.push(fields, missionsTitle, list);
+      parts.push(list);
     }
 
+    // Tres formas de añadir: la abierta, una nueva o una guardada.
     const add = element('div', 'editor-campaign-add');
+    const current = button(`+ Añadir la abierta: ${this.deps.currentName()}`);
+    current.title = 'El mapa que tienes abierto en el editor (se guarda si hace falta)';
+    current.addEventListener('click', () => void this.addCurrent(draft));
+    const fresh = button('+ Misión nueva');
+    fresh.title = 'Un mapa en blanco que se añade al final y se abre para hacerlo';
+    fresh.addEventListener('click', () => void this.createMission(draft));
+    const saved = element('div', 'editor-campaign-add-saved');
     const pick = element('select');
     pick.setAttribute('aria-label', 'Mapa guardado');
     const free = this.saved.filter((m) => !draft.missions.includes(m.id));
@@ -247,16 +383,20 @@ export class CampaignDialog {
       option.textContent = m.name;
       pick.append(option);
     }
-    const addButton = button('Añadir misión');
+    pick.disabled = free.length === 0;
+    const addButton = button('+ Añadir el guardado');
     addButton.disabled = free.length === 0;
     addButton.addEventListener('click', () => {
-      if (pick.value)
-        this.change(setMissions(this.drafts, draft.id, (m) => addMission(m, pick.value)));
+      if (pick.value) void this.addToCampaign(draft, pick.value);
     });
-    const hint = element('small');
-    hint.textContent = 'Las misiones son tus mapas guardados (Archivo → Guardar).';
-    add.append(pick, addButton, hint);
+    saved.append(pick, addButton);
+    add.append(current, fresh, saved);
+    parts.push(add);
+    return parts;
+  }
 
+  /** Jugarla, exportarla o borrarla. */
+  private actions(draft: CampaignDraft): HTMLElement {
     const actions = element('div', 'editor-campaign-actions');
     const play = button('▶ Jugar la campaña');
     play.disabled = draft.missions.length === 0;
@@ -273,8 +413,43 @@ export class CampaignDialog {
       this.change(next);
     });
     actions.append(play, exportButton, remove);
-    parts.push(add, actions);
-    this.body.replaceChildren(...parts);
+    return actions;
+  }
+
+  /** Añade el mapa abierto (guardándolo antes si hace falta). */
+  private async addCurrent(draft: CampaignDraft): Promise<void> {
+    const id = await this.deps.saveCurrent();
+    if (!id) {
+      this.say('No se ha podido guardar el mapa abierto: sin guardar no se puede añadir.');
+      return;
+    }
+    const already = draft.missions.includes(id);
+    await this.addToCampaign(draft, id);
+    this.say(
+      already
+        ? `"${this.deps.currentName()}" ya estaba en la campaña.`
+        : `Añadida: ${this.deps.currentName()} (misión ${draft.missions.length + 1}).`,
+    );
+  }
+
+  /** Una misión nueva en blanco: se guarda, se añade al final y se abre para hacerla. */
+  private async createMission(draft: CampaignDraft): Promise<void> {
+    const id = await this.deps.create(`Misión ${draft.missions.length + 1}`);
+    if (!id) return;
+    this.dialog.close();
+    this.drafts = loadDrafts(this.deps.storage);
+    const next = setMissions(this.drafts, draft.id, (m) => addMission(m, id));
+    try {
+      saveDrafts(this.deps.storage, next);
+    } catch {
+      // Sin poder guardar campañas, el mapa sigue guardado: se añade a mano.
+    }
+    this.drafts = next;
+  }
+
+  /** Abre una misión en el editor para cambiarla. */
+  private async edit(mapId: string): Promise<void> {
+    if (await this.deps.edit(mapId)) this.dialog.close();
   }
 
   /** La campaña montada con sus mapas guardados y comprobada, o null (y el porqué, en el diálogo). */
@@ -376,7 +551,8 @@ export class CampaignDialog {
       description: String(campaign.description ?? ''),
       author: String(campaign.author ?? ''),
     }).map((d) => (d.id === draft.id ? { ...d, missions } : d));
-    this.saved = (await store.list()) ?? [];
+    this.drafts = next;
+    await this.reload();
     this.selected = draft.id;
     this.change(next);
     this.say(

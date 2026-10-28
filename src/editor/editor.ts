@@ -310,6 +310,22 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     media,
     play: playCampaign,
     find: findMedia,
+    currentName: () => doc.name,
+    saveCurrent: async () => {
+      await save();
+      return doc === savedDoc ? mapId : null;
+    },
+    edit: openSavedMap,
+    create: async (name) => {
+      if (!discardChanges()) return null;
+      load(blankMap({ name, width: 48, height: 48, terrain: terrains[0]?.char ?? 'h', level: 1 }));
+      await save();
+      if (doc !== savedDoc) return null;
+      // Lo primero de una misión: su texto y sus objetivos.
+      panel.openSections('mapa', 'objetivos');
+      showPanel(true);
+      return mapId;
+    },
   });
   // Cambiar el tamaño: casillas de más o de menos por cada lado.
   const resizer = new ResizeDialog(root, terrains, (margins, fill) => resize(margins, fill));
@@ -611,7 +627,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       name: (raw as { name?: string }).name ?? id,
     }));
     ui.showOpen(mine, game, {
-      open: (id) => void openSaved(id),
+      open: (id) => void openSavedMap(id),
       remove: (info) => void removeSaved(info),
       openGame: (id) => {
         if (discardChanges()) openRaw(MAPS[id], null, id);
@@ -619,10 +635,11 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     });
   }
 
-  async function openSaved(id: string): Promise<void> {
-    if (!discardChanges()) return;
+  /** Abre un mapa guardado (si no hay cambios que perder o se aceptan); false si no se abre. */
+  async function openSavedMap(id: string): Promise<boolean> {
+    if (!discardChanges()) return false;
     const raw = await (await store)?.get(id);
-    openRaw(raw, id, id);
+    return openRaw(raw, id, id);
   }
 
   async function removeSaved(info: MapInfo): Promise<void> {

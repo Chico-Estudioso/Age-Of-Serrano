@@ -218,12 +218,17 @@ Para ver si funcionan, **"▶ Probar"**: los triggers saltan en la partida igual
 
 ## Campañas
 
-Una **campaña** son tus misiones en orden: en el juego, cada una se abre al ganar la anterior (formato en `docs/MAP_FORMAT.md`, "Campañas"). Se hacen en Archivo → **Campañas…**:
+Una **campaña** son tus misiones en orden: en el juego, cada una se abre al ganar la anterior (formato en `docs/MAP_FORMAT.md`, "Campañas"). Se hacen en Archivo → **Campañas…**, que va por pasos numerados (y, arriba, **"¿Cómo se hace una campaña?"** lo resume):
 
-1. **Nueva** empieza una. Arriba se elige con cuál trabajar; se le pone **Nombre**, **Autor** y **Descripción**, que es lo que enseña el menú de campaña del juego.
-2. **Misiones, en orden:** "Añadir misión" pone al final un mapa guardado (Archivo → Guardar: solo los guardados). Cada una se sube (↑), se baja (↓) o se quita (✕); un mapa va una vez. Las cinemáticas de antes y después de cada misión se ponen en su mapa, con triggers "al empezar" y "al acabar la partida".
-3. **▶ Jugar la campaña** la juega en la partida desde la primera, y "▶ Desde aquí" desde esa misión. Al ganar, "Siguiente misión" sigue con la próxima; "Volver al editor" (en la pausa o en el final) vuelve con el mapa que tenías abierto, tal como estaba. Si algún mapa tiene problemas, dice cuáles y en qué misión antes de jugar.
-4. **Exportar paquete (ZIP)** descarga la campaña entera: `campana.json`, sus mapas en `mapas/` y las voces y retratos de todos (de este navegador o del juego; si falta alguno, lo dice). **Importar paquete…** la trae a otro navegador: sus mapas se guardan como tuyos y sus voces y retratos en el navegador.
+1. **Elige la campaña.** **Nueva campaña** empieza una; si hay varias, se elige en la lista con cuál trabajar. **Importar paquete…** trae una exportada.
+2. **Sus datos:** **Nombre**, **Autor** y **Descripción**, que es lo que enseña el menú de campaña del juego.
+3. **Sus misiones, en orden.** Cada misión es un mapa guardado del editor. Hay tres formas de meterlas, al final de la lista:
+   - **+ Añadir la abierta: …** mete el mapa que tienes abierto (si tiene cambios, lo guarda antes).
+   - **+ Misión nueva** hace un mapa en blanco de 48 x 48 ("Misión 2", "Misión 3"…), lo guarda, lo mete y lo abre con el panel "Jugadores y misión" en **Mapa** (nombre y texto de presentación) y **Objetivos**: lo primero que hay que ponerle. Para cambiarle el tamaño, [Cambiar tamaño](#cambiar-tamaño).
+   - **+ Añadir el guardado** mete cualquier otro mapa guardado (la lista de al lado).
+
+   Cada misión enseña su número, su nombre, su tamaño, cuántos objetivos tiene (en rojo si no tiene ninguno: sin objetivos no es una misión) y el principio de su texto de presentación. Sus botones: subir (↑) y bajar (↓), **Editar** (la abre en el editor para cambiarla; guarda con Ctrl+S y vuelve con Archivo → Campañas…), **▶ Desde aquí** (jugar desde ella) y quitar (✕, el mapa no se borra). Un mapa va una vez. Las cinemáticas de antes y después de cada misión se ponen en su mapa, con triggers "al empezar" y "al acabar la partida" (ver [Cinemáticas](#cinemáticas)).
+4. **Pruébala y compártela.** **▶ Jugar la campaña** la juega en la partida desde la primera. Al ganar, "Siguiente misión" sigue con la próxima; "Volver al editor" (en la pausa o en el final) vuelve con el mapa que tenías abierto, tal como estaba. Si algún mapa tiene problemas, dice cuáles y en qué misión antes de jugar. **Exportar paquete (ZIP)** descarga la campaña entera: `campana.json`, sus mapas en `mapas/` y las voces y retratos de todos (de este navegador o del juego; si falta alguno, lo dice). Importado en otro navegador, sus mapas se guardan como tuyos y sus voces y retratos en el navegador.
 
 - El id de la campaña (el que va en la dirección y en el progreso) sale de su nombre, y el de cada misión del nombre de su mapa: si cambias un nombre, el progreso de esa campaña o misión empieza de cero.
 - Las campañas se guardan en este navegador. Para que salgan en el juego para todos (también en el iPad y sin conexión), el paquete se mete en el repositorio con la herramienta de campañas (abajo).
