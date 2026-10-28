@@ -95,6 +95,7 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
   - Mínimo: 30, también moviendo la cámara y con zoom.
   - Apunta los FPS que salen.
 - [ ] Con ese mapa, mandar a todas las unidades a la otra punta: no se para ni da tirones largos.
+- [ ] Mapas grandes: una escaramuza en un mapa aleatorio **Enorme (192)** va a 30 FPS o más, también moviendo la cámara de punta a punta (con `?debug` se ven los FPS). Si hay uno de 256 x 256 hecho en el editor, lo mismo con él.
 - [ ] Jugar una escaramuza normal 20 minutos seguidos: el juego no se recarga solo ni se cierra (Safari cierra las páginas que gastan demasiada memoria).
 - [ ] El iPad no se calienta mucho ni la batería baja deprisa (apunta cuánto bajó en esos 20 minutos).
 

@@ -70,6 +70,40 @@ test.describe('editor de niveles', () => {
     expect(seconds).toBeLessThan(0.8);
   });
 
+  test('agranda el mapa por los lados elegidos y se deshace', async ({ page }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-size', '48x48');
+    await page.getByRole('button', { name: 'Tamaño: 48 x 48. Cambiar tamaño' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Cambiar tamaño' });
+    await expect(dialog.getByRole('status')).toHaveText('Ahora mide 48 x 48 casillas.');
+    const accept = dialog.getByRole('button', { name: 'Cambiar tamaño', exact: true });
+    await expect(accept).toBeDisabled();
+    await dialog.getByLabel('Arriba a la izquierda').fill('8');
+    await dialog.getByLabel('Abajo a la derecha').fill('16');
+    await dialog.getByLabel('Lo nuevo, de').selectOption({ label: 'Agua profunda' });
+    await expect(dialog.getByRole('status')).toHaveText('Pasará de 48 x 48 a 72 x 48 casillas.');
+    // Más de 256 no se puede.
+    await dialog.getByLabel('Abajo a la izquierda').fill('300');
+    await expect(dialog.getByRole('status')).toContainText('tiene que ser de 8 a 256');
+    await expect(accept).toBeDisabled();
+    await dialog.getByLabel('Abajo a la izquierda').fill('0');
+    await accept.click();
+    await expect(dialog).toBeHidden();
+    await expect(editor).toHaveAttribute('data-size', '72x48');
+    await expect(editor).toHaveAttribute('data-terrain', 'p:1152,h:2304');
+    await expect(
+      page.getByRole('button', { name: 'Tamaño: 72 x 48. Cambiar tamaño' }),
+    ).toBeVisible();
+    // Se deshace y se rehace como todo.
+    await page.keyboard.press('Control+z');
+    await expect(editor).toHaveAttribute('data-size', '48x48');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    await page.keyboard.press('Control+y');
+    await expect(editor).toHaveAttribute('data-size', '72x48');
+  });
+
   test('pinta terreno y agua, sube alturas y hace un mapa nuevo', async ({ page }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
     await page.goto('/');

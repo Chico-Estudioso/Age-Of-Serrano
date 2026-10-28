@@ -7,7 +7,7 @@ import { aiDifficultyFrom } from './ai-setup';
 /** Mapa del generador, con tamaño y semilla. */
 export const RANDOM_MAP = 'aleatorio';
 /** Tamaños de los mapas aleatorios (casillas de lado), de pequeño a grande. */
-export const RANDOM_SIZES = [64, 96, 128] as const;
+export const RANDOM_SIZES = [64, 96, 128, 192] as const;
 const DEFAULT_SIZE = 96;
 const MAX_SEED = 999_999;
 

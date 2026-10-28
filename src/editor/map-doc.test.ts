@@ -15,6 +15,8 @@ import {
   paintTerrain,
   raiseCorners,
   removeObject,
+  resizedSize,
+  resizeMap,
   unitSpot,
 } from './map-doc';
 
@@ -157,5 +159,106 @@ describe('documento del editor', () => {
     expect(objectsNear(map, { i0: 1, j0: 1, i1: 1, j1: 1 })).toBe(true);
     expect(objectsNear(map, { i0: 0, j0: 0, i1: 0, j1: 0 })).toBe(false);
     expect(objectsNear(map, { i0: 5, j0: 5, i1: 8, j1: 7 })).toBe(false);
+  });
+});
+
+describe('cambiar el tamaño del mapa', () => {
+  const none = { topLeft: 0, topRight: 0, bottomRight: 0, bottomLeft: 0 };
+
+  it('añade casillas por los lados elegidos y lo de antes sigue en su sitio', () => {
+    let map = paintTerrain(doc(), { i0: 0, j0: 0, i1: 0, j1: 0 }, 't');
+    map = raiseCorners(map, { i0: 9, j0: 7, i1: 9, j1: 7 }, 2);
+    map = addObject(map, { list: 'units', kind: 'aldeano', owner: 1, x: 2.5, y: 3.25 }).doc;
+    map = addObject(map, { list: 'buildings', kind: 'casa', owner: 1, x: 4, y: 4 }).doc;
+    map = addObject(map, { list: 'nodes', kind: 'arbol', x: 9, y: 0 }).doc;
+    const { doc: big, report } = resizeMap(
+      map,
+      { ...none, topLeft: 2, topRight: 3, bottomRight: 1 },
+      'a',
+    );
+    expect(parseMap(big)).toEqual(big);
+    expect(resizedSize(map, { ...none, topLeft: 2, topRight: 3, bottomRight: 1 })).toEqual({
+      width: 13,
+      height: 11,
+    });
+    expect([big.width, big.height]).toEqual([13, 11]);
+    // Lo nuevo, del terreno elegido; lo de antes, corrido 2 y 3 casillas.
+    expect(big.terrain[0]).toBe('aaaaaaaaaaaaa');
+    expect(big.terrain[3]).toBe('aathhhhhhhhha');
+    // Las esquinas nuevas siguen la altura del borde: sin escalones.
+    expect(cornerLevel(big, 12, 11)).toBe(3);
+    expect(cornerLevel(big, 13, 11)).toBe(3);
+    expect(cornerLevel(big, 0, 0)).toBe(1);
+    expect(big.units[0]).toMatchObject({ x: 4.5, y: 6.25 });
+    expect(big.buildings[0]).toMatchObject({ x: 6, y: 7 });
+    expect(big.nodes[0]).toMatchObject({ x: 11, y: 3 });
+    expect(report).toEqual({
+      removed: { units: 0, buildings: 0, nodes: 0 },
+      regions: [],
+      points: 0,
+    });
+  });
+
+  it('sin terreno elegido, lo nuevo sigue el del borde', () => {
+    const map = paintTerrain(doc(), { i0: 9, j0: 0, i1: 9, j1: 7 }, 'p');
+    const { doc: big } = resizeMap(map, { ...none, bottomRight: 2 }, null);
+    expect(big.terrain.every((row) => row.endsWith('ppp'))).toBe(true);
+  });
+
+  it('al quitar casillas, quita lo que se queda fuera y recorta regiones y puntos', () => {
+    let map = blankMap({ name: 'Nuevo', width: 12, height: 10, terrain: 'h', level: 1 });
+    map = addObject(map, { list: 'units', kind: 'aldeano', owner: 1, x: 0.5, y: 0.5 }).doc;
+    map = addObject(map, { list: 'units', kind: 'aldeano', owner: 1, x: 5.5, y: 5.5 }).doc;
+    map = addObject(map, { list: 'buildings', kind: 'casa', owner: 1, x: 1, y: 4 }).doc;
+    map = addObject(map, { list: 'nodes', kind: 'arbol', x: 8, y: 9 }).doc;
+    map = {
+      ...map,
+      regions: [
+        { id: 'r1', name: 'Claro', x: 0, y: 0, width: 4, height: 2 },
+        { id: 'r2', name: 'Esquina', x: 0, y: 9, width: 1, height: 1 },
+        { id: 'r3', name: 'Centro', x: 4, y: 3, width: 2, height: 2 },
+      ],
+      cinematics: [
+        {
+          id: 'intro',
+          name: '',
+          actors: [{ id: 'a', kind: 'aldeano', team: 'azul', x: 0.5, y: 3 }],
+          events: [
+            { type: 'camera', at: 0, duration: 0, x: 11, y: 9, zoom: 1 },
+            { type: 'show', at: 0, actor: 'a' },
+          ],
+        },
+      ],
+    };
+    const { doc: small, report } = resizeMap(map, { ...none, topLeft: -2, bottomLeft: -2 }, 'h');
+    expect(parseMap(small)).toEqual(small);
+    expect([small.width, small.height]).toEqual([10, 8]);
+    expect(small.units).toEqual([{ owner: 1, kind: 'aldeano', x: 3.5, y: 5.5 }]);
+    expect(small.buildings).toEqual([]);
+    expect(small.nodes).toEqual([]);
+    expect(report.removed).toEqual({ units: 1, buildings: 1, nodes: 1 });
+    // Recortada; pasada al borde (no se queda sin región ningún trigger); igual.
+    expect(small.regions).toEqual([
+      { id: 'r1', name: 'Claro', x: 0, y: 0, width: 2, height: 2 },
+      { id: 'r2', name: 'Esquina', x: 0, y: 7, width: 1, height: 1 },
+      { id: 'r3', name: 'Centro', x: 2, y: 3, width: 2, height: 2 },
+    ]);
+    expect(report.regions).toEqual(['Claro', 'Esquina']);
+    // El actor y la cámara, que se quedaban fuera, pasan al borde.
+    expect(small.cinematics[0]!.actors[0]).toMatchObject({ x: 0, y: 3 });
+    expect(small.cinematics[0]!.events[0]).toMatchObject({ x: 9, y: 8 });
+    expect(report.points).toBe(2);
+  });
+
+  it('no deja un mapa más pequeño de 8 ni más grande de 256', () => {
+    expect(() => resizeMap(doc(), { ...none, topLeft: -3 }, 'h')).toThrow(/de 8 a 256/);
+    expect(() => resizeMap(doc(), { ...none, bottomLeft: 249 }, 'h')).toThrow(/de 8 a 256/);
+    const { doc: max } = resizeMap(
+      doc(),
+      { ...none, topLeft: 123, bottomRight: 123, bottomLeft: 248 },
+      'h',
+    );
+    expect([max.width, max.height]).toEqual([256, 256]);
+    expect(parseMap(max)).toEqual(max);
   });
 });

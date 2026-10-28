@@ -89,6 +89,7 @@ Siempre debe haber algo jugable desplegado.
   - [x] Objetos: unidades, edificios y recursos (poner, mover y borrar, con dueño; no deja ponerlos donde el juego no los aceptaría)
   - [x] Regiones, jugadores y objetivos (panel "Jugadores y misión": datos del mapa, jugadores con color, IA y recursos, regiones dibujadas en el mapa, objetivos con su texto automático y condiciones de derrota)
 - [x] Deshacer/rehacer, guardar/cargar, exportar/importar JSON (Ctrl+Z / Ctrl+Y; mapas guardados en el navegador y abrir una copia de los del juego; avisa antes de perder cambios)
+- [x] Mapas más grandes: el editor hace mapas de hasta 256 x 256 casillas y cambia el tamaño de uno ya empezado, añadiendo o quitando casillas por los lados que se elijan (lo de antes se queda en su sitio); en la escaramuza, mapa aleatorio enorme (192)
 - [x] Probar misión desde el editor (botón "▶ Probar": una partida en el mapa tal como está, con su IA, y "Volver al editor" desde la pausa o el final, con los cambios sin guardar)
 - [x] Avisar al autor en cuanto se pueda empezar a crear con el editor (escribirá la historia con los guiños familiares). Avisado el 2026-10-21, con guardar, abrir y probar ya hechos
 
@@ -149,6 +150,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Mejoras de equipo: que el color del metal (bronce, plata, oro) se distinga en el iPad al zoom inicial
 - [ ] Voces convertidas en el editor (WAV): que suenen en el iPad al importar el paquete de una misión grabada en el ordenador
 - [ ] Murallas con el dedo: tocar dos veces donde empieza y dos donde acaba pone los tramos, y el fantasma con las casillas de cada tramo se ve bien
+- [ ] Mapas grandes: una partida en un mapa aleatorio enorme (192) y otra en uno de 256 hecho en el editor van a 30 FPS o más, también moviendo la cámara
 - [ ] Interfaz medieval en Safari: marcos, textura de los paneles, letras Cinzel (también sin conexión) y el brillo de "Toca para empezar" sin tirones
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 

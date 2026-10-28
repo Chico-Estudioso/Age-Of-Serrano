@@ -9,7 +9,7 @@ export interface MapOption {
   mission?: boolean;
 }
 
-const SIZE_NAMES = ['Pequeño', 'Mediano', 'Grande'];
+const SIZE_NAMES = ['Pequeño', 'Mediano', 'Grande', 'Enorme'];
 const DIFFICULTY_NAMES: Record<Difficulty, string> = {
   facil: 'Fácil',
   normal: 'Normal',
