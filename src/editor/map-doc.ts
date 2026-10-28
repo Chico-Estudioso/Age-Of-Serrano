@@ -216,6 +216,38 @@ export function unitSpot(doc: MapFile, x: number, y: number): { x: number; y: nu
   return { x: snap(x, doc.width), y: snap(y, doc.height) };
 }
 
+/** Separación entre unidades puestas en grupo (casillas). */
+const FORMATION_STEP = 0.75;
+
+/**
+ * Los pies de `count` unidades en formación alrededor de (x, y): filas de √n
+ * a 0,75 casillas, a cuartos de casilla y dentro del mapa (las que caen en el
+ * mismo punto se juntan).
+ */
+export function formationSpots(
+  doc: MapFile,
+  x: number,
+  y: number,
+  count: number,
+): { x: number; y: number }[] {
+  const n = Math.max(1, Math.floor(count));
+  const columns = Math.ceil(Math.sqrt(n));
+  const rows = Math.ceil(n / columns);
+  const spots: { x: number; y: number }[] = [];
+  for (let k = 0; k < n; k++) {
+    const c = k % columns;
+    const r = Math.floor(k / columns);
+    spots.push(
+      unitSpot(
+        doc,
+        x + (c - (columns - 1) / 2) * FORMATION_STEP,
+        y + (r - (rows - 1) / 2) * FORMATION_STEP,
+      ),
+    );
+  }
+  return spots;
+}
+
 /** ¿Hay algo puesto en la zona o pegado a ella? (Lo que sube o baja al cambiar sus alturas.) */
 export function objectsNear(doc: MapFile, area: Area, catalog: Catalog = CATALOG): boolean {
   const touches = (x: number, y: number, size: readonly [number, number] = [1, 1]) =>

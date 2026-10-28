@@ -2009,6 +2009,62 @@ body.in-cinematic .notice {
   margin: 0;
 }
 
+/* Bandos y jugadores: cada bando en su caja, cada jugador con su color a la izquierda. */
+.editor-side {
+  margin: 0 0 12px;
+  padding: 6px 8px 8px;
+  border: 1px solid var(--gold-dark);
+  background: rgb(0 0 0 / 18%);
+}
+
+.editor-side-title {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.editor-mission .editor-player {
+  border-left-width: 6px;
+}
+
+.editor-player-you {
+  color: var(--gold-light);
+  font-weight: normal;
+}
+
+.editor-forces h5 {
+  margin: 4px 0;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+
+/* Con qué empieza: una ficha por tipo, con poner más y quitar todas. */
+.editor-force-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.editor-force-list li {
+  display: flex;
+}
+
+.editor-mission .editor-force-list button {
+  min-height: 26px;
+  padding: 0 6px;
+  font-size: 0.85rem;
+}
+
+.editor-mission .editor-force-list .editor-force {
+  padding: 0 8px;
+}
+
 /* Triggers: cada uno con su "Cuando", "Si" y "Haz". */
 .editor-trigger h4 {
   margin: 6px 0 0;

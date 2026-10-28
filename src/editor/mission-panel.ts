@@ -1,35 +1,28 @@
 import { CATALOG } from '../data/catalog';
 import type { MapFile } from '../data/map-format';
-import { TEAMS } from '../data/teams';
 import type { MediaStore } from '../game/media-store';
-import { DIFFICULTIES, type Difficulty } from '../sim/ai';
 import { button, element, field, select } from './dom';
 import { cinematicItems, type CinematicTools } from './cinematic-panel';
 import { characterItems, dialogItems } from './dialog-panel';
+import { type ForcesTools, playerItems } from './players-panel';
 import { triggerSummary } from './trigger-doc';
 import { triggerItems, variableItems } from './trigger-panel';
 import {
   addDefeat,
   addObjective,
-  addPlayer,
   type DefeatType,
-  MAX_PLAYERS,
   type MapDefeat,
   type MapObjective,
   newObjective,
   objectiveText,
   type ObjectiveType,
-  ownedBy,
   removeDefeat,
   removeObjective,
-  removePlayer,
   removeRegion,
   renameRegion,
-  setStartingResource,
   updateDefeat,
   updateInfo,
   updateObjective,
-  updatePlayer,
 } from './mission-doc';
 
 /** Lo que se lee de cada tipo de objetivo y de derrota en el panel. */
@@ -45,11 +38,6 @@ const DEFEAT_TYPES: readonly [DefeatType, string][] = [
   ['timeLimit', 'Límite de tiempo'],
   ['lose', 'Perder un tipo'],
 ];
-const DIFFICULTY_NAMES: Record<Difficulty, string> = {
-  facil: 'Fácil',
-  normal: 'Normal',
-  dificil: 'Difícil',
-};
 
 /** Piezas del formulario del panel, para las partes que van en otro archivo (triggers y diálogos). */
 export interface PanelForm {
@@ -91,6 +79,8 @@ export interface PanelForm {
 interface PanelCallbacks {
   /** Lo del editor para las cinemáticas: su línea de tiempo, verlas y elegir puntos. */
   cinematics: CinematicTools;
+  /** Lo del editor para las tropas de inicio: ponerlas y verlas en el mapa. */
+  forces: ForcesTools;
   /** El mapa tal como está ahora (lo pueden haber cambiado otras herramientas). */
   current(): MapFile;
   /** Las voces y retratos guardados en el navegador (null si no deja). */
@@ -151,7 +141,11 @@ export class MissionPanel {
     const scroll = this.root.scrollTop;
     this.root.replaceChildren(
       this.section('mapa', 'Mapa', this.info(doc)),
-      this.section('jugadores', `Jugadores (${doc.players.length})`, this.players(doc)),
+      this.section(
+        'jugadores',
+        `Bandos y jugadores (${doc.players.length})`,
+        playerItems(doc, this.form, this.callbacks.forces),
+      ),
       this.section('regiones', `Regiones (${doc.regions.length})`, this.regions(doc)),
       this.section('objetivos', `Objetivos (${doc.objectives.length})`, this.objectives(doc)),
       this.section('derrota', `Derrota (${doc.defeat.length})`, this.defeat(doc)),
@@ -276,119 +270,6 @@ export class MissionPanel {
     fog.addEventListener('change', () => this.update((d) => updateInfo(d, { fog: fog.checked })));
     field(box, 'Niebla de guerra', fog).parentElement?.classList.add('editor-check');
     return [box];
-  }
-
-  private players(doc: MapFile): HTMLElement[] {
-    const defaults = CATALOG.economy.startingResources;
-    const items = doc.players.map((p, k) => {
-      const item = element('div', 'editor-item-box');
-      const head = element('div', 'editor-line');
-      const color = select(
-        TEAMS.map((t) => [t.id, t.name]),
-        p.team,
-      );
-      color.dataset.key = `jugador-${p.id}-color`;
-      color.setAttribute('aria-label', `Color del jugador ${p.id}`);
-      color.style.borderLeft = `10px solid ${TEAMS.find((t) => t.id === p.team)?.color ?? '#fff'}`;
-      color.addEventListener('change', () =>
-        this.update((d) => updatePlayer(d, p.id, { team: color.value })),
-      );
-      const name = text(p.name, 40, `jugador-${p.id}-nombre`);
-      name.setAttribute('aria-label', `Nombre del jugador ${p.id}`);
-      name.addEventListener('input', () =>
-        this.edit((d) => updatePlayer(d, p.id, { name: name.value.trim() || `Jugador ${p.id}` })),
-      );
-      head.append(color, name);
-      const race = select(
-        CATALOG.races.map((r) => [r.id, `${r.name} (${r.description.toLowerCase()})`]),
-        p.race,
-      );
-      race.dataset.key = `jugador-${p.id}-raza`;
-      race.setAttribute('aria-label', `Raza del jugador ${p.id}`);
-      race.addEventListener('change', () =>
-        this.update((d) => updatePlayer(d, p.id, { race: race.value })),
-      );
-      const raceLine = element('div', 'editor-line');
-      field(raceLine, 'Raza', race);
-      // Bando: los del mismo bando son aliados (no se atacan y ven lo mismo).
-      const side = select(
-        Array.from({ length: MAX_PLAYERS }, (_, n): [string, string] => [
-          String(n + 1),
-          `Bando ${n + 1}`,
-        ]),
-        String(p.side),
-      );
-      side.dataset.key = `jugador-${p.id}-bando`;
-      side.setAttribute('aria-label', `Bando del jugador ${p.id}`);
-      side.addEventListener('change', () =>
-        this.update((d) => updatePlayer(d, p.id, { side: Number(side.value) })),
-      );
-      raceLine.append(side);
-      const second = element('div', 'editor-line');
-      if (k === 0) {
-        const who = element('span', 'editor-note');
-        who.textContent = 'Juega la misión';
-        second.append(who);
-      } else {
-        const ai = select(
-          [['', 'Nadie'], ...DIFFICULTIES.map((d): [string, string] => [d, DIFFICULTY_NAMES[d]])],
-          p.ai ?? '',
-        );
-        ai.dataset.key = `jugador-${p.id}-ia`;
-        ai.addEventListener('change', () =>
-          this.update((d) =>
-            updatePlayer(d, p.id, { ai: (ai.value || null) as Difficulty | null }),
-          ),
-        );
-        field(second, 'IA', ai);
-        const remove = button('Quitar');
-        remove.dataset.key = `jugador-${p.id}-quitar`;
-        remove.addEventListener('click', () => {
-          const owned = ownedBy(this.callbacks.current(), p.id);
-          const count = owned.units + owned.buildings;
-          if (
-            count > 0 &&
-            !confirm(`Se quitará ${p.name} con sus ${count} unidades y edificios.`)
-          ) {
-            return;
-          }
-          this.update((d) => removePlayer(d, p.id));
-        });
-        second.append(remove);
-      }
-      // Recursos al empezar: vacío es lo de siempre (src/data/economy.json).
-      const resources = element('div', 'editor-line editor-resources');
-      for (const r of CATALOG.resources) {
-        const input = element('input');
-        input.type = 'number';
-        input.min = '0';
-        input.step = '50';
-        input.dataset.key = `jugador-${p.id}-${r.id}`;
-        input.placeholder = String(defaults[r.id] ?? 0);
-        input.value = p.resources?.[r.id] === undefined ? '' : String(p.resources[r.id]);
-        input.addEventListener('change', () => {
-          const amount = input.value === '' ? null : Number(input.value);
-          this.update((d) =>
-            setStartingResource(
-              d,
-              p.id,
-              r.id,
-              amount !== null && Number.isFinite(amount) ? amount : null,
-            ),
-          );
-        });
-        field(resources, r.name, input);
-      }
-      item.append(head, raceLine, second, resources);
-      return item;
-    });
-    const add = button('Añadir jugador');
-    add.dataset.key = 'jugador-anadir';
-    add.disabled = doc.players.length >= MAX_PLAYERS;
-    add.addEventListener('click', () => this.update(addPlayer));
-    const note = element('p', 'editor-note');
-    note.textContent = 'Recursos al empezar: vacío es lo normal.';
-    return [...items, note, add];
   }
 
   private regions(doc: MapFile): HTMLElement[] {

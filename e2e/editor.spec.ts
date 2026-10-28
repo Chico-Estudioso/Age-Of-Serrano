@@ -267,6 +267,43 @@ test.describe('editor de niveles', () => {
     await expect(page.getByRole('status')).toHaveText('El mapa está bien.');
   });
 
+  test('bandos y tropas de inicio: un aliado de la IA con cinco soldados de una vez', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await expect(panel.getByText('Bando 1 (el tuyo)')).toBeVisible();
+    await expect(panel.getByText('Lo llevas tú (juega la misión)')).toBeVisible();
+
+    // Un aliado en tu bando, llevado por la IA en normal.
+    await panel.getByRole('button', { name: '+ Jugador en el bando 1' }).click();
+    await expect(panel.getByLabel('Bando del jugador 3')).toHaveValue('1');
+    await panel.locator('[data-key="jugador-3-ia"]').selectOption({ label: 'IA normal' });
+
+    // Sus tropas: cinco soldados de un clic, en formación.
+    await panel.locator('[data-key="jugador-3-poner"]').click();
+    await expect(page.getByRole('radio', { name: 'Poner (P)' })).toBeChecked();
+    await expect(page.getByLabel('Dueño')).toHaveValue('3');
+    await page.getByLabel('Objeto').selectOption({ label: 'Soldado' });
+    await page.getByLabel('Cuántas').fill('5');
+    await page.getByLabel('Cuántas').press('Tab');
+    const vp = page.viewportSize()!;
+    await page.mouse.click(vp.width / 2, vp.height / 2);
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:5,edificios:0,recursos:0');
+    const forces = panel.getByRole('list', { name: 'Con qué empieza Jugador 3' });
+    await expect(forces.getByRole('button', { name: 'Ver: Soldado × 5' })).toBeVisible();
+
+    // Quitar todas las de un tipo, y se deshace.
+    await forces.getByRole('button', { name: 'Quitar todas: Soldado' }).click();
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:0,recursos:0');
+    await page.keyboard.press('Control+z');
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:5,edificios:0,recursos:0');
+  });
+
   test('deshacer y rehacer, guardar y abrir, exportar e importar', async ({ page }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
     await page.goto('/?editor');

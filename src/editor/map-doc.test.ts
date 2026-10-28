@@ -7,6 +7,7 @@ import {
   cornerFor,
   cornerLevel,
   flattenCorners,
+  formationSpots,
   mergeAreas,
   moveObject,
   objectOf,
@@ -260,5 +261,25 @@ describe('cambiar el tamaño del mapa', () => {
     );
     expect([max.width, max.height]).toEqual([256, 256]);
     expect(parseMap(max)).toEqual(max);
+  });
+});
+
+describe('poner varias a la vez', () => {
+  it('en formación: filas de √n a 0,75 casillas alrededor del punto, a cuartos de casilla', () => {
+    const map = doc();
+    expect(formationSpots(map, 5, 4, 1)).toEqual([{ x: 5, y: 4 }]);
+    const four = formationSpots(map, 5, 4, 4);
+    expect(four).toEqual([
+      { x: 4.75, y: 3.75 },
+      { x: 5.5, y: 3.75 },
+      { x: 4.75, y: 4.5 },
+      { x: 5.5, y: 4.5 },
+    ]);
+    expect(formationSpots(map, 5, 4, 10)).toHaveLength(10);
+    // Junto al borde, dentro del mapa.
+    for (const p of formationSpots(map, 0.2, 0.2, 9)) {
+      expect(p.x).toBeGreaterThanOrEqual(0);
+      expect(p.y).toBeGreaterThanOrEqual(0);
+    }
   });
 });

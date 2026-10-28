@@ -91,6 +91,7 @@ Siempre debe haber algo jugable desplegado.
   - [x] Regiones, jugadores y objetivos (panel "Jugadores y misión": datos del mapa, jugadores con color, IA y recursos, regiones dibujadas en el mapa, objetivos con su texto automático y condiciones de derrota)
 - [x] Deshacer/rehacer, guardar/cargar, exportar/importar JSON (Ctrl+Z / Ctrl+Y; mapas guardados en el navegador y abrir una copia de los del juego; avisa antes de perder cambios)
 - [x] Mapas más grandes: el editor hace mapas de hasta 256 x 256 casillas y cambia el tamaño de uno ya empezado, añadiendo o quitando casillas por los lados que se elijan (lo de antes se queda en su sitio); en la escaramuza, mapa aleatorio enorme (192)
+- [x] Bandos y jugadores en el editor: agrupados por bando, quién lleva a cada uno (la IA y su dificultad), con qué empieza agrupado por tipo y "Cuántas" para poner varias tropas de una vez
 - [x] Probar misión desde el editor (botón "▶ Probar": una partida en el mapa tal como está, con su IA, y "Volver al editor" desde la pausa o el final, con los cambios sin guardar)
 - [x] Avisar al autor en cuanto se pueda empezar a crear con el editor (escribirá la historia con los guiños familiares). Avisado el 2026-10-21, con guardar, abrir y probar ya hechos
 
