@@ -2,6 +2,7 @@ import { SIM_TICKS_PER_SECOND } from './constants';
 import { buildingMaxHp, removeDestroyed, unitMaxHp } from './combat';
 import { cancelPath, orderMove, stopUnit } from './movement';
 import { distance, distanceToFootprint } from './reach';
+import { friendly, hostile } from './sides';
 import type { AbilityRules, Rules } from './rules';
 import { addEffect, isStunned } from './status';
 import { buildingFootprint } from './structures';
@@ -56,8 +57,8 @@ export function abilityProblem(world: World, rules: Rules, command: AbilityComma
     case 'enemy': {
       const other = world.units.find((u) => u.id === command.target);
       if (!other || !unitMaxHp(rules, other)) return 'hay que elegir a quién';
-      const ally = other.owner === unit.owner;
-      if (ability.target === 'ally' ? !ally : ally || other.owner === 0) {
+      const ally = friendly(world, other.owner, unit.owner);
+      if (ability.target === 'ally' ? !ally : !hostile(world, unit.owner, other.owner)) {
         return ability.target === 'ally'
           ? 'tiene que ser de los tuyos'
           : 'tiene que ser un enemigo';
@@ -74,8 +75,7 @@ export function abilityProblem(world: World, rules: Rules, command: AbilityComma
     case 'enemyBuilding': {
       const near = world.buildings.some(
         (b) =>
-          b.owner !== unit.owner &&
-          b.owner !== 0 &&
+          hostile(world, unit.owner, b.owner) &&
           b.damage < buildingMaxHp(rules, b, world) &&
           distanceToFootprint(unit, buildingFootprint(rules, b)) <= range,
       );
@@ -125,8 +125,9 @@ function reached(
   const enemies = ability.affects === 'enemies';
   return world.units.filter((u) => {
     if (!unitMaxHp(rules, u) || u.effects.some((e) => e.type === 'hidden' && enemies)) return false;
-    const mine = u.owner === unit.owner;
-    if (enemies ? mine || u.owner === 0 : !mine) return false;
+    if (enemies ? !hostile(world, unit.owner, u.owner) : !friendly(world, unit.owner, u.owner)) {
+      return false;
+    }
     return distance(u.x, u.y, center.x, center.y) <= radius;
   });
 }

@@ -310,6 +310,20 @@ export class MissionPanel {
       );
       const raceLine = element('div', 'editor-line');
       field(raceLine, 'Raza', race);
+      // Bando: los del mismo bando son aliados (no se atacan y ven lo mismo).
+      const side = select(
+        Array.from({ length: MAX_PLAYERS }, (_, n): [string, string] => [
+          String(n + 1),
+          `Bando ${n + 1}`,
+        ]),
+        String(p.side),
+      );
+      side.dataset.key = `jugador-${p.id}-bando`;
+      side.setAttribute('aria-label', `Bando del jugador ${p.id}`);
+      side.addEventListener('change', () =>
+        this.update((d) => updatePlayer(d, p.id, { side: Number(side.value) })),
+      );
+      raceLine.append(side);
       const second = element('div', 'editor-line');
       if (k === 0) {
         const who = element('span', 'editor-note');

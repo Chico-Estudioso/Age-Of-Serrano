@@ -96,6 +96,7 @@ describe('guardar y cargar el estado', () => {
       techs: [],
       ai: null,
       race: 'sergones',
+      side: 1,
     });
   });
 

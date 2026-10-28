@@ -7,6 +7,7 @@ import { isDefeated } from './outcome';
 import { MAX_QUEUE, raceTrains, researchProblem, trainable, trainProblem } from './production';
 import { distance, distanceToFootprint } from './reach';
 import type { AbilityRules, BuildingRules, Rules } from './rules';
+import { hostile } from './sides';
 import { isHidden } from './status';
 import { buildingFootprint, footprintCenter, nodeFootprint, occupancy } from './structures';
 import { currentAge, nextAge, reachedAge } from './techs';
@@ -211,7 +212,7 @@ function defend(plan: Plan): void {
   let threat: Unit | undefined;
   let best = DEFEND_RADIUS;
   for (const u of world.units) {
-    if (u.owner === 0 || u.owner === player.id || !rules.units[u.kind]?.hp) continue;
+    if (!hostile(world, player.id, u.owner) || !rules.units[u.kind]?.hp) continue;
     const d = distance(u.x, u.y, home.x, home.y);
     if (d < best) {
       best = d;
@@ -287,7 +288,7 @@ function enemyTarget(world: World, rules: Rules, player: number, from: Point): P
   let best: Point | null = null;
   let bestScore = Infinity;
   for (const b of world.buildings) {
-    if (b.owner === player || b.owner === 0) continue;
+    if (!hostile(world, player, b.owner)) continue;
     const c = footprintCenter(buildingFootprint(rules, b));
     // Los que entrenan (el centro, los cuarteles) antes que las casas.
     const score =
@@ -299,7 +300,7 @@ function enemyTarget(world: World, rules: Rules, player: number, from: Point): P
   }
   if (best) return best;
   for (const u of world.units) {
-    if (u.owner === player || u.owner === 0 || !rules.units[u.kind]?.hp) continue;
+    if (!hostile(world, player, u.owner) || !rules.units[u.kind]?.hp) continue;
     const d = distance(u.x, u.y, from.x, from.y);
     if (d < bestScore) {
       bestScore = d;
@@ -773,7 +774,7 @@ function aim(plan: Plan, unit: Unit, ability: AbilityRules): AbilityCommand | nu
 function enemyUnits(plan: Plan): Unit[] {
   const { world, rules, player } = plan;
   return world.units.filter(
-    (u) => u.owner !== player.id && u.owner !== 0 && unitMaxHp(rules, u) > 0 && !isHidden(u),
+    (u) => hostile(world, player.id, u.owner) && unitMaxHp(rules, u) > 0 && !isHidden(u),
   );
 }
 

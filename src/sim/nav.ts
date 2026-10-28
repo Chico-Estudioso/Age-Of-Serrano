@@ -1,4 +1,5 @@
 import type { Domain, Rules } from './rules';
+import { sideOf } from './sides';
 import { blockedTiles, buildingFootprint } from './structures';
 import { tileAt, type MapState } from './terrain';
 import type { World } from './world';
@@ -29,9 +30,9 @@ interface CacheEntry {
   rows: readonly string[];
   terrains: Rules['terrains'];
   obstacles: number;
-  /** Por dominio, o por dominio y dueño (`tierra:2`) si ese jugador tiene puertas. */
+  /** Por dominio, o por dominio y bando (`land:2`) si ese bando tiene puertas. */
   grids: Map<string, NavGrid>;
-  /** Casillas de las puertas de cada jugador (por las que pasan sus unidades). */
+  /** Casillas de las puertas de cada bando (por las que pasan sus unidades). */
   gates: Map<number, number[]> | null;
 }
 
@@ -39,8 +40,8 @@ const cache = new WeakMap<MapState, CacheEntry>();
 
 /**
  * Rejilla de navegación de la partida para un dominio, cacheada mientras no
- * cambien el terreno ni los edificios y nodos. Con `owner`, las puertas de ese
- * jugador se pueden cruzar (las de los demás, no).
+ * cambien el terreno ni los edificios y nodos. Con `owner`, las puertas de su
+ * bando se pueden cruzar (las de sus aliados también; las de los demás, no).
  */
 export function navGrid(world: World, rules: Rules, domain: Domain, owner = 0): NavGrid {
   const map = world.map;
@@ -60,8 +61,9 @@ export function navGrid(world: World, rules: Rules, domain: Domain, owner = 0): 
     };
     cache.set(map, entry);
   }
-  const open = owner > 0 ? entry.gates?.get(owner) : undefined;
-  const key = open ? `${domain}:${owner}` : domain;
+  const side = owner > 0 ? sideOf(world, owner) : 0;
+  const open = side > 0 ? entry.gates?.get(side) : undefined;
+  const key = open ? `${domain}:${side}` : domain;
   let grid = entry.grids.get(key);
   if (!grid) {
     let blocked: ArrayLike<number> | null =
@@ -97,21 +99,22 @@ export function ownGrid(
   return grid;
 }
 
-/** Las casillas de las puertas de cada jugador, o null si no hay ninguna. */
+/** Las casillas de las puertas de cada bando, o null si no hay ninguna. */
 function gateTiles(world: World, rules: Rules): Map<number, number[]> | null {
   let gates: Map<number, number[]> | null = null;
   const { width, height } = world.map;
   for (const b of world.buildings) {
     if (!rules.buildings?.[b.kind]?.gate) continue;
     gates ??= new Map();
-    const tiles = gates.get(b.owner) ?? [];
+    const side = sideOf(world, b.owner);
+    const tiles = gates.get(side) ?? [];
     const f = buildingFootprint(rules, b);
     for (let j = f.y; j < f.y + f.h; j++) {
       for (let i = f.x; i < f.x + f.w; i++) {
         if (i >= 0 && j >= 0 && i < width && j < height) tiles.push(i + j * width);
       }
     }
-    gates.set(b.owner, tiles);
+    gates.set(side, tiles);
   }
   return gates;
 }

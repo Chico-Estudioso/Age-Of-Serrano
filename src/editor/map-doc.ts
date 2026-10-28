@@ -50,8 +50,8 @@ export function blankMap(options: NewMapOptions): MapFile {
     heights: Array.from({ length: options.height + 1 }, () => level.repeat(options.width + 1)),
     fog: true,
     players: [
-      { id: 1, name: 'Jugador', team: 'azul', ai: null, race: firstRace() },
-      { id: 2, name: 'Rival', team: 'rojo', ai: null, race: firstRace() },
+      { id: 1, name: 'Jugador', team: 'azul', ai: null, race: firstRace(), side: 1 },
+      { id: 2, name: 'Rival', team: 'rojo', ai: null, race: firstRace(), side: 2 },
     ],
     units: [],
     buildings: [],
