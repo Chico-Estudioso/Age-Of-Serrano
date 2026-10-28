@@ -25,6 +25,15 @@ La primera vez en tu PC, instala los navegadores de Playwright con `npx playwrig
 
 ## Despliegue
 
+### Inicio de sesión (una vez, en la consola de Firebase)
+
+El juego tiene "Iniciar sesión con Google" en la portada, y el editor de niveles es solo para la cuenta del autor. Para que funcione en https://age-of-serrano.web.app hay que hacer dos cosas en https://console.firebase.google.com (proyecto `age-of-serrano`):
+
+1. **Configuración del proyecto → General → Tus apps → Añadir app → Web** (`</>`). Ponle un nombre (por ejemplo "Age of Serrano") y **no** marques Hosting: ya está. No hace falta copiar nada: Firebase Hosting sirve la configuración en `/__/firebase/init.json` y el juego la lee de ahí.
+2. **Authentication → Comenzar → Método de inicio de sesión → Google → Habilitar**, elige el correo de asistencia y guarda. En **Configuración → Dominios autorizados** tienen que estar `age-of-serrano.web.app` y `age-of-serrano.firebaseapp.com` (vienen puestos).
+
+La cuenta del autor va en `src/auth/owner.ts` como huella (SHA-256 del correo), no el correo. Para cambiarla: `node -e "console.log(require('crypto').createHash('sha256').update('correo@ejemplo.com').digest('hex'))"`.
+
 Cada fusión a `main` despliega en Firebase Hosting (proyecto `age-of-serrano`, plan Spark) con GitHub Actions (`.github/workflows/deploy.yml`). Necesita el secreto de repositorio `FIREBASE_SERVICE_ACCOUNT`.
 
 La versión de la CLI de Firebase está fijada en la 15.34.0: desde la 15.34.1 pide además el permiso `serviceusage.services.get`. Para volver a la última, en Google Cloud (proyecto `age-of-serrano`) → IAM, dar a la cuenta de servicio del secreto (si se creó con `firebase init hosting:github`, se llama `github-action-…`) el rol **Consumidor de Service Usage** (`roles/serviceusage.serviceUsageConsumer`) y quitar `firebaseToolsVersion` de `.github/workflows/deploy.yml`.

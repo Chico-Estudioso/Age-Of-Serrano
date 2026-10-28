@@ -24,6 +24,9 @@ import { parseSaveFile } from './game/save-file';
 import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
 import { skirmishFrom, skirmishUrl } from './game/skirmish';
 import { startGame } from './game/start-game';
+import { startAccounts } from './auth/account';
+import { canEdit } from './auth/owner';
+import { mountAccountPanel } from './ui/account-panel';
 import { CampaignMenu } from './ui/campaign-menu';
 import { SkirmishMenu } from './ui/skirmish-menu';
 import { setupUpdatePrompt } from './ui/update-prompt';
@@ -261,9 +264,21 @@ byId('campaign-open').addEventListener('click', () => {
   );
 });
 
-// Editor de niveles: solo en escritorio (con ratón). Se carga aparte, al abrirlo.
+// La cuenta (Google): arriba a la derecha de la portada.
+const accounts = startAccounts(browserStorage());
+mountAccountPanel(byId('account'), accounts, (text) => say(text));
+/** El editor es del autor (y de quien ejecuta el juego en su ordenador). */
+const mayEdit = (): boolean =>
+  canEdit(location.hostname, accounts.account?.owner ?? null, accounts.wasOwner);
+
+// Editor de niveles: solo en escritorio (con ratón) y para el autor. Se carga aparte, al abrirlo.
 const editorButton = byId<HTMLButtonElement>('editor-open');
-editorButton.hidden = !window.matchMedia('(pointer: fine)').matches;
+const desktop = window.matchMedia('(pointer: fine)').matches;
+const showEditorButton = (): void => {
+  editorButton.hidden = !desktop || !mayEdit();
+};
+showEditorButton();
+accounts.onChange(showEditorButton);
 editorButton.addEventListener('click', () => {
   const url = new URL(location.href);
   url.searchParams.set('editor', '');
@@ -273,8 +288,20 @@ editorButton.addEventListener('click', () => {
 if (new URLSearchParams(location.search).has('editor')) {
   body.classList.add('started');
   body.dataset.scene = 'editor';
-  void import('./editor/editor').then(({ startEditor }) =>
-    startEditor(byId('game'), byId('editor')),
-  );
+  void (async () => {
+    // Si no se sabe aún, se espera a saber si hay sesión.
+    if (!mayEdit()) await accounts.ready;
+    if (!mayEdit()) {
+      body.classList.remove('started');
+      delete body.dataset.scene;
+      const url = new URL(location.href);
+      url.searchParams.delete('editor');
+      history.replaceState(null, '', url.href);
+      say('El editor de niveles es solo para el autor: inicia sesión con su cuenta de Google.');
+      return;
+    }
+    const { startEditor } = await import('./editor/editor');
+    await startEditor(byId('game'), byId('editor'));
+  })();
 }
 resume.addEventListener('click', () => begin(() => latestId));
