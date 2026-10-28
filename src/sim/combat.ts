@@ -5,6 +5,7 @@ import { cancelPath, orderMove, stopUnit } from './movement';
 import { navGrid, passableTile } from './nav';
 import { hasLineOfSight } from './path';
 import { approach, distance, distanceToFootprint, REACH } from './reach';
+import { hostile, hostileIn, sideTable } from './sides';
 import type { AttackRules, Rules } from './rules';
 import { buildingFootprint, footprintCenter, removeBuilding } from './structures';
 import { addEffect, canAttack, isHidden } from './status';
@@ -95,7 +96,7 @@ export function orderAttack(
   const unitTarget = world.units.find((u) => u.id === targetId);
   const building = unitTarget ? undefined : world.buildings.find((b) => b.id === targetId);
   const target = unitTarget ?? building;
-  if (!target || target.owner === 0 || target.owner === player) return;
+  if (!target || !hostile(world, player, target.owner)) return;
   if (unitTarget && (!unitMaxHp(rules, unitTarget) || !visibleUnit(world, player, unitTarget))) {
     return;
   }
@@ -151,7 +152,7 @@ export function updateCombat(world: World, rules: Rules): void {
   if (!world.units.some((u) => rules.units[u.kind]?.attack)) return;
   const units = new Map(world.units.map((u) => [u.id, u]));
   const buildings = new Map(world.buildings.map((b) => [b.id, b]));
-  const ctx: Context = { world, rules, units, buildings, killed: false };
+  const ctx: Context = { world, rules, sides: sideTable(world), units, buildings, killed: false };
   for (const unit of world.units) {
     const type = rules.units[unit.kind];
     // Aturdida, huyendo o escondida, ni persigue ni pega ni busca enemigos.
@@ -172,6 +173,8 @@ export function updateCombat(world: World, rules: Rules): void {
 interface Context {
   world: World;
   rules: Rules;
+  /** El bando de cada dueño (src/sim/sides.ts). */
+  sides: Int32Array;
   units: Map<number, Unit>;
   buildings: Map<number, Building>;
   /** Algo ha quedado destruido en este tick. */
@@ -249,7 +252,7 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
     const { radius, fraction } = attack.splash;
     const center = centerOf(rules, target);
     for (const other of world.units) {
-      if (other === target || !isEnemy(unit.owner, other.owner) || !unitMaxHp(rules, other))
+      if (other === target || !isEnemy(ctx, unit.owner, other.owner) || !unitMaxHp(rules, other))
         continue;
       if (isDeadUnit(rules, other) || distance(other.x, other.y, center.x, center.y) > radius)
         continue;
@@ -440,7 +443,7 @@ function nearestEnemy(ctx: Context, unit: Unit, radius: number, buildings: boole
   let best = 0;
   let bestD = radius * radius;
   for (const other of world.units) {
-    if (!isEnemy(unit.owner, other.owner)) continue;
+    if (!isEnemy(ctx, unit.owner, other.owner)) continue;
     const otherType = rules.units[other.kind];
     if (!otherType?.hp || isDeadUnit(rules, other) || isHidden(other)) continue;
     if (!ranged && otherType.domain !== type?.domain) continue;
@@ -455,7 +458,7 @@ function nearestEnemy(ctx: Context, unit: Unit, radius: number, buildings: boole
   if (best !== 0 || !buildings) return best;
   let bestB = radius;
   for (const b of world.buildings) {
-    if (!isEnemy(unit.owner, b.owner) || !rules.buildings?.[b.kind]?.hp) continue;
+    if (!isEnemy(ctx, unit.owner, b.owner) || !rules.buildings?.[b.kind]?.hp) continue;
     if (b.damage >= buildingMaxHp(rules, b, world)) continue;
     const d = distanceToFootprint(unit, buildingFootprint(rules, b));
     if (d < bestB || (d === bestB && best === 0)) {
@@ -516,9 +519,9 @@ function isDeadUnit(rules: Rules, unit: Unit): boolean {
   return hp > 0 && unit.damage >= hp;
 }
 
-/** El dueño 0 es la naturaleza: los animales no son enemigos de nadie. */
-function isEnemy(owner: number, other: number): boolean {
-  return other !== 0 && other !== owner;
+/** De otro bando; el dueño 0 es la naturaleza: los animales no son enemigos de nadie. */
+function isEnemy(ctx: Context, owner: number, other: number): boolean {
+  return hostileIn(ctx.sides, owner, other);
 }
 
 /** Le toca mirar a su alrededor en este tick (cada unidad en un tick distinto). */

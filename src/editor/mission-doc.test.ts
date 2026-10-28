@@ -39,6 +39,7 @@ describe('jugadores del editor', () => {
       team: 'amarillo',
       ai: null,
       race: 'sergones',
+      side: 3,
     });
     for (let k = 0; k < 10; k++) map = addPlayer(map);
     expect(map.players).toHaveLength(MAX_PLAYERS);
@@ -59,6 +60,7 @@ describe('jugadores del editor', () => {
       team: 'gris',
       ai: 'dificil',
       race: 'lohloboh',
+      side: 2,
     });
     map = setStartingResource(map, 2, 'oro', 750.4);
     map = setStartingResource(map, 2, 'madera', 0);

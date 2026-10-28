@@ -9,6 +9,7 @@ import {
   footprintCenter,
   nodeFootprint,
 } from '../sim/structures';
+import { hostile } from '../sim/sides';
 import { heightAt } from '../sim/terrain';
 import type { Point } from '../sim/world';
 import { ControlGroups, DOUBLE_RECALL_MS } from './control-groups';
@@ -899,19 +900,23 @@ export class Controller {
 
   /**
    * Enemigo bajo un punto de pantalla al que se puede atacar: una unidad que se
-   * ve o un edificio descubierto. null si no hay ninguno.
+   * ve o un edificio descubierto, de otro bando. null si no hay ninguno.
    */
   private enemyAt(sx: number, sy: number): number | null {
     const { world, rules } = this.session;
     const w = this.camera.screenToWorld(sx, sy);
     const enemies = this.picks().filter(
-      (u) => u.visible && u.owner !== 0 && u.owner !== this.viewer && rules.units[u.kind]?.hp,
+      (u) => u.visible && hostile(world, this.viewer, u.owner) && rules.units[u.kind]?.hp,
     );
     const unit = unitAt(enemies, w.x, w.y);
     if (unit) return unit.id;
     const structure = this.structureAt(sx, sy);
     const building = structure && world.buildings.find((b) => b.id === structure.id);
-    if (building && building.owner !== this.viewer && rules.buildings?.[building.kind]?.hp) {
+    if (
+      building &&
+      hostile(world, this.viewer, building.owner) &&
+      rules.buildings?.[building.kind]?.hp
+    ) {
       return building.id;
     }
     return null;

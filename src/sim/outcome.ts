@@ -2,6 +2,7 @@ import type { Rules } from './rules';
 import type { World } from './world';
 import { SIM_TICKS_PER_SECOND as TICKS } from './constants';
 import type { MissionState } from './mission';
+import { hostile } from './sides';
 
 /** Cómo va la partida para un jugador. */
 export type Outcome = 'victoria' | 'derrota';
@@ -19,8 +20,9 @@ export function isDefeated(world: World, rules: Rules, player: number): boolean 
 export type MissionEnd = 'objectives' | 'defeated' | 'timeLimit' | 'lose' | 'script';
 
 /**
- * Victoria si han perdido todos los demás jugadores; derrota si ha perdido él;
- * null mientras se sigue jugando. En una misión, lo que digan sus objetivos.
+ * Victoria si han perdido todos sus enemigos (los de otros bandos); derrota si
+ * ha perdido él; null mientras se sigue jugando. En una misión, lo que digan
+ * sus objetivos.
  */
 export function outcomeFor(world: World, rules: Rules, player: number): Outcome | null {
   // Un trigger que acaba la partida manda sobre todo lo demás para quien juega.
@@ -28,8 +30,8 @@ export function outcomeFor(world: World, rules: Rules, player: number): Outcome 
   if (scripted && world.script?.player === player) return scripted;
   if (world.mission?.player === player) return missionResult(world, rules)?.outcome ?? null;
   if (isDefeated(world, rules, player)) return 'derrota';
-  const others = world.players.filter((p) => p.id !== player);
-  if (others.length > 0 && others.every((p) => isDefeated(world, rules, p.id))) return 'victoria';
+  const enemies = world.players.filter((p) => hostile(world, player, p.id));
+  if (enemies.length > 0 && enemies.every((p) => isDefeated(world, rules, p.id))) return 'victoria';
   return null;
 }
 

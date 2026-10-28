@@ -55,17 +55,21 @@ export interface Player {
   ai: Difficulty | null;
   /** Su raza (id de src/data/races.json): entrena las unidades de esa raza. */
   race: string;
+  /** Su bando (src/sim/sides.ts): los del mismo bando son aliados. */
+  side: number;
 }
 
 /**
  * Jugador al crear la partida; sin `resources`, empieza con los de las reglas;
- * sin `techs`, sin nada investigado; y sin `race`, con la primera de las reglas.
+ * sin `techs`, sin nada investigado; sin `race`, con la primera de las reglas;
+ * y sin `side`, en su propio bando (su id).
  */
-export type PlayerSetup = Omit<Player, 'resources' | 'techs' | 'ai' | 'race'> & {
+export type PlayerSetup = Omit<Player, 'resources' | 'techs' | 'ai' | 'race' | 'side'> & {
   resources?: Record<string, number>;
   techs?: string[];
   ai?: Difficulty | null;
   race?: string;
+  side?: number;
 };
 
 export interface Unit {
@@ -346,6 +350,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
       techs: [...(p.techs ?? [])],
       ai: p.ai ?? null,
       race: p.race ?? rules.races?.[0]?.id ?? '',
+      side: p.side ?? p.id,
     })),
     units: [],
     buildings: [],

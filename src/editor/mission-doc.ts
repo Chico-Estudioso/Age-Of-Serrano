@@ -20,8 +20,11 @@ export function updateInfo(
   return { ...doc, ...patch };
 }
 
-/** Añade un jugador con el primer número y el primer color que estén libres. */
-export function addPlayer(doc: MapFile): MapFile {
+/**
+ * Añade un jugador con el primer número y el primer color que estén libres, en
+ * el bando `side` o, sin él, en un bando nuevo (el primer número libre).
+ */
+export function addPlayer(doc: MapFile, side?: number): MapFile {
   if (doc.players.length >= MAX_PLAYERS) return doc;
   const ids = new Set(doc.players.map((p) => p.id));
   let id = 1;
@@ -31,15 +34,26 @@ export function addPlayer(doc: MapFile): MapFile {
   const race = CATALOG.races[0]?.id ?? '';
   return {
     ...doc,
-    players: [...doc.players, { id, name: `Jugador ${id}`, team, ai: null, race }],
+    players: [
+      ...doc.players,
+      { id, name: `Jugador ${id}`, team, ai: null, race, side: side ?? freeSide(doc) },
+    ],
   };
 }
 
-/** Cambia el nombre, el color, la IA o la raza de un jugador. */
+/** El primer número de bando que no tiene nadie. */
+export function freeSide(doc: MapFile): number {
+  const used = new Set(doc.players.map((p) => p.side));
+  let side = 1;
+  while (used.has(side)) side++;
+  return side;
+}
+
+/** Cambia el nombre, el color, la IA, la raza o el bando de un jugador. */
 export function updatePlayer(
   doc: MapFile,
   id: number,
-  patch: Partial<Pick<MapPlayer, 'name' | 'team' | 'ai' | 'race'>>,
+  patch: Partial<Pick<MapPlayer, 'name' | 'team' | 'ai' | 'race' | 'side'>>,
 ): MapFile {
   const next = {
     ...doc,

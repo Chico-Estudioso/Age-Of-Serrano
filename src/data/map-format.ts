@@ -20,7 +20,7 @@ import { TEAMS } from './teams';
 z.config(z.locales.es());
 
 export const MAP_FORMAT = 'age-of-serrano/mapa';
-export const MAP_VERSION = 6;
+export const MAP_VERSION = 7;
 
 /** Migraciones del formato de mapa: MAP_MIGRATIONS[n] convierte de n a n + 1. */
 export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
@@ -39,6 +39,13 @@ export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
       typeof p === 'object' && p !== null ? { ...p, race: 'sergones' } : p,
     ),
   }),
+  // v7: bandos. En los mapas de antes cada jugador iba solo (su bando es su id).
+  6: (doc) => ({
+    ...doc,
+    players: (Array.isArray(doc.players) ? doc.players : []).map((p: unknown) =>
+      typeof p === 'object' && p !== null ? { ...p, side: (p as { id?: unknown }).id } : p,
+    ),
+  }),
 };
 
 const PlayerSchema = z.object({
@@ -54,6 +61,8 @@ const PlayerSchema = z.object({
     .default(null),
   /** Su raza (id de src/data/races.json). */
   race: z.string().min(1),
+  /** Su bando (1 a 8): los del mismo bando son aliados. */
+  side: z.number().int().min(1).max(8),
 });
 
 /** Zona rectangular con nombre: casillas enteras desde (x, y). */

@@ -151,8 +151,8 @@ function missionMap(overrides: Record<string, unknown> = {}): Record<string, unk
     terrain: Array.from({ length: 12 }, () => 'hhhhhhhhhhhh'),
     heights: Array.from({ length: 13 }, () => '1111111111111'),
     players: [
-      { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
-      { id: 2, name: 'Rival', team: 'rojo', ai: 'facil', race: 'lohloboh' },
+      { id: 1, name: 'Jugador', team: 'azul', race: 'sergones', side: 1 },
+      { id: 2, name: 'Rival', team: 'rojo', ai: 'facil', race: 'lohloboh', side: 2 },
     ],
     units: [{ owner: 1, kind: 'soldado', x: 1.5, y: 1.5 }],
     buildings: [
@@ -586,10 +586,25 @@ describe('cinemáticas (versión 5)', () => {
     const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
     expect(world.players.map((p) => p.race)).toEqual(['sergones', 'lohloboh']);
     const players = [
-      { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
-      { id: 2, name: 'Rival', team: 'rojo', race: 'elfos' },
+      { id: 1, name: 'Jugador', team: 'azul', race: 'sergones', side: 1 },
+      { id: 2, name: 'Rival', team: 'rojo', race: 'elfos', side: 2 },
     ];
     expect(() => parseMap(missionMap({ players }))).toThrow('Jugador 2: raza desconocida "elfos"');
+  });
+
+  it('bandos (versión 7): en los mapas de antes cada jugador va solo; los del mismo bando son aliados', () => {
+    const old = parseMap(missionMap({ version: 6 }));
+    expect(old.players.map((p) => p.side)).toEqual([1, 2]);
+    const players = [
+      { id: 1, name: 'Jugador', team: 'azul', race: 'sergones', side: 1 },
+      { id: 2, name: 'Rival', team: 'rojo', race: 'lohloboh', side: 2 },
+      { id: 3, name: 'Aliado', team: 'verde', race: 'sevix', side: 1 },
+    ];
+    const map = parseMap(missionMap({ players }));
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.players.map((p) => p.side)).toEqual([1, 2, 1]);
+    const bad = [{ ...players[0], side: 9 }, players[1]];
+    expect(() => parseMap(missionMap({ players: bad }))).toThrow(MapError);
   });
 
   const cinematic = (events: unknown[], actors: unknown[] = []) => ({

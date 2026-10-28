@@ -27,14 +27,27 @@ export function createFog(world: Pick<World, 'map' | 'players'>): FogState {
   };
 }
 
-/** Recalcula lo que ve cada jugador a partir de la visión de sus unidades y edificios. */
+/**
+ * Recalcula lo que ve cada jugador a partir de la visión de sus unidades y
+ * edificios. Los del mismo bando ven lo mismo: lo de uno lo ven todos.
+ */
 export function updateFog(world: World, rules: Rules): void {
   const fog = world.fog;
   if (!fog) return;
   fog.revision++;
+  // Los ojos de cada dueño: su niebla y la de sus aliados.
+  const eyes = new Map<number, number[][]>();
+  for (const p of world.players) {
+    const list: number[][] = [];
+    for (const q of world.players) {
+      const seen = fog.seen[q.id];
+      if (q.side === p.side && seen) list.push(seen);
+    }
+    eyes.set(p.id, list);
+  }
   const reveal = (owner: number, x: number, y: number, sight: number | undefined): void => {
-    const seen = fog.seen[owner];
-    if (!seen || !sight) return;
+    const all = eyes.get(owner);
+    if (!all || all.length === 0 || !sight) return;
     const { width, height } = world.map;
     const ci = Math.floor(x);
     const cj = Math.floor(y);
@@ -42,7 +55,8 @@ export function updateFog(world: World, rules: Rules): void {
     for (let k = 0; k < offsets.length; k += 2) {
       const i = ci + offsets[k]!;
       const j = cj + offsets[k + 1]!;
-      if (i >= 0 && j >= 0 && i < width && j < height) seen[j * width + i] = fog.revision;
+      if (i < 0 || j < 0 || i >= width || j >= height) continue;
+      for (const seen of all) seen[j * width + i] = fog.revision;
     }
   };
   for (const unit of world.units) reveal(unit.owner, unit.x, unit.y, rules.units[unit.kind]?.sight);
