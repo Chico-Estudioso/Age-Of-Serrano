@@ -1566,18 +1566,64 @@ body.in-cinematic .notice {
   font-size: 0.95rem;
 }
 
-/* Campañas del editor: la elegida, sus datos y sus misiones en orden. */
+/* Campañas del editor, por pasos: la campaña, sus datos, sus misiones y jugarla o exportarla. */
 .editor-campaigns {
-  width: min(40rem, 94vw);
+  width: min(46rem, 96vw);
 }
 
-.editor-campaigns h3 {
-  margin: 12px 0 6px;
-  font-size: 0.95rem;
+/* Cómo se hace una campaña: abierto mientras no hay ninguna. */
+.editor-campaign-guide {
+  margin: 0 0 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: rgb(0 0 0 / 25%);
+}
+
+.editor-campaign-guide summary {
+  color: var(--gold);
+  font-family: var(--display);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.editor-campaign-guide ol {
+  margin: 8px 0 2px;
+  padding-left: 1.4em;
+}
+
+.editor-campaign-guide li + li {
+  margin-top: 4px;
+}
+
+/* Cada paso con su número en un círculo de oro. */
+.menu-dialog .editor-campaign-step {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 18px 0 10px;
+  font-size: 1rem;
+}
+
+.editor-campaign-number {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #140d05;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f6e08f, #c9a032 55%, #6e4f14);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+  color: #1c140c;
+  font-family: var(--display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-shadow: none;
 }
 
 .editor-campaign-top,
 .editor-campaign-add,
+.editor-campaign-add-saved,
 .editor-campaign-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1585,21 +1631,14 @@ body.in-cinematic .notice {
   align-items: center;
 }
 
-.editor-campaign-add,
-.editor-campaign-actions {
+.editor-campaign-add {
   margin-top: 10px;
-}
-
-.editor-campaign-add small {
-  flex-basis: 100%;
-  color: var(--ink-dim);
 }
 
 .editor-campaign-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  margin-top: 12px;
 }
 
 .editor-campaign-fields label {
@@ -1615,30 +1654,73 @@ body.in-cinematic .notice {
 .editor-campaign-fields input,
 .editor-campaign-fields textarea,
 .editor-campaigns select {
+  min-height: 40px;
+  padding: 4px 8px;
   font: inherit;
 }
 
+/* Las misiones: número, nombre con lo que tiene y sus botones. */
 .editor-campaign-missions {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 34dvh;
+  max-height: 36dvh;
   margin: 0;
-  padding: 0 0 0 1.6em;
+  padding: 0;
   overflow: auto;
+  list-style: none;
 }
 
-.editor-campaign-missions li {
-  padding: 4px 0;
+.editor-campaign-mission {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: rgb(0 0 0 / 25%);
 }
 
-.editor-campaign-missions li > span {
-  display: inline-block;
-  min-width: 12em;
+.editor-campaign-mission-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.editor-campaign-missions button {
-  margin-left: 4px;
+.editor-campaign-mission-text small {
+  color: var(--ink-dim);
+}
+
+.editor-campaign-mission-text em {
+  overflow: hidden;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-campaign-mission-text .editor-campaign-bad {
+  color: var(--danger);
+}
+
+.editor-campaign-mission-buttons {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.menu-dialog .editor-campaign-mission button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 0.85rem;
+}
+
+.menu-dialog .editor-campaign-top button,
+.menu-dialog .editor-campaign-add button {
+  min-height: 42px;
+  font-size: 0.95rem;
 }
 
 .editor-campaign-empty {

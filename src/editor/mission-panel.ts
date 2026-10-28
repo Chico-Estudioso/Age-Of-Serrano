@@ -189,6 +189,11 @@ export class MissionPanel {
     if (selectAll && el instanceof HTMLInputElement) el.select();
   }
 
+  /** Deja abiertas estas secciones (por su id) la próxima vez que se dibuje el panel. */
+  openSections(...ids: string[]): void {
+    for (const id of ids) this.open.add(id);
+  }
+
   private section(id: string, title: string, body: HTMLElement[]): HTMLElement {
     const details = element('details', 'editor-section');
     details.open = this.open.has(id);
