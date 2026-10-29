@@ -33,6 +33,8 @@ export interface CampaignDeps {
   play(test: CampaignTest, index: number): void;
   /** Una voz o un retrato, del navegador o del juego, para el paquete. */
   find(path: string): Promise<Uint8Array | null>;
+  /** Se ha cerrado el diálogo (la campaña elegida puede ser otra). */
+  closed?(): void;
   /** El nombre del mapa abierto en el editor. */
   currentName(): string;
   /** Guarda el mapa abierto (si hace falta) y da su id, o null si no se ha podido guardar. */
@@ -42,6 +44,9 @@ export interface CampaignDeps {
   /** Hace una misión nueva (un mapa en blanco con ese nombre), la guarda y la abre; su id o null. */
   create(name: string): Promise<string | null>;
 }
+
+/** Dónde se recuerda la campaña con la que se trabaja. */
+const SELECTED_KEY = 'age-of-serrano/editor-campana-elegida';
 
 /** Lo que se enseña de cada misión: su tamaño, sus objetivos y el principio de su texto. */
 interface MissionDetail {
@@ -119,6 +124,28 @@ export class CampaignDialog {
     actions.append(close);
     this.dialog.append(title, this.body, this.status, this.importInput, actions);
     root.append(this.dialog);
+    this.dialog.addEventListener('close', () => this.deps.closed?.());
+    try {
+      this.selected = this.deps.storage?.getItem(SELECTED_KEY) ?? null;
+    } catch {
+      this.selected = null;
+    }
+  }
+
+  /** La campaña con la que se trabaja (la última elegida), o null si no hay ninguna. */
+  active(): CampaignDraft | null {
+    const drafts = loadDrafts(this.deps.storage);
+    return drafts.find((d) => d.id === this.selected) ?? drafts[0] ?? null;
+  }
+
+  /** Elige con qué campaña se trabaja (y lo recuerda para la próxima vez). */
+  private select(id: string | null): void {
+    this.selected = id;
+    try {
+      if (id) this.deps.storage?.setItem(SELECTED_KEY, id);
+    } catch {
+      // Sin almacenamiento, se elige cada vez.
+    }
   }
 
   get isOpen(): boolean {
@@ -128,8 +155,7 @@ export class CampaignDialog {
   async open(): Promise<void> {
     this.drafts = loadDrafts(this.deps.storage);
     await this.reload();
-    if (!this.drafts.some((d) => d.id === this.selected))
-      this.selected = this.drafts[0]?.id ?? null;
+    if (!this.drafts.some((d) => d.id === this.selected)) this.select(this.drafts[0]?.id ?? null);
     this.say('');
     this.render();
     if (!this.dialog.open) this.dialog.showModal();
@@ -225,7 +251,7 @@ export class CampaignDialog {
     choose.disabled = this.drafts.length === 0;
     choose.value = this.selected ?? '';
     choose.addEventListener('change', () => {
-      this.selected = choose.value;
+      this.select(choose.value);
       this.say('');
       this.render();
     });
@@ -233,7 +259,7 @@ export class CampaignDialog {
     const create = button('Nueva campaña');
     create.addEventListener('click', () => {
       const { drafts, draft } = addDraft(this.drafts, 'Campaña nueva');
-      this.selected = draft.id;
+      this.select(draft.id);
       this.change(drafts);
     });
     const importButton = button('Importar paquete…');
@@ -371,7 +397,7 @@ export class CampaignDialog {
     current.title = 'El mapa que tienes abierto en el editor (se guarda si hace falta)';
     current.addEventListener('click', () => void this.addCurrent(draft));
     const fresh = button('+ Misión nueva');
-    fresh.title = 'Un mapa en blanco que se añade al final y se abre para hacerlo';
+    fresh.title = 'Una misión nueva que se añade al final y se abre para hacerla';
     fresh.addEventListener('click', () => void this.createMission(draft));
     const saved = element('div', 'editor-campaign-add-saved');
     const pick = element('select');
@@ -409,7 +435,7 @@ export class CampaignDialog {
     remove.addEventListener('click', () => {
       if (!confirm(`¿Borrar la campaña "${draft.name}"? Sus mapas no se borran.`)) return;
       const next = removeDraft(this.drafts, draft.id);
-      this.selected = next[0]?.id ?? null;
+      this.select(next[0]?.id ?? null);
       this.change(next);
     });
     actions.append(play, exportButton, remove);
@@ -553,7 +579,7 @@ export class CampaignDialog {
     }).map((d) => (d.id === draft.id ? { ...d, missions } : d));
     this.drafts = next;
     await this.reload();
-    this.selected = draft.id;
+    this.select(draft.id);
     this.change(next);
     this.say(
       `Campaña importada: ${name} (${missions.length} ${missions.length === 1 ? 'misión' : 'misiones'}).`,

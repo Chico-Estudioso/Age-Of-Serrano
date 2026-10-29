@@ -10,7 +10,7 @@ test.describe('campaña', () => {
   test('las misiones se abren en orden: ganar la primera abre la segunda', async ({ page }) => {
     const touch = Boolean(test.info().project.use.hasTouch);
     await page.goto('/');
-    await press(page.getByRole('button', { name: 'Campaña' }));
+    await press(page.getByRole('button', { name: 'Campaña', exact: true }));
     const menu = page.getByRole('dialog', { name: 'Campaña' });
     const missions = menu
       .getByRole('list', { name: 'Misiones de Campaña de ejemplo' })
@@ -44,7 +44,7 @@ test.describe('campaña', () => {
 
     // En el menú: la primera, ganada (se puede repetir); la segunda, abierta; la tercera, no.
     await page.goto('/');
-    await press(page.getByRole('button', { name: 'Campaña' }));
+    await press(page.getByRole('button', { name: 'Campaña', exact: true }));
     await expect(missions.first()).toContainText('Ganada');
     await expect(menu.getByRole('button', { name: 'Repetir: La llegada' })).toBeEnabled();
     await expect(menu.getByRole('button', { name: 'Jugar: El cuartel' })).toBeEnabled();

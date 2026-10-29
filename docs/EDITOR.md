@@ -1,6 +1,6 @@
 # Editor de niveles
 
-El editor está dentro del juego y es solo para ordenador, con ratón y teclado, y **solo para el autor**: en la web hay que **iniciar sesión con Google** (arriba a la derecha de la portada) con su cuenta; en el propio ordenador (`npm run dev`, `localhost`) está siempre abierto. Se abre con el botón **"Editor de niveles"** de la portada (sale con ratón y con la cuenta del autor) o añadiendo `?editor` a la dirección. Lo que hace es un mapa (o misión) en el mismo formato que lee el juego: [`docs/MAP_FORMAT.md`](MAP_FORMAT.md).
+El editor está dentro del juego y es solo para ordenador, con ratón y teclado, y **solo para el autor**: en la web hay que **iniciar sesión con Google** (arriba a la derecha de la portada) con su cuenta; en el propio ordenador (`npm run dev`, `localhost`) está siempre abierto. Se abre con el botón **"Editor de niveles"** de la portada (sale con ratón y con la cuenta del autor) o añadiendo `?editor` a la dirección. Al lado está el **"Editor de campaña"** (`?editor=campana`): el mismo editor, pensado para hacer las misiones de una campaña (ver [Editor de campaña](#editor-de-campaña)). Lo que hace es un mapa (o misión) en el mismo formato que lee el juego: [`docs/MAP_FORMAT.md`](MAP_FORMAT.md).
 
 Se está haciendo por partes. Por ahora:
 
@@ -95,6 +95,24 @@ Mientras se pone o se mueve algo, se ve en transparente encima del mapa con sus 
 - nada encima de un edificio o un recurso.
 
 Los edificios y los recursos se centran en el ratón como al construir en la partida; las unidades se ponen donde está el ratón, a cuartos de casilla, y puede haber varias en la misma casilla.
+
+### Zonas prefabricadas
+
+En **"Zonas prefabricadas"** hay grupos ya hechos que se ponen de un clic, centrados en el ratón (se ve en transparente su primera pieza):
+
+| Zona | Qué pone |
+|---|---|
+| Base inicial | Centro urbano y tres aldeanos del **Dueño** elegido y, alrededor, una mina de oro, cinco arbustos de bayas, un bosque y cuatro ciervos |
+| Campamento | Cuartel, una casa y seis soldados del **Dueño** elegido |
+| Bosque | Unos veinte árboles, con el borde irregular |
+| Bosque grande | Unos sesenta árboles |
+| Mina de oro | Una mina |
+| Bayas | Cinco arbustos de bayas |
+| Ciervos | Cuatro ciervos salvajes |
+| Cabras | Tres cabras sin dueño |
+| Peces | Tres bancos de peces (en el agua) |
+
+Lo que no cabe donde cae (fuera del mapa, en agua o roca, encima de otra cosa) no se pone; lo demás sí. El mismo sitio da siempre el mismo bosque. Se deshace de una vez, con Ctrl+Z.
 
 ## Jugadores y misión
 
@@ -231,7 +249,7 @@ Una **campaña** son tus misiones en orden: en el juego, cada una se abre al gan
 2. **Sus datos:** **Nombre**, **Autor** y **Descripción**, que es lo que enseña el menú de campaña del juego.
 3. **Sus misiones, en orden.** Cada misión es un mapa guardado del editor. Hay tres formas de meterlas, al final de la lista:
    - **+ Añadir la abierta: …** mete el mapa que tienes abierto (si tiene cambios, lo guarda antes).
-   - **+ Misión nueva** hace un mapa en blanco de 48 x 48 ("Misión 2", "Misión 3"…), lo guarda, lo mete y lo abre con el panel "Jugadores y misión" en **Mapa** (nombre y texto de presentación) y **Objetivos**: lo primero que hay que ponerle. Para cambiarle el tamaño, [Cambiar tamaño](#cambiar-tamaño).
+   - **+ Misión nueva** hace un mapa en blanco de 48 x 48 (en el [Editor de campaña](#editor-de-campaña), una misión ya lista de 64 x 64) ("Misión 2", "Misión 3"…), lo guarda, lo mete y lo abre con el panel "Jugadores y misión" en **Mapa** (nombre y texto de presentación) y **Objetivos**: lo primero que hay que ponerle. Para cambiarle el tamaño, [Cambiar tamaño](#cambiar-tamaño).
    - **+ Añadir el guardado** mete cualquier otro mapa guardado (la lista de al lado).
 
    Cada misión enseña su número, su nombre, su tamaño, cuántos objetivos tiene (en rojo si no tiene ninguno: sin objetivos no es una misión) y el principio de su texto de presentación. Sus botones: subir (↑) y bajar (↓), **Editar** (la abre en el editor para cambiarla; guarda con Ctrl+S y vuelve con Archivo → Campañas…), **▶ Desde aquí** (jugar desde ella) y quitar (✕, el mapa no se borra). Un mapa va una vez. Las cinemáticas de antes y después de cada misión se ponen en su mapa, con triggers "al empezar" y "al acabar la partida" (ver [`docs/CINEMATICAS.md`](CINEMATICAS.md)).
@@ -254,6 +272,24 @@ npm test
 - Las voces en `.wav` (las convertidas en el editor) se pasan a `.m4a` con ffmpeg, como hace `tools/voices/compress.ts`: en el juego todas van en AAC.
 - `npm test` comprueba que la campaña y todos sus mapas son válidos. Después, con una PR como siempre, sale en el menú de campaña del juego publicado.
 - Borrar una campaña no borra sus mapas.
+
+## Editor de campaña
+
+El **"Editor de campaña"** de la portada (o `?editor=campana`) es el mismo editor, con todo lo de arriba, pero preparado para hacer las misiones de una campaña:
+
+- **Se empieza eligiendo la campaña:** al abrirlo sale Campañas para elegir con cuál trabajar o hacer una nueva. Se recuerda la elegida.
+- **En la barra de arriba,** una segunda fila con la campaña (**Campaña: …**, que abre Campañas), qué misión es la abierta (**Misión 2 de 5**, o "Esta no es de la campaña") y **◀ ▶** para abrir la anterior o la siguiente. Antes de cambiar, si hay cambios sin guardar, lo pregunta.
+- **Las misiones nuevas ya traen lo básico,** con **+ Misión nueva** en Campañas (de 64 x 64) o con **Archivo → Mapa nuevo** (del tamaño que se pida):
+  - tú (jugador 1) y un **Enemigo** que lleva la IA normal, cada uno en su bando;
+  - una base inicial de cada uno en esquinas opuestas, y un campamento del enemigo;
+  - dos bosques grandes, uno en el medio y dos minas de oro por el centro;
+  - el objetivo **Derrota a Enemigo**.
+
+  A partir de ahí se cambia lo que se quiera: la dificultad de la IA y con qué empieza cada uno en **Bandos y jugadores**, más zonas, regiones, triggers, diálogos y cinemáticas.
+- **Las zonas prefabricadas salen arriba** en las herramientas de la izquierda.
+- **El panel "Jugadores y misión" está abierto** en **Mapa** (nombre y texto de presentación), **Bandos y jugadores** y **Objetivos**.
+
+Lo que se hace en uno se abre en el otro: los dos guardan en el mismo sitio y en el mismo formato. Si se recarga la página o se vuelve de **▶ Probar**, sigue siendo el de campaña.
 
 ## Moverse
 

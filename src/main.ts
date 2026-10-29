@@ -13,9 +13,12 @@ import {
   nodeStates,
 } from './game/campaign';
 import {
+  type EditorKind,
+  editorKindFrom,
   previewMap,
   readCampaignTest,
   readEditorTest,
+  saveEditorKind,
   sessionStore,
   wantsTest,
 } from './game/editor-test';
@@ -271,21 +274,28 @@ mountAccountPanel(byId('account'), accounts, (text) => say(text));
 const mayEdit = (): boolean =>
   canEdit(location.hostname, accounts.account?.owner ?? null, accounts.wasOwner);
 
-// Editor de niveles: solo en escritorio (con ratón) y para el autor. Se carga aparte, al abrirlo.
-const editorButton = byId<HTMLButtonElement>('editor-open');
+// Editores (el de niveles y el de campaña): solo en escritorio (con ratón) y para el autor.
+// Se cargan aparte, al abrirlos.
+const editorButtons: [HTMLButtonElement, EditorKind][] = [
+  [byId<HTMLButtonElement>('editor-open'), 'libre'],
+  [byId<HTMLButtonElement>('campaign-editor-open'), 'campana'],
+];
 const desktop = window.matchMedia('(pointer: fine)').matches;
-const showEditorButton = (): void => {
-  editorButton.hidden = !desktop || !mayEdit();
+const showEditorButtons = (): void => {
+  for (const [button] of editorButtons) button.hidden = !desktop || !mayEdit();
 };
-showEditorButton();
-accounts.onChange(showEditorButton);
-editorButton.addEventListener('click', () => {
-  const url = new URL(location.href);
-  url.searchParams.set('editor', '');
-  url.searchParams.delete('cargar');
-  location.assign(url.href);
-});
-if (new URLSearchParams(location.search).has('editor')) {
+showEditorButtons();
+accounts.onChange(showEditorButtons);
+for (const [button, kind] of editorButtons) {
+  button.addEventListener('click', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('editor', kind === 'campana' ? 'campana' : '');
+    url.searchParams.delete('cargar');
+    location.assign(url.href);
+  });
+}
+const editorKind = editorKindFrom(location.search);
+if (editorKind) {
   body.classList.add('started');
   body.dataset.scene = 'editor';
   void (async () => {
@@ -300,8 +310,9 @@ if (new URLSearchParams(location.search).has('editor')) {
       say('El editor de niveles es solo para el autor: inicia sesión con su cuenta de Google.');
       return;
     }
+    saveEditorKind(sessionStore(), editorKind);
     const { startEditor } = await import('./editor/editor');
-    await startEditor(byId('game'), byId('editor'));
+    await startEditor(byId('game'), byId('editor'), editorKind);
   })();
 }
 resume.addEventListener('click', () => begin(() => latestId));

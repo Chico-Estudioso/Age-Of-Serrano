@@ -5,7 +5,10 @@ import { blankMap } from '../editor/map-doc';
 import {
   clearCampaignTest,
   clearEditorTest,
+  editorKindFrom,
   editorUrl,
+  readEditorKind,
+  saveEditorKind,
   previewMap,
   readCampaignTest,
   readEditorTest,
@@ -61,6 +64,19 @@ describe('probar un mapa del editor', () => {
     expect(editorUrl('https://juego.test/?campana=mia&mision=2')).toBe(
       'https://juego.test/?editor=',
     );
+  });
+
+  it('vuelve al mismo editor: el libre o el de campaña', () => {
+    const storage = memory();
+    expect(readEditorKind(storage)).toBe('libre');
+    saveEditorKind(storage, 'campana');
+    expect(readEditorKind(storage)).toBe('campana');
+    expect(editorUrl('https://juego.test/?probar', readEditorKind(storage))).toBe(
+      'https://juego.test/?editor=campana',
+    );
+    expect(editorKindFrom('?editor=campana')).toBe('campana');
+    expect(editorKindFrom('?editor')).toBe('libre');
+    expect(editorKindFrom('?mapa=prueba')).toBeNull();
   });
 
   it('una campaña del editor va a la partida y se quita al volver', () => {

@@ -1392,7 +1392,7 @@ body.in-cinematic .notice {
 .editor-bar {
   inset: 0 0 auto;
   display: flex;
-  gap: 16px;
+  gap: 12px;
   align-items: center;
   padding: 8px 16px;
   border-bottom-width: 3px;
@@ -1415,6 +1415,53 @@ body.in-cinematic .notice {
   min-height: 36px;
   padding: 0 8px;
   font: inherit;
+}
+
+/* En el editor de campaña: la campaña y qué misión es, con la anterior y la siguiente. */
+.editor-campaign-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.editor-campaign-bar[hidden] {
+  display: none;
+}
+
+/* En su propia fila, debajo de la barra: los paneles bajan con ella. */
+.editor[data-mode='campana'] .editor-bar {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+.editor[data-mode='campana'] .editor-campaign-bar {
+  order: 99;
+  flex-basis: 100%;
+}
+
+.editor-name input {
+  width: 12rem;
+}
+
+.editor[data-mode='campana'] :is(.editor-tools, .editor-mission) {
+  top: 112px;
+  max-height: calc(100dvh - 176px);
+}
+
+.editor-campaign-mission-label {
+  color: var(--gold-light);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+/* Las zonas prefabricadas, en dos columnas. */
+.editor-prefabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.editor-prefabs legend {
+  grid-column: 1 / -1;
 }
 
 /* El tamaño del mapa: se pulsa para cambiarlo. */
