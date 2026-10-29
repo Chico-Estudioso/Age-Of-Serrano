@@ -295,6 +295,41 @@ describe('guardar y cargar el estado', () => {
     expect(restoreWorld(v14).script).toMatchObject({ characters: [], dialogs: [], said: [] });
   });
 
+  it('una partida de la versión 21 se carga con los actores de las cinemáticas solo de la cinemática', () => {
+    const old: Record<string, unknown> = { ...serializeWorld(newWorld()).world };
+    old.script = {
+      player: 1,
+      triggers: [],
+      variables: {},
+      regions: [],
+      messages: [],
+      characters: [],
+      dialogs: [],
+      said: [],
+      cinematics: [
+        {
+          id: 'c',
+          name: '',
+          actors: [{ id: 'a', kind: 'soldado', team: 'azul', x: 1, y: 1 }],
+          events: [],
+        },
+      ],
+      played: [],
+      result: null,
+      commands: [],
+      events: [],
+    };
+    const v21 = {
+      format: 'age-of-serrano/partida',
+      version: 21,
+      world: old,
+    } as unknown as WorldSnapshot;
+    expect(restoreWorld(v21).script!.cinematics[0]!.actors[0]!.fromMap).toBe(false);
+    // Sin triggers, nada que cambiar.
+    const plain = { ...v21, world: { ...old, script: null } } as unknown as WorldSnapshot;
+    expect(restoreWorld(plain).script).toBeNull();
+  });
+
   it('una partida de la versión 15 se carga con los triggers sin cinemáticas', () => {
     const old: Record<string, unknown> = { ...serializeWorld(newWorld()).world };
     old.script = {

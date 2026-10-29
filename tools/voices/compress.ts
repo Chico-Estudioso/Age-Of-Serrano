@@ -73,10 +73,18 @@ export function ffmpegArgs(input: string, output: string): string[] {
   ];
 }
 
-/** Los audios que nombran las líneas de los diálogos de un mapa. */
+/** Los audios que nombran las líneas de los diálogos y de las cinemáticas de un mapa. */
 export function mapVoices(map: unknown): string[] {
-  const dialogs = (map as { dialogs?: { lines?: { audio?: string | null }[] }[] }).dialogs ?? [];
-  return dialogs.flatMap((d) => (d.lines ?? []).flatMap((l) => (l.audio ? [l.audio] : [])));
+  type Line = { type?: string; audio?: string | null };
+  const { dialogs = [], cinematics = [] } = map as {
+    dialogs?: { lines?: Line[] }[];
+    cinematics?: { events?: Line[] }[];
+  };
+  const lines = [
+    ...dialogs.flatMap((d) => d.lines ?? []),
+    ...cinematics.flatMap((c) => (c.events ?? []).filter((e) => e.type === 'line')),
+  ];
+  return lines.flatMap((l) => (l.audio ? [l.audio] : []));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

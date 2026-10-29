@@ -108,6 +108,7 @@ Siempre debe haber algo jugable desplegado.
   - [x] En el editor: apartado Cinemáticas con sus actores y línea de tiempo con pistas (cámara, personajes, diálogo, pantalla y sonido), bloques que se arrastran, puntos elegidos en el mapa y "Ver en la partida"
 - [x] Guía paso a paso para hacer cinemáticas, con un ejemplo completo (`docs/CINEMATICAS.md`)
 - [x] Lanzar cinemáticas al inicio/fin de nivel y por hitos (acción de trigger "cinemática" con cualquier evento, y evento "al acabar la partida"; la pantalla del final espera a que termine)
+- [x] Cinemáticas con las tropas del mapa: **"Con lo que se ve"** (la cámara del editor y las tropas en pantalla como actores, también en la barra del editor de campaña), actores que hacen de una tropa del mapa (la de verdad se esconde mientras dura), **"Lanzarla al empezar"** de un clic y voces en sus líneas (grabar, subir y escuchar en la línea de tiempo; en el guion, los nombres sugeridos y la herramienta de voces)
 
 ## Fase 7: Pulido táctil y PWA
 - [x] Pulido táctil: zonas seguras, doble toque, mantener pulsado (enseña la ayuda de los botones, también de los que no se pueden usar), botones grandes (un e2e mide todo lo que se toca en el perfil de iPad), el HUD también en vertical y sin zoom de la página al pellizcar

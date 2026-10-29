@@ -1,5 +1,28 @@
 import { expect, test } from '@playwright/test';
 
+/** Un WAV mono de medio segundo con un pitido. */
+function beepWav(): Buffer {
+  const rate = 22_050;
+  const frames = rate / 2;
+  const wav = Buffer.alloc(44 + frames * 2);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + frames * 2, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 2, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(frames * 2, 40);
+  for (let k = 0; k < frames; k++) {
+    wav.writeInt16LE(Math.round(8000 * Math.sin((2 * Math.PI * 440 * k) / rate)), 44 + k * 2);
+  }
+  return wav;
+}
+
 test.describe('cinemáticas', () => {
   test('una cinemática al empezar: para la partida, se ve con su subtítulo y un toque la salta', async ({
     page,
@@ -128,5 +151,67 @@ test.describe('cinemáticas', () => {
     const cinematic = page.getByRole('dialog', { name: 'Cinemática' });
     await expect(page.locator('#game')).toHaveAttribute('data-cinematic', 'cinematica-1');
     await expect(cinematic).toContainText('Empieza la aventura.', { timeout: 8000 });
+  });
+
+  test('con lo que se ve: las tropas en pantalla hacen de actores, con su voz, y las de verdad se esconden mientras dura', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    const vp = page.viewportSize()!;
+    await page.keyboard.press('p');
+    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await page.mouse.click(vp.width / 2 - 200, vp.height / 2);
+    await page.getByLabel('Dueño').selectOption('2');
+    await page.mouse.click(vp.width / 2 + 100, vp.height / 2 - 150);
+    // Tres soldados tuyos en el centro de la pantalla.
+    await page.getByLabel('Objeto').selectOption({ label: 'Soldado' });
+    await page.getByLabel('Dueño').selectOption('1');
+    await page.getByLabel('Cuántas').fill('3');
+    await page.getByLabel('Cuántas').press('Tab');
+    await page.mouse.click(vp.width / 2, vp.height / 2 + 60);
+    await expect(editor).toHaveAttribute('data-objects', /^unidades:3,/);
+
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Cinemáticas' }).click();
+    await panel.getByRole('button', { name: '🎬 Con lo que se ve' }).click();
+    // Fundido, cámara y que salgan los tres desde el principio.
+    const timeline = page.getByRole('region', { name: 'Línea de tiempo' });
+    await expect(timeline.locator('.editor-block')).toHaveCount(6);
+    const troops = panel.getByRole('checkbox', { name: 'Hace de la tropa del mapa' });
+    await expect(troops).toHaveCount(3);
+    for (const box of await troops.all()) await expect(box).toBeChecked();
+    await expect(panel).toContainText('Aún no la lanza ningún trigger.');
+    await panel.getByRole('button', { name: 'Lanzarla al empezar' }).click();
+    await expect(editor).toHaveAttribute('data-triggers', 'triggers:1,variables:0');
+    await expect(panel).toContainText('La lanza: Al empezar: Cinemática 1');
+
+    // Una línea larga, con su voz subida (se queda con el nombre sugerido).
+    await timeline.getByLabel('Añadir a Diálogo').selectOption({ label: 'Línea de diálogo' });
+    await timeline.locator('[data-key="evento-6-dura"]').fill('30');
+    await timeline.locator('[data-key="evento-6-dura"]').press('Enter');
+    await timeline
+      .getByLabel('Subir la voz de la línea del segundo 0')
+      .setInputFiles({ name: 'voz.wav', mimeType: 'audio/wav', buffer: beepWav() });
+    await expect(timeline.locator('[data-key="evento-6-voz"]')).toHaveValue(
+      'mapa-nuevo-cinematica-1-01',
+    );
+    await expect(
+      timeline.getByRole('button', { name: 'Escuchar la línea del segundo 0' }),
+    ).toBeEnabled();
+    await expect(page.getByRole('status').first()).toHaveText('El mapa está bien.');
+
+    // En la partida: mientras dura, los tres soldados de verdad no se dibujan.
+    await page.getByRole('button', { name: 'Probar el mapa' }).click();
+    await page.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-cinematic', 'cinematica-1');
+    await expect(game).toHaveAttribute('data-offstage', '3');
+    await page.getByRole('dialog', { name: 'Cinemática' }).click();
+    await expect(game).toHaveAttribute('data-cinematic', '');
+    await expect(game).toHaveAttribute('data-offstage', '0');
   });
 });

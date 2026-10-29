@@ -120,6 +120,41 @@ export function cinematicFrame(c: Cinematic, t: number): CinematicFrame {
   return { camera, fade, actors: [...actors.values()], line, music, done: t >= cinematicLength(c) };
 }
 
+/** Lo lejos que puede estar la tropa de un actor `fromMap` de donde empieza (casillas). */
+export const STAND_IN_RADIUS = 1;
+
+/**
+ * Las unidades de la partida que hacen los actores `fromMap` de la cinemática:
+ * para cada uno, la de su tipo más cerca de donde empieza (a una casilla o
+ * menos), cada una para un solo actor. Las que salen aquí no se dibujan
+ * mientras dura. Un actor sin unidad (se ha ido de allí o ha muerto) sale igual.
+ */
+export function standIns(
+  c: Pick<Cinematic, 'actors'>,
+  units: readonly { id: number; kind: string; x: number; y: number }[],
+): Map<string, number> {
+  const taken = new Map<string, number>();
+  const used = new Set<number>();
+  for (const actor of c.actors) {
+    if (!actor.fromMap) continue;
+    let best: number | null = null;
+    let bestDistance = STAND_IN_RADIUS * STAND_IN_RADIUS;
+    for (const u of units) {
+      if (u.kind !== actor.kind || used.has(u.id)) continue;
+      const d = (u.x - actor.x) ** 2 + (u.y - actor.y) ** 2;
+      if (d <= bestDistance) {
+        best = u.id;
+        bestDistance = d;
+      }
+    }
+    if (best !== null) {
+      taken.set(actor.id, best);
+      used.add(best);
+    }
+  }
+  return taken;
+}
+
 /**
  * Lo que empieza entre `from` (sin contarlo) y `to`: los efectos de sonido y
  * las líneas (para que suene su voz). Desde el principio, `from` es -1.

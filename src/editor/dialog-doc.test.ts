@@ -5,6 +5,7 @@ import {
   addDialog,
   addLine,
   fillAudioNames,
+  lineNumberIn,
   recordingScript,
   removeCharacter,
   removeDialog,
@@ -13,6 +14,7 @@ import {
   updateCharacter,
   updateLine,
 } from './dialog-doc';
+import { addCinematic, addEvent } from './cinematic-doc';
 import { blankMap } from './map-doc';
 
 const doc = () => blankMap({ name: 'La Misión 1', width: 16, height: 16, terrain: 'h', level: 1 });
@@ -76,6 +78,33 @@ describe('voces del editor', () => {
       'la-mision-1-dialogo-1-01',
       'mi-voz',
     ]);
+  });
+
+  it('también a las líneas de las cinemáticas, numeradas entre ellas', () => {
+    let map = addCinematic(doc());
+    const line = (at: number, audio: string | null) =>
+      ({ type: 'line', at, duration: 2, character: 'narrador', text: `En ${at}`, audio }) as const;
+    map = addEvent(map, 0, line(4, null));
+    map = addEvent(map, 0, line(1, 'propia'));
+    map = addEvent(map, 0, line(2, null));
+    const audios = fillAudioNames(map).cinematics[0]!.events.flatMap((e) =>
+      e.type === 'line' ? [e.audio] : [],
+    );
+    expect(audios).toEqual([
+      'la-mision-1-cinematica-1-01',
+      'propia',
+      'la-mision-1-cinematica-1-03',
+    ]);
+    expect(lineNumberIn(map.cinematics[0]!, 5)).toBe(2);
+    // En el guion, en el orden en que suenan.
+    expect(recordingScript(map)).toContain(
+      [
+        '== Cinemática: Cinemática 1 ==',
+        'propia.m4a  Narrador: En 1',
+        '(solo subtítulo)  Narrador: En 2',
+        '(solo subtítulo)  Narrador: En 4',
+      ].join('\n'),
+    );
   });
 
   it('el guion dice el archivo, quién y qué de cada línea', () => {

@@ -566,7 +566,14 @@ describe('cinemáticas (versión 5)', () => {
   it('lee cinemáticas con sus valores por defecto y las lleva a la partida', () => {
     const map = parseMap(withCinematic({}));
     const c = map.cinematics[0]!;
-    expect(c.actors[0]).toEqual({ id: 'heroe', kind: 'soldado', team: 'azul', x: 1.5, y: 1.5 });
+    expect(c.actors[0]).toEqual({
+      id: 'heroe',
+      kind: 'soldado',
+      team: 'azul',
+      x: 1.5,
+      y: 1.5,
+      fromMap: false,
+    });
     expect(c.events[1]).toEqual({ type: 'camera', at: 0, duration: 0, x: 2, y: 2, zoom: 1 });
     expect(c.events[4]).toMatchObject({ type: 'line', audio: null });
     const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
@@ -609,6 +616,23 @@ describe('cinemáticas (versión 5)', () => {
 
   const cinematic = (events: unknown[], actors: unknown[] = []) => ({
     cinematics: [{ id: 'c', actors, events }],
+  });
+
+  it('actores que hacen de tropas del mapa (versión 8): los de los mapas de antes eran solo de la cinemática', () => {
+    const actor = { id: 'heroe', kind: 'soldado', team: 'azul', x: 1.5, y: 1.5 };
+    const old = parseMap(missionMap({ version: 7, ...cinematic([], [actor]) }));
+    expect(old.cinematics[0]!.actors[0]!.fromMap).toBe(false);
+    const launch = {
+      id: 't',
+      event: { type: 'start' },
+      actions: [{ type: 'cinematic', cinematic: 'c' }],
+    };
+    const map = parseMap(
+      missionMap({ ...cinematic([], [{ ...actor, fromMap: true }]), triggers: [launch] }),
+    );
+    expect(map.cinematics[0]!.actors[0]!.fromMap).toBe(true);
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.script!.cinematics[0]!.actors[0]!.fromMap).toBe(true);
   });
 
   it.each([

@@ -65,7 +65,7 @@ const CINEMATICS: Cinematic[] = [
   {
     id: 'llegada',
     name: 'Llegada',
-    actors: [{ id: 'heroe', kind: 'soldado', team: 'azul', x: 5.5, y: 5.5 }],
+    actors: [{ id: 'heroe', kind: 'soldado', team: 'azul', x: 5.5, y: 5.5, fromMap: false }],
     events: [
       { type: 'show', at: 0, actor: 'heroe' },
       { type: 'move', at: 0, duration: 2, actor: 'heroe', x: 8.5, y: 5.5 },

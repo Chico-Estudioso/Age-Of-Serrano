@@ -90,7 +90,15 @@ export function suggestedAudio(doc: MapFile, dialogId: string, k: number): strin
   return `${map}-${dialogId}-${String(k + 1).padStart(2, '0')}`.slice(0, 60);
 }
 
-/** Pone el nombre sugerido a las líneas sin audio (las que ya tienen, igual). */
+/**
+ * El número (desde 0) del evento `k` de una cinemática entre sus líneas de
+ * diálogo: su voz se sugiere como la de un diálogo, `<mapa>-<cinemática>-<número>`.
+ */
+export function lineNumberIn(c: { events: readonly { type: string }[] }, k: number): number {
+  return c.events.slice(0, k).filter((e) => e.type === 'line').length;
+}
+
+/** Pone el nombre sugerido a las líneas sin audio, de diálogos y de cinemáticas (las que ya tienen, igual). */
 export function fillAudioNames(doc: MapFile): MapFile {
   return {
     ...doc,
@@ -100,6 +108,14 @@ export function fillAudioNames(doc: MapFile): MapFile {
         ...line,
         audio: line.audio ?? suggestedAudio(doc, dialog.id, k),
       })),
+    })),
+    cinematics: doc.cinematics.map((c) => ({
+      ...c,
+      events: c.events.map((e, k) =>
+        e.type === 'line'
+          ? { ...e, audio: e.audio ?? suggestedAudio(doc, c.id, lineNumberIn(c, k)) }
+          : e,
+      ),
     })),
   };
 }
@@ -115,12 +131,21 @@ export function recordingScript(
 ): string {
   const who = (id: string) => [...doc.characters, ...global].find((c) => c.id === id)?.name ?? id;
   const out = [`Guion de voces: ${doc.name}`, ''];
+  const say = (line: { audio: string | null; character: string; text: string }) => {
+    const file = line.audio ? `${line.audio}.m4a` : '(solo subtítulo)';
+    out.push(`${file}  ${who(line.character)}: ${line.text}`);
+  };
   for (const dialog of doc.dialogs) {
     out.push(`== ${dialog.name || dialog.id} ==`);
-    for (const line of dialog.lines) {
-      const file = line.audio ? `${line.audio}.m4a` : '(solo subtítulo)';
-      out.push(`${file}  ${who(line.character)}: ${line.text}`);
-    }
+    dialog.lines.forEach(say);
+    out.push('');
+  }
+  // Las de las cinemáticas, en el orden en que suenan.
+  for (const c of doc.cinematics) {
+    const lines = c.events.filter((e) => e.type === 'line').sort((a, b) => a.at - b.at);
+    if (lines.length === 0) continue;
+    out.push(`== Cinemática: ${c.name || c.id} ==`);
+    lines.forEach(say);
     out.push('');
   }
   return out.join('\n');

@@ -164,8 +164,8 @@ En el panel **"Jugadores y misión"**, los apartados **Personajes** y **Diálogo
 
 Las voces son opcionales: se puede escribir toda la misión y grabar después. En el juego van en `public/voces/<nombre>.m4a`, en AAC (comprimido, y lo reproduce cualquier navegador, también Safari en el iPad).
 
-1. **Nombres:** **"Poner nombres de voz"** (debajo de los diálogos) pone a cada línea sin voz el nombre sugerido, `<mapa>-<diálogo>-<número>` (por ejemplo `mision-1-intro-01`), para que no se pisen entre misiones.
-2. **Guion:** **"Guion para grabar"** descarga un texto con cada línea, quién la dice y el archivo que le toca. Sirve para leerlo mientras se graba.
+1. **Nombres:** **"Poner nombres de voz"** (debajo de los diálogos) pone a cada línea sin voz, de los diálogos y de las cinemáticas, el nombre sugerido, `<mapa>-<diálogo o cinemática>-<número>` (por ejemplo `mision-1-intro-01`), para que no se pisen entre misiones.
+2. **Guion:** **"Guion para grabar"** descarga un texto con cada línea (también las de las cinemáticas, al final), quién la dice y el archivo que le toca. Sirve para leerlo mientras se graba.
 3. **Grabar:** **● Grabar** en una línea graba con el micrófono del ordenador (el navegador pide permiso la primera vez) y **■ Parar** termina. La voz queda guardada en este navegador, lista para la partida y el paquete, y además se descarga el original con el nombre de la línea, en el formato del navegador (`.webm` en Chrome, `.m4a` en Safari). También vale grabar con otro programa (Audacity, el móvil…) y subirla con **Subir**.
    - Consejos: un sitio sin eco, a un palmo del micrófono, y un segundo de silencio antes y después (se quita solo).
 4. **Comprimir:** se dejan las grabaciones en `art-source/voces/` (no se sube a git) y se ejecuta:
@@ -198,6 +198,9 @@ En el panel **"Jugadores y misión"**, el apartado **Cinemáticas**: escenas con
   - el **sprite** de un tipo de unidad y su **color**;
   - **📍 En el mapa** para elegir dónde empieza (se toca el mapa; Esc no elige).
   - Empiezan escondidos: los enseña el evento "Enseñar un actor".
+  - **Hace de la tropa del mapa:** mientras dura, la unidad de su tipo que hay donde empieza el actor no se ve en la partida (el actor la sustituye); al acabar sigue donde estaba.
+- **"🎬 Con lo que se ve"** crea una cinemática con la cámara del editor como está (sitio y zoom) y, de actores, las tropas de los jugadores que se ven en pantalla (hasta 20), haciendo de las del mapa y a la vista desde el principio. En el editor de campaña también está en la barra de arriba.
+- Cada cinemática dice qué trigger la lanza. Si ninguno, **"Lanzarla al empezar"** añade el trigger que la pone al empezar la partida.
 
 ### Línea de tiempo
 
@@ -207,7 +210,7 @@ Abajo, una pista por clase de evento: **Cámara**, **Personajes**, **Diálogo**,
 - **Tocar un bloque** lo elige, y sus datos salen a la derecha:
   - el segundo en que empieza y lo que dura;
   - el actor, el punto (con **📍 Elegir en el mapa**) y el zoom;
-  - la animación, quién habla, el texto y la voz;
+  - la animación, quién habla, el texto y la voz, con **● Grabar**, **Subir** y **▶** para escucharla, como en los diálogos;
   - el fundido, el sonido o la música.
   - **Quitar evento** lo borra.
 - **Arrastrar un bloque** lo cambia de segundo, de décima en décima.
@@ -279,6 +282,7 @@ El **"Editor de campaña"** de la portada (o `?editor=campana`) es el mismo edit
 
 - **Se empieza eligiendo la campaña:** al abrirlo sale Campañas para elegir con cuál trabajar o hacer una nueva. Se recuerda la elegida.
 - **En la barra de arriba,** una segunda fila con la campaña (**Campaña: …**, que abre Campañas), qué misión es la abierta (**Misión 2 de 5**, o "Esta no es de la campaña") y **◀ ▶** para abrir la anterior o la siguiente. Antes de cambiar, si hay cambios sin guardar, lo pregunta.
+- **"🎬 Cinemática con lo que se ve"**, a la derecha de esa fila: una cinemática con la cámara de ahora y las tropas que se ven como actores (ver [Cinemáticas](#cinemáticas)). Se abre su línea de tiempo y el apartado Cinemáticas del panel.
 - **Las misiones nuevas ya traen lo básico,** con **+ Misión nueva** en Campañas (de 64 x 64) o con **Archivo → Mapa nuevo** (del tamaño que se pida):
   - tú (jugador 1) y un **Enemigo** que lleva la IA normal, cada uno en su bando;
   - una base inicial de cada uno en esquinas opuestas, y un campamento del enemigo;

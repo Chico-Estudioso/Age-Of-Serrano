@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Cinematic } from '../sim/cinematics';
-import { cinematicCues, cinematicFrame } from './cinematic';
+import { cinematicCues, cinematicFrame, standIns } from './cinematic';
 
 const LLEGADA: Cinematic = {
   id: 'llegada',
   name: 'Llegada',
-  actors: [{ id: 'heroe', kind: 'soldado', team: 'azul', x: 2, y: 2 }],
+  actors: [{ id: 'heroe', kind: 'soldado', team: 'azul', x: 2, y: 2, fromMap: false }],
   events: [
     { type: 'fade', at: 0, duration: 1, to: 0 },
     { type: 'camera', at: 0, duration: 0, x: 10, y: 10, zoom: 1 },
@@ -81,5 +81,37 @@ describe('cinemáticas', () => {
     expect(cues(1, 2.9)).toEqual([]);
     expect(cues(2.9, 3)).toEqual(['sound']);
     expect(cues(-1, 10)).toEqual(['line', 'sound']);
+  });
+});
+
+describe('actores que hacen de tropas del mapa', () => {
+  it('cada uno se queda con la unidad de su tipo más cerca (a una casilla o menos), una para cada uno', () => {
+    const actor = (id: string, kind: string, x: number, fromMap = true) => ({
+      id,
+      kind,
+      team: 'azul',
+      x,
+      y: 5,
+      fromMap,
+    });
+    const actors = [
+      actor('a', 'soldado', 5),
+      actor('b', 'soldado', 5.2),
+      actor('c', 'aldeano', 9),
+      actor('d', 'soldado', 5, false),
+    ];
+    const units = [
+      { id: 1, kind: 'soldado', x: 5.1, y: 5 },
+      { id: 2, kind: 'soldado', x: 5.9, y: 5 },
+      // Lejos de su actor, y de otro tipo junto a otro.
+      { id: 3, kind: 'aldeano', x: 10.5, y: 5 },
+      { id: 4, kind: 'aldeano', x: 5, y: 5 },
+    ];
+    expect([...standIns({ actors }, units)]).toEqual([
+      ['a', 1],
+      ['b', 2],
+    ]);
+    // Sin unidades (han muerto o se han ido), ninguno: los actores salen igual.
+    expect(standIns({ actors }, []).size).toBe(0);
   });
 });
