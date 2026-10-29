@@ -68,6 +68,7 @@ import { buildPackage, readPackage } from './mission-package';
 import { MissionPanel } from './mission-panel';
 import { type Ghost, ObjectsLayer } from './objects-layer';
 import { RegionsLayer } from './regions-layer';
+import { campaignMission, placePrefab, PREFABS, prefabPieces } from './prefabs';
 import { ResizeDialog } from './resize-dialog';
 import { Timeline } from './timeline';
 import { isZip } from './zip';
@@ -98,7 +99,8 @@ type Tool =
   | { kind: 'place' }
   | { kind: 'move' }
   | { kind: 'erase' }
-  | { kind: 'region' };
+  | { kind: 'region' }
+  | { kind: 'prefab'; id: string };
 
 /** Lo que se pone con la herramienta de poner. */
 interface Item {
@@ -125,7 +127,7 @@ interface Drag {
 }
 
 const isObjectTool = (tool: Tool): boolean =>
-  tool.kind === 'place' || tool.kind === 'move' || tool.kind === 'erase';
+  tool.kind === 'place' || tool.kind === 'move' || tool.kind === 'erase' || tool.kind === 'prefab';
 
 /** ¿Pinta con el pincel (terreno o alturas)? */
 const usesBrush = (tool: Tool): boolean => !isObjectTool(tool) && tool.kind !== 'region';
@@ -141,23 +143,31 @@ function typing(): boolean {
 }
 
 /**
+ * El editor de niveles libre, o el de campaña: el mismo editor, con las misiones
+ * de la campaña a mano, las zonas prefabricadas arriba y misiones nuevas que ya
+ * traen bandos, bases y objetivo.
+ */
+export type EditorMode = 'libre' | 'campana';
+
+/**
  * Editor de niveles (solo escritorio, ratón y teclado): terreno, agua y alturas,
  * y las unidades, edificios y recursos con los que empieza el mapa.
  */
-export async function startEditor(host: HTMLElement, root: HTMLElement): Promise<void> {
+export async function startEditor(
+  host: HTMLElement,
+  root: HTMLElement,
+  mode: EditorMode = 'libre',
+): Promise<void> {
   const terrains = Object.values(CATALOG.terrains);
   const looks: Record<string, TerrainLook> = Object.fromEntries(
     terrains.map((t) => [t.char, { color: hexToRgb(t.color), water: t.water && !t.land }]),
   );
   const rules = rulesFrom(CATALOG);
 
-  let doc: MapFile = blankMap({
-    name: 'Mapa nuevo',
-    width: 48,
-    height: 48,
-    terrain: 'h',
-    level: 1,
-  });
+  let doc: MapFile =
+    mode === 'campana'
+      ? campaignMission('Misión nueva')
+      : blankMap({ name: 'Mapa nuevo', width: 48, height: 48, terrain: 'h', level: 1 });
   let tool: Tool = { kind: 'terrain', char: terrains[0]?.char ?? 'h' };
   let brush: number = BRUSH_SIZES[1];
   let item: Item = { list: 'units', kind: 'aldeano' };
@@ -229,57 +239,69 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
 
   let terrain: TerrainView;
   let camera: Camera;
-  const ui = buildUi(root, terrains, {
-    onTool: (t) => {
-      tool = t;
-      drag = null;
-      sweep = null;
-      regionDraft = null;
-      regions.showDraft(doc, null);
-      refresh();
+  const ui = buildUi(
+    root,
+    terrains,
+    {
+      onTool: (t) => {
+        tool = t;
+        drag = null;
+        sweep = null;
+        regionDraft = null;
+        regions.showDraft(doc, null);
+        refresh();
+      },
+      onBrush: (size) => {
+        brush = size;
+      },
+      onItem: (next) => {
+        item = next;
+        refresh();
+      },
+      onOwner: (id) => {
+        owner = id;
+        refresh();
+      },
+      onCount: (n) => {
+        count = n;
+        refresh();
+      },
+      onName: (name) => {
+        doc = { ...doc, name };
+        history.commit(doc, 'nombre');
+        report();
+      },
+      onNew: (options) => {
+        if (!discardChanges()) return;
+        // En el de campaña, una misión ya lista: bandos, bases, recursos y objetivo.
+        load(
+          mode === 'campana'
+            ? campaignMission(options.name, options.width, options.height)
+            : blankMap(options),
+        );
+      },
+      onMissionStep: (delta) => void stepMission(delta),
+      onMission: () => showPanel(!panel.visible),
+      onUndo: () => step(history.undo()),
+      onRedo: () => step(history.redo()),
+      onSave: () => void save(),
+      onOpen: () => void showOpen(),
+      onExport: exportMap,
+      onExportPackage: () => void exportPackage(),
+      onImport: (file) => void importMap(file),
+      onCampaigns: () => void campaigns.open(),
+      onResize: () => resizer.open(doc),
+      onExit: () => {
+        if (!discardChanges()) return;
+        leaving = true;
+        const url = new URL(location.href);
+        url.searchParams.delete('editor');
+        location.assign(url.href);
+      },
+      onTest: () => testMap(),
     },
-    onBrush: (size) => {
-      brush = size;
-    },
-    onItem: (next) => {
-      item = next;
-      refresh();
-    },
-    onOwner: (id) => {
-      owner = id;
-      refresh();
-    },
-    onCount: (n) => {
-      count = n;
-      refresh();
-    },
-    onName: (name) => {
-      doc = { ...doc, name };
-      history.commit(doc, 'nombre');
-      report();
-    },
-    onNew: (options) => {
-      if (discardChanges()) load(blankMap(options));
-    },
-    onMission: () => showPanel(!panel.visible),
-    onUndo: () => step(history.undo()),
-    onRedo: () => step(history.redo()),
-    onSave: () => void save(),
-    onOpen: () => void showOpen(),
-    onExport: exportMap,
-    onExportPackage: () => void exportPackage(),
-    onImport: (file) => void importMap(file),
-    onCampaigns: () => void campaigns.open(),
-    onResize: () => resizer.open(doc),
-    onExit: () => {
-      if (!discardChanges()) return;
-      leaving = true;
-      const url = new URL(location.href);
-      url.searchParams.delete('editor');
-      location.assign(url.href);
-    },
-    onTest: () => testMap(),
-  });
+    mode,
+  );
   item = ui.item();
   const cinematicTools = {
     timeline: (id: string) => timeline.open(id),
@@ -334,6 +356,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     media,
     play: playCampaign,
     find: findMedia,
+    closed: () => showCampaign(),
     currentName: () => doc.name,
     saveCurrent: async () => {
       await save();
@@ -342,7 +365,11 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     edit: openSavedMap,
     create: async (name) => {
       if (!discardChanges()) return null;
-      load(blankMap({ name, width: 48, height: 48, terrain: terrains[0]?.char ?? 'h', level: 1 }));
+      load(
+        mode === 'campana'
+          ? campaignMission(name)
+          : blankMap({ name, width: 48, height: 48, terrain: terrains[0]?.char ?? 'h', level: 1 }),
+      );
       await save();
       if (doc !== savedDoc) return null;
       // Lo primero de una misión: su texto y sus objetivos.
@@ -388,6 +415,31 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     if (panel.visible) panel.render(doc);
     timeline.render();
     report();
+    showCampaign();
+  }
+
+  /** En el editor de campaña, la campaña con la que se trabaja y qué misión es esta. */
+  function showCampaign(): void {
+    if (mode !== 'campana') return;
+    const active = campaigns.active();
+    ui.showCampaign(
+      active
+        ? {
+            name: active.name,
+            index: mapId ? active.missions.indexOf(mapId) : -1,
+            count: active.missions.length,
+          }
+        : null,
+    );
+  }
+
+  /** Abre la misión anterior (-1) o la siguiente (+1) de la campaña. */
+  async function stepMission(delta: -1 | 1): Promise<void> {
+    const active = campaigns.active();
+    if (!active) return;
+    const index = mapId ? active.missions.indexOf(mapId) : -1;
+    const target = index < 0 ? active.missions[0] : active.missions[index + delta];
+    if (target) await openSavedMap(target);
   }
   /** Rehace el terreno y la cámara para el tamaño de ahora, con el mismo zoom. */
   function showSize(): void {
@@ -445,6 +497,13 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     }
   }
   if (!restored) load(doc);
+  // El de campaña empieza con el panel de la misión abierto y, si no se volvía de
+  // probar, eligiendo la campaña.
+  if (mode === 'campana') {
+    panel.openSections('mapa', 'jugadores', 'objetivos');
+    showPanel(true);
+    if (!restored) void campaigns.open();
+  }
   app.renderer.on('resize', (width: number, height: number) => camera.resize(width, height));
 
   /** Punto del mapa bajo un punto de la pantalla, o null fuera del mapa. */
@@ -512,6 +571,17 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       };
       ok = problem === null;
       if (problem) hint = `No se puede poner ahí: ${problem}`;
+    } else if (tool.kind === 'prefab' && point) {
+      // De una zona se ve su primera pieza (el centro urbano, la mina, un árbol…).
+      const first = prefabPieces(tool.id, point.x, point.y, owner)[0];
+      if (first) {
+        ghost = {
+          kind: first.kind,
+          owner: first.list === 'nodes' ? null : first.owner,
+          x: first.x,
+          y: first.y,
+        };
+      }
     } else if (tool.kind === 'move' && drag) {
       const placed = objectOf(doc, drag.ref);
       marked = drag.ref;
@@ -538,7 +608,11 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
     hovered = point ? objects.pick(doc, w.x, w.y) : null;
     const pressed = e.kind === 'down' && e.button === 0;
     const released = e.kind === 'up' || e.kind === 'cancel';
-    if (tool.kind === 'place' && item.list === 'units' && count > 1) {
+    if (tool.kind === 'prefab') {
+      // Una zona prefabricada de un clic: lo que no cabe se queda fuera.
+      if (pressed && point)
+        setDoc(placePrefab(doc, tool.id, point.x, point.y, owner, CATALOG, rules).doc);
+    } else if (tool.kind === 'place' && item.list === 'units' && count > 1) {
       // Varias a la vez: en formación alrededor del ratón, solo al pulsar.
       if (pressed && point) {
         let next = doc;
@@ -647,6 +721,7 @@ export async function startEditor(host: HTMLElement, root: HTMLElement): Promise
       await maps.put(mapId, snapshot, Date.now());
       savedDoc = snapshot;
       report();
+      showCampaign();
     } catch (error) {
       ui.showHint(`No se ha podido guardar: ${(error as Error).message}`);
     }
@@ -1048,6 +1123,8 @@ interface UiCallbacks {
   onExportPackage(): void;
   onImport(file: File): void;
   onCampaigns(): void;
+  /** En el de campaña: abrir la misión anterior (-1) o la siguiente (+1). */
+  onMissionStep(delta: -1 | 1): void;
   onResize(): void;
   onExit(): void;
   onTest(): void;
@@ -1069,13 +1146,29 @@ function buildUi(
   root: HTMLElement,
   terrains: readonly { char: string; name: string; color: string }[],
   callbacks: UiCallbacks,
+  mode: EditorMode,
 ) {
   root.replaceChildren();
   root.hidden = false;
+  root.dataset.mode = mode;
 
   const bar = element('header', 'editor-bar');
   const title = element('h2');
-  title.textContent = 'Editor de niveles';
+  title.textContent = mode === 'campana' ? 'Editor de campaña' : 'Editor de niveles';
+  // En el de campaña: con qué campaña se trabaja y qué misión es, con la anterior y la siguiente.
+  const campaignBar = element('div', 'editor-campaign-bar');
+  campaignBar.hidden = mode !== 'campana';
+  const campaignButton = button('Elegir campaña');
+  campaignButton.title = 'Campañas: misiones en orden, añadir, jugar y exportar';
+  campaignButton.addEventListener('click', () => callbacks.onCampaigns());
+  const previousMission = button('◀');
+  previousMission.setAttribute('aria-label', 'Misión anterior');
+  previousMission.addEventListener('click', () => callbacks.onMissionStep(-1));
+  const missionLabel = element('span', 'editor-campaign-mission-label');
+  const nextMission = button('▶');
+  nextMission.setAttribute('aria-label', 'Misión siguiente');
+  nextMission.addEventListener('click', () => callbacks.onMissionStep(1));
+  campaignBar.append(campaignButton, previousMission, missionLabel, nextMission);
   const nameLabel = element('label', 'editor-name');
   nameLabel.textContent = 'Nombre ';
   const name = element('input');
@@ -1158,7 +1251,19 @@ function buildUi(
   missionButton.addEventListener('click', () => callbacks.onMission());
   const exit = button('Salir');
   exit.addEventListener('click', () => callbacks.onExit());
-  bar.append(title, nameLabel, size, saved, undo, redo, fileMenu, missionButton, testButton, exit);
+  bar.append(
+    title,
+    campaignBar,
+    nameLabel,
+    size,
+    saved,
+    undo,
+    redo,
+    fileMenu,
+    missionButton,
+    testButton,
+    exit,
+  );
 
   // Herramientas: un botón por terreno y los de alturas, con su tecla.
   const tools = element('aside', 'editor-tools');
@@ -1176,6 +1281,11 @@ function buildUi(
   const missionLegend = element('legend');
   missionLegend.textContent = 'Misión';
   missionGroup.append(missionLegend);
+  // Zonas prefabricadas: de un clic, con el dueño de "Qué poner" para las bases y campamentos.
+  const prefabGroup = element('fieldset', 'editor-group editor-prefabs');
+  const prefabLegend = element('legend');
+  prefabLegend.textContent = 'Zonas prefabricadas';
+  prefabGroup.append(prefabLegend);
   const toolOptions: [string, string, Tool, HTMLElement, string?][] = [
     ...terrains.map((t): [string, string, Tool, HTMLElement, string?] => [
       `terreno-${t.char}`,
@@ -1191,6 +1301,12 @@ function buildUi(
     ['mover', 'Mover', { kind: 'move' }, objectGroup],
     ['borrar', 'Borrar', { kind: 'erase' }, objectGroup],
     ['region', 'Región', { kind: 'region' }, missionGroup],
+    ...PREFABS.map((z): [string, string, Tool, HTMLElement, string?] => [
+      `zona-${z.id}`,
+      z.name,
+      { kind: 'prefab', id: z.id },
+      prefabGroup,
+    ]),
   ];
   const keys = [...terrains.map((_, k) => String(k + 1)), 's', 'b', 'a', 'p', 'm', 'x', 'r'];
   const toolInputs = new Map<string, HTMLInputElement>();
@@ -1198,12 +1314,24 @@ function buildUi(
   const itemGroup = element('fieldset', 'editor-group editor-item');
   toolOptions.forEach(([id, label, value, group, color], k) => {
     const key = keys[k] ?? '';
-    toolKeys.set(key, id);
-    const option = radio('herramienta', id, `${label} (${key.toUpperCase()})`, k === 0, color);
+    if (key) toolKeys.set(key, id);
+    const option = radio(
+      'herramienta',
+      id,
+      key ? `${label} (${key.toUpperCase()})` : label,
+      k === 0,
+      color,
+    );
+    if (value.kind === 'prefab') {
+      const prefab = PREFABS.find((z) => z.id === value.id);
+      option.label.title = prefab?.owned
+        ? `${prefab.description}. Del dueño elegido en "Qué poner".`
+        : (prefab?.description ?? '');
+    }
     option.input.addEventListener('change', () => {
       // El tamaño es del pincel; qué poner y de quién, de la herramienta de poner.
       brushGroup.disabled = !usesBrush(value);
-      itemGroup.disabled = value.kind !== 'place';
+      itemGroup.disabled = value.kind !== 'place' && value.kind !== 'prefab';
       callbacks.onTool(value);
     });
     toolInputs.set(id, option.input);
@@ -1268,7 +1396,12 @@ function buildUi(
   const help = element('p', 'editor-help');
   help.textContent =
     'Clic izquierdo: pintar, poner, mover o borrar; arrastrando, dibujar una región. Clic derecho o central y arrastrar, o las flechas: mover la vista. Rueda: zoom.';
-  tools.append(toolGroup, brushGroup, objectGroup, itemGroup, missionGroup, help);
+  // En el editor de campaña, las zonas van arriba: es lo primero que se usa.
+  if (mode === 'campana') {
+    tools.append(prefabGroup, objectGroup, itemGroup, toolGroup, brushGroup, missionGroup, help);
+  } else {
+    tools.append(toolGroup, brushGroup, objectGroup, itemGroup, missionGroup, prefabGroup, help);
+  }
 
   // Barra de estado: casilla bajo el ratón y problemas del mapa.
   const status = element('footer', 'editor-status');
@@ -1456,6 +1589,25 @@ function buildUi(
       );
       ownerSelect.value = String(owner);
       syncOwner();
+    },
+    /** La campaña con la que se trabaja y qué misión es la abierta (-1: no es de ella). */
+    showCampaign(campaign: { name: string; index: number; count: number } | null): void {
+      if (!campaign) {
+        campaignButton.textContent = 'Elegir campaña';
+        missionLabel.textContent = '';
+        previousMission.disabled = true;
+        nextMission.disabled = true;
+        return;
+      }
+      campaignButton.textContent = `Campaña: ${campaign.name}`;
+      missionLabel.textContent =
+        campaign.index >= 0
+          ? `Misión ${campaign.index + 1} de ${campaign.count}`
+          : campaign.count > 0
+            ? 'Esta no es de la campaña'
+            : 'Sin misiones';
+      previousMission.disabled = campaign.index <= 0;
+      nextMission.disabled = campaign.count === 0 || campaign.index >= campaign.count - 1;
     },
     showMission(visible: boolean): void {
       missionButton.setAttribute('aria-pressed', String(visible));

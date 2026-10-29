@@ -87,11 +87,40 @@ export function testUrl(href: string): string {
   return url.href;
 }
 
-/** La dirección del editor al volver de una prueba (de un mapa o de una campaña). */
-export function editorUrl(href: string): string {
+/** Qué editor era: el libre o el de campaña (`?editor=campana`). */
+export type EditorKind = 'libre' | 'campana';
+
+const MODE_KEY = 'age-of-serrano:modo-editor';
+
+/** Lo apunta el editor al abrirse, para volver al mismo después de probar. */
+export function saveEditorKind(storage: TestStorage | null, kind: EditorKind): void {
+  try {
+    storage?.setItem(MODE_KEY, kind);
+  } catch {
+    // Sin la sesión, se vuelve al libre.
+  }
+}
+
+export function readEditorKind(storage: TestStorage | null): EditorKind {
+  try {
+    return storage?.getItem(MODE_KEY) === 'campana' ? 'campana' : 'libre';
+  } catch {
+    return 'libre';
+  }
+}
+
+/** El editor que pide la dirección (`?editor` o `?editor=campana`), o null si no pide ninguno. */
+export function editorKindFrom(search: string): EditorKind | null {
+  const params = new URLSearchParams(search);
+  if (!params.has('editor')) return null;
+  return params.get('editor') === 'campana' ? 'campana' : 'libre';
+}
+
+/** La dirección del editor al volver de una prueba (de un mapa o de una campaña), al mismo editor. */
+export function editorUrl(href: string, kind: EditorKind = readEditorKind(sessionStore())): string {
   const url = new URL(href);
   for (const key of ['probar', 'cargar', 'campana', 'mision']) url.searchParams.delete(key);
-  url.searchParams.set('editor', '');
+  url.searchParams.set('editor', kind === 'campana' ? 'campana' : '');
   return url.href;
 }
 

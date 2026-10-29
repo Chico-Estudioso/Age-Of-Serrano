@@ -26,6 +26,8 @@ test.describe('campañas en el editor', () => {
     browser,
   }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    // Larga: dos mapas, el paquete, jugarla y otro navegador.
+    test.slow();
     await page.goto('/?editor');
     await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304');
     await saveGameMap(page, 'Misión de ejemplo');
@@ -139,6 +141,62 @@ test.describe('campañas en el editor', () => {
     await again.getByRole('button', { name: 'Editar: Misión 1' }).click();
     await expect(again).toBeHidden();
     await expect(page.locator('.editor-bar').getByLabel('Nombre')).toHaveValue('Misión 1');
+  });
+
+  test('el editor de campaña: misiones ya listas, de una en una, y zonas prefabricadas de un clic', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Editor de campaña' }).click();
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-mode', 'campana');
+    await expect(page.locator('.editor-bar h2')).toHaveText('Editor de campaña');
+    // Se empieza eligiendo la campaña.
+    const dialog = page.getByRole('dialog', { name: 'Campañas' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Nueva campaña' }).click();
+    await dialog.getByRole('button', { name: '+ Misión nueva' }).click();
+    await expect(dialog).toBeHidden();
+
+    // La misión nueva ya trae el enemigo de la IA, las bases, recursos y el objetivo.
+    const strip = page.locator('.editor-campaign-bar');
+    await expect(strip.getByRole('button', { name: 'Campaña: Campaña nueva' })).toBeVisible();
+    await expect(strip).toContainText('Misión 1 de 1');
+    await expect(editor).toHaveAttribute('data-mission', /^jugadores:2,regiones:0,objetivos:1,/);
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await expect(panel.getByLabel('Nombre del jugador 2')).toHaveValue('Enemigo');
+    const resources = async () =>
+      Number((await editor.getAttribute('data-objects'))?.match(/recursos:(\d+)/)?.[1]);
+    const before = await resources();
+    expect(before).toBeGreaterThan(50);
+
+    // Un bosque de un clic, arriba a la izquierda de la pantalla (donde no hay nada).
+    await page.getByRole('radio', { name: 'Bosque grande' }).check();
+    const canvas = page.locator('#game canvas');
+    const box = (await canvas.boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.3);
+    await expect.poll(resources).toBeGreaterThan(before + 20);
+    await page.keyboard.press('Control+s');
+    await expect(page.locator('.editor-saved')).toHaveText('Guardado');
+
+    // Otra misión, y con ◀ ▶ se va de una a otra.
+    await strip.getByRole('button', { name: 'Campaña: Campaña nueva' }).click();
+    await dialog.getByRole('button', { name: '+ Misión nueva' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(strip).toContainText('Misión 2 de 2');
+    await strip.getByRole('button', { name: 'Misión anterior' }).click();
+    await expect(page.locator('.editor-bar').getByLabel('Nombre')).toHaveValue('Misión 1');
+    await expect(strip).toContainText('Misión 1 de 2');
+    await strip.getByRole('button', { name: 'Misión siguiente' }).click();
+    await expect(page.locator('.editor-bar').getByLabel('Nombre')).toHaveValue('Misión 2');
+
+    // Al recargar sigue siendo el de campaña, con la misma campaña elegida.
+    await page.reload();
+    await expect(editor).toHaveAttribute('data-mode', 'campana');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(strip.getByRole('button', { name: 'Campaña: Campaña nueva' })).toBeVisible();
   });
 
   test('con un mapa que el juego no acepta, dice qué arreglar antes de jugarla', async ({

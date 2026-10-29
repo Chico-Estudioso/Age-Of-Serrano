@@ -84,7 +84,7 @@ test.describe('táctil', () => {
     test.skip(!test.info().project.use.hasTouch, 'perfil de iPad');
     await page.goto('/?mapa=prueba');
     expect(await smallTargets(page, '.start-menu')).toEqual([]);
-    await page.getByRole('button', { name: 'Campaña' }).tap();
+    await page.getByRole('button', { name: 'Campaña', exact: true }).tap();
     expect(await smallTargets(page, 'dialog[open]')).toEqual([]);
     await page
       .getByRole('dialog', { name: 'Campaña' })
