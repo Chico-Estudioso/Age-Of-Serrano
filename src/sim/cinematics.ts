@@ -21,6 +21,11 @@ export interface CinematicActor {
   /** Dónde está al empezar (coordenadas de mapa). Empieza escondido. */
   x: number;
   y: number;
+  /**
+   * Hace de una tropa del mapa: la unidad de su tipo que tiene debajo al empezar
+   * se esconde mientras dura la cinemática (y después sigue donde estaba).
+   */
+  fromMap: boolean;
 }
 
 /**

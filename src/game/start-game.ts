@@ -56,6 +56,7 @@ import { DemoOrders } from './demo-orders';
 import { type AudioView, GameAudio } from './game-audio';
 import { hudModel } from './hud-model';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
+import { standIns } from './cinematic';
 import { CinematicPlayer } from './cinematic-player';
 import { campaignUrl, loadProgress, markWon, missionLabel, saveProgress } from './campaign';
 import { exportSave, parseSaveFile, saveFileName } from './save-file';
@@ -481,6 +482,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   };
   // Cinemáticas: con la partida parada; sus actores van en la capa de las unidades.
   const cinematicActors = new CinematicActors(objects, sheets, spriteOf, teamColor);
+  /** Las tropas que hacen los actores de la cinemática de ahora: no se dibujan mientras dura. */
+  let offstage: ReadonlySet<number> | undefined;
   const cinematics = new CinematicPlayer(
     byIdOrThrow('menu'),
     {
@@ -500,6 +503,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     },
     (playing) => {
       host.dataset.cinematic = playing?.id ?? '';
+      offstage = playing ? new Set(standIns(playing, session.world.units).values()) : undefined;
+      host.dataset.offstage = String(offstage?.size ?? 0);
       document.body.classList.toggle('in-cinematic', playing !== null);
       // La niebla se quita al empezar y vuelve al acabar.
       refreshFog();
@@ -703,7 +708,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     playedSeen = played.length;
     controller.update(ticker.deltaMS);
     const seer = cinematics.playing ? undefined : viewer;
-    units.sync(session.world, alpha, seer, controller.selection, ticker.deltaMS);
+    units.sync(session.world, alpha, seer, controller.selection, ticker.deltaMS, offstage);
     structures.sync(session.world, rules, seer, controller.selection, ticker.deltaMS);
     arrows.update(
       session.world,

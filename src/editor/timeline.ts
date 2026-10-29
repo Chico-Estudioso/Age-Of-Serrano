@@ -1,6 +1,7 @@
 import { AUDIO } from '../data/audio';
-import { CHARACTERS } from '../data/characters';
+import { CHARACTERS, voiceUrl } from '../data/characters';
 import type { MapFile } from '../data/map-format';
+import type { MediaStore } from '../game/media-store';
 import { CINEMATIC_ANIMS, CINEMATIC_ZOOMS, cinematicLength } from '../sim/cinematics';
 import {
   addEvent,
@@ -18,6 +19,10 @@ import {
   updateEvent,
 } from './cinematic-doc';
 import { button, element, field, select } from './dom';
+import { lineNumberIn, suggestedAudio } from './dialog-doc';
+import { variableName } from './trigger-doc';
+import { recordButton } from './voice-recorder';
+import { playVoice, saveVoice, uploadButton } from './voice-tools';
 
 export interface TimelineCallbacks {
   /** El mapa tal como está ahora. */
@@ -28,6 +33,8 @@ export interface TimelineCallbacks {
   pick(done: (x: number, y: number) => void): void;
   /** Ver la cinemática en una partida. */
   preview(id: string): void;
+  /** Las voces y retratos guardados en el navegador (null si no deja). */
+  media(): Promise<MediaStore | null>;
 }
 
 /** Píxeles por segundo. */
@@ -369,20 +376,50 @@ export class Timeline {
         text.dataset.key = `${key}-texto`;
         text.addEventListener('change', () => set({ ...e, text: text.value.trim() || e.text }));
         field(box, 'Texto', text);
+        // La voz: su nombre (o el sugerido) y grabarla, subirla y escucharla, como en los diálogos.
+        const suggested = suggestedAudio(doc, c.id, lineNumberIn(c, k));
         const audio = element('input');
         audio.type = 'text';
         audio.maxLength = 60;
         audio.value = e.audio ?? '';
-        audio.placeholder = 'sin voz';
+        audio.placeholder = suggested;
+        audio.title = 'Nombre del archivo en public/voces/ (sin .m4a). Vacío: solo subtítulo.';
         audio.dataset.key = `${key}-voz`;
-        audio.addEventListener('change', () => {
-          const name = audio.value
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9-]+/g, '-');
-          set({ ...e, audio: name || null });
-        });
+        audio.addEventListener('change', () =>
+          set({ ...e, audio: variableName(audio.value) || null }),
+        );
         field(box, 'Voz', audio);
+        const voice = e.audio ?? suggested;
+        // Guardada con el nombre sugerido: la línea se queda con él (en el mapa de ese momento).
+        const named = () => {
+          const now = this.callbacks.current();
+          const at = now.cinematics.findIndex((x) => x.id === c.id);
+          const line = now.cinematics[at]?.events[k];
+          if (line?.type === 'line' && line.audio === null) {
+            this.change(updateEvent(now, at, k, { ...line, audio: voice }));
+          }
+        };
+        const record = recordButton(voice, (blob) => {
+          void saveVoice(this.callbacks, voiceUrl(voice)!, blob).then((saved) => {
+            if (saved) named();
+          });
+        });
+        const upload = uploadButton(
+          this.callbacks,
+          voiceUrl(voice)!,
+          `Subir la voz de la línea del segundo ${e.at}`,
+          named,
+        );
+        const listen = button('▶');
+        listen.title = 'Escuchar la voz';
+        listen.setAttribute('aria-label', `Escuchar la línea del segundo ${e.at}`);
+        listen.disabled = e.audio === null;
+        listen.addEventListener('click', () => {
+          if (e.audio) void playVoice(this.callbacks, voiceUrl(e.audio)!);
+        });
+        const voices = element('div', 'editor-line');
+        voices.append(record, upload, listen);
+        box.append(voices);
         break;
       }
       case 'fade':

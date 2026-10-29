@@ -1,7 +1,7 @@
 import { AUDIO } from '../data/audio';
 import { CHARACTERS } from '../data/characters';
 import type { MapFile } from '../data/map-format';
-import { MAX_CINEMATIC_SECONDS } from '../sim/cinematics';
+import { CINEMATIC_ZOOMS, MAX_CINEMATIC_SECONDS } from '../sim/cinematics';
 import { variableName } from './trigger-doc';
 
 export type MapCinematic = MapFile['cinematics'][number];
@@ -66,6 +66,91 @@ export function addCinematic(doc: MapFile): MapFile {
   return { ...doc, cinematics: [...doc.cinematics, cinematic] };
 }
 
+/** Lo que se ve en el editor: dónde mira la cámara, su zoom y las unidades en pantalla. */
+export interface EditorView {
+  x: number;
+  y: number;
+  zoom: number;
+  units: readonly { kind: string; owner: number; x: number; y: number }[];
+}
+
+/** Lo más que caben en una cinemática. */
+const MAX_ACTORS = 20;
+
+/** El zoom de cinemática más parecido a uno cualquiera (el del editor). */
+export function cinematicZoom(zoom: number): number {
+  let best: number = CINEMATIC_ZOOMS[0];
+  for (const z of CINEMATIC_ZOOMS) if (Math.abs(z - zoom) < Math.abs(best - zoom)) best = z;
+  return best;
+}
+
+/**
+ * Una cinemática nueva con lo que se ve: la cámara donde está y con su zoom, y
+ * de actores las tropas de los jugadores que hay en pantalla (hasta 20, las
+ * del centro primero), cada una haciendo de la del mapa y a la vista desde el
+ * principio. Empieza desde negro, como las demás.
+ */
+export function cinematicFromView(doc: MapFile, view: EditorView): MapFile {
+  const added = addCinematic(doc);
+  const index = added.cinematics.length - 1;
+  const c = added.cinematics[index]!;
+  const round = (n: number, max: number) => Math.min(max, Math.max(0, Math.round(n * 10) / 10));
+  const x = round(view.x, doc.width);
+  const y = round(view.y, doc.height);
+  const troops = view.units
+    .filter((u) => doc.players.some((p) => p.id === u.owner))
+    .map((u) => ({ u, d: (u.x - x) ** 2 + (u.y - y) ** 2 }))
+    .sort((a, b) => a.d - b.d)
+    .slice(0, MAX_ACTORS)
+    .map(({ u }) => u);
+  const counts = new Map<string, number>();
+  const actors: MapActor[] = troops.map((u) => {
+    const n = (counts.get(u.kind) ?? 0) + 1;
+    counts.set(u.kind, n);
+    return {
+      id: `${variableName(u.kind) || 'actor'}-${n}`,
+      kind: u.kind,
+      team: doc.players.find((p) => p.id === u.owner)?.team ?? 'azul',
+      x: u.x,
+      y: u.y,
+      fromMap: true,
+    };
+  });
+  const events: MapCinematicEvent[] = [
+    ...c.events.map((e) =>
+      e.type === 'camera' ? { ...e, x, y, zoom: cinematicZoom(view.zoom) } : e,
+    ),
+    ...actors.map((a): MapCinematicEvent => ({ type: 'show', at: 0, actor: a.id })),
+  ];
+  return updateCinematic(added, index, { ...c, actors, events });
+}
+
+/** Los triggers que lanzan una cinemática (sus nombres). */
+export function launchersOf(doc: MapFile, id: string): string[] {
+  return doc.triggers
+    .filter((t) => t.actions.some((a) => a.type === 'cinematic' && a.cinematic === id))
+    .map((t) => t.name || t.id);
+}
+
+/** Un trigger que la lanza al empezar la partida (si no hay ya uno que la lance). */
+export function launchAtStart(doc: MapFile, id: string): MapFile {
+  const c = doc.cinematics.find((x) => x.id === id);
+  if (!c || launchersOf(doc, id).length > 0) return doc;
+  const ids = doc.triggers.map((t) => t.id);
+  let n = 1;
+  while (ids.includes(`trigger-${n}`)) n++;
+  const trigger: MapFile['triggers'][number] = {
+    id: `trigger-${n}`,
+    name: `Al empezar: ${c.name || c.id}`.slice(0, 80),
+    enabled: true,
+    once: true,
+    event: { type: 'start' },
+    conditions: [],
+    actions: [{ type: 'cinematic', cinematic: id }],
+  };
+  return { ...doc, triggers: [...doc.triggers, trigger] };
+}
+
 export function updateCinematic(doc: MapFile, index: number, c: MapCinematic): MapFile {
   return { ...doc, cinematics: doc.cinematics.map((x, k) => (k === index ? c : x)) };
 }
@@ -80,7 +165,7 @@ export function addActor(doc: MapFile, index: number, name: string, kind: string
   const id = variableName(name);
   if (!c || !id || c.actors.some((a) => a.id === id) || c.actors.length >= 20) return doc;
   const at = center(doc);
-  const actor: MapActor = { id, kind, team: 'azul', x: at.x, y: at.y };
+  const actor: MapActor = { id, kind, team: 'azul', x: at.x, y: at.y, fromMap: false };
   return updateCinematic(doc, index, { ...c, actors: [...c.actors, actor] });
 }
 

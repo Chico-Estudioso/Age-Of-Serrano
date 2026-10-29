@@ -24,6 +24,15 @@ Necesitas:
    - la cámara en el centro del mapa.
 3. Cámbiale el **nombre** (por ejemplo, "Llegada") para reconocerla en los triggers.
 
+### Atajo: con lo que se ve (las tropas del mapa)
+
+Para una escena con las tropas que ya has puesto en el mapa (la base del jugador, el ejército enemigo…):
+
+1. Mueve la cámara del editor hasta que se vean (con las flechas, el ratón en el borde o la rueda para el zoom).
+2. Pulsa **"🎬 Con lo que se ve"** en el apartado Cinemáticas o, en el [editor de campaña](EDITOR.md#editor-de-campaña), **"🎬 Cinemática con lo que se ve"** en la barra de arriba.
+
+Se crea una cinemática con la cámara donde estaba y su zoom, y de **actores las tropas de los jugadores que se veían** (hasta 20, las del centro primero; los animales salvajes no), cada una con su tipo, su color y en su sitio, y a la vista desde el principio. Es como "pausar" el mapa: a partir de ahí se les añaden movimientos, líneas y cámara en la línea de tiempo. Si no se veía ninguna tropa, lo dice abajo y la cinemática sale sin actores.
+
 ## Paso 2: los actores
 
 Los **actores** son los que salen en la escena. Son solo dibujos: no pelean, no se pueden elegir y desaparecen al acabar. No son las unidades de la partida.
@@ -33,6 +42,8 @@ Los **actores** son los que salen en la escena. Son solo dibujos: no pelean, no 
 3. Pulsa **📍 En el mapa** y toca dónde empieza (en el ejemplo, en el bosque). Con Esc no se elige.
 
 Los actores **empiezan escondidos**: para que se vean hace falta el evento "Enseñar un actor" (paso 3). Caben hasta 20 por cinemática.
+
+**"Hace de la tropa del mapa"** (una casilla en cada actor): el actor es una de las unidades del mapa. Mientras dura la cinemática, la unidad de ese tipo que hay donde empieza el actor (a una casilla o menos) se esconde, para que no se vea dos veces, y el actor hace lo que diga la línea de tiempo. Al acabar, la unidad vuelve a verse donde estaba: la cinemática no mueve la partida. Si para entonces se ha ido de allí o ha muerto, el actor sale igual. Los actores de "Con lo que se ve" ya la traen marcada; sin marcar, el actor es un personaje solo de la cinemática.
 
 ## Paso 3: la línea de tiempo
 
@@ -105,7 +116,11 @@ Trucos:
 
 ## Paso 5: que salga en la misión (triggers)
 
-Una cinemática sale en la partida cuando la lanza un **trigger**. En **"Jugadores y misión" → Triggers**, pulsa **"Añadir trigger"**:
+Una cinemática sale en la partida cuando la lanza un **trigger**. Cada cinemática dice qué trigger la lanza ("La lanza: …") o "Aún no la lanza ningún trigger".
+
+- **Lo más corriente, de un clic:** **"Lanzarla al empezar"** (en la cinemática) añade el trigger "Al empezar: <nombre>" que la pone al empezar la misión.
+
+Para lo demás, en **"Jugadores y misión" → Triggers**, pulsa **"Añadir trigger"**:
 
 - **Presentación** (al empezar la misión): en **Cuando**, "Al empezar"; en **Haz**, **"Añadir acción"** → "Cinemática" → "Llegada".
 - **En mitad de la misión** (un hito): en Cuando, por ejemplo "Al entrar en una región" (alguien llega al vado), "Al morir una unidad" (cae el jefe enemigo) o "Al acabar un edificio"; en Haz, "Cinemática".
@@ -124,6 +139,8 @@ La **Voz** de una línea es el nombre de su archivo de audio (por ejemplo, `lleg
 El archivo tiene que estar en uno de estos dos sitios:
 
 - **En el juego:** `public/voces/<nombre>.m4a`. Se graba y se comprime como se explica en [Grabar las voces](EDITOR.md#grabar-las-voces).
-- **En el navegador:** las voces grabadas o subidas en el editor se guardan por su nombre y valen para todo el mapa. Por ahora, el botón para grabar (**● Grabar**) o subir (**Subir**) está en las líneas de los **diálogos**, no en las de la cinemática. Para grabar la voz de una línea de la cinemática, pon el mismo nombre de voz en una línea de un diálogo, grábala allí y escríbelo también en la cinemática.
+- **En el navegador:** en la línea elegida de la línea de tiempo, **● Grabar** la graba con el micrófono (**■ Parar** termina), **Subir** sube una en cualquier formato de audio y **▶** la escucha, como en los diálogos. Se guarda en este navegador y vale para la partida y el paquete. Si la línea no tenía voz, se queda con el nombre sugerido (en gris), `<mapa>-<cinemática>-<número>`.
+
+**"Poner nombres de voz"** (en Diálogos) pone también el nombre sugerido a las líneas de las cinemáticas sin voz, y el **"Guion para grabar"** las trae al final, cada cinemática con sus líneas en el orden en que suenan.
 
 Las voces de las cinemáticas van en el [paquete de misión](EDITOR.md#paquete-de-misión) y en el de la campaña, como las de los diálogos.

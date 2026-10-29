@@ -5,6 +5,10 @@ import { cinematicLength } from '../sim/cinematics';
 import {
   addActor,
   addCinematic,
+  cinematicFromView,
+  type EditorView,
+  launchAtStart,
+  launchersOf,
   type MapCinematic,
   removeActor,
   removeCinematic,
@@ -22,6 +26,36 @@ export interface CinematicTools {
   preview(id: string): void;
   /** Elegir un punto del mapa con el siguiente clic. */
   pick(done: (x: number, y: number) => void): void;
+  /** Lo que se ve ahora en el editor (la cámara y las unidades en pantalla). */
+  view(): EditorView;
+  /** Un aviso abajo, en la barra de estado. */
+  hint(text: string): void;
+}
+
+/**
+ * Hace una cinemática con lo que se ve (la cámara de ahora y las tropas en
+ * pantalla como actores) y abre su línea de tiempo.
+ */
+export function cinematicFromScreen(
+  update: (change: (doc: MapFile) => MapFile) => void,
+  tools: CinematicTools,
+): void {
+  let id = '';
+  let actors = 0;
+  update((d) => {
+    const next = cinematicFromView(d, tools.view());
+    const c = next.cinematics[next.cinematics.length - 1]!;
+    id = c.id;
+    actors = c.actors.length;
+    return next;
+  });
+  if (!id) return;
+  tools.timeline(id);
+  tools.hint(
+    actors > 0
+      ? `Cinemática nueva con ${actors === 1 ? 'la tropa' : `las ${actors} tropas`} que se ven.`
+      : 'Cinemática nueva sin actores: no se veía ninguna tropa de los jugadores.',
+  );
 }
 
 /** Las cinemáticas del mapa: su nombre, sus actores, abrir su línea de tiempo y añadir otra. */
@@ -45,7 +79,14 @@ export function cinematicItems(
     });
     if (id) tools.timeline(id);
   });
-  return [note, ...items, add];
+  const fromScreen = button('🎬 Con lo que se ve');
+  fromScreen.dataset.key = 'cinematica-pantalla';
+  fromScreen.title =
+    'Una cinemática con la cámara donde está ahora y, de actores, las tropas que se ven en pantalla (hacen de las del mapa)';
+  fromScreen.addEventListener('click', () => cinematicFromScreen((c) => form.update(c), tools));
+  const adds = element('div', 'editor-line');
+  adds.append(add, fromScreen);
+  return [note, ...items, adds];
 }
 
 function cinematicBox(
@@ -81,6 +122,21 @@ function cinematicBox(
   length.textContent = `${c.events.length} eventos · ${cinematicLength(c).toFixed(1)} s`;
   actions.append(timeline, preview, length);
 
+  // Quién la lanza: sin trigger no sale nunca.
+  const launch = element('div', 'editor-line');
+  const launchers = launchersOf(form.current(), c.id);
+  const launchNote = element('span', 'editor-note');
+  launchNote.textContent =
+    launchers.length > 0 ? `La lanza: ${launchers.join(', ')}` : 'Aún no la lanza ningún trigger.';
+  launch.append(launchNote);
+  if (launchers.length === 0) {
+    const atStart = button('Lanzarla al empezar');
+    atStart.dataset.key = `${key}-al-empezar`;
+    atStart.title = 'Añade un trigger que la pone al empezar la partida';
+    atStart.addEventListener('click', () => form.update((d) => launchAtStart(d, c.id)));
+    launch.append(atStart);
+  }
+
   const units = Object.values(CATALOG.units).map((u): [string, string] => [u.id, u.name]);
   const actors = c.actors.map((a) => {
     const row = element('div', 'editor-params editor-row-box');
@@ -98,6 +154,13 @@ function cinematicBox(
       a.team,
       `${akey}-color`,
       (team) => form.update((d) => updateActor(d, index, a.id, { team })),
+    );
+    form.check(row, 'Hace de la tropa del mapa', a.fromMap, `${akey}-mapa`, (fromMap) =>
+      form.update((d) => updateActor(d, index, a.id, { fromMap })),
+    );
+    row.lastElementChild?.setAttribute(
+      'title',
+      'La unidad de este tipo que hay donde empieza el actor se esconde mientras dura la cinemática',
     );
     const line = element('div', 'editor-line');
     const where = element('span', 'editor-note');
@@ -127,6 +190,6 @@ function cinematicBox(
     form.update((d) => addActor(d, index, actorName.value, 'soldado')),
   );
   add.append(actorName, addButton);
-  box.append(head, actions, ...actors, add);
+  box.append(head, actions, launch, ...actors, add);
   return box;
 }

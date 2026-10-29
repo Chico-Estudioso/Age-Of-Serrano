@@ -66,6 +66,7 @@ export class UnitsView {
    * `viewer`: jugador que mira; las unidades ajenas que no ve no se dibujan.
    * `selected`: unidades con anillo de selección.
    * `deltaMs`: tiempo desde el último dibujo (para desvanecer lo que desaparece).
+   * `offstage`: unidades que no se dibujan (las que hace un actor de la cinemática).
    */
   sync(
     world: World,
@@ -73,6 +74,7 @@ export class UnitsView {
     viewer?: number,
     selected?: { has(id: number): boolean },
     deltaMs = 0,
+    offstage?: { has(id: number): boolean },
   ): void {
     for (const [node, left] of this.fading) {
       const next = left - deltaMs;
@@ -138,9 +140,10 @@ export class UnitsView {
       // Escondida (en un edificio enemigo): el rival no la ve; su dueño, medio transparente.
       const hidden = isHidden(unit);
       entry.node.visible =
-        viewer === undefined ||
-        unit.owner === viewer ||
-        (isVisibleTo(world, viewer, x, y) && !hidden);
+        !offstage?.has(unit.id) &&
+        (viewer === undefined ||
+          unit.owner === viewer ||
+          (isVisibleTo(world, viewer, x, y) && !hidden));
       entry.sprite.alpha = hidden ? 0.45 : 1;
       // Con furia (Titoh, el canto de LaYahYah), en rojo.
       entry.sprite.setTint(unit.effects.some((e) => e.type === 'rage') ? RAGE_TINT : 0xffffff);

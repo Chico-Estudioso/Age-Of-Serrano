@@ -1454,6 +1454,11 @@ body.in-cinematic .notice {
   white-space: nowrap;
 }
 
+/* La cinemática con lo que se ve, al otro lado de la fila. */
+.editor-campaign-bar > button:last-child {
+  margin-left: auto;
+}
+
 /* Las zonas prefabricadas, en dos columnas. */
 .editor-prefabs {
   display: grid;

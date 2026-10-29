@@ -223,7 +223,7 @@ describe('cambiar el tamaño del mapa', () => {
         {
           id: 'intro',
           name: '',
-          actors: [{ id: 'a', kind: 'aldeano', team: 'azul', x: 0.5, y: 3 }],
+          actors: [{ id: 'a', kind: 'aldeano', team: 'azul', x: 0.5, y: 3, fromMap: false }],
           events: [
             { type: 'camera', at: 0, duration: 0, x: 11, y: 9, zoom: 1 },
             { type: 'show', at: 0, actor: 'a' },

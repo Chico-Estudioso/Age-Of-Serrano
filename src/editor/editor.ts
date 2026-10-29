@@ -52,6 +52,8 @@ import {
   unitSpot,
 } from './map-doc';
 import { CampaignDialog } from './campaign-dialog';
+import type { EditorView } from './cinematic-doc';
+import { cinematicFromScreen } from './cinematic-panel';
 import { button, download, element, field, radio, select } from './dom';
 import { History } from './history';
 import { addRegion } from './mission-doc';
@@ -125,6 +127,9 @@ interface Drag {
   to: { x: number; y: number } | null;
   ok: boolean;
 }
+
+/** Lo que dura un aviso abajo (ms). */
+const NOTE_MS = 6000;
 
 const isObjectTool = (tool: Tool): boolean =>
   tool.kind === 'place' || tool.kind === 'move' || tool.kind === 'erase' || tool.kind === 'prefab';
@@ -281,6 +286,16 @@ export async function startEditor(
         );
       },
       onMissionStep: (delta) => void stepMission(delta),
+      onCinematicHere: () => {
+        // Una cinemática con la cámara de ahora y las tropas que se ven, con su panel abierto.
+        cinematicFromScreen((change) => {
+          setDoc(change(doc));
+          commit();
+        }, cinematicTools);
+        showPanel(true);
+        panel.render(doc);
+        panel.reveal('cinematicas');
+      },
       onMission: () => showPanel(!panel.visible),
       onUndo: () => step(history.undo()),
       onRedo: () => step(history.redo()),
@@ -309,6 +324,33 @@ export async function startEditor(
     pick: (done: (x: number, y: number) => void) => {
       picking = done;
       ui.showHint('Toca el mapa para elegir el punto (Esc: no elegir).');
+    },
+    view: (): EditorView => {
+      const state = toMapState(doc);
+      const height = (x: number, y: number) => heightAt(state, x, y);
+      const middle = camera.screenToWorld(camera.viewWidth / 2, camera.viewHeight / 2);
+      const at = pickMap(middle.x, middle.y, height);
+      const onScreen = (x: number, y: number): boolean => {
+        const w = mapToWorld(x, y, height(x, y));
+        const s = camera.worldToScreen(w.x, w.y);
+        return s.x >= 0 && s.y >= 0 && s.x <= camera.viewWidth && s.y <= camera.viewHeight;
+      };
+      return {
+        x: at.x,
+        y: at.y,
+        zoom: camera.zoom,
+        units: doc.units.filter((u) => onScreen(u.x, u.y)),
+      };
+    },
+    hint: (text: string) => {
+      // Un aviso que dura unos segundos aunque se mueva el ratón.
+      note = text;
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => {
+        note = '';
+        refresh();
+      }, NOTE_MS);
+      ui.showHint(text);
     },
   };
   const panel = new MissionPanel({
@@ -347,6 +389,7 @@ export async function startEditor(
     },
     pick: cinematicTools.pick,
     preview: cinematicTools.preview,
+    media: () => media,
   });
   root.append(timeline.root);
   // Campañas: misiones en orden (mapas guardados), para jugarlas y exportarlas.
@@ -384,6 +427,9 @@ export async function startEditor(
   const dialogOpen = (): boolean => ui.dialogOpen() || campaigns.isOpen || resizer.isOpen;
   /** Elegir un punto con el siguiente clic en el mapa (para las cinemáticas), o null. */
   let picking: ((x: number, y: number) => void) | null = null;
+  /** Un aviso que se queda abajo un rato (si no hay otro): el de la cinemática con lo que se ve. */
+  let note = '';
+  let noteTimer: ReturnType<typeof setTimeout> | undefined;
 
   function showPanel(visible: boolean): void {
     if (visible && !panel.visible) panel.render(doc);
@@ -599,7 +645,7 @@ export async function startEditor(
     }
     objects.showGhost(state, ghost, ok);
     objects.highlight(marked);
-    ui.showHint(hint);
+    ui.showHint(hint || note);
   }
 
   /** Poner, mover y borrar con el botón izquierdo. */
@@ -1125,6 +1171,8 @@ interface UiCallbacks {
   onCampaigns(): void;
   /** En el de campaña: abrir la misión anterior (-1) o la siguiente (+1). */
   onMissionStep(delta: -1 | 1): void;
+  /** En el de campaña: una cinemática con lo que se ve en pantalla. */
+  onCinematicHere(): void;
   onResize(): void;
   onExit(): void;
   onTest(): void;
@@ -1168,7 +1216,11 @@ function buildUi(
   const nextMission = button('▶');
   nextMission.setAttribute('aria-label', 'Misión siguiente');
   nextMission.addEventListener('click', () => callbacks.onMissionStep(1));
-  campaignBar.append(campaignButton, previousMission, missionLabel, nextMission);
+  const cinematicHere = button('🎬 Cinemática con lo que se ve');
+  cinematicHere.title =
+    'Una cinemática con la cámara donde está y, de actores, las tropas que se ven en pantalla';
+  cinematicHere.addEventListener('click', () => callbacks.onCinematicHere());
+  campaignBar.append(campaignButton, previousMission, missionLabel, nextMission, cinematicHere);
   const nameLabel = element('label', 'editor-name');
   nameLabel.textContent = 'Nombre ';
   const name = element('input');

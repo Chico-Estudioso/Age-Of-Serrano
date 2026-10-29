@@ -24,5 +24,16 @@ describe('herramienta de voces', () => {
     };
     expect(mapVoices(map)).toEqual(['a-01', 'b-01']);
     expect(mapVoices({})).toEqual([]);
+    // Y las de las cinemáticas.
+    const cinematics = [
+      {
+        events: [
+          { type: 'camera', at: 0 },
+          { type: 'line', audio: 'c-01' },
+          { type: 'line', audio: null },
+        ],
+      },
+    ];
+    expect(mapVoices({ ...map, cinematics })).toEqual(['a-01', 'b-01', 'c-01']);
   });
 });

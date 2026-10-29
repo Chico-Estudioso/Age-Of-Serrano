@@ -1,8 +1,8 @@
-# Formato de mapa y misión (versión 7)
+# Formato de mapa y misión (versión 8)
 
 Los mapas son archivos JSON legibles. El editor (Fase 5) los creará por ti, pero también se pueden editar a mano. Ejemplo completo: `src/data/maps/prueba.json`.
 
-Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas pueden llevar además **triggers** (sección [Triggers](#triggers)), **diálogos** (sección [Personajes y diálogos](#personajes-y-diálogos)) y **cinemáticas** (sección [Cinemáticas](#cinemáticas)). Los mapas de versiones anteriores se convierten solos a la 7 al cargarlos (los jugadores de los mapas de antes de la 6 juegan con los Sergones, y en los de antes de la 7 cada jugador va en su propio bando).
+Una **misión** es un mapa con objetivos (sección [Misiones](#misiones)): mismo archivo, mismo formato. Un mapa sin objetivos es un mapa libre, para escaramuzas, y se gana conquistando. Los mapas pueden llevar además **triggers** (sección [Triggers](#triggers)), **diálogos** (sección [Personajes y diálogos](#personajes-y-diálogos)) y **cinemáticas** (sección [Cinemáticas](#cinemáticas)). Los mapas de versiones anteriores se convierten solos a la 8 al cargarlos (los jugadores de los mapas de antes de la 6 juegan con los Sergones, en los de antes de la 7 cada jugador va en su propio bando, y en los de antes de la 8 los actores de las cinemáticas son solo de la cinemática).
 
 Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la dirección:
 
@@ -14,7 +14,7 @@ Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la direcci�
 ```json
 {
   "format": "age-of-serrano/mapa",
-  "version": 7,
+  "version": 8,
   "name": "Prueba",
   "description": "Texto libre",
   "width": 32,
@@ -189,7 +189,10 @@ Escenas con la partida parada: franjas negras arriba y abajo, la cámara que se 
   {
     "id": "colina",
     "name": "Desde la colina",
-    "actors": [{ "id": "vigia", "kind": "soldado", "team": "azul", "x": 7.5, "y": 22.5 }],
+    "actors": [
+      { "id": "vigia", "kind": "soldado", "team": "azul", "x": 7.5, "y": 22.5 },
+      { "id": "guardia", "kind": "soldado", "team": "azul", "x": 9.5, "y": 21.5, "fromMap": true }
+    ],
     "events": [
       { "type": "fade", "at": 0, "duration": 1, "to": 0 },
       { "type": "camera", "at": 0, "x": 8, "y": 23 },
@@ -204,6 +207,7 @@ Escenas con la partida parada: franjas negras arriba y abajo, la cámara que se 
 ```
 
 - **Actores** (`actors`, hasta 20): personajes solo de la cinemática, con el sprite de un tipo de unidad (`kind`), un color (`team`, azul si no se pone) y dónde están al empezar (`x`, `y`, coordenadas de mapa). Empiezan escondidos. No son unidades: no cambian la partida.
+  - Con `fromMap: true` (`false` si no se pone), el actor **hace de una tropa del mapa**: al empezar la cinemática, la unidad de su tipo más cerca de donde empieza el actor (a una casilla o menos) no se dibuja mientras dura, para que no se vea dos veces; cada unidad, para un solo actor. Al acabar, la unidad sigue donde estaba (la cinemática no mueve la partida). Si para entonces no hay ninguna (se ha ido o ha muerto), el actor sale igual. Es lo que pone el editor con **"🎬 Con lo que se ve"**.
 - **Eventos** (`events`, hasta 200): cada uno pasa en su segundo (`at`, desde que empieza); los que tienen `duration` duran eso. Dura hasta que acaba su último evento (como mucho 300 s).
 
 | `type` | Qué hace | Campos |

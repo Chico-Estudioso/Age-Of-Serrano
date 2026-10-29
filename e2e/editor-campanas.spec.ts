@@ -177,6 +177,10 @@ test.describe('campañas en el editor', () => {
     const box = (await canvas.boundingBox())!;
     await page.mouse.click(box.x + box.width * 0.45, box.y + box.height * 0.3);
     await expect.poll(resources).toBeGreaterThan(before + 20);
+    // Una cinemática con lo que se ve, desde la barra: se abre su línea de tiempo.
+    await strip.getByRole('button', { name: '🎬 Cinemática con lo que se ve' }).click();
+    await expect(page.getByRole('region', { name: 'Línea de tiempo' })).toBeVisible();
+    await expect(panel.locator('summary', { hasText: 'Cinemáticas (1)' })).toBeVisible();
     await page.keyboard.press('Control+s');
     await expect(page.locator('.editor-saved')).toHaveText('Guardado');
 

@@ -188,8 +188,18 @@ export class MissionPanel {
     for (const id of ids) this.open.add(id);
   }
 
+  /** Abre una sección y la deja a la vista (el panel ya dibujado). */
+  reveal(id: string): void {
+    this.open.add(id);
+    const details = this.root.querySelector<HTMLDetailsElement>(`[data-section="${id}"]`);
+    if (!details) return;
+    details.open = true;
+    details.scrollIntoView({ block: 'start' });
+  }
+
   private section(id: string, title: string, body: HTMLElement[]): HTMLElement {
     const details = element('details', 'editor-section');
+    details.dataset.section = id;
     details.open = this.open.has(id);
     details.addEventListener('toggle', () => {
       if (details.open) this.open.add(id);

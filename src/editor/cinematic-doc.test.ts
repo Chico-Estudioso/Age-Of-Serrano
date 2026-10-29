@@ -4,7 +4,11 @@ import {
   addActor,
   addCinematic,
   addEvent,
+  cinematicFromView,
+  cinematicZoom,
   eventLabel,
+  launchAtStart,
+  launchersOf,
   moveEvent,
   newCinematicEvent,
   removeActor,
@@ -35,7 +39,7 @@ describe('cinemáticas en el editor', () => {
   it('actores: el id sale del nombre, se mueven y al quitarlos se van sus eventos', () => {
     let map = addActor(addCinematic(doc()), 0, 'El Vigía', 'soldado');
     expect(map.cinematics[0]!.actors).toEqual([
-      { id: 'el-vigia', kind: 'soldado', team: 'azul', x: 8.5, y: 8.5 },
+      { id: 'el-vigia', kind: 'soldado', team: 'azul', x: 8.5, y: 8.5, fromMap: false },
     ]);
     expect(addActor(map, 0, 'el vigia', 'aldeano')).toBe(map);
     map = updateActor(map, 0, 'el-vigia', { x: 3.5, team: 'rojo' });
@@ -91,5 +95,72 @@ describe('cinemáticas en el editor', () => {
     expect(label('line')).toBe('Narrador: Escribe aquí lo que dice');
     expect(label('fade')).toBe('A negro');
     expect(label('music')).toBe('Calla la música');
+  });
+});
+
+describe('cinemática con lo que se ve', () => {
+  it('la cámara donde está y las tropas de los jugadores en pantalla, a la vista y haciendo de las del mapa', () => {
+    const map = cinematicFromView(doc(), {
+      x: 10.04,
+      y: 6.5,
+      zoom: 1.8,
+      units: [
+        { kind: 'soldado', owner: 2, x: 13, y: 6.5 },
+        { kind: 'soldado', owner: 1, x: 10, y: 6.5 },
+        { kind: 'aldeano', owner: 1, x: 11, y: 7 },
+        // Los animales de la naturaleza no son tropas.
+        { kind: 'ciervo', owner: 0, x: 10, y: 7 },
+      ],
+    });
+    expect(parseMap(map)).toEqual(map);
+    const c = map.cinematics[0]!;
+    expect(c.actors).toEqual([
+      { id: 'soldado-1', kind: 'soldado', team: 'azul', x: 10, y: 6.5, fromMap: true },
+      { id: 'aldeano-1', kind: 'aldeano', team: 'azul', x: 11, y: 7, fromMap: true },
+      { id: 'soldado-2', kind: 'soldado', team: 'rojo', x: 13, y: 6.5, fromMap: true },
+    ]);
+    expect(c.events).toEqual([
+      { type: 'fade', at: 0, duration: 0, to: 1 },
+      { type: 'fade', at: 0, duration: 1, to: 0 },
+      { type: 'camera', at: 0, duration: 0, x: 10, y: 6.5, zoom: 2 },
+      { type: 'show', at: 0, actor: 'soldado-1' },
+      { type: 'show', at: 0, actor: 'aldeano-1' },
+      { type: 'show', at: 0, actor: 'soldado-2' },
+    ]);
+  });
+
+  it('caben 20, las del centro primero; la cámara no sale del mapa', () => {
+    const units = Array.from({ length: 30 }, (_, k) => ({
+      kind: 'soldado',
+      owner: 1,
+      x: 0.5 + (k % 15),
+      y: k < 15 ? 1.5 : 9.5,
+    }));
+    const c = cinematicFromView(doc(), { x: -3, y: 1.5, zoom: 1, units }).cinematics[0]!;
+    expect(c.actors).toHaveLength(20);
+    expect(c.actors[0]).toMatchObject({ x: 0.5, y: 1.5 });
+    expect(c.events.find((e) => e.type === 'camera')).toMatchObject({ x: 0, y: 1.5 });
+  });
+
+  it('el zoom es el de cinemática más parecido', () => {
+    expect(cinematicZoom(0.4)).toBe(0.5);
+    expect(cinematicZoom(1)).toBe(1);
+    expect(cinematicZoom(2.6)).toBe(3);
+    expect(cinematicZoom(9)).toBe(4);
+  });
+
+  it('"Lanzarla al empezar" pone un trigger al empezar, si no la lanzaba ya otro', () => {
+    const map = launchAtStart(addCinematic(doc()), 'cinematica-1');
+    expect(parseMap(map)).toEqual(map);
+    expect(map.triggers).toMatchObject([
+      {
+        name: 'Al empezar: Cinemática 1',
+        event: { type: 'start' },
+        actions: [{ type: 'cinematic', cinematic: 'cinematica-1' }],
+      },
+    ]);
+    expect(launchersOf(map, 'cinematica-1')).toEqual(['Al empezar: Cinemática 1']);
+    expect(launchAtStart(map, 'cinematica-1')).toBe(map);
+    expect(launchAtStart(map, 'otra')).toBe(map);
   });
 });

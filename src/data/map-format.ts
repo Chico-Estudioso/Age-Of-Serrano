@@ -20,7 +20,7 @@ import { TEAMS } from './teams';
 z.config(z.locales.es());
 
 export const MAP_FORMAT = 'age-of-serrano/mapa';
-export const MAP_VERSION = 7;
+export const MAP_VERSION = 8;
 
 /** Migraciones del formato de mapa: MAP_MIGRATIONS[n] convierte de n a n + 1. */
 export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
@@ -44,6 +44,20 @@ export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
     ...doc,
     players: (Array.isArray(doc.players) ? doc.players : []).map((p: unknown) =>
       typeof p === 'object' && p !== null ? { ...p, side: (p as { id?: unknown }).id } : p,
+    ),
+  }),
+  // v8: actores que hacen de una tropa del mapa. Los de antes eran solo de la cinemática.
+  7: (doc) => ({
+    ...doc,
+    cinematics: (Array.isArray(doc.cinematics) ? doc.cinematics : []).map((c: unknown) =>
+      typeof c === 'object' && c !== null && Array.isArray((c as { actors?: unknown }).actors)
+        ? {
+            ...c,
+            actors: (c as { actors: unknown[] }).actors.map((a) =>
+              typeof a === 'object' && a !== null ? { ...a, fromMap: false } : a,
+            ),
+          }
+        : c,
     ),
   }),
 };
@@ -346,6 +360,8 @@ const CinematicSchema = z
             kind: z.string().min(1),
             team: z.string().min(1).default('azul'),
             ...PointSchema,
+            /** Hace de la tropa del mapa que tiene debajo, que se esconde mientras dura. */
+            fromMap: z.boolean().default(false),
           })
           .strict(),
       )
