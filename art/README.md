@@ -33,6 +33,12 @@ art/
     - Querberos, cultistas del infierno: `acolito-despertado/` (hoz y rodela), `sangriento/` (tridente), `blodpum/` (frascos de sangre), `portaplagas/` (incensario, en un caballo negro) y `barco-querberos/` (con calavera y cuernos);
     - Sevix, extraterrestres: `sixseven/` (espada de energía y escudo), `punta-asteroidal/` (lanza con un asteroide), `orbital/` (pistola de rayos y dos esferas que giran), `ocno/` (en un platillo) y `barco-sevix/` (con una aleta en lugar de vela);
     - y el `pistolero/` de los Sergones (sombrero y pistola, con fogonazo y humo al disparar).
+  - los héroes (`tools/art/hero_models.py`), a su tamaño, con "andar", "reposo" y "atacar":
+    - Sergones: `durotan/` (coraza, capa y espadón), `carterista/` (capucha, pañuelo y dos dagas), `gominolo/` (trabuco) y `trofollo/` (armadura gruesa, escudo de torre y maza);
+    - Lohloboh: `titoh/` (pinturas de guerra y garras), `rolca/` (gorro de cocinero, pala de horno y pizza), `elma/` (pelo claro y bastón con gema) y `ledal/` (casco de cuernos y martillo);
+    - Querberos: `vinagre/` (garrafa a la espalda; bebe y escupe), `layahyah/` (tocado de cuernos y cetro con campanas), `optimus-teeth/` (cabeza enorme llena de dientes; muerde) y `silvidos-del-campanario/` (jorobado con una campana a la espalda y un mazo);
+    - Sevix: `yeti/` (pelo blanco y puños grandes), `perla/` (túnica y báculo con una perla), `thehitano/` (capa negra y dos dagas de energía) y `habitacion/` (casco de obra y martillo pilón);
+  - `milo/`, el perro de Durotan: schnauzer sal y pimienta con collar del equipo ("andar" y "reposo").
 - Para un modelo low poly nuevo: `docs/artistas/plantilla-low-poly.bbmodel` (los colores de la paleta como texturas y una base de 2 x 2 casillas).
 - Edificios de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`: `centro-urbano/`, `casa/`, `almacen/`, `granero/` y `granja/` (16 píxeles = 1 casilla; la bandera, en magenta; la granja no tiene).
 - `muralla/` y `puerta/`: hojas provisionales dibujadas por código (`python3 tools/art/make_walls.py`, en `sprites/`): un bloque de piedra de una casilla con una banda del color de equipo; la puerta, con su hueco y una bandera. Se pueden retocar a mano o cambiar por las de un modelo.

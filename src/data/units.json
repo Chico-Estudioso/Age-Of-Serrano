@@ -764,7 +764,7 @@
     "speed": 1.2,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "soldado",
+    "sprite": "durotan",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -792,7 +792,6 @@
       }
     },
     "hero": true,
-    "scale": 1.25,
     "companion": "milo"
   },
   {
@@ -803,7 +802,7 @@
     "speed": 1.32,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "lancero",
+    "sprite": "carterista",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -825,8 +824,7 @@
       "reload": 1.2,
       "lifesteal": 0.35
     },
-    "hero": true,
-    "scale": 1.25
+    "hero": true
   },
   {
     "id": "gominolo",
@@ -836,7 +834,7 @@
     "speed": 1.1,
     "sight": 8,
     "radius": 0.32,
-    "sprite": "arquero",
+    "sprite": "gominolo",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -861,8 +859,7 @@
         "fraction": 0.5
       }
     },
-    "hero": true,
-    "scale": 1.25
+    "hero": true
   },
   {
     "id": "trofollo",
@@ -872,7 +869,7 @@
     "speed": 0.9,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "soldado",
+    "sprite": "trofollo",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -895,7 +892,6 @@
       "reload": 2
     },
     "hero": true,
-    "scale": 1.45,
     "regen": 2,
     "abilities": [
       {
@@ -922,7 +918,7 @@
     "speed": 1.3,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "soldado",
+    "sprite": "titoh",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -945,7 +941,6 @@
       "reload": 1.4
     },
     "hero": true,
-    "scale": 1.25,
     "abilities": [
       {
         "id": "furia-roja",
@@ -978,7 +973,7 @@
     "speed": 1.2,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "lancero",
+    "sprite": "rolca",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1001,7 +996,6 @@
       "reload": 1.5
     },
     "hero": true,
-    "scale": 1.25,
     "abilities": [
       {
         "id": "pizza",
@@ -1027,7 +1021,7 @@
     "speed": 1.2,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "soldado",
+    "sprite": "elma",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1050,7 +1044,6 @@
       "reload": 1.5
     },
     "hero": true,
-    "scale": 1.25,
     "regen": 3,
     "abilities": [
       {
@@ -1078,7 +1071,7 @@
     "speed": 1.4,
     "sight": 6,
     "radius": 0.45,
-    "sprite": "jinete",
+    "sprite": "ledal",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1105,8 +1098,7 @@
         "stun": 2
       }
     },
-    "hero": true,
-    "scale": 1.25
+    "hero": true
   },
   {
     "id": "vinagre",
@@ -1116,7 +1108,7 @@
     "speed": 1.2,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "arquero",
+    "sprite": "vinagre",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1138,7 +1130,6 @@
       "reload": 2
     },
     "hero": true,
-    "scale": 1.25,
     "abilities": [
       {
         "id": "escupir-vinagre",
@@ -1166,7 +1157,7 @@
     "speed": 1.2,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "lancero",
+    "sprite": "layahyah",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1189,7 +1180,6 @@
       "reload": 1.5
     },
     "hero": true,
-    "scale": 1.25,
     "abilities": [
       {
         "id": "canto",
@@ -1218,7 +1208,7 @@
     "speed": 1.2,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "soldado",
+    "sprite": "optimus-teeth",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1241,7 +1231,6 @@
       "reload": 1.5
     },
     "hero": true,
-    "scale": 1.25,
     "abilities": [
       {
         "id": "mordisco",
@@ -1268,7 +1257,7 @@
     "speed": 1.2,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "soldado",
+    "sprite": "silvidos-del-campanario",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1291,7 +1280,6 @@
       "reload": 1.5
     },
     "hero": true,
-    "scale": 1.25,
     "abilities": [
       {
         "id": "silbido",
@@ -1319,7 +1307,7 @@
     "speed": 0.9,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "soldado",
+    "sprite": "yeti",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1341,8 +1329,7 @@
       "range": 0.3,
       "reload": 1.8
     },
-    "hero": true,
-    "scale": 1.45
+    "hero": true
   },
   {
     "id": "perla",
@@ -1352,7 +1339,7 @@
     "speed": 1.2,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "arquero",
+    "sprite": "perla",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1374,7 +1361,6 @@
       "reload": 2
     },
     "hero": true,
-    "scale": 1.25,
     "abilities": [
       {
         "id": "curar",
@@ -1401,7 +1387,7 @@
     "speed": 1.3,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "lancero",
+    "sprite": "thehitano",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1425,7 +1411,6 @@
       "lifesteal": 0.3
     },
     "hero": true,
-    "scale": 1.25,
     "abilities": [
       {
         "id": "esconderse",
@@ -1452,7 +1437,7 @@
     "speed": 1.2,
     "sight": 6,
     "radius": 0.32,
-    "sprite": "soldado",
+    "sprite": "habitacion",
     "commands": ["atacar-mover", "parar"],
     "population": 2,
     "cost": {
@@ -1477,8 +1462,7 @@
         "edificio": 1.4
       }
     },
-    "hero": true,
-    "scale": 1.25
+    "hero": true
   },
   {
     "id": "milo",
@@ -1487,10 +1471,9 @@
     "speed": 1.6,
     "sight": 3,
     "radius": 0.25,
-    "sprite": "cabra",
+    "sprite": "milo",
     "population": 0,
-    "follows": "durotan",
-    "scale": 0.8
+    "follows": "durotan"
   },
   {
     "id": "ciervo",
