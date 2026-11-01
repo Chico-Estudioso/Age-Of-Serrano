@@ -9,7 +9,7 @@
     "rotation": 180,
     "model": "colmillo_alto"
   },
-  "cell": [112, 104],
+  "cell": [120, 104],
   "anchor": [0.5, 0.9],
   "metal": ["#737a8c", "#a3a9b8", "#d5d9e0"],
   "animations": {

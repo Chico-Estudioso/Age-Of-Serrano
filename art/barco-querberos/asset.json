@@ -3,25 +3,13 @@
   "name": "Barco Querberos",
   "type": "unit",
   "source": {
-    "kind": "procedural",
+    "kind": "gltf",
+    "file": "modelo/barco-querberos.gltf",
+    "scale": 0.25,
+    "rotation": 180,
     "model": "barco_querberos"
   },
-  "cell": [
-    128,
-    112
-  ],
-  "anchor": [
-    0.5,
-    0.72
-  ],
-  "animations": {
-    "andar": {
-      "frames": 8,
-      "fps": 10
-    },
-    "reposo": {
-      "frames": 4,
-      "fps": 4
-    }
-  }
+  "cell": [128, 112],
+  "anchor": [0.5, 0.72],
+  "animations": { "andar": { "frames": 8, "fps": 10 }, "reposo": { "frames": 4, "fps": 4 } }
 }

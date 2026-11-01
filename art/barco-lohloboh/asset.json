@@ -3,25 +3,13 @@
   "name": "Barco Lohloboh",
   "type": "unit",
   "source": {
-    "kind": "procedural",
+    "kind": "gltf",
+    "file": "modelo/barco-lohloboh.gltf",
+    "scale": 0.25,
+    "rotation": 180,
     "model": "barco_lohloboh"
   },
-  "cell": [
-    128,
-    112
-  ],
-  "anchor": [
-    0.5,
-    0.72
-  ],
-  "animations": {
-    "andar": {
-      "frames": 8,
-      "fps": 10
-    },
-    "reposo": {
-      "frames": 4,
-      "fps": 4
-    }
-  }
+  "cell": [144, 112],
+  "anchor": [0.5, 0.72],
+  "animations": { "andar": { "frames": 8, "fps": 10 }, "reposo": { "frames": 4, "fps": 4 } }
 }
