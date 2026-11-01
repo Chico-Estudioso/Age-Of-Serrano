@@ -3,19 +3,13 @@
   "name": "Milo",
   "type": "unit",
   "source": {
-    "kind": "procedural",
+    "kind": "gltf",
+    "file": "modelo/milo.gltf",
+    "scale": 0.25,
+    "rotation": 180,
     "model": "milo"
   },
   "cell": [72, 72],
   "anchor": [0.5, 0.8],
-  "animations": {
-    "andar": {
-      "frames": 8,
-      "fps": 10
-    },
-    "reposo": {
-      "frames": 4,
-      "fps": 4
-    }
-  }
+  "animations": { "andar": { "frames": 8, "fps": 10 }, "reposo": { "frames": 4, "fps": 4 } }
 }

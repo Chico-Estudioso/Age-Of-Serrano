@@ -3,23 +3,17 @@
   "name": "Gominolo",
   "type": "unit",
   "source": {
-    "kind": "procedural",
+    "kind": "gltf",
+    "file": "modelo/gominolo.gltf",
+    "scale": 0.25,
+    "rotation": 180,
     "model": "gominolo"
   },
-  "cell": [120, 120],
+  "cell": [128, 128],
   "anchor": [0.5, 0.9],
   "animations": {
-    "andar": {
-      "frames": 8,
-      "fps": 10
-    },
-    "reposo": {
-      "frames": 4,
-      "fps": 4
-    },
-    "atacar": {
-      "frames": 8,
-      "fps": 8
-    }
+    "andar": { "frames": 8, "fps": 10 },
+    "reposo": { "frames": 4, "fps": 4 },
+    "atacar": { "frames": 8, "fps": 8 }
   }
 }

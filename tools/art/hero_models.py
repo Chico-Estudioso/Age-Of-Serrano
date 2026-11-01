@@ -145,10 +145,10 @@ def gominolo(root):
     box("visera", (0.12, 0.08, 0.015), (0, -0.08, 0.045), cap, head)
     gun = empty("trabuco", (0, 0, -0.29), arms[1])
     box("culata_m", (0.05, 0.1, 0.06), (0, 0.04, 0.02), wood, gun)
-    cylinder("canon", 0.03, 0.26, (0, -0.02, -0.12), brass, gun, segments=6)
-    cylinder("boca", 0.06, 0.06, (0, -0.02, -0.27), brass, gun, segments=8, radius_top=0.035)
-    flash = _fx("fogonazo", gun, (0, -0.02, -0.34), lambda b: ico("fogonazo_m", 0.07, (0, 0, 0), fire, b))
-    smoke = _fx("humo", gun, (0, -0.02, -0.42), lambda b: ico("humo_m", 0.08, (0, 0, 0), smoke_mat, b))
+    cylinder("canon", 0.03, 0.2, (0, -0.02, -0.09), brass, gun, segments=6)
+    cylinder("boca", 0.055, 0.05, (0, -0.02, -0.21), brass, gun, segments=8, radius_top=0.035)
+    flash = _fx("fogonazo", gun, (0, -0.02, -0.27), lambda b: ico("fogonazo_m", 0.06, (0, 0, 0), fire, b))
+    smoke = _fx("humo", gun, (0, -0.02, -0.33), lambda b: ico("humo_m", 0.065, (0, 0, 0), smoke_mat, b))
 
     def two_hands(anim: str, frame: int, total: int) -> None:
         if anim == "atacar":
@@ -234,8 +234,8 @@ def rolca(root):
     cylinder("queso_m", 0.1, 0.022, (0, -0.06, 0.004), cheese, pizza, segments=8)
     for k, (x, y) in enumerate(((0.04, -0.03), (-0.05, -0.08), (0.02, -0.11), (-0.02, -0.02))):
         cylinder(f"tomate_{k}", 0.02, 0.026, (x, y, 0.006), tomato, pizza, segments=6)
-    box("mango_pala", (0.03, 0.03, 0.34), (0, -0.04, -0.42), wood, arms[1])
-    box("pala", (0.03, 0.16, 0.12), (0, -0.04, -0.63), wood, arms[1])
+    box("mango_pala", (0.03, 0.03, 0.26), (0, -0.04, -0.38), wood, arms[1])
+    box("pala", (0.03, 0.15, 0.11), (0, -0.04, -0.56), wood, arms[1])
 
     def keep_flat(anim: str, frame: int, total: int) -> None:
         _tail_wag(tail)(anim, frame, total)
@@ -291,8 +291,8 @@ def ledal(root):
     for side, x in (("der", -0.1), ("izq", 0.1)):
         _tilted(cylinder(f"cuerno_casco_{side}", 0.022, 0.12, (x, 0.0, 0.17), horn, head, segments=5, radius_top=0.0),
                 y=math.copysign(40, -x))
-    box("mango", (0.03, 0.03, 0.36), (0, -0.04, -0.44), wood, arms[1])
-    box("martillo", (0.08, 0.16, 0.1), (0, -0.04, -0.62), iron, arms[1])
+    box("mango", (0.03, 0.03, 0.28), (0, -0.04, -0.4), wood, arms[1])
+    box("martillo", (0.08, 0.16, 0.1), (0, -0.04, -0.56), iron, arms[1])
     return _melee_pose(hips, legs, arms, 0.42, _tail_wag(tail))
 
 
@@ -562,9 +562,9 @@ def habitacion(root):
     box("mono", (0.24, 0.2, 0.26), (0, 0, 0.12), c["team"], hips)
     cylinder("casco", 0.11, 0.06, (0, 0.0, 0.17), helmet, head, segments=8, radius_top=0.08)
     box("visera", (0.16, 0.06, 0.015), (0, -0.09, 0.15), helmet, head)
-    box("mango", (0.035, 0.035, 0.4), (0, -0.04, -0.46), iron, arms[1])
-    box("pilon", (0.12, 0.22, 0.14), (0, -0.04, -0.68), iron, arms[1])
-    box("pilon_franja", (0.125, 0.225, 0.03), (0, -0.04, -0.68), stripe, arms[1])
+    box("mango", (0.035, 0.035, 0.28), (0, -0.04, -0.4), iron, arms[1])
+    box("pilon", (0.11, 0.2, 0.12), (0, -0.04, -0.56), iron, arms[1])
+    box("pilon_franja", (0.115, 0.205, 0.03), (0, -0.04, -0.56), stripe, arms[1])
 
     def two_hands(anim: str, frame: int, total: int) -> None:
         _antenna_bob(head)(anim, frame, total)
