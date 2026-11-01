@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { CATALOG, rulesFrom } from '../data/catalog';
+import { flatMap } from '../sim/terrain';
+import { createWorld, type World } from '../sim/world';
+import { spritesFor } from './sprites';
+
+const rules = rulesFrom(CATALOG);
+
+function world(races: string[], units: { owner: number; kind: string }[] = []): World {
+  return createWorld(
+    {
+      seed: 1,
+      map: flatMap(20, 20),
+      players: races.map((race, k) => ({ id: k + 1, name: `J${k + 1}`, team: 'azul', race })),
+      units: units.map((u, k) => ({ ...u, x: 2.5 + k, y: 2.5 })),
+    },
+    rules,
+  );
+}
+
+describe('dibujos que carga una partida', () => {
+  it('lo común y lo de las razas que juegan, pero no lo de las demás', () => {
+    const sprites = spritesFor(world(['sergones', 'lohloboh']), CATALOG);
+    expect(sprites).toEqual(
+      expect.arrayContaining([
+        'aldeano',
+        'ciervo',
+        'soldado',
+        'pistolero',
+        'can',
+        'barco-lohloboh',
+      ]),
+    );
+    expect(sprites).toEqual(expect.arrayContaining(['casa', 'centro-urbano', 'arbol']));
+    for (const other of ['sixseven', 'ocno', 'acolito-despertado', 'barco-sevix']) {
+      expect(sprites, other).not.toContain(other);
+    }
+  });
+
+  it('también lo que ya hay en el mapa, lo que crean los triggers y lo de las cinemáticas y los retratos', () => {
+    const w = world(['sergones'], [{ owner: 1, kind: 'sixseven' }]);
+    w.script = {
+      triggers: [{ actions: [{ type: 'spawn', kind: 'ocno' }] }],
+      cinematics: [{ actors: [{ kind: 'blodpum' }] }],
+      characters: [{ id: 'jefe', name: 'Jefe', portrait: { unit: 'sangriento', team: 'rojo' } }],
+    } as unknown as World['script'];
+    const sprites = spritesFor(w, CATALOG, [{ portrait: { unit: 'colmillar', team: 'azul' } }]);
+    expect(sprites).toEqual(
+      expect.arrayContaining(['sixseven', 'ocno', 'blodpum', 'sangriento', 'colmillar']),
+    );
+    expect(sprites).not.toContain('portaplagas');
+  });
+});

@@ -211,6 +211,14 @@ def _boat_pose(boat, oars=(), extra=None):
     return pose
 
 
+def _fx(name, parent, location, make):
+    """Un efecto (fogonazo, humo, rayo) dentro de su propio hueso, que es lo que se escala para
+    enseñarlo o esconderlo: en estos modelos solo se animan los vacíos. Empieza escondido."""
+    bone = empty(name, location, parent)
+    make(bone)
+    return bone
+
+
 def _tilted(obj, x=0.0, y=0.0, z=0.0):
     obj.rotation_euler = (math.radians(x), math.radians(y), math.radians(z))
     return obj
@@ -782,8 +790,7 @@ def orbital(root):
     cylinder("canon", 0.025, 0.14, (0, -0.02, -0.1), gun_mat, gun, segments=6)
     for k, z in enumerate((-0.07, -0.12)):
         cylinder(f"anillo_{k}", 0.034, 0.015, (0, -0.02, z), c["energy"], gun, segments=6)
-    flash = ico("rayo", 0.05, (0, -0.02, -0.21), c["energy"], gun)
-    flash.scale = (0, 0, 0)
+    flash = _fx("rayo", gun, (0, -0.02, -0.21), lambda b: ico("rayo_m", 0.05, (0, 0, 0), c["energy"], b))
     orbit = empty("orbita", (0, 0, 0.32), hips)
     for k, angle in enumerate((0, 180)):
         a = math.radians(angle)
@@ -923,10 +930,8 @@ def pistolero(root):
     gun = empty("pistola", (0, 0, -0.28), arms[1])
     box("culata_m", (0.035, 0.07, 0.05), (0, 0.02, 0.01), wood, gun)
     cylinder("canon", 0.018, 0.16, (0, -0.015, -0.09), iron, gun, segments=6)
-    flash = ico("fogonazo_m", 0.05, (0, -0.015, -0.2), fire, gun)
-    flash.scale = (0, 0, 0)
-    smoke = ico("humo_m", 0.06, (0, -0.015, -0.26), smoke_mat, gun)
-    smoke.scale = (0, 0, 0)
+    flash = _fx("fogonazo", gun, (0, -0.015, -0.2), lambda b: ico("fogonazo_m", 0.05, (0, 0, 0), fire, b))
+    smoke = _fx("humo", gun, (0, -0.015, -0.26), lambda b: ico("humo_m", 0.06, (0, 0, 0), smoke_mat, b))
     return _gun_pose(hips, legs, arms, flash, 0.40, smoke=smoke)
 
 

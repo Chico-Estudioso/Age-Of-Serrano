@@ -31,6 +31,8 @@ export class CinematicActors {
     private readonly spriteOf: Readonly<Record<string, string>>,
     /** Color (#rrggbb) de cada equipo. */
     private readonly teamColor: Readonly<Record<string, string>>,
+    /** Pide un dibujo que aún no está cargado (el actor sale cuando llegue). */
+    private readonly request: (spriteId: string) => void = () => {},
   ) {}
 
   sync(actors: readonly ActorLook[], map: MapState): void {
@@ -39,7 +41,10 @@ export class CinematicActors {
       if (!sprite) {
         const spriteId = this.spriteOf[a.kind] ?? a.kind;
         const sheet = this.sheets[spriteId];
-        if (!sheet) continue;
+        if (!sheet) {
+          this.request(spriteId);
+          continue;
+        }
         sprite = new LayeredSprite(sheet, spriteId, this.teamColor[a.team] ?? '#ffffff');
         this.sprites.set(a.id, sprite);
         this.layer.addChild(sprite);
