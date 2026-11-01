@@ -1,0 +1,27 @@
+{
+  "id": "barco-sevix",
+  "name": "Barco Sevix",
+  "type": "unit",
+  "source": {
+    "kind": "procedural",
+    "model": "barco_sevix"
+  },
+  "cell": [
+    128,
+    112
+  ],
+  "anchor": [
+    0.5,
+    0.72
+  ],
+  "animations": {
+    "andar": {
+      "frames": 8,
+      "fps": 10
+    },
+    "reposo": {
+      "frames": 4,
+      "fps": 4
+    }
+  }
+}

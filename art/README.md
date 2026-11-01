@@ -28,6 +28,11 @@ art/
   - `galera/` (barco de guerra, con "andar", con los remos, y "reposo");
   - `lancero/`, `arquero/` y `jinete/`, con "andar", "reposo" y "atacar" (lanza al frente, disparo con el arco y tajo desde el caballo), y `cuartel/` (el segundo edificio low poly);
   - `barco-pesquero/` (con "andar", "reposo" y "trabajar", con su red), `muelle/` (el primer edificio low poly) y `pez/` (banco de peces).
+  - las tropas de las otras razas (`tools/art/race_models.py`), con "andar", "reposo" y "atacar" (los barcos, "andar" y "reposo"):
+    - Lohloboh, hombres lobo: `can/` (hacha), `colmillo-alto/` (lanza), `colmillar/` (arco de cuerno), `jinete-de-caos/` (a lomos de un lobo negro) y `barco-lohloboh/` (con mascarón de lobo);
+    - Querberos, cultistas del infierno: `acolito-despertado/` (hoz y rodela), `sangriento/` (tridente), `blodpum/` (frascos de sangre), `portaplagas/` (incensario, en un caballo negro) y `barco-querberos/` (con calavera y cuernos);
+    - Sevix, extraterrestres: `sixseven/` (espada de energía y escudo), `punta-asteroidal/` (lanza con un asteroide), `orbital/` (pistola de rayos y dos esferas que giran), `ocno/` (en un platillo) y `barco-sevix/` (con una aleta en lugar de vela);
+    - y el `pistolero/` de los Sergones (sombrero y pistola, con fogonazo y humo al disparar).
 - Para un modelo low poly nuevo: `docs/artistas/plantilla-low-poly.bbmodel` (los colores de la paleta como texturas y una base de 2 x 2 casillas).
 - Edificios de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`: `centro-urbano/`, `casa/`, `almacen/`, `granero/` y `granja/` (16 píxeles = 1 casilla; la bandera, en magenta; la granja no tiene).
 - `muralla/` y `puerta/`: hojas provisionales dibujadas por código (`python3 tools/art/make_walls.py`, en `sprites/`): un bloque de piedra de una casilla con una banda del color de equipo; la puerta, con su hueco y una bandera. Se pueden retocar a mano o cambiar por las de un modelo.

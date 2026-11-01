@@ -78,6 +78,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] IA básica con dificultades (fácil, normal y difícil: economía, casas, granjas, cuartel, edades, ejército, ataques y defensa; la dificultad se elige en el menú de escaramuza o con `?ia=`)
 - [x] Bandos: hasta ocho, con aliados que no se atacan, ven lo mismo, pasan por sus puertas y ganan juntos (mapa v7, partida v21)
 - [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo), con sus héroes, su arte y la IA jugando con cualquier raza (la IA ya juega con cualquiera: sus tropas, sus héroes, sus habilidades y el Sacrificio; falta el arte)
+  - [x] Arte de las tropas: las cinco de los Lohloboh y el Pistolero (modelos por código, editables en Blockbench)
 - [ ] Murallas (edificio de verdad y decoración), mascotas y decoraciones en el editor, y el trigger "cambiar de bando" (hecho el trigger: las unidades, y si se quiere los edificios, de un jugador pasan a otro, por tipo y región; y las murallas como edificio: se ponen tramo a tramo con dos clics o toques, los aldeanos las hacen una detrás de otra, y la puerta deja pasar a las tropas de su dueño. Dibujo provisional hasta su modelo)
 - [x] Efectos de sonido y música básicos, con volumen (sintetizados con Web Audio desde `src/data/sounds.json` y `src/data/music.json`, sin archivos; volumen general, de efectos y de música en el menú)
 - [x] Menú de escaramuza contra la IA, con victoria y derrota (Valle, Prueba o un mapa aleatorio del generador con tamaño y semilla; rival fácil, normal, difícil o nadie; se gana por conquista)
@@ -119,6 +120,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 8: Razas 3 y 4 y campaña
 - [ ] Razas 3 y 4 por datos y arte: Querberos (cultistas del infierno) y Sevix (extraterrestres)
+  - [x] Arte de las tropas: las cinco de los Querberos y las cinco de los Sevix
 - [ ] Equilibrio de las 4 razas
 - [x] Editor de campaña: el editor preparado para las misiones de una campaña (elegir la campaña al abrir, misión N de M con anterior y siguiente, misiones nuevas con enemigo de la IA, bases, recursos y objetivo) y zonas prefabricadas de un clic (bases, campamento, bosques, oro, bayas, animales y peces)
 - [x] Crear campañas más claro: el diálogo de campañas va por pasos numerados, con una guía de cómo se hace, cada misión con lo que tiene (tamaño, objetivos y su texto) y botones para añadir la abierta, hacer una nueva en blanco o añadir una guardada, y para abrir cualquiera en el editor
