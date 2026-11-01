@@ -1,0 +1,25 @@
+{
+  "id": "gominolo",
+  "name": "Gominolo",
+  "type": "unit",
+  "source": {
+    "kind": "procedural",
+    "model": "gominolo"
+  },
+  "cell": [120, 120],
+  "anchor": [0.5, 0.9],
+  "animations": {
+    "andar": {
+      "frames": 8,
+      "fps": 10
+    },
+    "reposo": {
+      "frames": 4,
+      "fps": 4
+    },
+    "atacar": {
+      "frames": 8,
+      "fps": 8
+    }
+  }
+}

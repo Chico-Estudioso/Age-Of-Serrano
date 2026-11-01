@@ -1,0 +1,25 @@
+{
+  "id": "layahyah",
+  "name": "LaYahYah",
+  "type": "unit",
+  "source": {
+    "kind": "procedural",
+    "model": "layahyah"
+  },
+  "cell": [120, 120],
+  "anchor": [0.5, 0.9],
+  "animations": {
+    "andar": {
+      "frames": 8,
+      "fps": 10
+    },
+    "reposo": {
+      "frames": 4,
+      "fps": 4
+    },
+    "atacar": {
+      "frames": 8,
+      "fps": 8
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "trofollo",
+  "name": "Trofollo",
+  "type": "unit",
+  "source": {
+    "kind": "procedural",
+    "model": "trofollo"
+  },
+  "cell": [140, 140],
+  "anchor": [0.5, 0.9],
+  "animations": {
+    "andar": {
+      "frames": 8,
+      "fps": 10
+    },
+    "reposo": {
+      "frames": 4,
+      "fps": 4
+    },
+    "atacar": {
+      "frames": 8,
+      "fps": 8
+    }
+  }
+}

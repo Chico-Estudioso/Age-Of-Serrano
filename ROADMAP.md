@@ -79,6 +79,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Bandos: hasta ocho, con aliados que no se atacan, ven lo mismo, pasan por sus puertas y ganan juntos (mapa v7, partida v21)
 - [ ] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo), con sus héroes, su arte y la IA jugando con cualquier raza (la IA ya juega con cualquiera: sus tropas, sus héroes, sus habilidades y el Sacrificio; falta el arte)
   - [x] Arte de las tropas: las cinco de los Lohloboh y el Pistolero (modelos por código, editables en Blockbench)
+  - [x] Arte de los héroes: los cuatro de cada raza, a su tamaño, y Milo
 - [ ] Murallas (edificio de verdad y decoración), mascotas y decoraciones en el editor, y el trigger "cambiar de bando" (hecho el trigger: las unidades, y si se quiere los edificios, de un jugador pasan a otro, por tipo y región; y las murallas como edificio: se ponen tramo a tramo con dos clics o toques, los aldeanos las hacen una detrás de otra, y la puerta deja pasar a las tropas de su dueño. Dibujo provisional hasta su modelo)
 - [x] Efectos de sonido y música básicos, con volumen (sintetizados con Web Audio desde `src/data/sounds.json` y `src/data/music.json`, sin archivos; volumen general, de efectos y de música en el menú)
 - [x] Menú de escaramuza contra la IA, con victoria y derrota (Valle, Prueba o un mapa aleatorio del generador con tamaño y semilla; rival fácil, normal, difícil o nadie; se gana por conquista)
