@@ -3,6 +3,7 @@ import { browserStorage, loadVolumes, saveVolumes, sliderGain } from '../audio/v
 import { AUDIO } from '../data/audio';
 import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
 import {
+  CHARACTERS,
   findCharacter,
   mediaPaths,
   type Portrait,
@@ -58,6 +59,7 @@ import { hudModel } from './hud-model';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
 import { standIns } from './cinematic';
 import { CinematicPlayer } from './cinematic-player';
+import { spritesFor } from './sprites';
 import { campaignUrl, loadProgress, markWon, missionLabel, saveProgress } from './campaign';
 import { exportSave, parseSaveFile, saveFileName } from './save-file';
 import { loadSettings, saveSettings } from './settings';
@@ -206,21 +208,21 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     stress > 0 || new URLSearchParams(location.search).has('debug'),
   );
 
-  const spriteIds = [
-    ...new Set(
-      [
-        ...Object.values(CATALOG.units),
-        ...Object.values(CATALOG.buildings),
-        ...Object.values(CATALOG.nodes),
-      ].map((k) => k.sprite),
-    ),
-  ];
+  // Solo los dibujos que puede necesitar esta partida (los de las razas que juegan…);
+  // si sale otro, se carga al verlo por primera vez.
   const sheets: Record<string, Spritesheet> = {};
-  for (const id of spriteIds) {
+  const loadSheet = async (id: string): Promise<void> => {
     const sheet = await Assets.load<Spritesheet>(`art/${id}.json`);
     sheet.textureSource.scaleMode = 'nearest';
     sheets[id] = sheet;
-  }
+  };
+  const requested = new Set<string>();
+  const requestSheet = (id: string): void => {
+    if (sheets[id] || requested.has(id)) return;
+    requested.add(id);
+    loadSheet(id).catch(() => requested.delete(id));
+  };
+  for (const id of spritesFor(created, CATALOG, CHARACTERS)) await loadSheet(id);
 
   const looks: Record<string, TerrainLook> = Object.fromEntries(
     Object.values(CATALOG.terrains).map((t) => [
@@ -256,7 +258,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // El escudo de las razas que lo llevan (los Sevix), debajo de la barra de vida.
   const shieldOf = (unit: Unit): number => shieldMax(session.world, rules, unit);
   const units = new UnitsView(
-    { sheets, spriteOf, colorOf, hpOf, metalOf, scaleOf, shieldOf },
+    { sheets, spriteOf, colorOf, hpOf, metalOf, scaleOf, shieldOf, request: requestSheet },
     objects,
   );
   const structures = new StructuresView({ sheets, spriteOf, colorOf }, objects);
@@ -326,6 +328,11 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     if (!portraits.has(key)) {
       const spriteId = spriteOf[kind] ?? kind;
       const sheet = sheets[spriteId];
+      // Sin su dibujo cargado todavía: se pide y se pinta la próxima vez.
+      if (!sheet) {
+        requestSheet(spriteId);
+        return null;
+      }
       let url: string | null = null;
       if (sheet) {
         const sprite = new LayeredSprite(sheet, spriteId, color);
@@ -481,7 +488,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     return spritePortrait(p.unit, teamColor[p.team] ?? '#ffffff');
   };
   // Cinemáticas: con la partida parada; sus actores van en la capa de las unidades.
-  const cinematicActors = new CinematicActors(objects, sheets, spriteOf, teamColor);
+  const cinematicActors = new CinematicActors(objects, sheets, spriteOf, teamColor, requestSheet);
   /** Las tropas que hacen los actores de la cinemática de ahora: no se dibujan mientras dura. */
   let offstage: ReadonlySet<number> | undefined;
   const cinematics = new CinematicPlayer(

@@ -1,0 +1,19 @@
+{
+  "id": "orbital",
+  "name": "Orbital",
+  "type": "unit",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/orbital.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "orbital"
+  },
+  "cell": [96, 96],
+  "anchor": [0.5, 0.9],
+  "animations": {
+    "andar": { "frames": 8, "fps": 10 },
+    "reposo": { "frames": 4, "fps": 4 },
+    "atacar": { "frames": 8, "fps": 8 }
+  }
+}

@@ -894,3 +894,8 @@ MODELS = {
     "berry_bush": berry_bush,
     "meat": meat,
 }
+
+# Las tropas de las otras razas y el Pistolero, en su propio archivo (al final: usan lo de arriba).
+import race_models  # noqa: E402
+
+MODELS.update(race_models.MODELS)

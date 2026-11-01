@@ -87,5 +87,6 @@ describe('comprobaciones de las hojas', () => {
     const warnings: string[] = [];
     packAll(process.cwd(), mkdtempSync(join(tmpdir(), 'atlas-')), (w) => warnings.push(w));
     expect(warnings).toEqual([]);
-  });
+    // Empaqueta todo el arte del juego: tarda unos segundos.
+  }, 60_000);
 });

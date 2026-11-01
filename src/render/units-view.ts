@@ -26,6 +26,8 @@ export interface UnitLooks {
   metalOf?: (owner: number, kind: string) => string | null;
   /** El escudo entero de una unidad (0 si no tiene: solo las razas con escudos). */
   shieldOf?: (unit: Unit) => number;
+  /** Pide un dibujo que aún no está cargado (la unidad sale cuando llegue). */
+  request?: (spriteId: string) => void;
 }
 
 const RING_COLOR = 0xf1e6c4;
@@ -101,7 +103,10 @@ export class UnitsView {
       if (!entry) {
         const spriteId = this.looks.spriteOf[unit.kind] ?? unit.kind;
         const sheet = this.looks.sheets[spriteId];
-        if (!sheet) continue;
+        if (!sheet) {
+          this.looks.request?.(spriteId);
+          continue;
+        }
         const size = this.looks.scaleOf?.[unit.kind] ?? 1;
         const sprite = new LayeredSprite(
           sheet,

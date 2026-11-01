@@ -105,7 +105,7 @@
     "speed": 1.1,
     "sight": 7,
     "radius": 0.28,
-    "sprite": "arquero",
+    "sprite": "pistolero",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "madera": 35,
@@ -263,7 +263,7 @@
     "speed": 1.2,
     "sight": 5,
     "radius": 0.3,
-    "sprite": "soldado",
+    "sprite": "can",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "comida": 60,
@@ -296,7 +296,7 @@
     "speed": 1.1,
     "sight": 5,
     "radius": 0.3,
-    "sprite": "lancero",
+    "sprite": "colmillo-alto",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "comida": 50,
@@ -329,7 +329,7 @@
     "speed": 1.1,
     "sight": 7,
     "radius": 0.28,
-    "sprite": "arquero",
+    "sprite": "colmillar",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "madera": 35,
@@ -362,7 +362,7 @@
     "speed": 2,
     "sight": 6,
     "radius": 0.45,
-    "sprite": "jinete",
+    "sprite": "jinete-de-caos",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "comida": 70,
@@ -396,7 +396,7 @@
     "speed": 1.5,
     "sight": 7,
     "radius": 0.55,
-    "sprite": "galera",
+    "sprite": "barco-lohloboh",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "madera": 90,
@@ -430,7 +430,7 @@
     "speed": 1.2,
     "sight": 5,
     "radius": 0.3,
-    "sprite": "soldado",
+    "sprite": "acolito-despertado",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "comida": 60,
@@ -463,7 +463,7 @@
     "speed": 1.1,
     "sight": 5,
     "radius": 0.3,
-    "sprite": "lancero",
+    "sprite": "sangriento",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "comida": 50,
@@ -496,7 +496,7 @@
     "speed": 1.1,
     "sight": 7,
     "radius": 0.28,
-    "sprite": "arquero",
+    "sprite": "blodpum",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "madera": 35,
@@ -529,7 +529,7 @@
     "speed": 2,
     "sight": 6,
     "radius": 0.45,
-    "sprite": "jinete",
+    "sprite": "portaplagas",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "comida": 70,
@@ -563,7 +563,7 @@
     "speed": 1.5,
     "sight": 7,
     "radius": 0.55,
-    "sprite": "galera",
+    "sprite": "barco-querberos",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "madera": 90,
@@ -597,7 +597,7 @@
     "speed": 1.2,
     "sight": 5,
     "radius": 0.3,
-    "sprite": "soldado",
+    "sprite": "sixseven",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "comida": 60,
@@ -630,7 +630,7 @@
     "speed": 1.1,
     "sight": 5,
     "radius": 0.3,
-    "sprite": "lancero",
+    "sprite": "punta-asteroidal",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "comida": 50,
@@ -663,7 +663,7 @@
     "speed": 1.1,
     "sight": 7,
     "radius": 0.28,
-    "sprite": "arquero",
+    "sprite": "orbital",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "madera": 35,
@@ -696,7 +696,7 @@
     "speed": 2,
     "sight": 6,
     "radius": 0.45,
-    "sprite": "jinete",
+    "sprite": "ocno",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "comida": 70,
@@ -730,7 +730,7 @@
     "speed": 1.5,
     "sight": 7,
     "radius": 0.55,
-    "sprite": "galera",
+    "sprite": "barco-sevix",
     "commands": ["atacar-mover", "parar"],
     "cost": {
       "madera": 90,

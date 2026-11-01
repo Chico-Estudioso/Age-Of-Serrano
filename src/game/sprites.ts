@@ -1,0 +1,51 @@
+import type { Catalog } from '../data/catalog';
+import type { World } from '../sim/world';
+
+/**
+ * Los dibujos (ids de sprite) que puede necesitar una partida, para cargar solo
+ * esos al empezar: cada atlas ocupa memoria de la tarjeta gráfica, y en el iPad
+ * no caben los de todas las razas a la vez.
+ *
+ * - Todos los edificios y recursos.
+ * - Las unidades sin raza (el aldeano, los animales…) y las de las razas de los
+ *   jugadores, con los compañeros de sus héroes (Milo).
+ * - Las que ya hay en el mundo, las que crean sus triggers, los actores de sus
+ *   cinemáticas y los retratos de unidad de sus personajes (y de los del juego).
+ *
+ * Si aun así sale alguna que no está (un mapa raro), la partida la carga al
+ * verla por primera vez.
+ */
+export function spritesFor(
+  world: World,
+  catalog: Catalog,
+  gameCharacters: readonly { portrait: unknown }[] = [],
+): string[] {
+  const races = new Set(world.players.map((p) => p.race));
+  const kinds = new Set<string>();
+  for (const unit of Object.values(catalog.units)) {
+    if (!unit.race || races.has(unit.race)) {
+      kinds.add(unit.id);
+      if (unit.companion) kinds.add(unit.companion);
+    }
+  }
+  for (const unit of world.units) kinds.add(unit.kind);
+  const script = world.script;
+  for (const trigger of script?.triggers ?? []) {
+    for (const action of trigger.actions) if (action.type === 'spawn') kinds.add(action.kind);
+  }
+  for (const cinematic of script?.cinematics ?? []) {
+    for (const actor of cinematic.actors) kinds.add(actor.kind);
+  }
+  for (const character of [...(script?.characters ?? []), ...gameCharacters]) {
+    const portrait = character.portrait as { unit?: string } | null;
+    if (portrait && typeof portrait.unit === 'string') kinds.add(portrait.unit);
+  }
+  const sprites = new Set<string>();
+  for (const kind of kinds) {
+    const unit = catalog.units[kind];
+    if (unit) sprites.add(unit.sprite);
+  }
+  for (const b of Object.values(catalog.buildings)) sprites.add(b.sprite);
+  for (const n of Object.values(catalog.nodes)) sprites.add(n.sprite);
+  return [...sprites].sort();
+}
