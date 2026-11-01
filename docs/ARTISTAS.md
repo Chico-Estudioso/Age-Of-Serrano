@@ -200,7 +200,7 @@ La muralla y su puerta ocupan **una casilla** (64 x 64 píxeles de Blockbench) y
   "name": "Muralla",
   "type": "building",
   "source": { "kind": "gltf", "file": "modelo/muralla.gltf", "scale": 0.25, "rotation": 180 },
-  "cell": [96, 112],
+  "cell": [104, 112],
   "anchor": [0.5, 0.75],
   "directions": ["S"],
   "fixedFacing": 0,
@@ -208,7 +208,7 @@ La muralla y su puerta ocupan **una casilla** (64 x 64 píxeles de Blockbench) y
 }
 ```
 
-Ahora mismo se ven con un dibujo provisional hecho por código (`art/muralla/sprites/` y `art/puerta/sprites/`). Cuando haya modelo, borra esas carpetas `sprites/`: si no, mandan sobre el render del modelo.
+Ya tienen modelo (`art/muralla/modelo/` y `art/puerta/modelo/`), hecho así: se puede retocar en Blockbench o cambiar por uno nuevo con la misma ficha. Si pones hojas a mano en una carpeta `sprites/`, mandan sobre el render del modelo.
 
 ## Camino 3: pintar la skin de un edificio de cajas
 
@@ -270,13 +270,12 @@ Si hay un recurso nuevo, su icono se llama como el id del recurso (`src/data/res
 
 ## Lo que falta por dibujar
 
-**Ya hechos** (modelos por código, editables en Blockbench como los demás): las tropas de los Lohloboh, los Querberos y los Sevix, el Pistolero, los 16 héroes y Milo, cada uno en `art/<id>/modelo/`. Se pueden retocar igual que cualquier otro modelo low poly. Los héroes están hechos a su tamaño (un 25 % más grandes que una tropa; Trofollo y el Yeti, un 45 %).
+**Ya hechos** (modelos por código, editables en Blockbench como los demás): las tropas de los Lohloboh, los Querberos y los Sevix, el Pistolero, los 16 héroes, Milo, la muralla y la puerta, cada uno en `art/<id>/modelo/`. Se pueden retocar igual que cualquier otro modelo low poly. Los héroes están hechos a su tamaño (un 25 % más grandes que una tropa; Trofollo y el Yeti, un 45 %).
 
 Todo esto ya funciona en el juego, pero con el dibujo de otra cosa. Los nombres, lo que hace cada uno y su aspecto están en [`docs/RACES_DESIGN.md`](RACES_DESIGN.md).
 
 | Qué | Cuántos | Ahora se ve con | Cómo hacerlo |
 |---|---|---|---|
-| Muralla y puerta de muralla | 2 | Un dibujo provisional hecho por código | [Una muralla o una puerta](#una-muralla-o-una-puerta) |
 | Mascotas que pasean (apartado 6) | 5 más | Aún no están en el juego | Como Milo: andar y reposo |
 | Decoraciones (apartado 7) | Muchas, pequeñas | Aún no están en el juego | Modelos sin animación (`quieto`), de una casilla o menos casi todas |
 

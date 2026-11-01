@@ -895,9 +895,11 @@ MODELS = {
     "meat": meat,
 }
 
-# Las tropas de las otras razas, el Pistolero, los héroes y Milo, en sus archivos (al final: usan lo de arriba).
+# Las tropas de las otras razas, el Pistolero, los héroes, Milo y las murallas, en sus archivos (al final: usan lo de arriba).
 import hero_models  # noqa: E402
 import race_models  # noqa: E402
+import wall_models  # noqa: E402
 
 MODELS.update(race_models.MODELS)
 MODELS.update(hero_models.MODELS)
+MODELS.update(wall_models.MODELS)
