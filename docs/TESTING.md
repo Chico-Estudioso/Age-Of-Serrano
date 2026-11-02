@@ -46,6 +46,38 @@ La emulación de WebKit no sustituye a un iPad real.
 | Búsqueda de caminos por tick | 4000 casillas expandidas (unos 1,2 ms); lo que no cabe espera al tick siguiente | `PATH_BUDGET_PER_TICK` en `src/sim/movement.ts`; la cola no debe crecer (`tests/stress.test.ts`) |
 | FPS con 300 unidades | Objetivo 60, mínimo 30 | A mano en el iPad con `?estres=300` (panel de depuración) |
 
+## Auditoría para la 1.0 (2026-11-02)
+
+Repaso de tests, rendimiento, guardado y licencias antes de cerrar la 1.0.
+
+**Tests y CI.**
+- Desde el 1 de noviembre CI vuelve a tener minutos y se ejecuta entero (unos 25 minutos, sobre todo los e2e, en un solo proceso).
+- Tres e2e fallaban siempre en CI desde la #97 y se arreglaron en la #103:
+  - la muralla en WebKit buscaba su botón antes de que la botonera fuera la de los aldeanos;
+  - dos pruebas largas del editor pasaban de los 30 s.
+- Uno de la campaña fallaba a veces en el perfil táctil: era un fallo de verdad del juego (saltar la cinemática con el dedo pulsaba el botón de la victoria) y se arregló en la #102.
+- Las máquinas de CI van del simple al doble de lentas de una vez a otra (la misma tanda: 14 o 25 minutos). Por eso cada prueba tiene ahora 60 s en CI (30 en local); las esperas de cada comprobación no cambian (#102).
+- Ninguna prueba se ha saltado ni quitado para que pase.
+- En local, `tests/stress.test.ts` puede pasarse de su presupuesto si se ejecuta a la vez que todo lo demás; solo pasa ahí, y en CI y solo pasa siempre.
+
+**Rendimiento.**
+- Empezar una partida pasaba de 5 s en el perfil del iPad porque los dibujos se cargaban de uno en uno. Ahora se cargan a la vez: 1,5 s con dos razas (#101).
+- El terreno nuevo (#104) gasta unos 14 MB de tarjeta gráfica en el mapa aleatorio de 192 x 192 (3,6 MB en Valle) y se construye en unos 80 ms al empezar.
+- Los FPS y la memoria en el iPad real siguen en la lista de lo pendiente de validar.
+
+**Guardado.**
+- Todas las versiones de partida guardada, de la 1 a la 21, tienen su conversión a la 22.
+- Hay tests de la carga desde 14 de esas versiones. La de la 1, la más vieja, se añadió en esta auditoría: una unidad que iba de camino lo vuelve a pedir y llega.
+- Al guardar se pide al navegador que no borre las partidas (`navigator.storage.persist()`).
+- El archivo exportado se comprueba al importarlo (formato, versión, que esté entero).
+
+**Licencias.**
+- Todo lo que va dentro del juego tiene licencias que lo permiten:
+  - las dependencias de producción (`pixi.js`, `zod`, `@firebase/app` y `@firebase/auth`, y lo que traen) son MIT, ISC, Apache-2.0, BSD y 0BSD;
+  - la letra Cinzel es OFL;
+  - el resto del arte es propio, hecho por script o a mano.
+- En `CREDITS.md` faltaban los modelos de las últimas PR (tropas de las otras razas, héroes, Milo, murallas y mascotas), los retratos de las razas y el terreno: ya están.
+
 ## Panel de depuración y modo de estrés
 
 - `?debug` en la URL (o la tecla F3) muestra FPS, coste medio del tick, número de unidades, unidades esperando su camino y número de tick.

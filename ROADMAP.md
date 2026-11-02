@@ -134,7 +134,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Modo aldea, mercado de abastecimiento, respeto persistente
 
 ## Fase 10: Endurecimiento para 1.0
-- [ ] Auditoría de tests, rendimiento, guardado, licencias
+- [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
 - [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos
 - [ ] Lanzamiento 1.0 (después: solo corrección de errores)
 

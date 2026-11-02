@@ -72,6 +72,38 @@ describe('guardar y cargar el estado', () => {
     expect(() => restoreWorld({ ...snapshot, version: 999 })).toThrow(/más nueva/);
   });
 
+  it('una partida de la versión 1 (la más vieja) se carga: quien iba a algún sitio pide su camino', () => {
+    const world = newWorld();
+    step(world, RULES, [{ type: 'move', player: 1, units: [1], x: 15.5, y: 15.5 }]);
+    const now = serializeWorld(world).world as unknown as Record<string, unknown>;
+    const v1 = {
+      format: 'age-of-serrano/partida',
+      version: 1,
+      world: {
+        ...now,
+        pathQueue: undefined,
+        players: world.players.map(({ id, name, team }) => ({ id, name, team })),
+        units: (now.units as Record<string, unknown>[]).map((unit) => {
+          const old: Record<string, unknown> = {
+            ...unit,
+            target: unit.id === 1 ? { x: 15.5, y: 15.5 } : null,
+          };
+          delete old.path;
+          delete old.stall;
+          delete old.retries;
+          return old;
+        }),
+      },
+    } as unknown as WorldSnapshot;
+    const restored = restoreWorld(v1);
+    expect(restored.units.every((u) => Array.isArray(u.path))).toBe(true);
+    expect(restored.pathQueue).toEqual([{ units: [1], x: 15.5, y: 15.5, formed: true }]);
+    // Y la partida sigue: llega a donde iba.
+    for (let k = 0; k < 20 * 20; k++) step(restored, RULES, []);
+    const walker = restored.units.find((u) => u.id === 1)!;
+    expect(Math.abs(walker.x - 15.5) + Math.abs(walker.y - 15.5)).toBeLessThan(1);
+  });
+
   it('una partida de la versión 2 se carga con los recursos a cero', () => {
     const world = newWorld();
     const v2 = {
