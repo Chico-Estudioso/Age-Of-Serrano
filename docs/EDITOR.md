@@ -85,7 +85,8 @@ En **"Qué poner"** se elige:
 
 - **Objeto:** unidades (soldado, aldeano, barcos…), animales (ciervo, cabra), edificios (centro urbano, casa, cuartel…) y recursos (árbol, mina de oro, bayas, peces…).
 - **Cuántas:** las unidades que se ponen de un clic (hasta 50), en formación alrededor del ratón.
-- **Dueño:** uno de los jugadores o la **Naturaleza**. Solo los animales pueden ser de la naturaleza (los salvajes y el ganado que aún no es de nadie); los edificios y las demás unidades son de un jugador. Los recursos no son de nadie.
+- **Dueño:** uno de los jugadores o la **Naturaleza**. Solo los animales (los salvajes y el ganado que aún no es de nadie) y las mascotas pueden ser de la naturaleza; los edificios y las demás unidades son de un jugador. Los recursos no son de nadie.
+- **Mascotas:** Karuna (pastor alemán), Nero (gato negro), Gansito (ganso), Tritonman (un tritón que va de pie) y ChicoPercebe (un percebe que va dando saltos), en la lista de "Objeto". Con dueño **Naturaleza** pasean solas por los alrededores; no se cazan, no se pueden atacar y no cuentan para ganar o perder. Milo no está aquí: sale con Durotan.
 
 Mientras se pone o se mueve algo, se ve en transparente encima del mapa con sus casillas en **verde** si cabe ahí o en **rojo** si no. No se puede poner nada donde el juego no lo aceptaría:
 

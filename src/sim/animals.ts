@@ -16,14 +16,17 @@ export const HERD_RADIUS = 2;
 const HERD_EVERY = 10;
 
 /**
- * Animales: el ganado engorda; los salvajes que no son de nadie dan vueltas; y
- * el ganado pasa a ser del jugador que tenga unidades cerca (si su dueño no
- * tiene ninguna cerca, se lo puede quedar otro, como en Age of Mythology).
+ * Animales y mascotas: el ganado engorda; los salvajes y las mascotas que no
+ * son de nadie dan vueltas; y el ganado pasa a ser del jugador que tenga
+ * unidades cerca (si su dueño no tiene ninguna cerca, se lo puede quedar otro,
+ * como en Age of Mythology).
  */
 export function updateAnimals(world: World, rules: Rules): void {
   const herdNow = world.tick % HERD_EVERY === 0;
   for (const unit of world.units) {
-    const animal = rules.units[unit.kind]?.animal;
+    const type = rules.units[unit.kind];
+    if (type?.pet && unit.owner === 0 && !unit.target) wander(world, rules, unit);
+    const animal = type?.animal;
     if (!animal) continue;
     if (animal.fattenPerMinute) {
       const max = animal.maxFood ?? Infinity;

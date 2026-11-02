@@ -162,6 +162,11 @@ export const UnitTypeSchema = z.object({
   companion: z.string().min(1).optional(),
   /** Tipo de unidad a la que sigue (la mascota de un héroe); sin él, se va. */
   follows: z.string().min(1).optional(),
+  /**
+   * Mascota que pasea (Karuna, Nero…): sin dueño da vueltas por los alrededores. Como
+   * no tiene vida, no se puede atacar ni cuenta para la partida, y no se caza.
+   */
+  pet: z.boolean().default(false),
   /** Lo que se agranda su dibujo (los héroes, para que se distingan). */
   scale: z.number().min(0.5).max(3).default(1),
   /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
@@ -985,6 +990,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.hero ? { hero: true } : {}),
           ...(u.companion ? { companion: u.companion } : {}),
           ...(u.follows ? { follows: u.follows } : {}),
+          ...(u.pet ? { pet: true } : {}),
           ...(u.abilities.length > 0 ? { abilities: u.abilities.map(abilityRules) } : {}),
         },
       ]),

@@ -1,5 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
 
+/**
+ * El editor carga todos los dibujos del juego (unos 12 MB) antes de enseñar el mapa; en un
+ * navegador sin caché y con otros tests a la vez tarda más de los 5 s por defecto.
+ */
+const EDITOR_LOAD = { timeout: 20_000 };
+
 /** Abre una copia de un mapa del juego y la guarda como mapa propio. */
 async function saveGameMap(page: Page, name: string) {
   await page.locator('.editor-menu summary').click();
@@ -29,7 +35,7 @@ test.describe('campañas en el editor', () => {
     // Larga: dos mapas, el paquete, jugarla y otro navegador.
     test.slow();
     await page.goto('/?editor');
-    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304');
+    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304', EDITOR_LOAD);
     await saveGameMap(page, 'Misión de ejemplo');
     await saveGameMap(page, 'Prueba');
 
@@ -78,7 +84,7 @@ test.describe('campañas en el editor', () => {
     const other = await browser.newContext({ viewport: page.viewportSize()! });
     const fresh = await other.newPage();
     await fresh.goto('/?editor');
-    await expect(fresh.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304');
+    await expect(fresh.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304', EDITOR_LOAD);
     const imported = await openCampaigns(fresh);
     await imported.getByLabel('Paquete de campaña').setInputFiles({
       name: 'mi-campana.zip',
@@ -101,7 +107,7 @@ test.describe('campañas en el editor', () => {
   }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
     await page.goto('/?editor');
-    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304');
+    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304', EDITOR_LOAD);
     const dialog = await openCampaigns(page);
     // Sin campañas, la guía de cómo se hace está abierta.
     await expect(dialog.getByText('¿Cómo se hace una campaña?')).toBeVisible();
@@ -208,7 +214,7 @@ test.describe('campañas en el editor', () => {
   }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
     await page.goto('/?editor');
-    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304');
+    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304', EDITOR_LOAD);
     // Un mapa con una derrota y sin ningún objetivo: así el juego no lo acepta como misión.
     await page.locator('.editor-bar').getByLabel('Nombre').fill('Vacío');
     await page.keyboard.press('Enter');

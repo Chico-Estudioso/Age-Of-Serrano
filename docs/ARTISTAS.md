@@ -270,13 +270,12 @@ Si hay un recurso nuevo, su icono se llama como el id del recurso (`src/data/res
 
 ## Lo que falta por dibujar
 
-**Ya hechos** (modelos por código, editables en Blockbench como los demás): las tropas de los Lohloboh, los Querberos y los Sevix, el Pistolero, los 16 héroes, Milo, la muralla y la puerta, cada uno en `art/<id>/modelo/`. Se pueden retocar igual que cualquier otro modelo low poly. Los héroes están hechos a su tamaño (un 25 % más grandes que una tropa; Trofollo y el Yeti, un 45 %).
+**Ya hechos** (modelos por código, editables en Blockbench como los demás): las tropas de los Lohloboh, los Querberos y los Sevix, el Pistolero, los 16 héroes, Milo, las otras cinco mascotas, la muralla y la puerta, cada uno en `art/<id>/modelo/`. Se pueden retocar igual que cualquier otro modelo low poly. Los héroes están hechos a su tamaño (un 25 % más grandes que una tropa; Trofollo y el Yeti, un 45 %).
 
 Todo esto ya funciona en el juego, pero con el dibujo de otra cosa. Los nombres, lo que hace cada uno y su aspecto están en [`docs/RACES_DESIGN.md`](RACES_DESIGN.md).
 
 | Qué | Cuántos | Ahora se ve con | Cómo hacerlo |
 |---|---|---|---|
-| Mascotas que pasean (apartado 6) | 5 más | Aún no están en el juego | Como Milo: andar y reposo |
 | Decoraciones (apartado 7) | Muchas, pequeñas | Aún no están en el juego | Modelos sin animación (`quieto`), de una casilla o menos casi todas |
 
 - La carpeta de cada uno se llama como su id en el juego (`src/data/units.json`): `can`, `colmillo-alto`, `durotan`, `milo`…
