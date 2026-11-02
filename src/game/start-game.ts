@@ -46,6 +46,7 @@ import { GameOver } from '../ui/game-over';
 import { MissionBrief, type MissionBriefing } from '../ui/mission-brief';
 import { Notice } from '../ui/notice';
 import { DialogBox } from '../ui/dialog-box';
+import { topMessages } from '../ui/top-messages';
 import { saveTextFile } from '../ui/download';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
@@ -432,6 +433,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   );
   host.dataset.paused = 'false';
   // Final de la partida: se mira cada poco; al ganar o perder, pausa y su pantalla.
+  // Después del menú, que vacía su contenedor al hacerse.
+  const messages = topMessages(byIdOrThrow('menu'));
+  hud.placeHint(messages.center);
   const gameOver = new GameOver(byIdOrThrow('menu'), {
     onContinue: () => {
       session.paused = menu.isOpen;
@@ -458,13 +462,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   });
   let outcomeShown = false;
   // Misión: avisos al cumplir un objetivo y, en una partida nueva, su pantalla al empezar.
-  const notice = new Notice(byIdOrThrow('menu'));
+  const notice = new Notice(messages.center);
   let noticed = session.world.mission?.done.length ?? 0;
   // Triggers: sus mensajes y los objetivos que enseñan, también como avisos.
   let messagesSeen = session.world.script?.messages.length ?? 0;
   // Y sus diálogos, arriba a la izquierda, con la voz si está grabada.
   let voiceVolume = sliderGain(volumes.general) * sliderGain(volumes.effects);
-  const dialogBox = new DialogBox(byIdOrThrow('menu'), () => voiceVolume, readingTime);
+  const dialogBox = new DialogBox(messages.root, () => voiceVolume, readingTime);
   let saidSeen = session.world.script?.said.length ?? 0;
   // Las voces y retratos de las misiones importadas en paquete (o subidos en
   // el editor) están en el navegador; los demás, en public/.

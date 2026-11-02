@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="72" viewBox="0 0 64 72">
+  <!-- Escudo de la botonera sin órdenes: madera oscura con marco de oro y una gema roja, como los marcos. -->
+  <defs>
+    <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6e08f"/>
+      <stop offset=".45" stop-color="#c9a032"/>
+      <stop offset="1" stop-color="#6e4f14"/>
+    </linearGradient>
+    <radialGradient id="gema" cx=".4" cy=".35" r=".75">
+      <stop offset="0" stop-color="#ff9a7a"/>
+      <stop offset=".5" stop-color="#b3261b"/>
+      <stop offset="1" stop-color="#4a0a06"/>
+    </radialGradient>
+  </defs>
+  <path d="M32 2L60 10V34C60 52 47 63 32 70C17 63 4 52 4 34V10Z" fill="#140d05"/>
+  <path d="M32 4L58 11.5V34C58 50.5 46 60.5 32 67C18 60.5 6 50.5 6 34V11.5Z" fill="url(#oro)"/>
+  <path d="M32 9L53 15V34C53 47.5 43.5 56 32 61.5C20.5 56 11 47.5 11 34V15Z" fill="#241b12"/>
+  <path d="M32 13L49 18V34C49 45.5 41 53 32 57.5C23 53 15 45.5 15 34V18Z" fill="none" stroke="#6e4f14" stroke-width="1"/>
+  <path d="M32 21L42 35L32 49L22 35Z" fill="url(#gema)" stroke="#f6e08f" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M32 24L27 31" stroke="#ffe2d0" stroke-width="1.5" stroke-linecap="round" opacity=".7"/>
+</svg>

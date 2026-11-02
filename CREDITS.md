@@ -15,7 +15,7 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Edificios de cajas (centro urbano, casa, almacén, granero, granja) | `tools/art/templates.py`, skins en `art/<id>/modelo/skin.png` | Sprites de los edificios |
 | Paleta "Serrano 32" | `tools/art/palette.json` | Todos los sprites |
 | Modelos low poly (aldeano, soldado, lancero, arquero, jinete, ciervo, cabra, árbol, mina, bayas, carne, barco pesquero, galera, muelle, cuartel y peces) | `tools/art/models.py`, editables en `art/<id>/modelo/` | Sprites de unidades, animales y recursos |
-| Marco, filete y textura de los paneles | `src/ui/theme/frame.svg`, `divider.svg` y `grain.svg` | Interfaz |
+| Marco, filete, textura de los paneles y escudo de la botonera | `src/ui/theme/frame.svg`, `divider.svg`, `grain.svg` y `emblem.svg` | Interfaz |
 | Fondo de la portada | `tools/make-title-art.mjs` (genera `src/ui/theme/portada.svg`) | Portada |
 | Efectos de sonido y música | Sintetizados en el navegador desde `src/data/sounds.json` y `src/data/music.json` (sin archivos de audio) | Todo el sonido de la partida |
 

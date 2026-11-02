@@ -6,6 +6,24 @@ async function press(button: Locator) {
 }
 
 /** Da recursos al jugador 1 en la partida guardada (para cumplir un objetivo sin jugar). */
+/**
+ * Dónde queda, respecto al diálogo, la columna de los avisos y las instrucciones de arriba:
+ * al lado (a su derecha) o debajo. Se mide de una vez, sin esperar a que salga un aviso
+ * (cada uno dura 4 segundos).
+ */
+function topLayout(page: Page) {
+  return page.evaluate(() => {
+    const dialog = document.querySelector('.dialog-box')!.getBoundingClientRect();
+    const center = document.querySelector('.top-center')!.getBoundingClientRect();
+    return {
+      dialogShown: dialog.width > 0,
+      beside: center.left >= dialog.right,
+      below: center.top >= dialog.bottom,
+      noticeInside: document.querySelector('.top-center .notice') !== null,
+    };
+  });
+}
+
 async function giveGold(page: Page, amount: number) {
   await page.evaluate(async (gold) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -71,6 +89,17 @@ test.describe('misiones', () => {
     const dialog = page.getByRole('log', { name: 'Diálogo' });
     await expect(dialog).toContainText('Narrador');
     await expect(dialog).toContainText('Este valle es tuyo');
+    // El aviso y el diálogo no se tapan: los avisos van al lado del diálogo si caben (en
+    // horizontal) y, si no (en vertical), debajo.
+    expect(await topLayout(page)).toMatchObject({
+      dialogShown: true,
+      beside: true,
+      noticeInside: true,
+    });
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: size.height, height: size.width });
+    expect(await topLayout(page)).toMatchObject({ dialogShown: true, below: true });
+    await page.setViewportSize(size);
     await press(dialog);
     await expect(dialog).toContainText('Construye un cuartel');
     await expect(game).toHaveAttribute('data-dialogs', '2');
