@@ -560,6 +560,9 @@ test.describe('paquete de misión', () => {
     browser,
   }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    // Larga: el editor en dos navegadores (cada uno carga todos los dibujos) y la partida; en CI
+    // pasa de 30 s.
+    test.slow();
     await page.goto('/?editor');
     const editor = page.locator('#editor');
     await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
