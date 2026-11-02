@@ -13,7 +13,7 @@
 Hay dos pasos, y el segundo no necesita Python:
 
 1. **Render** (solo cuando cambia un modelo): de `art/<id>/` a las hojas de sprites `art/<id>/render/<animación>-<dirección>.png`. Necesita Python 3.13 y los paquetes de `tools/art/requirements.txt` (`bpy` es Blender como módulo de Python; no hace falta instalar Blender aparte). También funciona en las sesiones de Claude en la nube: se instala con `pip` (unos 400 MB) y da los mismos dibujos (comprobado con la cabra: ni un píxel distinto).
-2. **Empaquetado** (automático): de las hojas a los atlas del juego `public/art/<id>.png` + `.json`. Lo hace `npm run art` (`tools/art/pack.ts`, en Node) y se ejecuta solo antes de `npm run dev` y de `npm run build`, también al publicar. Los atlas no se guardan en git.
+2. **Empaquetado** (automático): de las hojas a los atlas del juego `public/art/<id>.png` + `.json`. Lo hace `npm run art` (`tools/art/pack.ts`, en Node) y se ejecuta solo antes de `npm run dev` y de `npm run build`, también al publicar. Los atlas no se guardan en git. De paso hace los retratos de las razas para los menús (`public/art/razas/<raza>.png`): el primer fotograma de reposo mirando al sur de la unidad que dice `portrait` en `src/data/races.json`, recortado y con el color del equipo en oro.
 
 ```bash
 python -m venv .venv-art

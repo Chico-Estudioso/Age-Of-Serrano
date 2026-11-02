@@ -222,7 +222,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     requested.add(id);
     loadSheet(id).catch(() => requested.delete(id));
   };
-  for (const id of spritesFor(created, CATALOG, CHARACTERS)) await loadSheet(id);
+  // A la vez y no uno detrás de otro: son unos cuarenta y en fila tardaban segundos.
+  await Promise.all(spritesFor(created, CATALOG, CHARACTERS).map(loadSheet));
 
   const looks: Record<string, TerrainLook> = Object.fromEntries(
     Object.values(CATALOG.terrains).map((t) => [

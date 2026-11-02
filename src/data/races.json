@@ -3,6 +3,7 @@
     "id": "sergones",
     "name": "Sergones",
     "description": "Humanos",
+    "portrait": "soldado",
     "traits": [
       {
         "name": "Oficio",
@@ -37,6 +38,7 @@
     "id": "lohloboh",
     "name": "Lohloboh",
     "description": "Hombres lobo",
+    "portrait": "can",
     "traits": [
       {
         "name": "Manada",
@@ -68,6 +70,7 @@
     "id": "querberos",
     "name": "Querberos",
     "description": "Cultistas del infierno",
+    "portrait": "acolito-despertado",
     "traits": [
       {
         "name": "Cosecha de almas",
@@ -116,6 +119,7 @@
     "id": "sevix",
     "name": "Sevix",
     "description": "Extraterrestres",
+    "portrait": "sixseven",
     "traits": [
       {
         "name": "Escudos",

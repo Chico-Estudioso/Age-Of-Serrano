@@ -399,6 +399,18 @@ describe('catálogo', () => {
     expect(units({ race: 'elfos' })).toThrow(/raza que no existe: elfos/);
   });
 
+  it('el retrato de cada raza en los menús es el dibujo de una de sus tropas', () => {
+    expect(CATALOG.races.map((r) => [r.id, r.portrait])).toEqual([
+      ['sergones', 'soldado'],
+      ['lohloboh', 'can'],
+      ['querberos', 'acolito-despertado'],
+      ['sevix', 'sixseven'],
+    ]);
+    for (const race of CATALOG.races) expect(CATALOG.units[race.portrait!]?.race).toBe(race.id);
+    const races = CATALOG.races.map((r, k) => (k === 0 ? { ...r, portrait: 'grifo' } : r));
+    expect(() => buildCatalog({ races })).toThrow(/retrato de la raza sergones .*: grifo/);
+  });
+
   it('cada raza tiene dos características: una desde el principio y otra desde la Etapa Serrana', () => {
     expect(CATALOG.races.map((r) => r.traits.map((t) => [t.name, t.age ?? '']))).toEqual([
       [

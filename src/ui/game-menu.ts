@@ -149,20 +149,16 @@ export class GameMenu {
     words.textContent =
       'Un dedo mueve la cámara (la caja de selección: mantener pulsado y arrastrar)';
     scheme.append(check, words);
-    this.dialog.append(
-      title,
-      actions,
-      this.status,
-      this.goals,
-      sound,
-      sliders,
-      controls,
-      scheme,
-      heading,
-      this.saves,
-      this.empty,
-      backup,
-    );
+    // En pantallas anchas, en dos columnas: la partida (seguir, guardar, objetivos y
+    // partidas guardadas) y los ajustes (sonido y controles).
+    const game = element('div', 'menu-column');
+    game.append(actions, this.status, this.goals, heading, this.saves, this.empty, backup);
+    const settings = element('div', 'menu-column');
+    settings.append(sound, sliders, controls, scheme);
+    const columns = element('div', 'menu-columns');
+    columns.append(game, settings);
+    this.dialog.classList.add('game-menu');
+    this.dialog.append(title, columns);
     // Esc cierra el diálogo por su cuenta; venga de donde venga, la partida sigue.
     this.dialog.addEventListener('close', () => {
       this.confirming = null;
