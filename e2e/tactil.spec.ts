@@ -119,9 +119,14 @@ test.describe('táctil', () => {
     page,
   }) => {
     await startGame(page);
+    // Sin nada elegido, la botonera dice qué hacer en lugar de enseñar huecos vacíos.
+    const idle = page.locator('.hud-idle');
+    await expect(idle).toBeVisible();
+    await expect(idle).toHaveText('Elige una unidad o un edificio para darle órdenes');
     const center = await screenOf(page, 4.5, 9.5, 1);
     await tapAt(page, center.x, center.y - 20);
     await expect(page.getByRole('region', { name: 'Selección' })).toContainText('Centro urbano');
+    await expect(idle).toBeHidden();
     const overlaps = () =>
       page.evaluate(() => {
         const panels = [

@@ -29,6 +29,7 @@ export class Hud {
   private readonly resources: HTMLElement;
   private readonly selection: HTMLElement;
   private readonly hint: HTMLElement;
+  private readonly grid: HTMLElement;
   private readonly buttons: HTMLButtonElement[] = [];
   private shown = { resources: '', selection: '', commands: '', hint: '' };
   private commands: (CommandView | null)[] = [];
@@ -48,6 +49,7 @@ export class Hud {
     this.hint.setAttribute('role', 'status');
     this.hint.hidden = true;
     const grid = element('div', 'hud-commands');
+    this.grid = grid;
     grid.setAttribute('role', 'toolbar');
     grid.setAttribute('aria-label', 'Órdenes');
     for (let slot = 0; slot < 12; slot++) {
@@ -63,12 +65,22 @@ export class Hud {
       this.buttons.push(button);
       grid.append(button);
     }
+    // Sin nada elegido, en lugar de doce huecos vacíos: un escudo y qué hacer.
+    const idle = element('p', 'hud-idle');
+    idle.setAttribute('aria-hidden', 'true');
+    idle.textContent = 'Elige una unidad o un edificio para darle órdenes';
+    grid.append(idle);
     root.append(this.resources, this.selection, this.hint, grid);
     // Con el dedo, mantener pulsado enseña la ayuda (lo que cuesta, por qué no se puede…).
     const help = new TouchHelp();
     help.watch(this.resources);
     help.watch(this.selection);
     help.watch(grid);
+  }
+
+  /** Lleva las instrucciones al colocar un edificio a otro sitio (con los avisos de arriba). */
+  placeHint(host: HTMLElement): void {
+    host.append(this.hint);
   }
 
   set visible(value: boolean) {
@@ -103,6 +115,10 @@ export class Hud {
       this.commands = model.commands;
       this.renderCommands(model.commands);
     }
+    this.grid.classList.toggle(
+      'hud-commands-idle',
+      model.selection.type === 'none' && model.commands.every((c) => !c),
+    );
   }
 
   /** Instrucciones de arriba mientras se coloca un edificio, con el motivo si no se puede ahí. */

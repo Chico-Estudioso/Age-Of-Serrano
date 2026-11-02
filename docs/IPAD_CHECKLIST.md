@@ -87,6 +87,13 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
   - los paneles, el menú y los diálogos tienen el marco de oro con una gema roja en cada esquina y la textura de madera;
   - los títulos y los botones grandes salen con la letra Cinzel (mayúsculas con remates), no con la serif de siempre;
   - "Toca para empezar" brilla despacio, sin tirones.
+- [ ] **Menús**, en horizontal y en vertical:
+  - Escaramuza: en horizontal, dos columnas (mapa y rival a la izquierda, razas a la derecha) que caben sin desplazar; en vertical, una columna que se desplaza con el dedo;
+  - cada raza tiene su retrato en oro; tocar en cualquier parte de su tarjeta (también sobre el retrato) la elige;
+  - "Empezar" y "Cancelar" siempre a la vista abajo;
+  - el menú de la partida (Menú) sale en dos columnas en horizontal;
+  - ningún diálogo deja ver la portada o la partida a través.
+- [ ] **Botonera sin nada elegido:** al empezar una partida, en lugar de huecos vacíos sale un escudo con "Elige una unidad o un edificio para darle órdenes". Al tocar una unidad o un edificio salen sus botones; al elegir un enemigo o un animal, los huecos de siempre.
 
 ## 5. Rendimiento y memoria
 
@@ -122,8 +129,9 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
   - se ve el subtítulo.
 - [ ] Un toque salta la cinemática. La cámara vuelve a donde estaba y la partida sigue.
 - [ ] Los diálogos salen con su retrato y su texto, y se pasan tocando la caja. Si la línea tiene voz grabada, suena (con el volumen general y el de los efectos).
+- [ ] Al empezar la misión, el diálogo del narrador (arriba a la izquierda) y el aviso "Explora el valle" no se tapan: en horizontal, uno al lado del otro; en vertical, el aviso debajo del diálogo. Lo mismo al colocar un edificio con un diálogo en pantalla: las instrucciones van al lado (o debajo).
 - [ ] Al ganar sale su cinemática y después "¡Victoria!".
-- [ ] Campaña → Campaña de ejemplo: solo se puede jugar "La llegada". Ganarla (llevar a alguien al claro) da "Siguiente misión", que lleva a "Toca para empezar la misión 2".
+- [ ] Campaña → Campaña de ejemplo: solo se puede jugar "La llegada". Ganarla (llevar a alguien al claro) da su cinemática; saltarla con un toque deja ver "¡Victoria!" (ese toque **no** pulsa "Siguiente misión"). "Siguiente misión" lleva a "Toca para empezar la misión 2".
 - [ ] Cerrar el juego del todo y abrirlo: en Campaña, "La llegada" sigue ganada y "El cuartel" abierta.
 
 ## 8. Actualizaciones

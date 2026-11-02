@@ -6,6 +6,17 @@ async function press(button: Locator) {
 }
 
 /** Da recursos al jugador 1 en la partida guardada (para cumplir un objetivo sin jugar). */
+/** Si dos cajas de la pantalla se pisan. */
+async function overlap(a: Locator, b: Locator): Promise<boolean> {
+  const [ra, rb] = [(await a.boundingBox())!, (await b.boundingBox())!];
+  return !(
+    ra.x + ra.width <= rb.x ||
+    rb.x + rb.width <= ra.x ||
+    ra.y + ra.height <= rb.y ||
+    rb.y + rb.height <= ra.y
+  );
+}
+
 async function giveGold(page: Page, amount: number) {
   await page.evaluate(async (gold) => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -71,6 +82,13 @@ test.describe('misiones', () => {
     const dialog = page.getByRole('log', { name: 'Diálogo' });
     await expect(dialog).toContainText('Narrador');
     await expect(dialog).toContainText('Este valle es tuyo');
+    // El aviso y el diálogo no se tapan: al lado si caben y, si no, uno debajo del otro.
+    const notice = page.getByRole('status').filter({ hasText: 'Explora el valle' });
+    expect(await overlap(notice, dialog)).toBe(false);
+    const size = page.viewportSize()!;
+    await page.setViewportSize({ width: size.height, height: size.width });
+    expect(await overlap(notice, dialog)).toBe(false);
+    await page.setViewportSize(size);
     await press(dialog);
     await expect(dialog).toContainText('Construye un cuartel');
     await expect(game).toHaveAttribute('data-dialogs', '2');
