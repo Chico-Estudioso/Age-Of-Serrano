@@ -135,7 +135,7 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 10: Endurecimiento para 1.0
 - [ ] Auditoría de tests, rendimiento, guardado, licencias
-- [ ] Documentación de usuario en español
+- [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos
 - [ ] Lanzamiento 1.0 (después: solo corrección de errores)
 
 ## Fase 11: Estética de toda la aplicación
