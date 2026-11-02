@@ -56,6 +56,7 @@ Repaso de tests, rendimiento, guardado y licencias antes de cerrar la 1.0.
   - la muralla en WebKit buscaba su botón antes de que la botonera fuera la de los aldeanos;
   - dos pruebas largas del editor pasaban de los 30 s.
 - Uno de la campaña fallaba a veces en el perfil táctil: era un fallo de verdad del juego (saltar la cinemática con el dedo pulsaba el botón de la victoria) y se arregló en la #102.
+- Las máquinas de CI van del simple al doble de lentas de una vez a otra (la misma tanda: 14 o 25 minutos). Por eso cada prueba tiene ahora 60 s en CI (30 en local); las esperas de cada comprobación no cambian (#102).
 - Ninguna prueba se ha saltado ni quitado para que pase.
 - En local, `tests/stress.test.ts` puede pasarse de su presupuesto si se ejecuta a la vez que todo lo demás; solo pasa ahí, y en CI y solo pasa siempre.
 

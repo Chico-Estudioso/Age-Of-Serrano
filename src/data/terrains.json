@@ -6,7 +6,8 @@
     "color": "#4a7f3a",
     "land": true,
     "water": false,
-    "buildable": true
+    "buildable": true,
+    "detail": "matas"
   },
   {
     "id": "tierra",
@@ -15,7 +16,8 @@
     "color": "#8a5a35",
     "land": true,
     "water": false,
-    "buildable": true
+    "buildable": true,
+    "detail": "piedras"
   },
   {
     "id": "arena",
@@ -24,7 +26,8 @@
     "color": "#d4a86a",
     "land": true,
     "water": false,
-    "buildable": true
+    "buildable": true,
+    "detail": "piedras"
   },
   {
     "id": "roca",
@@ -33,7 +36,8 @@
     "color": "#737a8c",
     "land": false,
     "water": false,
-    "buildable": false
+    "buildable": false,
+    "detail": "grietas"
   },
   {
     "id": "somera",
@@ -42,7 +46,8 @@
     "color": "#4a7fb5",
     "land": true,
     "water": true,
-    "buildable": false
+    "buildable": false,
+    "detail": "olas"
   },
   {
     "id": "profunda",
@@ -51,6 +56,7 @@
     "color": "#2c4f7c",
     "land": false,
     "water": true,
-    "buildable": false
+    "buildable": false,
+    "detail": "olas"
   }
 ]

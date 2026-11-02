@@ -81,7 +81,10 @@ export class CinematicPlayer {
     this.fade = document.createElement('div');
     this.fade.className = 'cinematic-fade';
     this.overlay.append(this.fade, top, bottom);
-    this.overlay.addEventListener('pointerdown', (e) => {
+    // Se salta al soltar (click) y no al apoyar el dedo: si no, el clic de ese mismo toque
+    // caía en lo que sale debajo al acabar (el «Siguiente misión» de la victoria).
+    this.overlay.addEventListener('pointerdown', (e) => e.preventDefault());
+    this.overlay.addEventListener('click', (e) => {
       e.preventDefault();
       this.skip();
     });

@@ -135,15 +135,15 @@ Siempre debe haber algo jugable desplegado.
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
-- [ ] Documentación de usuario en español
+- [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos
 - [ ] Lanzamiento 1.0 (después: solo corrección de errores)
 
 ## Fase 11: Estética de toda la aplicación
 Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema de UIS GUIS Y demás (y si eso algún modelo de personajes)". Los modelos que faltaban ya están (tropas de las otras razas, héroes, Milo, murallas y mascotas).
 
 - [x] Menús: los diálogos dejan de transparentar lo de detrás; la escaramuza y la pausa, en dos columnas que caben en la pantalla del iPad sin desplazar, con Empezar y Cancelar siempre a la vista; cada raza, en una tarjeta con su retrato (el dibujo de su infantería, hecho al publicar)
-- [ ] HUD: el aviso de objetivos no tapa el cuadro de diálogo y el panel de selección vacío deja de ser una rejilla vacía
-- [ ] Terreno: cada casilla con su variación de color, transiciones suaves entre terrenos y detalles
+- [x] HUD: los diálogos, los avisos y las instrucciones al colocar van en una pila arriba y ya no se tapan (al lado si caben; en vertical, uno debajo del otro); sin nada elegido, la botonera enseña un escudo y qué hacer en lugar de doce huecos vacíos
+- [x] Terreno: cada casilla con su tono (manchas de varias casillas más claras o más secas y un poco de grano), paso suave entre terrenos (un camino ya no es una escalera de rombos, la orilla se funde con el agua) y detalles en algunas casillas: matas y flores en la hierba, piedrecitas en la tierra y la arena, grietas en la roca y ondas en el agua
 
 ## Cuentas
 - [x] Inicio de sesión con Google (Firebase Authentication) y editor de niveles solo para la cuenta del autor (en `localhost`, para todos)
@@ -170,7 +170,10 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Murallas con el dedo: tocar dos veces donde empieza y dos donde acaba pone los tramos, y el fantasma con las casillas de cada tramo se ve bien
 - [ ] Iniciar sesión con Google en el iPad (en Safari y en la app instalada): sale la ventana de Google, se vuelve con la sesión hecha y sigue al cerrar la app
 - [ ] Mapas grandes: una partida en un mapa aleatorio enorme (192) y otra en uno de 256 hecho en el editor van a 30 FPS o más, también moviendo la cámara
+- [ ] Terreno nuevo en Safari: los caminos y las orillas se ven con el paso suave, las matas y las piedrecitas no parpadean al mover la cámara, el borde de la niebla sigue siendo un degradado y una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Interfaz medieval en Safari: marcos, textura de los paneles, letras Cinzel (también sin conexión) y el brillo de "Toca para empezar" sin tirones
+- [ ] Arriba en la partida (misión de ejemplo): el diálogo del narrador y el aviso "Explora el valle" no se tapan, en horizontal al lado y en vertical uno debajo del otro; sin nada elegido, la botonera enseña el escudo y "Elige una unidad o un edificio para darle órdenes"
+- [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 

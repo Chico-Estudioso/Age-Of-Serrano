@@ -8,14 +8,39 @@ export const CHUNK_SIZE = 32;
 const LEVEL_IN_TILES = 0.31;
 /** Dirección hacia el sol: arriba a la izquierda de la pantalla y por encima. */
 const LIGHT = normalize([-0.55, -0.25, 0.8]);
+/** Vértices del suelo de cada casilla: cuatro triángulos alrededor de su centro. */
+export const GROUND_VERTICES = 12;
+/** Casillas que mide de media una mancha de color (hierba más clara o más seca…). */
+const PATCH_TILES = 5;
+/** Hacia dónde tiran las manchas claras de la tierra firme: un poco más cálidas, más secas. */
+const WARM: Rgb = [0.03, 0.015, -0.025];
 
 export type Rgb = readonly [number, number, number];
+
+/** Detalles pequeños que salen en algunas casillas de un terreno. */
+export type TerrainDetail = 'matas' | 'piedras' | 'grietas' | 'olas';
 
 export interface TerrainLook {
   /** Color base (0-1). */
   color: Rgb;
   /** El agua no se sombrea por pendiente. */
   water: boolean;
+  /** Matas, piedras… en algunas casillas; sin él, ninguno. */
+  detail?: TerrainDetail;
+}
+
+/** Cómo se ve un terreno de los datos (src/data/terrains.json). */
+export function terrainLook(terrain: {
+  color: string;
+  land: boolean;
+  water: boolean;
+  detail?: TerrainDetail | undefined;
+}): TerrainLook {
+  return {
+    color: hexToRgb(terrain.color),
+    water: terrain.water && !terrain.land,
+    ...(terrain.detail ? { detail: terrain.detail } : {}),
+  };
 }
 
 export interface TerrainGeometryData {
@@ -23,14 +48,22 @@ export interface TerrainGeometryData {
   positions: Float32Array;
   /** r, g, b por vértice (0-1), sin niebla. */
   colors: Float32Array;
-  /** Esquina de la rejilla (i, j) de cada vértice, para aplicar la niebla. */
+  /**
+   * De dónde toma la niebla cada vértice: la esquina (i, j) de la rejilla o, si
+   * `tile` lo dice, la casilla (i, j).
+   */
   corners: Uint16Array;
+  /** 1 si el vértice toma la niebla de su casilla (el centro y los detalles); 0 si de una esquina. */
+  tile: Uint8Array;
   indices: Uint16Array;
 }
 
 /**
- * Construye los triángulos de un trozo de terreno: dos por casilla, con la
- * altura de cada esquina y un tono plano por triángulo según su pendiente.
+ * Construye los triángulos de un trozo de terreno. Cada casilla son cuatro
+ * triángulos alrededor de su centro, con un tono plano cada uno según su
+ * pendiente. El centro lleva el color de la casilla y cada esquina la mezcla de
+ * las casillas que la comparten: entre dos terrenos el paso es suave, pero un
+ * camino de una casilla sigue viéndose. Encima, sus detalles (matas, piedras…).
  */
 export function buildTerrainChunk(
   map: MapState,
@@ -42,14 +75,14 @@ export function buildTerrainChunk(
   const i1 = Math.min(i0 + size, map.width);
   const j1 = Math.min(j0 + size, map.height);
   const tiles = Math.max(0, i1 - i0) * Math.max(0, j1 - j0);
-  const positions = new Float32Array(tiles * 6 * 2);
-  const colors = new Float32Array(tiles * 6 * 3);
-  const cornerIds = new Uint16Array(tiles * 6 * 2);
-  let v = 0;
+  const ground = new MeshBuilder(tiles * GROUND_VERTICES);
+  const details = new MeshBuilder(tiles * 4);
+  const palette = new TileColors(map, looks, i0 - 1, j0 - 1, i1, j1);
 
   for (let j = j0; j < j1; j++) {
     for (let i = i0; i < i1; i++) {
-      const look = looks[tileAt(map, i, j)] ?? { color: [1, 0, 1], water: false };
+      const look = lookAt(map, looks, i, j);
+      const own = palette.at(i, j);
       // Esquinas: arriba (i, j), derecha (i+1, j), abajo (i+1, j+1), izquierda (i, j+1).
       const corners: Corner[] = [
         [i, j, vertexHeight(map, i, j)],
@@ -57,39 +90,26 @@ export function buildTerrainChunk(
         [i + 1, j + 1, vertexHeight(map, i + 1, j + 1)],
         [i, j + 1, vertexHeight(map, i, j + 1)],
       ];
-      const [a, b, c, d] = corners as [Corner, Corner, Corner, Corner];
-      // Se corta por la diagonal más llana para que la casilla no se doble de forma rara.
-      const triangles: [Corner, Corner, Corner][] =
-        Math.abs(a[2] - c[2]) <= Math.abs(b[2] - d[2])
-          ? [
-              [a, b, c],
-              [a, c, d],
-            ]
-          : [
-              [a, b, d],
-              [b, c, d],
-            ];
-      const variation = 1 + ((hash(i, j) & 3) - 1.5) * 0.015;
-      for (const tri of triangles) {
-        const shade = (look.water ? 1 : shadeOf(tri)) * variation;
-        for (const [x, y, h] of tri) {
-          const p = mapToWorld(x, y, h);
-          positions[v * 2] = p.x;
-          positions[v * 2 + 1] = p.y;
-          cornerIds[v * 2] = x;
-          cornerIds[v * 2 + 1] = y;
-          colors[v * 3] = Math.min(1, look.color[0] * shade);
-          colors[v * 3 + 1] = Math.min(1, look.color[1] * shade);
-          colors[v * 3 + 2] = Math.min(1, look.color[2] * shade);
-          v++;
-        }
+      const mixed = corners.map(([ci, cj]) => palette.corner(ci, cj));
+      const middle: Corner = [i + 0.5, j + 0.5, corners.reduce((sum, c) => sum + c[2], 0) / 4];
+      let shadeSum = 0;
+      for (let k = 0; k < 4; k++) {
+        const a = corners[k]!;
+        const b = corners[(k + 1) % 4]!;
+        const shade = look.water ? 1 : shadeOf([middle, a, b]);
+        shadeSum += shade;
+        ground.vertex(middle, own, shade, i, j, true);
+        ground.vertex(a, mixed[k]!, shade, a[0], a[1], false);
+        ground.vertex(b, mixed[(k + 1) % 4]!, shade, b[0], b[1], false);
+      }
+      if (look.detail) {
+        addDetails(details, look.detail, own, shadeSum / 4, i, j, corners);
       }
     }
   }
 
-  const indices = new Uint16Array(v);
-  for (let k = 0; k < v; k++) indices[k] = k;
-  return { positions, colors, corners: cornerIds, indices };
+  // Los detalles, después de todo el suelo del trozo: que ninguna casilla los tape.
+  return ground.concat(details);
 }
 
 /** Brillo según la visibilidad: oculto, explorado, visible. */
@@ -119,10 +139,30 @@ export function fogAtCorner(
   return count === 0 ? 0 : sum / count;
 }
 
-type Corner = [number, number, number];
+/**
+ * Brillo de la niebla en el centro de la casilla (i, j) (y en sus detalles): la
+ * media de sus cuatro esquinas, el mismo degradado suave que entre ellas.
+ */
+export function fogAtTile(
+  levels: Uint8Array,
+  width: number,
+  height: number,
+  i: number,
+  j: number,
+): number {
+  return (
+    (fogAtCorner(levels, width, height, i, j) +
+      fogAtCorner(levels, width, height, i + 1, j) +
+      fogAtCorner(levels, width, height, i, j + 1) +
+      fogAtCorner(levels, width, height, i + 1, j + 1)) /
+    4
+  );
+}
+
+type Corner = readonly [number, number, number];
 
 /** Luz de un triángulo: 1 en llano, más claro de cara al sol, más oscuro de espaldas. */
-export function shadeOf([p0, p1, p2]: [Corner, Corner, Corner]): number {
+export function shadeOf([p0, p1, p2]: readonly [Corner, Corner, Corner]): number {
   const u = [p1[0] - p0[0], p1[1] - p0[1], (p1[2] - p0[2]) * LEVEL_IN_TILES];
   const w = [p2[0] - p0[0], p2[1] - p0[1], (p2[2] - p0[2]) * LEVEL_IN_TILES];
   let n = [
@@ -142,14 +182,318 @@ export function hexToRgb(hex: string): Rgb {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
+/**
+ * Color de la casilla (i, j): el de su terreno con una mancha que abarca varias
+ * casillas (más clara y algo más seca, o más oscura) y un poco de grano propio.
+ * Siempre el mismo para la misma casilla.
+ */
+export function tileColor(look: TerrainLook, i: number, j: number): Rgb {
+  const patch = smoothNoise(i / PATCH_TILES, j / PATCH_TILES) * 2 - 1;
+  const grain = (((hash(i, j, 1) >>> 8) & 255) / 255) * 2 - 1;
+  const bright = 1 + patch * (look.water ? 0.04 : 0.08) + grain * 0.03;
+  const warm = look.water ? 0 : patch;
+  return [
+    clamp(look.color[0] * bright + WARM[0] * warm),
+    clamp(look.color[1] * bright + WARM[1] * warm),
+    clamp(look.color[2] * bright + WARM[2] * warm),
+  ];
+}
+
+const MISSING: TerrainLook = { color: [1, 0, 1], water: false };
+
+function lookAt(
+  map: MapState,
+  looks: Readonly<Record<string, TerrainLook>>,
+  i: number,
+  j: number,
+): TerrainLook {
+  return looks[tileAt(map, i, j)] ?? MISSING;
+}
+
+/** Los colores de las casillas de un trozo y de su borde, calculados una vez. */
+class TileColors {
+  private readonly colors: Float32Array;
+  private readonly width: number;
+
+  constructor(
+    private readonly map: MapState,
+    looks: Readonly<Record<string, TerrainLook>>,
+    private readonly i0: number,
+    private readonly j0: number,
+    i1: number,
+    j1: number,
+  ) {
+    this.width = i1 - i0 + 1;
+    this.colors = new Float32Array(this.width * (j1 - j0 + 1) * 3);
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        if (!this.inside(i, j)) continue;
+        this.colors.set(tileColor(lookAt(map, looks, i, j), i, j), this.index(i, j));
+      }
+    }
+  }
+
+  at(i: number, j: number): Rgb {
+    const k = this.index(i, j);
+    return [this.colors[k]!, this.colors[k + 1]!, this.colors[k + 2]!];
+  }
+
+  /** Mezcla de las casillas (de una a cuatro) que comparten la esquina (ci, cj). */
+  corner(ci: number, cj: number): Rgb {
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    let count = 0;
+    for (let j = cj - 1; j <= cj; j++) {
+      for (let i = ci - 1; i <= ci; i++) {
+        if (!this.inside(i, j)) continue;
+        const k = this.index(i, j);
+        r += this.colors[k]!;
+        g += this.colors[k + 1]!;
+        b += this.colors[k + 2]!;
+        count++;
+      }
+    }
+    return [r / count, g / count, b / count];
+  }
+
+  private inside(i: number, j: number): boolean {
+    return i >= 0 && j >= 0 && i < this.map.width && j < this.map.height;
+  }
+
+  private index(i: number, j: number): number {
+    return ((j - this.j0) * this.width + (i - this.i0)) * 3;
+  }
+}
+
+/**
+ * Va juntando vértices (sin índices compartidos: cada triángulo, su tono plano) en
+ * arrays tipados que crecen al doble si hace falta.
+ */
+class MeshBuilder {
+  private positions: Float32Array;
+  private colors: Float32Array;
+  private corners: Uint16Array;
+  private tile: Uint8Array;
+  private count = 0;
+
+  constructor(capacity: number) {
+    const size = Math.max(16, capacity);
+    this.positions = new Float32Array(size * 2);
+    this.colors = new Float32Array(size * 3);
+    this.corners = new Uint16Array(size * 2);
+    this.tile = new Uint8Array(size);
+  }
+
+  /** Vértice en el punto del mapa (x, y) a altura h, con su color ya sombreado. */
+  vertex(
+    [x, y, h]: Corner,
+    color: Rgb,
+    shade: number,
+    fi: number,
+    fj: number,
+    tile: boolean,
+  ): void {
+    const p = mapToWorld(x, y, h);
+    this.point(p.x, p.y, color, shade, fi, fj, tile);
+  }
+
+  /** Vértice en un punto de mundo ya calculado (para los detalles). */
+  point(
+    wx: number,
+    wy: number,
+    color: Rgb,
+    shade: number,
+    fi: number,
+    fj: number,
+    tile: boolean,
+  ): void {
+    if (this.count === this.tile.length) this.grow();
+    const v = this.count++;
+    this.positions[v * 2] = wx;
+    this.positions[v * 2 + 1] = wy;
+    this.colors[v * 3] = Math.min(1, color[0] * shade);
+    this.colors[v * 3 + 1] = Math.min(1, color[1] * shade);
+    this.colors[v * 3 + 2] = Math.min(1, color[2] * shade);
+    this.corners[v * 2] = fi;
+    this.corners[v * 2 + 1] = fj;
+    this.tile[v] = tile ? 1 : 0;
+  }
+
+  /** Estos vértices y, detrás, los de `other`, ya listos para la malla. */
+  concat(other: MeshBuilder): TerrainGeometryData {
+    const n = this.count;
+    const count = n + other.count;
+    const join = <T extends Float32Array | Uint16Array | Uint8Array>(
+      make: (length: number) => T,
+      a: T,
+      b: T,
+      per: number,
+    ): T => {
+      const out = make(count * per);
+      out.set(a.subarray(0, n * per));
+      out.set(b.subarray(0, other.count * per), n * per);
+      return out;
+    };
+    const indices = new Uint16Array(count);
+    for (let k = 0; k < count; k++) indices[k] = k;
+    return {
+      positions: join((l) => new Float32Array(l), this.positions, other.positions, 2),
+      colors: join((l) => new Float32Array(l), this.colors, other.colors, 3),
+      corners: join((l) => new Uint16Array(l), this.corners, other.corners, 2),
+      tile: join((l) => new Uint8Array(l), this.tile, other.tile, 1),
+      indices,
+    };
+  }
+
+  private grow(): void {
+    const size = this.tile.length * 2;
+    const bigger = <T extends Float32Array | Uint16Array | Uint8Array>(
+      old: T,
+      make: (l: number) => T,
+      per: number,
+    ): T => {
+      const out = make(size * per);
+      out.set(old);
+      return out;
+    };
+    this.positions = bigger(this.positions, (l) => new Float32Array(l), 2);
+    this.colors = bigger(this.colors, (l) => new Float32Array(l), 3);
+    this.corners = bigger(this.corners, (l) => new Uint16Array(l), 2);
+    this.tile = bigger(this.tile, (l) => new Uint8Array(l), 1);
+  }
+}
+
+/** Forma de un detalle: triángulos en píxeles de mundo alrededor de su punto. */
+type Shape = readonly (readonly [number, number])[];
+
+const BLADE_LEFT: Shape = [
+  [-4.5, 0],
+  [-1.5, 0],
+  [-5, -6],
+];
+const BLADE_MIDDLE: Shape = [
+  [-1.5, 0],
+  [1.5, 0],
+  [0.5, -8],
+];
+const BLADE_RIGHT: Shape = [
+  [1.5, 0],
+  [4.5, 0],
+  [5, -6],
+];
+const DIAMOND = (rx: number, ry: number, dx = 0, dy = 0): Shape => [
+  [dx - rx, dy],
+  [dx, dy - ry],
+  [dx + rx, dy],
+  [dx + rx, dy],
+  [dx, dy + ry],
+  [dx - rx, dy],
+];
+const CRACK: Shape = [
+  [-6, -1],
+  [0, 1],
+  [-6, 0],
+  [0, 1],
+  [5, -2],
+  [0, 2],
+];
+const RIPPLE: Shape = [
+  [-5, 0],
+  [0, -1.2],
+  [0, 0],
+  [0, -1.2],
+  [5, 0],
+  [0, 0],
+];
+const PETAL_COLORS: readonly Rgb[] = [
+  [0.95, 0.84, 0.35],
+  [0.93, 0.91, 0.86],
+];
+
+/**
+ * Los detalles de la casilla (i, j), siempre los mismos: matas de hierba (y alguna
+ * flor), piedrecitas, grietas en la roca u ondas en el agua. Solo en algunas casillas.
+ */
+function addDetails(
+  out: MeshBuilder,
+  detail: TerrainDetail,
+  own: Rgb,
+  shade: number,
+  i: number,
+  j: number,
+  corners: readonly Corner[],
+): void {
+  const roll = hash(i, j, 2);
+  const chance = roll & 255;
+  const put = (salt: number, shape: Shape, color: Rgb) => {
+    const spot = hash(i, j, salt);
+    const u = 0.25 + ((spot & 255) / 255) * 0.5;
+    const v = 0.25 + (((spot >>> 8) & 255) / 255) * 0.5;
+    const p = mapToWorld(i + u, j + v, heightIn(corners, u, v));
+    for (const [dx, dy] of shape) out.point(p.x + dx, p.y + dy, color, shade, i, j, true);
+  };
+  const darker = (k: number): Rgb => [own[0] * k, own[1] * k, own[2] * k];
+
+  if (detail === 'matas') {
+    const tuft = (salt: number) => {
+      put(salt, BLADE_LEFT, darker(0.68));
+      put(salt, BLADE_RIGHT, darker(0.68));
+      put(salt, BLADE_MIDDLE, darker(0.82));
+    };
+    if (chance < 90) tuft(3);
+    if (chance < 25) tuft(4);
+    if (((roll >>> 8) & 255) < 18) {
+      put(5, DIAMOND(1.6, 1.2), PETAL_COLORS[(roll >>> 16) & 1]!);
+    }
+  } else if (detail === 'piedras') {
+    const pebble = (salt: number) => {
+      put(salt, DIAMOND(2.6, 1.6), darker(0.72));
+      put(salt, DIAMOND(1.1, 0.7, -0.7, -0.6), darker(1.12));
+    };
+    if (chance < 70) pebble(3);
+    if (chance < 20) pebble(4);
+  } else if (detail === 'grietas') {
+    if (chance < 100) put(3, CRACK, darker(0.62));
+  } else if (chance < 45) {
+    put(3, RIPPLE, darker(1.3));
+  }
+}
+
+/** Altura dentro de la casilla en (u, v), de 0 a 1 desde su esquina de arriba. */
+function heightIn(corners: readonly Corner[], u: number, v: number): number {
+  const [a, b, c, d] = corners.map((corner) => corner[2]) as [number, number, number, number];
+  return a * (1 - u) * (1 - v) + b * u * (1 - v) + c * u * v + d * (1 - u) * v;
+}
+
 function normalize([x, y, z]: [number, number, number]): [number, number, number] {
   const len = Math.sqrt(x * x + y * y + z * z) || 1;
   return [x / len, y / len, z / len];
 }
 
-/** Ruido estable por casilla para que el suelo no sea totalmente liso. */
-function hash(i: number, j: number): number {
-  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263);
+function clamp(value: number): number {
+  return Math.min(1, Math.max(0, value));
+}
+
+/** Ruido suave entre 0 y 1 (de valor, interpolado): manchas que abarcan varias casillas. */
+function smoothNoise(x: number, y: number): number {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const sx = smooth(x - xi);
+  const sy = smooth(y - yi);
+  const at = (i: number, j: number) => (hash(i, j, 0) & 1023) / 1023;
+  const top = at(xi, yi) + (at(xi + 1, yi) - at(xi, yi)) * sx;
+  const bottom = at(xi, yi + 1) + (at(xi + 1, yi + 1) - at(xi, yi + 1)) * sx;
+  return top + (bottom - top) * sy;
+}
+
+function smooth(t: number): number {
+  return t * t * (3 - 2 * t);
+}
+
+/** Ruido estable por casilla (y por uso, con `salt`) para que el suelo no sea liso. */
+function hash(i: number, j: number, salt: number): number {
+  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(salt, 2246822519);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return (h ^ (h >>> 16)) >>> 0;
 }

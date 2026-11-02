@@ -84,7 +84,10 @@ describe('guardar y cargar el estado', () => {
         pathQueue: undefined,
         players: world.players.map(({ id, name, team }) => ({ id, name, team })),
         units: (now.units as Record<string, unknown>[]).map((unit) => {
-          const old = { ...unit, target: unit.id === 1 ? { x: 15.5, y: 15.5 } : null };
+          const old: Record<string, unknown> = {
+            ...unit,
+            target: unit.id === 1 ? { x: 15.5, y: 15.5 } : null,
+          };
           delete old.path;
           delete old.stall;
           delete old.retries;

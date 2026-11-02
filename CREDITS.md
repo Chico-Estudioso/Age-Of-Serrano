@@ -21,7 +21,7 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Mascotas (Karuna, Nero, Gansito, Tritonman y ChicoPercebe) | `tools/art/pet_models.py`, editables en `art/<id>/modelo/` | Sprites de las mascotas |
 | Retratos de las razas | Hechos por `npm run art` (`tools/art/pack.ts`) del dibujo de la tropa de `portrait` | Menú de escaramuza |
 | Terreno (tonos, pasos y detalles) | Geometría hecha en `src/render/terrain-geometry.ts`, sin imágenes | El suelo de la partida y del editor |
-| Marco, filete y textura de los paneles | `src/ui/theme/frame.svg`, `divider.svg` y `grain.svg` | Interfaz |
+| Marco, filete, textura de los paneles y escudo de la botonera | `src/ui/theme/frame.svg`, `divider.svg`, `grain.svg` y `emblem.svg` | Interfaz |
 | Fondo de la portada | `tools/make-title-art.mjs` (genera `src/ui/theme/portada.svg`) | Portada |
 | Efectos de sonido y música | Sintetizados en el navegador desde `src/data/sounds.json` y `src/data/music.json` (sin archivos de audio) | Todo el sonido de la partida |
 

@@ -4,6 +4,8 @@ RTS isométrico clásico para iPad (táctil) y navegador, con editor de niveles 
 
 Jugar: https://age-of-serrano.web.app (en iPad: Safari → Compartir → Añadir a pantalla de inicio).
 
+Cómo se juega: [docs/MANUAL.md](docs/MANUAL.md).
+
 Documentación: CLAUDE.md, ROADMAP.md y la carpeta docs/.
 
 ## Desarrollo

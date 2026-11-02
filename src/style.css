@@ -50,6 +50,7 @@
 .account,
 .dialog-box,
 .notice,
+.hud-hint,
 .touch-help,
 .update,
 .editor-tools,
@@ -497,6 +498,11 @@ body.started .version {
   bottom: auto;
 }
 
+/* Un aviso largo llega hasta ahí: mientras se ve, sin versión (no asoma un trozo). */
+body.started:has(.top-messages .notice:not([hidden])) .version {
+  visibility: hidden;
+}
+
 .offline-ready[hidden],
 body.started .offline-ready {
   display: none;
@@ -760,20 +766,51 @@ body.started .offline-ready {
   letter-spacing: 0.04em;
 }
 
-/* Avisos cortos (objetivo cumplido), arriba en el centro, debajo de la barra de recursos. */
-.notice {
+/* Lo que sale arriba y se va solo (src/ui/top-messages.ts): el diálogo a la izquierda y,
+   en el centro de lo que queda, las instrucciones al colocar y los avisos. En una pila:
+   nunca se tapan. */
+.top-messages {
   position: fixed;
   top: calc(env(safe-area-inset-top) + 64px);
-  left: 50%;
+  right: max(env(safe-area-inset-right), 12px);
+  left: max(env(safe-area-inset-left), 12px);
   z-index: 20;
-  max-width: calc(100vw - 32px);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.top-center {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+/* En vertical (o en una ventana estrecha), al lado del diálogo no cabría: va debajo. */
+@media (max-width: 900px) {
+  .top-messages {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .top-messages .dialog-box {
+    align-self: flex-start;
+  }
+}
+
+/* Avisos cortos (objetivo cumplido). */
+.notice {
+  max-width: min(40rem, 100%);
   padding: 10px 20px;
-  transform: translateX(-50%);
   color: var(--gold-light);
   font-family: var(--display);
   font-weight: 700;
   letter-spacing: 0.03em;
-  pointer-events: none;
+  text-align: center;
 }
 
 .notice[hidden] {
@@ -782,16 +819,15 @@ body.started .offline-ready {
 
 /* Diálogos de los triggers: arriba a la izquierda, debajo de los recursos; la partida sigue. */
 .dialog-box {
-  position: fixed;
-  top: calc(env(safe-area-inset-top) + 64px);
-  left: max(env(safe-area-inset-left), 12px);
-  z-index: 19;
+  order: -1;
   display: flex;
+  flex: none;
   gap: 12px;
   align-items: flex-start;
-  width: min(30rem, calc(100vw - 24px));
+  width: min(30rem, 100%);
   padding: 12px 16px;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .dialog-box[hidden] {
@@ -889,8 +925,7 @@ body.started .offline-ready {
 
 /* Durante una cinemática no se ve la interfaz de la partida. */
 body.in-cinematic .hud,
-body.in-cinematic .dialog-box,
-body.in-cinematic .notice {
+body.in-cinematic .top-messages {
   visibility: hidden;
 }
 
@@ -1126,18 +1161,19 @@ body.in-cinematic .notice {
 
 /* Instrucciones al colocar un edificio: arriba en el centro, debajo de la barra de recursos. */
 .hud-hint {
-  left: 50%;
-  top: calc(max(env(safe-area-inset-top), 8px) + 52px);
-  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   gap: 2px;
   align-items: center;
-  max-width: calc(100vw - 2 * var(--gap));
+  max-width: 100%;
   padding: 6px 14px;
   font-size: 0.95rem;
   text-align: center;
   pointer-events: none;
+}
+
+.hud-hint[hidden] {
+  display: none;
 }
 
 /* Ayuda al mantener pulsado (src/ui/touch-help.ts): encima del botón, sin salirse. */
@@ -1373,6 +1409,42 @@ body.in-cinematic .notice {
 .hud-command-empty {
   border-style: dashed;
   opacity: 0.15 !important;
+}
+
+/* Sin nada elegido: un escudo y qué hacer en lugar de los huecos vacíos. */
+.hud-commands-idle .hud-command-empty {
+  visibility: hidden;
+}
+
+.hud-idle {
+  display: none;
+}
+
+.hud-commands-idle > .hud-idle {
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 18px;
+  color: var(--ink-dim);
+  font-family: var(--display);
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hud-commands-idle > .hud-idle::before {
+  content: '';
+  width: 64px;
+  height: 72px;
+  background: url('./ui/theme/emblem.svg') center / contain no-repeat;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 70%));
+  opacity: 0.85;
 }
 
 .hud-command kbd {
