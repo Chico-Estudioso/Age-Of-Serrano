@@ -1,0 +1,198 @@
+# Manual de Age of Serrano
+
+Cómo se juega, para quien no ha jugado nunca. Los números (costes, vida, edades) son los del juego ahora mismo: salen de `src/data/`.
+
+## 1. Empezar
+
+- **En el iPad:** abre https://age-of-serrano.web.app en Safari, toca **Compartir** y **Añadir a pantalla de inicio**. Desde el icono se abre a pantalla completa y, después de la primera vez, funciona **sin conexión**.
+- **En el ordenador:** abre la misma dirección en Chrome, Edge, Firefox o Safari.
+
+En la portada:
+
+| Botón | Qué hace |
+|---|---|
+| **Toca para empezar** | Una partida rápida en el mapa Valle contra la IA |
+| **Continuar partida** | Sigue la última partida guardada (solo sale si hay alguna) |
+| **Campaña** | Las misiones de la campaña, en orden: ganar una abre la siguiente |
+| **Escaramuza** | Una partida a tu gusto: mapa (o uno aleatorio con su tamaño y semilla), dificultad del rival y la raza de cada uno |
+| **Importar partida…** | Abre una partida exportada en otro aparato |
+| **Iniciar sesión con Google** | Opcional. Solo hace falta para el editor de niveles, que es del autor |
+
+## 2. De qué va
+
+Cada jugador empieza con un **centro urbano**, unos aldeanos y algo de ejército. Los aldeanos recogen recursos y construyen; con los recursos se hacen más aldeanos, edificios, tropas y avances. **Se gana cuando el bando contrario se queda sin unidades ni edificios** (los animales y las mascotas no cuentan). En las misiones de campaña, en cambio, mandan sus **objetivos**: salen al empezar y en el menú de la partida, y un aviso arriba dice cuándo se cumple cada uno.
+
+Puede haber aliados: los del mismo bando no se atacan, ven lo mismo en la niebla y ganan juntos.
+
+## 3. Cómo se mueve todo
+
+Lo básico (la lista completa está en `docs/CONTROLS.md`):
+
+| | En el iPad | Con ratón |
+|---|---|---|
+| Elegir una unidad o un edificio | Tocarlo | Clic |
+| Elegir varias | Arrastrar un dedo por el suelo (caja) | Arrastrar con el botón izquierdo |
+| Todas las de un tipo en pantalla | Doble toque | Doble clic |
+| Mandar (ir, recoger, atacar, construir) | Con algo elegido, tocar el sitio, el recurso o el enemigo | Clic derecho |
+| Mover la cámara | Arrastrar con dos dedos | Llevar el ratón al borde, o flechas |
+| Acercar y alejar | Pellizcar | Rueda |
+| Ver qué hace un botón | Mantenerlo pulsado (al soltar no se pulsa) | Pasar el ratón por encima |
+
+Si prefieres mover la cámara con un dedo: menú de la partida → **Controles** → "Un dedo mueve la cámara" (la caja se hace entonces manteniendo pulsado y arrastrando).
+
+## 4. La pantalla de la partida
+
+- **Arriba a la izquierda:** oro, madera, comida, población (ocupada / máxima) y la edad.
+- **Arriba, debajo de los recursos:** los diálogos de las misiones (un toque pasa a la línea siguiente), los avisos y, al construir, las instrucciones.
+- **Abajo a la derecha, la botonera:** las órdenes de lo que tengas elegido (construir, entrenar, avanzar de edad, habilidades). Con teclado, cada botón tiene su letra (Q W E R, A S D F, Z X C V). Sin nada elegido enseña qué hacer.
+- **Abajo en el centro, el panel de selección:** vida, ataque y armadura de lo elegido; con un grupo, un botón por tipo (tocarlo deja solo ese tipo); con un edificio, su cola (tocar una unidad de la cola la quita y devuelve lo que costó).
+- **Abajo a la izquierda:** el minimapa (tocarlo lleva la cámara allí; mantenerlo pulsado manda lo elegido) y, encima, los botones rápidos:
+  - **1 a 4:** grupos. Mantener pulsado guarda lo elegido; tocar lo vuelve a elegir; dos toques llevan la cámara.
+  - **Ejército:** todas tus tropas, sin los aldeanos.
+  - **Ocioso:** el siguiente aldeano sin trabajo.
+- **Arriba a la derecha, Menú:** pausa la partida. Desde ahí se guarda, se carga, se exporta, se ven los objetivos y se cambian el sonido y los controles.
+
+La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro lo que viste y ya no.
+
+## 5. La economía
+
+**Recursos:** oro, madera y comida. Los consiguen los **aldeanos** (50 de comida, en el centro urbano): llevan 10 de cada vez y los dejan en el edificio más cercano que los acepte.
+
+| De dónde | Recurso | Dónde se deja |
+|---|---|---|
+| Árboles | Madera | Centro urbano o almacén |
+| Mina de oro | Oro | Centro urbano o almacén |
+| Arbustos de bayas | Comida | Centro urbano o granero |
+| Ciervos (se cazan) y cabras (engordan con el tiempo) | Comida (carne) | Centro urbano o granero |
+| Granjas (no se acaban; un granjero en cada una) | Comida | Centro urbano o granero |
+| Peces (con el barco pesquero, desde el muelle) | Comida | Muelle |
+
+**Edificios** (los construyen los aldeanos; cuestan madera):
+
+| Edificio | Coste | Para qué |
+|---|---|---|
+| Centro urbano | — | Aldeanos, héroes y avances de edad; aloja 15 de población; acepta todos los recursos |
+| Casa | 25 | 10 de población más |
+| Almacén | 100 | Dejar madera y oro; mejoras de recolección |
+| Granero | 100 | Dejar comida; mejora de las granjas |
+| Granja | 60 | Comida que no se acaba |
+| Muelle | 100 | En la orilla: barcos pesqueros y de guerra |
+| Cuartel | 150 | Tropas |
+| Muralla y puerta | 4 y 12 cada tramo | Se ponen en fila, de un punto a otro (hasta 30 tramos); la puerta solo deja pasar a los tuyos |
+
+Para construir: elige aldeanos, toca el edificio en la botonera y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
+
+El **punto de reunión** (botón Reunión del edificio): las unidades nuevas van allí y, si es un recurso, se ponen a recogerlo.
+
+## 6. Las edades y las mejoras
+
+Se avanza de edad en el centro urbano. Cada edad abre tropas y mejoras nuevas.
+
+| Edad | Cuesta | Tarda |
+|---|---|---|
+| Pasado Profundo | (se empieza aquí) | — |
+| Nueva Era | 400 de comida | 60 s |
+| Etapa Serrana | 800 de comida y 200 de oro | 90 s |
+| Futuro Arcano | 1000 de comida y 800 de oro | 120 s |
+
+| Mejora | Dónde | Desde | Qué hace |
+|---|---|---|---|
+| Hacha de doble filo, Sierra de arco | Almacén | Nueva Era, Etapa Serrana | Un 15 % más de madera cada una |
+| Pico de minero | Almacén | Nueva Era | Un 15 % más de oro |
+| Arado | Granero | Nueva Era | Las granjas dan un 20 % más |
+| Carretilla | Centro urbano | Nueva Era | Los aldeanos llevan 3 más y van un 10 % más rápido |
+| Equipo de bronce, plata y oro | Cuartel | Nueva Era, Etapa Serrana, Futuro Arcano | Un 10 % más de ataque y algo más de armadura cada uno para la infantería, los de contra caballería y la caballería; sus armas y armaduras cambian de color |
+
+Mantén pulsado (o pasa el ratón por) cada botón para ver lo que cuesta y lo que hace exactamente.
+
+## 7. El ejército
+
+Todas las razas tienen los mismos cinco papeles, y cada uno gana a otro:
+
+- **Contra caballería** gana a la **caballería**.
+- La **caballería** gana a los **de a distancia**.
+- Los **de a distancia** ganan a la **infantería**.
+- El **barco de guerra** domina el agua.
+
+Las tropas se entrenan en el **cuartel**; los barcos, en el **muelle**. La tropa a distancia, la caballería y el barco de guerra piden la Nueva Era.
+
+- **Atacar y mover** (A): van hasta un punto peleando con lo que encuentren.
+- **Parar** (S): dejan lo que estén haciendo.
+- Mandar tropas sobre un enemigo (o un edificio enemigo que ya has visto) es atacarlo.
+
+## 8. Las razas
+
+Cada raza tiene una característica desde el principio y otra desde la **Etapa Serrana**. En la escaramuza se elige la tuya y la del rival; en las misiones la pone el mapa.
+
+| Raza | Desde el principio | Desde la Etapa Serrana |
+|---|---|---|
+| **Sergones** (humanos) | **Oficio:** sus tecnologías y sus avances de edad cuestan la mitad y se investigan el doble de rápido | **Constructores:** sus edificios tienen un 50 % más de vida y sus murallas cuestan la mitad |
+| **Lohloboh** (hombres lobo) | **Manada:** cada unidad pega un 6 % más por cada otra suya a 3 casillas o menos, hasta un 30 % más | **Regeneración:** sus unidades recuperan 1 de vida por segundo si no les pegan en 5 segundos |
+| **Querberos** (cultistas del infierno) | **Cosecha de almas:** cada enemigo que muere a 5 casillas o menos de una de sus unidades les da 3 de oro | **Sacrificio:** un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor |
+| **Sevix** (extraterrestres) | **Escudos:** cada unidad lleva, además de su vida, un escudo del 12 % de ella que se lleva el daño primero y se recarga si no le pegan en 10 segundos | **Teletransporte:** sus cimientos se construyen solos, sin aldeanos, aunque más despacio |
+
+Sus tropas:
+
+| Papel | Sergones | Lohloboh | Querberos | Sevix | Cuesta |
+|---|---|---|---|---|---|
+| Infantería | Soldado | Can | Acólito Despertado | SixSeven | 60 comida, 20 oro |
+| Contra caballería | Lancero | Colmillo Alto | Sangriento | Punta Asteroidal | 50 comida, 25 madera |
+| A distancia | Pistolero | Colmillar | BlodPum | Orbital | 35 madera, 25 oro |
+| Caballería | Jinete | Jinete de Caos | PortaPlagas | OCNO | 70 comida, 50 oro |
+| Barco de guerra | Galera | Barco Lohloboh | Barco Querberos | Barco Sevix | 90 madera, 40 oro |
+
+## 9. Los héroes
+
+Cada raza tiene cuatro. Se entrenan en el centro urbano, en su página (botón **Héroes**), y cuestan 200 de comida y 150 de oro. Son más fuertes que una tropa y solo puedes tener uno de cada a la vez; si muere, se vuelve a entrenar. Las habilidades **activas** son un botón en su botonera (fila de arriba) con su tiempo de recarga; las demás van solas.
+
+| Raza | Héroe | Qué hace |
+|---|---|---|
+| Sergones | **Durotan** | Cada 3 golpes, una patada que empuja. Le sigue su perro **Milo** |
+| Sergones | **Carterista** | Rápido; se cura con lo que quita al pegar |
+| Sergones | **Gominolo** | Dispara de lejos y la bala daña también alrededor |
+| Sergones | **Trofollo** | Mucha vida. **Dar vida:** le pasa 60 de vida a uno de los tuyos y él la recupera poco a poco |
+| Lohloboh | **Titoh** | **Furia roja:** 6 segundos como hombre lobo rojo, con un 50 % más de golpe y un 30 % más rápido |
+| Lohloboh | **RolCa** | **Pizza:** cura 40 de vida a uno de los tuyos |
+| Lohloboh | **Elma** | **Compartir vida:** pasa hasta 25 de su vida a cada uno de los tuyos de alrededor y la recupera rápido |
+| Lohloboh | **Ledal** | Cada 4 golpes, uno en la cabeza que aturde 2 segundos |
+| Querberos | **VINAGRE** | Ataca de lejos. **Escupir vinagre:** un enemigo pierde un 30 % de armadura durante 8 segundos |
+| Querberos | **LaYahYah** | **Canto:** los tuyos de alrededor pegan un 30 % más durante 8 segundos |
+| Querberos | **Optimus Teeth** | **Mordisco:** 45 de daño a un enemigo pegado, y se cura lo que quita |
+| Querberos | **Silvidos del Campanario** | **Silbido:** los enemigos de alrededor huyen 4 segundos |
+| Sevix | **Yeti** | Mucha vida y mucho golpe, pero lento |
+| Sevix | **Perla** | Ataca de lejos. **Curar:** cura 40 de vida a los tuyos de alrededor |
+| Sevix | **TheHitano** | Se cura con lo que quita. **Esconderse:** 5 segundos dentro de un edificio enemigo cercano, donde nadie lo ve ni lo puede atacar |
+| Sevix | **Habitación** | Un 40 % más de daño a los edificios |
+
+## 10. Mascotas y animales
+
+- **Ciervos y cabras:** comida. Los ciervos se cazan; las cabras engordan con el tiempo.
+- **Mascotas** (Karuna, Nero, Gansito, Tritonman y ChicoPercebe): salen en algunos mapas y pasean por ahí. No se cazan, no se pueden atacar y no cuentan para ganar ni perder.
+
+## 11. Guardar, cargar y llevar partidas a otro aparato
+
+- **Menú → Guardar partida.** Las partidas se guardan en el propio aparato (en ese navegador o en la app del icono).
+- **Continuar partida** en la portada sigue la última; en el menú están todas, para **Cargar**, **Exportar** (un archivo) o **Borrar**.
+- **Importar partida…** (en la portada o en el menú) abre una exportada, por ejemplo para pasarla del ordenador al iPad.
+- Una partida de campaña guardada sigue siendo de su campaña: si la pierdes, **Reintentar** empieza esa misión otra vez.
+- La campaña recuerda qué misiones has ganado.
+
+Ojo: borrar los datos de Safari (o desinstalar la app del icono) borra las partidas. Exporta las que quieras conservar.
+
+## 12. Sonido y ajustes
+
+En el menú de la partida: volumen **general**, de **efectos** y de **música**, y el esquema de controles. Se recuerdan en ese aparato. En el iPad, el sonido empieza con el primer toque (lo pide Safari).
+
+## 13. Si algo no va
+
+| Pasa | Qué hacer |
+|---|---|
+| No suena nada | Toca la pantalla una vez (Safari no deja sonar antes) y mira el volumen del iPad y el del menú |
+| Sale "Hay una versión nueva" | Toca **Actualizar**: se recarga con la versión nueva y las partidas siguen ahí |
+| No aparece una partida guardada | Se guarda en cada aparato y navegador por separado: ábrela donde la guardaste, o expórtala e impórtala |
+| Va a tirones en un mapa enorme | Prueba un mapa más pequeño en la escaramuza |
+| El botón del editor no sale | El editor de niveles es solo para la cuenta del autor (en el propio ordenador, con `localhost`, sale siempre) |
+
+## 14. Para el autor: el editor
+
+El editor de niveles y el de campaña (botones en la portada, con tu cuenta) hacen mapas, misiones con objetivos, triggers, diálogos con voces, cinemáticas y campañas. Está explicado en `docs/EDITOR.md`; las cinemáticas, paso a paso, en `docs/CINEMATICAS.md`; el formato de los mapas, en `docs/MAP_FORMAT.md`.
