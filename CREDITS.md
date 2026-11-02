@@ -15,6 +15,12 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Edificios de cajas (centro urbano, casa, almacén, granero, granja) | `tools/art/templates.py`, skins en `art/<id>/modelo/skin.png` | Sprites de los edificios |
 | Paleta "Serrano 32" | `tools/art/palette.json` | Todos los sprites |
 | Modelos low poly (aldeano, soldado, lancero, arquero, jinete, ciervo, cabra, árbol, mina, bayas, carne, barco pesquero, galera, muelle, cuartel y peces) | `tools/art/models.py`, editables en `art/<id>/modelo/` | Sprites de unidades, animales y recursos |
+| Tropas de los Lohloboh, los Querberos y los Sevix, y el Pistolero | `tools/art/race_models.py`, editables en `art/<id>/modelo/` | Sprites de sus tropas y barcos |
+| Los 16 héroes y Milo | `tools/art/hero_models.py`, editables en `art/<id>/modelo/` | Sprites de los héroes |
+| Muralla y puerta | `tools/art/wall_models.py`, editables en `art/<id>/modelo/` | Sprites de las murallas |
+| Mascotas (Karuna, Nero, Gansito, Tritonman y ChicoPercebe) | `tools/art/pet_models.py`, editables en `art/<id>/modelo/` | Sprites de las mascotas |
+| Retratos de las razas | Hechos por `npm run art` (`tools/art/pack.ts`) del dibujo de la tropa de `portrait` | Menú de escaramuza |
+| Terreno (tonos, pasos y detalles) | Geometría hecha en `src/render/terrain-geometry.ts`, sin imágenes | El suelo de la partida y del editor |
 | Marco, filete y textura de los paneles | `src/ui/theme/frame.svg`, `divider.svg` y `grain.svg` | Interfaz |
 | Fondo de la portada | `tools/make-title-art.mjs` (genera `src/ui/theme/portada.svg`) | Portada |
 | Efectos de sonido y música | Sintetizados en el navegador desde `src/data/sounds.json` y `src/data/music.json` (sin archivos de audio) | Todo el sonido de la partida |
