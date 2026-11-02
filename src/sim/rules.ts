@@ -47,6 +47,8 @@ export interface UnitRules {
   companion?: string;
   /** Tipo de unidad a la que sigue; si su dueño no tiene ninguna, se va. */
   follows?: string;
+  /** Mascota que pasea: sin dueño da vueltas por los alrededores. */
+  pet?: boolean;
 }
 
 /**

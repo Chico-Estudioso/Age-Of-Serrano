@@ -60,6 +60,12 @@ describe('formato de mapa', () => {
     expect(world.units[0]).toMatchObject({ owner: 0, kind: 'ciervo', food: 100 });
   });
 
+  it('las mascotas que pasean también pueden ser de la naturaleza', () => {
+    const map = parseMap(smallMap({ units: [{ owner: 0, kind: 'gansito', x: 1.5, y: 1.5 }] }));
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.units[0]).toMatchObject({ owner: 0, kind: 'gansito' });
+  });
+
   it('acepta edificios y nodos con cantidad propia', () => {
     const map = parseMap(
       smallMap({

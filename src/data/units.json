@@ -1476,6 +1476,61 @@
     "follows": "durotan"
   },
   {
+    "id": "karuna",
+    "name": "Karuna",
+    "domain": "land",
+    "speed": 1.5,
+    "sight": 2,
+    "radius": 0.25,
+    "sprite": "karuna",
+    "population": 0,
+    "pet": true
+  },
+  {
+    "id": "nero",
+    "name": "Nero",
+    "domain": "land",
+    "speed": 1.3,
+    "sight": 2,
+    "radius": 0.2,
+    "sprite": "nero",
+    "population": 0,
+    "pet": true
+  },
+  {
+    "id": "gansito",
+    "name": "Gansito",
+    "domain": "land",
+    "speed": 0.8,
+    "sight": 2,
+    "radius": 0.2,
+    "sprite": "gansito",
+    "population": 0,
+    "pet": true
+  },
+  {
+    "id": "tritonman",
+    "name": "Tritonman",
+    "domain": "land",
+    "speed": 0.9,
+    "sight": 2,
+    "radius": 0.22,
+    "sprite": "tritonman",
+    "population": 0,
+    "pet": true
+  },
+  {
+    "id": "chicopercebe",
+    "name": "ChicoPercebe",
+    "domain": "land",
+    "speed": 0.7,
+    "sight": 2,
+    "radius": 0.2,
+    "sprite": "chicopercebe",
+    "population": 0,
+    "pet": true
+  },
+  {
     "id": "ciervo",
     "name": "Ciervo",
     "domain": "land",

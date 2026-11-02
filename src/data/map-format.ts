@@ -679,9 +679,9 @@ export function objectProblems(
       problems.push({ text: `Unidad ${index}: tipo desconocido "${u.kind}"`, refs: [ref] });
     else if (u.x < 0 || u.y < 0 || u.x >= map.width || u.y >= map.height) {
       problems.push({ text: `${label} está fuera del mapa`, refs: [ref] });
-    } else if (u.owner === 0 && !type.animal) {
+    } else if (u.owner === 0 && !type.animal && !type.pet) {
       problems.push({
-        text: `${label}: solo los animales pueden ser de la naturaleza (dueño 0)`,
+        text: `${label}: solo los animales y las mascotas pueden ser de la naturaleza (dueño 0)`,
         refs: [ref],
       });
     } else if (known && !isPassable(state, rules, type.domain, u.x, u.y)) {
@@ -799,8 +799,8 @@ function checkTriggers(map: MapFile, catalog: Catalog, problems: string[]): void
         kind(a.kind, 'unit');
         region(a.region);
         const type = catalog.units[a.kind];
-        if (a.player === 0 && type && !type.animal) {
-          problems.push(`${label}: solo los animales pueden ser de la naturaleza`);
+        if (a.player === 0 && type && !type.animal && !type.pet) {
+          problems.push(`${label}: solo los animales y las mascotas pueden ser de la naturaleza`);
         }
       } else if (a.type === 'order') {
         player(a.player);

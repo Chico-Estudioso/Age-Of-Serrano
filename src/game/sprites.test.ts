@@ -32,9 +32,13 @@ describe('dibujos que carga una partida', () => {
       ]),
     );
     expect(sprites).toEqual(expect.arrayContaining(['casa', 'centro-urbano', 'arbol']));
-    for (const other of ['sixseven', 'ocno', 'acolito-despertado', 'barco-sevix']) {
+    // Ni las mascotas que pasean, si no hay ninguna en el mapa.
+    for (const other of ['sixseven', 'ocno', 'acolito-despertado', 'barco-sevix', 'karuna']) {
       expect(sprites, other).not.toContain(other);
     }
+    expect(spritesFor(world(['sergones'], [{ owner: 0, kind: 'karuna' }]), CATALOG)).toContain(
+      'karuna',
+    );
   });
 
   it('también lo que ya hay en el mapa, lo que crean los triggers y lo de las cinemáticas y los retratos', () => {

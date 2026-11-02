@@ -441,6 +441,34 @@ test.describe('editor de niveles', () => {
     await expect(page.locator('body')).toHaveAttribute('data-scene', 'editor');
   });
 
+  test('las mascotas: de la naturaleza, se ponen en el editor y el mapa se puede probar', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    const vp = page.viewportSize()!;
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    await page.keyboard.press('p');
+    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await page.mouse.click(vp.width / 2 - 200, vp.height / 2);
+    await page.getByLabel('Dueño').selectOption('2');
+    await page.mouse.click(vp.width / 2, vp.height / 2 - 150);
+    // Gansito y Nero, sin dueño: pasearán solos.
+    await page.getByLabel('Objeto').selectOption({ label: 'Gansito' });
+    await page.getByLabel('Dueño').selectOption('0');
+    await page.mouse.click(vp.width / 2 + 80, vp.height / 2 + 80);
+    await page.getByLabel('Objeto').selectOption({ label: 'Nero' });
+    await page.getByLabel('Dueño').selectOption('0');
+    await page.mouse.click(vp.width / 2 + 160, vp.height / 2 + 80);
+    await expect(editor).toHaveAttribute('data-objects', 'unidades:2,edificios:2,recursos:0');
+    await expect(page.getByRole('status')).toHaveText('El mapa está bien.');
+
+    await page.getByRole('button', { name: 'Probar el mapa' }).click();
+    await page.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+  });
+
   test('un trigger con un mensaje: se escribe en el panel y salta al probar el mapa', async ({
     page,
   }) => {
