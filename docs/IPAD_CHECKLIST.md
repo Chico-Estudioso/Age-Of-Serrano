@@ -87,6 +87,7 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
   - los paneles, el menú y los diálogos tienen el marco de oro con una gema roja en cada esquina y la textura de madera;
   - los títulos y los botones grandes salen con la letra Cinzel (mayúsculas con remates), no con la serif de siempre;
   - "Toca para empezar" brilla despacio, sin tirones.
+- [ ] **Terreno:** en Valle, el camino de tierra se funde con la hierba (no es una escalera de rombos) y en la hierba hay matas y alguna flor; en la orilla de un lago, la arena pasa poco a poco al agua. Al mover la cámara, los detalles no parpadean ni tiemblan, y el borde de la niebla sigue siendo un degradado.
 
 ## 5. Rendimiento y memoria
 

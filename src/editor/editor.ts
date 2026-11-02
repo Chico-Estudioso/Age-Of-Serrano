@@ -27,7 +27,7 @@ import { attachDomInput } from '../input/dom-input';
 import type { PointerInput, WheelInput } from '../input/types';
 import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld, pickMap } from '../render/iso';
-import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
+import { type TerrainLook, terrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { heightAt } from '../sim/terrain';
 import {
@@ -165,7 +165,7 @@ export async function startEditor(
 ): Promise<void> {
   const terrains = Object.values(CATALOG.terrains);
   const looks: Record<string, TerrainLook> = Object.fromEntries(
-    terrains.map((t) => [t.char, { color: hexToRgb(t.color), water: t.water && !t.land }]),
+    terrains.map((t) => [t.char, terrainLook(t)]),
   );
   const rules = rulesFrom(CATALOG);
 

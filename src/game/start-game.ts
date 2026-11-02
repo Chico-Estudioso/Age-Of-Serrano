@@ -26,7 +26,7 @@ import { SelectionBox } from '../render/selection-box';
 import { CinematicActors } from '../render/cinematic-actors';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
 import { StructuresView } from '../render/structures-view';
-import { hexToRgb, type TerrainLook } from '../render/terrain-geometry';
+import { hexToRgb, type TerrainLook, terrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
 import { cinematicLines } from '../sim/cinematics';
@@ -226,10 +226,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   await Promise.all(spritesFor(created, CATALOG, CHARACTERS).map(loadSheet));
 
   const looks: Record<string, TerrainLook> = Object.fromEntries(
-    Object.values(CATALOG.terrains).map((t) => [
-      t.char,
-      { color: hexToRgb(t.color), water: t.water && !t.land },
-    ]),
+    Object.values(CATALOG.terrains).map((t) => [t.char, terrainLook(t)]),
   );
   const teamColor = Object.fromEntries(TEAMS.map((t) => [t.id, t.color]));
   const spriteOf = Object.fromEntries(

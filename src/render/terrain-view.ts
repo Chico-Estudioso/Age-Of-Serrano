@@ -1,10 +1,20 @@
 import { Container, Geometry, Mesh, Shader } from 'pixi.js';
 import type { MapState } from '../sim/terrain';
-import { buildTerrainChunk, CHUNK_SIZE, fogAtCorner, type TerrainLook } from './terrain-geometry';
+import {
+  buildTerrainChunk,
+  CHUNK_SIZE,
+  fogAtCorner,
+  type TerrainGeometryData,
+  type TerrainLook,
+} from './terrain-geometry';
+
+/** Esquinas por lado de un trozo. */
+const CORNERS = CHUNK_SIZE + 1;
 
 const VERTEX = /* glsl */ `
 in vec2 aPosition;
 in vec3 aColor;
+in float aFog;
 out vec3 vColor;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
@@ -12,7 +22,7 @@ uniform mat3 uTransformMatrix;
 void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
-  vColor = aColor;
+  vColor = aColor * aFog;
 }
 `;
 
@@ -26,16 +36,21 @@ void main() {
 interface Chunk {
   i0: number;
   j0: number;
-  positions: Float32Array;
-  base: Float32Array;
-  corners: Uint16Array;
-  colors: Float32Array;
-  geometry: Geometry;
+  data: TerrainGeometryData;
+  /** Brillo de la niebla de cada vértice (1 sin niebla); lo multiplica el shader. */
+  fog: Float32Array;
+  mesh: Mesh<Geometry, Shader>;
 }
 
-/** Terreno con relieve: una malla de color por vértice por cada trozo de 32 x 32 casillas. */
+/**
+ * Terreno con relieve: una malla de color por vértice por cada trozo de 32 x 32
+ * casillas. La niebla va aparte, un brillo por vértice: cambiarla solo sube eso.
+ */
 export class TerrainView extends Container {
   private readonly chunks: Chunk[] = [];
+  private readonly shader = Shader.from({ gl: { vertex: VERTEX, fragment: FRAGMENT } });
+  /** La niebla en cada esquina del trozo que se está poniendo al día. */
+  private readonly cornerFog = new Float32Array(CORNERS * CORNERS);
   private previous: Uint8Array | null = null;
 
   constructor(
@@ -43,28 +58,13 @@ export class TerrainView extends Container {
     private readonly looks: Readonly<Record<string, TerrainLook>>,
   ) {
     super();
-    const shader = Shader.from({ gl: { vertex: VERTEX, fragment: FRAGMENT } });
     for (let j0 = 0; j0 < map.height; j0 += CHUNK_SIZE) {
       for (let i0 = 0; i0 < map.width; i0 += CHUNK_SIZE) {
         const data = buildTerrainChunk(map, looks, i0, j0);
-        const colors = data.colors.slice();
-        const geometry = new Geometry({
-          attributes: {
-            aPosition: { buffer: data.positions, format: 'float32x2' },
-            aColor: { buffer: colors, format: 'float32x3' },
-          },
-          indexBuffer: data.indices,
-        });
-        this.chunks.push({
-          i0,
-          j0,
-          positions: data.positions,
-          base: data.colors,
-          corners: data.corners,
-          colors,
-          geometry,
-        });
-        this.addChild(new Mesh({ geometry, shader }));
+        const fog = new Float32Array(data.tile.length).fill(1);
+        const mesh = new Mesh({ geometry: geometryOf(data, fog), shader: this.shader });
+        this.chunks.push({ i0, j0, data, fog, mesh });
+        this.addChild(mesh);
       }
     }
   }
@@ -77,19 +77,27 @@ export class TerrainView extends Container {
     const { width, height } = this.map;
     for (const chunk of this.chunks) {
       if (this.previous && !this.changedAround(chunk, levels, this.previous)) continue;
-      for (let v = 0; v < chunk.corners.length / 2; v++) {
-        const f = fogAtCorner(
-          levels,
-          width,
-          height,
-          chunk.corners[v * 2]!,
-          chunk.corners[v * 2 + 1]!,
-        );
-        chunk.colors[v * 3] = chunk.base[v * 3]! * f;
-        chunk.colors[v * 3 + 1] = chunk.base[v * 3 + 1]! * f;
-        chunk.colors[v * 3 + 2] = chunk.base[v * 3 + 2]! * f;
+      // Una vez por esquina; el centro de una casilla es la media de sus cuatro (fogAtTile).
+      const grid = this.cornerFog;
+      for (let cj = 0; cj < CORNERS; cj++) {
+        for (let ci = 0; ci < CORNERS; ci++) {
+          grid[cj * CORNERS + ci] = fogAtCorner(
+            levels,
+            width,
+            height,
+            chunk.i0 + ci,
+            chunk.j0 + cj,
+          );
+        }
       }
-      chunk.geometry.getAttribute('aColor').buffer.update();
+      const { corners, tile } = chunk.data;
+      for (let v = 0; v < tile.length; v++) {
+        const k = (corners[v * 2 + 1]! - chunk.j0) * CORNERS + (corners[v * 2]! - chunk.i0);
+        chunk.fog[v] = tile[v]
+          ? (grid[k]! + grid[k + 1]! + grid[k + CORNERS]! + grid[k + CORNERS + 1]!) / 4
+          : grid[k]!;
+      }
+      chunk.mesh.geometry.getAttribute('aFog').buffer.update();
     }
     this.previous = levels.slice();
   }
@@ -101,15 +109,16 @@ export class TerrainView extends Container {
   update(map: MapState, i0: number, j0: number, i1: number, j1: number): void {
     this.map = map;
     for (const chunk of this.chunks) {
-      // Una esquina cambiada toca también a las casillas de al lado.
-      if (chunk.i0 > i1 + 1 || chunk.i0 + CHUNK_SIZE < i0 - 1) continue;
-      if (chunk.j0 > j1 + 1 || chunk.j0 + CHUNK_SIZE < j0 - 1) continue;
+      // Una esquina cambiada toca también a las casillas de al lado (y su color, a sus esquinas).
+      if (chunk.i0 > i1 + 2 || chunk.i0 + CHUNK_SIZE < i0 - 2) continue;
+      if (chunk.j0 > j1 + 2 || chunk.j0 + CHUNK_SIZE < j0 - 2) continue;
       const data = buildTerrainChunk(map, this.looks, chunk.i0, chunk.j0);
-      chunk.positions.set(data.positions);
-      chunk.base.set(data.colors);
-      chunk.colors.set(data.colors);
-      chunk.geometry.getAttribute('aPosition').buffer.update();
-      chunk.geometry.getAttribute('aColor').buffer.update();
+      const old = chunk.mesh.geometry;
+      chunk.data = data;
+      chunk.fog = new Float32Array(data.tile.length).fill(1);
+      // Los detalles cambian con el terreno: el número de vértices también.
+      chunk.mesh.geometry = geometryOf(data, chunk.fog);
+      old.destroy();
     }
     this.previous = null;
   }
@@ -126,4 +135,15 @@ export class TerrainView extends Container {
     }
     return false;
   }
+}
+
+function geometryOf(data: TerrainGeometryData, fog: Float32Array): Geometry {
+  return new Geometry({
+    attributes: {
+      aPosition: { buffer: data.positions, format: 'float32x2' },
+      aColor: { buffer: data.colors, format: 'float32x3' },
+      aFog: { buffer: fog, format: 'float32' },
+    },
+    indexBuffer: data.indices,
+  });
 }

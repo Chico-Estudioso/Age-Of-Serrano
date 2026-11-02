@@ -270,16 +270,16 @@ Una campaña es una lista de misiones en orden: cada una se abre al ganar la ant
 
 ## Terrenos
 
-| Letra | Terreno | Tierra | Barcos | Se puede construir |
-|---|---|---|---|---|
-| `h` | Hierba | sí | no | sí |
-| `t` | Tierra | sí | no | sí |
-| `a` | Arena | sí | no | sí |
-| `r` | Roca | no | no | no |
-| `s` | Agua somera | sí | sí | no |
-| `p` | Agua profunda | no | sí | no |
+| Letra | Terreno | Tierra | Barcos | Se puede construir | Detalles |
+|---|---|---|---|---|---|
+| `h` | Hierba | sí | no | sí | matas y alguna flor |
+| `t` | Tierra | sí | no | sí | piedrecitas |
+| `a` | Arena | sí | no | sí | piedrecitas |
+| `r` | Roca | no | no | no | grietas |
+| `s` | Agua somera | sí | sí | no | ondas |
+| `p` | Agua profunda | no | sí | no | ondas |
 
-Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con una entrada nueva con su letra.
+Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con una entrada nueva con su letra. `detail` (opcional: `matas`, `piedras`, `grietas` u `olas`) son los detalles que se dibujan en algunas de sus casillas; solo se ven, no cambian nada de la partida.
 
 ## Edificios y recursos
 

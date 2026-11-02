@@ -399,6 +399,30 @@ describe('catálogo', () => {
     expect(units({ race: 'elfos' })).toThrow(/raza que no existe: elfos/);
   });
 
+  it('cada terreno dice qué detalles se dibujan en sus casillas', () => {
+    expect(Object.values(CATALOG.terrains).map((t) => [t.id, t.detail])).toEqual([
+      ['hierba', 'matas'],
+      ['tierra', 'piedras'],
+      ['arena', 'piedras'],
+      ['roca', 'grietas'],
+      ['somera', 'olas'],
+      ['profunda', 'olas'],
+    ]);
+    const terrains = [
+      {
+        id: 'nieve',
+        char: 'n',
+        name: 'Nieve',
+        color: '#ffffff',
+        land: true,
+        water: false,
+        buildable: true,
+        detail: 'copos',
+      },
+    ];
+    expect(() => buildCatalog({ terrains })).toThrow();
+  });
+
   it('el retrato de cada raza en los menús es el dibujo de una de sus tropas', () => {
     expect(CATALOG.races.map((r) => [r.id, r.portrait])).toEqual([
       ['sergones', 'soldado'],
