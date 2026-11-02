@@ -138,7 +138,12 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Documentación de usuario en español
 - [ ] Lanzamiento 1.0 (después: solo corrección de errores)
 
-MUY IMPORTANTE. Tendremos una nueva Fase, la Fase 11 en la que mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema de UIS GUIS Y demás ( y si eso algún modelo de personajes )
+## Fase 11: Estética de toda la aplicación
+Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema de UIS GUIS Y demás (y si eso algún modelo de personajes)". Los modelos que faltaban ya están (tropas de las otras razas, héroes, Milo, murallas y mascotas).
+
+- [x] Menús: los diálogos dejan de transparentar lo de detrás; la escaramuza y la pausa, en dos columnas que caben en la pantalla del iPad sin desplazar, con Empezar y Cancelar siempre a la vista; cada raza, en una tarjeta con su retrato (el dibujo de su infantería, hecho al publicar)
+- [ ] HUD: el aviso de objetivos no tapa el cuadro de diálogo y el panel de selección vacío deja de ser una rejilla vacía
+- [ ] Terreno: cada casilla con su variación de color, transiciones suaves entre terrenos y detalles
 
 ## Cuentas
 - [x] Inicio de sesión con Google (Firebase Authentication) y editor de niveles solo para la cuenta del autor (en `localhost`, para todos)
@@ -166,6 +171,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Iniciar sesión con Google en el iPad (en Safari y en la app instalada): sale la ventana de Google, se vuelve con la sesión hecha y sigue al cerrar la app
 - [ ] Mapas grandes: una partida en un mapa aleatorio enorme (192) y otra en uno de 256 hecho en el editor van a 30 FPS o más, también moviendo la cámara
 - [ ] Interfaz medieval en Safari: marcos, textura de los paneles, letras Cinzel (también sin conexión) y el brillo de "Toca para empezar" sin tirones
+- [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
 ## Pendiente de validar con Blockbench real

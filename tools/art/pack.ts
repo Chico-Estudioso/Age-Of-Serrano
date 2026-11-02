@@ -319,7 +319,87 @@ export function packAll(
     return `${asset.id}: ${count} sprites en un atlas de ${image.width}x${image.height}${hand}`;
   });
   if (icons.length > 0) lines.push(`iconos: ${icons.join(', ')}`);
+  const portraits = packRacePortraits(root, join(outDir, PORTRAITS_FOLDER), palette.teamRamp);
+  if (portraits.length > 0) lines.push(`retratos de raza: ${portraits.join(', ')}`);
   return lines;
+}
+
+/** Carpeta (dentro de los atlas) de los retratos de las razas para los menús. */
+export const PORTRAITS_FOLDER = 'razas';
+/** Color con que se pinta el equipo en los retratos de raza (el oro de la interfaz). */
+const PORTRAIT_TEAM: readonly [number, number, number] = [0xc9, 0xa0, 0x32];
+
+/**
+ * Retratos de las razas para los menús (`razas/<raza>.png`): el primer fotograma
+ * de la unidad de `portrait` (src/data/races.json) en reposo y de frente, con el
+ * color de equipo en oro y recortado a lo que se ve. Devuelve las razas.
+ */
+export function packRacePortraits(root: string, outDir: string, ramp: readonly number[]): string[] {
+  const races = JSON.parse(readFileSync(join(root, 'src/data/races.json'), 'utf8')) as {
+    id: string;
+    portrait?: string;
+  }[];
+  const units = JSON.parse(readFileSync(join(root, 'src/data/units.json'), 'utf8')) as {
+    id: string;
+    sprite: string;
+  }[];
+  const artDir = join(root, 'art');
+  const assets = new Map(loadAssets(artDir).map((a) => [a.id, a]));
+  const done: string[] = [];
+  for (const race of races) {
+    const sprite = units.find((u) => u.id === race.portrait)?.sprite;
+    const asset = sprite ? assets.get(sprite) : undefined;
+    if (!asset) continue;
+    const { file } = findSheet(artDir, asset, 'reposo', 'S');
+    if (!existsSync(file)) continue;
+    const sheet = readPng(file);
+    const [cellW, cellH] = asset.cell;
+    // Lo que se ve del primer fotograma, con un píxel de margen.
+    let x0 = cellW;
+    let y0 = cellH;
+    let x1 = -1;
+    let y1 = -1;
+    for (let y = 0; y < cellH; y++) {
+      for (let x = 0; x < cellW; x++) {
+        if (sheet.data[(y * sheet.width + x) * 4 + 3]! === 0) continue;
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+      }
+    }
+    if (x1 < 0) continue;
+    x0 = Math.max(0, x0 - 1);
+    y0 = Math.max(0, y0 - 1);
+    const out = blank(Math.min(cellW, x1 + 2) - x0, Math.min(cellH, y1 + 2) - y0);
+    for (let y = 0; y < out.height; y++) {
+      for (let x = 0; x < out.width; x++) {
+        const from = ((y0 + y) * sheet.width + (x0 + x)) * 4;
+        const to = (y * out.width + x) * 4;
+        const [r, g, b, a] = [...sheet.data.subarray(from, from + 4)] as [
+          number,
+          number,
+          number,
+          number,
+        ];
+        if (a > 0 && isTeamColor(r, g, b)) {
+          // teamShade da el gris de 0 a 255: el oro, igual de claro u oscuro.
+          const shade = teamShade(r, b, ramp) / 255;
+          out.data.set(
+            PORTRAIT_TEAM.map((c) => Math.round(c * shade)),
+            to,
+          );
+          out.data[to + 3] = a;
+        } else {
+          out.data.set([r, g, b, a], to);
+        }
+      }
+    }
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(join(outDir, `${race.id}.png`), encodePng(out));
+    done.push(race.id);
+  }
+  return done;
 }
 
 /** Lado de los iconos del HUD, en píxeles. */

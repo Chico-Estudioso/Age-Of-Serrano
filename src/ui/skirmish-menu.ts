@@ -92,16 +92,12 @@ export class SkirmishMenu {
       ],
       initial.ai ?? 'no',
     );
-    const raceOptions = CATALOG.races.map((r): [string, string] => [
-      r.id,
-      `${r.name} (${r.description.toLowerCase()})`,
-    ]);
     this.races = element('div', 'skirmish-races');
     this.raceHelp = element('p', 'skirmish-note skirmish-race-help');
     this.races.append(
-      choices('Tu raza', 'raza', raceOptions, initial.race),
+      raceChoices('Tu raza', 'raza', initial.race),
       this.raceHelp,
-      choices('Raza del rival', 'raza-rival', raceOptions, initial.rivalRace),
+      raceChoices('Raza del rival', 'raza-rival', initial.rivalRace),
     );
     this.missionNote = element('p', 'skirmish-note');
     this.missionNote.textContent =
@@ -110,19 +106,18 @@ export class SkirmishMenu {
     const start = button('Empezar');
     start.addEventListener('click', () => this.start());
     const cancel = button('Cancelar');
+    cancel.className = 'menu-secondary';
     cancel.addEventListener('click', () => this.dialog.close());
-    const actions = element('div', 'menu-actions');
+    // Los botones, siempre a la vista abajo aunque haya que desplazar las opciones.
+    const actions = element('div', 'menu-actions skirmish-actions');
     actions.append(start, cancel);
 
-    this.dialog.append(
-      title,
-      mapGroup,
-      this.randomOnly,
-      this.rival,
-      this.races,
-      this.missionNote,
-      actions,
-    );
+    // En pantallas anchas, en dos columnas: el mapa y el rival, y las razas.
+    const body = element('div', 'skirmish-body');
+    const left = element('div', 'skirmish-column');
+    left.append(mapGroup, this.randomOnly, this.rival, this.missionNote);
+    body.append(left, this.races);
+    this.dialog.append(title, body, actions);
     this.dialog.addEventListener('change', () => this.update());
     root.append(this.dialog);
     this.update();
@@ -178,6 +173,41 @@ export function raceTraitsText(raceId: string): string {
       return `${t.name}${age ? ` (desde la edad ${age})` : ''}: ${t.help}`;
     })
     .join(' ');
+}
+
+/**
+ * Las razas, como fichas con su retrato (una tropa suya, `art/razas/<raza>.png`),
+ * su nombre y lo que son.
+ */
+function raceChoices(legend: string, name: string, checked: string): HTMLFieldSetElement {
+  const group = element('fieldset', 'skirmish-choices skirmish-race-cards');
+  const title = element('legend');
+  title.textContent = legend;
+  group.append(title);
+  for (const race of CATALOG.races) {
+    const label = element('label', 'skirmish-race-card');
+    const input = element('input');
+    input.type = 'radio';
+    input.name = name;
+    input.value = race.id;
+    input.checked = race.id === checked;
+    input.setAttribute('aria-label', `${race.name} (${race.description.toLowerCase()})`);
+    const portrait = element('img', 'skirmish-race-portrait');
+    portrait.src = `art/razas/${race.id}.png`;
+    portrait.alt = '';
+    portrait.addEventListener('error', () => {
+      portrait.hidden = true;
+    });
+    const words = element('span', 'skirmish-race-words');
+    const raceName = element('strong');
+    raceName.textContent = race.name;
+    const what = element('small');
+    what.textContent = race.description;
+    words.append(raceName, what);
+    label.append(input, portrait, words);
+    group.append(label);
+  }
+  return group;
 }
 
 /** Grupo de opciones (botones de radio grandes) con su leyenda. */

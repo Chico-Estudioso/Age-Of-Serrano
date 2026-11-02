@@ -3,8 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { CATALOG } from '../src/data/catalog';
 import { loadAssets } from '../tools/art/asset';
-import { packAll } from '../tools/art/pack';
+import { isTeamColor, readPng } from '../tools/art/image';
+import { packAll, PORTRAITS_FOLDER } from '../tools/art/pack';
 
 // Empaqueta los atlas como `npm run art` (en una carpeta temporal) y comprueba que
 // coinciden con las fichas de art/<id>/asset.json.
@@ -82,5 +84,21 @@ describe.each(assets)('atlas $id', (asset) => {
     for (const source of Object.values(atlas.meta.mirrored)) {
       expect(directions).toContain(source);
     }
+  });
+});
+
+describe('retratos de raza', () => {
+  it.each(CATALOG.races)('$id tiene su retrato, recortado y sin el magenta del equipo', (race) => {
+    const sprite = CATALOG.units[race.portrait!]!.sprite;
+    const cell = assets.find((a) => a.id === sprite)!.cell;
+    const image = readPng(join(out, PORTRAITS_FOLDER, `${race.id}.png`));
+    expect(image.width).toBeLessThanOrEqual(cell[0]);
+    expect(image.height).toBeLessThanOrEqual(cell[1]);
+    let team = 0;
+    for (let k = 0; k < image.data.length; k += 4) {
+      const [r, g, b, a] = image.data.subarray(k, k + 4) as unknown as number[];
+      if (a! > 0 && isTeamColor(r!, g!, b!)) team++;
+    }
+    expect(team).toBe(0);
   });
 });

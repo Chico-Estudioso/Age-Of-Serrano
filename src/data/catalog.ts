@@ -419,6 +419,8 @@ export const RaceSchema = z
     description: z.string().min(1),
     /** Sus características especiales, en orden. */
     traits: z.array(TraitSchema).default([]),
+    /** Unidad cuyo dibujo hace de retrato de la raza en los menús (su infantería). */
+    portrait: z.string().min(1).optional(),
   })
   .strict();
 
@@ -699,6 +701,13 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   const ageList = AgeListSchema.parse(data.ages ?? rawAges);
   checkAges(ageList, unitList, buildingList, techList, isResource, raceList);
   checkRaces(raceList, unitList, buildingList, ageList, isResource);
+  for (const race of raceList) {
+    if (race.portrait && !unitList.some((u) => u.id === race.portrait)) {
+      throw new Error(
+        `El retrato de la raza ${race.id} es de una unidad que no existe: ${race.portrait}`,
+      );
+    }
+  }
   // Un mismo id no puede ser a la vez unidad, edificio, nodo, tecnología o edad: la
   // selección, los retratos y las colas de los edificios los mezclan.
   const kinds = [...unitList, ...buildingList, ...nodeList, ...techList, ...ageList].map(
