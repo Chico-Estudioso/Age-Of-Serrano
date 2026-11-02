@@ -286,6 +286,8 @@ export const TerrainTypeSchema = z.object({
   land: z.boolean(),
   water: z.boolean(),
   buildable: z.boolean(),
+  /** Detalles pequeños que se dibujan en algunas casillas (solo se ven: no cambian nada). */
+  detail: z.enum(['matas', 'piedras', 'grietas', 'olas']).optional(),
 });
 
 /** Para qué unidades vale un efecto; sin él, para todas. */

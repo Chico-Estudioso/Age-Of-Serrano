@@ -143,7 +143,7 @@ Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema
 
 - [x] Menús: los diálogos dejan de transparentar lo de detrás; la escaramuza y la pausa, en dos columnas que caben en la pantalla del iPad sin desplazar, con Empezar y Cancelar siempre a la vista; cada raza, en una tarjeta con su retrato (el dibujo de su infantería, hecho al publicar)
 - [x] HUD: los diálogos, los avisos y las instrucciones al colocar van en una pila arriba y ya no se tapan (al lado si caben; en vertical, uno debajo del otro); sin nada elegido, la botonera enseña un escudo y qué hacer en lugar de doce huecos vacíos
-- [ ] Terreno: cada casilla con su variación de color, transiciones suaves entre terrenos y detalles
+- [x] Terreno: cada casilla con su tono (manchas de varias casillas más claras o más secas y un poco de grano), paso suave entre terrenos (un camino ya no es una escalera de rombos, la orilla se funde con el agua) y detalles en algunas casillas: matas y flores en la hierba, piedrecitas en la tierra y la arena, grietas en la roca y ondas en el agua
 
 ## Cuentas
 - [x] Inicio de sesión con Google (Firebase Authentication) y editor de niveles solo para la cuenta del autor (en `localhost`, para todos)
@@ -170,6 +170,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Murallas con el dedo: tocar dos veces donde empieza y dos donde acaba pone los tramos, y el fantasma con las casillas de cada tramo se ve bien
 - [ ] Iniciar sesión con Google en el iPad (en Safari y en la app instalada): sale la ventana de Google, se vuelve con la sesión hecha y sigue al cerrar la app
 - [ ] Mapas grandes: una partida en un mapa aleatorio enorme (192) y otra en uno de 256 hecho en el editor van a 30 FPS o más, también moviendo la cámara
+- [ ] Terreno nuevo en Safari: los caminos y las orillas se ven con el paso suave, las matas y las piedrecitas no parpadean al mover la cámara, el borde de la niebla sigue siendo un degradado y una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Interfaz medieval en Safari: marcos, textura de los paneles, letras Cinzel (también sin conexión) y el brillo de "Toca para empezar" sin tirones
 - [ ] Arriba en la partida (misión de ejemplo): el diálogo del narrador y el aviso "Explora el valle" no se tapan, en horizontal al lado y en vertical uno debajo del otro; sin nada elegido, la botonera enseña el escudo y "Elige una unidad o un edificio para darle órdenes"
 - [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
