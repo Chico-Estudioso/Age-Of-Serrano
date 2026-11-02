@@ -16,6 +16,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
+  // En CI, un solo proceso con WebGL por software y máquinas que van del simple al doble de
+  // lentas de una vez a otra (la misma tanda: 14 o 25 minutos): las pruebas que abren el
+  // editor y una partida pasaban de 30 s en las lentas. Las esperas de cada comprobación
+  // siguen siendo las mismas, así que un fallo de verdad falla igual de rápido.
+  timeout: process.env.CI ? 60_000 : 30_000,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://localhost:4173',
