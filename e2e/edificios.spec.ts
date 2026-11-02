@@ -213,6 +213,9 @@ test.describe('edificios y recursos', () => {
       .getByRole('button', { name: 'Aldeano, 3' });
     if (touch) await villagers.tap();
     else await villagers.click();
+    // Hasta que la botonera sea la de los aldeanos: con soldados, la muralla va en otro hueco
+    // y, si se busca antes, se acaba tocando el que pasa a ser la puerta.
+    await expect(game).toHaveAttribute('data-selection', '3');
     const wall = page.getByRole('toolbar', { name: 'Órdenes' }).getByRole('button', {
       name: /^Muralla/,
     });

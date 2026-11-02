@@ -153,6 +153,8 @@ test.describe('campañas en el editor', () => {
     page,
   }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    // Larga: abre el editor varias veces (cada una carga todos los dibujos); en CI pasa de 30 s.
+    test.slow();
     await page.goto('/');
     await page.getByRole('button', { name: 'Editor de campaña' }).click();
     const editor = page.locator('#editor');
