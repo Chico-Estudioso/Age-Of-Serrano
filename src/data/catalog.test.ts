@@ -399,6 +399,52 @@ describe('catálogo', () => {
     expect(units({ race: 'elfos' })).toThrow(/raza que no existe: elfos/);
   });
 
+  it('cada botón de la botonera tiene su tecla fija: edificios, órdenes y habilidades no chocan', () => {
+    const keys = Object.fromEntries(
+      CATALOG.units.aldeano!.builds.map((id) => [id, CATALOG.buildings[id]!.key]),
+    );
+    expect(keys).toEqual({
+      casa: 'Q',
+      almacen: 'W',
+      granero: 'E',
+      granja: 'R',
+      muelle: 'D',
+      cuartel: 'F',
+      muralla: 'Z',
+      puerta: 'X',
+    });
+    const buildings = (change: object) =>
+      Object.values(CATALOG.buildings).map((b) => (b.id === 'casa' ? { ...b, ...change } : b));
+    // Un edificio que se construye necesita tecla, y no la de una orden (A, atacar y mover).
+    expect(() => buildCatalog({ buildings: buildings({ key: undefined }) })).toThrow(
+      /casa se construye pero no tiene tecla/,
+    );
+    expect(() => buildCatalog({ buildings: buildings({ key: 'A' }) })).toThrow(
+      /casa va en la tecla A, que es la de una orden/,
+    );
+    // Dos edificios del aldeano en la misma tecla.
+    expect(() => buildCatalog({ buildings: buildings({ key: 'W' }) })).toThrow(
+      /aldeano tiene construir casa y construir almacen en la misma tecla \(W\)/,
+    );
+    // El Sacrificio de los Querberos va en la C: en la Q chocaría con la casa.
+    const races = CATALOG.races.map((r) =>
+      r.id !== 'querberos'
+        ? r
+        : {
+            ...r,
+            traits: r.traits.map((t) => ({
+              ...t,
+              effects: t.effects.map((e) =>
+                e.type === 'ability' ? { ...e, ability: { ...e.ability, key: undefined } } : e,
+              ),
+            })),
+          },
+    );
+    expect(() => buildCatalog({ races })).toThrow(
+      /aldeano tiene la habilidad sacrificio y construir casa en la misma tecla \(Q\)/,
+    );
+  });
+
   it('cada terreno dice qué detalles se dibujan en sus casillas', () => {
     expect(Object.values(CATALOG.terrains).map((t) => [t.id, t.detail])).toEqual([
       ['hierba', 'matas'],

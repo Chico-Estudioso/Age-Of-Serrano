@@ -83,6 +83,10 @@ const AbilityEffectSchema = z.discriminatedUnion('type', [
 ]);
 
 /** Una habilidad que se usa con un botón (ver AbilityRules en src/sim/rules.ts). */
+/** Teclas de la botonera de 4 x 3 (docs/CONTROLS.md), en orden de lectura. */
+export const COMMAND_KEYS = ['Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'] as const;
+export type CommandKey = (typeof COMMAND_KEYS)[number];
+
 export const AbilitySchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones'),
@@ -90,6 +94,11 @@ export const AbilitySchema = z
     name: z.string().min(1),
     /** Lo que hace, para la ayuda del botón. */
     help: z.string().min(1),
+    /**
+     * Su tecla (su sitio) en la botonera, siempre la misma; sin ella, la de su orden en
+     * la fila de arriba (la primera, en la Q).
+     */
+    key: z.enum(COMMAND_KEYS).optional(),
     /** Segundos hasta que se puede volver a usar. */
     cooldown: z.number().positive().max(600),
     target: z.enum(['self', 'around', 'ally', 'enemy', 'point', 'enemyBuilding']),
@@ -184,10 +193,6 @@ export const UnitTypeSchema = z.object({
     .optional(),
 });
 
-/** Teclas de la botonera de 4 x 3 (docs/CONTROLS.md), en orden de lectura. */
-export const COMMAND_KEYS = ['Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'] as const;
-export type CommandKey = (typeof COMMAND_KEYS)[number];
-
 export const CommandTypeSchema = z.object({
   id: z.string().min(1),
   /** Texto del botón (español). */
@@ -220,6 +225,8 @@ const SizeSchema = z.tuple([z.number().int().min(1).max(8), z.number().int().min
 export const BuildingTypeSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
+  /** Su tecla (su sitio) en la botonera de quien lo construye, siempre la misma. */
+  key: z.enum(COMMAND_KEYS).optional(),
   size: SizeSchema,
   /** Radio de visión en casillas. */
   sight: z.number().positive().max(20),
@@ -703,6 +710,7 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   const ageList = AgeListSchema.parse(data.ages ?? rawAges);
   checkAges(ageList, unitList, buildingList, techList, isResource, raceList);
   checkRaces(raceList, unitList, buildingList, ageList, isResource);
+  checkCommandKeys(unitList, buildingList, byId, raceList);
   for (const race of raceList) {
     if (race.portrait && !unitList.some((u) => u.id === race.portrait)) {
       throw new Error(
@@ -738,6 +746,60 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
 }
 
 /** Comprueba que vida, armaduras, clases y ataques usan tipos de daño y clases que existen. */
+/**
+ * Cada botón tiene su sitio fijo en la botonera. Los edificios que se construyen llevan
+ * su tecla, que no es la de ninguna orden (así no se mueven aunque se elijan a la vez
+ * tropas con órdenes), y en una misma unidad, con cualquier raza, no chocan sus órdenes,
+ * sus habilidades (las suyas y las que le da la raza) y sus edificios.
+ */
+function checkCommandKeys(
+  units: UnitType[],
+  buildings: BuildingType[],
+  commands: Readonly<Record<string, CommandType>>,
+  races: Race[],
+): void {
+  const orderKeys = new Set(Object.values(commands).map((c) => c.key));
+  for (const building of buildings) {
+    if (building.key && orderKeys.has(building.key)) {
+      throw new Error(
+        `El edificio ${building.id} va en la tecla ${building.key}, que es la de una orden`,
+      );
+    }
+  }
+  for (const unit of units) {
+    for (const race of [undefined, ...races]) {
+      const used = new Map<CommandKey, string>();
+      const take = (key: CommandKey, what: string) => {
+        const other = used.get(key);
+        if (other) {
+          throw new Error(
+            `La unidad ${unit.id} tiene ${other} y ${what} en la misma tecla (${key})`,
+          );
+        }
+        used.set(key, what);
+      };
+      for (const id of unit.commands) take(commands[id]!.key, `la orden ${id}`);
+      const extra = (race?.traits ?? []).flatMap((t) =>
+        t.effects.flatMap((e) =>
+          e.type === 'ability' && e.units.includes(unit.id) ? [e.ability] : [],
+        ),
+      );
+      [...unit.abilities, ...extra].forEach((ability, k) => {
+        take(ability.key ?? COMMAND_KEYS[k]!, `la habilidad ${ability.id}`);
+      });
+      for (const id of unit.builds) {
+        const building = buildings.find((b) => b.id === id)!;
+        if (!building.key) {
+          throw new Error(
+            `El edificio ${id} se construye pero no tiene tecla en la botonera (key)`,
+          );
+        }
+        take(building.key, `construir ${id}`);
+      }
+    }
+  }
+}
+
 function checkCombat(combat: Combat, units: UnitType[], buildings: BuildingType[]): void {
   const isType = (id: string): boolean => combat.damageTypes.some((t) => t.id === id);
   const isClass = (id: string): boolean => combat.classes.some((c) => c.id === id);
