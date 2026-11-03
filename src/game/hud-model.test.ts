@@ -530,7 +530,7 @@ describe('modelo del HUD', () => {
     });
   });
 
-  it('un aldeano: un botón por edificio que construye, con lo que cuesta', () => {
+  it('un aldeano: un botón por edificio que construye, con lo que cuesta, cada uno en su tecla', () => {
     const w = world();
     spawnUnit(w, rules, { owner: 1, kind: 'aldeano', x: 1.5, y: 3.5 });
     const commands = hudModel(w, CATALOG, rules, 1, [7], onlyStop).commands;
@@ -539,12 +539,12 @@ describe('modelo del HUD', () => {
       'construir:almacen',
       'construir:granero',
       'construir:granja',
-      'construir:muelle',
+      '·',
       'parar',
+      'construir:muelle',
       'construir:cuartel',
       'construir:muralla',
       'construir:puerta',
-      '·',
       '·',
       '·',
     ]);
@@ -559,10 +559,25 @@ describe('modelo del HUD', () => {
     expect(poor[0]?.enabled).toBe(true);
     expect(poor[1]?.enabled).toBe(false);
     // Los Sergones, desde la Etapa Serrana (Constructores), pagan la mitad por las murallas.
-    expect(commands[7]).toMatchObject({ id: 'construir:muralla', detail: '4 madera' });
+    expect(commands[8]).toMatchObject({ id: 'construir:muralla', detail: '4 madera' });
     w.players[0]!.techs.push('nueva-era', 'etapa-serrana');
     const builders = hudModel(w, CATALOG, rules, 1, [7], onlyStop).commands;
-    expect(builders[7]).toMatchObject({ id: 'construir:muralla', detail: '2 madera' });
+    expect(builders[8]).toMatchObject({ id: 'construir:muralla', detail: '2 madera' });
+  });
+
+  it('con soldados y aldeanos a la vez, los edificios siguen en su tecla de siempre', () => {
+    const w = world();
+    const villager = spawnUnit(w, rules, { owner: 1, kind: 'aldeano', x: 1.5, y: 3.5 });
+    const alone = hudModel(w, CATALOG, rules, 1, [villager.id], onlyStop).commands;
+    const mixed = hudModel(w, CATALOG, rules, 1, [1, villager.id], onlyStop).commands;
+    const keyOf = (commands: typeof alone, id: string) => commands.find((c) => c?.id === id)?.key;
+    for (const kind of ['casa', 'muelle', 'cuartel', 'muralla', 'puerta']) {
+      expect(keyOf(mixed, `construir:${kind}`)).toBe(keyOf(alone, `construir:${kind}`));
+    }
+    expect(keyOf(mixed, 'construir:muralla')).toBe('Z');
+    // Y las órdenes de las tropas, en las suyas.
+    expect(keyOf(mixed, 'atacar-mover')).toBe('A');
+    expect(keyOf(mixed, 'parar')).toBe('S');
   });
 
   it('colocando un edificio: construir aquí, cancelar y el aviso con el motivo', () => {
@@ -650,16 +665,17 @@ describe('modelo del HUD', () => {
     expect(stats(house.id)[0]).toEqual({ label: 'Vida', value: `${hp}/${hp}` });
     w.players[2]!.techs.push('nueva-era', 'etapa-serrana');
     expect(stats(house.id)[0]).toEqual({ label: 'Vida', value: `${hp * 1.5}/${hp * 1.5}` });
-    // El aldeano de los Querberos puede sacrificarse desde la Etapa Serrana, en la Q.
+    // El aldeano de los Querberos puede sacrificarse desde la Etapa Serrana, en la C.
     const before = hudModel(w, CATALOG, rules, 1, [1], onlyStop).commands;
     expect(before.some((c) => c?.id === 'habilidad:sacrificio')).toBe(false);
     w.players[0]!.techs.push('nueva-era', 'etapa-serrana');
     const after = hudModel(w, CATALOG, rules, 1, [1], onlyStop).commands;
-    expect(after[0]).toMatchObject({ key: 'Q', id: 'habilidad:sacrificio', enabled: true });
-    // Sus botones de construir siguen ahí, uno más allá.
+    expect(after[10]).toMatchObject({ key: 'C', id: 'habilidad:sacrificio', enabled: true });
+    // Sus botones de construir siguen ahí, en su sitio.
     const builds = (commands: typeof after) =>
       commands.filter((c) => c?.id.startsWith('construir:')).map((c) => c!.id);
     expect(builds(after)).toEqual(builds(before));
+    expect(after.slice(0, 10)).toEqual(before.slice(0, 10));
   });
 
   it('con tipos distintos junta sus órdenes', () => {

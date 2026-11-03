@@ -320,7 +320,9 @@ function placingSlots(placing: PlacingState): (CommandView | null)[] {
 
 /**
  * Añade a la botonera de unas unidades propias un botón por edificio que saben
- * construir, con lo que cuesta, en los huecos libres desde la Q.
+ * construir, con lo que cuesta, cada uno en su tecla de siempre (`key` en
+ * buildings.json): no se mueven aunque haya otras órdenes. Si su sitio ya lo ocupa
+ * otra cosa (la habilidad de un héroe elegido a la vez), no sale.
  */
 function withBuildSlots(
   world: World,
@@ -339,11 +341,10 @@ function withBuildSlots(
   }
   const player = world.players.find((p) => p.id === viewer);
   const out = [...slots];
-  let slot = 0;
   for (const kind of kinds) {
-    while (slot < out.length && out[slot]) slot++;
     const building = catalog.buildings[kind];
-    if (slot >= out.length || !building) break;
+    const slot = building?.key ? COMMAND_KEYS.indexOf(building.key) : -1;
+    if (!building || slot < 0 || out[slot]) continue;
     // Con lo que cambia su raza (las murallas de los Constructores, a mitad de precio).
     const price = buildingCost(world, rules, viewer, kind);
     const cost = costText(price, catalog);
@@ -401,7 +402,8 @@ export function selectedAbility(
 }
 
 /**
- * Las habilidades, de la Q a la R: las del primer tipo elegido que tenga. Se
+ * Las habilidades del primer tipo elegido que tenga, cada una en su tecla (`key`)
+ * o, si no la dice, en la de su orden en la fila de arriba (de la Q a la R). Se
  * pueden usar si alguna de las elegidas de ese tipo está lista y puede actuar.
  */
 function withAbilitySlots(
@@ -415,7 +417,9 @@ function withAbilitySlots(
   if (!first) return slots;
   const casters = units.filter((u) => u.kind === first.kind);
   const out = [...slots];
-  abilitiesOf(world, rules, catalog, first).forEach((ability, slot) => {
+  abilitiesOf(world, rules, catalog, first).forEach((ability, k) => {
+    const slot = COMMAND_KEYS.indexOf(ability.key ?? COMMAND_KEYS[k]!);
+    if (out[slot]) return;
     const wait = Math.min(...casters.map((u) => abilityWait(u, ability.id)));
     // Aturdida o escondida no puede usar ninguna.
     const able = casters.some(canMove);

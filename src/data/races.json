@@ -96,6 +96,7 @@
               "id": "sacrificio",
               "name": "Sacrificio",
               "help": "El aldeano se sacrifica y cura 60 de vida a los tuyos de alrededor.",
+              "key": "C",
               "cooldown": 1,
               "target": "around",
               "radius": 4,
