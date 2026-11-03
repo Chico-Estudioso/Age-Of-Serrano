@@ -36,6 +36,7 @@
   {
     "id": "casa",
     "name": "Casa",
+    "key": "Q",
     "size": [2, 2],
     "sight": 3,
     "population": 10,
@@ -54,6 +55,7 @@
   {
     "id": "almacen",
     "name": "Almacén",
+    "key": "W",
     "size": [2, 2],
     "sight": 4,
     "dropSite": ["madera", "oro"],
@@ -72,6 +74,7 @@
   {
     "id": "granero",
     "name": "Granero",
+    "key": "E",
     "size": [2, 2],
     "sight": 4,
     "dropSite": ["comida"],
@@ -90,6 +93,7 @@
   {
     "id": "granja",
     "name": "Granja",
+    "key": "R",
     "size": [2, 2],
     "sight": 2,
     "sprite": "granja",
@@ -112,6 +116,7 @@
   {
     "id": "muelle",
     "name": "Muelle",
+    "key": "D",
     "size": [2, 2],
     "sight": 5,
     "dropSite": ["comida"],
@@ -132,6 +137,7 @@
   {
     "id": "cuartel",
     "name": "Cuartel",
+    "key": "F",
     "size": [3, 3],
     "sight": 5,
     "population": 0,
@@ -169,6 +175,7 @@
   {
     "id": "muralla",
     "name": "Muralla",
+    "key": "Z",
     "size": [1, 1],
     "sight": 1,
     "sprite": "muralla",
@@ -188,6 +195,7 @@
   {
     "id": "puerta",
     "name": "Puerta de muralla",
+    "key": "X",
     "size": [1, 1],
     "sight": 2,
     "sprite": "puerta",
