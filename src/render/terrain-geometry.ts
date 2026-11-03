@@ -25,8 +25,17 @@ export interface TerrainLook {
   color: Rgb;
   /** El agua no se sombrea por pendiente. */
   water: boolean;
+  /** Cuánto ondula su brillo, de 0 a 1; sin él, 1 si es agua y 0 si no. */
+  shimmer?: number;
   /** Matas, piedras… en algunas casillas; sin él, ninguno. */
   detail?: TerrainDetail;
+}
+
+/** Lo que ondula el agua somera, que se pisa, frente a la profunda. */
+const SHALLOW_SHIMMER = 0.5;
+
+function shimmerOf(look: TerrainLook): number {
+  return look.shimmer ?? (look.water ? 1 : 0);
 }
 
 /** Cómo se ve un terreno de los datos (src/data/terrains.json). */
@@ -39,6 +48,7 @@ export function terrainLook(terrain: {
   return {
     color: hexToRgb(terrain.color),
     water: terrain.water && !terrain.land,
+    ...(terrain.water && terrain.land ? { shimmer: SHALLOW_SHIMMER } : {}),
     ...(terrain.detail ? { detail: terrain.detail } : {}),
   };
 }
@@ -55,6 +65,11 @@ export interface TerrainGeometryData {
   corners: Uint16Array;
   /** 1 si el vértice toma la niebla de su casilla (el centro y los detalles); 0 si de una esquina. */
   tile: Uint8Array;
+  /**
+   * Cuánto ondula el brillo de cada vértice, de 0 (tierra) a 1 (agua profunda): en
+   * una esquina, la media de las casillas que la comparten. Lo usa el shader.
+   */
+  water: Float32Array;
   indices: Uint16Array;
 }
 
@@ -91,6 +106,8 @@ export function buildTerrainChunk(
         [i, j + 1, vertexHeight(map, i, j + 1)],
       ];
       const mixed = corners.map(([ci, cj]) => palette.corner(ci, cj));
+      const wet = corners.map(([ci, cj]) => palette.wetCorner(ci, cj));
+      const ownWet = shimmerOf(look);
       const middle: Corner = [i + 0.5, j + 0.5, corners.reduce((sum, c) => sum + c[2], 0) / 4];
       let shadeSum = 0;
       for (let k = 0; k < 4; k++) {
@@ -98,12 +115,12 @@ export function buildTerrainChunk(
         const b = corners[(k + 1) % 4]!;
         const shade = look.water ? 1 : shadeOf([middle, a, b]);
         shadeSum += shade;
-        ground.vertex(middle, own, shade, i, j, true);
-        ground.vertex(a, mixed[k]!, shade, a[0], a[1], false);
-        ground.vertex(b, mixed[(k + 1) % 4]!, shade, b[0], b[1], false);
+        ground.vertex(middle, own, shade, i, j, true, ownWet);
+        ground.vertex(a, mixed[k]!, shade, a[0], a[1], false, wet[k]!);
+        ground.vertex(b, mixed[(k + 1) % 4]!, shade, b[0], b[1], false, wet[(k + 1) % 4]!);
       }
       if (look.detail) {
-        addDetails(details, look.detail, own, shadeSum / 4, i, j, corners);
+        addDetails(details, look.detail, own, shadeSum / 4, i, j, corners, ownWet);
       }
     }
   }
@@ -213,6 +230,8 @@ function lookAt(
 /** Los colores de las casillas de un trozo y de su borde, calculados una vez. */
 class TileColors {
   private readonly colors: Float32Array;
+  /** Lo que ondula cada casilla (1 en el agua profunda). */
+  private readonly water: Float32Array;
   private readonly width: number;
 
   constructor(
@@ -225,10 +244,13 @@ class TileColors {
   ) {
     this.width = i1 - i0 + 1;
     this.colors = new Float32Array(this.width * (j1 - j0 + 1) * 3);
+    this.water = new Float32Array(this.width * (j1 - j0 + 1));
     for (let j = j0; j <= j1; j++) {
       for (let i = i0; i <= i1; i++) {
         if (!this.inside(i, j)) continue;
-        this.colors.set(tileColor(lookAt(map, looks, i, j), i, j), this.index(i, j));
+        const look = lookAt(map, looks, i, j);
+        this.colors.set(tileColor(look, i, j), this.index(i, j));
+        this.water[this.index(i, j) / 3] = shimmerOf(look);
       }
     }
   }
@@ -257,6 +279,20 @@ class TileColors {
     return [r / count, g / count, b / count];
   }
 
+  /** Lo que ondulan de media las casillas (de una a cuatro) que comparten la esquina (ci, cj). */
+  wetCorner(ci: number, cj: number): number {
+    let wet = 0;
+    let count = 0;
+    for (let j = cj - 1; j <= cj; j++) {
+      for (let i = ci - 1; i <= ci; i++) {
+        if (!this.inside(i, j)) continue;
+        wet += this.water[this.index(i, j) / 3]!;
+        count++;
+      }
+    }
+    return wet / count;
+  }
+
   private inside(i: number, j: number): boolean {
     return i >= 0 && j >= 0 && i < this.map.width && j < this.map.height;
   }
@@ -275,6 +311,7 @@ class MeshBuilder {
   private colors: Float32Array;
   private corners: Uint16Array;
   private tile: Uint8Array;
+  private water: Float32Array;
   private count = 0;
 
   constructor(capacity: number) {
@@ -283,6 +320,7 @@ class MeshBuilder {
     this.colors = new Float32Array(size * 3);
     this.corners = new Uint16Array(size * 2);
     this.tile = new Uint8Array(size);
+    this.water = new Float32Array(size);
   }
 
   /** Vértice en el punto del mapa (x, y) a altura h, con su color ya sombreado. */
@@ -293,9 +331,10 @@ class MeshBuilder {
     fi: number,
     fj: number,
     tile: boolean,
+    wet: number,
   ): void {
     const p = mapToWorld(x, y, h);
-    this.point(p.x, p.y, color, shade, fi, fj, tile);
+    this.point(p.x, p.y, color, shade, fi, fj, tile, wet);
   }
 
   /** Vértice en un punto de mundo ya calculado (para los detalles). */
@@ -307,6 +346,7 @@ class MeshBuilder {
     fi: number,
     fj: number,
     tile: boolean,
+    wet: number,
   ): void {
     if (this.count === this.tile.length) this.grow();
     const v = this.count++;
@@ -318,6 +358,7 @@ class MeshBuilder {
     this.corners[v * 2] = fi;
     this.corners[v * 2 + 1] = fj;
     this.tile[v] = tile ? 1 : 0;
+    this.water[v] = wet;
   }
 
   /** Estos vértices y, detrás, los de `other`, ya listos para la malla. */
@@ -342,6 +383,7 @@ class MeshBuilder {
       colors: join((l) => new Float32Array(l), this.colors, other.colors, 3),
       corners: join((l) => new Uint16Array(l), this.corners, other.corners, 2),
       tile: join((l) => new Uint8Array(l), this.tile, other.tile, 1),
+      water: join((l) => new Float32Array(l), this.water, other.water, 1),
       indices,
     };
   }
@@ -361,6 +403,7 @@ class MeshBuilder {
     this.colors = bigger(this.colors, (l) => new Float32Array(l), 3);
     this.corners = bigger(this.corners, (l) => new Uint16Array(l), 2);
     this.tile = bigger(this.tile, (l) => new Uint8Array(l), 1);
+    this.water = bigger(this.water, (l) => new Float32Array(l), 1);
   }
 }
 
@@ -423,6 +466,7 @@ function addDetails(
   i: number,
   j: number,
   corners: readonly Corner[],
+  wet: number,
 ): void {
   const roll = hash(i, j, 2);
   const chance = roll & 255;
@@ -431,7 +475,7 @@ function addDetails(
     const u = 0.25 + ((spot & 255) / 255) * 0.5;
     const v = 0.25 + (((spot >>> 8) & 255) / 255) * 0.5;
     const p = mapToWorld(i + u, j + v, heightIn(corners, u, v));
-    for (const [dx, dy] of shape) out.point(p.x + dx, p.y + dy, color, shade, i, j, true);
+    for (const [dx, dy] of shape) out.point(p.x + dx, p.y + dy, color, shade, i, j, true, wet);
   };
   const darker = (k: number): Rgb => [own[0] * k, own[1] * k, own[2] * k];
 

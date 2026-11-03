@@ -1,4 +1,4 @@
-import { Container, Graphics, type Spritesheet } from 'pixi.js';
+import { Container, Graphics, type Sprite, type Spritesheet } from 'pixi.js';
 import { buildingMaxHp } from '../sim/combat';
 import { workNeeded } from '../sim/construction';
 import { EXPLORED, HIDDEN, VISIBLE, visibilityAt } from '../sim/fog';
@@ -12,8 +12,9 @@ import {
 import { heightAt } from '../sim/terrain';
 import type { World } from '../sim/world';
 import { HealthBar } from './health-bar';
-import { depthOf, mapToWorld } from './iso';
+import { depthOf, mapToWorld, TILE_WIDTH } from './iso';
 import { atlasMeta, LayeredSprite } from './layered-sprite';
+import { makeShadow, placeShadow, SHADOW_ALPHA } from './shadows';
 import { FOG_BRIGHTNESS } from './terrain-geometry';
 
 export interface StructureLooks {
@@ -23,6 +24,8 @@ export interface StructureLooks {
   spriteOf: Readonly<Record<string, string>>;
   /** Color de equipo (#rrggbb) por jugador. */
   colorOf: Readonly<Record<number, string>>;
+  /** Tipos que no echan sombra: lo que es plano o está bajo el agua (la granja, los peces…). */
+  flat?: ReadonlySet<string>;
 }
 
 const RING_COLOR = 0xf1e6c4;
@@ -32,9 +35,15 @@ const SITE_COLOR = 0x7a5a3a;
 const FADE_MS = 600;
 /** Lo explorado que no se ve ahora, oscurecido como el terreno. */
 const FOGGED = Math.round(FOG_BRIGHTNESS[EXPLORED] * 255) * 0x010101;
+/** Radio de la sombra respecto a la mitad del ancho de sus casillas: un edificio y un recurso. */
+const SHADOW_SIZE = { building: 1.05, node: 0.8 };
+/** Lo lejos que cae la sombra de un edificio (es alto) respecto a la de un recurso. */
+const BUILDING_REACH = 2.2;
 
 interface Tracked {
   node: Container;
+  /** Su sombra, en la capa de las sombras (debajo de todo); null si no echa o no hay esa capa. */
+  shadow: Sprite | null;
   ring: Graphics;
   sprite: LayeredSprite;
   bar: HealthBar;
@@ -53,16 +62,18 @@ interface Site {
 
 /**
  * Dibuja edificios y nodos de recursos en la misma capa ordenada que las
- * unidades (`layer`), para que se tapen bien entre ellos.
+ * unidades (`layer`), para que se tapen bien entre ellos. Con `shadows`, cada
+ * uno echa su sombra en esa capa, debajo de todo.
  */
 export class StructuresView {
   private readonly tracked = new Map<number, Tracked>();
-  /** Lo que ya no está, desvaneciéndose: lo que le queda (ms). */
-  private readonly fading = new Map<Container, number>();
+  /** Lo que ya no está, desvaneciéndose (con su sombra): lo que le queda (ms). */
+  private readonly fading = new Map<Pick<Tracked, 'node' | 'shadow'>, number>();
 
   constructor(
     private readonly looks: StructureLooks,
     private readonly layer: Container,
+    private readonly shadows?: Container,
   ) {}
 
   /**
@@ -78,14 +89,16 @@ export class StructuresView {
     selected?: { has(id: number): boolean },
     deltaMs = 0,
   ): void {
-    for (const [node, left] of this.fading) {
+    for (const [gone, left] of this.fading) {
       const next = left - deltaMs;
       if (next <= 0) {
-        node.destroy({ children: true });
-        this.fading.delete(node);
+        gone.node.destroy({ children: true });
+        gone.shadow?.destroy();
+        this.fading.delete(gone);
       } else {
-        node.alpha = next / FADE_MS;
-        this.fading.set(node, next);
+        gone.node.alpha = next / FADE_MS;
+        if (gone.shadow) gone.shadow.alpha = (SHADOW_ALPHA * next) / FADE_MS;
+        this.fading.set(gone, next);
       }
     }
     const alive = new Set<number>();
@@ -109,7 +122,7 @@ export class StructuresView {
       alive.add(id);
       let entry = this.tracked.get(id);
       if (!entry) {
-        const created = this.create(kind, owner, f);
+        const created = this.create(kind, owner, f, rules.buildings?.[kind] !== undefined);
         if (!created) return;
         entry = created;
         this.tracked.set(id, entry);
@@ -119,11 +132,20 @@ export class StructuresView {
         // Lo que se pisa (la granja) va por debajo de quien está encima: profundidad de su esquina de arriba.
         entry.node.zIndex = walkable.has(kind) ? depthOf(f.x, f.y) : depthOf(center.x, center.y);
         this.layer.addChild(entry.node);
+        if (entry.shadow) {
+          placeShadow(entry.shadow, p.x, p.y, rules.buildings?.[kind] ? BUILDING_REACH : 1);
+          this.shadows?.addChild(entry.shadow);
+        }
       }
       const seen =
         viewer === undefined || owner === viewer ? VISIBLE : bestVisibility(world, viewer, f);
       entry.node.visible = seen !== HIDDEN;
       entry.node.tint = seen === EXPLORED ? FOGGED : 0xffffff;
+      if (entry.shadow) {
+        entry.shadow.visible = entry.node.visible;
+        // Unos cimientos echan más sombra según suben.
+        entry.shadow.alpha = SHADOW_ALPHA * Math.min(1, progress ?? 1);
+      }
       entry.ring.visible = selected?.has(id) ?? false;
       entry.bar.update(
         life ?? 1,
@@ -144,12 +166,13 @@ export class StructuresView {
       // Destruido o agotado: se desvanece, sin rombo ni barra.
       entry.ring.visible = false;
       entry.bar.visible = false;
-      this.fading.set(entry.node, FADE_MS);
+      this.fading.set(entry, FADE_MS);
       this.tracked.delete(id);
     }
   }
 
-  private create(kind: string, owner: number, f: Footprint): Tracked | null {
+  /** `building`: es un edificio (echa más sombra, y más lejos, que un recurso). */
+  private create(kind: string, owner: number, f: Footprint, building: boolean): Tracked | null {
     const spriteId = this.looks.spriteOf[kind] ?? kind;
     const sheet = this.looks.sheets[spriteId];
     if (!sheet) return null;
@@ -167,7 +190,12 @@ export class StructuresView {
     bar.y = (atlasMeta(sheet).bounds?.y ?? -80) - 8;
     const node = new Container();
     node.addChild(ring, sprite, bar);
-    return { node, ring, sprite, bar, site: null };
+    const size = building ? SHADOW_SIZE.building : SHADOW_SIZE.node;
+    const shadow =
+      this.shadows && !this.looks.flat?.has(kind)
+        ? makeShadow(((f.w + f.h) / 2) * (TILE_WIDTH / 2) * size)
+        : null;
+    return { node, shadow, ring, sprite, bar, site: null };
   }
 
   /**

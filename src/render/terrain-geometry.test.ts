@@ -91,8 +91,13 @@ describe('geometría del terreno', () => {
       water: true,
       detail: 'olas',
     });
-    // El agua somera se pisa: se sombrea como la tierra.
+    // El agua somera se pisa: se sombrea como la tierra, y ondula menos.
     expect(terrainLook({ color: '#000000', land: true, water: true })).toEqual({
+      color: [0, 0, 0],
+      water: false,
+      shimmer: 0.5,
+    });
+    expect(terrainLook({ color: '#000000', land: true, water: false })).toEqual({
       color: [0, 0, 0],
       water: false,
     });
@@ -125,6 +130,26 @@ describe('geometría del terreno', () => {
     const map: MapState = { width: 1, height: 1, terrain: ['p'], heights: ['03', '00'] };
     const data = buildTerrainChunk(map, LOOKS, 0, 0);
     for (let k = 0; k < data.colors.length; k += 3) expect(data.colors[k]).toBe(data.colors[0]);
+  });
+
+  it('cada vértice sabe cuánta agua tiene: 1 dentro, mezcla en la orilla, 0 en tierra', () => {
+    // Agua a la izquierda y hierba a la derecha.
+    const map: MapState = { width: 2, height: 1, terrain: ['ph'], heights: ['000', '000'] };
+    const data = buildTerrainChunk(map, LOOKS, 0, 0);
+    expect(data.water.length).toBe(data.tile.length);
+    // Agua: centro 1, esquina (0, 0) solo agua, esquina (1, 0) compartida con la hierba.
+    expect([data.water[0], data.water[1], data.water[2]]).toEqual([1, 1, 0.5]);
+    // Hierba: centro 0, su esquina de arriba (1, 0) compartida y la de la derecha (2, 0), seca.
+    const grass = GROUND_VERTICES;
+    expect([data.water[grass], data.water[grass + 1], data.water[grass + 2]]).toEqual([0, 0.5, 0]);
+    // El agua somera ondula a medias.
+    const shallow = buildTerrainChunk(
+      flatMap(1, 1, 's'),
+      { s: { ...LOOKS.h!, shimmer: 0.5 } },
+      0,
+      0,
+    );
+    expect(shallow.water[0]).toBe(0.5);
   });
 
   it('cada vértice sabe de dónde toma la niebla: su casilla (el centro) o su esquina', () => {

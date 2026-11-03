@@ -144,6 +144,7 @@ Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema
 - [x] Menús: los diálogos dejan de transparentar lo de detrás; la escaramuza y la pausa, en dos columnas que caben en la pantalla del iPad sin desplazar, con Empezar y Cancelar siempre a la vista; cada raza, en una tarjeta con su retrato (el dibujo de su infantería, hecho al publicar)
 - [x] HUD: los diálogos, los avisos y las instrucciones al colocar van en una pila arriba y ya no se tapan (al lado si caben; en vertical, uno debajo del otro); sin nada elegido, la botonera enseña un escudo y qué hacer en lugar de doce huecos vacíos
 - [x] Terreno: cada casilla con su tono (manchas de varias casillas más claras o más secas y un poco de grano), paso suave entre terrenos (un camino ya no es una escalera de rombos, la orilla se funde con el agua) y detalles en algunas casillas: matas y flores en la hierba, piedrecitas en la tierra y la arena, grietas en la roca y ondas en el agua
+- [x] Sombras y agua: unidades, árboles, minas, bayas y edificios echan una sombra suave en el suelo (más larga la de los edificios, y crece con la obra), y el agua brilla con unas ondas lentas (la somera, menos; quieta en lo explorado no visible y si el sistema pide menos movimiento)
 
 ## Cuentas
 - [x] Inicio de sesión con Google (Firebase Authentication) y editor de niveles solo para la cuenta del autor (en `localhost`, para todos)
@@ -175,6 +176,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Arriba en la partida (misión de ejemplo): el diálogo del narrador y el aviso "Explora el valle" no se tapan, en horizontal al lado y en vertical uno debajo del otro; sin nada elegido, la botonera enseña el escudo y "Elige una unidad o un edificio para darle órdenes"
 - [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
+- [ ] Sombras y agua en Safari: las sombras se ven suaves (sin cuadrados ni bordes duros) bajo unidades, árboles y edificios, y el agua ondula sin tirones; una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
 ## Pendiente de validar con Blockbench real
