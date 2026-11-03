@@ -25,6 +25,7 @@ import { type RallyFlag, RallyFlags } from '../render/rally-flags';
 import { SelectionBox } from '../render/selection-box';
 import { CinematicActors } from '../render/cinematic-actors';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
+import { flatKinds } from '../render/shadows';
 import { StructuresView } from '../render/structures-view';
 import { hexToRgb, type TerrainLook, terrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
@@ -243,8 +244,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
 
   const world = new Container();
   const terrain = new TerrainView(session.world.map, looks);
-  // Unidades, edificios y recursos en la misma capa, ordenados por profundidad.
+  // Unidades, edificios y recursos en la misma capa, ordenados por profundidad; sus
+  // sombras, en otra justo debajo (la de uno nunca tapa al de detrás).
   const objects = new Container({ sortableChildren: true });
+  const shadows = new Container();
   const hpOf = Object.fromEntries(
     Object.values(CATALOG.units).flatMap((u) => (u.hp ? [[u.id, u.hp]] : [])),
   );
@@ -254,18 +257,31 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     return material ? (CATALOG.materials[material]?.color ?? null) : null;
   };
   const scaleOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.scale]));
+  const radiusOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.radius]));
   // El escudo de las razas que lo llevan (los Sevix), debajo de la barra de vida.
   const shieldOf = (unit: Unit): number => shieldMax(session.world, rules, unit);
   const units = new UnitsView(
-    { sheets, spriteOf, colorOf, hpOf, metalOf, scaleOf, shieldOf, request: requestSheet },
+    {
+      sheets,
+      spriteOf,
+      colorOf,
+      hpOf,
+      metalOf,
+      scaleOf,
+      radiusOf,
+      shieldOf,
+      request: requestSheet,
+    },
     objects,
+    shadows,
   );
-  const structures = new StructuresView({ sheets, spriteOf, colorOf }, objects);
+  const flat = flatKinds(Object.values(CATALOG.buildings), Object.values(CATALOG.nodes));
+  const structures = new StructuresView({ sheets, spriteOf, colorOf, flat }, objects, shadows);
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
   const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });
   const rallies = new RallyFlags(objects);
   const arrows = new Projectiles();
-  world.addChild(terrain, markers, objects, arrows, ghost);
+  world.addChild(terrain, markers, shadows, objects, arrows, ghost);
   const box = new SelectionBox();
   box.hide();
   app.stage.addChild(world, box);
@@ -679,9 +695,16 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const demo = stress > 0 ? new DemoOrders(7, 30) : null;
   let shownCamera = '';
   let alpha = 0;
+  // El agua se mueve salvo si el sistema pide menos movimiento.
+  const stillWater = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  let waterTime = 0;
   app.ticker.add((ticker) => {
     for (const action of gestures.tick(performance.now())) controller.handle(action);
     const seconds = ticker.deltaMS / 1000;
+    if (!stillWater) {
+      waterTime += seconds;
+      terrain.animate(waterTime);
+    }
     let sx = 0;
     let sy = 0;
     const dialogOpen =

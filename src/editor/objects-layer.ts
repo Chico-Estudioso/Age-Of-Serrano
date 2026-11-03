@@ -5,6 +5,7 @@ import { TEAMS } from '../data/teams';
 import { type SpriteBounds, structureAt, type StructurePick, unitAt } from '../game/selection';
 import { depthOf, mapToWorld, TILE_HEIGHT, TILE_WIDTH } from '../render/iso';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
+import { flatKinds } from '../render/shadows';
 import { StructuresView } from '../render/structures-view';
 import { UnitsView } from '../render/units-view';
 import type { Rules } from '../sim/rules';
@@ -34,6 +35,8 @@ export interface Ghost {
  */
 export class ObjectsLayer extends Container {
   private layer = new Container({ sortableChildren: true });
+  /** Las sombras, debajo de todo lo del mapa. */
+  private shadows = new Container();
   private units: UnitsView | null = null;
   private structures: StructuresView | null = null;
   private world: World | null = null;
@@ -50,14 +53,17 @@ export class ObjectsLayer extends Container {
     super();
     this.ghost.addChild(this.ghostGround);
     this.ghost.visible = false;
-    this.addChild(this.layer, this.ghost);
+    this.addChild(this.shadows, this.layer, this.ghost);
   }
 
   /** Vuelve a dibujar todo lo del mapa (tras ponerlo, quitarlo, moverlo o cambiar las alturas). */
   show(doc: MapFile): void {
     this.layer.destroy({ children: true });
+    this.shadows.destroy({ children: true });
+    this.shadows = new Container();
     this.layer = new Container({ sortableChildren: true });
     this.addChildAt(this.layer, 0);
+    this.addChildAt(this.shadows, 0);
     const teamColor = Object.fromEntries(TEAMS.map((t) => [t.id, t.color]));
     this.colorOf = Object.fromEntries(
       doc.players.map((p) => [p.id, teamColor[p.team] ?? '#ffffff']),
@@ -69,9 +75,11 @@ export class ObjectsLayer extends Container {
         ...Object.values(CATALOG.nodes),
       ].map((k) => [k.id, k.sprite]),
     );
-    const looks = { sheets: this.sheets, spriteOf, colorOf: this.colorOf };
-    this.units = new UnitsView(looks, this.layer);
-    this.structures = new StructuresView(looks, this.layer);
+    const radiusOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.radius]));
+    const flat = flatKinds(Object.values(CATALOG.buildings), Object.values(CATALOG.nodes));
+    const looks = { sheets: this.sheets, spriteOf, colorOf: this.colorOf, radiusOf, flat };
+    this.units = new UnitsView(looks, this.layer, this.shadows);
+    this.structures = new StructuresView(looks, this.layer, this.shadows);
     this.world = previewWorld(doc, this.rules);
     this.highlight(null);
   }

@@ -3,6 +3,7 @@ import type { MapState } from '../sim/terrain';
 import {
   buildTerrainChunk,
   CHUNK_SIZE,
+  FOG_BRIGHTNESS,
   fogAtCorner,
   type TerrainGeometryData,
   type TerrainLook,
@@ -11,18 +12,33 @@ import {
 /** Esquinas por lado de un trozo. */
 const CORNERS = CHUNK_SIZE + 1;
 
+/** El brillo de lo explorado pero no visible: por debajo, el agua no se mueve. */
+const EXPLORED = FOG_BRIGHTNESS[1];
+/** Cuánto sube y baja el brillo del agua (en fracción de su color). */
+const WATER_SHIMMER = 0.1;
+
+/**
+ * El agua brilla con dos ondas lentas que se cruzan (de varias casillas de largo:
+ * los vértices están a media casilla). En lo explorado pero no visible, quieta.
+ */
 const VERTEX = /* glsl */ `
 in vec2 aPosition;
 in vec3 aColor;
 in float aFog;
+in float aWater;
 out vec3 vColor;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
+uniform float uTime;
 void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
   gl_Position = vec4((mvp * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
-  vColor = aColor * aFog;
+  float wave = sin(aPosition.x * 0.021 + aPosition.y * 0.012 + uTime * 1.1)
+    + sin(aPosition.y * 0.034 - aPosition.x * 0.008 - uTime * 0.7);
+  float seen = clamp((aFog - ${EXPLORED.toFixed(3)}) / ${(1 - EXPLORED).toFixed(3)}, 0.0, 1.0);
+  float shimmer = 1.0 + aWater * seen * ${WATER_SHIMMER.toFixed(3)} * 0.5 * wave;
+  vColor = min(aColor * shimmer, vec3(1.0)) * aFog;
 }
 `;
 
@@ -48,7 +64,10 @@ interface Chunk {
  */
 export class TerrainView extends Container {
   private readonly chunks: Chunk[] = [];
-  private readonly shader = Shader.from({ gl: { vertex: VERTEX, fragment: FRAGMENT } });
+  private readonly shader = Shader.from({
+    gl: { vertex: VERTEX, fragment: FRAGMENT },
+    resources: { water: { uTime: { value: 0, type: 'f32' } } },
+  });
   /** La niebla en cada esquina del trozo que se está poniendo al día. */
   private readonly cornerFog = new Float32Array(CORNERS * CORNERS);
   private previous: Uint8Array | null = null;
@@ -102,6 +121,13 @@ export class TerrainView extends Container {
     this.previous = levels.slice();
   }
 
+  /** Mueve las ondas del agua: `seconds` es el tiempo que lleva en pantalla. */
+  animate(seconds: number): void {
+    // Vuelta cada hora larga: que el seno no pierda precisión en partidas eternas.
+    (this.shader.resources.water as { uniforms: { uTime: number } }).uniforms.uTime =
+      seconds % 3600;
+  }
+
   /**
    * El mapa ha cambiado (en el editor) entre las casillas (i0, j0) y (i1, j1),
    * ambas incluidas: rehace los trozos que las tocan. Sin niebla.
@@ -143,6 +169,7 @@ function geometryOf(data: TerrainGeometryData, fog: Float32Array): Geometry {
       aPosition: { buffer: data.positions, format: 'float32x2' },
       aColor: { buffer: data.colors, format: 'float32x3' },
       aFog: { buffer: fog, format: 'float32' },
+      aWater: { buffer: data.water, format: 'float32' },
     },
     indexBuffer: data.indices,
   });

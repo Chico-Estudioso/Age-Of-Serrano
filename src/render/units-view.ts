@@ -1,4 +1,4 @@
-import { Container, Graphics, type Spritesheet } from 'pixi.js';
+import { Container, Graphics, type Sprite, type Spritesheet } from 'pixi.js';
 import { isVisibleTo } from '../sim/fog';
 import { isHidden } from '../sim/status';
 import { heightAt } from '../sim/terrain';
@@ -7,6 +7,7 @@ import { type Direction, directionFromVector } from './directions';
 import { HealthBar } from './health-bar';
 import { depthOf, mapToWorld } from './iso';
 import { atlasMeta, LayeredSprite } from './layered-sprite';
+import { makeShadow, placeShadow, SHADOW_ALPHA } from './shadows';
 
 export interface UnitLooks {
   /** Atlas por id de sprite. */
@@ -19,6 +20,8 @@ export interface UnitLooks {
   hpOf?: Readonly<Record<string, number>>;
   /** Lo que se agranda el dibujo de cada tipo de unidad (los héroes); sin él, 1. */
   scaleOf?: Readonly<Record<string, number>>;
+  /** Radio de cada tipo de unidad en casillas (el tamaño de su sombra); sin él, 0,3. */
+  radiusOf?: Readonly<Record<string, number>>;
   /**
    * Color del metal del equipo (#rrggbb) de las unidades de un tipo y un dueño,
    * según sus mejoras; null, el de siempre. Sin él, el equipo no cambia.
@@ -37,9 +40,13 @@ const RAGE_TINT = 0xff6a5a;
 const BAR_WIDTH = 26;
 /** Lo que tarda en desvanecerse una unidad que desaparece (muerta o cazada), en ms. */
 const FADE_MS = 600;
+/** Píxeles de radio de sombra por casilla de radio de la unidad. */
+const SHADOW_PER_TILE = 64;
 
 interface Tracked {
   node: Container;
+  /** Su sombra, en la capa de las sombras (debajo de todo); null si no hay esa capa. */
+  shadow: Sprite | null;
   ring: Graphics;
   sprite: LayeredSprite;
   bar: HealthBar;
@@ -51,16 +58,18 @@ interface Tracked {
 /**
  * Dibuja las unidades de la simulación, interpolando entre el tick anterior y
  * el actual, en una capa ordenada por profundidad (`layer`) que pueden
- * compartir con los edificios.
+ * compartir con los edificios. Con `shadows`, cada una lleva su sombra en esa
+ * capa, que va debajo de todas: la sombra de una nunca tapa a la de detrás.
  */
 export class UnitsView {
   private readonly tracked = new Map<number, Tracked>();
-  /** Unidades que ya no están, desvaneciéndose: lo que les queda (ms). */
-  private readonly fading = new Map<Container, number>();
+  /** Unidades que ya no están, desvaneciéndose (con su sombra): lo que les queda (ms). */
+  private readonly fading = new Map<Pick<Tracked, 'node' | 'shadow'>, number>();
 
   constructor(
     private readonly looks: UnitLooks,
     private readonly layer: Container,
+    private readonly shadows?: Container,
   ) {}
 
   /**
@@ -78,14 +87,16 @@ export class UnitsView {
     deltaMs = 0,
     offstage?: { has(id: number): boolean },
   ): void {
-    for (const [node, left] of this.fading) {
+    for (const [gone, left] of this.fading) {
       const next = left - deltaMs;
       if (next <= 0) {
-        node.destroy({ children: true });
-        this.fading.delete(node);
+        gone.node.destroy({ children: true });
+        gone.shadow?.destroy();
+        this.fading.delete(gone);
       } else {
-        node.alpha = next / FADE_MS;
-        this.fading.set(node, next);
+        gone.node.alpha = next / FADE_MS;
+        if (gone.shadow) gone.shadow.alpha = (SHADOW_ALPHA * next) / FADE_MS;
+        this.fading.set(gone, next);
       }
     }
     const alive = new Set<number>();
@@ -97,6 +108,7 @@ export class UnitsView {
       let entry = this.tracked.get(unit.id);
       if (entry && entry.owner !== unit.owner) {
         entry.node.destroy({ children: true });
+        entry.shadow?.destroy();
         this.tracked.delete(unit.id);
         entry = undefined;
       }
@@ -125,7 +137,13 @@ export class UnitsView {
         node.addChild(ring, sprite, bar);
         // Al principio, de medio lado (unas a cada lado): de frente, un animal es solo un palo.
         const facing: Direction = unit.id % 2 === 0 ? 'SO' : 'SE';
-        entry = { node, ring, sprite, bar, facing, owner: unit.owner };
+        let shadow: Sprite | null = null;
+        if (this.shadows) {
+          const radius = this.looks.radiusOf?.[unit.kind] ?? 0.3;
+          shadow = makeShadow(Math.min(48, Math.max(10, radius * SHADOW_PER_TILE)) * size);
+          this.shadows.addChild(shadow);
+        }
+        entry = { node, shadow, ring, sprite, bar, facing, owner: unit.owner };
         this.tracked.set(unit.id, entry);
         this.layer.addChild(node);
       }
@@ -155,6 +173,11 @@ export class UnitsView {
       const p = mapToWorld(x, y, heightAt(world.map, x, y));
       entry.node.position.set(Math.round(p.x), Math.round(p.y));
       entry.node.zIndex = depthOf(x, y);
+      if (entry.shadow) {
+        entry.shadow.visible = entry.node.visible;
+        entry.shadow.alpha = hidden ? SHADOW_ALPHA * 0.45 : SHADOW_ALPHA;
+        placeShadow(entry.shadow, p.x, p.y);
+      }
       entry.ring.visible = selected?.has(unit.id) ?? false;
       const hp = this.looks.hpOf?.[unit.kind] ?? 0;
       const shield = this.looks.shieldOf?.(unit) ?? 0;
@@ -191,7 +214,7 @@ export class UnitsView {
       // Ya no está (muerta o cazada): se desvanece donde estaba, sin anillo ni barra.
       entry.ring.visible = false;
       entry.bar.visible = false;
-      this.fading.set(entry.node, FADE_MS);
+      this.fading.set(entry, FADE_MS);
       this.tracked.delete(id);
     }
   }

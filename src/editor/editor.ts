@@ -1093,6 +1093,8 @@ export async function startEditor(
     return shortcut !== null;
   });
 
+  // El agua se mueve salvo si el sistema pide menos movimiento.
+  const stillWater = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   app.ticker.add((ticker) => {
     let sx = 0;
     let sy = 0;
@@ -1106,6 +1108,7 @@ export async function startEditor(
     const seconds = ticker.deltaMS / 1000;
     if (sx !== 0 || sy !== 0)
       camera.pan(-sx * SCROLL_SPEED * seconds, -sy * SCROLL_SPEED * seconds);
+    if (!stillWater) terrain.animate(ticker.lastTime / 1000);
     drawOutline();
     const t = camera.transform();
     world.scale.set(t.scale);
