@@ -129,6 +129,6 @@ Ataques a la aldea, otros jugadores, compras, temporizadores de horas reales, co
 
 1. **Formato:** el paso `aldea` en la campaña, el estado de la aldea versionado y `village.json`, con la lógica pura y sus tests (producir, construir, mejorar, respeto y umbrales).
 2. **Pantalla de la aldea:** dibujarla, construir, mejorar, mover, recoger y seguir con la campaña.
-3. **Tiendas de guerra:** mejoras y tecnologías aplicadas en las misiones; personajes desbloqueados que sustituyen a su unidad al entrenar.
+3. **Tiendas de guerra:** mejoras y tecnologías aplicadas en las misiones; personajes desbloqueados que sustituyen a su unidad al entrenar. Hecho: las mejoras de cada tienda valen como tecnologías ya investigadas (ataque, armadura y, a nivel 2, equipo de diamante, que va por encima del de las tecnologías) para las tropas de sus clases, sin los héroes, y el personaje elegido sale en el botón de su tropa. Solo en las misiones de campaña nuevas; una partida guardada lleva lo que tenía al empezar.
 4. **Sesión y guardado de la aldea** en la cuenta, cuando esté concretado el apartado 9.
 5. **Editor de campañas** ("Añadir aldea"), e2e y lista de comprobación en iPad.

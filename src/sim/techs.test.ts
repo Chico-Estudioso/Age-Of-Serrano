@@ -243,6 +243,26 @@ describe('tecnologías', () => {
     expect(armorBonus(world, RULES, mine)).toBeCloseTo(0.2);
   });
 
+  it('las mejoras de la aldea valen como tecnologías; su material va por encima', () => {
+    const world = newWorld();
+    const mine = world.units.find((u) => u.owner === 1)!;
+    player(world).bonuses = [
+      { type: 'attack', multiply: 1.1, units: ['aldeano'] },
+      { type: 'armor', add: 0.05, units: ['aldeano'] },
+      { type: 'equipment', material: 'diamante', units: ['aldeano'] },
+    ];
+    expect(attackMultiplier(world, RULES, mine)).toBeCloseTo(1.1);
+    expect(armorBonus(world, RULES, mine)).toBeCloseTo(0.05);
+    player(world).techs.push('bronce', 'plata');
+    expect(attackMultiplier(world, RULES, mine)).toBeCloseTo(1.65);
+    expect(equipmentOf(world, RULES, 1, 'aldeano')).toBe('diamante');
+    expect(equipmentOf(world, RULES, 2, 'aldeano')).toBeNull();
+    // Se guardan con la partida.
+    const copy = restoreWorld(serializeWorld(world));
+    expect(copy.players[0]!.bonuses).toEqual(player(world).bonuses);
+    expect(hashWorld(copy)).toBe(hashWorld(world));
+  });
+
   it('un aldeano con la tecnología recoge más madera en el mismo tiempo', () => {
     const cut = (techs: string[]): number => {
       const world = newWorld(techs);

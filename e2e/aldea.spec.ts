@@ -61,6 +61,45 @@ test.describe('aldea', () => {
     await expect(page.getByRole('button', { name: 'Toca para empezar' })).toBeVisible();
   });
 
+  test('en una misión de campaña se llevan las tiendas de guerra y el personaje elegido', async ({
+    page,
+  }) => {
+    // Tienda de infantería a nivel 2 (ataque, armadura y diamante) y Polifemo en lugar del soldado.
+    await page.goto('/');
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'age-of-serrano/aldea/local',
+        JSON.stringify({
+          format: 'age-of-serrano/aldea',
+          version: 1,
+          days: 0,
+          wins: 0,
+          resources: {},
+          respect: 20,
+          buildings: [
+            { id: 1, kind: 'casa-heroe', x: 14, y: 14, level: 2 },
+            { id: 2, kind: 'tienda-infanteria', x: 4, y: 4, level: 2 },
+          ],
+          nextId: 3,
+          choices: { soldado: 'polifemo' },
+        }),
+      ),
+    );
+    await page.goto('/?campana=ejemplo&mision=1');
+    await press(page, 'Toca para empezar la misión 1');
+    const game = page.locator('#game');
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+    await expect(game).toHaveAttribute('data-aldea-mejoras', '3');
+    await expect(game).toHaveAttribute('data-aldea-personajes', 'polifemo');
+
+    // En la escaramuza, no.
+    await page.goto('/?mapa=prueba');
+    await press(page, 'Toca para empezar');
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+    await expect(game).toHaveAttribute('data-aldea-mejoras', '0');
+    await expect(game).toHaveAttribute('data-aldea-personajes', '');
+  });
+
   test('en la portada, el botón de la aldea', async ({ page }) => {
     await page.goto('/');
     await press(page, 'Aldea');

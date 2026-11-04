@@ -1469,6 +1469,182 @@
     "hero": true
   },
   {
+    "id": "polifemo",
+    "name": "Polifemo",
+    "race": "sergones",
+    "domain": "land",
+    "speed": 1.0,
+    "sight": 5,
+    "radius": 0.36,
+    "sprite": "soldado",
+    "scale": 1.3,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 80,
+      "oro": 30
+    },
+    "trainTime": 24,
+    "hp": 100,
+    "armor": {
+      "corte": 0.35,
+      "perforacion": 0.25,
+      "aplastamiento": 0.15
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 10
+      },
+      "range": 0.3,
+      "reload": 1.6,
+      "bonus": {
+        "edificio": 1.5,
+        "lanceros": 1.5
+      }
+    }
+  },
+  {
+    "id": "cerbero",
+    "name": "Cerbero",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.6,
+    "sight": 5,
+    "radius": 0.25,
+    "sprite": "milo",
+    "scale": 0.9,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 60,
+      "oro": 20
+    },
+    "trainTime": 18,
+    "hp": 26,
+    "spawnCount": 3,
+    "armor": {
+      "corte": 0.1,
+      "perforacion": 0.05
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 4
+      },
+      "range": 0.25,
+      "reload": 1.2,
+      "bonus": {
+        "edificio": 1.5,
+        "lanceros": 1.5
+      }
+    }
+  },
+  {
+    "id": "aceitequepalma",
+    "name": "AceiteQuePalma",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 5,
+    "radius": 0.36,
+    "sprite": "sangriento",
+    "scale": 1.25,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 80,
+      "oro": 30
+    },
+    "trainTime": 24,
+    "hp": 80,
+    "armor": {
+      "corte": 0.25,
+      "perforacion": 0.15,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 9
+      },
+      "range": 0.3,
+      "reload": 1.5,
+      "bonus": {
+        "edificio": 1.5,
+        "lanceros": 1.5
+      }
+    },
+    "abilities": [
+      {
+        "id": "aceite",
+        "name": "Aceite",
+        "help": "Rocía aceite alrededor: los enemigos van a la mitad de velocidad durante 6 segundos.",
+        "cooldown": 25,
+        "target": "around",
+        "radius": 3,
+        "affects": "enemies",
+        "effects": [
+          {
+            "type": "status",
+            "status": "slow",
+            "seconds": 6,
+            "amount": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "milobetico",
+    "name": "MiloBético",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 2.0,
+    "sight": 6,
+    "radius": 0.4,
+    "sprite": "milo",
+    "scale": 1.6,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 90,
+      "oro": 60
+    },
+    "trainTime": 28,
+    "hp": 130,
+    "armor": {
+      "corte": 0.2,
+      "perforacion": 0.3,
+      "aplastamiento": 0.1
+    },
+    "classes": ["caballeria"],
+    "attack": {
+      "damage": {
+        "corte": 9
+      },
+      "range": 0.3,
+      "reload": 1.6,
+      "bonus": {
+        "arqueria": 2
+      }
+    },
+    "abilities": [
+      {
+        "id": "ladrido",
+        "name": "Ladrido",
+        "help": "Un ladrido que aturde 2 segundos a los enemigos de alrededor.",
+        "cooldown": 30,
+        "target": "around",
+        "radius": 3,
+        "affects": "enemies",
+        "effects": [
+          {
+            "type": "status",
+            "status": "stun",
+            "seconds": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "milo",
     "name": "Milo",
     "domain": "land",

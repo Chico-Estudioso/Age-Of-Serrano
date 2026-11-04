@@ -9,13 +9,18 @@ import { veteranAttackFactor } from './veterancy';
  * lo que ha investigado a los de las reglas.
  */
 
-/** Efectos de lo que ha investigado un jugador (el dueño 0, la naturaleza, no tiene). */
+/**
+ * Efectos de lo que ha investigado un jugador y de las mejoras de su aldea (el
+ * dueño 0, la naturaleza, no tiene).
+ */
 function effectsOf(world: World, rules: Rules, owner: number): TechEffect[] {
-  if (owner === 0 || !rules.techs) return [];
+  if (owner === 0) return [];
   const player = world.players.find((p) => p.id === owner);
-  if (!player || player.techs.length === 0) return [];
+  if (!player || (player.techs.length === 0 && !player.bonuses?.length)) return [];
   const out: TechEffect[] = [];
-  for (const id of player.techs) out.push(...(rules.techs[id]?.effects ?? []));
+  for (const id of player.techs) out.push(...(rules.techs?.[id]?.effects ?? []));
+  // Las de la aldea, al final: su material (diamante) va por encima de los de las tecnologías.
+  out.push(...(player.bonuses ?? []));
   return out;
 }
 

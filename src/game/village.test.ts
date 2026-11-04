@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CATALOG } from '../data/catalog';
 import { HOUSE, parseVillageData, VILLAGE, type VillageData } from '../data/village';
 import rawVillage from '../data/village.json';
 import { gameCampaigns } from './campaign';
@@ -16,6 +17,7 @@ import {
   unlockedCharacters,
   upgrade,
   upgradeProblem,
+  villageBonus,
   type VillageState,
   villageLevel,
 } from './village';
@@ -125,6 +127,41 @@ describe('aldea', () => {
     s = choose(s, data, first.replaces, first.unit);
     expect(s.choices).toEqual({ [first.replaces]: first.unit });
     expect(choose(s, data, first.replaces, null).choices).toEqual({});
+  });
+
+  it('las tiendas de guerra mejoran en las misiones a las tropas de sus clases', () => {
+    let s = rich(newVillage(data));
+    expect(villageBonus(s, data)).toEqual({ bonuses: [], swaps: {} });
+    s = place(upgrade(s, data, house(s).id), 'tienda-infanteria');
+    const attack = villageBonus(s, data).bonuses.find((b) => b.type === 'attack');
+    expect(attack).toMatchObject({ multiply: 1.05 });
+    const units = attack?.units ?? [];
+    // Infantería y lanceros de todas las razas, también los personajes; no los héroes.
+    expect(units).toEqual(expect.arrayContaining(['soldado', 'lancero', 'can', 'polifemo']));
+    expect(units).not.toContain('pistolero');
+    expect(units).not.toContain('aldeano');
+    expect(units.some((id) => CATALOG.units[id]?.hero)).toBe(false);
+    expect(villageBonus(s, data).bonuses.find((b) => b.type === 'armor')).toMatchObject({
+      add: 0.05,
+    });
+    // Al nivel 2, además, equipo de diamante.
+    expect(villageBonus(s, data).bonuses.some((b) => b.type === 'equipment')).toBe(false);
+    s = upgrade(rich(s), data, s.buildings.at(-1)!.id);
+    expect(villageBonus(s, data).bonuses.find((b) => b.type === 'equipment')).toMatchObject({
+      material: 'diamante',
+    });
+  });
+
+  it('el personaje elegido va a las misiones mientras siga desbloqueado', () => {
+    const first = data.characters[0]!;
+    const s = choose(
+      { ...newVillage(data), respect: first.respect },
+      data,
+      first.replaces,
+      first.unit,
+    );
+    expect(villageBonus(s, data).swaps).toEqual({ [first.replaces]: first.unit });
+    expect(villageBonus({ ...s, respect: 0 }, data).swaps).toEqual({});
   });
 
   it('se guarda y se lee igual; una versión desconocida no', () => {

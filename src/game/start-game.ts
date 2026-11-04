@@ -43,6 +43,7 @@ import { shieldMax } from '../sim/traits';
 import { veteranRank } from '../sim/veterancy';
 import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
 import { createWorld, spawnUnit, type Unit, type World } from '../sim/world';
+import type { VillageBonus } from './village';
 import { DebugOverlay } from '../ui/debug-overlay';
 import { GameMenu } from '../ui/game-menu';
 import { GameOver } from '../ui/game-over';
@@ -125,6 +126,19 @@ export interface StartOptions {
   test?: MapFile | null;
   /** Se puede ir a la aldea (sesión iniciada): las misiones con "Aldea al ganarla" lo ofrecen. */
   villageAllowed?: boolean;
+  /**
+   * Lo que da la aldea (tiendas de guerra y personajes elegidos) a quien juega una
+   * misión de campaña nueva. No vale para las escaramuzas ni al probar desde el editor.
+   */
+  village?: VillageBonus | null;
+}
+
+/** Da a quien juega (el primer jugador del mapa) lo que gana con su aldea. */
+function withVillage(world: World, village: VillageBonus): void {
+  const player = world.players[0];
+  if (!player) return;
+  if (village.bonuses.length > 0) player.bonuses = village.bonuses.map((e) => ({ ...e }));
+  if (Object.keys(village.swaps).length > 0) player.swaps = { ...village.swaps };
 }
 
 /**
@@ -160,6 +174,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     const parsed = campaign.loaded.maps[campaign.index]!;
     const setup = mapToWorldOptions(parsed, 2026);
     created = createWorld(setup, rules);
+    if (options.village && !campaign.test) withVillage(created, options.village);
     mapInfo = { id: campaignNode.map, name: parsed.name };
     if (setup.mission) {
       briefing = {
@@ -192,6 +207,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   }
   const map = created.map;
   host.dataset.map = mapInfo.id;
+  // Lo que lleva de su aldea quien juega: cuántas mejoras y qué personajes.
+  host.dataset.aldeaMejoras = String(created.players[0]?.bonuses?.length ?? 0);
+  host.dataset.aldeaPersonajes = Object.values(created.players[0]?.swaps ?? {}).join(',');
 
   const app = new Application();
   await app.init({

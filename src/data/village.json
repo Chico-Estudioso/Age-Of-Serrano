@@ -103,8 +103,11 @@
       "requires": 2,
       "shop": ["infanteria", "lanceros"],
       "levels": [
-        { "cost": { "madera": 200, "oro": 100 } },
-        { "cost": { "madera": 350, "oro": 250 } }
+        { "cost": { "madera": 200, "oro": 100 }, "bonus": { "attack": 1.05, "armor": 0.05 } },
+        {
+          "cost": { "madera": 350, "oro": 250 },
+          "bonus": { "attack": 1.1, "armor": 0.1, "material": "diamante" }
+        }
       ]
     },
     {
@@ -117,8 +120,11 @@
       "requires": 2,
       "shop": ["arqueria"],
       "levels": [
-        { "cost": { "madera": 200, "oro": 100 } },
-        { "cost": { "madera": 350, "oro": 250 } }
+        { "cost": { "madera": 200, "oro": 100 }, "bonus": { "attack": 1.05, "armor": 0.05 } },
+        {
+          "cost": { "madera": 350, "oro": 250 },
+          "bonus": { "attack": 1.1, "armor": 0.1, "material": "diamante" }
+        }
       ]
     },
     {
@@ -131,8 +137,11 @@
       "requires": 3,
       "shop": ["caballeria"],
       "levels": [
-        { "cost": { "madera": 250, "oro": 150 } },
-        { "cost": { "madera": 400, "oro": 300 } }
+        { "cost": { "madera": 250, "oro": 150 }, "bonus": { "attack": 1.05, "armor": 0.05 } },
+        {
+          "cost": { "madera": 400, "oro": 300 },
+          "bonus": { "attack": 1.1, "armor": 0.1, "material": "diamante" }
+        }
       ]
     },
     {
@@ -145,8 +154,11 @@
       "requires": 3,
       "shop": ["barco"],
       "levels": [
-        { "cost": { "madera": 250, "oro": 150 } },
-        { "cost": { "madera": 400, "oro": 300 } }
+        { "cost": { "madera": 250, "oro": 150 }, "bonus": { "attack": 1.05, "armor": 0.05 } },
+        {
+          "cost": { "madera": 400, "oro": 300 },
+          "bonus": { "attack": 1.1, "armor": 0.1, "material": "diamante" }
+        }
       ]
     }
   ],

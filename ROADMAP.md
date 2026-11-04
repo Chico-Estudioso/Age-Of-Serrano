@@ -134,7 +134,7 @@ Siempre debe haber algo jugable desplegado.
 - [ ] Modo aldea, mercado de abastecimiento, respeto persistente (decidido el 2026-11-04: en la nube con Firestore y solo con la sesión de Google iniciada)
   - [x] Formato: "Aldea al ganarla" en las misiones de la campaña, estado de la aldea versionado y `src/data/village.json`, con la lógica pura y sus tests (jornadas, construir, mejorar, mover, respeto, umbrales y elegir personaje), y un test de que una aldea normal llega al último personaje al acabar el juego
   - [x] Pantalla de la aldea: dibujarla, construir, mejorar, mover, recoger, elegir personajes y seguir con la campaña; botón "Aldea" en la portada con la sesión iniciada y "Ir a la aldea" al ganar una misión con "Aldea al ganarla" (de momento se guarda en el aparato, una por cuenta)
-  - [ ] Tiendas de guerra y personajes del respeto (Polifemo, Cerbero, AceiteQuePalma y MiloBético, con su arte) que sustituyen a su tropa al entrenar
+  - [x] Tiendas de guerra y personajes del respeto (Polifemo, Cerbero, AceiteQuePalma y MiloBético) que sustituyen a su tropa al entrenar, en las misiones de campaña. Su arte, pendiente: de momento, el dibujo de otra tropa (`docs/ARTISTAS.md`)
   - [ ] Guardado de la aldea en la nube (Firestore) con la sesión iniciada, también sin conexión
   - [ ] Editor de campañas ("Añadir aldea"), e2e y lista del iPad
 

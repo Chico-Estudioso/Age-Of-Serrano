@@ -276,6 +276,7 @@ Todo esto ya funciona en el juego, pero con el dibujo de otra cosa. Los nombres,
 
 | Qué | Cuántos | Ahora se ve con | Cómo hacerlo |
 |---|---|---|---|
+| Personajes del respeto: Polifemo, Cerbero, AceiteQuePalma y MiloBético | 4 | Polifemo, el soldado en grande; Cerbero, Milo pequeño; AceiteQuePalma, el Sangriento en grande; MiloBético, Milo en grande | Modelo low poly animado como una tropa (`docs/RACES_DESIGN.md`, apartado 3, dice cómo es cada uno) |
 | Decoraciones (apartado 7) | Muchas, pequeñas | Aún no están en el juego | Modelos sin animación (`quieto`), de una casilla o menos casi todas |
 
 - La carpeta de cada uno se llama como su id en el juego (`src/data/units.json`): `can`, `colmillo-alto`, `durotan`, `milo`…

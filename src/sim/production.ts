@@ -31,8 +31,15 @@ export function raceTrains(rules: Rules, race: string, kind: string): boolean {
 
 /** Lo que entrena un edificio para su dueño, en el orden de su botonera: lo de su raza. */
 export function trainable(world: World, rules: Rules, building: Building): string[] {
-  const race = world.players.find((p) => p.id === building.owner)?.race ?? '';
-  return (rules.buildings?.[building.kind]?.trains ?? []).filter((k) => raceTrains(rules, race, k));
+  const owner = world.players.find((p) => p.id === building.owner);
+  const race = owner?.race ?? '';
+  return (rules.buildings?.[building.kind]?.trains ?? [])
+    .filter((k) => raceTrains(rules, race, k))
+    .map((k) => {
+      // Con un personaje del respeto elegido, en su lugar (si existe).
+      const swap = owner?.swaps?.[k];
+      return swap && rules.units[swap] ? swap : k;
+    });
 }
 
 /** ¿Tiene ya ese héroe? (en el mapa o en la cola de algún edificio) */
@@ -167,12 +174,16 @@ function sendToRally(world: World, rules: Rules, unit: Unit, rally: RallyPoint):
   }
 }
 
-/** ¿Hay plazas de población para lo primero de la cola? (una tecnología no ocupa) */
+/**
+ * ¿Hay plazas de población para lo primero de la cola? (una tecnología no ocupa;
+ * las que salen de varias en varias, cada una la suya)
+ */
 export function hasRoomFor(world: World, rules: Rules, building: Building): boolean {
   const kind = building.queue[0];
   if (kind === undefined) return false;
   if (rules.techs?.[kind]) return true;
-  const needed = rules.units[kind]?.population ?? 1;
+  const type = rules.units[kind];
+  const needed = (type?.population ?? 1) * (type?.spawnCount ?? 1);
   return (
     populationUsed(world, rules, building.owner) + needed <=
     populationCap(world, rules, building.owner)
@@ -209,8 +220,12 @@ export function updateProduction(world: World, rules: Rules): void {
     if (building.progress + 1e-9 < type.trainTime) continue;
     const exit = exitPoint(world, rules, building, type.domain);
     if (!exit) continue;
-    const unit = spawnUnit(world, rules, { owner: building.owner, kind, x: exit.x, y: exit.y });
-    if (building.rally) sendToRally(world, rules, unit, building.rally);
+    // Algunas salen de varias en varias (Cerbero, tres): en el mismo sitio, la
+    // evitación las separa.
+    for (let k = 0; k < (type.spawnCount ?? 1); k++) {
+      const unit = spawnUnit(world, rules, { owner: building.owner, kind, x: exit.x, y: exit.y });
+      if (building.rally) sendToRally(world, rules, unit, building.rally);
+    }
     building.queue.shift();
     building.progress = 0;
   }

@@ -3,6 +3,7 @@ import { keepAudioAlive, unlockAudio } from './audio/unlock';
 import { browserStorage } from './audio/volume';
 import { type LoadedCampaign, parseCampaign } from './data/campaign-format';
 import { type MapFile, MapError, parseMap } from './data/map-format';
+import { VILLAGE } from './data/village';
 import {
   type CampaignChoice,
   campaignFrom,
@@ -14,6 +15,7 @@ import {
   villageUrl,
   wantsVillage,
 } from './game/campaign';
+import { villageBonus, type VillageBonus } from './game/village';
 import { localVillageStore, totalWins } from './game/village-store';
 import {
   type EditorKind,
@@ -168,6 +170,9 @@ function begin(pick: () => string | null, test: MapFile | null = null): void {
     try {
       if (id) load = await (await saves).get(id);
       if (id && !load) throw new Error('ya no está guardada');
+      // Una misión de campaña nueva lleva lo que da la aldea.
+      const village =
+        !load && !test && campaign && !campaign.test ? await villageForMission() : null;
       body.classList.add('started');
       await startGame(byId('game'), {
         saves,
@@ -175,6 +180,7 @@ function begin(pick: () => string | null, test: MapFile | null = null): void {
         audio,
         test: id ? null : test,
         villageAllowed: mayVisitVillage(),
+        village,
         // La guardada, la misión de campaña que era; una nueva, la que pide la dirección.
         campaign: load
           ? load.campaign
@@ -324,6 +330,21 @@ resume.addEventListener('click', () => begin(() => latestId));
 // La aldea: solo con la sesión iniciada (y en el ordenador de quien ejecuta el juego).
 function mayVisitVillage(): boolean {
   return accounts.account !== null || ['localhost', '127.0.0.1'].includes(location.hostname);
+}
+/**
+ * Lo que da la aldea de la cuenta en las misiones (tiendas de guerra y personajes),
+ * o null sin sesión, sin aldea o si no se puede leer. Espera poco a saber si hay
+ * sesión: sin conexión, la misión empieza igual.
+ */
+async function villageForMission(): Promise<VillageBonus | null> {
+  await Promise.race([accounts.ready, new Promise((done) => setTimeout(done, 2000))]);
+  if (!mayVisitVillage()) return null;
+  try {
+    const state = await localVillageStore(browserStorage(), accounts.account?.uid ?? null).load();
+    return state ? villageBonus(state, VILLAGE) : null;
+  } catch {
+    return null;
+  }
 }
 const villageButton = byId<HTMLButtonElement>('village-open');
 const showVillageButton = (): void => {
