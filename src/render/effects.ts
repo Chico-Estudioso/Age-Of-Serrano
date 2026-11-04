@@ -18,6 +18,8 @@ const BURN_EVERY = 260;
 const DUST_EVERY = 320;
 
 interface Particle {
+  /** La capa en la que está (la de su forma de mezclar). */
+  layer: Container;
   sprite: Sprite;
   vx: number;
   vy: number;
@@ -194,11 +196,20 @@ export class EffectsView extends Container {
   private readonly unitDamage = new Map<number, number>();
   private readonly buildings = new Map<number, Seen>();
   private textures: EffectTextures | null;
+  /**
+   * Una capa por forma de mezclar: las normales (humo, polvo, escombros) y,
+   * encima, las que suman luz (chispas, fuego). Mezcladas en una sola, cada
+   * cambio de una a otra rompe el lote y la tarjeta gráfica dibuja de una en una.
+   */
+  private readonly normal = new Container();
+  private readonly glow = new Container();
 
   /** Sin `textures`, las hace en un canvas la primera vez que hacen falta. */
   constructor(textures?: EffectTextures) {
     super();
     this.textures = textures ?? null;
+    this.glow.blendMode = 'add';
+    this.addChild(this.normal, this.glow);
   }
 
   /** Partículas que se están viendo ahora (para los tests y el modo de depuración). */
@@ -215,7 +226,7 @@ export class EffectsView extends Container {
       sprite.texture = this.textures[k.texture];
       sprite.anchor.set(0.5);
       sprite.tint = k.tint;
-      sprite.blendMode = k.add ? 'add' : 'normal';
+
       const scale = between(k.scale);
       sprite.scale.set(scale);
       sprite.position.set(x + (Math.random() - 0.5) * 2 * spreadX, y);
@@ -225,6 +236,7 @@ export class EffectsView extends Container {
       const speed = between(k.speed);
       const life = between(k.life);
       this.live.push({
+        layer: k.add ? this.glow : this.normal,
         sprite,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
@@ -234,7 +246,7 @@ export class EffectsView extends Container {
         maxLife: life,
         alpha: k.alpha,
       });
-      this.addChild(sprite);
+      (k.add ? this.glow : this.normal).addChild(sprite);
     }
   }
 
@@ -320,7 +332,7 @@ export class EffectsView extends Container {
       p.life -= deltaMs;
       if (p.life <= 0) {
         p.sprite.visible = false;
-        this.removeChild(p.sprite);
+        p.layer.removeChild(p.sprite);
         this.spare.push(p.sprite);
         this.live.splice(i, 1);
         continue;
