@@ -72,16 +72,23 @@ describe('IA', () => {
   });
 
   it('IA contra IA en Valle: determinista, y la difícil acaba haciendo daño a la fácil', () => {
+    // Mira cada minuto: tras un ataque, la fácil reconstruye y se recupera.
+    let damaged = false;
     const run = () => {
       const world = game(valle, { 1: 'facil', 2: 'dificil' });
-      play(world, 15 * MINUTE);
+      let most = 0;
+      for (let minute = 0; minute < 15; minute++) {
+        play(world, MINUTE);
+        const units = world.units.filter((u) => u.owner === 1).length;
+        most = Math.max(most, units);
+        if (world.buildings.some((b) => b.owner === 1 && b.damage > 0) || units < most - 5) {
+          damaged = true;
+        }
+      }
       return world;
     };
     const a = run();
     expect(hashWorld(a)).toBe(hashWorld(run()));
-    const damaged =
-      a.buildings.some((b) => b.owner === 1 && b.damage > 0) ||
-      a.units.filter((u) => u.owner === 1).length < 8;
     expect(damaged).toBe(true);
   }, 120_000);
 });

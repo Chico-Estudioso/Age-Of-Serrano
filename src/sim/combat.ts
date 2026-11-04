@@ -140,7 +140,7 @@ export function orderAttackMove(
         }
       : null;
   }
-  orderMove(world, rules, units, point);
+  orderMove(world, rules, units, point, true);
 }
 
 /**

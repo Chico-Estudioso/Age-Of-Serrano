@@ -40,7 +40,13 @@ const MAX_RETRIES = 4;
  * más cercana a su centro, hacia el punto alcanzable más cercano al pedido; la
  * formación se reparte al atender la petición, cuando ya se sabe por dónde llega.
  */
-export function orderMove(world: World, rules: Rules, units: readonly Unit[], target: Point): void {
+export function orderMove(
+  world: World,
+  rules: Rules,
+  units: readonly Unit[],
+  target: Point,
+  together = false,
+): void {
   const byDomain = new Map<Domain, Unit[]>();
   for (const unit of units) {
     const domain = rules.units[unit.kind]?.domain;
@@ -54,7 +60,12 @@ export function orderMove(world: World, rules: Rules, units: readonly Unit[], ta
     const leader = nearestTo(group, centroid(group));
     const zone = zoneAt(grid, leader.x, leader.y);
     const center = zone !== 0 ? reachableGoal(grid, zone, target) : { ...target };
+    // Un grupo que va junto, a la velocidad del más lento (sin contar el paso de antes).
+    for (const unit of group) unit.pace = 0;
+    const pace =
+      together && group.length > 1 ? Math.min(...group.map((u) => unitSpeed(world, rules, u))) : 0;
     for (const unit of group) {
+      unit.pace = pace;
       cancelPath(world, unit);
       unit.target = { ...center };
       unit.path = [];
@@ -72,6 +83,7 @@ export function orderMove(world: World, rules: Rules, units: readonly Unit[], ta
 
 export function stopUnit(unit: Unit): void {
   unit.target = null;
+  unit.pace = 0;
   unit.path = [];
   unit.stall = 0;
 }
@@ -147,8 +159,10 @@ export function planPaths(world: World, rules: Rules): void {
 
 /**
  * Reparte los huecos de la formación. Mira hacia donde llega el camino del
- * grupo (su último tramo) y las primeras filas son para las unidades a las que
- * menos camino les queda: así ninguna tiene que atravesar a las que ya llegaron.
+ * grupo (su último tramo): delante, las de cuerpo a cuerpo; detrás, las de a
+ * distancia y, al final, las que no pelean. Dentro de cada tipo, las primeras
+ * filas son para las unidades a las que menos camino les queda: así ninguna
+ * tiene que atravesar a las de su tipo que ya llegaron.
  */
 function formUp(
   grid: NavGrid,
@@ -189,7 +203,11 @@ function formUp(
   }
 
   // Orden estable: a igualdad, se respeta el orden de la petición.
-  const byArrival = [...units].sort((a, b) => remaining.get(a.id)! - remaining.get(b.id)!);
+  const byArrival = [...units].sort(
+    (a, b) =>
+      formationRank(rules, a) - formationRank(rules, b) ||
+      remaining.get(a.id)! - remaining.get(b.id)!,
+  );
   const slots = formationSlots(byArrival, center, 2 * maxRadius + FORMATION_GAP, forward);
   for (const unit of units) {
     const slot = slots.get(unit.id) ?? center;
@@ -200,6 +218,16 @@ function formUp(
     unit.target = usable ? slot : { ...center };
   }
 }
+
+/** Fila de la formación de cada tipo: 0 delante (cuerpo a cuerpo), 1 a distancia, 2 sin ataque. */
+function formationRank(rules: Rules, unit: Unit): number {
+  const attack = rules.units[unit.kind]?.attack;
+  if (!attack) return 2;
+  return attack.range >= RANGED_REACH ? 1 : 0;
+}
+
+/** Desde este alcance (casillas), una unidad va detrás en la formación. */
+const RANGED_REACH = 2;
 
 /** Caminos del grupo que se prueban antes de buscar uno nuevo. */
 const MAX_ROUTES_TRIED = 6;
