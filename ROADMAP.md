@@ -143,8 +143,8 @@ Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en
 
 - [x] Tabla de contadores: más marcada (lancero > caballería > a distancia > infantería > lancero), "Fuerte contra" y "Débil contra" en el panel y en la ayuda de entrenar, la tabla en el manual, un test que comprueba en duelos que se cumple y la IA normal y difícil entrenando lo que gana a lo que ve
 - [ ] Razas con números propios: cada raza con su carácter en las tropas, equilibrado con las simulaciones IA contra IA
-- [ ] Veteranía: las tropas que matan suben de rango (hasta 3 galones) y ganan algo de vida y ataque; el galón se ve
-- [ ] Formaciones: al mover un grupo, en filas (cuerpo a cuerpo delante, a distancia detrás) y a la velocidad del más lento
+- [x] Veteranía: las tropas que matan suben de rango (3, 7 y 12 bajas; hasta 3 galones) y cada rango da un 10 % más de vida y de ataque; los galones dorados se ven junto a la barra de vida y el panel dice las bajas
+- [x] Formaciones: al mover un grupo, en filas (cuerpo a cuerpo delante, a distancia detrás y los que no pelean al final) y a la velocidad del más lento; sola, cada una va a la suya
 - [x] Efectos de combate: chispas y salpicaduras al golpear, humo (desde un tercio de daño) y fuego (desde dos tercios) en los edificios dañados, astillas al golpearlos, polvo en las obras en marcha y escombros al caer; como mucho 500 partículas a la vez
 - [ ] Ambiente vivo: sombras de nubes, pájaros, espuma en las orillas y peces que saltan
 - [ ] Luz y color: tono más cálido, viñeta suave y brillo al elegir, sin gastar de más en el iPad

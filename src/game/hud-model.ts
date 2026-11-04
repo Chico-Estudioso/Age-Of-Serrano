@@ -10,7 +10,8 @@ import {
 import { abilityWait } from '../sim/abilities';
 import { className, countersOf, STRONG_BONUS } from './counters';
 import { canMove } from '../sim/status';
-import { buildingMaxHp, MAX_ARMOR } from '../sim/combat';
+import { buildingMaxHp, MAX_ARMOR, unitMaxHp } from '../sim/combat';
+import { veteranRank } from '../sim/veterancy';
 import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
 import {
@@ -666,6 +667,13 @@ function countersNote(catalog: Catalog, kind: string): string {
   ].join('');
 }
 
+/** "2 galones (8 bajas)", "sin galones (1 baja)"… */
+function veteranText(rules: Rules, unit: World['units'][number]): string {
+  const rank = veteranRank(rules, unit);
+  const stripes = rank === 0 ? 'sin galones' : rank === 1 ? '1 galón' : `${rank} galones`;
+  return `${stripes} (${unit.kills} ${unit.kills === 1 ? 'baja' : 'bajas'})`;
+}
+
 /** "+3", "-10 %"… */
 function signed(value: number, unit = ''): string {
   return `${value >= 0 ? '+' : ''}${value}${unit}`;
@@ -870,7 +878,9 @@ function combatStats(
   if (!type?.hp) return [];
   const typeName = (id: string) =>
     (catalog.combat.damageTypes.find((t) => t.id === id)?.name ?? id).toLowerCase();
-  const stats: StatView[] = [{ label: 'Vida', value: lifeText(type.hp - unit.damage, type.hp) }];
+  const maxHp = unitMaxHp(rules, unit);
+  const stats: StatView[] = [{ label: 'Vida', value: lifeText(maxHp - unit.damage, maxHp) }];
+  if (unit.kills > 0) stats.push({ label: 'Veteranía', value: veteranText(rules, unit) });
   const shield = shieldMax(world, rules, unit);
   if (shield > 0) {
     stats.push({ label: 'Escudo', value: lifeText(shield - unit.shieldLost, shield) });

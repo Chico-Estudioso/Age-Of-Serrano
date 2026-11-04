@@ -99,6 +99,10 @@ export interface Unit {
   damage: number;
   /** Golpes dados (para el golpe especial cada tantos). */
   hits: number;
+  /** Unidades enemigas que ha matado (su veteranía). */
+  kills: number;
+  /** Velocidad a la que va con su grupo (la del más lento); 0 si va a la suya. */
+  pace: number;
   /** Estados que le duran un rato (aturdida, lenta…). */
   effects: UnitEffect[];
   /** Ticks que le faltan a cada habilidad para estar lista (por id); sin clave, lista. */
@@ -475,7 +479,7 @@ function applyCommands(world: World, rules: Rules, commands: readonly Command[])
         x: clampToMap(command.x, world.map.width),
         y: clampToMap(command.y, world.map.height),
       };
-      orderMove(world, rules, units, target);
+      orderMove(world, rules, units, target, true);
     } else {
       for (const unit of units) {
         cancelPath(world, unit);
