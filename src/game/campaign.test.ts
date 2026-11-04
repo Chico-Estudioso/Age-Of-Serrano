@@ -10,6 +10,8 @@ import {
   parseProgress,
   PROGRESS_KEY,
   saveProgress,
+  villageUrl,
+  wantsVillage,
 } from './campaign';
 
 const campaign: Campaign = {
@@ -42,6 +44,16 @@ describe('campaña: dirección', () => {
     expect(url.searchParams.get('mision')).toBe('3');
     expect(campaignFrom(url.search)).toEqual({ campaign: 'prueba', index: 2 });
     expect(new URL(campaignUrl(url.href, null)).search).toBe('?debug=');
+  });
+
+  it('la aldea: con la misión siguiente para seguir, o sin ella; al salir se quita', () => {
+    const href = 'https://juego.test/?campana=prueba&mision=1';
+    const next = new URL(villageUrl(href, { campaign: 'prueba', index: 1 }));
+    expect(wantsVillage(next.search)).toBe(true);
+    expect(campaignFrom(next.search)).toEqual({ campaign: 'prueba', index: 1 });
+    const alone = new URL(villageUrl(href, null));
+    expect([...alone.searchParams.keys()]).toEqual(['aldea']);
+    expect(wantsVillage(new URL(campaignUrl(next.href, null)).search)).toBe(false);
   });
 });
 

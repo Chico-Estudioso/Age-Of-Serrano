@@ -240,3 +240,49 @@ describe('producción con cola', () => {
     expect(hashWorld(loaded)).toBe(hashWorld(straight));
   });
 });
+
+describe('personajes del respeto', () => {
+  const rules: Rules = {
+    ...RULES,
+    units: {
+      ...RULES.units,
+      cerbero: {
+        id: 'cerbero',
+        speed: 1.5,
+        sight: 4,
+        radius: 0.25,
+        domain: 'land',
+        cost: { comida: 50 },
+        trainTime: 2,
+        spawnCount: 3,
+      },
+    },
+  };
+
+  it('con el personaje elegido, el botón de su tropa lo entrena a él', () => {
+    const world = newWorld();
+    const center = world.buildings[0]!;
+    expect(trainable(world, rules, center)).toEqual(['aldeano']);
+    world.players[0]!.swaps = { aldeano: 'cerbero' };
+    expect(trainable(world, rules, center)).toEqual(['cerbero']);
+    expect(trainProblem(world, rules, 1, center, 'aldeano')).toBe('aquí no se entrena');
+    // Un personaje que no está en las reglas no cambia nada.
+    world.players[0]!.swaps = { aldeano: 'no-existe' };
+    expect(trainable(world, rules, center)).toEqual(['aldeano']);
+  });
+
+  it('Cerbero sale de tres en tres, y cada uno ocupa su plaza de población', () => {
+    const world = newWorld();
+    world.players[0]!.swaps = { aldeano: 'cerbero' };
+    const center = world.buildings[0]!;
+    const order: Command = { type: 'train', player: 1, building: 1, unit: 'cerbero' };
+    // Población 1 de 3: no caben tres más.
+    step(world, rules, [order]);
+    expect(hasRoomFor(world, rules, center)).toBe(false);
+    // Con la casa del rival para el jugador 1, 13 plazas.
+    world.buildings[1]!.owner = 1;
+    for (let t = 0; t < 45; t++) step(world, rules);
+    expect(world.units.filter((u) => u.kind === 'cerbero')).toHaveLength(3);
+    expect(center.queue).toEqual([]);
+  });
+});

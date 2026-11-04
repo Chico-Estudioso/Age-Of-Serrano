@@ -1,7 +1,9 @@
 import { z } from 'zod';
+import { type Catalog, CATALOG } from '../data/catalog';
 import { IdSchema } from '../data/ids';
 import { migrate, type Migration } from '../data/migrations';
 import { HOUSE, type VillageBuildingType, type VillageData } from '../data/village';
+import type { TechEffect } from '../sim/rules';
 
 /**
  * La aldea del jugador (docs/VILLAGE_DESIGN.md): todo con funciones puras y sin
@@ -312,6 +314,43 @@ export function choose(
 /** Nivel de la tienda de guerra de ese tipo (0 si no la hay). */
 export function shopLevel(state: VillageState, kind: string): number {
   return state.buildings.find((b) => b.kind === kind)?.level ?? 0;
+}
+
+/** Lo que la aldea le da al jugador en las misiones de campaña. */
+export interface VillageBonus {
+  /** Mejoras de las tiendas de guerra, como tecnologías ya investigadas. */
+  bonuses: TechEffect[];
+  /** Tropas cambiadas por el personaje del respeto elegido (tropa → personaje). */
+  swaps: Record<string, string>;
+}
+
+/**
+ * Las mejoras de cada tienda de guerra según su nivel (para las tropas de sus
+ * clases, sin los héroes) y los personajes elegidos que siguen desbloqueados.
+ */
+export function villageBonus(
+  state: VillageState,
+  data: VillageData,
+  catalog: Catalog = CATALOG,
+): VillageBonus {
+  const bonuses: TechEffect[] = [];
+  for (const type of data.buildings) {
+    const bonus = type.levels[shopLevel(state, type.id) - 1]?.bonus;
+    if (!type.shop || !bonus) continue;
+    const units = Object.values(catalog.units)
+      .filter((u) => !u.hero && u.classes.some((c) => type.shop!.includes(c)))
+      .map((u) => u.id);
+    if (units.length === 0) continue;
+    if (bonus.attack !== 1) bonuses.push({ type: 'attack', multiply: bonus.attack, units });
+    if (bonus.armor > 0) bonuses.push({ type: 'armor', add: bonus.armor, units });
+    if (bonus.material) bonuses.push({ type: 'equipment', material: bonus.material, units });
+  }
+  const unlocked = unlockedCharacters(state, data);
+  const swaps: Record<string, string> = {};
+  for (const [replaces, unit] of Object.entries(state.choices)) {
+    if (unlocked.some((c) => c.replaces === replaces && c.unit === unit)) swaps[replaces] = unit;
+  }
+  return { bonuses, swaps };
 }
 
 /** El primer sitio libre para un edificio de ese tamaño, en espiral desde la casa; null si no cabe. */

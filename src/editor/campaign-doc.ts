@@ -13,6 +13,8 @@ export interface CampaignDraft {
   author: string;
   /** Ids de los mapas guardados en el editor, en orden. */
   missions: string[];
+  /** Las misiones (por su id) que llevan a la aldea al ganarlas. */
+  village: string[];
 }
 
 /** Dónde guarda el editor las campañas (localStorage: son pocas y pequeñas). */
@@ -42,6 +44,9 @@ export function parseDrafts(text: string | null): CampaignDraft[] {
         description: typeof d.description === 'string' ? d.description : '',
         author: typeof d.author === 'string' ? d.author : '',
         missions: d.missions.filter((m): m is string => typeof m === 'string'),
+        village: Array.isArray(d.village)
+          ? d.village.filter((m): m is string => typeof m === 'string')
+          : [],
       },
     ];
   });
@@ -81,7 +86,14 @@ export function addDraft(
   name: string,
 ): { drafts: CampaignDraft[]; draft: CampaignDraft } {
   const id = uniqueId(name, new Set(drafts.map((d) => d.id)), 'campana');
-  const draft: CampaignDraft = { id, name, description: '', author: '', missions: [] };
+  const draft: CampaignDraft = {
+    id,
+    name,
+    description: '',
+    author: '',
+    missions: [],
+    village: [],
+  };
   return { drafts: [...drafts, draft], draft };
 }
 
@@ -107,6 +119,20 @@ export function setMissions(
   return drafts.map((d) => (d.id === id ? { ...d, missions: change([...d.missions]) } : d));
 }
 
+/** Pone o quita "Aldea al ganarla" en una misión (por su id). */
+export function setVillage(
+  drafts: readonly CampaignDraft[],
+  id: string,
+  mapId: string,
+  on: boolean,
+): CampaignDraft[] {
+  return drafts.map((d) => {
+    if (d.id !== id) return d;
+    const village = d.village.filter((m) => m !== mapId);
+    return { ...d, village: on ? [...village, mapId] : village };
+  });
+}
+
 /** Añade un mapa al final (si ya está, no: cada mapa va una vez). */
 export function addMission(missions: string[], mapId: string): string[] {
   return missions.includes(mapId) ? missions : [...missions, mapId];
@@ -129,6 +155,8 @@ export function removeMission(missions: string[], index: number): string[] {
 export interface DraftMap {
   name: string;
   map: unknown;
+  /** Al ganarla, a la aldea. */
+  aldea?: boolean;
 }
 
 /**
@@ -147,7 +175,7 @@ export function buildCampaign(
     const id = uniqueId(m.name, ids, 'mision');
     ids.add(id);
     byId[id] = m.map;
-    return { type: 'mision', map: id };
+    return { type: 'mision', map: id, ...(m.aldea ? { aldea: true } : {}) };
   });
   return {
     campaign: {

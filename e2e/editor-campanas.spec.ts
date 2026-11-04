@@ -57,6 +57,12 @@ test.describe('campañas en el editor', () => {
     await dialog.getByRole('button', { name: 'Subir: Prueba' }).click();
     await expect(missions.first()).toContainText('Prueba');
     await expect(missions.last()).toContainText('Misión de ejemplo');
+    // Al ganar la primera, a la aldea.
+    const village = (list: typeof missions, n: 0 | 1) =>
+      list.nth(n).getByRole('checkbox', { name: 'Aldea al ganarla' });
+    await village(missions, 0).check();
+    await expect(village(missions, 0)).toBeChecked();
+    await expect(village(missions, 1)).not.toBeChecked();
 
     // El paquete: la campaña con sus dos mapas.
     const download = page.waitForEvent('download');
@@ -99,6 +105,8 @@ test.describe('campañas en el editor', () => {
       .getByRole('listitem');
     await expect(freshMissions.first()).toContainText('Prueba');
     await expect(freshMissions.last()).toContainText('Misión de ejemplo');
+    await expect(village(freshMissions, 0)).toBeChecked();
+    await expect(village(freshMissions, 1)).not.toBeChecked();
     await other.close();
   });
 

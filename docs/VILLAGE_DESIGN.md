@@ -105,7 +105,9 @@ Va **versionado y con migraciones**, como los mapas y las partidas. La lógica e
 - La cuenta es la de Google con la que ya se inicia sesión en el juego (Firebase Authentication).
 - La aldea se guarda **en la nube, con Firestore** (gratis en Spark dentro de sus límites): la misma en el iPad y en el ordenador. Cada cuenta solo puede leer y escribir la suya (reglas de seguridad de Firestore).
 - **Solo con la sesión iniciada:** sin ella, el paso de aldea se salta y no se acumula respeto.
-- Sin conexión, con la sesión iniciada antes, la aldea se juega con la copia que guarda Firestore en el aparato y se sincroniza al volver la conexión.
+- Sin conexión, con la sesión iniciada antes, la aldea se juega con la copia que guarda el aparato y se sincroniza al volver la conexión.
+
+**Hecho (2026-11-04):** un documento por cuenta, `aldeas/{uid}`, con todo el estado de la aldea en un campo de texto (`estado`), por la API REST de Firestore con el token de la sesión (sin el SDK de Firestore). Las reglas están en `firestore.rules`. El aparato guarda una copia: al abrir la aldea manda la de la nube, salvo que lo último que se guardó en el aparato no llegara a subir (sin conexión); entonces se sube y manda la del aparato. Si dos aparatos la cambian sin conexión, queda la que suba la última. Para activarlo, el autor crea la base de datos y publica las reglas (README, "La aldea en la nube").
 
 ## 10. Pantalla
 
@@ -129,6 +131,6 @@ Ataques a la aldea, otros jugadores, compras, temporizadores de horas reales, co
 
 1. **Formato:** el paso `aldea` en la campaña, el estado de la aldea versionado y `village.json`, con la lógica pura y sus tests (producir, construir, mejorar, respeto y umbrales).
 2. **Pantalla de la aldea:** dibujarla, construir, mejorar, mover, recoger y seguir con la campaña.
-3. **Tiendas de guerra:** mejoras y tecnologías aplicadas en las misiones; personajes desbloqueados que sustituyen a su unidad al entrenar.
+3. **Tiendas de guerra:** mejoras y tecnologías aplicadas en las misiones; personajes desbloqueados que sustituyen a su unidad al entrenar. Hecho: las mejoras de cada tienda valen como tecnologías ya investigadas (ataque, armadura y, a nivel 2, equipo de diamante, que va por encima del de las tecnologías) para las tropas de sus clases, sin los héroes, y el personaje elegido sale en el botón de su tropa. Solo en las misiones de campaña nuevas; una partida guardada lleva lo que tenía al empezar.
 4. **Sesión y guardado de la aldea** en la cuenta, cuando esté concretado el apartado 9.
 5. **Editor de campañas** ("Añadir aldea"), e2e y lista de comprobación en iPad.
