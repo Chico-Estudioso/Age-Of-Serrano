@@ -17,6 +17,22 @@ const RULES: Rules = {
   units: {
     soldado: { id: 'soldado', speed: 1.5, sight: 5, radius: 0.3, domain: 'land' },
     lento: { id: 'lento', speed: 1.1, sight: 5, radius: 0.3, domain: 'land' },
+    espada: {
+      id: 'espada',
+      speed: 1.2,
+      sight: 5,
+      radius: 0.3,
+      domain: 'land',
+      attack: { damage: { corte: 5 }, range: 0.25, reload: 1 },
+    },
+    arco: {
+      id: 'arco',
+      speed: 1.2,
+      sight: 7,
+      radius: 0.3,
+      domain: 'land',
+      attack: { damage: { perforacion: 4 }, range: 5, reload: 1 },
+    },
     barco: { id: 'barco', speed: 2, sight: 6, radius: 0.45, domain: 'water' },
   },
   terrains: {
@@ -209,6 +225,50 @@ describe('caminos en la partida', () => {
       expect(distance(a, { x: 9.5, y: 2.5 })).toBeLessThan(1.5);
       for (const b of world.units) if (a.id < b.id) expect(distance(a, b)).toBeGreaterThan(0.55);
     }
+  });
+
+  it('en la formación, los de cuerpo a cuerpo van delante y los de a distancia detrás', () => {
+    // Mezclados y con los arcos más cerca del destino: aun así, los arcos detrás.
+    const units: UnitSpawn[] = Array.from({ length: 8 }, (_, k) => ({
+      owner: 1,
+      kind: k % 2 === 0 ? 'arco' : 'espada',
+      x: 1.5 + (k % 2) * 0.1,
+      y: 0.5 + k * 0.7,
+    }));
+    const world = worldOf(
+      Array.from({ length: 7 }, () => 'h'.repeat(14)),
+      units,
+    );
+    step(world, RULES, [
+      move(
+        world.units.map((u) => u.id),
+        11.5,
+        3,
+      ),
+    ]);
+    // Van hacia la derecha (+x), sin obstáculos: delante es más x.
+    const ahead = (kind: string) =>
+      world.units.filter((u) => u.kind === kind).map((u) => u.target!.x);
+    expect(Math.min(...ahead('espada'))).toBeGreaterThan(Math.max(...ahead('arco')));
+  });
+
+  it('un grupo va a la velocidad del más lento; sola, cada una a la suya', () => {
+    const world = worldOf(WALL, [
+      { owner: 1, kind: 'soldado', x: 1.5, y: 5.5 },
+      { owner: 1, kind: 'lento', x: 1.5, y: 6.5 },
+    ]);
+    const [fast, slow] = world.units as [World['units'][number], World['units'][number]];
+    step(world, RULES, [move([fast.id, slow.id], 10.5, 6)]);
+    expect(fast.pace).toBeCloseTo(1.1);
+    expect(slow.pace).toBeCloseTo(1.1);
+    for (let t = 0; t < 3 * SIM_TICKS_PER_SECOND; t++) step(world, RULES);
+    // Tres segundos a 1,1: los dos han avanzado lo mismo.
+    expect(Math.abs(fast.x - slow.x)).toBeLessThan(0.3);
+    settle(world);
+    expect(fast.pace).toBe(0);
+    // Mandada sola, va a la suya.
+    step(world, RULES, [move([fast.id], 1.5, 5.5)]);
+    expect(fast.pace).toBe(0);
   });
 
   it('los huecos que caen en el agua o tras un muro se cambian por el centro', () => {

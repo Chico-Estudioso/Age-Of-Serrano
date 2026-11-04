@@ -39,7 +39,9 @@ import { navGrid, passableTile } from '../sim/nav';
 import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
 import { isHidden } from '../sim/status';
 import { equipmentOf } from '../sim/techs';
+import { unitMaxHp } from '../sim/combat';
 import { shieldMax } from '../sim/traits';
+import { veteranRank } from '../sim/veterancy';
 import { clampToMap, heightAt, tileAt, vertexHeight } from '../sim/terrain';
 import { createWorld, spawnUnit, type Unit, type World } from '../sim/world';
 import { DebugOverlay } from '../ui/debug-overlay';
@@ -271,6 +273,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       scaleOf,
       radiusOf,
       shieldOf,
+      maxHpOf: (unit) => unitMaxHp(rules, unit),
+      rankOf: (unit) => veteranRank(rules, unit),
       request: requestSheet,
     },
     objects,

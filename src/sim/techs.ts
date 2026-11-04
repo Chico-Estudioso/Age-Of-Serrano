@@ -1,6 +1,7 @@
 import type { Rules, TechEffect } from './rules';
 import { armorLoss, rageFactor, speedFactor } from './status';
 import type { Building, Unit, World } from './world';
+import { veteranAttackFactor } from './veterancy';
 
 /**
  * Lo que cambian las tecnologías investigadas de cada jugador. Las reglas no se
@@ -63,12 +64,13 @@ export function unitSpeed(world: World, rules: Rules, unit: Unit): number {
   for (const effect of effectsOf(world, rules, unit.owner)) {
     if (effect.type === 'speed' && appliesTo(effect, unit.kind)) speed *= effect.multiply;
   }
-  return speed;
+  // En grupo, no más deprisa que el más lento.
+  return unit.pace > 0 ? Math.min(speed, unit.pace) : speed;
 }
 
 /** Lo que se multiplica el daño de cada golpe de una unidad (mejoras y furia). */
 export function attackMultiplier(world: World, rules: Rules, unit: Unit): number {
-  let multiply = rageFactor(unit);
+  let multiply = rageFactor(unit) * veteranAttackFactor(rules, unit);
   for (const effect of effectsOf(world, rules, unit.owner)) {
     if (effect.type === 'attack' && appliesTo(effect, unit.kind)) multiply *= effect.multiply;
   }
