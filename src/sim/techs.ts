@@ -64,7 +64,8 @@ export function unitSpeed(world: World, rules: Rules, unit: Unit): number {
   for (const effect of effectsOf(world, rules, unit.owner)) {
     if (effect.type === 'speed' && appliesTo(effect, unit.kind)) speed *= effect.multiply;
   }
-  return speed;
+  // En grupo, no más deprisa que el más lento.
+  return unit.pace > 0 ? Math.min(speed, unit.pace) : speed;
 }
 
 /** Lo que se multiplica el daño de cada golpe de una unidad (mejoras y furia). */

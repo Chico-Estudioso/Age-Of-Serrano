@@ -125,6 +125,8 @@ Las tropas se entrenan en el **cuartel**; los barcos, en el **muelle**. La tropa
 - **Parar** (S): dejan lo que estén haciendo.
 - Mandar tropas sobre un enemigo (o un edificio enemigo que ya has visto) es atacarlo.
 
+**Formaciones.** Al mover un grupo, los de cuerpo a cuerpo se ponen delante y los de a distancia detrás, y todos van a la velocidad del más lento para llegar juntos. Si quieres que la caballería corra, mándala sola.
+
 **Veteranía.** Cada tropa cuenta las bajas que hace (la baja es de quien da el golpe que mata). Con **3, 7 y 12 bajas** gana su primer, segundo y tercer **galón**: cada uno, un 10 % más de vida y de ataque. Los galones dorados se ven junto a su barra de vida, y el panel dice cuántas bajas lleva. Cuida a tus veteranos.
 
 ## 8. Las razas

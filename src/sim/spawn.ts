@@ -37,6 +37,7 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
     damage: 0,
     hits: 0,
     kills: 0,
+    pace: 0,
     effects: [],
     cooldowns: {},
     shieldLost: 0,
