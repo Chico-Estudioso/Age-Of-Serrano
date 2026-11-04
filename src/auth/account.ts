@@ -19,6 +19,8 @@ type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 /** La cuenta con la que se ha entrado. */
 export interface Account {
+  /** Id de la cuenta en Firebase: de quién es la aldea. */
+  uid: string;
   name: string;
   email: string | null;
   photo: string | null;
@@ -173,6 +175,7 @@ class Accounts implements AccountService {
     const owner = await isOwner(user);
     this.account = user
       ? {
+          uid: user.uid,
           name: user.displayName ?? user.email ?? 'Sin nombre',
           email: user.email,
           photo: user.photoURL,

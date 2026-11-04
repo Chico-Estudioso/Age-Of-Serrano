@@ -11,7 +11,10 @@ import {
   gameCampaigns,
   loadProgress,
   nodeStates,
+  villageUrl,
+  wantsVillage,
 } from './game/campaign';
+import { localVillageStore, totalWins } from './game/village-store';
 import {
   type EditorKind,
   editorKindFrom,
@@ -171,6 +174,7 @@ function begin(pick: () => string | null, test: MapFile | null = null): void {
         load,
         audio,
         test: id ? null : test,
+        villageAllowed: mayVisitVillage(),
         // La guardada, la misión de campaña que era; una nueva, la que pide la dirección.
         campaign: load
           ? load.campaign
@@ -316,3 +320,38 @@ if (editorKind) {
   })();
 }
 resume.addEventListener('click', () => begin(() => latestId));
+
+// La aldea: solo con la sesión iniciada (y en el ordenador de quien ejecuta el juego).
+function mayVisitVillage(): boolean {
+  return accounts.account !== null || ['localhost', '127.0.0.1'].includes(location.hostname);
+}
+const villageButton = byId<HTMLButtonElement>('village-open');
+const showVillageButton = (): void => {
+  villageButton.hidden = !mayVisitVillage();
+};
+showVillageButton();
+accounts.onChange(showVillageButton);
+villageButton.addEventListener('click', () => location.assign(villageUrl(location.href, null)));
+if (wantsVillage(location.search)) {
+  body.classList.add('started');
+  body.dataset.scene = 'aldea';
+  void (async () => {
+    if (!mayVisitVillage()) await accounts.ready;
+    if (!mayVisitVillage()) {
+      body.classList.remove('started');
+      delete body.dataset.scene;
+      history.replaceState(null, '', campaignUrl(location.href, null));
+      say('La aldea es para quien ha iniciado sesión con su cuenta de Google.');
+      return;
+    }
+    // "Seguir con la campaña" lleva a la misión que venía después.
+    const next = campaignFrom(location.search);
+    const { startVillage } = await import('./game/village-scene');
+    await startVillage(byId('game'), byId('village'), {
+      store: localVillageStore(browserStorage(), accounts.account?.uid ?? null),
+      wins: totalWins(loadProgress(browserStorage())),
+      exitLabel: next ? 'Seguir con la campaña' : 'Volver a la portada',
+      onExit: () => location.assign(campaignUrl(location.href, next)),
+    });
+  })();
+}

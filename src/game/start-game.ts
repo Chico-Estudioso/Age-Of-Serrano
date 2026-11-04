@@ -64,7 +64,14 @@ import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-tex
 import { standIns } from './cinematic';
 import { CinematicPlayer } from './cinematic-player';
 import { spritesFor } from './sprites';
-import { campaignUrl, loadProgress, markWon, missionLabel, saveProgress } from './campaign';
+import {
+  campaignUrl,
+  loadProgress,
+  markWon,
+  missionLabel,
+  saveProgress,
+  villageUrl,
+} from './campaign';
 import { exportSave, parseSaveFile, saveFileName } from './save-file';
 import { loadSettings, saveSettings } from './settings';
 import { dialogLines, readingTime } from './dialog-text';
@@ -116,6 +123,8 @@ export interface StartOptions {
    * IA que diga el propio mapa, y se sale de vuelta al editor.
    */
   test?: MapFile | null;
+  /** Se puede ir a la aldea (sesión iniciada): las misiones con "Aldea al ganarla" lo ofrecen. */
+  villageAllowed?: boolean;
 }
 
 /**
@@ -468,7 +477,16 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
           action: (outcome: Outcome) => {
             const id = campaign.loaded.campaign.id;
             const index = outcome === 'victoria' ? campaign.index + 1 : campaign.index;
-            if (index >= campaign.loaded.campaign.nodes.length) return null;
+            const more = index < campaign.loaded.campaign.nodes.length;
+            // Una misión con "Aldea al ganarla": antes de la siguiente, la aldea.
+            if (outcome === 'victoria' && campaignNode?.aldea && options.villageAllowed) {
+              return {
+                label: 'Ir a la aldea',
+                run: () =>
+                  location.assign(villageUrl(location.href, more ? { campaign: id, index } : null)),
+              };
+            }
+            if (!more) return null;
             return {
               label: outcome === 'victoria' ? 'Siguiente misión' : 'Reintentar',
               run: () => location.assign(campaignUrl(location.href, { campaign: id, index })),

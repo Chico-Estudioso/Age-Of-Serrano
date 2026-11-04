@@ -136,6 +136,15 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
 - [ ] Campaña → Campaña de ejemplo: solo se puede jugar "La llegada". Ganarla (llevar a alguien al claro) da su cinemática; saltarla con un toque deja ver "¡Victoria!" (ese toque **no** pulsa "Siguiente misión"). "Siguiente misión" lleva a "Toca para empezar la misión 2".
 - [ ] Cerrar el juego del todo y abrirlo: en Campaña, "La llegada" sigue ganada y "El cuartel" abierta.
 
+## 7b. Aldea
+
+- [ ] Con la sesión iniciada, en la portada sale **Aldea**; sin ella, no.
+- [ ] En la aldea: arrastrar con el dedo mueve la vista; tocar un edificio lo elige y el panel de la derecha dice su nivel, lo que da y lo que cuesta mejorarlo.
+- [ ] **Construir:** tocar un edificio de la lista y luego un sitio del mapa: el fantasma es verde donde cabe y rojo donde no; al tocar, se construye.
+- [ ] **Mover** un edificio: lo mismo. **Cancelar** deja de hacerlo.
+- [ ] Tras ganar una misión de campaña, al entrar sale "Recoger N jornadas" y, al tocarlo, lo recogido.
+- [ ] En vertical, el panel baja y se desplaza con el dedo, y nada se tapa.
+
 ## 8. Actualizaciones
 
 Cuando se publique una versión nueva (cada fusión a `main`):

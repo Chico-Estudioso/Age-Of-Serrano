@@ -166,7 +166,7 @@ describe('aldea', () => {
     expect(() =>
       parseVillageData({
         ...raw,
-        characters: [{ respect: 5, unit: 'x', replaces: 'no-existe' }],
+        characters: [{ respect: 5, unit: 'x', name: 'X', replaces: 'no-existe' }],
       }),
     ).toThrow(/no-existe/);
   });

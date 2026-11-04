@@ -47,6 +47,7 @@ const CharacterUnlockSchema = z
     respect: z.number().int().positive(),
     /** Unidad del personaje (src/data/units.json). */
     unit: IdSchema,
+    name: z.string().min(1).max(40),
     /** Tropa a la que sustituye al entrenarla. */
     replaces: IdSchema,
   })

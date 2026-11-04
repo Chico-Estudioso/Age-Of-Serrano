@@ -151,9 +151,14 @@
     }
   ],
   "characters": [
-    { "respect": 20, "unit": "polifemo", "replaces": "soldado" },
-    { "respect": 60, "unit": "cerbero", "replaces": "can" },
-    { "respect": 110, "unit": "aceitequepalma", "replaces": "acolito-despertado" },
-    { "respect": 170, "unit": "milobetico", "replaces": "ocno" }
+    { "respect": 20, "unit": "polifemo", "name": "Polifemo", "replaces": "soldado" },
+    { "respect": 60, "unit": "cerbero", "name": "Cerbero", "replaces": "can" },
+    {
+      "respect": 110,
+      "unit": "aceitequepalma",
+      "name": "AceiteQuePalma",
+      "replaces": "acolito-despertado"
+    },
+    { "respect": 170, "unit": "milobetico", "name": "MiloBético", "replaces": "ocno" }
   ]
 }
