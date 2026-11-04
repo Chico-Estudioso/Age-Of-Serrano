@@ -179,6 +179,8 @@ export const UnitTypeSchema = z.object({
   abilities: z.array(AbilitySchema).max(4).default([]),
   /** Héroe: único (uno a la vez por jugador); se entrena en su página de la botonera. */
   hero: z.boolean().default(false),
+  /** Cuántas salen cada vez que se entrena (Cerbero: tres). */
+  spawnCount: z.number().int().min(1).max(5).default(1),
   /** Unidad que sale con ella y la sigue (Milo con Durotan). */
   companion: z.string().min(1).optional(),
   /** Tipo de unidad a la que sigue (la mascota de un héroe); sin él, se va. */
@@ -1073,6 +1075,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.attack ? { attack: u.attack } : {}),
           ...(u.regen ? { regen: u.regen } : {}),
           ...(u.hero ? { hero: true } : {}),
+          ...(u.spawnCount > 1 ? { spawnCount: u.spawnCount } : {}),
           ...(u.companion ? { companion: u.companion } : {}),
           ...(u.follows ? { follows: u.follows } : {}),
           ...(u.pet ? { pet: true } : {}),

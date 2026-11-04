@@ -131,12 +131,12 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 9: Aldea y respeto
 - [x] Diseño aprobado (docs/VILLAGE_DESIGN.md): aprobado con las respuestas del autor (jornadas, respeto que no se gasta y desbloquea personajes, tiendas de guerra de dos niveles, construir al momento, una aldea para todo con la sesión iniciada); queda concretar las cuentas y si la aldea va en la nube
 - [x] Mejoras de equipo que se ven: las tecnologías de equipo (bronce, plata, oro; diamante para la aldea) mejoran ataque y armadura y tiñen el metal de soldado, lancero y jinete del color del material. Las tres del cuartel son provisionales hasta el árbol de cada raza
-- [ ] Modo aldea, mercado de abastecimiento, respeto persistente (decidido el 2026-11-04: en la nube con Firestore y solo con la sesión de Google iniciada)
+- [x] Modo aldea, mercado de abastecimiento, respeto persistente (decidido el 2026-11-04: en la nube con Firestore y solo con la sesión de Google iniciada). Hecho en cinco PR; falta que el autor active Firestore (README) y el arte de los cuatro personajes
   - [x] Formato: "Aldea al ganarla" en las misiones de la campaña, estado de la aldea versionado y `src/data/village.json`, con la lógica pura y sus tests (jornadas, construir, mejorar, mover, respeto, umbrales y elegir personaje), y un test de que una aldea normal llega al último personaje al acabar el juego
-  - [ ] Pantalla de la aldea: dibujarla, construir, mejorar, mover, recoger y seguir con la campaña
-  - [ ] Tiendas de guerra y personajes del respeto (Polifemo, Cerbero, AceiteQuePalma y MiloBético, con su arte) que sustituyen a su tropa al entrenar
-  - [ ] Guardado de la aldea en la nube (Firestore) con la sesión iniciada, también sin conexión
-  - [ ] Editor de campañas ("Añadir aldea"), e2e y lista del iPad
+  - [x] Pantalla de la aldea: dibujarla, construir, mejorar, mover, recoger, elegir personajes y seguir con la campaña; botón "Aldea" en la portada con la sesión iniciada y "Ir a la aldea" al ganar una misión con "Aldea al ganarla" (de momento se guarda en el aparato, una por cuenta)
+  - [x] Tiendas de guerra y personajes del respeto (Polifemo, Cerbero, AceiteQuePalma y MiloBético) que sustituyen a su tropa al entrenar, en las misiones de campaña. Su arte, pendiente: de momento, el dibujo de otra tropa (`docs/ARTISTAS.md`)
+  - [x] Guardado de la aldea en la nube (Firestore) con la sesión iniciada, también sin conexión: un documento por cuenta con reglas que solo dejan leer y escribir la suya, y una copia en el aparato. Falta que el autor cree la base de datos y publique las reglas (README, "La aldea en la nube")
+  - [x] Editor de campañas: "Aldea al ganarla" en cada misión (se guarda, se juega y va en el paquete), con e2e y la lista del iPad
 
 ## Fase 12: Gran mejora de jugabilidad y gráficos (antes de la 1.0)
 Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en la jugabilidad", sin romper lo hecho; una PR por casilla.
@@ -171,6 +171,7 @@ Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema
 ## Pendiente de validar en iPad real
 Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
+- [ ] Aldea en la nube (con Firestore ya activado): cambiar la aldea en el iPad y verla igual en el ordenador; sin conexión, cambiarla en el iPad y que suba al volver la conexión
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] Audio tras el primer toque
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga
@@ -193,6 +194,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
 - [ ] Efectos de combate en Safari: las chispas, el humo y el fuego se ven bien y una batalla grande (con `?estres=300`) no baja de 30 FPS
+- [ ] Aldea con el dedo: el panel de la derecha se lee y se desplaza en horizontal y en vertical, arrastrar mueve la vista, tocar un edificio lo elige y el fantasma verde o rojo sigue al dedo al construir o mover
 - [ ] Sombras y agua en Safari: las sombras se ven suaves (sin cuadrados ni bordes duros) bajo unidades, árboles y edificios, y el agua ondula sin tirones; una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 

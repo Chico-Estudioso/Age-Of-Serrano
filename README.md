@@ -34,6 +34,15 @@ El juego tiene "Iniciar sesión con Google" en la portada, y el editor de nivele
 1. **Configuración del proyecto → General → Tus apps → Añadir app → Web** (`</>`). Ponle un nombre (por ejemplo "Age of Serrano") y **no** marques Hosting: ya está. No hace falta copiar nada: Firebase Hosting sirve la configuración en `/__/firebase/init.json` y el juego la lee de ahí.
 2. **Authentication → Comenzar → Método de inicio de sesión → Google → Habilitar**, elige el correo de asistencia y guarda. En **Configuración → Dominios autorizados** tienen que estar `age-of-serrano.web.app` y `age-of-serrano.firebaseapp.com` (vienen puestos).
 
+### La aldea en la nube (una vez, en la consola de Firebase)
+
+La aldea de cada cuenta se guarda en Firestore (gratis en el plan Spark dentro de sus límites). Hasta que se haga esto, la aldea se guarda solo en el aparato y el juego funciona igual:
+
+1. **Firestore Database → Crear base de datos**: edición **Standard**, id `(default)`, ubicación `eur3 (Europa)` o la más cercana, y **modo de producción**.
+2. **Firestore Database → Reglas**: pega el contenido de `firestore.rules` y **Publicar**. Solo dejan a cada cuenta leer y escribir su aldea (`aldeas/{uid}`). Con la CLI de Firebase también vale: `firebase deploy --only firestore:rules`.
+
+El despliegue de GitHub Actions solo publica Hosting: si cambian las reglas, hay que volver a publicarlas así.
+
 La cuenta del autor va en `src/auth/owner.ts` como huella (SHA-256 del correo), no el correo. Para cambiarla: `node -e "console.log(require('crypto').createHash('sha256').update('correo@ejemplo.com').digest('hex'))"`.
 
 Cada fusión a `main` despliega en Firebase Hosting (proyecto `age-of-serrano`, plan Spark) con GitHub Actions (`.github/workflows/deploy.yml`). Necesita el secreto de repositorio `FIREBASE_SERVICE_ACCOUNT`.
