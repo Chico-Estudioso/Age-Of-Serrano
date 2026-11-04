@@ -7,6 +7,7 @@ import { type Direction, directionFromVector } from './directions';
 import { HealthBar } from './health-bar';
 import { depthOf, mapToWorld } from './iso';
 import { atlasMeta, LayeredSprite } from './layered-sprite';
+import { selectionPulse, WARM_TINT } from './light';
 import { makeShadow, placeShadow, SHADOW_ALPHA } from './shadows';
 
 export interface UnitLooks {
@@ -74,6 +75,8 @@ interface Tracked {
  */
 export class UnitsView {
   private readonly tracked = new Map<number, Tracked>();
+  /** Tiempo que lleva dibujando (ms): para el brillo de lo elegido. */
+  private clock = 0;
   /** Unidades que ya no están, desvaneciéndose (con su sombra): lo que les queda (ms). */
   private readonly fading = new Map<Pick<Tracked, 'node' | 'shadow'>, number>();
 
@@ -98,6 +101,8 @@ export class UnitsView {
     deltaMs = 0,
     offstage?: { has(id: number): boolean },
   ): void {
+    this.clock += deltaMs;
+    const pulse = selectionPulse(this.clock);
     for (const [gone, left] of this.fading) {
       const next = left - deltaMs;
       if (next <= 0) {
@@ -138,7 +143,12 @@ export class UnitsView {
           size,
         );
         // Anillo de selección: una elipse isométrica a los pies, debajo del sprite.
-        const ring = new Graphics().ellipse(0, 0, 20, 10).stroke({ width: 2, color: RING_COLOR });
+        // Con un brillo suave dentro, para que se vea bien sobre cualquier suelo.
+        const ring = new Graphics()
+          .ellipse(0, 0, 20, 10)
+          .fill({ color: RING_COLOR, alpha: 0.18 })
+          .ellipse(0, 0, 20, 10)
+          .stroke({ width: 2, color: RING_COLOR });
         ring.visible = false;
         // Barra de vida justo encima de lo que se ve del sprite.
         const bar = new HealthBar(BAR_WIDTH);
@@ -182,7 +192,7 @@ export class UnitsView {
           (isVisibleTo(world, viewer, x, y) && !hidden));
       entry.sprite.alpha = hidden ? 0.45 : 1;
       // Con furia (Titoh, el canto de LaYahYah), en rojo.
-      entry.sprite.setTint(unit.effects.some((e) => e.type === 'rage') ? RAGE_TINT : 0xffffff);
+      entry.sprite.setTint(unit.effects.some((e) => e.type === 'rage') ? RAGE_TINT : WARM_TINT);
       const p = mapToWorld(x, y, heightAt(world.map, x, y));
       entry.node.position.set(Math.round(p.x), Math.round(p.y));
       entry.node.zIndex = depthOf(x, y);
@@ -192,6 +202,7 @@ export class UnitsView {
         placeShadow(entry.shadow, p.x, p.y);
       }
       entry.ring.visible = selected?.has(unit.id) ?? false;
+      if (entry.ring.visible) entry.ring.alpha = pulse;
       const hp = this.looks.hpOf?.[unit.kind]
         ? (this.looks.maxHpOf?.(unit) ?? this.looks.hpOf[unit.kind]!)
         : 0;

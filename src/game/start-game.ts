@@ -20,6 +20,7 @@ import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
+import { VIGNETTE_ALPHA } from '../render/light';
 import { Projectiles } from '../render/projectiles';
 import { type RallyFlag, RallyFlags } from '../render/rally-flags';
 import { SelectionBox } from '../render/selection-box';
@@ -289,6 +290,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const box = new SelectionBox();
   box.hide();
   app.stage.addChild(world, box);
+  // Viñeta suave en los bordes de la pantalla, en el shader del terreno.
+  terrain.setVignette(VIGNETTE_ALPHA);
 
   // Al empezar, cada píxel del arte ocupa un píxel físico de la pantalla: en el iPad
   // (x2) es zoom 0,5 y en una pantalla normal, 1. Se ve nítido y cabe mucho mapa.
