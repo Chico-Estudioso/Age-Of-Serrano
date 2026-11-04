@@ -186,7 +186,7 @@ Niveles y experiencia de los héroes, objetos e inventario, más de cuatro héro
 ## Plan por PRs
 
 1. **Voces en cualquier formato** en el editor, que suenen en el iPad. Hecho.
-2. **Raza por jugador:** en el formato de mapa, la escaramuza y el editor. Las tropas de ahora pasan a ser de los Sergones, con el Pistolero en lugar del arquero. Hecho: las tropas de las otras tres razas ya están por datos, con los números y el dibujo provisionales de la tropa de los Sergones del mismo papel.
+2. **Raza por jugador:** en el formato de mapa, la escaramuza y el editor. Las tropas de ahora pasan a ser de los Sergones, con el Pistolero en lugar del arquero. Hecho: las tropas de las otras tres razas ya están por datos, con los números de la tropa de los Sergones del mismo papel; desde noviembre de 2026, cada raza con su carácter en los números (`docs/BALANCE.md`, "Razas con números propios").
 3. **Mecánicas pasivas:** golpe especial cada N golpes, empujar, aturdir, ralentizar, robo de vida, daño en área y regeneración. Hecho.
 4. **Habilidades activas:** botón, recarga, objetivo y estados. Hecho.
 5. **Héroes:** únicos, en el centro urbano. Los cuatro de los Sergones, con Milo siguiendo a Durotan. Hecho, con los 16 de las cuatro razas.

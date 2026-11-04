@@ -62,7 +62,7 @@ La IA ya entrena héroes, usa sus habilidades, investiga tecnologías y guarda p
 
 ## Las cuatro razas (octubre de 2026)
 
-Cada pareja de razas en Valle, normal contra normal, 6 partidas por pareja (3 con cada raza en cada lado). Las tropas son iguales en las cuatro razas (de momento con los números de las de los Sergones), así que lo que cambia son las características y los héroes.
+Cada pareja de razas en Valle, normal contra normal, 6 partidas por pareja (3 con cada raza en cada lado). Entonces las tropas eran iguales en las cuatro razas (con los números de las de los Sergones), así que lo que cambiaba eran las características y los héroes. Desde noviembre cada raza tiene sus números: ver "Razas con números propios", más abajo.
 
 **Con los números del diseño**, los Sevix ganaban 9 partidas y perdían 1, y los Sergones ganaban 1 y perdían 9:
 
@@ -95,18 +95,44 @@ Cada pareja de razas en Valle, normal contra normal, 6 partidas por pareja (3 co
 **Lo que queda abierto:**
 
 - El jugador 1 gana más en Valle entre razas (13 contra 5), aunque cada raza juega la mitad de las veces en cada lado. En el espejo normal de Valle no pasa.
-- Cuando cada raza tenga sus tropas propias (no las de los Sergones), habrá que repetir todo esto.
+- Hecho en noviembre: ver "Razas con números propios".
+
+## Razas con números propios (noviembre de 2026)
+
+Hasta ahora las tropas de las cuatro razas tenían los números de las de los Sergones. Ahora cada raza tiene su carácter, sin cambiar lo que cada papel gana y pierde (la tabla de contadores y su test de duelos se cumplen en las cuatro).
+
+Con las formaciones (un grupo va al paso del más lento) el equilibrio cambió mucho: la velocidad de los Lohloboh se notaba menos y los Sergones, con un 10 % más de vida, ganaban casi todo. Se probaron ocho variantes con `BALANCE_ONLY=Razas BALANCE_RACE_GAMES=12` (12 partidas por pareja, 72 en total). Lo que más pesa es el daño de la tropa a distancia, la que más se entrena: el Pistolero con 6 o con 7 de daño cambia a los Sergones de 7-19 a 18-10.
+
+| Variante | Lohloboh | Querberos | Sergones | Sevix |
+|---|---|---|---|---|
+| Primera propuesta (Sergones +10 % de vida y más daño; Lohloboh rápidos y con menos armadura; Querberos con más daño y un 10 % menos de vida) | 9-23 | 11-14 | 19-7 | 15-10 |
+| Sergones con los números de base | 14-15 | 12-10 | 7-19 | 19-8 |
+| Y el Pistolero con 7 de daño | 10-21 | 13-10 | 18-10 | 13-13 |
+| **Y los Lohloboh un 25 % más rápidos (la elegida)** | **14-17** | **12-11** | **16-12** | **12-14** |
+
+**Los números elegidos:**
+
+| Raza | Carácter |
+|---|---|
+| Sergones | Las tropas de referencia; el Pistolero hace 7 de daño (las otras tropas a distancia, 6). Su fuerza está en Oficio y Constructores |
+| Lohloboh | Sus tropas y su barco, un 25 % más rápidos |
+| Querberos | El Acólito Despertado, el BlodPum, el PortaPlagas y su barco hacen 1 de daño más; el Acólito tiene 53 de vida (y no 60) para que la tropa a distancia le siga ganando con margen |
+| Sevix | El Orbital y su barco, 6 de alcance (y no 5) |
+
+Ninguna pareja pasa de 6-3 y ninguna raza baja del 45 % de victorias. Con 12 partidas por pareja, una diferencia de 2 o 3 victorias sigue siendo ruido.
 
 ### Números de la última tanda
 
+Ya con formaciones, veteranía y los números propios de cada raza (12 partidas por pareja de razas):
+
 | | Resultado |
 |---|---|
-| Difícil contra normal | 5 victorias, 1 derrota |
+| Difícil contra normal | 4 victorias, 2 derrotas |
 | Difícil contra fácil | 3 victorias, 0 derrotas |
 | Normal contra fácil | 6 victorias, 0 derrotas |
-| Espejo normal (Valle y aleatorios) | 4 y 3 victorias por lado, 5 sin ganador |
-| Entre razas (normal contra normal, Valle) | Lohloboh 7-5, Querberos 4-2, Sergones 3-5, Sevix 4-6; 18 de 36 sin ganador |
-| Edad Nueva Era | minuto 4,1 (fácil), 6 (normal) y 5,8 (difícil) |
-| Etapa Serrana | minuto 14,8 (normal) y 13,5 (difícil) |
+| Espejo normal (Valle y aleatorios) | 3 y 8 victorias por lado, 1 sin ganador (con 6 partidas en cada mapa, es ruido; antes eran 4 y 3) |
+| Entre razas (normal contra normal, Valle) | Lohloboh 14-17, Querberos 12-11, Sergones 16-12, Sevix 12-14; 18 de 72 sin ganador |
+| Edad Nueva Era | minuto 4,1 (fácil), 6,1 (normal) y 5,8 (difícil) |
+| Etapa Serrana | minuto 15 (normal) y 13,5 (difícil) |
 
 El resto, en [`docs/balance/informe.md`](balance/informe.md).

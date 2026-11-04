@@ -122,7 +122,7 @@
     "classes": ["arqueria"],
     "attack": {
       "damage": {
-        "perforacion": 6
+        "perforacion": 7
       },
       "range": 5,
       "reload": 2,
@@ -261,7 +261,7 @@
     "name": "Can",
     "race": "lohloboh",
     "domain": "land",
-    "speed": 1.2,
+    "speed": 1.5,
     "sight": 5,
     "radius": 0.3,
     "sprite": "can",
@@ -295,7 +295,7 @@
     "name": "Colmillo Alto",
     "race": "lohloboh",
     "domain": "land",
-    "speed": 1.1,
+    "speed": 1.38,
     "sight": 5,
     "radius": 0.3,
     "sprite": "colmillo-alto",
@@ -328,7 +328,7 @@
     "name": "Colmillar",
     "race": "lohloboh",
     "domain": "land",
-    "speed": 1.1,
+    "speed": 1.38,
     "sight": 7,
     "radius": 0.28,
     "sprite": "colmillar",
@@ -361,7 +361,7 @@
     "name": "Jinete de Caos",
     "race": "lohloboh",
     "domain": "land",
-    "speed": 2,
+    "speed": 2.5,
     "sight": 6,
     "radius": 0.45,
     "sprite": "jinete-de-caos",
@@ -395,7 +395,7 @@
     "name": "Barco Lohloboh",
     "race": "lohloboh",
     "domain": "water",
-    "speed": 1.5,
+    "speed": 1.88,
     "sight": 7,
     "radius": 0.55,
     "sprite": "barco-lohloboh",
@@ -439,7 +439,7 @@
       "oro": 20
     },
     "trainTime": 18,
-    "hp": 60,
+    "hp": 53,
     "armor": {
       "corte": 0.25,
       "perforacion": 0.15,
@@ -448,7 +448,7 @@
     "classes": ["infanteria"],
     "attack": {
       "damage": {
-        "corte": 7
+        "corte": 8
       },
       "range": 0.25,
       "reload": 1.5,
@@ -515,7 +515,7 @@
     "classes": ["arqueria"],
     "attack": {
       "damage": {
-        "perforacion": 6
+        "perforacion": 7
       },
       "range": 5,
       "reload": 2,
@@ -549,7 +549,7 @@
     "classes": ["caballeria"],
     "attack": {
       "damage": {
-        "corte": 8
+        "corte": 9
       },
       "range": 0.3,
       "reload": 1.6,
@@ -583,7 +583,7 @@
     "classes": ["barco"],
     "attack": {
       "damage": {
-        "perforacion": 6
+        "perforacion": 7
       },
       "range": 5,
       "reload": 2,
@@ -685,7 +685,7 @@
       "damage": {
         "perforacion": 6
       },
-      "range": 5,
+      "range": 6,
       "reload": 2,
       "bonus": {
         "infanteria": 3
@@ -753,7 +753,7 @@
       "damage": {
         "perforacion": 6
       },
-      "range": 5,
+      "range": 6,
       "reload": 2,
       "bonus": {
         "barco": 1.5
