@@ -6,7 +6,8 @@ import { farmTaken } from './gathering';
 import { isDefeated } from './outcome';
 import { MAX_QUEUE, raceTrains, researchProblem, trainable, trainProblem } from './production';
 import { distance, distanceToFootprint } from './reach';
-import type { AbilityRules, BuildingRules, Rules } from './rules';
+import { isVisibleTo } from './fog';
+import type { AbilityRules, AttackRules, BuildingRules, Rules } from './rules';
 import { hostile } from './sides';
 import { isHidden } from './status';
 import { buildingFootprint, footprintCenter, nodeFootprint, occupancy } from './structures';
@@ -49,6 +50,8 @@ interface Settings {
   heroes: number;
   /** ¿Investiga tecnologías (cuando ya tiene sus aldeanos de la edad)? */
   techs: boolean;
+  /** ¿Entrena lo que gana a las tropas enemigas que ve (la tabla de contadores)? */
+  counters: boolean;
 }
 
 const MINUTE = 20 * 60;
@@ -65,6 +68,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     armyCap: 10,
     heroes: 0,
     techs: false,
+    counters: false,
   },
   normal: {
     period: 30,
@@ -77,6 +81,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     armyCap: 24,
     heroes: 1,
     techs: true,
+    counters: true,
   },
   dificil: {
     period: 20,
@@ -89,6 +94,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     armyCap: 40,
     heroes: 2,
     techs: true,
+    counters: true,
   },
 };
 
@@ -558,10 +564,50 @@ function research(plan: Plan): void {
   }
 }
 
-/** Militares en los cuarteles: el tipo del que menos tiene, si llega a la edad y puede pagarlo. */
+/** Desde cuánto bonus una tropa gana a una clase (como en la tabla de contadores). */
+const COUNTER_BONUS = 1.5;
+/** Cuántas unidades de más vale, al elegir qué entrenar, ganar a todo el ejército enemigo que ve. */
+const COUNTER_WEIGHT = 4;
+
+/**
+ * Lo que le conviene entrenar `kind` contra el ejército enemigo que ve, de -1 a 1:
+ * la parte de ese ejército a la que gana menos la parte que le gana a ella.
+ */
+function counterValue(rules: Rules, kind: string, enemies: readonly Unit[]): number {
+  if (enemies.length === 0) return 0;
+  const mine = rules.units[kind];
+  const beats = (a: AttackRules | undefined, classes: readonly string[] | undefined) =>
+    (classes ?? []).some((c) => (a?.bonus?.[c] ?? 1) >= COUNTER_BONUS);
+  let value = 0;
+  for (const e of enemies) {
+    const theirs = rules.units[e.kind];
+    if (beats(mine?.attack, theirs?.classes)) value++;
+    if (beats(theirs?.attack, mine?.classes)) value--;
+  }
+  return value / enemies.length;
+}
+
+/** Los militares enemigos que el jugador ve ahora. */
+function visibleEnemyArmy(plan: Plan): Unit[] {
+  const { world, rules, player } = plan;
+  return world.units.filter(
+    (u) =>
+      hostile(world, player.id, u.owner) &&
+      isMilitary(rules, u.kind) &&
+      !isHidden(u) &&
+      isVisibleTo(world, player.id, u.x, u.y),
+  );
+}
+
+/**
+ * Militares en los cuarteles: el tipo del que menos tiene, si llega a la edad y
+ * puede pagarlo. Con `counters`, cuenta como si tuviera menos de lo que gana al
+ * ejército enemigo que ve (y más de lo que pierde contra él).
+ */
 function trainArmy(plan: Plan): void {
   const { world, rules, player, settings } = plan;
   if (plan.villagers.length < 6) return;
+  const enemies = settings.counters ? visibleEnemyArmy(plan) : [];
   let army = plan.units.filter((u) => isMilitary(rules, u.kind)).length;
   for (const b of plan.buildings) army += b.queue.filter((k) => isMilitary(rules, k)).length;
   for (const b of plan.buildings) {
@@ -576,7 +622,8 @@ function trainArmy(plan: Plan): void {
     if (options.length === 0) continue;
     const count = (k: string) =>
       plan.units.filter((u) => u.kind === k).length + b.queue.filter((q) => q === k).length;
-    const kind = [...options].sort((a, c) => count(a) - count(c))[0]!;
+    const want = (k: string) => count(k) - COUNTER_WEIGHT * counterValue(rules, k, enemies);
+    const kind = [...options].sort((a, c) => want(a) - want(c))[0]!;
     if (army >= settings.armyCap || trainProblem(world, rules, player.id, b, kind)) continue;
     plan.out.push({ type: 'train', player: player.id, building: b.id, unit: kind });
     army++;

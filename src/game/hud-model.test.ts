@@ -63,8 +63,9 @@ describe('modelo del HUD', () => {
       stats: [
         { label: 'Vida', value: '60/60' },
         { label: 'Ataque', value: '7 de corte' },
-        { label: 'Bonus', value: '×1,5 contra edificio' },
+        { label: 'Fuerte contra', value: 'edificio (×1,5) y lanceros (×1,5)' },
         { label: 'Armadura', value: 'corte 25 %, perforación 15 %, aplastamiento 10 %' },
+        { label: 'Débil contra', value: 'a distancia' },
         { label: 'Velocidad', value: '1,2' },
         { label: 'Visión', value: '5' },
       ],
@@ -80,8 +81,9 @@ describe('modelo del HUD', () => {
       stats: [
         { label: 'Vida', value: '60/60' },
         { label: 'Ataque', value: '8,5 de corte' },
-        { label: 'Bonus', value: '×1,5 contra edificio' },
+        { label: 'Fuerte contra', value: 'edificio (×1,5) y lanceros (×1,5)' },
         { label: 'Armadura', value: 'corte 35 %, perforación 25 %, aplastamiento 20 %' },
+        { label: 'Débil contra', value: 'a distancia' },
         { label: 'Velocidad', value: '1,2' },
         { label: 'Visión', value: '5' },
       ],
@@ -127,7 +129,16 @@ describe('modelo del HUD', () => {
     const stats = model.selection?.type === 'single' ? model.selection.stats : [];
     expect(
       stats.filter(
-        (s) => !['Vida', 'Ataque', 'Bonus', 'Armadura', 'Velocidad', 'Visión'].includes(s.label),
+        (s) =>
+          ![
+            'Vida',
+            'Ataque',
+            'Fuerte contra',
+            'Armadura',
+            'Débil contra',
+            'Velocidad',
+            'Visión',
+          ].includes(s.label),
       ),
     ).toEqual([
       { label: 'Especial', value: 'cada 3 golpes: empuja 1,5 casillas y aturde 2 s' },

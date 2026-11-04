@@ -28,7 +28,8 @@
       "range": 0.25,
       "reload": 1.5,
       "bonus": {
-        "edificio": 1.5
+        "edificio": 1.5,
+        "lanceros": 1.5
       }
     }
   },
@@ -49,11 +50,11 @@
     "trainTime": 16,
     "hp": 55,
     "armor": {
-      "corte": 0.2,
+      "corte": 0.3,
       "perforacion": 0.1,
       "aplastamiento": 0.1
     },
-    "classes": ["infanteria"],
+    "classes": ["lanceros", "infanteria"],
     "attack": {
       "damage": {
         "perforacion": 5
@@ -61,7 +62,7 @@
       "range": 0.35,
       "reload": 1.5,
       "bonus": {
-        "caballeria": 4
+        "caballeria": 6
       }
     }
   },
@@ -284,7 +285,8 @@
       "range": 0.25,
       "reload": 1.5,
       "bonus": {
-        "edificio": 1.5
+        "edificio": 1.5,
+        "lanceros": 1.5
       }
     }
   },
@@ -305,11 +307,11 @@
     "trainTime": 16,
     "hp": 55,
     "armor": {
-      "corte": 0.2,
+      "corte": 0.3,
       "perforacion": 0.1,
       "aplastamiento": 0.1
     },
-    "classes": ["infanteria"],
+    "classes": ["lanceros", "infanteria"],
     "attack": {
       "damage": {
         "perforacion": 5
@@ -317,7 +319,7 @@
       "range": 0.35,
       "reload": 1.5,
       "bonus": {
-        "caballeria": 4
+        "caballeria": 6
       }
     }
   },
@@ -451,7 +453,8 @@
       "range": 0.25,
       "reload": 1.5,
       "bonus": {
-        "edificio": 1.5
+        "edificio": 1.5,
+        "lanceros": 1.5
       }
     }
   },
@@ -472,11 +475,11 @@
     "trainTime": 16,
     "hp": 55,
     "armor": {
-      "corte": 0.2,
+      "corte": 0.3,
       "perforacion": 0.1,
       "aplastamiento": 0.1
     },
-    "classes": ["infanteria"],
+    "classes": ["lanceros", "infanteria"],
     "attack": {
       "damage": {
         "perforacion": 5
@@ -484,7 +487,7 @@
       "range": 0.35,
       "reload": 1.5,
       "bonus": {
-        "caballeria": 4
+        "caballeria": 6
       }
     }
   },
@@ -618,7 +621,8 @@
       "range": 0.25,
       "reload": 1.5,
       "bonus": {
-        "edificio": 1.5
+        "edificio": 1.5,
+        "lanceros": 1.5
       }
     }
   },
@@ -639,11 +643,11 @@
     "trainTime": 16,
     "hp": 55,
     "armor": {
-      "corte": 0.2,
+      "corte": 0.3,
       "perforacion": 0.1,
       "aplastamiento": 0.1
     },
-    "classes": ["infanteria"],
+    "classes": ["lanceros", "infanteria"],
     "attack": {
       "damage": {
         "perforacion": 5
@@ -651,7 +655,7 @@
       "range": 0.35,
       "reload": 1.5,
       "bonus": {
-        "caballeria": 4
+        "caballeria": 6
       }
     }
   },

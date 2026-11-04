@@ -1,6 +1,6 @@
 # Aldea y respeto: diseño
 
-**Estado:** aprobado por el autor el 2026-10-26, con sus respuestas a las preguntas de la propuesta. Antes de programar la parte de las cuentas queda concretar lo del apartado 9, "Sesión iniciada".
+**Estado:** aprobado por el autor el 2026-10-26, con sus respuestas a las preguntas de la propuesta. El 2026-11-04 decidió lo que faltaba del apartado 9: la aldea se guarda en la nube (Firestore) y solo con la sesión de Google iniciada.
 
 Es lo más sencillo que cumple lo pedido. Los nombres, decoraciones y personajes con guiño familiar los pone el autor: van en `docs/FAMILY_EASTER_EGGS.md`.
 
@@ -97,11 +97,12 @@ Va **versionado y con migraciones**, como los mapas y las partidas. La lógica e
 - La aldea va ligada a la cuenta: cada cuenta, una aldea. Sin sesión iniciada se juegan las campañas, pero el paso de aldea se salta y no se acumula respeto.
 - Encaja con lo que ya estaba previsto en el ROADMAP (apartado "Opcional"): cuentas que da el autor, con Firebase Auth, que es gratis en el plan Spark.
 
-Antes de programarlo, hay que concretar:
+**Decidido (2026-11-04):**
 
-- ¿Las cuentas las da el autor (nadie se registra solo), como dice el ROADMAP?
-- ¿La aldea se guarda en la nube, para tenerla igual en el iPad y en el ordenador? Sería Firestore, también gratis en Spark dentro de sus límites. ¿O basta con que esté en el aparato con la sesión iniciada?
-- Sin conexión: con la sesión iniciada antes, ¿se puede jugar la aldea y se sincroniza al volver la conexión? Es la propuesta.
+- La cuenta es la de Google con la que ya se inicia sesión en el juego (Firebase Authentication).
+- La aldea se guarda **en la nube, con Firestore** (gratis en Spark dentro de sus límites): la misma en el iPad y en el ordenador. Cada cuenta solo puede leer y escribir la suya (reglas de seguridad de Firestore).
+- **Solo con la sesión iniciada:** sin ella, el paso de aldea se salta y no se acumula respeto.
+- Sin conexión, con la sesión iniciada antes, la aldea se juega con la copia que guarda Firestore en el aparato y se sincroniza al volver la conexión.
 
 ## 10. Pantalla
 

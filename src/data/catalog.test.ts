@@ -21,7 +21,12 @@ describe('catálogo', () => {
       hp: 60,
       armor: { corte: 0.25, perforacion: 0.15, aplastamiento: 0.1 },
       classes: ['infanteria'],
-      attack: { damage: { corte: 7 }, range: 0.25, reload: 1.5, bonus: { edificio: 1.5 } },
+      attack: {
+        damage: { corte: 7 },
+        range: 0.25,
+        reload: 1.5,
+        bonus: { edificio: 1.5, lanceros: 1.5 },
+      },
     });
     expect(rulesFrom(CATALOG).economy?.basePopulationCap).toBe(0);
   });
