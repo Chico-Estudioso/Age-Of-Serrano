@@ -15,6 +15,8 @@ const CORNERS = CHUNK_SIZE + 1;
 
 /** El brillo de lo explorado pero no visible: por debajo, el agua no se mueve. */
 const EXPLORED = FOG_BRIGHTNESS[1];
+/** Lo blanca que es la espuma de la orilla en su punto más alto. */
+const FOAM = 0.22;
 /** Cuánto sube y baja el brillo del agua (en fracción de su color). */
 const WATER_SHIMMER = 0.1;
 
@@ -29,6 +31,7 @@ in vec2 aPosition;
 in vec3 aColor;
 in float aFog;
 in float aWater;
+in float aShore;
 out vec3 vColor;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
@@ -44,7 +47,9 @@ void main() {
     + sin(aPosition.y * 0.034 - aPosition.x * 0.008 - uTime * 0.7);
   float seen = clamp((aFog - ${EXPLORED.toFixed(3)}) / ${(1 - EXPLORED).toFixed(3)}, 0.0, 1.0);
   float shimmer = 1.0 + aWater * seen * ${WATER_SHIMMER.toFixed(3)} * 0.5 * wave;
-  vColor = min(aColor * shimmer * vec3(${WARM.map((c) => c.toFixed(3)).join(', ')}), vec3(1.0)) * aFog
+  // Espuma en la orilla: un brillo blanco que va y viene.
+  float foam = aShore * seen * ${FOAM.toFixed(3)} * (0.55 + 0.45 * sin(uTime * 1.6 + aPosition.x * 0.04 + aPosition.y * 0.07));
+  vColor = min(aColor * shimmer * vec3(${WARM.map((c) => c.toFixed(3)).join(', ')}) + vec3(foam), vec3(1.0)) * aFog
     * (1.0 - uVignette * edge);
 }
 `;
@@ -188,6 +193,7 @@ function geometryOf(data: TerrainGeometryData, fog: Float32Array): Geometry {
       aColor: { buffer: data.colors, format: 'float32x3' },
       aFog: { buffer: fog, format: 'float32' },
       aWater: { buffer: data.water, format: 'float32' },
+      aShore: { buffer: data.shore, format: 'float32' },
     },
     indexBuffer: data.indices,
   });

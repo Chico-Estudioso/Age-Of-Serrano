@@ -20,6 +20,7 @@ import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
+import { AmbientView } from '../render/ambient';
 import { EffectsView } from '../render/effects';
 import { VIGNETTE_ALPHA } from '../render/light';
 import { Projectiles } from '../render/projectiles';
@@ -314,9 +315,22 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });
   const rallies = new RallyFlags(objects);
   const arrows = new Projectiles();
-  // Chispas, humo, fuego, polvo y escombros, encima de todo lo del mapa.
+  // Nubes, pájaros y peces: sin el movimiento si el sistema pide menos.
+  const stillWater = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const ambient = new AmbientView(session.world.map, looks, stillWater);
+  // Chispas, humo, fuego, polvo y escombros, encima de todo lo del mapa (menos las nubes).
   const effects = new EffectsView();
-  world.addChild(terrain, markers, shadows, objects, arrows, effects, ghost);
+  world.addChild(
+    terrain,
+    markers,
+    shadows,
+    ambient.ground,
+    objects,
+    arrows,
+    effects,
+    ambient.sky,
+    ghost,
+  );
   const box = new SelectionBox();
   box.hide();
   app.stage.addChild(world, box);
@@ -741,8 +755,6 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const demo = stress > 0 ? new DemoOrders(7, 30) : null;
   let shownCamera = '';
   let alpha = 0;
-  // El agua se mueve salvo si el sistema pide menos movimiento.
-  const stillWater = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   let waterTime = 0;
   app.ticker.add((ticker) => {
     for (const action of gestures.tick(performance.now())) controller.handle(action);
@@ -795,6 +807,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       (x, y) => heightAt(session.world.map, x, y),
       (x, y) => isVisibleTo(session.world, viewer, x, y),
     );
+    ambient.update(ticker.deltaMS, (x, y) => isVisibleTo(session.world, viewer, x, y));
     effects.watch(
       session.world,
       rules,

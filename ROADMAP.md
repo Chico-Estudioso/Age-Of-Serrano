@@ -146,7 +146,7 @@ Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en
 - [x] Veteranía: las tropas que matan suben de rango (3, 7 y 12 bajas; hasta 3 galones) y cada rango da un 10 % más de vida y de ataque; los galones dorados se ven junto a la barra de vida y el panel dice las bajas
 - [x] Formaciones: al mover un grupo, en filas (cuerpo a cuerpo delante, a distancia detrás y los que no pelean al final) y a la velocidad del más lento; sola, cada una va a la suya
 - [x] Efectos de combate: chispas y salpicaduras al golpear, humo (desde un tercio de daño) y fuego (desde dos tercios) en los edificios dañados, astillas al golpearlos, polvo en las obras en marcha y escombros al caer; como mucho 500 partículas a la vez
-- [ ] Ambiente vivo: sombras de nubes, pájaros, espuma en las orillas y peces que saltan
+- [x] Ambiente vivo: sombras de nubes que pasan con el viento, bandadas de pájaros que cruzan el mapa, espuma que va y viene en las orillas y peces que saltan en el agua profunda que se ve; quietos si el sistema pide menos movimiento
 - [x] Luz y color: luz de tarde (el terreno algo más cálido en su shader y un tinte cálido en los dibujos), viñeta suave en los bordes (en el shader del terreno: no cuesta una pasada más) y lo elegido con un brillo que va y viene
 
 ## Fase 10: Endurecimiento para 1.0
@@ -195,6 +195,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
 - [ ] Efectos de combate en Safari: las chispas, el humo y el fuego se ven bien y una batalla grande (con `?estres=300`) no baja de 30 FPS
 - [ ] Aldea con el dedo: el panel de la derecha se lee y se desplaza en horizontal y en vertical, arrastrar mueve la vista, tocar un edificio lo elige y el fantasma verde o rojo sigue al dedo al construir o mover
+- [ ] Ambiente en Safari: las sombras de las nubes pasan suaves, se ven los pájaros y los peces, y la espuma de la orilla no parpadea
 - [ ] Sombras y agua en Safari: las sombras se ven suaves (sin cuadrados ni bordes duros) bajo unidades, árboles y edificios, y el agua ondula sin tirones; una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
