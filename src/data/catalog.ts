@@ -55,6 +55,18 @@ const CombatSchema = z
   .object({
     damageTypes: z.array(z.object({ id: z.string().min(1), name: z.string().min(1) })).min(1),
     classes: z.array(z.object({ id: z.string().min(1), name: z.string().min(1) })),
+    /** Veteranía: bajas para cada rango (de menos a más) y lo que da cada rango. */
+    veterancy: z
+      .object({
+        kills: z.array(z.number().int().positive()).max(5),
+        hp: z.number().min(0).max(1),
+        attack: z.number().min(0).max(1),
+      })
+      .refine(
+        (v) => v.kills.every((k, i) => i === 0 || k > v.kills[i - 1]!),
+        'los umbrales de veteranía van de menos a más',
+      )
+      .optional(),
   })
   .refine((c) => unique(c.damageTypes, (t) => t.id), 'tipos de daño repetidos')
   .refine((c) => unique(c.classes, (k) => k.id), 'clases repetidas');
@@ -1148,5 +1160,6 @@ export function rulesFrom(catalog: Catalog): Rules {
         ),
       })),
     })),
+    ...(catalog.combat.veterancy ? { veterancy: catalog.combat.veterancy } : {}),
   };
 }

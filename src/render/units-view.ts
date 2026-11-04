@@ -29,6 +29,10 @@ export interface UnitLooks {
   metalOf?: (owner: number, kind: string) => string | null;
   /** El escudo entero de una unidad (0 si no tiene: solo las razas con escudos). */
   shieldOf?: (unit: Unit) => number;
+  /** Vida máxima de una unidad con su veteranía; sin él, la de `hpOf`. */
+  maxHpOf?: (unit: Unit) => number;
+  /** Rango de veteranía de una unidad (sus galones); sin él, ninguno. */
+  rankOf?: (unit: Unit) => number;
   /** Pide un dibujo que aún no está cargado (la unidad sale cuando llegue). */
   request?: (spriteId: string) => void;
 }
@@ -38,6 +42,9 @@ const RING_COLOR = 0xf1e6c4;
 const RAGE_TINT = 0xff6a5a;
 /** Ancho de la barra de vida de una unidad (px de mundo). */
 const BAR_WIDTH = 26;
+/** Color de los galones de veteranía (el oro de la interfaz) y de su borde. */
+const STRIPE_COLOR = 0xe8c060;
+const STRIPE_EDGE = 0x2a1a08;
 /** Lo que tarda en desvanecerse una unidad que desaparece (muerta o cazada), en ms. */
 const FADE_MS = 600;
 /** Píxeles de radio de sombra por casilla de radio de la unidad. */
@@ -50,6 +57,10 @@ interface Tracked {
   ring: Graphics;
   sprite: LayeredSprite;
   bar: HealthBar;
+  /** Galones de veteranía, a la izquierda de la barra de vida. */
+  stripes: Graphics;
+  /** Rango con el que se pintaron los galones. */
+  rank: number;
   facing: Direction;
   /** Dueño con el que se pintó (el ganado puede cambiar de dueño). */
   owner: number;
@@ -133,8 +144,10 @@ export class UnitsView {
         const bar = new HealthBar(BAR_WIDTH);
         const meta = atlasMeta(sheet);
         bar.y = (meta.restTop ?? meta.bounds?.y ?? -60) * size - 8;
+        const stripes = new Graphics();
+        stripes.position.set(-BAR_WIDTH / 2 - 6, bar.y + 2);
         const node = new Container();
-        node.addChild(ring, sprite, bar);
+        node.addChild(ring, sprite, bar, stripes);
         // Al principio, de medio lado (unas a cada lado): de frente, un animal es solo un palo.
         const facing: Direction = unit.id % 2 === 0 ? 'SO' : 'SE';
         let shadow: Sprite | null = null;
@@ -143,7 +156,7 @@ export class UnitsView {
           shadow = makeShadow(Math.min(48, Math.max(10, radius * SHADOW_PER_TILE)) * size);
           this.shadows.addChild(shadow);
         }
-        entry = { node, shadow, ring, sprite, bar, facing, owner: unit.owner };
+        entry = { node, shadow, ring, sprite, bar, stripes, rank: 0, facing, owner: unit.owner };
         this.tracked.set(unit.id, entry);
         this.layer.addChild(node);
       }
@@ -179,7 +192,14 @@ export class UnitsView {
         placeShadow(entry.shadow, p.x, p.y);
       }
       entry.ring.visible = selected?.has(unit.id) ?? false;
-      const hp = this.looks.hpOf?.[unit.kind] ?? 0;
+      const hp = this.looks.hpOf?.[unit.kind]
+        ? (this.looks.maxHpOf?.(unit) ?? this.looks.hpOf[unit.kind]!)
+        : 0;
+      const rank = this.looks.rankOf?.(unit) ?? 0;
+      if (rank !== entry.rank) {
+        drawStripes(entry.stripes, rank);
+        entry.rank = rank;
+      }
       const shield = this.looks.shieldOf?.(unit) ?? 0;
       entry.bar.update(
         hp > 0 ? 1 - unit.damage / hp : 1,
@@ -229,4 +249,18 @@ function attacking(unit: Unit): boolean {
 function working(unit: Unit): boolean {
   const task = unit.task;
   return task?.type === 'gather' ? task.phase === 'gathering' : task?.phase === 'building';
+}
+
+/**
+ * Galones de veteranía: uno por rango, en V y uno encima de otro, dorados con
+ * borde oscuro para que se vean sobre cualquier suelo.
+ */
+function drawStripes(g: Graphics, rank: number): void {
+  g.clear();
+  for (let k = 0; k < rank; k++) {
+    const y = -k * 3.5;
+    const points = [-3, y - 1.5, 0, y + 1.5, 3, y - 1.5];
+    g.poly(points, false).stroke({ width: 3, color: STRIPE_EDGE, cap: 'round', join: 'round' });
+    g.poly(points, false).stroke({ width: 1.5, color: STRIPE_COLOR, cap: 'round', join: 'round' });
+  }
 }
