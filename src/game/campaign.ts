@@ -23,13 +23,28 @@ export function campaignFrom(search: string): CampaignChoice | null {
  */
 export function campaignUrl(href: string, choice: CampaignChoice | null): string {
   const url = new URL(href);
-  for (const key of ['mapa', 'tamano', 'semilla', 'ia', 'cargar', 'campana', 'mision']) {
+  for (const key of ['mapa', 'tamano', 'semilla', 'ia', 'cargar', 'campana', 'mision', 'aldea']) {
     url.searchParams.delete(key);
   }
   if (choice) {
     url.searchParams.set('campana', choice.campaign);
     url.searchParams.set('mision', String(choice.index + 1));
   }
+  return url.href;
+}
+
+/** ¿Pide la dirección la aldea (`?aldea`)? */
+export function wantsVillage(search: string): boolean {
+  return new URLSearchParams(search).has('aldea');
+}
+
+/**
+ * La dirección de la aldea: con `next`, "Seguir con la campaña" lleva a esa
+ * misión; sin él, la aldea vuelve a la portada.
+ */
+export function villageUrl(href: string, next: CampaignChoice | null): string {
+  const url = new URL(campaignUrl(href, next));
+  url.searchParams.set('aldea', '');
   return url.href;
 }
 

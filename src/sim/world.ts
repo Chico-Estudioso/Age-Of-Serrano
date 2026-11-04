@@ -24,7 +24,7 @@ import {
 import { orderGather, orderHunt, updateGathering } from './gathering';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
 import { type RngState, seedRng } from './rng';
-import type { Rules } from './rules';
+import type { Rules, TechEffect } from './rules';
 import { spawnUnit } from './spawn';
 import { updateStatus } from './status';
 import { updateTraits } from './traits';
@@ -57,6 +57,13 @@ export interface Player {
   race: string;
   /** Su bando (src/sim/sides.ts): los del mismo bando son aliados. */
   side: number;
+  /**
+   * Mejoras de las tiendas de guerra de su aldea, que valen como tecnologías ya
+   * investigadas (sin ellas, ninguna).
+   */
+  bonuses?: TechEffect[];
+  /** Tropas que entrena cambiadas por un personaje del respeto (tropa → personaje). */
+  swaps?: Record<string, string>;
 }
 
 /**

@@ -12,6 +12,7 @@ import {
   moveMission,
   removeDraft,
   removeMission,
+  setVillage,
   saveDrafts,
   setMissions,
   updateDraft,
@@ -348,6 +349,16 @@ export class CampaignDialog {
         small.classList.toggle('editor-campaign-bad', detail.objectives === 0);
       }
       text.append(strong, small);
+      // Al ganarla, a la aldea (con la sesión iniciada) antes de la siguiente.
+      const villageBox = element('label', 'editor-campaign-village');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = draft.village.includes(mapId);
+      check.addEventListener('change', () =>
+        this.change(setVillage(this.drafts, draft.id, mapId, check.checked)),
+      );
+      villageBox.append(check, ' Aldea al ganarla');
+      villageBox.title = 'Al ganarla, quien tenga la sesión iniciada pasa por su aldea';
       if (detail?.description) {
         const brief = element('em');
         brief.textContent =
@@ -356,6 +367,7 @@ export class CampaignDialog {
             : detail.description;
         text.append(brief);
       }
+      text.append(villageBox);
       const missions = (change: (m: string[]) => string[]) =>
         this.change(setMissions(this.drafts, draft.id, change));
       const up = button('↑');
@@ -495,7 +507,7 @@ export class CampaignDialog {
         this.say('Una de sus misiones es un mapa que ya no está: quítala de la lista.');
         return null;
       }
-      maps.push({ name: info.name, map: raw });
+      maps.push({ name: info.name, map: raw, aldea: draft.village.includes(id) });
     }
     const built = buildCampaign(draft, maps);
     try {
@@ -557,12 +569,16 @@ export class CampaignDialog {
       );
       return;
     }
-    const campaign = pack.campaign as Partial<CampaignDraft> & { nodes: { map: string }[] };
+    const campaign = pack.campaign as Partial<CampaignDraft> & {
+      nodes: { map: string; aldea?: boolean }[];
+    };
     const missions: string[] = [];
+    const village: string[] = [];
     for (const node of campaign.nodes) {
       const id = newMapId(Date.now(), Math.random());
       await store.put(id, readMap(pack.maps[node.map]), Date.now());
       missions.push(id);
+      if (node.aldea) village.push(id);
     }
     const media = await this.deps.media;
     for (const entry of pack.media) {
@@ -576,7 +592,7 @@ export class CampaignDialog {
     const next = updateDraft(drafts, draft.id, {
       description: String(campaign.description ?? ''),
       author: String(campaign.author ?? ''),
-    }).map((d) => (d.id === draft.id ? { ...d, missions } : d));
+    }).map((d) => (d.id === draft.id ? { ...d, missions, village } : d));
     this.drafts = next;
     await this.reload();
     this.select(draft.id);

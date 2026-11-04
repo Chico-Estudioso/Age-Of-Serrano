@@ -43,6 +43,8 @@ export interface UnitRules {
   abilities?: readonly AbilityRules[];
   /** Héroe: un jugador solo puede tener uno de cada a la vez. */
   hero?: boolean;
+  /** Cuántas salen cada vez que se entrena (Cerbero: tres); sin él, una. */
+  spawnCount?: number;
   /** Tipo de unidad que sale con ella (la mascota de un héroe). */
   companion?: string;
   /** Tipo de unidad a la que sigue; si su dueño no tiene ninguna, se va. */

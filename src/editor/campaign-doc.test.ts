@@ -13,6 +13,7 @@ import {
   removeMission,
   saveDrafts,
   setMissions,
+  setVillage,
   uniqueId,
   updateDraft,
 } from './campaign-doc';
@@ -26,6 +27,7 @@ describe('campañas del editor', () => {
       description: '',
       author: '',
       missions: [],
+      village: [],
     });
     // La clave en el editor no se repite (el id en el juego sale del nombre al montarla).
     const two = addDraft(one.drafts, 'La saga de Serrano');
@@ -51,7 +53,7 @@ describe('campañas del editor', () => {
     expect(loadDrafts(storage)).toEqual(renamed);
     expect(parseDrafts('{roto')).toEqual([]);
     expect(parseDrafts('[{"id":"a"},{"id":"b","name":"B","missions":["m",3]}]')).toEqual([
-      { id: 'b', name: 'B', description: '', author: '', missions: ['m'] },
+      { id: 'b', name: 'B', description: '', author: '', missions: ['m'], village: [] },
     ]);
     expect(() => saveDrafts(null, renamed)).toThrow('no deja guardar');
   });
@@ -78,7 +80,11 @@ describe('campañas del editor', () => {
       name,
       map: blankMap({ name, width: 16, height: 16, terrain: 'h', level: 1 }),
     });
-    const built = buildCampaign(draft, [map('El río'), map('El río'), map('La Cima')]);
+    const built = buildCampaign(draft, [
+      map('El río'),
+      { ...map('El río'), aldea: true },
+      map('La Cima'),
+    ]);
     expect(built.campaign).toMatchObject({
       format: 'age-of-serrano/campana',
       id: 'mi-campana',
@@ -86,12 +92,23 @@ describe('campañas del editor', () => {
       author: 'Mauro',
       nodes: [
         { type: 'mision', map: 'el-rio' },
-        { type: 'mision', map: 'el-rio-2' },
+        { type: 'mision', map: 'el-rio-2', aldea: true },
         { type: 'mision', map: 'la-cima' },
       ],
     });
     expect(Object.keys(built.maps)).toEqual(['el-rio', 'el-rio-2', 'la-cima']);
     const loaded = parseCampaign(built.campaign, built.maps);
     expect(loaded.maps.map((m) => m.name)).toEqual(['El río', 'El río', 'La Cima']);
+    expect(loaded.campaign.nodes.map((n) => n.aldea)).toEqual([false, true, false]);
+  });
+
+  it('"Aldea al ganarla" se pone y se quita por misión, y se guarda', () => {
+    const { drafts } = addDraft([], 'Uno');
+    let next = setVillage(drafts, 'uno', 'm1', true);
+    next = setVillage(next, 'uno', 'm2', true);
+    next = setVillage(next, 'uno', 'm1', false);
+    expect(next[0]!.village).toEqual(['m2']);
+    expect(setVillage(next, 'otra', 'm1', true)).toEqual(next);
+    expect(parseDrafts(JSON.stringify(next))).toEqual(next);
   });
 });

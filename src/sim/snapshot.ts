@@ -214,6 +214,8 @@ function structuredCloneWorld(world: World): World {
       ...p,
       resources: { ...p.resources },
       techs: [...p.techs],
+      ...(p.bonuses ? { bonuses: p.bonuses.map((e) => ({ ...e })) } : {}),
+      ...(p.swaps ? { swaps: { ...p.swaps } } : {}),
     })),
     units: world.units.map((u) => ({
       ...u,

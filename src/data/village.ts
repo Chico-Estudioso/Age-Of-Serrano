@@ -19,6 +19,18 @@ const LevelSchema = z
     storage: z.number().int().positive().optional(),
     /** Parte de lo producido en cada jornada que se convierte en respeto (el mercado). */
     respect: z.number().min(0).max(1).optional(),
+    /**
+     * Tienda de guerra: lo que ganan sus tropas en las misiones (el ataque se
+     * multiplica, la armadura se suma) y, si lo dice, el material de su equipo.
+     */
+    bonus: z
+      .object({
+        attack: z.number().min(1).max(2).default(1),
+        armor: z.number().min(0).max(0.5).default(0),
+        material: z.string().min(1).optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -47,6 +59,7 @@ const CharacterUnlockSchema = z
     respect: z.number().int().positive(),
     /** Unidad del personaje (src/data/units.json). */
     unit: IdSchema,
+    name: z.string().min(1).max(40),
     /** Tropa a la que sustituye al entrenarla. */
     replaces: IdSchema,
   })
@@ -100,6 +113,11 @@ export function parseVillageData(raw: unknown, catalog: Catalog = CATALOG): Vill
   };
   amounts('inicio', data.start.resources);
   for (const b of data.buildings) {
+    for (const level of b.levels) {
+      const material = level.bonus?.material;
+      if (material && !catalog.materials[material])
+        problems.push(`${b.id}: no hay material «${material}»`);
+    }
     if (b.requires > houseLevels) problems.push(`${b.id}: pide un nivel de casa que no hay`);
     for (const c of b.shop ?? [])
       if (!classes.has(c)) problems.push(`${b.id}: no hay clase «${c}»`);
@@ -120,6 +138,7 @@ export function parseVillageData(raw: unknown, catalog: Catalog = CATALOG): Vill
   data.characters.forEach((c, k) => {
     if (!catalog.units[c.replaces])
       problems.push(`personaje ${c.unit}: no hay tropa «${c.replaces}»`);
+    if (!catalog.units[c.unit]) problems.push(`personaje ${c.unit}: no hay esa unidad`);
     if (k > 0 && c.respect <= data.characters[k - 1]!.respect)
       problems.push('los personajes van de menos a más respeto');
   });
