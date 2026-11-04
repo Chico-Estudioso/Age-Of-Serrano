@@ -150,6 +150,13 @@ Sus tropas:
 | Caballería | Jinete | Jinete de Caos | PortaPlagas | OCNO | 70 comida, 50 oro |
 | Barco de guerra | Galera | Barco Lohloboh | Barco Querberos | Barco Sevix | 90 madera, 40 oro |
 
+Cada papel hace lo mismo en las cuatro razas y gana y pierde contra lo mismo, pero cada raza tiene su carácter en los números:
+
+- **Sergones:** las tropas de referencia; su fuerza está en Oficio y Constructores. El Pistolero pega algo más que los de a distancia de las otras razas (7 de perforación, no 6).
+- **Lohloboh:** los más rápidos. Sus tropas y su barco van un 25 % más deprisa.
+- **Querberos:** pegan fuerte. El Acólito Despertado, el BlodPum, el PortaPlagas y el Barco Querberos hacen 1 de daño más por golpe; el Acólito aguanta menos (53 de vida; la infantería de las otras razas, 60).
+- **Sevix:** de lejos. El Orbital y el Barco Sevix disparan una casilla más lejos (6, no 5).
+
 ## 9. Los héroes
 
 Cada raza tiene cuatro. Se entrenan en el centro urbano, en su página (botón **Héroes**), y cuestan 200 de comida y 150 de oro. Son más fuertes que una tropa y solo puedes tener uno de cada a la vez; si muere, se vuelve a entrenar. Las habilidades **activas** son un botón en su botonera (fila de arriba) con su tiempo de recarga; las demás van solas.
