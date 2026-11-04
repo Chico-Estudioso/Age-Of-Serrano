@@ -21,9 +21,9 @@ function lake(size = 40): MapState {
 }
 
 describe('ambiente', () => {
-  it('hay más nubes cuanto más grande es el mapa, entre 3 y 14', () => {
+  it('hay más nubes cuanto más grande es el mapa, entre 3 y 8', () => {
     expect(new AmbientView(lake(20), LOOKS, false, Texture.EMPTY).busy.clouds).toBe(3);
-    expect(new AmbientView(lake(80), LOOKS, false, Texture.EMPTY).busy.clouds).toBe(14);
+    expect(new AmbientView(lake(80), LOOKS, false, Texture.EMPTY).busy.clouds).toBe(8);
   });
 
   it('las nubes se mueven con el viento y de vez en cuando cruza una bandada', () => {

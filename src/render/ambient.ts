@@ -7,8 +7,11 @@ import type { TerrainLook } from './terrain-geometry';
 const WIND = { x: 14, y: 5 };
 /** Lo oscura que es la sombra de una nube. */
 const CLOUD_ALPHA = 0.15;
-/** Casillas de mapa por nube (entre 3 y 14 nubes). */
-const TILES_PER_CLOUD = 450;
+/**
+ * Casillas de mapa por nube (entre 3 y 8). Pocas y no muy grandes: cada píxel que
+ * tapa una sombra se dibuja dos veces, y eso es lo que más cuesta en el iPad.
+ */
+const TILES_PER_CLOUD = 700;
 /** Cada cuánto pasa una bandada (s) y lo deprisa que va (px/s). */
 const FLOCK_EVERY: [number, number] = [18, 36];
 const BIRD_SPEED = 70;
@@ -112,12 +115,12 @@ export class AmbientView {
         if (looks[tileAt(map, i, j)]?.water) this.water.push({ x: i + 0.5, y: j + 0.5 });
       }
     }
-    const count = Math.max(3, Math.min(14, Math.round((map.width * map.height) / TILES_PER_CLOUD)));
+    const count = Math.max(3, Math.min(8, Math.round((map.width * map.height) / TILES_PER_CLOUD)));
     const tex = texture ?? softTexture();
     for (let k = 0; k < count; k++) {
       const cloud = new Sprite(tex);
       cloud.anchor.set(0.5);
-      const rx = 260 + Math.random() * 280;
+      const rx = 200 + Math.random() * 180;
       cloud.width = rx * 2;
       cloud.height = rx * (0.55 + Math.random() * 0.25);
       cloud.alpha = CLOUD_ALPHA * (0.8 + Math.random() * 0.4);
