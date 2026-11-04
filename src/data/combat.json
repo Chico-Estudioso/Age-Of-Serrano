@@ -6,7 +6,8 @@
   ],
   "classes": [
     { "id": "infanteria", "name": "Infantería" },
-    { "id": "arqueria", "name": "Arquería" },
+    { "id": "lanceros", "name": "Lanceros" },
+    { "id": "arqueria", "name": "A distancia" },
     { "id": "caballeria", "name": "Caballería" },
     { "id": "aldeano", "name": "Aldeano" },
     { "id": "barco", "name": "Barco" },

@@ -139,6 +139,54 @@ describe('IA: héroes y habilidades', () => {
   const ai = (kind: string, x: number, y = 10.5): UnitSpawn => ({ owner: 2, kind, x, y });
   const enemy = (x: number, y = 10.5): UnitSpawn => ({ owner: 1, kind: 'soldado', x, y });
 
+  /** Lo que entrena la IA (normal, Sergones, en la Nueva Era y con recursos) si ve a `enemies`. */
+  function trainedAgainst(enemyKind: string | null): string[] {
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(30, 30),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+          {
+            id: 2,
+            name: 'IA',
+            team: 'rojo',
+            race: 'sergones',
+            ai: 'normal',
+            techs: ['nueva-era'],
+            resources: { comida: 2000, madera: 2000, oro: 2000 },
+          },
+        ],
+        units: [
+          ...Array.from({ length: 8 }, (_, k) => ai('aldeano', 4.5 + k, 12.5)),
+          ...(enemyKind
+            ? [3, 4, 5].map((k) => ({ owner: 1, kind: enemyKind, x: 12.5 + k, y: 20.5 }))
+            : []),
+        ],
+        buildings: [
+          { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+          { owner: 2, kind: 'cuartel', x: 12, y: 4 },
+        ],
+        fog: false,
+      },
+      rules,
+    );
+    world.tick = 16;
+    return aiCommands(world, rules).flatMap((c) =>
+      c.type === 'train' && rules.units[c.unit]?.attack && !rules.units[c.unit]?.gatherer
+        ? [c.unit]
+        : [],
+    );
+  }
+
+  it('en normal entrena lo que gana a las tropas enemigas que ve (la tabla de contadores)', () => {
+    expect(trainedAgainst('jinete')).toEqual(['lancero']);
+    expect(trainedAgainst('pistolero')).toEqual(['jinete']);
+    expect(trainedAgainst('lancero')).toEqual(['soldado']);
+    // Sin enemigos a la vista, del que menos tiene (el primero del cuartel).
+    expect(trainedAgainst(null)).toEqual(['soldado']);
+  });
+
   it('usa las habilidades contra los enemigos de cerca, y no si no hay', () => {
     // El silbido de Silvidos, alrededor; el vinagre, al enemigo más cercano a su alcance.
     const world = fight('querberos', [

@@ -107,12 +107,17 @@ Mantén pulsado (o pasa el ratón por) cada botón para ver lo que cuesta y lo q
 
 ## 7. El ejército
 
-Todas las razas tienen los mismos cinco papeles, y cada uno gana a otro:
+Todas las razas tienen los mismos cinco papeles, y cada uno gana a otro. Al elegir una tropa, el panel dice **"Fuerte contra"** y **"Débil contra"**, y la ayuda del botón de entrenarla, lo mismo.
 
-- **Contra caballería** gana a la **caballería**.
-- La **caballería** gana a los **de a distancia**.
-- Los **de a distancia** ganan a la **infantería**.
-- El **barco de guerra** domina el agua.
+| Tropa | Fuerte contra | Débil contra |
+|---|---|---|
+| **Infantería** (soldado, Can, Acólito Despertado, SixSeven) | Lanceros (×1,5) y edificios (×1,5) | A distancia |
+| **Lanceros** (lancero, Colmillo Alto, Sangriento, Punta Asteroidal) | Caballería (×6) | Infantería y a distancia |
+| **A distancia** (Pistolero, Colmillar, BlodPum, Orbital) | Infantería y lanceros (×3) | Caballería |
+| **Caballería** (jinete, Jinete de Caos, PortaPlagas, OCNO) | A distancia (×2) | Lanceros |
+| **Barco de guerra** | Barcos (×1,5) | Barcos |
+
+En resumen: **los lanceros paran a la caballería, la caballería arrolla a los de a distancia, los de a distancia acribillan a la infantería y la infantería deshace a los lanceros**. Un ejército de un solo tipo pierde contra el que le gana; mezclar es lo que funciona. La IA normal y la difícil entrenan lo que gana a las tropas tuyas que ven.
 
 Las tropas se entrenan en el **cuartel**; los barcos, en el **muelle**. La tropa a distancia, la caballería y el barco de guerra piden la Nueva Era.
 

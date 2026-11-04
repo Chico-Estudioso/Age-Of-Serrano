@@ -7,7 +7,9 @@ async function press(button: Locator) {
 }
 
 test.describe('combate', () => {
-  test('el panel de un soldado dice su vida, su ataque y su armadura', async ({ page }) => {
+  test('el panel de un soldado dice su vida, su ataque, su armadura y sus contadores', async ({
+    page,
+  }) => {
     await startGame(page);
     // Soldado del jugador 1 en (5,3, 5,5).
     const soldier = await screenOf(page, 5.3, 5.5, 1);
@@ -17,8 +19,9 @@ test.describe('combate', () => {
     await expect(panel.getByRole('heading', { name: 'Soldado' })).toBeVisible();
     await expect(panel.getByText('60/60')).toBeVisible();
     await expect(panel.getByText('7 de corte')).toBeVisible();
-    await expect(panel.getByText('×1,5 contra edificio')).toBeVisible();
+    await expect(panel.getByText('edificio (×1,5) y lanceros (×1,5)')).toBeVisible();
     await expect(panel.getByText(/^corte 25 %/)).toBeVisible();
+    await expect(panel.getByText('a distancia', { exact: true })).toBeVisible();
   });
 
   test('atacar y mover: el botón pide el destino y las unidades van hacia allí', async ({

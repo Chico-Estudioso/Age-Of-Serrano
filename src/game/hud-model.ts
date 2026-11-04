@@ -8,6 +8,7 @@ import {
   type UnitType,
 } from '../data/catalog';
 import { abilityWait } from '../sim/abilities';
+import { className, countersOf, STRONG_BONUS } from './counters';
 import { canMove } from '../sim/status';
 import { buildingMaxHp, MAX_ARMOR } from '../sim/combat';
 import { canBuild, workNeeded } from '../sim/construction';
@@ -519,7 +520,7 @@ function buildingSlots(
       key,
       id: `${TRAIN_PREFIX}${kind}`,
       name: unit.name,
-      help: `entrenar (${cost}, ${decimal.format(unit.trainTime ?? 0)} s)${ageNote(world, rules, catalog, viewer, unit.age)}`,
+      help: `entrenar (${cost}, ${decimal.format(unit.trainTime ?? 0)} s)${countersNote(catalog, kind)}${ageNote(world, rules, catalog, viewer, unit.age)}`,
       detail: cost,
       costs: costViews(unit.cost ?? {}, catalog),
       enabled: trainProblem(world, rules, viewer, building, kind) === null,
@@ -653,6 +654,16 @@ export function effectsText(
     }),
   );
   return together ? `${text} (${names(shared)})` : text;
+}
+
+/** "; fuerte contra caballería; débil contra infantería y a distancia", o nada. */
+function countersNote(catalog: Catalog, kind: string): string {
+  const { strong, weak } = countersOf(catalog, kind);
+  const name = (id: string) => className(catalog, id);
+  return [
+    strong.length > 0 ? `; fuerte contra ${andList(strong.map(name))}` : '',
+    weak.length > 0 ? `; débil contra ${andList(weak.map(name))}` : '',
+  ].join('');
 }
 
 /** "+3", "-10 %"… */
@@ -859,8 +870,6 @@ function combatStats(
   if (!type?.hp) return [];
   const typeName = (id: string) =>
     (catalog.combat.damageTypes.find((t) => t.id === id)?.name ?? id).toLowerCase();
-  const className = (id: string) =>
-    (catalog.combat.classes.find((c) => c.id === id)?.name ?? id).toLowerCase();
   const stats: StatView[] = [{ label: 'Vida', value: lifeText(type.hp - unit.damage, type.hp) }];
   const shield = shieldMax(world, rules, unit);
   if (shield > 0) {
@@ -874,9 +883,15 @@ function combatStats(
       .join(' y ');
     stats.push({ label: 'Ataque', value: damage });
     if (attack.range >= 2) stats.push({ label: 'Alcance', value: decimal.format(attack.range) });
-    const bonus = Object.entries(attack.bonus ?? {}).map(
-      ([id, times]) => `×${decimal.format(times)} contra ${className(id)}`,
-    );
+    // Lo que hace ×1,5 o más va en "Fuerte contra"; un bonus menor, aparte.
+    const strong = Object.entries(attack.bonus ?? {})
+      .filter(([, times]) => times >= STRONG_BONUS)
+      .sort((a, b) => b[1] - a[1])
+      .map(([id, times]) => `${className(catalog, id)} (×${decimal.format(times)})`);
+    if (strong.length > 0) stats.push({ label: 'Fuerte contra', value: andList(strong) });
+    const bonus = Object.entries(attack.bonus ?? {})
+      .filter(([, times]) => times < STRONG_BONUS)
+      .map(([id, times]) => `×${decimal.format(times)} contra ${className(catalog, id)}`);
     if (bonus.length > 0) stats.push({ label: 'Bonus', value: bonus.join(', ') });
     const strike = attack.strike;
     if (strike) {
@@ -906,6 +921,10 @@ function combatStats(
     .filter(([, amount]) => amount > 0)
     .map(([id, amount]) => `${typeName(id)} ${Math.round(amount * 100)} %`);
   stats.push({ label: 'Armadura', value: armor.length > 0 ? armor.join(', ') : 'Ninguna' });
+  const { weak } = countersOf(catalog, unit.kind);
+  if (weak.length > 0) {
+    stats.push({ label: 'Débil contra', value: andList(weak.map((id) => className(catalog, id))) });
+  }
   const status = unit.effects.map((e) => STATUS_NAMES[e.type]);
   if (status.length > 0) stats.push({ label: 'Estado', value: andList(status) });
   return stats;

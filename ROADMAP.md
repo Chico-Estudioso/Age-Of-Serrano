@@ -131,7 +131,23 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 9: Aldea y respeto
 - [x] Diseño aprobado (docs/VILLAGE_DESIGN.md): aprobado con las respuestas del autor (jornadas, respeto que no se gasta y desbloquea personajes, tiendas de guerra de dos niveles, construir al momento, una aldea para todo con la sesión iniciada); queda concretar las cuentas y si la aldea va en la nube
 - [x] Mejoras de equipo que se ven: las tecnologías de equipo (bronce, plata, oro; diamante para la aldea) mejoran ataque y armadura y tiñen el metal de soldado, lancero y jinete del color del material. Las tres del cuartel son provisionales hasta el árbol de cada raza
-- [ ] Modo aldea, mercado de abastecimiento, respeto persistente
+- [ ] Modo aldea, mercado de abastecimiento, respeto persistente (decidido el 2026-11-04: en la nube con Firestore y solo con la sesión de Google iniciada)
+  - [ ] Formato: paso `aldea` en la campaña, estado de la aldea versionado y `village.json`, con la lógica pura y sus tests (jornadas, construir, mejorar, respeto y umbrales)
+  - [ ] Pantalla de la aldea: dibujarla, construir, mejorar, mover, recoger y seguir con la campaña
+  - [ ] Tiendas de guerra y personajes del respeto (Polifemo, Cerbero, AceiteQuePalma y MiloBético, con su arte) que sustituyen a su tropa al entrenar
+  - [ ] Guardado de la aldea en la nube (Firestore) con la sesión iniciada, también sin conexión
+  - [ ] Editor de campañas ("Añadir aldea"), e2e y lista del iPad
+
+## Fase 12: Gran mejora de jugabilidad y gráficos (antes de la 1.0)
+Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en la jugabilidad", sin romper lo hecho; una PR por casilla.
+
+- [x] Tabla de contadores: más marcada (lancero > caballería > a distancia > infantería > lancero), "Fuerte contra" y "Débil contra" en el panel y en la ayuda de entrenar, la tabla en el manual, un test que comprueba en duelos que se cumple y la IA normal y difícil entrenando lo que gana a lo que ve
+- [ ] Razas con números propios: cada raza con su carácter en las tropas, equilibrado con las simulaciones IA contra IA
+- [ ] Veteranía: las tropas que matan suben de rango (hasta 3 galones) y ganan algo de vida y ataque; el galón se ve
+- [ ] Formaciones: al mover un grupo, en filas (cuerpo a cuerpo delante, a distancia detrás) y a la velocidad del más lento
+- [ ] Efectos de combate: chispas al golpear, humo y fuego en los edificios dañados, polvo al construir y escombros al caer
+- [ ] Ambiente vivo: sombras de nubes, pájaros, espuma en las orillas y peces que saltan
+- [ ] Luz y color: tono más cálido, viñeta suave y brillo al elegir, sin gastar de más en el iPad
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
@@ -187,7 +203,6 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 ## Pendiente del autor
 - Qué tecnologías habrá en el árbol de cada raza (las ocho de ahora son de prueba: las cinco de economía y las tres de equipo del cuartel)
 - Guiños familiares y contenido con nombre propio: la lista entera, con dónde va cada cosa, en docs/FAMILY_EASTER_EGGS.md (héroes, personajes del respeto, decoraciones de la aldea, mascotas, retratos, voces, nombres de tecnologías…)
-- Aldea: cómo son las cuentas (las da el autor) y si la aldea se guarda en la nube (docs/VILLAGE_DESIGN.md, apartado 9)
 
 ## Riesgos abiertos
 - Coste de arte isométrico de 8 direcciones x 4 razas
