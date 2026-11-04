@@ -21,6 +21,7 @@ import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
 import { AmbientView } from '../render/ambient';
+import { EffectsView } from '../render/effects';
 import { VIGNETTE_ALPHA } from '../render/light';
 import { Projectiles } from '../render/projectiles';
 import { type RallyFlag, RallyFlags } from '../render/rally-flags';
@@ -290,7 +291,19 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // Nubes, pájaros y peces: sin el movimiento si el sistema pide menos.
   const stillWater = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const ambient = new AmbientView(session.world.map, looks, stillWater);
-  world.addChild(terrain, markers, shadows, ambient.ground, objects, arrows, ambient.sky, ghost);
+  // Chispas, humo, fuego, polvo y escombros, encima de todo lo del mapa (menos las nubes).
+  const effects = new EffectsView();
+  world.addChild(
+    terrain,
+    markers,
+    shadows,
+    ambient.ground,
+    objects,
+    arrows,
+    effects,
+    ambient.sky,
+    ghost,
+  );
   const box = new SelectionBox();
   box.hide();
   app.stage.addChild(world, box);
@@ -759,6 +772,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       (x, y) => isVisibleTo(session.world, viewer, x, y),
     );
     ambient.update(ticker.deltaMS, (x, y) => isVisibleTo(session.world, viewer, x, y));
+    effects.watch(
+      session.world,
+      rules,
+      ticker.deltaMS,
+      (x, y) => heightAt(session.world.map, x, y),
+      (x, y) => isVisibleTo(session.world, viewer, x, y),
+    );
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
     sound?.update(session.world, rules, audioView, controller.selection.list(), controller.markers);
     const placing = controller.placingState();
