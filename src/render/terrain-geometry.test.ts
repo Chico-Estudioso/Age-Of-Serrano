@@ -152,6 +152,18 @@ describe('geometría del terreno', () => {
     expect(shallow.water[0]).toBe(0.5);
   });
 
+  it('la espuma va en las esquinas de la orilla, entre agua y tierra', () => {
+    const map: MapState = { width: 3, height: 1, terrain: ['php'], heights: ['0000', '0000'] };
+    const data = buildTerrainChunk(map, LOOKS, 0, 0);
+    expect(data.shore.length).toBe(data.tile.length);
+    // Agua de la izquierda: centro 0, esquina (0, 0) solo agua, esquina (1, 0) orilla.
+    expect([data.shore[0], data.shore[1], data.shore[2]]).toEqual([0, 0, 1]);
+    // Todo agua o todo tierra: sin espuma.
+    expect(buildTerrainChunk(flatMap(2, 2, 'h'), LOOKS, 0, 0).shore.every((v) => v === 0)).toBe(
+      true,
+    );
+  });
+
   it('cada vértice sabe de dónde toma la niebla: su casilla (el centro) o su esquina', () => {
     const data = buildTerrainChunk(flatMap(2, 2), LOOKS, 0, 0);
     // El centro de la casilla (0, 0) y luego sus esquinas (0, 0) y (1, 0).

@@ -70,6 +70,8 @@ export interface TerrainGeometryData {
    * una esquina, la media de las casillas que la comparten. Lo usa el shader.
    */
   water: Float32Array;
+  /** 1 en las esquinas de la orilla (entre agua y tierra), 0 en el resto: ahí rompe la espuma. */
+  shore: Float32Array;
   indices: Uint16Array;
 }
 
@@ -107,6 +109,7 @@ export function buildTerrainChunk(
       ];
       const mixed = corners.map(([ci, cj]) => palette.corner(ci, cj));
       const wet = corners.map(([ci, cj]) => palette.wetCorner(ci, cj));
+      const shore = corners.map(([ci, cj]) => (palette.shoreCorner(ci, cj) ? 1 : 0));
       const ownWet = shimmerOf(look);
       const middle: Corner = [i + 0.5, j + 0.5, corners.reduce((sum, c) => sum + c[2], 0) / 4];
       let shadeSum = 0;
@@ -115,9 +118,18 @@ export function buildTerrainChunk(
         const b = corners[(k + 1) % 4]!;
         const shade = look.water ? 1 : shadeOf([middle, a, b]);
         shadeSum += shade;
-        ground.vertex(middle, own, shade, i, j, true, ownWet);
-        ground.vertex(a, mixed[k]!, shade, a[0], a[1], false, wet[k]!);
-        ground.vertex(b, mixed[(k + 1) % 4]!, shade, b[0], b[1], false, wet[(k + 1) % 4]!);
+        ground.vertex(middle, own, shade, i, j, true, ownWet, 0);
+        ground.vertex(a, mixed[k]!, shade, a[0], a[1], false, wet[k]!, shore[k]!);
+        ground.vertex(
+          b,
+          mixed[(k + 1) % 4]!,
+          shade,
+          b[0],
+          b[1],
+          false,
+          wet[(k + 1) % 4]!,
+          shore[(k + 1) % 4]!,
+        );
       }
       if (look.detail) {
         addDetails(details, look.detail, own, shadeSum / 4, i, j, corners, ownWet);
@@ -279,6 +291,20 @@ class TileColors {
     return [r / count, g / count, b / count];
   }
 
+  /** ¿Comparten la esquina (ci, cj) casillas de agua y de tierra? Es la orilla. */
+  shoreCorner(ci: number, cj: number): boolean {
+    let wet = false;
+    let dry = false;
+    for (let j = cj - 1; j <= cj; j++) {
+      for (let i = ci - 1; i <= ci; i++) {
+        if (!this.inside(i, j)) continue;
+        if (this.water[this.index(i, j) / 3]! > 0) wet = true;
+        else dry = true;
+      }
+    }
+    return wet && dry;
+  }
+
   /** Lo que ondulan de media las casillas (de una a cuatro) que comparten la esquina (ci, cj). */
   wetCorner(ci: number, cj: number): number {
     let wet = 0;
@@ -312,6 +338,7 @@ class MeshBuilder {
   private corners: Uint16Array;
   private tile: Uint8Array;
   private water: Float32Array;
+  private shore: Float32Array;
   private count = 0;
 
   constructor(capacity: number) {
@@ -321,6 +348,7 @@ class MeshBuilder {
     this.corners = new Uint16Array(size * 2);
     this.tile = new Uint8Array(size);
     this.water = new Float32Array(size);
+    this.shore = new Float32Array(size);
   }
 
   /** Vértice en el punto del mapa (x, y) a altura h, con su color ya sombreado. */
@@ -332,9 +360,10 @@ class MeshBuilder {
     fj: number,
     tile: boolean,
     wet: number,
+    shore = 0,
   ): void {
     const p = mapToWorld(x, y, h);
-    this.point(p.x, p.y, color, shade, fi, fj, tile, wet);
+    this.point(p.x, p.y, color, shade, fi, fj, tile, wet, shore);
   }
 
   /** Vértice en un punto de mundo ya calculado (para los detalles). */
@@ -347,6 +376,7 @@ class MeshBuilder {
     fj: number,
     tile: boolean,
     wet: number,
+    shore = 0,
   ): void {
     if (this.count === this.tile.length) this.grow();
     const v = this.count++;
@@ -359,6 +389,7 @@ class MeshBuilder {
     this.corners[v * 2 + 1] = fj;
     this.tile[v] = tile ? 1 : 0;
     this.water[v] = wet;
+    this.shore[v] = shore;
   }
 
   /** Estos vértices y, detrás, los de `other`, ya listos para la malla. */
@@ -384,6 +415,7 @@ class MeshBuilder {
       corners: join((l) => new Uint16Array(l), this.corners, other.corners, 2),
       tile: join((l) => new Uint8Array(l), this.tile, other.tile, 1),
       water: join((l) => new Float32Array(l), this.water, other.water, 1),
+      shore: join((l) => new Float32Array(l), this.shore, other.shore, 1),
       indices,
     };
   }
@@ -404,6 +436,7 @@ class MeshBuilder {
     this.corners = bigger(this.corners, (l) => new Uint16Array(l), 2);
     this.tile = bigger(this.tile, (l) => new Uint8Array(l), 1);
     this.water = bigger(this.water, (l) => new Float32Array(l), 1);
+    this.shore = bigger(this.shore, (l) => new Float32Array(l), 1);
   }
 }
 
