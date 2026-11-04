@@ -1,0 +1,159 @@
+{
+  "size": 32,
+  "storage": 1200,
+  "fullGameMissions": 12,
+  "start": {
+    "resources": { "comida": 150, "madera": 200, "oro": 80 },
+    "buildings": [{ "kind": "casa-heroe", "x": 14, "y": 14 }]
+  },
+  "buildings": [
+    {
+      "id": "casa-heroe",
+      "name": "Casa del héroe",
+      "help": "El centro de la aldea: su nivel es el de la aldea y ningún edificio puede pasar de él",
+      "sprite": "centro-urbano",
+      "size": [3, 3],
+      "unique": true,
+      "levels": [
+        { "cost": {} },
+        { "cost": { "madera": 150, "oro": 60 } },
+        { "cost": { "madera": 300, "oro": 140 } },
+        { "cost": { "madera": 500, "oro": 260 } },
+        { "cost": { "madera": 800, "oro": 420 } }
+      ]
+    },
+    {
+      "id": "granja",
+      "name": "Granja",
+      "help": "Da comida en cada jornada",
+      "sprite": "granja",
+      "size": [2, 2],
+      "levels": [
+        { "cost": { "madera": 60 }, "produce": { "comida": 160 } },
+        { "cost": { "madera": 90, "oro": 20 }, "produce": { "comida": 240 } },
+        { "cost": { "madera": 150, "oro": 50 }, "produce": { "comida": 340 } },
+        { "cost": { "madera": 240, "oro": 90 }, "produce": { "comida": 460 } },
+        { "cost": { "madera": 360, "oro": 150 }, "produce": { "comida": 600 } }
+      ]
+    },
+    {
+      "id": "aserradero",
+      "name": "Aserradero",
+      "help": "Da madera en cada jornada",
+      "sprite": "almacen",
+      "size": [2, 2],
+      "levels": [
+        { "cost": { "comida": 60 }, "produce": { "madera": 160 } },
+        { "cost": { "comida": 90, "oro": 20 }, "produce": { "madera": 240 } },
+        { "cost": { "comida": 150, "oro": 50 }, "produce": { "madera": 340 } },
+        { "cost": { "comida": 240, "oro": 90 }, "produce": { "madera": 460 } },
+        { "cost": { "comida": 360, "oro": 150 }, "produce": { "madera": 600 } }
+      ]
+    },
+    {
+      "id": "mina",
+      "name": "Mina",
+      "help": "Da oro en cada jornada",
+      "sprite": "mina-oro",
+      "size": [2, 2],
+      "levels": [
+        { "cost": { "madera": 80, "comida": 40 }, "produce": { "oro": 100 } },
+        { "cost": { "madera": 120, "comida": 60 }, "produce": { "oro": 160 } },
+        { "cost": { "madera": 190, "comida": 100 }, "produce": { "oro": 220 } },
+        { "cost": { "madera": 290, "comida": 150 }, "produce": { "oro": 300 } },
+        { "cost": { "madera": 420, "comida": 220 }, "produce": { "oro": 400 } }
+      ]
+    },
+    {
+      "id": "almacen",
+      "name": "Almacén",
+      "help": "Cuánto se guarda de cada recurso",
+      "sprite": "granero",
+      "size": [2, 2],
+      "unique": true,
+      "levels": [
+        { "cost": { "madera": 100 }, "storage": 2400 },
+        { "cost": { "madera": 160, "oro": 40 }, "storage": 4000 },
+        { "cost": { "madera": 250, "oro": 90 }, "storage": 6400 },
+        { "cost": { "madera": 380, "oro": 160 }, "storage": 10000 },
+        { "cost": { "madera": 550, "oro": 260 }, "storage": 16000 }
+      ]
+    },
+    {
+      "id": "mercado",
+      "name": "Mercado de abastecimiento",
+      "help": "En cada jornada convierte en respeto parte de lo producido",
+      "sprite": "muelle",
+      "size": [2, 2],
+      "unique": true,
+      "requires": 3,
+      "levels": [
+        { "cost": { "madera": 250, "oro": 150 }, "respect": 0.1 },
+        { "cost": { "madera": 400, "oro": 250 }, "respect": 0.15 },
+        { "cost": { "madera": 600, "oro": 400 }, "respect": 0.2 }
+      ]
+    },
+    {
+      "id": "tienda-infanteria",
+      "name": "Tienda de guerra: infantería",
+      "help": "Mejora la infantería y los lanceros en todas las misiones",
+      "sprite": "cuartel",
+      "size": [3, 3],
+      "unique": true,
+      "requires": 2,
+      "shop": ["infanteria", "lanceros"],
+      "levels": [
+        { "cost": { "madera": 200, "oro": 100 } },
+        { "cost": { "madera": 350, "oro": 250 } }
+      ]
+    },
+    {
+      "id": "tienda-distancia",
+      "name": "Tienda de guerra: a distancia",
+      "help": "Mejora las tropas a distancia en todas las misiones",
+      "sprite": "cuartel",
+      "size": [3, 3],
+      "unique": true,
+      "requires": 2,
+      "shop": ["arqueria"],
+      "levels": [
+        { "cost": { "madera": 200, "oro": 100 } },
+        { "cost": { "madera": 350, "oro": 250 } }
+      ]
+    },
+    {
+      "id": "tienda-caballeria",
+      "name": "Tienda de guerra: caballería",
+      "help": "Mejora la caballería en todas las misiones",
+      "sprite": "cuartel",
+      "size": [3, 3],
+      "unique": true,
+      "requires": 3,
+      "shop": ["caballeria"],
+      "levels": [
+        { "cost": { "madera": 250, "oro": 150 } },
+        { "cost": { "madera": 400, "oro": 300 } }
+      ]
+    },
+    {
+      "id": "tienda-barcos",
+      "name": "Tienda de guerra: barcos",
+      "help": "Mejora los barcos de guerra en todas las misiones",
+      "sprite": "muelle",
+      "size": [2, 2],
+      "unique": true,
+      "requires": 3,
+      "shop": ["barco"],
+      "levels": [
+        { "cost": { "madera": 250, "oro": 150 } },
+        { "cost": { "madera": 400, "oro": 300 } }
+      ]
+    }
+  ],
+  "characters": [
+    { "respect": 20, "unit": "polifemo", "replaces": "soldado" },
+    { "respect": 60, "unit": "cerbero", "replaces": "can" },
+    { "respect": 110, "unit": "aceitequepalma", "replaces": "acolito-despertado" },
+    { "respect": 170, "unit": "milobetico", "replaces": "ocno" }
+  ]
+}

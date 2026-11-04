@@ -13,8 +13,8 @@ export const CAMPAIGN_VERSION = 1;
 export const CAMPAIGN_MIGRATIONS: Readonly<Record<number, Migration>> = {};
 
 /**
- * Un paso de la campaña. De momento, solo misiones (un mapa); la Fase 9 añadirá
- * los nodos de aldea entre una y otra.
+ * Un paso de la campaña: una misión (un mapa). Con `aldea`, al ganarla se pasa
+ * por la aldea antes de la siguiente (docs/VILLAGE_DESIGN.md, apartado 1).
  */
 const NodeSchema = z.discriminatedUnion('type', [
   z
@@ -22,6 +22,8 @@ const NodeSchema = z.discriminatedUnion('type', [
       type: z.literal('mision'),
       /** Id del mapa, entre los de la campaña. */
       map: IdSchema,
+      /** Visitar la aldea al ganarla (con la sesión iniciada). */
+      aldea: z.boolean().default(false),
     })
     .strict(),
 ]);
