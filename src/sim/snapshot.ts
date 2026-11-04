@@ -3,12 +3,17 @@ import { copyCinematic, type ScriptState } from './triggers';
 import { NEVER_HURT, type UnitTask, type World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 22;
+export const SNAPSHOT_VERSION = 23;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v23: veteranía. Nadie había matado a nadie todavía (no se contaba).
+  22: (world) => ({
+    ...world,
+    units: (world.units as Doc[]).map((u) => ({ ...u, kills: 0 })),
+  }),
   // v22: actores que hacen de una tropa del mapa. Los de antes eran solo de la cinemática.
   21: (world) => {
     const script = world.script as Doc | null;

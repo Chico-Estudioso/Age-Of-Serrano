@@ -279,6 +279,18 @@ export interface Rules {
   ages?: readonly AgeRules[];
   /** Las razas; la primera es la de quien no dice otra. Sin ellas (tests), no hay razas. */
   races?: readonly RaceRules[];
+  /** Veteranía de las tropas que matan; sin ella (tests), nadie sube de rango. */
+  veterancy?: VeterancyRules;
+}
+
+/**
+ * Veteranía: con `kills[n]` bajas una unidad llega al rango n + 1, y cada rango
+ * le da `hp` más de vida y `attack` más de ataque (fracciones: 0,1 es un 10 %).
+ */
+export interface VeterancyRules {
+  kills: readonly number[];
+  hp: number;
+  attack: number;
 }
 
 /** Una raza: sus características, cada una desde su edad (sin ella, desde el principio). */

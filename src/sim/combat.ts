@@ -12,6 +12,7 @@ import { addEffect, canAttack, isHidden } from './status';
 import { armorBonus, attackMultiplier } from './techs';
 import { buildingHpFactor, harvestSouls, packFactor, takeDamage } from './traits';
 import { noteEvent } from './triggers';
+import { veteranHpFactor } from './veterancy';
 import { clampToMap } from './terrain';
 import type { AttackTask, Building, Point, Unit, World } from './world';
 
@@ -37,7 +38,7 @@ export function isRanged(rules: Rules, kind: string): boolean {
 
 /** Vida máxima de una unidad (0 si no se le puede atacar). */
 export function unitMaxHp(rules: Rules, unit: Unit): number {
-  return rules.units[unit.kind]?.hp ?? 0;
+  return (rules.units[unit.kind]?.hp ?? 0) * veteranHpFactor(rules, unit);
 }
 
 /**
@@ -244,7 +245,7 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
     target.damage += dealt;
     if (target.damage >= buildingMaxHp(rules, target, world)) ctx.killed = true;
   } else {
-    dealt = harm(ctx, target, attack, multiply);
+    dealt = harm(ctx, unit, target, attack, multiply);
     if (strike?.push) push(world, rules, unit, target, strike.push);
     if (strike?.stun) addEffect(target, 'stun', strike.stun);
   }
@@ -256,7 +257,7 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
         continue;
       if (isDeadUnit(rules, other) || distance(other.x, other.y, center.x, center.y) > radius)
         continue;
-      dealt += harm(ctx, other, attack, multiply * fraction);
+      dealt += harm(ctx, unit, other, attack, multiply * fraction);
     }
   }
   if (attack.lifesteal) unit.damage = Math.max(0, unit.damage - dealt * attack.lifesteal);
@@ -269,9 +270,19 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
   }
 }
 
-/** Le hace a una unidad el daño de un golpe; devuelve cuánto (y apunta si muere). */
-function harm(ctx: Context, victim: Unit, attack: AttackRules, multiply: number): number {
+/**
+ * Le hace a una unidad el daño de un golpe de `attacker`; devuelve cuánto (y
+ * apunta si muere). Si la mata, es una baja más para la veteranía de `attacker`.
+ */
+function harm(
+  ctx: Context,
+  attacker: Unit,
+  victim: Unit,
+  attack: AttackRules,
+  multiply: number,
+): number {
   const { world, rules } = ctx;
+  const alive = !isDeadUnit(rules, victim);
   const type = rules.units[victim.kind];
   const dealt = damageAgainst(
     attack,
@@ -281,7 +292,10 @@ function harm(ctx: Context, victim: Unit, attack: AttackRules, multiply: number)
     armorBonus(world, rules, victim),
   );
   takeDamage(world, rules, victim, dealt);
-  if (isDeadUnit(rules, victim)) ctx.killed = true;
+  if (isDeadUnit(rules, victim)) {
+    ctx.killed = true;
+    if (alive) attacker.kills++;
+  }
   return dealt;
 }
 

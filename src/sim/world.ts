@@ -99,6 +99,8 @@ export interface Unit {
   damage: number;
   /** Golpes dados (para el golpe especial cada tantos). */
   hits: number;
+  /** Unidades enemigas que ha matado (su veteranía). */
+  kills: number;
   /** Estados que le duran un rato (aturdida, lenta…). */
   effects: UnitEffect[];
   /** Ticks que le faltan a cada habilidad para estar lista (por id); sin clave, lista. */

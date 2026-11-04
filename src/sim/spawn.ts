@@ -36,6 +36,7 @@ export function spawnUnit(world: World, rules: Rules, spawn: UnitSpawn): Unit {
     food: type.animal?.food ?? 0,
     damage: 0,
     hits: 0,
+    kills: 0,
     effects: [],
     cooldowns: {},
     shieldLost: 0,

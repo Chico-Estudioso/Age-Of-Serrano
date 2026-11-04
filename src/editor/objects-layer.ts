@@ -232,6 +232,7 @@ export function previewWorld(doc: MapFile, rules: Rules): World {
       food: 0,
       damage: 0,
       hits: 0,
+      kills: 0,
       effects: [],
       cooldowns: {},
       shieldLost: 0,
