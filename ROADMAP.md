@@ -145,7 +145,7 @@ Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en
 - [ ] Razas con números propios: cada raza con su carácter en las tropas, equilibrado con las simulaciones IA contra IA
 - [ ] Veteranía: las tropas que matan suben de rango (hasta 3 galones) y ganan algo de vida y ataque; el galón se ve
 - [ ] Formaciones: al mover un grupo, en filas (cuerpo a cuerpo delante, a distancia detrás) y a la velocidad del más lento
-- [ ] Efectos de combate: chispas al golpear, humo y fuego en los edificios dañados, polvo al construir y escombros al caer
+- [x] Efectos de combate: chispas y salpicaduras al golpear, humo (desde un tercio de daño) y fuego (desde dos tercios) en los edificios dañados, astillas al golpearlos, polvo en las obras en marcha y escombros al caer; como mucho 500 partículas a la vez
 - [ ] Ambiente vivo: sombras de nubes, pájaros, espuma en las orillas y peces que saltan
 - [ ] Luz y color: tono más cálido, viñeta suave y brillo al elegir, sin gastar de más en el iPad
 
@@ -192,6 +192,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Arriba en la partida (misión de ejemplo): el diálogo del narrador y el aviso "Explora el valle" no se tapan, en horizontal al lado y en vertical uno debajo del otro; sin nada elegido, la botonera enseña el escudo y "Elige una unidad o un edificio para darle órdenes"
 - [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
+- [ ] Efectos de combate en Safari: las chispas, el humo y el fuego se ven bien y una batalla grande (con `?estres=300`) no baja de 30 FPS
 - [ ] Sombras y agua en Safari: las sombras se ven suaves (sin cuadrados ni bordes duros) bajo unidades, árboles y edificios, y el agua ondula sin tirones; una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
