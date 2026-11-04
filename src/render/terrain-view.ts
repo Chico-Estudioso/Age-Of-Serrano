@@ -1,5 +1,5 @@
 import { Container, Geometry, Mesh, Shader } from 'pixi.js';
-import { WARM } from './light';
+import { VIGNETTE_INNER, VIGNETTE_OUTER, WARM } from './light';
 import type { MapState } from '../sim/terrain';
 import {
   buildTerrainChunk,
@@ -21,6 +21,8 @@ const WATER_SHIMMER = 0.1;
 /**
  * El agua brilla con dos ondas lentas que se cruzan (de varias casillas de largo:
  * los vértices están a media casilla). En lo explorado pero no visible, quieta.
+ * La viñeta (`uVignette`, 0 sin ella) oscurece los bordes de la pantalla según la
+ * posición del vértice en ella, como `vignetteShade`.
  */
 const VERTEX = /* glsl */ `
 in vec2 aPosition;
@@ -32,14 +34,18 @@ uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
 uniform float uTime;
+uniform float uVignette;
 void main() {
   mat3 mvp = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
-  gl_Position = vec4((mvp * vec3(aPosition, 1.0)).xy, 0.0, 1.0);
+  vec2 clip = (mvp * vec3(aPosition, 1.0)).xy;
+  gl_Position = vec4(clip, 0.0, 1.0);
+  float edge = clamp((length(clip) - ${VIGNETTE_INNER.toFixed(3)}) / ${(VIGNETTE_OUTER - VIGNETTE_INNER).toFixed(3)}, 0.0, 1.0);
   float wave = sin(aPosition.x * 0.021 + aPosition.y * 0.012 + uTime * 1.1)
     + sin(aPosition.y * 0.034 - aPosition.x * 0.008 - uTime * 0.7);
   float seen = clamp((aFog - ${EXPLORED.toFixed(3)}) / ${(1 - EXPLORED).toFixed(3)}, 0.0, 1.0);
   float shimmer = 1.0 + aWater * seen * ${WATER_SHIMMER.toFixed(3)} * 0.5 * wave;
-  vColor = min(aColor * shimmer * vec3(${WARM.map((c) => c.toFixed(3)).join(', ')}), vec3(1.0)) * aFog;
+  vColor = min(aColor * shimmer * vec3(${WARM.map((c) => c.toFixed(3)).join(', ')}), vec3(1.0)) * aFog
+    * (1.0 - uVignette * edge);
 }
 `;
 
@@ -67,7 +73,9 @@ export class TerrainView extends Container {
   private readonly chunks: Chunk[] = [];
   private readonly shader = Shader.from({
     gl: { vertex: VERTEX, fragment: FRAGMENT },
-    resources: { water: { uTime: { value: 0, type: 'f32' } } },
+    resources: {
+      frame: { uTime: { value: 0, type: 'f32' }, uVignette: { value: 0, type: 'f32' } },
+    },
   });
   /** La niebla en cada esquina del trozo que se está poniendo al día. */
   private readonly cornerFog = new Float32Array(CORNERS * CORNERS);
@@ -125,8 +133,17 @@ export class TerrainView extends Container {
   /** Mueve las ondas del agua: `seconds` es el tiempo que lleva en pantalla. */
   animate(seconds: number): void {
     // Vuelta cada hora larga: que el seno no pierda precisión en partidas eternas.
-    (this.shader.resources.water as { uniforms: { uTime: number } }).uniforms.uTime =
-      seconds % 3600;
+    this.uniforms.uTime = seconds % 3600;
+  }
+
+  /** Viñeta en los bordes de la pantalla: cuánto oscurece en las esquinas (0, nada). */
+  setVignette(alpha: number): void {
+    this.uniforms.uVignette = alpha;
+  }
+
+  private get uniforms(): { uTime: number; uVignette: number } {
+    return (this.shader.resources.frame as { uniforms: { uTime: number; uVignette: number } })
+      .uniforms;
   }
 
   /**

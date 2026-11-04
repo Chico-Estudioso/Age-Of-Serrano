@@ -20,7 +20,7 @@ import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
-import { fitVignette, makeVignette } from '../render/light';
+import { VIGNETTE_ALPHA } from '../render/light';
 import { Projectiles } from '../render/projectiles';
 import { type RallyFlag, RallyFlags } from '../render/rally-flags';
 import { SelectionBox } from '../render/selection-box';
@@ -289,9 +289,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   world.addChild(terrain, markers, shadows, objects, arrows, ghost);
   const box = new SelectionBox();
   box.hide();
-  // Viñeta suave en los bordes, encima del mapa y debajo de la caja de selección.
-  const vignette = makeVignette(app.screen.width, app.screen.height);
-  app.stage.addChild(world, vignette, box);
+  app.stage.addChild(world, box);
+  // Viñeta suave en los bordes de la pantalla, en el shader del terreno.
+  terrain.setVignette(VIGNETTE_ALPHA);
 
   // Al empezar, cada píxel del arte ocupa un píxel físico de la pantalla: en el iPad
   // (x2) es zoom 0,5 y en una pantalla normal, 1. Se ve nítido y cabe mucho mapa.
@@ -312,10 +312,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     const p = mapToWorld(cx, cy, heightAt(session.world.map, cx, cy));
     camera.centerOn(p.x, p.y);
   }
-  app.renderer.on('resize', (width: number, height: number) => {
-    camera.resize(width, height);
-    fitVignette(vignette, width, height);
-  });
+  app.renderer.on('resize', (width: number, height: number) => camera.resize(width, height));
 
   // El jugador que mira es el primero del mapa.
   const viewer = session.world.players[0]?.id ?? 1;

@@ -1,5 +1,3 @@
-import { Sprite, Texture } from 'pixi.js';
-
 /**
  * Luz de la tarde: un poco más de rojo y menos azul. El terreno lo multiplica en
  * su shader y los dibujos (unidades, edificios, recursos) lo llevan de tinte.
@@ -9,43 +7,22 @@ export const WARM: readonly [number, number, number] = [1.04, 1, 0.92];
 export const WARM_TINT = 0xfff6eb;
 /** Lo oscuras que quedan las esquinas de la pantalla con la viñeta. */
 export const VIGNETTE_ALPHA = 0.32;
-
-let vignette: Texture | null = null;
-
-/** Un degradado redondo: transparente en el centro y negro en los bordes. */
-function vignetteTexture(): Texture {
-  if (vignette) return vignette;
-  const size = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const half = size / 2;
-  const g = ctx.createRadialGradient(half, half, half * 0.55, half, half, half * 1.42);
-  g.addColorStop(0, 'rgba(0,0,0,0)');
-  g.addColorStop(1, 'rgba(0,0,0,1)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-  vignette = Texture.from(canvas);
-  return vignette;
-}
+/**
+ * Dónde empieza y dónde acaba de oscurecer, en distancia al centro de la pantalla
+ * (1 es el borde de en medio de cada lado; las esquinas están a 1,41).
+ */
+export const VIGNETTE_INNER = 0.55;
+export const VIGNETTE_OUTER = 1.42;
 
 /**
- * Viñeta suave en los bordes de la pantalla: un solo sprite estirado encima del
- * mapa (no una capa de la página encima del lienzo). Se ajusta con `fitVignette`.
+ * Viñeta suave en los bordes: lo que queda de luz en un punto de la pantalla, en
+ * coordenadas de -1 a 1 desde el centro. La hace el shader del terreno con la misma
+ * cuenta, por vértice: un sprite encima de todo costaba una pasada más por fotograma.
  */
-export function makeVignette(width: number, height: number, texture?: Texture): Sprite {
-  const sprite = new Sprite(texture ?? vignetteTexture());
-  sprite.alpha = VIGNETTE_ALPHA;
-  sprite.eventMode = 'none';
-  fitVignette(sprite, width, height);
-  return sprite;
-}
-
-export function fitVignette(sprite: Sprite, width: number, height: number): void {
-  sprite.position.set(0, 0);
-  sprite.width = width;
-  sprite.height = height;
+export function vignetteShade(x: number, y: number, alpha = VIGNETTE_ALPHA): number {
+  const r = Math.hypot(x, y);
+  const edge = Math.min(1, Math.max(0, (r - VIGNETTE_INNER) / (VIGNETTE_OUTER - VIGNETTE_INNER)));
+  return 1 - alpha * edge;
 }
 
 /** Brillo del rombo o el anillo de lo elegido: sube y baja despacio entre 0,7 y 1. */

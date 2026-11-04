@@ -1,13 +1,5 @@
-import { Texture } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import {
-  fitVignette,
-  makeVignette,
-  selectionPulse,
-  VIGNETTE_ALPHA,
-  WARM,
-  WARM_TINT,
-} from './light';
+import { selectionPulse, VIGNETTE_ALPHA, vignetteShade, WARM, WARM_TINT } from './light';
 
 describe('luz y color', () => {
   it('el tono cálido sube el rojo y baja el azul, sin pasarse', () => {
@@ -19,12 +11,14 @@ describe('luz y color', () => {
     expect(WARM_TINT & 0xff).toBeLessThan(0xff);
   });
 
-  it('la viñeta tapa toda la pantalla y se ajusta al cambiar de tamaño', () => {
-    const v = makeVignette(1180, 820, Texture.WHITE);
-    expect([v.x, v.y, v.width, v.height]).toEqual([0, 0, 1180, 820]);
-    expect(v.alpha).toBe(VIGNETTE_ALPHA);
-    fitVignette(v, 820, 1180);
-    expect([v.width, v.height]).toEqual([820, 1180]);
+  it('la viñeta deja el centro como está y oscurece hacia las esquinas', () => {
+    expect(vignetteShade(0, 0)).toBe(1);
+    expect(vignetteShade(0.3, -0.3)).toBe(1);
+    // Más oscuro cuanto más lejos, y lo justo en la esquina.
+    expect(vignetteShade(1, 0)).toBeLessThan(1);
+    expect(vignetteShade(1, 1)).toBeLessThan(vignetteShade(1, 0));
+    expect(vignetteShade(1.1, 1.1)).toBeCloseTo(1 - VIGNETTE_ALPHA);
+    expect(vignetteShade(1, 1, 0)).toBe(1);
   });
 
   it('el brillo de lo elegido va y viene entre 0,7 y 1', () => {
