@@ -1997,6 +1997,15 @@ body.in-cinematic .top-messages {
   color: var(--danger);
 }
 
+.editor-campaign-village {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
 .editor-campaign-mission-buttons {
   display: flex;
   flex: none;

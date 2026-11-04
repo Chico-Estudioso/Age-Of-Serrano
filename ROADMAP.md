@@ -131,12 +131,12 @@ Siempre debe haber algo jugable desplegado.
 ## Fase 9: Aldea y respeto
 - [x] Diseño aprobado (docs/VILLAGE_DESIGN.md): aprobado con las respuestas del autor (jornadas, respeto que no se gasta y desbloquea personajes, tiendas de guerra de dos niveles, construir al momento, una aldea para todo con la sesión iniciada); queda concretar las cuentas y si la aldea va en la nube
 - [x] Mejoras de equipo que se ven: las tecnologías de equipo (bronce, plata, oro; diamante para la aldea) mejoran ataque y armadura y tiñen el metal de soldado, lancero y jinete del color del material. Las tres del cuartel son provisionales hasta el árbol de cada raza
-- [ ] Modo aldea, mercado de abastecimiento, respeto persistente (decidido el 2026-11-04: en la nube con Firestore y solo con la sesión de Google iniciada)
+- [x] Modo aldea, mercado de abastecimiento, respeto persistente (decidido el 2026-11-04: en la nube con Firestore y solo con la sesión de Google iniciada). Hecho en cinco PR; falta que el autor active Firestore (README) y el arte de los cuatro personajes
   - [x] Formato: "Aldea al ganarla" en las misiones de la campaña, estado de la aldea versionado y `src/data/village.json`, con la lógica pura y sus tests (jornadas, construir, mejorar, mover, respeto, umbrales y elegir personaje), y un test de que una aldea normal llega al último personaje al acabar el juego
   - [x] Pantalla de la aldea: dibujarla, construir, mejorar, mover, recoger, elegir personajes y seguir con la campaña; botón "Aldea" en la portada con la sesión iniciada y "Ir a la aldea" al ganar una misión con "Aldea al ganarla" (de momento se guarda en el aparato, una por cuenta)
   - [x] Tiendas de guerra y personajes del respeto (Polifemo, Cerbero, AceiteQuePalma y MiloBético) que sustituyen a su tropa al entrenar, en las misiones de campaña. Su arte, pendiente: de momento, el dibujo de otra tropa (`docs/ARTISTAS.md`)
   - [x] Guardado de la aldea en la nube (Firestore) con la sesión iniciada, también sin conexión: un documento por cuenta con reglas que solo dejan leer y escribir la suya, y una copia en el aparato. Falta que el autor cree la base de datos y publique las reglas (README, "La aldea en la nube")
-  - [ ] Editor de campañas ("Añadir aldea"), e2e y lista del iPad
+  - [x] Editor de campañas: "Aldea al ganarla" en cada misión (se guarda, se juega y va en el paquete), con e2e y la lista del iPad
 
 ## Fase 12: Gran mejora de jugabilidad y gráficos (antes de la 1.0)
 Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en la jugabilidad", sin romper lo hecho; una PR por casilla.
