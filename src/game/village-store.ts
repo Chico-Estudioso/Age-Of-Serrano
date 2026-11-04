@@ -1,8 +1,8 @@
 import { type VillageState, parseVillageState } from './village';
 
 /**
- * Dónde se guarda la aldea. Ahora, en el navegador (una por cuenta); con la
- * sesión iniciada pasará a la nube (docs/VILLAGE_DESIGN.md, apartado 9).
+ * Dónde se guarda la aldea: en el navegador (una por cuenta) y, con Firebase, en
+ * la nube con esa copia (`cloud-village-store.ts`, docs/VILLAGE_DESIGN.md, apartado 9).
  */
 export interface VillageStore {
   /** La aldea guardada, o null si aún no hay. Si está estropeada, falla. */

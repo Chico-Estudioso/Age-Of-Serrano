@@ -135,7 +135,7 @@ Siempre debe haber algo jugable desplegado.
   - [x] Formato: "Aldea al ganarla" en las misiones de la campaña, estado de la aldea versionado y `src/data/village.json`, con la lógica pura y sus tests (jornadas, construir, mejorar, mover, respeto, umbrales y elegir personaje), y un test de que una aldea normal llega al último personaje al acabar el juego
   - [x] Pantalla de la aldea: dibujarla, construir, mejorar, mover, recoger, elegir personajes y seguir con la campaña; botón "Aldea" en la portada con la sesión iniciada y "Ir a la aldea" al ganar una misión con "Aldea al ganarla" (de momento se guarda en el aparato, una por cuenta)
   - [x] Tiendas de guerra y personajes del respeto (Polifemo, Cerbero, AceiteQuePalma y MiloBético) que sustituyen a su tropa al entrenar, en las misiones de campaña. Su arte, pendiente: de momento, el dibujo de otra tropa (`docs/ARTISTAS.md`)
-  - [ ] Guardado de la aldea en la nube (Firestore) con la sesión iniciada, también sin conexión
+  - [x] Guardado de la aldea en la nube (Firestore) con la sesión iniciada, también sin conexión: un documento por cuenta con reglas que solo dejan leer y escribir la suya, y una copia en el aparato. Falta que el autor cree la base de datos y publique las reglas (README, "La aldea en la nube")
   - [ ] Editor de campañas ("Añadir aldea"), e2e y lista del iPad
 
 ## Fase 12: Gran mejora de jugabilidad y gráficos (antes de la 1.0)
@@ -171,6 +171,7 @@ Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema
 ## Pendiente de validar en iPad real
 Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
+- [ ] Aldea en la nube (con Firestore ya activado): cambiar la aldea en el iPad y verla igual en el ordenador; sin conexión, cambiarla en el iPad y que suba al volver la conexión
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] Audio tras el primer toque
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga

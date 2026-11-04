@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Firestore solo guarda la aldea de cada cuenta (docs/VILLAGE_DESIGN.md, apartado 9):
+// el documento aldeas/{uid}, con todo el estado en el campo de texto `estado`. Cada
+// cuenta lee y escribe solo la suya; nada más se puede leer ni escribir.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /aldeas/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['estado'])
+        && request.resource.data.estado is string
+        && request.resource.data.estado.size() < 200000;
+    }
+  }
+}

@@ -16,7 +16,8 @@ import {
   wantsVillage,
 } from './game/campaign';
 import { villageBonus, type VillageBonus } from './game/village';
-import { localVillageStore, totalWins } from './game/village-store';
+import { firestoreDoc, syncedVillageStore } from './game/cloud-village-store';
+import { localVillageStore, totalWins, villageKey, type VillageStore } from './game/village-store';
 import {
   type EditorKind,
   editorKindFrom,
@@ -332,6 +333,19 @@ function mayVisitVillage(): boolean {
   return accounts.account !== null || ['localhost', '127.0.0.1'].includes(location.hostname);
 }
 /**
+ * Dónde está la aldea de la cuenta: en la nube (Firestore) con una copia en el
+ * aparato; sin Firebase (el servidor de desarrollo), solo en el aparato.
+ */
+function villageStore(): VillageStore {
+  const uid = accounts.account?.uid ?? null;
+  const local = localVillageStore(browserStorage(), uid);
+  const project = accounts.projectId;
+  if (!uid || !project) return local;
+  const cloud = firestoreDoc(project, uid, () => accounts.idToken());
+  return syncedVillageStore(cloud, local, browserStorage(), `${villageKey(uid)}/pendiente`);
+}
+
+/**
  * Lo que da la aldea de la cuenta en las misiones (tiendas de guerra y personajes),
  * o null sin sesión, sin aldea o si no se puede leer. Espera poco a saber si hay
  * sesión: sin conexión, la misión empieza igual.
@@ -340,7 +354,7 @@ async function villageForMission(): Promise<VillageBonus | null> {
   await Promise.race([accounts.ready, new Promise((done) => setTimeout(done, 2000))]);
   if (!mayVisitVillage()) return null;
   try {
-    const state = await localVillageStore(browserStorage(), accounts.account?.uid ?? null).load();
+    const state = await villageStore().load();
     return state ? villageBonus(state, VILLAGE) : null;
   } catch {
     return null;
@@ -369,7 +383,7 @@ if (wantsVillage(location.search)) {
     const next = campaignFrom(location.search);
     const { startVillage } = await import('./game/village-scene');
     await startVillage(byId('game'), byId('village'), {
-      store: localVillageStore(browserStorage(), accounts.account?.uid ?? null),
+      store: villageStore(),
       wins: totalWins(loadProgress(browserStorage())),
       exitLabel: next ? 'Seguir con la campaña' : 'Volver a la portada',
       onExit: () => location.assign(campaignUrl(location.href, next)),

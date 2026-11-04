@@ -105,7 +105,9 @@ Va **versionado y con migraciones**, como los mapas y las partidas. La lógica e
 - La cuenta es la de Google con la que ya se inicia sesión en el juego (Firebase Authentication).
 - La aldea se guarda **en la nube, con Firestore** (gratis en Spark dentro de sus límites): la misma en el iPad y en el ordenador. Cada cuenta solo puede leer y escribir la suya (reglas de seguridad de Firestore).
 - **Solo con la sesión iniciada:** sin ella, el paso de aldea se salta y no se acumula respeto.
-- Sin conexión, con la sesión iniciada antes, la aldea se juega con la copia que guarda Firestore en el aparato y se sincroniza al volver la conexión.
+- Sin conexión, con la sesión iniciada antes, la aldea se juega con la copia que guarda el aparato y se sincroniza al volver la conexión.
+
+**Hecho (2026-11-04):** un documento por cuenta, `aldeas/{uid}`, con todo el estado de la aldea en un campo de texto (`estado`), por la API REST de Firestore con el token de la sesión (sin el SDK de Firestore). Las reglas están en `firestore.rules`. El aparato guarda una copia: al abrir la aldea manda la de la nube, salvo que lo último que se guardó en el aparato no llegara a subir (sin conexión); entonces se sube y manda la del aparato. Si dos aparatos la cambian sin conexión, queda la que suba la última. Para activarlo, el autor crea la base de datos y publica las reglas (README, "La aldea en la nube").
 
 ## 10. Pantalla
 

@@ -40,6 +40,10 @@ export interface AccountService {
   onChange(listener: (account: Account | null) => void): void;
   signIn(): Promise<void>;
   signOut(): Promise<void>;
+  /** Proyecto de Firebase (para Firestore), o null sin inicio de sesión en este sitio. */
+  readonly projectId: string | null;
+  /** Token de la sesión para las APIs de Firebase, o null sin sesión. */
+  idToken(): Promise<string | null>;
 }
 
 /** ¿Parece la configuración web de un proyecto de Firebase? */
@@ -116,6 +120,14 @@ class Accounts implements AccountService {
     this.ready = this.start().catch(() => {
       // Si Firebase no carga, se juega igual, sin sesión.
     });
+  }
+
+  get projectId(): string | null {
+    return this.auth?.app.options.projectId ?? null;
+  }
+
+  async idToken(): Promise<string | null> {
+    return (await this.auth?.currentUser?.getIdToken()) ?? null;
   }
 
   get wasOwner(): boolean {

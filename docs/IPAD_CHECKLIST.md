@@ -144,6 +144,8 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
 - [ ] **Mover** un edificio: lo mismo. **Cancelar** deja de hacerlo.
 - [ ] Tras ganar una misión de campaña, al entrar sale "Recoger N jornadas" y, al tocarlo, lo recogido.
 - [ ] En vertical, el panel baja y se desplaza con el dedo, y nada se tapa.
+- [ ] **Tiendas de guerra y personajes:** con la tienda de infantería y un personaje elegido, en una misión de campaña el cuartel entrena el personaje en el botón de su tropa y las tropas llevan el equipo de diamante si la tienda está a nivel 2.
+- [ ] **En la nube** (con Firestore ya activado): cambiar algo en la aldea del iPad, abrirla en el ordenador con la misma cuenta y verla igual. Con el iPad en modo avión, cambiar algo, volver a tener conexión, abrir la aldea y comprobar en el ordenador que ha subido.
 
 ## 8. Actualizaciones
 
