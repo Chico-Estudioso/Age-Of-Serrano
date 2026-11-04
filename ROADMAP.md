@@ -132,7 +132,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Diseño aprobado (docs/VILLAGE_DESIGN.md): aprobado con las respuestas del autor (jornadas, respeto que no se gasta y desbloquea personajes, tiendas de guerra de dos niveles, construir al momento, una aldea para todo con la sesión iniciada); queda concretar las cuentas y si la aldea va en la nube
 - [x] Mejoras de equipo que se ven: las tecnologías de equipo (bronce, plata, oro; diamante para la aldea) mejoran ataque y armadura y tiñen el metal de soldado, lancero y jinete del color del material. Las tres del cuartel son provisionales hasta el árbol de cada raza
 - [ ] Modo aldea, mercado de abastecimiento, respeto persistente (decidido el 2026-11-04: en la nube con Firestore y solo con la sesión de Google iniciada)
-  - [ ] Formato: paso `aldea` en la campaña, estado de la aldea versionado y `village.json`, con la lógica pura y sus tests (jornadas, construir, mejorar, respeto y umbrales)
+  - [x] Formato: "Aldea al ganarla" en las misiones de la campaña, estado de la aldea versionado y `src/data/village.json`, con la lógica pura y sus tests (jornadas, construir, mejorar, mover, respeto, umbrales y elegir personaje), y un test de que una aldea normal llega al último personaje al acabar el juego
   - [ ] Pantalla de la aldea: dibujarla, construir, mejorar, mover, recoger y seguir con la campaña
   - [ ] Tiendas de guerra y personajes del respeto (Polifemo, Cerbero, AceiteQuePalma y MiloBético, con su arte) que sustituyen a su tropa al entrenar
   - [ ] Guardado de la aldea en la nube (Firestore) con la sesión iniciada, también sin conexión

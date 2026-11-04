@@ -16,11 +16,14 @@ Entre algunas misiones de la campaña, un paso "aldea" lleva a la aldea del juga
 
 ## 1. Cuándo se visita
 
-- Un paso nuevo en las campañas, `{ "type": "aldea" }`, que el autor pone donde quiera entre misiones. En el editor de campañas se añade con "Añadir aldea".
+- **Cambiado al programarlo (2026-11-04):** en vez de un paso aparte, cada misión de la campaña puede llevar **"Aldea al ganarla"** (`"aldea": true`): al ganarla se pasa por la aldea antes de la siguiente. Para quien juega es lo mismo (la aldea sale entre las misiones que diga el autor) y no cambia la numeración de las misiones ("Misión 2 de 3", el progreso guardado, las direcciones). En el editor de campañas es una casilla en cada misión.
 - Al llegar a ese paso se abre la aldea; **"Seguir con la campaña"** pasa a la misión siguiente.
 - La aldea también se puede abrir desde la portada en cualquier momento, con la sesión iniciada (apartado 9).
 
 ## 2. Producción: por jornadas
+
+**Números (2026-11-04, en `src/data/village.json`):** una granja de nivel 1 da 160 de comida por jornada y una de nivel 5, 600; el aserradero, lo mismo en madera; la mina, de 100 a 400 de oro. Sin almacén caben 1200 de cada recurso; con él, de 2400 a 16 000. El mercado convierte el 10, el 15 o el 20 % de lo producido y da un punto de respeto por cada 2 recursos. Los personajes salen con 20, 60, 110 y 170 de respeto: una aldea normal (que mejora la casa cuando puede y tiene un edificio de cada) llega al último hacia la misión 11 de 12, que son las que se espera que tenga el juego entero (`fullGameMissions`). Si se añaden campañas, el test lo vuelve a comprobar con las que haya.
+
 
 **Decidido:** la aldea produce por **jornadas**. Cada misión ganada, de cualquier campaña, desde la última visita es una jornada.
 
