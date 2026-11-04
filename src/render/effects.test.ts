@@ -1,0 +1,78 @@
+import { Texture } from 'pixi.js';
+import { describe, expect, it } from 'vitest';
+import { CATALOG, rulesFrom } from '../data/catalog';
+import { placeBuilding } from '../sim/structures';
+import { flatMap } from '../sim/terrain';
+import { createWorld, type World } from '../sim/world';
+import { EffectsView, MAX_PARTICLES } from './effects';
+
+const rules = rulesFrom(CATALOG);
+const textures = { soft: Texture.EMPTY, chip: Texture.EMPTY };
+const flat = () => 0;
+const always = () => true;
+
+function world(): World {
+  return createWorld(
+    {
+      seed: 1,
+      map: flatMap(20, 20),
+      players: [
+        { id: 1, name: 'Jugador', team: 'azul' },
+        { id: 2, name: 'Rival', team: 'rojo' },
+      ],
+      units: [{ owner: 1, kind: 'soldado', x: 5.5, y: 5.5 }],
+      fog: false,
+    },
+    rules,
+  );
+}
+
+describe('efectos', () => {
+  it('un golpe a una unidad saca chispas, que se apagan solas', () => {
+    const w = world();
+    const fx = new EffectsView(textures);
+    fx.watch(w, rules, 16, flat, always);
+    expect(fx.count).toBe(0);
+    w.units[0]!.damage = 5;
+    fx.watch(w, rules, 16, flat, always);
+    expect(fx.count).toBeGreaterThan(0);
+    fx.step(3000);
+    expect(fx.count).toBe(0);
+  });
+
+  it('lo que no se ve no saca nada', () => {
+    const w = world();
+    const fx = new EffectsView(textures);
+    fx.watch(w, rules, 16, flat, () => false);
+    w.units[0]!.damage = 5;
+    fx.watch(w, rules, 16, flat, () => false);
+    expect(fx.count).toBe(0);
+  });
+
+  it('un edificio muy dañado echa humo y fuego, y al caer, escombros', () => {
+    const w = world();
+    placeBuilding(w, rules, { owner: 2, kind: 'casa', x: 10, y: 10 });
+    const house = w.buildings.at(-1)!;
+    house.built = true;
+    const fx = new EffectsView(textures);
+    fx.watch(w, rules, 16, flat, always);
+    fx.step(3000);
+    // Sin daño, nada.
+    fx.watch(w, rules, 1000, flat, always);
+    expect(fx.count).toBe(0);
+    house.damage = 1e9;
+    fx.watch(w, rules, 16, flat, always);
+    // Astillas del golpe, humo y fuego.
+    expect(fx.count).toBeGreaterThanOrEqual(5);
+    fx.step(5000);
+    w.buildings.splice(w.buildings.indexOf(house), 1);
+    fx.watch(w, rules, 16, flat, always);
+    expect(fx.count).toBeGreaterThanOrEqual(6);
+  });
+
+  it('nunca pasan del máximo', () => {
+    const fx = new EffectsView(textures);
+    for (let k = 0; k < 200; k++) fx.burst('debris', 0, 0, 10);
+    expect(fx.count).toBe(MAX_PARTICLES);
+  });
+});

@@ -95,6 +95,7 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
   - ningún diálogo deja ver la portada o la partida a través.
 - [ ] **Botonera sin nada elegido:** al empezar una partida, en lugar de huecos vacíos sale un escudo con "Elige una unidad o un edificio para darle órdenes". Al tocar una unidad o un edificio salen sus botones; al elegir un enemigo o un animal, los huecos de siempre.
 - [ ] **Terreno:** en Valle, el camino de tierra se funde con la hierba (no es una escalera de rombos) y en la hierba hay matas y alguna flor; en la orilla de un lago, la arena pasa poco a poco al agua. Al mover la cámara, los detalles no parpadean ni tiemblan, y el borde de la niebla sigue siendo un degradado.
+- [ ] **Efectos de combate:** en una pelea saltan chispas al golpear; un edificio muy dañado echa humo y arde; al caer salen escombros. Con `?estres=300` y una batalla grande, los FPS no bajan de 30.
 - [ ] **Sombras y agua:** bajo cada unidad, árbol, mina y edificio hay una sombra suave, un poco hacia abajo a la derecha, sin bordes duros ni cuadrados alrededor; la de un edificio en obra se oscurece según sube. El agua de un lago ondula despacio (la somera, menos) sin tirones, y en lo explorado que no se ve está quieta. Con "Reducir movimiento" activado en Ajustes > Accesibilidad > Movimiento, el agua no se mueve.
 
 ## 5. Rendimiento y memoria

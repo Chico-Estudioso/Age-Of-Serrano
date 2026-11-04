@@ -20,6 +20,7 @@ import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
+import { EffectsView } from '../render/effects';
 import { VIGNETTE_ALPHA } from '../render/light';
 import { Projectiles } from '../render/projectiles';
 import { type RallyFlag, RallyFlags } from '../render/rally-flags';
@@ -313,7 +314,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });
   const rallies = new RallyFlags(objects);
   const arrows = new Projectiles();
-  world.addChild(terrain, markers, shadows, objects, arrows, ghost);
+  // Chispas, humo, fuego, polvo y escombros, encima de todo lo del mapa.
+  const effects = new EffectsView();
+  world.addChild(terrain, markers, shadows, objects, arrows, effects, ghost);
   const box = new SelectionBox();
   box.hide();
   app.stage.addChild(world, box);
@@ -786,6 +789,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     units.sync(session.world, alpha, seer, controller.selection, ticker.deltaMS, offstage);
     structures.sync(session.world, rules, seer, controller.selection, ticker.deltaMS);
     arrows.update(
+      session.world,
+      rules,
+      ticker.deltaMS,
+      (x, y) => heightAt(session.world.map, x, y),
+      (x, y) => isVisibleTo(session.world, viewer, x, y),
+    );
+    effects.watch(
       session.world,
       rules,
       ticker.deltaMS,
