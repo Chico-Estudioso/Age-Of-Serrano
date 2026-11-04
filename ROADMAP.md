@@ -147,7 +147,7 @@ Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en
 - [x] Formaciones: al mover un grupo, en filas (cuerpo a cuerpo delante, a distancia detrás y los que no pelean al final) y a la velocidad del más lento; sola, cada una va a la suya
 - [x] Efectos de combate: chispas y salpicaduras al golpear, humo (desde un tercio de daño) y fuego (desde dos tercios) en los edificios dañados, astillas al golpearlos, polvo en las obras en marcha y escombros al caer; como mucho 500 partículas a la vez
 - [ ] Ambiente vivo: sombras de nubes, pájaros, espuma en las orillas y peces que saltan
-- [ ] Luz y color: tono más cálido, viñeta suave y brillo al elegir, sin gastar de más en el iPad
+- [x] Luz y color: luz de tarde (el terreno algo más cálido en su shader y un tinte cálido en los dibujos), viñeta suave en los bordes (en el shader del terreno: no cuesta una pasada más) y lo elegido con un brillo que va y viene
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista

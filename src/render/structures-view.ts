@@ -14,6 +14,7 @@ import type { World } from '../sim/world';
 import { HealthBar } from './health-bar';
 import { depthOf, mapToWorld, TILE_WIDTH } from './iso';
 import { atlasMeta, LayeredSprite } from './layered-sprite';
+import { selectionPulse, WARM_TINT } from './light';
 import { makeShadow, placeShadow, SHADOW_ALPHA } from './shadows';
 import { FOG_BRIGHTNESS } from './terrain-geometry';
 
@@ -67,6 +68,8 @@ interface Site {
  */
 export class StructuresView {
   private readonly tracked = new Map<number, Tracked>();
+  /** Tiempo que lleva dibujando (ms): para el brillo de lo elegido. */
+  private clock = 0;
   /** Lo que ya no está, desvaneciéndose (con su sombra): lo que le queda (ms). */
   private readonly fading = new Map<Pick<Tracked, 'node' | 'shadow'>, number>();
 
@@ -89,6 +92,8 @@ export class StructuresView {
     selected?: { has(id: number): boolean },
     deltaMs = 0,
   ): void {
+    this.clock += deltaMs;
+    const pulse = selectionPulse(this.clock);
     for (const [gone, left] of this.fading) {
       const next = left - deltaMs;
       if (next <= 0) {
@@ -140,13 +145,14 @@ export class StructuresView {
       const seen =
         viewer === undefined || owner === viewer ? VISIBLE : bestVisibility(world, viewer, f);
       entry.node.visible = seen !== HIDDEN;
-      entry.node.tint = seen === EXPLORED ? FOGGED : 0xffffff;
+      entry.node.tint = seen === EXPLORED ? FOGGED : WARM_TINT;
       if (entry.shadow) {
         entry.shadow.visible = entry.node.visible;
         // Unos cimientos echan más sombra según suben.
         entry.shadow.alpha = SHADOW_ALPHA * Math.min(1, progress ?? 1);
       }
       entry.ring.visible = selected?.has(id) ?? false;
+      if (entry.ring.visible) entry.ring.alpha = pulse;
       entry.bar.update(
         life ?? 1,
         life !== undefined && seen !== HIDDEN && (life < 1 || entry.ring.visible),
@@ -182,6 +188,8 @@ export class StructuresView {
     const corner = (x: number, y: number) => mapToWorld(x - f.w / 2, y - f.h / 2);
     const points = [corner(0, 0), corner(f.w, 0), corner(f.w, f.h), corner(0, f.h)];
     const ring = new Graphics()
+      .poly(points.flatMap((p) => [p.x, p.y]))
+      .fill({ color: RING_COLOR, alpha: 0.12 })
       .poly(points.flatMap((p) => [p.x, p.y]))
       .stroke({ width: 2, color: RING_COLOR });
     ring.visible = false;
