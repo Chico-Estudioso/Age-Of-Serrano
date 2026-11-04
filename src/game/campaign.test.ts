@@ -20,9 +20,9 @@ const campaign: Campaign = {
   description: '',
   author: '',
   nodes: [
-    { type: 'mision', map: 'uno' },
-    { type: 'mision', map: 'dos' },
-    { type: 'mision', map: 'tres' },
+    { type: 'mision', map: 'uno', aldea: false },
+    { type: 'mision', map: 'dos', aldea: false },
+    { type: 'mision', map: 'tres', aldea: false },
   ],
 };
 
