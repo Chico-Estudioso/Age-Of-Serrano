@@ -1,4 +1,5 @@
 import { Container, Geometry, Mesh, Shader } from 'pixi.js';
+import { WARM } from './light';
 import type { MapState } from '../sim/terrain';
 import {
   buildTerrainChunk,
@@ -38,7 +39,7 @@ void main() {
     + sin(aPosition.y * 0.034 - aPosition.x * 0.008 - uTime * 0.7);
   float seen = clamp((aFog - ${EXPLORED.toFixed(3)}) / ${(1 - EXPLORED).toFixed(3)}, 0.0, 1.0);
   float shimmer = 1.0 + aWater * seen * ${WATER_SHIMMER.toFixed(3)} * 0.5 * wave;
-  vColor = min(aColor * shimmer, vec3(1.0)) * aFog;
+  vColor = min(aColor * shimmer * vec3(${WARM.map((c) => c.toFixed(3)).join(', ')}), vec3(1.0)) * aFog;
 }
 `;
 
