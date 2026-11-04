@@ -145,7 +145,7 @@ Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en
 - [x] Razas con números propios: cada raza con su carácter en las tropas (Lohloboh, rápidos; Querberos, más daño; Sevix, más alcance; Sergones, el Pistolero algo más fuerte), equilibrado con las simulaciones IA contra IA, ya con formaciones
 - [x] Veteranía: las tropas que matan suben de rango (3, 7 y 12 bajas; hasta 3 galones) y cada rango da un 10 % más de vida y de ataque; los galones dorados se ven junto a la barra de vida y el panel dice las bajas
 - [x] Formaciones: al mover un grupo, en filas (cuerpo a cuerpo delante, a distancia detrás y los que no pelean al final) y a la velocidad del más lento; sola, cada una va a la suya
-- [ ] Efectos de combate: chispas al golpear, humo y fuego en los edificios dañados, polvo al construir y escombros al caer
+- [x] Efectos de combate: chispas y salpicaduras al golpear, humo (desde un tercio de daño) y fuego (desde dos tercios) en los edificios dañados, astillas al golpearlos, polvo en las obras en marcha y escombros al caer; como mucho 500 partículas a la vez
 - [ ] Ambiente vivo: sombras de nubes, pájaros, espuma en las orillas y peces que saltan
 - [x] Luz y color: luz de tarde (el terreno algo más cálido en su shader y un tinte cálido en los dibujos), viñeta suave en los bordes (en el shader del terreno: no cuesta una pasada más) y lo elegido con un brillo que va y viene
 
@@ -192,6 +192,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Arriba en la partida (misión de ejemplo): el diálogo del narrador y el aviso "Explora el valle" no se tapan, en horizontal al lado y en vertical uno debajo del otro; sin nada elegido, la botonera enseña el escudo y "Elige una unidad o un edificio para darle órdenes"
 - [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
+- [ ] Efectos de combate en Safari: las chispas, el humo y el fuego se ven bien y una batalla grande (con `?estres=300`) no baja de 30 FPS
 - [ ] Sombras y agua en Safari: las sombras se ven suaves (sin cuadrados ni bordes duros) bajo unidades, árboles y edificios, y el agua ondula sin tirones; una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
