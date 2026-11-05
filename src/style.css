@@ -1279,7 +1279,8 @@ body.in-cinematic .top-messages {
   transform: translateX(-50%);
   width: min(420px, 42vw);
   min-height: 112px;
-  padding: 10px 14px;
+  /* Bajo: en horizontal, por encima le quedan los botones rápidos. */
+  padding: 8px 14px;
 }
 
 /* En vertical (o en una ventana estrecha) no cabe entre el minimapa y la botonera:
@@ -1299,17 +1300,30 @@ body.in-cinematic .top-messages {
   font-size: 1.05rem;
 }
 
+/* El nombre y qué es, en una línea (si no cabe, qué es pasa debajo). */
+.hud-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  margin: 0 0 2px;
+  line-height: 1.2;
+}
+
+.hud-title .hud-name {
+  margin: 0;
+}
+
 .hud-role {
-  margin: -4px 0 4px;
   color: var(--gold-light);
   font-size: 0.8rem;
 }
 
 .hud-summary {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   color: var(--ink);
   font-size: 0.8rem;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .hud-single {
@@ -1324,6 +1338,7 @@ body.in-cinematic .top-messages {
   gap: 2px 12px;
   margin: 0;
   color: var(--ink-dim);
+  line-height: 1.1;
 }
 
 .hud-stats dd {
@@ -1550,7 +1565,7 @@ body.in-cinematic .top-messages {
 .hud-queue {
   display: flex;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .hud-queue-empty {

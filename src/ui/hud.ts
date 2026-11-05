@@ -184,15 +184,17 @@ export class Hud {
       const header = element('div', 'hud-single');
       header.append(this.portraitImage(view.kind, view.owner, view.name));
       const info = element('div', 'hud-single-info');
+      // El nombre y, en la misma línea, qué es (de su ficha): una fila menos.
+      const title = element('div', 'hud-title');
       const name = element('h2', 'hud-name');
       name.textContent = view.name;
-      info.append(name);
-      // Qué es y qué hace, de su ficha.
+      title.append(name);
       if (view.role) {
-        const role = element('p', 'hud-role');
+        const role = element('span', 'hud-role');
         role.textContent = view.role;
-        info.append(role);
+        title.append(role);
       }
+      info.append(title);
       if (view.summary) {
         const summary = element('p', 'hud-summary');
         summary.textContent = view.summary;
