@@ -51,7 +51,7 @@ describe('formato de mapa', () => {
       [2, 'centro-urbano'],
     ]);
     const kinds = new Set(world.nodes.map((n) => n.kind));
-    expect(kinds).toEqual(new Set(['arbol', 'mina-oro', 'arbusto-bayas']));
+    expect(kinds).toEqual(new Set(['arbol', 'mina-oro', 'arbusto-bayas', 'asentamiento']));
   });
 
   it('los animales pueden ser de la naturaleza (dueño 0)', () => {
@@ -76,6 +76,21 @@ describe('formato de mapa', () => {
     const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
     expect(world.buildings[0]).toMatchObject({ owner: 1, kind: 'casa', x: 2, y: 3 });
     expect(world.nodes[0]).toMatchObject({ kind: 'arbol', amount: 30 });
+  });
+
+  it('un asentamiento se pisa, y un centro urbano justo encima lo ocupa', () => {
+    const map = parseMap(
+      smallMap({
+        units: [{ owner: 1, kind: 'soldado', x: 1.5, y: 1.5 }],
+        buildings: [{ owner: 1, kind: 'centro-urbano', x: 1, y: 4 }],
+        nodes: [
+          { kind: 'asentamiento', x: 0, y: 0 },
+          { kind: 'asentamiento', x: 1, y: 4 },
+        ],
+      }),
+    );
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.nodes.map((n) => [n.kind, n.x, n.y])).toEqual([['asentamiento', 0, 0]]);
   });
 
   it('los muelles y los peces van en el agua; lo demás, no', () => {
@@ -140,6 +155,24 @@ describe('formato de mapa', () => {
       /solo los animales/,
     ],
     ['unidad encima de un árbol', { nodes: [{ kind: 'arbol', x: 1, y: 1 }] }, /encima de Nodo 0/],
+    [
+      'una casa encima de un asentamiento',
+      {
+        buildings: [{ owner: 1, kind: 'casa', x: 3, y: 3 }],
+        nodes: [{ kind: 'asentamiento', x: 2, y: 2 }],
+      },
+      /Nodo 0 \(asentamiento\) pisa Edificio 0 \(casa\)/,
+    ],
+    [
+      'un árbol encima de un asentamiento',
+      {
+        nodes: [
+          { kind: 'asentamiento', x: 2, y: 2 },
+          { kind: 'arbol', x: 3, y: 3 },
+        ],
+      },
+      /Nodo 1 \(arbol\) pisa Nodo 0 \(asentamiento\)/,
+    ],
     ['versión futura', { version: MAP_VERSION + 1 }, /más nueva/],
     ['otro tipo de archivo', { format: 'otra-cosa' }, /format/],
   ])('rechaza: %s', (_, overrides, message) => {

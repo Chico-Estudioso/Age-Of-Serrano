@@ -67,6 +67,9 @@ export interface Placement {
 /** Tramos que se ponen de una vez, como mucho, al colocar una muralla. */
 export const MAX_LINE = 30;
 
+/** Hasta qué distancia (casillas) el fantasma de un centro urbano se pega a un asentamiento. */
+const SETTLEMENT_SNAP = 4;
+
 /** Las casillas de una fila de `from` a `to` (en línea recta o diagonal), hasta MAX_LINE. */
 export function lineBetween(
   from: { x: number; y: number },
@@ -245,7 +248,37 @@ export class Controller {
   private footprintAt(kind: string, sx: number, sy: number): Footprint {
     const p = this.mapPointAt(sx, sy);
     const f = buildingFootprint(this.session.rules, { kind, x: 0, y: 0 });
-    return { ...f, x: Math.floor(p.x - f.w / 2 + 0.5), y: Math.floor(p.y - f.h / 2 + 0.5) };
+    return (
+      this.settlementNear(kind, p, f) ?? {
+        ...f,
+        x: Math.floor(p.x - f.w / 2 + 0.5),
+        y: Math.floor(p.y - f.h / 2 + 0.5),
+      }
+    );
+  }
+
+  /**
+   * Un centro urbano se pega al asentamiento abandonado (ya explorado) más cercano
+   * al punto, si queda cerca: así cae justo encima, también con el dedo.
+   */
+  private settlementNear(kind: string, p: Point, f: Footprint): Footprint | null {
+    const { world, rules } = this.session;
+    if (!rules.buildings?.[kind]?.settlement) return null;
+    let best: Footprint | null = null;
+    let bestD = SETTLEMENT_SNAP;
+    for (const n of world.nodes) {
+      if (!rules.nodes?.[n.kind]?.settlement) continue;
+      const g = nodeFootprint(rules, n);
+      if (g.w !== f.w || g.h !== f.h) continue;
+      if (visibilityAt(world, this.viewer, g.x, g.y) === HIDDEN) continue;
+      const c = footprintCenter(g);
+      const d = Math.hypot(c.x - p.x, c.y - p.y);
+      if (d < bestD) {
+        bestD = d;
+        best = g;
+      }
+    }
+    return best;
   }
 
   /** Por qué no se puede construir donde está el fantasma (o null). En una fila, si no cabe ningún tramo. */

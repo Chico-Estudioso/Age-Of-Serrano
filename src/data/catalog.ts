@@ -269,6 +269,11 @@ export const BuildingTypeSchema = z.object({
   line: z.boolean().default(false),
   /** Puerta: las unidades de su dueño pasan por ella; las demás, no. */
   gate: z.boolean().default(false),
+  /**
+   * Solo se construye encima de un asentamiento abandonado (el centro urbano); al
+   * caer, deja otro en su sitio.
+   */
+  settlement: z.boolean().default(false),
   /** Vida (acabado); sin ella no se le puede atacar. */
   hp: z.number().positive().max(100000).optional(),
   /** Lo que para de cada tipo de daño (combat.json). */
@@ -283,8 +288,8 @@ export const BuildingTypeSchema = z.object({
 export const NodeTypeSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  /** Recurso que da. */
-  resource: z.string().min(1),
+  /** Recurso que da (sin él, solo un asentamiento abandonado). */
+  resource: z.string().min(1).optional(),
   /** Cantidad con la que empieza (valores provisionales hasta el equilibrado). */
   amount: z.number().int().positive(),
   size: SizeSchema,
@@ -296,6 +301,11 @@ export const NodeTypeSchema = z.object({
   blocking: z.boolean().default(true),
   /** Está en el agua (los peces): solo lo alcanzan los barcos. */
   water: z.boolean().default(false),
+  /**
+   * Asentamiento abandonado: no da nada; encima se construye un centro urbano
+   * (los edificios con `settlement`), y al caer este vuelve a quedar libre.
+   */
+  settlement: z.boolean().default(false),
 });
 
 export const TerrainTypeSchema = z.object({
@@ -699,9 +709,19 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   }
   const nodeList = NodeListSchema.parse(data.nodes ?? rawNodes);
   for (const node of nodeList) {
-    if (!isResource(node.resource)) {
-      throw new Error(`El nodo ${node.id} da un recurso que no existe: ${node.resource}`);
+    if (node.settlement ? node.resource !== undefined : !isResource(node.resource ?? '')) {
+      throw new Error(
+        node.settlement
+          ? `El asentamiento ${node.id} no da recursos`
+          : `El nodo ${node.id} da un recurso que no existe: ${node.resource}`,
+      );
     }
+  }
+  if (
+    buildingList.some((b) => b.settlement) &&
+    !nodeList.some((n) => n.settlement && n.blocking === false)
+  ) {
+    throw new Error('Hay edificios que van sobre un asentamiento, pero ningún asentamiento');
   }
   for (const unit of unitList) {
     const carcass = unit.animal?.carcass;
@@ -1108,6 +1128,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(b.dock ? { dock: true } : {}),
           ...(b.line ? { line: true } : {}),
           ...(b.gate ? { gate: true } : {}),
+          ...(b.settlement ? { settlement: true } : {}),
           ...(b.hp ? { hp: b.hp } : {}),
           ...(Object.keys(b.armor).length > 0 ? { armor: b.armor } : {}),
           ...(b.classes.length > 0 ? { classes: b.classes } : {}),
@@ -1119,11 +1140,12 @@ export function rulesFrom(catalog: Catalog): Rules {
         n.id,
         {
           id: n.id,
-          resource: n.resource,
+          resource: n.resource ?? '',
           amount: n.amount,
           size: n.size,
           blocking: n.blocking,
           ...(n.water ? { water: true } : {}),
+          ...(n.settlement ? { settlement: true } : {}),
         },
       ]),
     ),

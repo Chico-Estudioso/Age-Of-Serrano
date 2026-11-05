@@ -65,6 +65,19 @@ describe('fichas de unidades, edificios y recursos', () => {
     expect(legendOf(CATALOG, 'no-existe')).toBeNull();
   });
 
+  it('el asentamiento dice qué se construye encima, y el centro urbano, dónde', () => {
+    const site = legendOf(CATALOG, 'asentamiento');
+    expect(site).toMatchObject({
+      role: 'Asentamiento',
+      summary:
+        'Aquí se puede construir un centro urbano desde la Nueva Era. Si cae, el sitio vuelve a quedar libre.',
+    });
+    expect(fact(site, 'Se construye')).toBe('Centro urbano');
+    const center = legendOf(CATALOG, 'centro-urbano');
+    expect(fact(center, 'Dónde')).toBe('Solo encima de un asentamiento abandonado');
+    expect(fact(center, 'Coste')).toBe('200 oro y 300 madera');
+  });
+
   it('todo lo del catálogo tiene ficha, con su resumen', () => {
     const kinds = [
       ...Object.keys(CATALOG.units),

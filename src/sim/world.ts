@@ -28,7 +28,13 @@ import type { Rules, TechEffect } from './rules';
 import { spawnUnit } from './spawn';
 import { updateStatus } from './status';
 import { updateTraits } from './traits';
-import { type BuildingSpawn, type NodeSpawn, placeBuilding, placeNode } from './structures';
+import {
+  type BuildingSpawn,
+  settlementSpawnsUnder,
+  type NodeSpawn,
+  placeBuilding,
+  placeNode,
+} from './structures';
 import { clampToMap, type MapState } from './terrain';
 
 export { PATH_BUDGET_PER_TICK } from './movement';
@@ -385,7 +391,11 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
   // Primero lo que ocupa casillas: las unidades no pueden empezar encima.
   const owners = new Int32Array(world.map.width * world.map.height);
   for (const spawn of options.buildings ?? []) placeBuilding(world, rules, spawn, owners);
-  for (const spawn of options.nodes ?? []) placeNode(world, rules, spawn, owners);
+  // Un asentamiento con un centro urbano (u otro edificio) encima ya está ocupado.
+  const occupied = settlementSpawnsUnder(rules, options.buildings ?? []);
+  for (const spawn of options.nodes ?? []) {
+    if (!occupied(spawn)) placeNode(world, rules, spawn, owners);
+  }
   for (const spawn of options.units ?? []) spawnUnit(world, rules, spawn);
   updateFog(world, rules);
   return world;

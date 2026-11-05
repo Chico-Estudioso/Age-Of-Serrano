@@ -404,7 +404,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
+      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -570,7 +570,8 @@ describe('modelo del HUD', () => {
       'construir:muralla',
       'construir:puerta',
       '·',
-      '·',
+      // El centro urbano, en la V (pide la Nueva Era y un asentamiento).
+      'construir:centro-urbano',
     ]);
     expect(commands[0]).toMatchObject({
       key: 'Q',

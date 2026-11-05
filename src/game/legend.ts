@@ -189,6 +189,13 @@ function buildingLegend(catalog: Catalog, kind: string, race: string | undefined
   if (building.cost) facts.push({ label: 'Coste', value: costText(catalog, building.cost) });
   const age = ageName(catalog, building.age);
   if (age) facts.push({ label: 'Edad', value: age });
+  if (building.settlement) {
+    const spot = Object.values(catalog.nodes).find((n) => n.settlement);
+    facts.push({
+      label: 'Dónde',
+      value: `Solo encima de un ${lower(spot?.name ?? 'asentamiento')}`,
+    });
+  }
   if (building.hp) facts.push({ label: 'Vida', value: decimal.format(building.hp) });
   facts.push({ label: 'Tamaño', value: `${building.size[0]} x ${building.size[1]} casillas` });
   facts.push({
@@ -209,9 +216,27 @@ function buildingLegend(catalog: Catalog, kind: string, race: string | undefined
 
 function nodeLegend(catalog: Catalog, kind: string): Legend {
   const node = catalog.nodes[kind]!;
-  const resource = lower(resourceName(catalog, node.resource));
+  if (node.settlement || !node.resource) {
+    const where = Object.values(catalog.buildings).filter((b) => b.settlement);
+    const age = ageName(catalog, where[0]?.age);
+    return {
+      kind,
+      name: node.name,
+      role: 'Asentamiento',
+      summary: `Aquí se puede construir un ${lower(where[0]?.name ?? 'centro urbano')}${age ? ` desde la ${age}` : ''}. Si cae, el sitio vuelve a quedar libre.`,
+      facts: [
+        { label: 'Tamaño', value: `${node.size[0]} x ${node.size[1]} casillas` },
+        ...(where.length > 0
+          ? [{ label: 'Se construye', value: andList(where.map((b) => b.name)) }]
+          : []),
+        { label: 'Paso', value: 'Se puede pisar' },
+      ],
+    };
+  }
+  const resourceId = node.resource;
+  const resource = lower(resourceName(catalog, resourceId));
   const gatherers = Object.values(catalog.units)
-    .filter((u) => (u.gatherer?.rates[node.resource] ?? 0) > 0)
+    .filter((u) => (u.gatherer?.rates[resourceId] ?? 0) > 0)
     .filter((u) => (node.water ? u.domain === 'water' : u.domain === 'land'))
     .map((u) => u.name);
   const facts: LegendFact[] = [

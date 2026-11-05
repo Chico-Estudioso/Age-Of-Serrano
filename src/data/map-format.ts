@@ -602,6 +602,8 @@ export function objectProblems(
   const state = toMapState(map);
   // Casillas ocupadas por edificios y nodos, con el nombre de lo que las ocupa.
   const taken = new Map<number, { label: string; ref: ObjectRef }>();
+  // Las de lo que se pisa (la carne, los asentamientos): nada más encima, salvo unidades.
+  const ground = new Map<number, { label: string; ref: ObjectRef }>();
   const occupy = (
     ref: ObjectRef,
     label: string,
@@ -610,6 +612,7 @@ export function objectProblems(
     y: number,
     // Edificios, en lo que se puede construir; nodos, en tierra; muelles y peces, en el agua.
     where: 'build' | 'land' | 'water',
+    walkable = false,
   ): void => {
     const [w, h] = size;
     if (x < 0 || y < 0 || x + w > map.width || y + h > map.height) {
@@ -632,7 +635,7 @@ export function objectProblems(
           });
           return;
         }
-        const other = taken.get(i + j * map.width);
+        const other = taken.get(i + j * map.width) ?? ground.get(i + j * map.width);
         if (other) {
           problems.push({
             text: `${label} pisa ${other.label} en (${i}, ${j})`,
@@ -642,8 +645,9 @@ export function objectProblems(
         }
       }
     }
+    const cells = walkable ? ground : taken;
     for (let j = y; j < y + h; j++) {
-      for (let i = x; i < x + w; i++) taken.set(i + j * map.width, { label, ref });
+      for (let i = x; i < x + w; i++) cells.set(i + j * map.width, { label, ref });
     }
   };
   map.buildings.forEach((b, index) => {
@@ -662,12 +666,27 @@ export function objectProblems(
       );
     }
   });
+  // Un asentamiento con un centro urbano justo encima: ya está ocupado (en la partida no sale).
+  const settled = (n: { kind: string; x: number; y: number }) =>
+    map.buildings.some((b) => {
+      const type = catalog.buildings[b.kind];
+      const size = catalog.nodes[n.kind]?.size;
+      return (
+        type?.settlement &&
+        b.x === n.x &&
+        b.y === n.y &&
+        type.size[0] === size?.[0] &&
+        type.size[1] === size?.[1]
+      );
+    });
   map.nodes.forEach((n, index) => {
     const ref: ObjectRef = { list: 'nodes', index };
     const type = catalog.nodes[n.kind];
     if (!type) problems.push({ text: `Nodo ${index}: tipo desconocido "${n.kind}"`, refs: [ref] });
-    else
-      occupy(ref, `Nodo ${index} (${n.kind})`, type.size, n.x, n.y, type.water ? 'water' : 'land');
+    else if (!(type.settlement && settled(n))) {
+      const where = type.water ? 'water' : 'land';
+      occupy(ref, `Nodo ${index} (${n.kind})`, type.size, n.x, n.y, where, !type.blocking);
+    }
   });
   map.units.forEach((u, index) => {
     const ref: ObjectRef = { list: 'units', index };

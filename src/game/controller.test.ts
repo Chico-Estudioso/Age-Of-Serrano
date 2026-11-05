@@ -429,6 +429,24 @@ describe('Controller', () => {
       expect(session.world.players[0]!.resources.madera).toBe(200 - 25);
     });
 
+    it('un centro urbano se pega al asentamiento abandonado de al lado; lejos, dice por qué no', () => {
+      const { controller, session, camera } = withStructures();
+      const { world, rules } = session;
+      placeNode(world, rules, { kind: 'asentamiento', x: 14, y: 12 });
+      world.players[0]!.techs.push('nueva-era');
+      world.players[0]!.resources = { oro: 500, madera: 500, comida: 500 };
+      controller.selection.set([7]);
+      controller.command('construir:centro-urbano');
+      // Cerca, pero no justo encima: cae en el asentamiento.
+      const near = focusTiles(camera, session, 16.6, 14.2);
+      controller.hover(near.x, near.y);
+      expect(controller.placing).toEqual({ kind: 'centro-urbano', x: 14, y: 12 });
+      expect(controller.placingState()?.problem).toBeNull();
+      const far = focusTiles(camera, session, 9, 15);
+      controller.hover(far.x, far.y);
+      expect(controller.placingState()?.problem).toBe('solo encima de un asentamiento abandonado');
+    });
+
     it('una muralla: el primer clic marca dónde empieza y el segundo pone los tramos', () => {
       const { controller, session, camera } = withStructures();
       controller.selection.set([7]);
