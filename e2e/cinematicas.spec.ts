@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { pickObject } from './helpers';
 
 /** Un WAV mono de medio segundo con un pitido. */
 function beepWav(): Buffer {
@@ -33,7 +34,7 @@ test.describe('cinemáticas', () => {
     await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
     const vp = page.viewportSize()!;
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await page.mouse.click(vp.width / 2 - 200, vp.height / 2);
     await page.getByLabel('Dueño').selectOption('2');
     await page.mouse.click(vp.width / 2 + 100, vp.height / 2 - 150);
@@ -104,7 +105,7 @@ test.describe('cinemáticas', () => {
     await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
     const vp = page.viewportSize()!;
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await page.mouse.click(vp.width / 2 - 200, vp.height / 2);
     await page.getByLabel('Dueño').selectOption('2');
     await page.mouse.click(vp.width / 2 + 100, vp.height / 2 - 150);
@@ -162,12 +163,12 @@ test.describe('cinemáticas', () => {
     await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
     const vp = page.viewportSize()!;
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await page.mouse.click(vp.width / 2 - 200, vp.height / 2);
     await page.getByLabel('Dueño').selectOption('2');
     await page.mouse.click(vp.width / 2 + 100, vp.height / 2 - 150);
     // Tres soldados tuyos en el centro de la pantalla.
-    await page.getByLabel('Objeto').selectOption({ label: 'Soldado' });
+    await pickObject(page, 'Soldado');
     await page.getByLabel('Dueño').selectOption('1');
     await page.getByLabel('Cuántas').fill('3');
     await page.getByLabel('Cuántas').press('Tab');

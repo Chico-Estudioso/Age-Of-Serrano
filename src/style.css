@@ -2146,6 +2146,177 @@ body.in-cinematic .top-messages {
   font: inherit;
 }
 
+/* Catálogo de objetos: pestañas, razas, tarjetas con su dibujo y la ficha. */
+.object-catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.object-catalog-search {
+  min-height: 30px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 35%);
+  color: var(--ink);
+  font: inherit;
+}
+
+.object-catalog-search:focus {
+  border-color: var(--gold);
+  outline: none;
+}
+
+.object-catalog-tabs,
+.object-catalog-races {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.object-catalog-races[hidden] {
+  display: none;
+}
+
+.object-catalog-tab,
+.object-catalog-race {
+  min-height: 28px;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 30%);
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.object-catalog-race {
+  min-height: 24px;
+  font-size: 0.75rem;
+}
+
+.object-catalog-tab[aria-selected='true'],
+.object-catalog-race[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: var(--accent-dark);
+  color: var(--gold-light);
+}
+
+.object-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.object-catalog-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 3px 2px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 35%);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.object-catalog-card:hover,
+.object-catalog-card:focus-visible {
+  border-color: var(--gold-dark);
+  outline: none;
+}
+
+.object-catalog-card[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: var(--accent-dark);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.object-catalog-picture {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 1.3rem;
+}
+
+.object-catalog-picture img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.object-catalog-name {
+  display: -webkit-box;
+  overflow: hidden;
+  width: 100%;
+  min-height: 2.3em;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.object-catalog-empty {
+  grid-column: 1 / -1;
+  margin: 4px 0;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.object-catalog-sheet {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 30%);
+  font-size: 0.8rem;
+}
+
+.object-catalog-sheet h3 {
+  margin: 0;
+  color: var(--gold-light);
+  font-family: var(--display);
+  font-size: 0.95rem;
+}
+
+.object-catalog-role {
+  margin: 0 0 4px;
+  color: var(--gold);
+  font-size: 0.75rem;
+}
+
+.object-catalog-summary {
+  margin: 0 0 6px;
+}
+
+.object-catalog-sheet dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  margin: 0;
+}
+
+.object-catalog-sheet dt {
+  color: var(--ink-dim);
+}
+
+.object-catalog-sheet dd {
+  margin: 0;
+}
+
 .editor-hint {
   color: var(--danger);
 }
