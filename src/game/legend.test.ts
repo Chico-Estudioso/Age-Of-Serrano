@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { CATALOG } from '../data/catalog';
+import { type Legend, legendOf } from './legend';
+
+const fact = (legend: Legend | null, label: string) =>
+  legend?.facts.find((f) => f.label === label)?.value;
+
+describe('fichas de unidades, edificios y recursos', () => {
+  it('un edificio dice qué se deja en él, qué entrena y cuánto cuesta', () => {
+    const center = legendOf(CATALOG, 'centro-urbano');
+    expect(center).toMatchObject({ name: 'Centro urbano', role: 'Edificio' });
+    expect(fact(center, 'Acepta')).toBe('Oro, madera y comida');
+    expect(fact(center, 'Entrena')).toBe('Aldeano');
+    expect(center?.summary).toMatch(/^Aquí se deja oro, madera y comida/);
+    // Los héroes, aparte.
+    expect(fact(center, 'Héroes')).toContain('Durotan');
+
+    const house = legendOf(CATALOG, 'casa');
+    expect(fact(house, 'Acepta')).toBe('No se deja nada');
+    expect(fact(house, 'Población')).toMatch(/^\+\d+$/);
+    expect(fact(house, 'Coste')).toBe('25 madera');
+  });
+
+  it('con una raza, el cuartel entrena solo lo de esa raza', () => {
+    const all = fact(legendOf(CATALOG, 'cuartel'), 'Entrena');
+    const sergones = fact(legendOf(CATALOG, 'cuartel', 'sergones'), 'Entrena');
+    expect(all).toContain('Can');
+    expect(sergones).toContain('Soldado');
+    expect(sergones).not.toContain('Can');
+  });
+
+  it('una tropa dice qué es, contra qué es fuerte y débil y sus números', () => {
+    const lancer = legendOf(CATALOG, 'lancero');
+    expect(lancer?.role).toBe('Lanceros de los Sergones');
+    expect(lancer?.summary).toMatch(/cuerpo a cuerpo; fuerte contra caballería; débil contra/);
+    expect(fact(lancer, 'Fuerte contra')).toMatch(/^caballería \(×\d/);
+    expect(fact(lancer, 'Se entrena en')).toBe('Cuartel');
+    expect(fact(lancer, 'Vida')).toBe(String(CATALOG.units.lancero!.hp));
+
+    const pistol = legendOf(CATALOG, 'pistolero');
+    expect(pistol?.summary).toMatch(/^Ataca a distancia/);
+    expect(fact(pistol, 'Ataque')).toMatch(/alcance 5$/);
+    expect(fact(pistol, 'Edad')).toBe('Nueva Era');
+  });
+
+  it('el aldeano recoge y construye; un héroe dice sus habilidades', () => {
+    const villager = legendOf(CATALOG, 'aldeano');
+    expect(villager?.role).toBe('Trabajador');
+    expect(villager?.summary).toMatch(/^Recoge .* y construye\.$/);
+    expect(fact(villager, 'Construye')).toContain('Casa');
+
+    const hero = legendOf(CATALOG, 'durotan');
+    expect(hero?.role).toBe('Héroe de los Sergones');
+    expect(hero?.summary).toMatch(/^Único/);
+  });
+
+  it('animales, mascotas y recursos', () => {
+    expect(legendOf(CATALOG, 'ciervo')?.summary).toMatch(/^Se caza y da \d+ de comida\.$/);
+    expect(legendOf(CATALOG, 'cabra')?.role).toBe('Ganado');
+    expect(legendOf(CATALOG, 'gansito')?.role).toBe('Mascota');
+    const tree = legendOf(CATALOG, 'arbol');
+    expect(tree).toMatchObject({ role: 'Recurso', summary: 'Da madera.' });
+    expect(fact(tree, 'Da')).toBe('100 de madera');
+    expect(fact(tree, 'Lo recoge')).toContain('Aldeano');
+    expect(legendOf(CATALOG, 'no-existe')).toBeNull();
+  });
+
+  it('todo lo del catálogo tiene ficha, con su resumen', () => {
+    const kinds = [
+      ...Object.keys(CATALOG.units),
+      ...Object.keys(CATALOG.buildings),
+      ...Object.keys(CATALOG.nodes),
+    ];
+    for (const kind of kinds) {
+      const legend = legendOf(CATALOG, kind);
+      expect(legend?.summary.length, kind).toBeGreaterThan(5);
+      expect(legend?.facts.length, kind).toBeGreaterThan(0);
+    }
+  });
+});

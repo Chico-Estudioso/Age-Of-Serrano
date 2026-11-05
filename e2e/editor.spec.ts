@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { pickObject } from './helpers';
 import { readZip } from '../src/editor/zip';
 
 /** Un WAV estéreo a 44 100 Hz: medio segundo de silencio, otro de pitido y otro de silencio. */
@@ -174,7 +175,7 @@ test.describe('editor de niveles', () => {
     // Un centro urbano en el medio, del primer jugador.
     await page.keyboard.press('p');
     await expect(page.getByRole('radio', { name: 'Poner (P)' })).toBeChecked();
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await expect(page.getByLabel('Dueño')).toHaveValue('1');
     await page.mouse.click(cx, cy);
     await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:1,recursos:0');
@@ -186,9 +187,9 @@ test.describe('editor de niveles', () => {
     await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:1,recursos:0');
 
     // Un aldeano al lado y una fila de árboles arrastrando.
-    await page.getByLabel('Objeto').selectOption({ label: 'Aldeano' });
+    await pickObject(page, 'Aldeano');
     await page.mouse.click(cx + 250, cy);
-    await page.getByLabel('Objeto').selectOption({ label: 'Árbol' });
+    await pickObject(page, 'Árbol');
     await expect(page.getByLabel('Dueño')).toBeDisabled();
     await page.mouse.move(cx - 300, cy - 200);
     await page.mouse.down();
@@ -222,7 +223,7 @@ test.describe('editor de niveles', () => {
 
     // Un centro urbano para cada uno.
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await page.mouse.click(cx - 200, cy);
     await page.getByLabel('Dueño').selectOption('2');
     await page.mouse.click(cx + 200, cy);
@@ -288,7 +289,7 @@ test.describe('editor de niveles', () => {
     await panel.locator('[data-key="jugador-3-poner"]').click();
     await expect(page.getByRole('radio', { name: 'Poner (P)' })).toBeChecked();
     await expect(page.getByLabel('Dueño')).toHaveValue('3');
-    await page.getByLabel('Objeto').selectOption({ label: 'Soldado' });
+    await pickObject(page, 'Soldado');
     await page.getByLabel('Cuántas').fill('5');
     await page.getByLabel('Cuántas').press('Tab');
     const vp = page.viewportSize()!;
@@ -332,7 +333,7 @@ test.describe('editor de niveles', () => {
 
     // Un árbol, y Ctrl+Z lo quita.
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Árbol' });
+    await pickObject(page, 'Árbol');
     await page.mouse.click(cx - 200, cy - 100);
     await expect(editor).toHaveAttribute('data-objects', 'unidades:0,edificios:0,recursos:1');
     await page.keyboard.press('Control+z');
@@ -404,7 +405,7 @@ test.describe('editor de niveles', () => {
     await page.mouse.click(cx + 200, cy);
     await expect(editor).toHaveAttribute('data-terrain', /p:9/);
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await page.mouse.click(cx - 200, cy);
     await page.getByLabel('Dueño').selectOption('2');
     await page.mouse.click(cx, cy - 150);
@@ -450,15 +451,15 @@ test.describe('editor de niveles', () => {
     const vp = page.viewportSize()!;
     await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await page.mouse.click(vp.width / 2 - 200, vp.height / 2);
     await page.getByLabel('Dueño').selectOption('2');
     await page.mouse.click(vp.width / 2, vp.height / 2 - 150);
     // Gansito y Nero, sin dueño: pasearán solos.
-    await page.getByLabel('Objeto').selectOption({ label: 'Gansito' });
+    await pickObject(page, 'Gansito');
     await page.getByLabel('Dueño').selectOption('0');
     await page.mouse.click(vp.width / 2 + 80, vp.height / 2 + 80);
-    await page.getByLabel('Objeto').selectOption({ label: 'Nero' });
+    await pickObject(page, 'Nero');
     await page.getByLabel('Dueño').selectOption('0');
     await page.mouse.click(vp.width / 2 + 160, vp.height / 2 + 80);
     await expect(editor).toHaveAttribute('data-objects', 'unidades:2,edificios:2,recursos:0');
@@ -480,7 +481,7 @@ test.describe('editor de niveles', () => {
     const cx = vp.width / 2;
     const cy = vp.height / 2;
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await page.mouse.click(cx - 200, cy);
     await page.getByLabel('Dueño').selectOption('2');
     await page.mouse.click(cx + 100, cy - 150);
@@ -515,7 +516,7 @@ test.describe('editor de niveles', () => {
     const cx = vp.width / 2;
     const cy = vp.height / 2;
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await page.mouse.click(cx - 200, cy);
     await page.getByLabel('Dueño').selectOption('2');
     await page.mouse.click(cx + 100, cy - 150);
@@ -568,7 +569,7 @@ test.describe('paquete de misión', () => {
     await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
     const vp = page.viewportSize()!;
     await page.keyboard.press('p');
-    await page.getByLabel('Objeto').selectOption({ label: 'Centro urbano' });
+    await pickObject(page, 'Centro urbano');
     await page.mouse.click(vp.width / 2 - 200, vp.height / 2);
     await page.getByLabel('Dueño').selectOption('2');
     await page.mouse.click(vp.width / 2 + 100, vp.height / 2 - 150);

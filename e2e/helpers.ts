@@ -82,3 +82,12 @@ export async function wipeOut(page: Page, owner: number) {
     db.close();
   }, owner);
 }
+
+/** Elige un objeto del catálogo del editor por su nombre (buscándolo); deja la herramienta de poner. */
+export async function pickObject(page: Page, name: string) {
+  await page.getByLabel('Buscar objeto').fill(name);
+  await page
+    .getByRole('group', { name: 'Objetos' })
+    .getByRole('button', { name, exact: true })
+    .click();
+}

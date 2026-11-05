@@ -77,16 +77,23 @@ Si se sube o se baja el suelo debajo de algo, sube o baja con él. Si se pinta a
 
 | Herramienta | Tecla | Qué hace |
 |---|---|---|
-| Poner | P | Pone lo elegido en "Qué poner" donde está el ratón. Arrastrando, pone uno en cada casilla nueva: así se planta un bosque de una pasada |
+| Poner | P | Pone lo elegido en el **Catálogo** donde está el ratón. Arrastrando, pone uno en cada casilla nueva: así se planta un bosque de una pasada |
 | Mover | M | Se coge algo con el clic y se suelta donde se quiera. Con **Escape** se deja donde estaba |
 | Borrar | X | Quita lo que hay bajo el ratón. Arrastrando, borra todo lo que toca |
 
-En **"Qué poner"** se elige:
+En el **Catálogo** se elige qué poner. Tiene pestañas (**Tropas**, **Héroes**, **Animales**, **Edificios** y **Recursos**), en tropas y héroes se filtra por raza, y **Buscar** encuentra cualquier cosa por su nombre, sin tildes ni mayúsculas (Intro elige la primera). Cada tarjeta lleva el dibujo de lo que se pone. Al elegir una, se pasa solo a la herramienta de **Poner**.
 
-- **Objeto:** unidades (soldado, aldeano, barcos…), animales (ciervo, cabra), edificios (centro urbano, casa, cuartel…) y recursos (árbol, mina de oro, bayas, peces…).
+Debajo del catálogo sale la **ficha** de lo elegido, con lo que dice el propio juego:
+
+- **Edificio:** qué recursos se dejan en él, qué entrena (las tropas de la raza del dueño elegido), qué investiga, su coste, su vida, su tamaño y la población que da.
+- **Tropa o héroe:** qué es (infantería de los Sergones…), lo que hace (cuerpo a cuerpo o a distancia, contra qué es fuerte y débil), dónde se entrena, su coste, su vida, su ataque, su armadura, su velocidad y sus habilidades.
+- **Recurso:** qué da, cuánto y quién lo recoge.
+
+En **"Qué poner"**, debajo, se elige:
+
 - **Cuántas:** las unidades que se ponen de un clic (hasta 50), en formación alrededor del ratón.
 - **Dueño:** uno de los jugadores o la **Naturaleza**. Solo los animales (los salvajes y el ganado que aún no es de nadie) y las mascotas pueden ser de la naturaleza; los edificios y las demás unidades son de un jugador. Los recursos no son de nadie.
-- **Mascotas:** Karuna (pastor alemán), Nero (gato negro), Gansito (ganso), Tritonman (un tritón que va de pie) y ChicoPercebe (un percebe que va dando saltos), en la lista de "Objeto". Con dueño **Naturaleza** pasean solas por los alrededores; no se cazan, no se pueden atacar y no cuentan para ganar o perder. Milo no está aquí: sale con Durotan.
+- **Mascotas:** Karuna (pastor alemán), Nero (gato negro), Gansito (ganso), Tritonman (un tritón que va de pie) y ChicoPercebe (un percebe que va dando saltos), en la pestaña **Animales** del catálogo. Con dueño **Naturaleza** pasean solas por los alrededores; no se cazan, no se pueden atacar y no cuentan para ganar o perder. Milo no está aquí: sale con Durotan.
 
 Mientras se pone o se mueve algo, se ve en transparente encima del mapa con sus casillas en **verde** si cabe ahí o en **rojo** si no. No se puede poner nada donde el juego no lo aceptaría:
 

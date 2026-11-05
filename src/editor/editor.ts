@@ -1,5 +1,5 @@
 import { Application, Assets, Container, Graphics, type Spritesheet } from 'pixi.js';
-import { CATALOG, rulesFrom } from '../data/catalog';
+import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
 import {
   MapError,
   type MapFile,
@@ -11,6 +11,7 @@ import {
 import { MAPS } from '../data/maps';
 import { browserStorage } from '../audio/volume';
 import { campaignUrl } from '../game/campaign';
+import { legendOf } from '../game/legend';
 import {
   type CampaignTest,
   clearCampaignTest,
@@ -28,6 +29,7 @@ import type { PointerInput, WheelInput } from '../input/types';
 import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld, pickMap } from '../render/iso';
 import { type TerrainLook, terrainLook } from '../render/terrain-geometry';
+import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
 import { TerrainView } from '../render/terrain-view';
 import { heightAt } from '../sim/terrain';
 import {
@@ -68,6 +70,7 @@ import {
 } from './map-store';
 import { buildPackage, readPackage } from './mission-package';
 import { MissionPanel } from './mission-panel';
+import { ObjectCatalog } from './object-catalog';
 import { type Ghost, ObjectsLayer } from './objects-layer';
 import { RegionsLayer } from './regions-layer';
 import { campaignMission, placePrefab, PREFABS, prefabPieces } from './prefabs';
@@ -318,6 +321,24 @@ export async function startEditor(
     mode,
   );
   item = ui.item();
+  // Las tarjetas del catálogo: el dibujo de cada cosa en reposo, pintado una vez.
+  const pictures = new Map<string, string | null>();
+  ui.setPictures((kind) => {
+    if (!pictures.has(kind)) {
+      const spriteId = kindSprite(CATALOG, kind);
+      const sheet = sheets[spriteId];
+      let url: string | null = null;
+      if (sheet) {
+        const sprite = new LayeredSprite(sheet, spriteId, TEAMS[0]?.color ?? '#3a6fd8');
+        const anims = Object.keys(atlasMeta(sheet).fps);
+        sprite.play(anims.includes('reposo') ? 'reposo' : (anims[0] ?? 'reposo'), 'S');
+        url = (app.renderer.extract.canvas(sprite) as HTMLCanvasElement).toDataURL();
+        sprite.destroy({ children: true });
+      }
+      pictures.set(kind, url);
+    }
+    return pictures.get(kind) ?? null;
+  });
   const cinematicTools = {
     timeline: (id: string) => timeline.open(id),
     preview: (id: string) => testMap(id),
@@ -1182,16 +1203,6 @@ interface UiCallbacks {
 }
 
 /** Lo que se puede poner, en grupos: [título, [lista, id, nombre][]]. */
-function itemGroups(): [string, [Item['list'], string, string][]][] {
-  const units = Object.values(CATALOG.units);
-  return [
-    ['Unidades', units.filter((u) => !u.animal).map((u) => ['units', u.id, u.name])],
-    ['Animales', units.filter((u) => u.animal).map((u) => ['units', u.id, u.name])],
-    ['Edificios', Object.values(CATALOG.buildings).map((b) => ['buildings', b.id, b.name])],
-    ['Recursos', Object.values(CATALOG.nodes).map((n) => ['nodes', n.id, n.name])],
-  ];
-}
-
 /** Paneles del editor: barra de arriba, herramientas, barra de estado y mapa nuevo. */
 function buildUi(
   root: HTMLElement,
@@ -1408,23 +1419,32 @@ function buildUi(
   itemLegend.textContent = 'Qué poner';
   itemGroup.append(itemLegend);
   itemGroup.disabled = true;
-  const items = new Map<string, Item>();
-  const itemSelect = element('select');
-  for (const [title, entries] of itemGroups()) {
-    const optgroup = element('optgroup');
-    optgroup.label = title;
-    for (const [list, kind, text] of entries) {
-      const option = element('option');
-      option.value = `${list}:${kind}`;
-      option.textContent = text;
-      optgroup.append(option);
-      items.set(option.value, { list, kind });
-    }
-    itemSelect.append(optgroup);
-  }
-  const currentItem = (): Item => items.get(itemSelect.value) ?? { list: 'units', kind: '' };
-  field(itemGroup, 'Objeto', itemSelect);
+  // El catálogo de objetos, con la ficha de lo elegido (con la raza de su dueño).
+  const catalogGroup = element('fieldset', 'editor-group editor-catalog');
+  const catalogLegend = element('legend');
+  catalogLegend.textContent = 'Catálogo';
+  catalogGroup.append(catalogLegend);
+  const ownerRaces = new Map<number, string>();
   const ownerSelect = field(itemGroup, 'Dueño', element('select'));
+  const catalog = new ObjectCatalog({
+    catalog: CATALOG,
+    legend: (kind) => legendOf(CATALOG, kind, ownerRaces.get(Number(ownerSelect.value))),
+    onPick: (picked) => {
+      syncOwner();
+      callbacks.onItem(picked);
+      // Elegir algo del catálogo es para ponerlo.
+      const placing = [...toolInputs].some(
+        ([id, input]) => input.checked && (id === 'poner' || id.startsWith('zona-')),
+      );
+      const place = toolInputs.get('poner');
+      if (!placing && place) {
+        place.checked = true;
+        place.dispatchEvent(new Event('change'));
+      }
+    },
+  });
+  catalogGroup.append(catalog.root);
+  const currentItem = (): Item => catalog.item;
   // Varias unidades de una vez, en formación.
   const countInput = field(itemGroup, 'Cuántas', element('input'));
   countInput.type = 'number';
@@ -1442,20 +1462,37 @@ function buildUi(
     ownerSelect.disabled = currentItem().list === 'nodes';
     countInput.disabled = currentItem().list !== 'units';
   };
-  itemSelect.addEventListener('change', () => {
-    syncOwner();
-    callbacks.onItem(currentItem());
+  ownerSelect.addEventListener('change', () => {
+    catalog.refreshLegend();
+    callbacks.onOwner(Number(ownerSelect.value));
   });
-  ownerSelect.addEventListener('change', () => callbacks.onOwner(Number(ownerSelect.value)));
 
   const help = element('p', 'editor-help');
   help.textContent =
     'Clic izquierdo: pintar, poner, mover o borrar; arrastrando, dibujar una región. Clic derecho o central y arrastrar, o las flechas: mover la vista. Rueda: zoom.';
   // En el editor de campaña, las zonas van arriba: es lo primero que se usa.
   if (mode === 'campana') {
-    tools.append(prefabGroup, objectGroup, itemGroup, toolGroup, brushGroup, missionGroup, help);
+    tools.append(
+      prefabGroup,
+      objectGroup,
+      catalogGroup,
+      itemGroup,
+      toolGroup,
+      brushGroup,
+      missionGroup,
+      help,
+    );
   } else {
-    tools.append(toolGroup, brushGroup, objectGroup, itemGroup, missionGroup, prefabGroup, help);
+    tools.append(
+      toolGroup,
+      brushGroup,
+      objectGroup,
+      catalogGroup,
+      itemGroup,
+      missionGroup,
+      prefabGroup,
+      help,
+    );
   }
 
   // Barra de estado: casilla bajo el ratón y problemas del mapa.
@@ -1628,6 +1665,8 @@ function buildUi(
     /** Los jugadores (y la naturaleza) para elegir de quién es lo que se pone. */
     showPlayers(doc: MapFile, owner: number): void {
       const teamName = Object.fromEntries(TEAMS.map((t) => [t.id, t.name]));
+      ownerRaces.clear();
+      for (const p of doc.players) ownerRaces.set(p.id, p.race);
       ownerSelect.replaceChildren(
         ...[
           ...doc.players.map((p): [number, string] => [
@@ -1644,6 +1683,7 @@ function buildUi(
       );
       ownerSelect.value = String(owner);
       syncOwner();
+      catalog.refreshLegend();
     },
     /** La campaña con la que se trabaja y qué misión es la abierta (-1: no es de ella). */
     showCampaign(campaign: { name: string; index: number; count: number } | null): void {
@@ -1711,11 +1751,13 @@ function buildUi(
     },
     /** Elige qué poner (si existe). */
     selectItem(next: Item): void {
-      const value = `${next.list}:${next.kind}`;
-      if (!items.has(value)) return;
-      itemSelect.value = value;
+      if (!catalog.select(next)) return;
       syncOwner();
       callbacks.onItem(currentItem());
+    },
+    /** Cómo se dibuja cada tarjeta del catálogo, en cuanto se puede. */
+    setPictures(picture: (kind: string) => string | null): void {
+      catalog.setPictures(picture);
     },
     /** Elige de quién es lo que se pone. */
     selectOwner(id: number): void {

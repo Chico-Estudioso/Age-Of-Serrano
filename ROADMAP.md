@@ -149,6 +149,12 @@ Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en
 - [x] Ambiente vivo: sombras de nubes que pasan con el viento, bandadas de pájaros que cruzan el mapa, espuma que va y viene en las orillas y peces que saltan en el agua profunda que se ve; quietos si el sistema pide menos movimiento
 - [x] Luz y color: luz de tarde (el terreno algo más cálido en su shader y un tinte cálido en los dibujos), viñeta suave en los bordes (en el shader del terreno: no cuesta una pasada más) y lo elegido con un brillo que va y viene
 
+Pedido del autor el 2026-11-05:
+
+- [x] Catálogo de objetos en el editor: pestañas (tropas, héroes, animales, edificios y recursos), filtro por raza, búsqueda y tarjetas con su dibujo, con la ficha de lo elegido (qué recursos acepta un edificio y qué entrena, qué hace cada tropa, sus números y contra qué es fuerte y débil)
+- [ ] Leyendas en el juego: la misma ficha al elegir algo en la partida y una guía con todos los edificios y tropas en el menú de pausa
+- [ ] Asentamientos abandonados: el centro urbano solo se construye encima de uno (desde la Nueva Era, 300 de madera y 200 de oro), repartidos en los mapas y en el editor, y la IA normal y difícil también se expande
+
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
 - [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos
