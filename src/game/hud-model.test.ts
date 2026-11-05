@@ -289,7 +289,7 @@ describe('modelo del HUD', () => {
     });
   });
 
-  it('un edificio: la población que da, lo que se deja en él y su cola', () => {
+  it('un edificio: la población que da, lo que se deja en él, lo que entrena y su cola', () => {
     const model = hudModel(world(), CATALOG, rules, 1, [5], onlyStop);
     expect(model.selection).toEqual({
       type: 'single',
@@ -297,12 +297,25 @@ describe('modelo del HUD', () => {
       kind: 'centro-urbano',
       name: 'Centro urbano',
       owner: 1,
+      role: 'Edificio',
       stats: [
         { label: 'Vida', value: '1500/1500' },
         { label: 'Población', value: '+15' },
         { label: 'Se deja', value: 'Oro, madera, comida' },
+        // Los héroes no: van en su página.
+        { label: 'Entrena', value: 'Aldeano' },
       ],
       queue: [],
+    });
+  });
+
+  it('una unidad o un recurso: qué es y qué hace, de su ficha', () => {
+    const w = world();
+    const soldier = w.units.find((u) => u.kind === 'soldado')!;
+    expect(hudModel(w, CATALOG, rules, 1, [soldier.id], onlyStop).selection).toMatchObject({
+      role: 'Infantería de los Sergones',
+      summary:
+        'Pelea cuerpo a cuerpo; fuerte contra edificio y lanceros; débil contra a distancia.',
     });
   });
 

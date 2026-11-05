@@ -186,6 +186,18 @@ export class Hud {
       const info = element('div', 'hud-single-info');
       const name = element('h2', 'hud-name');
       name.textContent = view.name;
+      info.append(name);
+      // Qué es y qué hace, de su ficha.
+      if (view.role) {
+        const role = element('p', 'hud-role');
+        role.textContent = view.role;
+        info.append(role);
+      }
+      if (view.summary) {
+        const summary = element('p', 'hud-summary');
+        summary.textContent = view.summary;
+        info.append(summary);
+      }
       const stats = element('dl', 'hud-stats');
       for (const stat of view.stats) {
         const dt = element('dt');
@@ -194,7 +206,7 @@ export class Hud {
         dd.textContent = stat.value;
         stats.append(dt, dd);
       }
-      info.append(name, stats);
+      info.append(stats);
       header.append(info);
       if (view.queue) this.selection.replaceChildren(header, this.queueRow(view.owner, view.queue));
       else this.selection.replaceChildren(header);

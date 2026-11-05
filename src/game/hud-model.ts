@@ -9,6 +9,7 @@ import {
 } from '../data/catalog';
 import { abilityWait } from '../sim/abilities';
 import { className, countersOf, STRONG_BONUS } from './counters';
+import { legendOf } from './legend';
 import { canMove } from '../sim/status';
 import { buildingMaxHp, MAX_ARMOR, unitMaxHp } from '../sim/combat';
 import { veteranRank } from '../sim/veterancy';
@@ -76,6 +77,10 @@ export type SelectionView =
       kind: string;
       name: string;
       owner: number;
+      /** Qué es, en pocas palabras ("Lanceros de los Sergones"), de su ficha. */
+      role?: string;
+      /** Lo que hace, en una frase (no en los edificios: sus datos ya lo dicen). */
+      summary?: string;
       stats: StatView[];
       /** Cola, si es un edificio propio que entrena o investiga. */
       queue?: QueueItemView[];
@@ -742,6 +747,11 @@ function selectionView(
       const list = names.map((name, k) => (k === 0 ? name : name.toLowerCase())).join(', ');
       stats.push({ label: 'Se deja', value: list });
     }
+    // Las tropas que entrena para su dueño (las de su raza); los héroes van en su página.
+    const troops = trainable(world, rules, building).filter((id) => !catalog.units[id]?.hero);
+    if (troops.length > 0) {
+      stats.push({ label: 'Entrena', value: andList(troops.map((id) => kindName(catalog, id))) });
+    }
     const trains = (catalog.buildings[building.kind]?.trains.length ?? 0) > 0;
     const researches = Object.values(catalog.techs).some((t) => t.building === building.kind);
     return {
@@ -750,6 +760,7 @@ function selectionView(
       kind: building.kind,
       name: kindName(catalog, building.kind),
       owner: building.owner,
+      role: 'Edificio',
       stats,
       ...((trains || researches) && building.owner === viewer
         ? { queue: queueView(world, rules, building, catalog) }
@@ -759,12 +770,14 @@ function selectionView(
   if (total === 1 && nodes.length === 1) {
     const node = nodes[0]!;
     const resource = catalog.nodes[node.kind]?.resource ?? '';
+    const legend = legendOf(catalog, node.kind);
     return {
       type: 'single',
       id: node.id,
       kind: node.kind,
       name: kindName(catalog, node.kind),
       owner: 0,
+      ...(legend ? { role: legend.role, summary: legend.summary } : {}),
       stats: [
         {
           label: catalog.resources.find((r) => r.id === resource)?.name ?? resource,
@@ -776,12 +789,14 @@ function selectionView(
   if (total === 1) {
     const unit = units[0]!;
     const type = catalog.units[unit.kind];
+    const legend = legendOf(catalog, unit.kind);
     return {
       type: 'single',
       id: unit.id,
       kind: unit.kind,
       name: type?.name ?? unit.kind,
       owner: unit.owner,
+      ...(legend ? { role: legend.role, summary: legend.summary } : {}),
       stats: type
         ? [
             ...combatStats(world, rules, catalog, unit),

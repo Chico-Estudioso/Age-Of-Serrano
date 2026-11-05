@@ -1,7 +1,7 @@
 import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
 import { browserStorage, loadVolumes, saveVolumes, sliderGain } from '../audio/volume';
 import { AUDIO } from '../data/audio';
-import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
+import { CATALOG, kindName, kindSprite, rulesFrom } from '../data/catalog';
 import {
   CHARACTERS,
   findCharacter,
@@ -49,6 +49,7 @@ import { createWorld, spawnUnit, type Unit, type World } from '../sim/world';
 import type { VillageBonus } from './village';
 import { DebugOverlay } from '../ui/debug-overlay';
 import { GameMenu } from '../ui/game-menu';
+import { GuideDialog } from '../ui/guide';
 import { GameOver } from '../ui/game-over';
 import { MissionBrief, type MissionBriefing } from '../ui/mission-brief';
 import { Notice } from '../ui/notice';
@@ -63,7 +64,9 @@ import { editorUrl, TEST_MAP_ID } from './editor-test';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { type AudioView, GameAudio } from './game-audio';
+import { guideSections } from './guide';
 import { hudModel } from './hud-model';
+import { legendOf } from './legend';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
 import { standIns } from './cinematic';
 import { CinematicPlayer } from './cinematic-player';
@@ -440,6 +443,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     (store) => ({ store, problem: null }),
     (error: unknown) => ({ store: null, problem: saveErrorText(error) }),
   );
+  // La guía del menú de pausa: lo de la raza de quien juega, con sus fichas y sus dibujos.
+  const viewerRace = session.world.players.find((p) => p.id === viewer)?.race ?? '';
+  const guide = new GuideDialog(document.body, {
+    sections: guideSections(CATALOG, viewerRace),
+    name: (kind) => kindName(CATALOG, kind),
+    legend: (kind) => legendOf(CATALOG, kind, viewerRace),
+    picture: (kind) => portraitOf(kind, viewer),
+  });
   const menu = new GameMenu(
     byIdOrThrow('menu'),
     {
@@ -482,6 +493,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         saveSettings(browserStorage(), settings);
       },
       objectives: () => objectiveLines(session.world.mission),
+      openGuide: () => guide.open(),
       ...(fromEditor
         ? {
             leave: {

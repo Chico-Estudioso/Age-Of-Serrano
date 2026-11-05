@@ -978,6 +978,52 @@ body.in-cinematic .top-messages {
   width: min(56rem, calc(100vw - 32px));
 }
 
+/* La guía del menú de pausa: tarjetas a un lado y la ficha al otro (debajo en vertical). */
+.menu-dialog.guide-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(60rem, calc(100vw - 32px));
+}
+
+.guide-dialog:not([open]) {
+  display: none;
+}
+
+.guide-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+
+.guide-grid {
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  max-height: min(28rem, calc(100dvh - 220px));
+  align-content: start;
+}
+
+.guide-sheet {
+  max-height: min(28rem, calc(100dvh - 220px));
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+
+.guide-close {
+  align-self: flex-end;
+}
+
+@media (max-width: 720px), (orientation: portrait) {
+  .guide-body {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-grid,
+  .guide-sheet {
+    max-height: 32dvh;
+  }
+}
+
 .menu-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1251,6 +1297,19 @@ body.in-cinematic .top-messages {
 .hud-name {
   margin: 0 0 6px;
   font-size: 1.05rem;
+}
+
+.hud-role {
+  margin: -4px 0 4px;
+  color: var(--gold-light);
+  font-size: 0.8rem;
+}
+
+.hud-summary {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.25;
 }
 
 .hud-single {

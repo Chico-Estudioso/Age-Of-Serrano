@@ -45,12 +45,12 @@ Si prefieres mover la cámara con un dedo: menú de la partida → **Controles**
 - **Arriba a la izquierda:** oro, madera, comida, población (ocupada / máxima) y la edad.
 - **Arriba, debajo de los recursos:** los diálogos de las misiones (un toque pasa a la línea siguiente), los avisos y, al construir, las instrucciones.
 - **Abajo a la derecha, la botonera:** las órdenes de lo que tengas elegido (construir, entrenar, avanzar de edad, habilidades). Con teclado, cada botón tiene su letra (Q W E R, A S D F, Z X C V) y cada edificio va siempre en la misma (Q casa, W almacén, E granero, R granja, D muelle, F cuartel, Z muralla, X puerta), aunque elijas a la vez aldeanos y tropas. Sin nada elegido enseña qué hacer.
-- **Abajo en el centro, el panel de selección:** vida, ataque y armadura de lo elegido; con un grupo, un botón por tipo (tocarlo deja solo ese tipo); con un edificio, su cola (tocar una unidad de la cola la quita y devuelve lo que costó).
+- **Abajo en el centro, el panel de selección:** qué es lo elegido y qué hace (por ejemplo, "Lanceros de los Sergones: pelea cuerpo a cuerpo; fuerte contra caballería; débil contra infantería y a distancia"), con su vida, ataque y armadura; un edificio dice qué recursos se dejan en él y qué entrena; con un grupo, un botón por tipo (tocarlo deja solo ese tipo); con un edificio, su cola (tocar una unidad de la cola la quita y devuelve lo que costó).
 - **Abajo a la izquierda:** el minimapa (tocarlo lleva la cámara allí; mantenerlo pulsado manda lo elegido) y, encima, los botones rápidos:
   - **1 a 4:** grupos. Mantener pulsado guarda lo elegido; tocar lo vuelve a elegir; dos toques llevan la cámara.
   - **Ejército:** todas tus tropas, sin los aldeanos.
   - **Ocioso:** el siguiente aldeano sin trabajo.
-- **Arriba a la derecha, Menú:** pausa la partida. Desde ahí se guarda, se carga, se exporta, se ven los objetivos y se cambian el sonido y los controles.
+- **Arriba a la derecha, Menú:** pausa la partida. Desde ahí se guarda, se carga, se exporta, se ven los objetivos y se cambian el sonido y los controles. **Guía** enseña todos tus edificios, tropas y héroes, y los recursos y animales del mapa, con la ficha de cada uno: qué se deja en cada edificio, qué entrena, qué hace cada tropa, cuánto cuesta, su vida, su ataque, su armadura y contra qué es fuerte y débil.
 
 La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro lo que viste y ya no.
 

@@ -11,7 +11,8 @@ test.describe('edificios y recursos', () => {
     await tapAt(page, tree.x, tree.y - 16);
     await expect(page.locator('#game')).toHaveAttribute('data-selection', '1');
     await expect(panel.getByRole('heading', { name: 'Árbol' })).toBeVisible();
-    await expect(panel.getByText('Madera')).toBeVisible();
+    await expect(panel.getByText('Madera', { exact: true })).toBeVisible();
+    await expect(panel.getByText('Da madera.')).toBeVisible();
 
     // Centro urbano del jugador 1: casillas (3, 8) a (5, 10), centro en (4,5, 9,5).
     const center = await screenOf(page, 4.5, 9.5, 1);
