@@ -108,7 +108,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     heroes: 2,
     techs: true,
     counters: true,
-    towns: 2,
+    towns: 1,
     expandAt: 10 * MINUTE,
   },
 };
