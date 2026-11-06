@@ -25,6 +25,8 @@ export interface GameMenuCallbacks {
   objectives?(): ObjectiveLine[];
   /** Un botón más para dejar la partida (al probar un mapa: "Volver al editor"). */
   leave?: { label: string; run(): void };
+  /** Abre la guía: edificios, tropas, héroes y recursos con sus fichas. */
+  openGuide?(): void;
 }
 
 const VOLUME_NAMES: Record<keyof Volumes, string> = {
@@ -77,6 +79,13 @@ export class GameMenu {
     this.saveButton.addEventListener('click', () => void this.save());
     const actions = element('div', 'menu-actions');
     actions.append(back, this.saveButton);
+    const openGuide = callbacks.openGuide;
+    if (openGuide) {
+      const guideButton = button('Guía');
+      guideButton.title = 'Qué acepta cada edificio, qué entrena y qué hace cada tropa';
+      guideButton.addEventListener('click', () => openGuide());
+      actions.append(guideButton);
+    }
     const leave = callbacks.leave;
     if (leave) {
       const leaveButton = button(leave.label);

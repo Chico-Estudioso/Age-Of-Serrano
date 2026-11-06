@@ -152,7 +152,7 @@ Pedido del autor el 2026-11-04: "una mejora mayor en los gráficos y también en
 Pedido del autor el 2026-11-05:
 
 - [x] Catálogo de objetos en el editor: pestañas (tropas, héroes, animales, edificios y recursos), filtro por raza, búsqueda y tarjetas con su dibujo, con la ficha de lo elegido (qué recursos acepta un edificio y qué entrena, qué hace cada tropa, sus números y contra qué es fuerte y débil)
-- [ ] Leyendas en el juego: la misma ficha al elegir algo en la partida y una guía con todos los edificios y tropas en el menú de pausa
+- [x] Leyendas en el juego: al elegir algo, el panel dice qué es y qué hace (y un edificio, qué recursos se dejan y qué entrena), y **Guía** en el menú de pausa con todos los edificios, tropas, héroes, recursos y animales de tu raza con su ficha
 - [ ] Asentamientos abandonados: el centro urbano solo se construye encima de uno (desde la Nueva Era, 300 de madera y 200 de oro), repartidos en los mapas y en el editor, y la IA normal y difícil también se expande
 
 ## Fase 10: Endurecimiento para 1.0
@@ -199,6 +199,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Arriba en la partida (misión de ejemplo): el diálogo del narrador y el aviso "Explora el valle" no se tapan, en horizontal al lado y en vertical uno debajo del otro; sin nada elegido, la botonera enseña el escudo y "Elige una unidad o un edificio para darle órdenes"
 - [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
+- [ ] Guía y fichas en el iPad: el panel de selección se lee con la línea de qué es y qué hace sin taparse, y la guía del menú se toca y se desplaza con el dedo en horizontal y en vertical
 - [ ] Efectos de combate en Safari: las chispas, el humo y el fuego se ven bien y una batalla grande (con `?estres=300`) no baja de 30 FPS
 - [ ] Aldea con el dedo: el panel de la derecha se lee y se desplaza en horizontal y en vertical, arrastrar mueve la vista, tocar un edificio lo elige y el fantasma verde o rojo sigue al dedo al construir o mover
 - [ ] Ambiente en Safari: las sombras de las nubes pasan suaves, se ven los pájaros y los peces, y la espuma de la orilla no parpadea

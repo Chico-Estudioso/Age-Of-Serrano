@@ -978,6 +978,52 @@ body.in-cinematic .top-messages {
   width: min(56rem, calc(100vw - 32px));
 }
 
+/* La guía del menú de pausa: tarjetas a un lado y la ficha al otro (debajo en vertical). */
+.menu-dialog.guide-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(60rem, calc(100vw - 32px));
+}
+
+.guide-dialog:not([open]) {
+  display: none;
+}
+
+.guide-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+
+.guide-grid {
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  max-height: min(28rem, calc(100dvh - 220px));
+  align-content: start;
+}
+
+.guide-sheet {
+  max-height: min(28rem, calc(100dvh - 220px));
+  overflow-y: auto;
+  font-size: 0.9rem;
+}
+
+.guide-close {
+  align-self: flex-end;
+}
+
+@media (max-width: 720px), (orientation: portrait) {
+  .guide-body {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-grid,
+  .guide-sheet {
+    max-height: 32dvh;
+  }
+}
+
 .menu-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1233,7 +1279,8 @@ body.in-cinematic .top-messages {
   transform: translateX(-50%);
   width: min(420px, 42vw);
   min-height: 112px;
-  padding: 10px 14px;
+  /* Bajo: en horizontal, por encima le quedan los botones rápidos. */
+  padding: 8px 14px;
 }
 
 /* En vertical (o en una ventana estrecha) no cabe entre el minimapa y la botonera:
@@ -1253,6 +1300,32 @@ body.in-cinematic .top-messages {
   font-size: 1.05rem;
 }
 
+/* El nombre y qué es, en una línea (si no cabe, qué es pasa debajo). */
+.hud-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  margin: 0 0 2px;
+  line-height: 1.2;
+}
+
+.hud-title .hud-name {
+  margin: 0;
+}
+
+.hud-role {
+  color: var(--gold-light);
+  font-size: 0.8rem;
+}
+
+.hud-summary {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 0.8rem;
+  line-height: 1.2;
+}
+
 .hud-single {
   display: flex;
   gap: 14px;
@@ -1265,6 +1338,7 @@ body.in-cinematic .top-messages {
   gap: 2px 12px;
   margin: 0;
   color: var(--ink-dim);
+  line-height: 1.1;
 }
 
 .hud-stats dd {
@@ -1491,7 +1565,7 @@ body.in-cinematic .top-messages {
 .hud-queue {
   display: flex;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .hud-queue-empty {

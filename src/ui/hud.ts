@@ -184,8 +184,22 @@ export class Hud {
       const header = element('div', 'hud-single');
       header.append(this.portraitImage(view.kind, view.owner, view.name));
       const info = element('div', 'hud-single-info');
+      // El nombre y, en la misma línea, qué es (de su ficha): una fila menos.
+      const title = element('div', 'hud-title');
       const name = element('h2', 'hud-name');
       name.textContent = view.name;
+      title.append(name);
+      if (view.role) {
+        const role = element('span', 'hud-role');
+        role.textContent = view.role;
+        title.append(role);
+      }
+      info.append(title);
+      if (view.summary) {
+        const summary = element('p', 'hud-summary');
+        summary.textContent = view.summary;
+        info.append(summary);
+      }
       const stats = element('dl', 'hud-stats');
       for (const stat of view.stats) {
         const dt = element('dt');
@@ -194,7 +208,7 @@ export class Hud {
         dd.textContent = stat.value;
         stats.append(dt, dd);
       }
-      info.append(name, stats);
+      info.append(stats);
       header.append(info);
       if (view.queue) this.selection.replaceChildren(header, this.queueRow(view.owner, view.queue));
       else this.selection.replaceChildren(header);
