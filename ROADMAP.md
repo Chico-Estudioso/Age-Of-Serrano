@@ -153,7 +153,7 @@ Pedido del autor el 2026-11-05:
 
 - [x] Catálogo de objetos en el editor: pestañas (tropas, héroes, animales, edificios y recursos), filtro por raza, búsqueda y tarjetas con su dibujo, con la ficha de lo elegido (qué recursos acepta un edificio y qué entrena, qué hace cada tropa, sus números y contra qué es fuerte y débil)
 - [x] Leyendas en el juego: al elegir algo, el panel dice qué es y qué hace (y un edificio, qué recursos se dejan y qué entrena), y **Guía** en el menú de pausa con todos los edificios, tropas, héroes, recursos y animales de tu raza con su ficha
-- [ ] Asentamientos abandonados: el centro urbano solo se construye encima de uno (desde la Nueva Era, 300 de madera y 200 de oro), repartidos en los mapas y en el editor, y la IA normal y difícil también se expande
+- [x] Asentamientos abandonados: el centro urbano solo se construye encima de uno (desde la Nueva Era, 300 de madera y 200 de oro), repartidos en los mapas y en el editor, y la IA normal y difícil también se expande
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
@@ -198,6 +198,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Interfaz medieval en Safari: marcos, textura de los paneles, letras Cinzel (también sin conexión) y el brillo de "Toca para empezar" sin tirones
 - [ ] Arriba en la partida (misión de ejemplo): el diálogo del narrador y el aviso "Explora el valle" no se tapan, en horizontal al lado y en vertical uno debajo del otro; sin nada elegido, la botonera enseña el escudo y "Elige una unidad o un edificio para darle órdenes"
 - [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
+- [ ] Centro urbano con el dedo: el fantasma se pega al asentamiento abandonado al acercarlo, y las ruinas se distinguen bien al zoom inicial
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
 - [ ] Guía y fichas en el iPad: el panel de selección se lee con la línea de qué es y qué hace sin taparse, y la guía del menú se toca y se desplaza con el dedo en horizontal y en vertical
 - [ ] Efectos de combate en Safari: las chispas, el humo y el fuego se ven bien y una batalla grande (con `?estres=300`) no baja de 30 FPS

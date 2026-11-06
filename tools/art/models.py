@@ -856,6 +856,48 @@ def barracks(root):
     return _still
 
 
+def settlement(root):
+    """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
+    stone = material("piedra_vieja", srgb("#8a8478"))
+    stone_light = material("piedra_vieja_clara", srgb("#a8a090"))
+    stone_dark = material("piedra_vieja_oscura", srgb("#5e5a52"))
+    moss = material("musgo", srgb("#4a7f3a"))
+    earth = material("tierra_vieja", srgb("#8a6a45"))
+
+    # Suelo de tierra con losas sueltas (no todas: unas faltan y otras están hundidas).
+    box("suelo", (2.7, 2.7, 0.03), (0, 0, 0.015), earth, root)
+    slabs = 0
+    for j in range(4):
+        for i in range(4):
+            if (i, j) in ((0, 3), (2, 1), (3, 0), (3, 3)):
+                continue
+            x = -1.0 + i * 0.66
+            y = -1.0 + j * 0.66
+            h = 0.06 if (i + j) % 3 else 0.04
+            box(f"losa_{slabs}", (0.6, 0.6, h), (x, y, 0.03 + h / 2), stone if (i + 2 * j) % 3 else stone_light, root)
+            slabs += 1
+    # Restos de muros al fondo y a la izquierda (en pantalla, arriba): tramos de distinta altura.
+    walls = [
+        ((-1.15, 0.6), (0.3, 0.9, 0.32)), ((-1.15, -0.45), (0.3, 0.6, 0.18)), ((-0.55, 1.15), (0.7, 0.3, 0.4)),
+        ((0.45, 1.15), (0.6, 0.3, 0.22)), ((1.12, 1.12), (0.32, 0.32, 0.5)),
+    ]
+    for k, ((x, y), (w, d, h)) in enumerate(walls):
+        box(f"muro_{k}", (w, d, h), (x, y, 0.03 + h / 2), stone_dark if k % 2 else stone, root)
+        box(f"musgo_{k}", (w * 0.7, d * 0.7, 0.03), (x, y, 0.045 + h), moss, root)
+    # Una columna en pie, rota, y otra caída en el suelo.
+    cylinder("columna", 0.13, 0.62, (0.95, -0.2, 0.34), stone_light, root, segments=7)
+    cylinder("columna_caida", 0.12, 0.85, (0.15, -0.7, 0.16), stone_light, root, segments=7, axis="Y")
+    root.children[-1].rotation_euler = (0, 0, 1.1)
+    # Escombros y alguna mata.
+    rubble = [(-0.6, -0.95, 0.09), (0.55, 0.35, 0.08), (-0.3, 0.45, 0.1), (1.05, -0.95, 0.07), (-0.95, 1.0, 0.09)]
+    for k, (x, y, r) in enumerate(rubble):
+        obj = ico(f"escombro_{k}", r, (x, y, 0.06 + r * 0.5), stone_dark if k % 2 else stone, root)
+        obj.scale = (1.0, 0.85, 0.6)
+    for k, (x, y) in enumerate([(-0.75, 0.1), (0.3, 0.85), (0.85, 0.55)]):
+        ico(f"mata_{k}", 0.1, (x, y, 0.1), moss, root)
+    return _still
+
+
 def fish(root):
     """Banco de peces: ondas en el agua y unos peces saltando."""
     ripple = material("onda", srgb("#8cc0e8"))
@@ -893,6 +935,7 @@ MODELS = {
     "gold_mine": gold_mine,
     "berry_bush": berry_bush,
     "meat": meat,
+    "settlement": settlement,
 }
 
 # Las tropas de las otras razas, el Pistolero, los héroes, Milo, las murallas y las mascotas, en sus

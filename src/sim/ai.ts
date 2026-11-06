@@ -10,10 +10,16 @@ import { isVisibleTo } from './fog';
 import type { AbilityRules, AttackRules, BuildingRules, Rules } from './rules';
 import { hostile } from './sides';
 import { isHidden } from './status';
-import { buildingFootprint, footprintCenter, nodeFootprint, occupancy } from './structures';
+import {
+  buildingFootprint,
+  type Footprint,
+  footprintCenter,
+  nodeFootprint,
+  occupancy,
+} from './structures';
 import { currentAge, nextAge, reachedAge } from './techs';
 import { researchCost, unitAbilities } from './traits';
-import type { Building, Command, Player, Point, Unit, World } from './world';
+import type { Building, Command, Player, Point, ResourceNode, Unit, World } from './world';
 
 /**
  * IA básica: juega como un jugador más, con las mismas órdenes y sin hacer
@@ -52,6 +58,9 @@ interface Settings {
   techs: boolean;
   /** ¿Entrena lo que gana a las tropas enemigas que ve (la tabla de contadores)? */
   counters: boolean;
+  /** Centros urbanos de más que levanta en asentamientos abandonados, y desde qué tick. */
+  towns: number;
+  expandAt: number;
 }
 
 const MINUTE = 20 * 60;
@@ -69,6 +78,8 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     heroes: 0,
     techs: false,
     counters: false,
+    towns: 0,
+    expandAt: Infinity,
   },
   normal: {
     period: 30,
@@ -82,6 +93,8 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     heroes: 1,
     techs: true,
     counters: true,
+    towns: 1,
+    expandAt: 12 * MINUTE,
   },
   dificil: {
     period: 20,
@@ -95,6 +108,8 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     heroes: 2,
     techs: true,
     counters: true,
+    towns: 1,
+    expandAt: 10 * MINUTE,
   },
 };
 
@@ -147,12 +162,16 @@ interface Plan {
   busy: Set<number>;
   center: Building | undefined;
   home: Point;
+  /** Los centros de sus centros urbanos construidos (recoge cerca de cualquiera). */
+  homes: Point[];
   villagerKind: string | undefined;
   /**
    * Lo que guarda para avanzar de edad, por recurso: no gasta en aldeanos ni en
    * militares si se quedaría por debajo.
    */
   reserve: Readonly<Record<string, number>>;
+  /** Ahorra para otro centro urbano: las granjas esperan a tenerlo. */
+  expanding: boolean;
 }
 
 function think(world: World, rules: Rules, player: Player, settings: Settings): Command[] {
@@ -182,8 +201,12 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
     busy: new Set(),
     center,
     home: { x: home.x, y: home.y },
+    homes: buildings
+      .filter((b) => b.built && trains(world, rules, b).some(isVillager))
+      .map((b) => footprintCenter(buildingFootprint(rules, b))),
     villagerKind,
     reserve: {},
+    expanding: false,
   };
   useAbilities(plan);
   defend(plan);
@@ -191,6 +214,7 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
   trainHeroes(plan);
   advanceAge(plan);
   trainVillagers(plan);
+  expand(plan);
   build(plan);
   research(plan);
   trainArmy(plan);
@@ -393,13 +417,86 @@ function build(plan: Plan): void {
   }
 
   // Granjas: cuando no queda comida que recoger cerca, una por cada aldeano que quiere en la comida.
+  // Si ahorra para otro centro urbano, esperan: si no, se llevarían su madera.
   const farm = buildable.find((k) => kinds[k]?.farm);
   const farmResource = farm ? kinds[farm]?.farm?.resource : undefined;
   if (farm && farmResource && !pending(farm) && !foodNearby(plan)) {
     const farms = plan.buildings.filter((b) => b.kind === farm).length;
     const share = wantedShares(plan).find(([r]) => r === farmResource)?.[1] ?? 0;
-    if (farms < Math.round(share * plan.villagers.length)) placeOrSave(plan, farm, 1);
+    if (farms < Math.round(share * plan.villagers.length) && !plan.expanding) {
+      placeOrSave(plan, farm, 1);
+    }
   }
+}
+
+/**
+ * Más centros urbanos (en normal y difícil): con todas sus edades, sus aldeanos y
+ * desde `expandAt`, aldeanos al asentamiento abandonado libre más cercano a casa (que no
+ * quede más cerca de un enemigo). Si aún no lo ha visto, van allí primero; si no
+ * puede pagarlo, ahorra para él y, mientras, no hace más granjas.
+ */
+function expand(plan: Plan): void {
+  const { world, rules, player, settings, center } = plan;
+  const kind = center?.kind;
+  const type = kind ? rules.buildings?.[kind] : undefined;
+  if (!kind || !type?.settlement || settings.towns <= 0) return;
+  if (world.tick < settings.expandAt || plan.villagers.length < settings.ageVillagers) return;
+  if (!reachedAge(world, rules, player.id, type.age)) return;
+  if (!rules.units[plan.villagerKind ?? '']?.builds?.includes(kind)) return;
+  const towns = plan.buildings.filter((b) => b.kind === kind);
+  if (towns.length >= 1 + settings.towns || towns.some((b) => !b.built)) return;
+  // Primero, todas sus edades: si ahorrara para las dos cosas, las razas con
+  // edades baratas (el Oficio de los Sergones) llegarían mucho antes.
+  const ages = rules.ages ?? [];
+  const ageIndex = ages.findIndex((a) => a.id === currentAge(world, rules, player.id));
+  if (ageIndex < Math.min(settings.maxAge, ages.length - 1)) return;
+  const site = freeSettlement(plan);
+  if (!site) return;
+  if (!affordable(plan, type.cost)) {
+    save(plan, type.cost ?? {});
+    plan.expanding = true;
+    return;
+  }
+  const problem = buildProblem(world, rules, player.id, kind, site.x, site.y);
+  if (problem !== null && problem !== 'sin explorar') return;
+  // Al lado del asentamiento, del lado de casa: encima no dejarían construir.
+  const f = nodeFootprint(rules, site);
+  const beside = {
+    x: Math.min(Math.max(plan.home.x, f.x - 1), f.x + f.w + 1),
+    y: Math.min(Math.max(plan.home.y, f.y - 1), f.y + f.h + 1),
+  };
+  // Los que ya van de camino llegarán: no manda a más.
+  const onTheWay = plan.villagers.some(
+    (u) => u.target !== null && distance(u.target.x, u.target.y, beside.x, beside.y) < 1,
+  );
+  if (problem !== null && onTheWay) return;
+  const builders = pickWorkers(plan, beside, 3);
+  if (builders.length === 0) return;
+  plan.out.push(
+    problem === null
+      ? { type: 'build', player: player.id, units: builders, kind, x: site.x, y: site.y }
+      : { type: 'move', player: player.id, units: builders, x: beside.x, y: beside.y },
+  );
+  for (const id of builders) plan.busy.add(id);
+}
+
+/** El asentamiento abandonado libre más cercano a casa que no esté más cerca de un enemigo. */
+function freeSettlement(plan: Plan): ResourceNode | null {
+  const { world, rules, player, home } = plan;
+  const enemies = world.buildings
+    .filter((b) => hostile(world, player.id, b.owner))
+    .map((b) => footprintCenter(buildingFootprint(rules, b)));
+  let best: ResourceNode | null = null;
+  let bestD = Infinity;
+  for (const n of world.nodes) {
+    if (!rules.nodes?.[n.kind]?.settlement) continue;
+    const c = footprintCenter(nodeFootprint(rules, n));
+    const d = distance(c.x, c.y, home.x, home.y);
+    if (d >= bestD || enemies.some((e) => distance(c.x, c.y, e.x, e.y) <= d)) continue;
+    bestD = d;
+    best = n;
+  }
+  return best;
 }
 
 /**
@@ -698,22 +795,27 @@ function gather(plan: Plan): void {
   plan.busy.add(mover.id);
 }
 
-/** Nodo (o granja propia libre) más cercano de ese recurso, sin alejarse mucho de casa. */
+/**
+ * Nodo (o granja propia libre) más cercano de ese recurso, sin alejarse mucho de
+ * casa (de alguno de sus centros urbanos).
+ */
 function gatherTarget(
   plan: Plan,
   unit: Unit,
   resource: string,
   takenFarms: Set<number>,
 ): number | null {
-  const { world, rules, player, home } = plan;
+  const { world, rules, player } = plan;
   if (!rules.units[unit.kind]?.gatherer?.rates[resource]) return null;
+  const homes = plan.homes.length > 0 ? plan.homes : [plan.home];
+  const near = (f: Footprint) => homes.some((h) => distanceToFootprint(h, f) <= GATHER_RADIUS);
   let best: number | null = null;
   let bestD = Infinity;
   for (const n of world.nodes) {
     const type = rules.nodes?.[n.kind];
     if (type?.resource !== resource || type.water) continue;
     const f = nodeFootprint(rules, n);
-    if (distanceToFootprint(home, f) > GATHER_RADIUS) continue;
+    if (!near(f)) continue;
     const d = distanceToFootprint(unit, f);
     if (d < bestD) {
       bestD = d;

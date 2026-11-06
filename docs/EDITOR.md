@@ -89,6 +89,8 @@ Debajo del catálogo sale la **ficha** de lo elegido, con lo que dice el propio 
 - **Tropa o héroe:** qué es (infantería de los Sergones…), lo que hace (cuerpo a cuerpo o a distancia, contra qué es fuerte y débil), dónde se entrena, su coste, su vida, su ataque, su armadura, su velocidad y sus habilidades.
 - **Recurso:** qué da, cuánto y quién lo recoge.
 
+El **asentamiento abandonado** está en la pestaña **Recursos**: es el único sitio donde, en la partida, se construye un centro urbano (desde la Nueva Era). Se pisa, así que no corta caminos. Un centro urbano puesto en el mapa justo encima de uno lo ocupa desde el principio; si cae, el asentamiento vuelve.
+
 En **"Qué poner"**, debajo, se elige:
 
 - **Cuántas:** las unidades que se ponen de un clic (hasta 50), en formación alrededor del ratón.
@@ -100,7 +102,7 @@ Mientras se pone o se mueve algo, se ve en transparente encima del mapa con sus 
 - los edificios, en lo que se puede construir (no en roca ni agua); el muelle, en el agua;
 - los recursos, en tierra; los peces, en el agua;
 - las unidades de tierra, donde se puede andar; los barcos, en el agua;
-- nada encima de un edificio o un recurso.
+- nada encima de un edificio o un recurso; solo las unidades pueden estar sobre lo que se pisa (la carne y los asentamientos), y un centro urbano, justo encima de un asentamiento.
 
 Los edificios y los recursos se centran en el ratón como al construir en la partida; las unidades se ponen donde está el ratón, a cuartos de casilla, y puede haber varias en la misma casilla.
 

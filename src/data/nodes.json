@@ -45,5 +45,15 @@
     "sprite": "pez",
     "color": "#8cc0e8",
     "water": true
+  },
+  {
+    "id": "asentamiento",
+    "name": "Asentamiento abandonado",
+    "settlement": true,
+    "amount": 1,
+    "size": [3, 3],
+    "sprite": "asentamiento",
+    "color": "#9a8a6a",
+    "blocking": false
   }
 ]

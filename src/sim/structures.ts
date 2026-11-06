@@ -249,3 +249,55 @@ export function removeNode(world: World, id: number): void {
   world.nodes.splice(index, 1);
   world.obstacleRevision++;
 }
+
+/** ¿Se pisan esas casillas? */
+function overlaps(a: Footprint, b: Footprint): boolean {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+/** Los asentamientos abandonados (nodos con `settlement`) que pisan esas casillas. */
+export function settlementsUnder(world: World, rules: Rules, f: Footprint): ResourceNode[] {
+  return world.nodes.filter(
+    (n) => rules.nodes?.[n.kind]?.settlement && overlaps(nodeFootprint(rules, n), f),
+  );
+}
+
+/** El asentamiento abandonado que ocupa justo esas casillas, o null. */
+export function settlementAt(world: World, rules: Rules, f: Footprint): ResourceNode | null {
+  return (
+    settlementsUnder(world, rules, f).find((n) => {
+      const g = nodeFootprint(rules, n);
+      return g.x === f.x && g.y === f.y && g.w === f.w && g.h === f.h;
+    }) ?? null
+  );
+}
+
+/**
+ * Deja un asentamiento abandonado en esas casillas, si las reglas tienen uno y
+ * cabe (al caer un centro urbano: el sitio vuelve a quedar libre).
+ */
+export function restoreSettlement(world: World, rules: Rules, f: Footprint): void {
+  const kind = Object.values(rules.nodes ?? {}).find((n) => n.settlement);
+  if (!kind || settlementAt(world, rules, f)) return;
+  const size = kind.size;
+  const spot = {
+    x: f.x + Math.floor((f.w - size[0]) / 2),
+    y: f.y + Math.floor((f.h - size[1]) / 2),
+  };
+  if (placementProblem(world, rules, { ...spot, w: size[0], h: size[1] })) return;
+  placeNode(world, rules, { kind: kind.id, ...spot });
+}
+
+/**
+ * Para crear un mundo: ¿queda ese asentamiento debajo de alguno de esos edificios?
+ * (un centro urbano puesto en el mapa encima de uno: ya está ocupado).
+ */
+export function settlementSpawnsUnder(
+  rules: Rules,
+  buildings: readonly BuildingSpawn[],
+): (spawn: NodeSpawn) => boolean {
+  const feet = buildings.map((b) => buildingFootprint(rules, b));
+  return (spawn) =>
+    Boolean(rules.nodes?.[spawn.kind]?.settlement) &&
+    feet.some((f) => overlaps(f, nodeFootprint(rules, spawn)));
+}

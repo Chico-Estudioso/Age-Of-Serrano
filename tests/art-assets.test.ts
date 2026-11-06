@@ -36,6 +36,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'arbol',
       'arbusto-bayas',
       'arquero',
+      'asentamiento',
       'barco-lohloboh',
       'barco-pesquero',
       'barco-querberos',

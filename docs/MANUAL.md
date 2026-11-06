@@ -67,11 +67,11 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Granjas (no se acaban; un granjero en cada una) | Comida | Centro urbano o granero |
 | Peces (con el barco pesquero, desde el muelle) | Comida | Muelle |
 
-**Edificios** (los construyen los aldeanos; cuestan madera):
+**Edificios** (los construyen los aldeanos; cuestan madera, y el centro urbano también oro):
 
 | Edificio | Coste | Para qué |
 |---|---|---|
-| Centro urbano | — | Aldeanos, héroes y avances de edad; aloja 15 de población; acepta todos los recursos |
+| Centro urbano | 300 y 200 de oro | Aldeanos, héroes y avances de edad; aloja 15 de población; acepta todos los recursos. Desde la Nueva Era, y solo encima de un asentamiento abandonado |
 | Casa | 25 | 10 de población más |
 | Almacén | 100 | Dejar madera y oro; mejoras de recolección |
 | Granero | 100 | Dejar comida; mejora de las granjas |
@@ -82,6 +82,8 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 
 Para construir: elige aldeanos, toca el edificio en la botonera y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
 
+**Asentamientos abandonados:** son ruinas repartidas por el mapa (2, 4 o 6 según su tamaño, a la misma distancia de cada jugador). Solo en ellas se puede levantar otro centro urbano (tecla V), desde la Nueva Era. Al acercar el fantasma, se pega solo al asentamiento. Ningún otro edificio se puede poner encima. Si un centro urbano cae, también el del principio, el sitio vuelve a quedar libre para quien llegue antes. Un segundo centro urbano también entrena aldeanos, sirve para dejar recursos lejos de casa y te salva si cae el primero. La IA normal y la difícil también se expanden cuando llegan a su última edad.
+
 El **punto de reunión** (botón Reunión del edificio): las unidades nuevas van allí y, si es un recurso, se ponen a recogerlo.
 
 ## 6. Las edades y las mejoras
@@ -91,7 +93,7 @@ Se avanza de edad en el centro urbano. Cada edad abre tropas y mejoras nuevas.
 | Edad | Cuesta | Tarda |
 |---|---|---|
 | Pasado Profundo | (se empieza aquí) | — |
-| Nueva Era | 400 de comida | 60 s |
+| Nueva Era | 400 de comida | 60 s (abre los centros urbanos en los asentamientos) |
 | Etapa Serrana | 800 de comida y 200 de oro | 90 s |
 | Futuro Arcano | 1000 de comida y 800 de oro | 120 s |
 

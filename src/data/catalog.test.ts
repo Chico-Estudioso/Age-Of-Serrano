@@ -145,7 +145,7 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles y murallas; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
@@ -155,12 +155,24 @@ describe('catálogo', () => {
       'cuartel',
       'muralla',
       'puerta',
+      'centro-urbano',
     ]);
     // La muralla va tramo a tramo; la puerta, también, y deja pasar a los suyos.
     expect(rulesFrom(CATALOG).buildings?.muralla).toMatchObject({ size: [1, 1], line: true });
     expect(rulesFrom(CATALOG).buildings?.puerta).toMatchObject({ line: true, gate: true });
     expect(rulesFrom(CATALOG).units.soldado?.builds).toBeUndefined();
-    expect(rulesFrom(CATALOG).buildings?.['centro-urbano']?.buildTime).toBeUndefined();
+    // El centro urbano, desde la Nueva Era y solo encima de un asentamiento abandonado.
+    expect(rulesFrom(CATALOG).buildings?.['centro-urbano']).toMatchObject({
+      buildTime: 90,
+      cost: { madera: 300, oro: 200 },
+      age: 'nueva-era',
+      settlement: true,
+    });
+    expect(rulesFrom(CATALOG).nodes?.asentamiento).toMatchObject({
+      resource: '',
+      blocking: false,
+      settlement: true,
+    });
     const builder = {
       id: 'x',
       name: 'X',
@@ -417,6 +429,7 @@ describe('catálogo', () => {
       cuartel: 'F',
       muralla: 'Z',
       puerta: 'X',
+      'centro-urbano': 'V',
     });
     const buildings = (change: object) =>
       Object.values(CATALOG.buildings).map((b) => (b.id === 'casa' ? { ...b, ...change } : b));
@@ -610,9 +623,14 @@ describe('catálogo', () => {
   it('rechaza edades mal hechas', () => {
     const first = { id: 'a', name: 'A' };
     const second = { id: 'b', name: 'B', building: 'centro-urbano', researchTime: 10 };
-    // Las unidades del juego sin edad: las de prueba no tienen las del juego.
+    // Las unidades y los edificios del juego sin edad: las de prueba no tienen las del juego.
     const units = Object.values(CATALOG.units).map((unit) => {
       const copy: Partial<typeof unit> = { ...unit };
+      delete copy.age;
+      return copy;
+    });
+    const buildings = Object.values(CATALOG.buildings).map((building) => {
+      const copy: Partial<typeof building> = { ...building };
       delete copy.age;
       return copy;
     });
@@ -621,7 +639,7 @@ describe('catálogo', () => {
     const ages =
       (...list: object[]) =>
       () =>
-        buildCatalog({ ages: list, techs: [], units, races });
+        buildCatalog({ ages: list, techs: [], units, buildings, races });
     expect(ages(first, second)).not.toThrow();
     expect(ages({ ...first, researchTime: 5 }, second)).toThrow(/es la de partida/);
     expect(ages(first, { ...second, building: undefined })).toThrow(/necesita el edificio/);

@@ -195,6 +195,8 @@ export interface BuildingRules {
   line?: boolean;
   /** Puerta: las unidades de su dueño pasan por ella; las demás, no. */
   gate?: boolean;
+  /** Solo encima de un asentamiento abandonado (el centro urbano); al caer, deja uno. */
+  settlement?: boolean;
 }
 
 export interface FarmRules {
@@ -215,6 +217,8 @@ export interface NodeRules {
   blocking?: boolean;
   /** Está en el agua (los peces): solo lo alcanzan los barcos. */
   water?: boolean;
+  /** Asentamiento abandonado: no da nada; encima se construye un centro urbano. */
+  settlement?: boolean;
 }
 
 /** Tecnología que un jugador investiga en un edificio; al acabar, cambia sus números. */

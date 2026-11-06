@@ -243,6 +243,41 @@ export function generateMap({ size, seed, name }: MapOptions, sizes: MapSizes): 
   ] as const) {
     placeNode('arbusto-bayas', Math.max(0, berries.x + dx), berries.y + dy);
   }
+  // Asentamientos abandonados (donde se construye un centro urbano nuevo): de 2 a 6
+  // según el tamaño, por parejas simétricas. Uno a cada lado de cada base y, en los
+  // grandes, otro hacia el centro. Con una casilla libre alrededor.
+  const settlement = nodeSizes['asentamiento'];
+  if (settlement) {
+    const [w, h] = settlement;
+    const pairs = n < 80 ? 1 : n < 160 ? 2 : 3;
+    const spots: [number, number][] = [
+      [0.14, 0.52],
+      [0.52, 0.14],
+      [0.36, 0.36],
+    ];
+    for (const [fx, fy] of spots.slice(0, pairs)) {
+      const cx = Math.round(n * fx - w / 2);
+      const cy = Math.round(n * fy - h / 2);
+      search: for (let r = 0; r <= 8; r++) {
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+            const x = cx + dx;
+            const y = cy + dy;
+            const mx = n - x - w;
+            const my = n - y - h;
+            if (!grid.isFree(x - 1, y - 1, w + 2, h + 2, true)) continue;
+            if (!grid.isFree(mx - 1, my - 1, w + 2, h + 2, true)) continue;
+            if (near(x + 1, y + 1, 10)) continue;
+            mirrorNode('asentamiento', x, y, w, h);
+            grid.take(x - 1, y - 1, w + 2, h + 2);
+            break search;
+          }
+        }
+      }
+    }
+  }
+
   const forest = (cx: number, cy: number, r: number, density: number): void => {
     for (let j = Math.floor(cy - r - 1); j <= cy + r + 1; j++) {
       for (let i = Math.floor(cx - r - 1); i <= cx + r + 1; i++) {
@@ -310,7 +345,8 @@ export function generateMap({ size, seed, name }: MapOptions, sizes: MapSizes): 
     name,
     description:
       'Mapa de dos jugadores hecho con tools/maps/generate.ts: colinas, dos lagos con orilla, un ' +
-      'camino entre las bases, bosques, minas de oro, arbustos de bayas, ciervos y cabras.',
+      'camino entre las bases, bosques, minas de oro, arbustos de bayas, asentamientos ' +
+      'abandonados, ciervos y cabras.',
     width: n,
     height: n,
     terrain: grid.terrain.map((row) => row.join('')),

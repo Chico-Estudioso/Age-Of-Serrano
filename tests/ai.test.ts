@@ -252,3 +252,67 @@ describe('IA: héroes y habilidades', () => {
     expect(troops(80)).toEqual([{ type: 'ability', player: 2, unit: 1, ability: 'sacrificio' }]);
   });
 });
+
+describe('IA: asentamientos abandonados', () => {
+  /**
+   * La IA (jugador 1, en su última edad salvo que diga `techs`, con 2000 de cada
+   * recurso salvo que diga `food`, y 16 aldeanos sin nada que recoger) en el minuto
+   * 12, con un asentamiento en `site`; el rival, al otro lado. Con niebla: el
+   * asentamiento no se ve al principio. Devuelve dónde tiene centros urbanos tras
+   * unos minutos.
+   */
+  function towns(
+    difficulty: Difficulty,
+    site: { x: number; y: number },
+    { techs = ['nueva-era', 'etapa-serrana'], food = 2000 } = {},
+  ): number[][] {
+    const world = createWorld(
+      {
+        seed: 3,
+        map: flatMap(56, 56),
+        players: [
+          {
+            id: 1,
+            name: 'IA',
+            team: 'azul',
+            ai: difficulty,
+            techs,
+            resources: { comida: food, madera: 2000, oro: 2000 },
+          },
+          { id: 2, name: 'Rival', team: 'rojo' },
+        ],
+        buildings: [
+          { owner: 1, kind: 'centro-urbano', x: 4, y: 4 },
+          { owner: 2, kind: 'centro-urbano', x: 50, y: 50 },
+        ],
+        nodes: [{ kind: 'asentamiento', ...site }],
+        units: Array.from({ length: 16 }, (_, k) => ({
+          owner: 1,
+          kind: 'aldeano',
+          x: 9.5 + (k % 4),
+          y: 9.5 + Math.floor(k / 4),
+        })),
+      },
+      rules,
+    );
+    world.tick = 12 * MINUTE;
+    play(world, 3 * MINUTE);
+    return world.buildings
+      .filter((b) => b.owner === 1 && b.kind === 'centro-urbano')
+      .map((b) => [b.x, b.y]);
+  }
+
+  it('en normal va al asentamiento libre (aunque no lo haya visto) y levanta otro centro urbano', () => {
+    expect(towns('normal', { x: 26, y: 4 })).toEqual([
+      [4, 4],
+      [26, 4],
+    ]);
+  });
+
+  it('en fácil no; antes de su última edad, tampoco; y nunca cerca del enemigo', () => {
+    expect(towns('facil', { x: 26, y: 4 })).toEqual([[4, 4]]);
+    // Sin comida no puede pasar a la Etapa Serrana, aunque le sobra para el centro urbano.
+    expect(towns('normal', { x: 26, y: 4 }, { techs: ['nueva-era'], food: 0 })).toEqual([[4, 4]]);
+    expect(towns('dificil', { x: 44, y: 30 })).toEqual([[4, 4]]);
+  });
+});

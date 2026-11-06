@@ -7,7 +7,12 @@ import { hasLineOfSight } from './path';
 import { approach, distance, distanceToFootprint, REACH } from './reach';
 import { hostile, hostileIn, sideTable } from './sides';
 import type { AttackRules, Rules } from './rules';
-import { buildingFootprint, footprintCenter, removeBuilding } from './structures';
+import {
+  buildingFootprint,
+  footprintCenter,
+  removeBuilding,
+  restoreSettlement,
+} from './structures';
 import { addEffect, canAttack, isHidden } from './status';
 import { armorBonus, attackMultiplier } from './techs';
 import { buildingHpFactor, harvestSouls, packFactor, takeDamage } from './traits';
@@ -514,7 +519,13 @@ export function removeDestroyed(world: World, rules: Rules): void {
   const ruined = world.buildings.filter(
     (b) => rules.buildings?.[b.kind]?.hp && b.damage >= buildingMaxHp(rules, b, world),
   );
-  for (const b of ruined) removeBuilding(world, b.id);
+  for (const b of ruined) {
+    removeBuilding(world, b.id);
+    // Un centro urbano que cae deja su asentamiento libre otra vez.
+    if (rules.buildings?.[b.kind]?.settlement) {
+      restoreSettlement(world, rules, buildingFootprint(rules, b));
+    }
+  }
 }
 
 function liveTarget(ctx: Context, id: number): Unit | Building | undefined {

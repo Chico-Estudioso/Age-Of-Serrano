@@ -18,6 +18,26 @@ describe('generador de mapas (src/data/map-generator.ts)', () => {
     expect(generateMap({ size: 64, seed: 8, name: 'A' }, sizes).nodes).not.toEqual(a.nodes);
   });
 
+  it('pone asentamientos abandonados en parejas, a la misma distancia de cada jugador', () => {
+    for (const [size, count] of [
+      [64, 2],
+      [96, 4],
+      [128, 4],
+      [192, 6],
+    ] as const) {
+      const map = generateMap({ size, seed: 11, name: 'A' }, sizes);
+      const sites = map.nodes.filter((n) => n.kind === 'asentamiento');
+      expect(sites, `${size}`).toHaveLength(count);
+      const [a, b] = map.buildings.filter((x) => x.kind === 'centro-urbano');
+      const d = (p: { x: number; y: number }, q: { x: number; y: number }) =>
+        Math.round(Math.hypot(p.x - q.x, p.y - q.y) * 100);
+      // A cada uno le corresponde otro igual de lejos del otro jugador.
+      const fromA = sites.map((s) => d(s, a!)).sort();
+      const fromB = sites.map((s) => d(s, b!)).sort();
+      expect(fromA, `${size}`).toEqual(fromB);
+    }
+  });
+
   it('las medidas del catálogo (las que usa el juego) son las de los datos', () => {
     const fromCatalog = {
       buildings: Object.fromEntries(Object.values(CATALOG.buildings).map((b) => [b.id, b.size])),

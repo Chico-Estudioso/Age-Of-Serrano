@@ -51,6 +51,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'arbol',
       'arbusto-bayas',
       'arquero',
+      'asentamiento',
       'barco-lohloboh',
       'barco-pesquero',
       'barco-querberos',

@@ -14,6 +14,9 @@ import {
   placeBuilding,
   placementOf,
   placementProblem,
+  removeNode,
+  settlementAt,
+  settlementsUnder,
 } from './structures';
 import { tileAt } from './terrain';
 import type { Building, BuildTask, ResourceNode, Unit, World } from './world';
@@ -53,6 +56,13 @@ export function buildProblem(
   const where = placementOf(rules, kind);
   const problem = placementProblem(world, rules, f, undefined, where);
   if (problem) return problem;
+  // El centro urbano, solo encima de un asentamiento abandonado; lo demás, sin taparlos.
+  if (type.settlement && !settlementAt(world, rules, f)) {
+    return 'solo encima de un asentamiento abandonado';
+  }
+  if (!type.settlement && settlementsUnder(world, rules, f).length > 0) {
+    return 'tapa un asentamiento abandonado';
+  }
   for (let j = f.y; j < f.y + f.h; j++) {
     for (let i = f.x; i < f.x + f.w; i++) {
       if (visibilityAt(world, player, i, j) === HIDDEN) return 'sin explorar';
@@ -90,6 +100,11 @@ export function orderBuild(
   spend(owner, buildingCost(world, rules, player, kind));
   const building = placeBuilding(world, rules, { owner: player, kind, x, y });
   building.built = false;
+  // El asentamiento queda ocupado: vuelve si los cimientos o el edificio caen.
+  const settlement = rules.buildings?.[kind]?.settlement
+    ? settlementAt(world, rules, buildingFootprint(rules, building))
+    : null;
+  if (settlement) removeNode(world, settlement.id);
   orderConstruct(world, rules, builders, building.id);
 }
 

@@ -335,6 +335,8 @@
     { "kind": "arbol", "x": 9, "y": 14 },
     { "kind": "arbol", "x": 7, "y": 14 },
     { "kind": "arbol", "x": 14, "y": 9 },
-    { "kind": "arbol", "x": 15, "y": 10 }
+    { "kind": "arbol", "x": 15, "y": 10 },
+    { "kind": "asentamiento", "x": 25, "y": 2 },
+    { "kind": "asentamiento", "x": 6, "y": 26 }
   ]
 }
