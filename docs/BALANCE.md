@@ -170,3 +170,18 @@ Con la expansión elegida (12 partidas por pareja de razas; el informe entero, e
 | Etapa Serrana | minuto 15,4 (normal) y 14,3 (difícil) |
 
 Los Querberos se quedan en el 41 % (3-8 contra Sergones y contra Sevix). Con 12 partidas por pareja puede ser ruido: sin expansión, con el mismo Valle, los Sevix salían al 31 %. Si se repite en la próxima tanda, hay que mirar a los Querberos.
+
+## Los Querberos (noviembre de 2026)
+
+Tras los asentamientos, los Querberos se quedaban por debajo (13-19 con 12 partidas por pareja). Para no confundir el ruido con lo de verdad, esta vez se midió con 24 partidas por pareja (`BALANCE_ONLY=Razas BALANCE_RACE_GAMES=24`, 144 partidas en Valle): las 12 de siempre (semillas 1 a 12) y 12 más. Así se vio que era real: un 39 %, con 6-15 contra los Sergones y 7-15 contra los Sevix, las dos razas con la tropa a distancia más fuerte.
+
+| Variante (porcentaje de victorias) | Lohloboh | Querberos | Sergones | Sevix |
+|---|---|---|---|---|
+| Como estaba (almas: 3 de oro a 5 casillas) | 50 % | 39 % | 59 % | 52 % |
+| Almas: 4 de oro | 48 % | 43 % | 57 % | 51 % |
+| Almas: 5 de oro | 46 % | 52 % | 57 % | 43 % |
+| Almas: 4 de oro y el BlodPum con 49 de vida (y no 45) | 49 % | 56 % | 51 % | 42 % |
+| Almas: 4 de oro y el PortaPlagas con 125 de vida (y no 110) | 48 % | 50 % | 54 % | 46 % |
+| **Almas: 4 de oro a 7 casillas (la elegida)** | **50 %** | **47 %** | **52 %** | **50 %** |
+
+Con 12 partidas por pareja también se probaron el Sangriento con 6 de daño y el Sacrificio curando 100 (y no 60): no cambiaron nada. El Acólito no puede tener más vida: con 56, la tropa a distancia ya no le gana con margen y no se cumple la tabla de contadores. Con la elegida, los Querberos empatan con los Sergones (10-11) y ganan a los Lohloboh (13-10), aunque siguen perdiendo contra los Sevix (9-14). El informe ([`docs/balance/informe.md`](balance/informe.md)) pasa a tener 24 partidas por pareja de razas.

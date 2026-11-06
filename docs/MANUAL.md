@@ -139,7 +139,7 @@ Cada raza tiene una característica desde el principio y otra desde la **Etapa S
 |---|---|---|
 | **Sergones** (humanos) | **Oficio:** sus tecnologías y sus avances de edad cuestan la mitad y se investigan el doble de rápido | **Constructores:** sus edificios tienen un 50 % más de vida y sus murallas cuestan la mitad |
 | **Lohloboh** (hombres lobo) | **Manada:** cada unidad pega un 6 % más por cada otra suya a 3 casillas o menos, hasta un 30 % más | **Regeneración:** sus unidades recuperan 1 de vida por segundo si no les pegan en 5 segundos |
-| **Querberos** (cultistas del infierno) | **Cosecha de almas:** cada enemigo que muere a 5 casillas o menos de una de sus unidades les da 3 de oro | **Sacrificio:** un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor |
+| **Querberos** (cultistas del infierno) | **Cosecha de almas:** cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 4 de oro | **Sacrificio:** un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor |
 | **Sevix** (extraterrestres) | **Escudos:** cada unidad lleva, además de su vida, un escudo del 12 % de ella que se lleva el daño primero y se recarga si no le pegan en 10 segundos | **Teletransporte:** sus cimientos se construyen solos, sin aldeanos, aunque más despacio |
 
 Sus tropas:

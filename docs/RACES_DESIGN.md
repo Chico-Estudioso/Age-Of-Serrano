@@ -39,7 +39,7 @@ Una tercera, con la cuarta edad, queda abierta.
 - **Constructores:** los edificios, un 50 % más de vida, y las murallas y sus puertas a mitad de precio.
 - **Manada:** un 6 % más por cada otra unidad suya a 3 casillas o menos, hasta un 30 %.
 - **Regeneración:** 1 de vida por segundo, tras 5 s sin golpes.
-- **Cosecha de almas:** 3 de oro por cada enemigo que muere a 5 casillas o menos de una suya.
+- **Cosecha de almas:** 4 de oro por cada enemigo que muere a 7 casillas o menos de una suya.
 - **Sacrificio:** aún no hay templo, así que el aldeano se sacrifica donde esté (botón en la Q): cura 60 de vida a los suyos a 4 casillas o menos.
 - **Escudos:** un escudo del 12 % de la vida, además de ella, que se lleva el daño primero; tras 10 s sin golpes se recarga entero en 8 s. Se ve en el panel ("Escudo") y en una franja azul bajo la barra de vida.
 - **Teletransporte:** los cimientos avanzan solos como con medio aldeano; si además hay aldeanos, se suma.
