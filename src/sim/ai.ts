@@ -430,8 +430,8 @@ function build(plan: Plan): void {
 }
 
 /**
- * Más centros urbanos (en normal y difícil): con su edad, sus aldeanos y desde
- * `expandAt`, aldeanos al asentamiento abandonado libre más cercano a casa (que no
+ * Más centros urbanos (en normal y difícil): con todas sus edades, sus aldeanos y
+ * desde `expandAt`, aldeanos al asentamiento abandonado libre más cercano a casa (que no
  * quede más cerca de un enemigo). Si aún no lo ha visto, van allí primero; si no
  * puede pagarlo, ahorra para él y, mientras, no hace más granjas.
  */
@@ -445,6 +445,11 @@ function expand(plan: Plan): void {
   if (!rules.units[plan.villagerKind ?? '']?.builds?.includes(kind)) return;
   const towns = plan.buildings.filter((b) => b.kind === kind);
   if (towns.length >= 1 + settings.towns || towns.some((b) => !b.built)) return;
+  // Primero, todas sus edades: si ahorrara para las dos cosas, las razas con
+  // edades baratas (el Oficio de los Sergones) llegarían mucho antes.
+  const ages = rules.ages ?? [];
+  const ageIndex = ages.findIndex((a) => a.id === currentAge(world, rules, player.id));
+  if (ageIndex < Math.min(settings.maxAge, ages.length - 1)) return;
   const site = freeSettlement(plan);
   if (!site) return;
   if (!affordable(plan, type.cost)) {

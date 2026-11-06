@@ -255,12 +255,17 @@ describe('IA: héroes y habilidades', () => {
 
 describe('IA: asentamientos abandonados', () => {
   /**
-   * La IA (jugador 1, en la Nueva Era, con recursos y 16 aldeanos sin nada que
-   * recoger) en el minuto 12, con un asentamiento en `site`; el
-   * rival, al otro lado. Con niebla: el asentamiento no se ve al principio.
-   * Devuelve dónde tiene centros urbanos tras unos minutos.
+   * La IA (jugador 1, en su última edad salvo que diga `techs`, con 2000 de cada
+   * recurso salvo que diga `food`, y 16 aldeanos sin nada que recoger) en el minuto
+   * 12, con un asentamiento en `site`; el rival, al otro lado. Con niebla: el
+   * asentamiento no se ve al principio. Devuelve dónde tiene centros urbanos tras
+   * unos minutos.
    */
-  function towns(difficulty: Difficulty, site: { x: number; y: number }): number[][] {
+  function towns(
+    difficulty: Difficulty,
+    site: { x: number; y: number },
+    { techs = ['nueva-era', 'etapa-serrana'], food = 2000 } = {},
+  ): number[][] {
     const world = createWorld(
       {
         seed: 3,
@@ -271,8 +276,8 @@ describe('IA: asentamientos abandonados', () => {
             name: 'IA',
             team: 'azul',
             ai: difficulty,
-            techs: ['nueva-era'],
-            resources: { comida: 2000, madera: 2000, oro: 2000 },
+            techs,
+            resources: { comida: food, madera: 2000, oro: 2000 },
           },
           { id: 2, name: 'Rival', team: 'rojo' },
         ],
@@ -304,8 +309,10 @@ describe('IA: asentamientos abandonados', () => {
     ]);
   });
 
-  it('en fácil no; y nunca en uno que quede más cerca del enemigo', () => {
+  it('en fácil no; antes de su última edad, tampoco; y nunca cerca del enemigo', () => {
     expect(towns('facil', { x: 26, y: 4 })).toEqual([[4, 4]]);
+    // Sin comida no puede pasar a la Etapa Serrana, aunque le sobra para el centro urbano.
+    expect(towns('normal', { x: 26, y: 4 }, { techs: ['nueva-era'], food: 0 })).toEqual([[4, 4]]);
     expect(towns('dificil', { x: 44, y: 30 })).toEqual([[4, 4]]);
   });
 });

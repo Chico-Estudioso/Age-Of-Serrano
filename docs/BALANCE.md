@@ -136,3 +136,22 @@ Ya con formaciones, veteranía y los números propios de cada raza (12 partidas 
 | Etapa Serrana | minuto 15 (normal) y 13,5 (difícil) |
 
 El resto, en [`docs/balance/informe.md`](balance/informe.md).
+
+## Asentamientos y expansión de la IA (noviembre de 2026)
+
+Con los asentamientos abandonados, la IA normal y la difícil levantan un segundo centro urbano (300 de madera y 200 de oro). La primera versión ahorraba para él desde el minuto 12 (10 en difícil) y desequilibró las razas: ahorrar 500 a la vez que para la Etapa Serrana retrasaba mucho a todas menos a los Sergones, que con el Oficio pagan las edades a mitad de precio. Se probaron estas variantes con `BALANCE_ONLY=Razas BALANCE_RACE_GAMES=12` (72 partidas en Valle, normal contra normal):
+
+| Variante | Lohloboh | Querberos | Sergones | Sevix |
+|---|---|---|---|---|
+| Sin expansión (la IA de antes, con el Valle nuevo) | 16-19 | 15-13 | 20-9 | 8-18 |
+| Ahorra para el centro urbano desde el minuto 12 | 8-23 | 10-20 | 27-7 | 17-12 |
+| Igual, desde el minuto 16 | 13-22 | 12-22 | 26-7 | 16-16 |
+| Igual, pero solo con su ejército hecho | 9-21 | 10-13 | 16-7 | 17-11 |
+| Igual, sin que el ahorro frene las tropas (no llega a expandirse nunca) | 11-20 | 19-8 | 11-17 | 16-12 |
+| Desde el minuto 12, con los Lohloboh un 35 % más rápidos | 15-18 | 9-22 | 26-6 | 14-18 |
+| Lo mismo y Constructores con un 25 % más de vida (y no 50 %) | 15-19 | 9-22 | 28-4 | 12-19 |
+| Lo mismo y el Pistolero con 6 de daño (sin tocar Constructores) | 16-19 | 7-25 | 29-6 | 15-17 |
+| No ahorra para el centro urbano mientras ahorra para la edad | 16-19 | 15-18 | 23-9 | 12-20 |
+| **Solo con todas sus edades (la elegida)** | **14-15** | **13-19** | **16-12** | **16-13** |
+
+Ni el daño del Pistolero ni Constructores eran la causa: era ahorrar a la vez para la edad y para el centro urbano. Con la elegida, la IA se expande en 9 de cada 12 partidas, hacia el minuto 20, y la difícil sigue ganando a la normal (14 a 4 en 20 partidas en Valle; antes de los asentamientos, 13 a 6). Los números de las razas no cambian.
