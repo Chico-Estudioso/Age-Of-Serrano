@@ -155,6 +155,10 @@ Pedido del autor el 2026-11-05:
 - [x] Leyendas en el juego: al elegir algo, el panel dice qué es y qué hace (y un edificio, qué recursos se dejan y qué entrena), y **Guía** en el menú de pausa con todos los edificios, tropas, héroes, recursos y animales de tu raza con su ficha
 - [x] Asentamientos abandonados: el centro urbano solo se construye encima de uno (desde la Nueva Era, 300 de madera y 200 de oro), repartidos en los mapas y en el editor, y la IA normal y difícil también se expande
 
+Pedido del autor el 2026-11-06:
+
+- [x] Ajustar a los Querberos, que se quedaban en el 39 % de victorias entre razas: Cosecha de almas pasa a 4 de oro a 7 casillas (antes, 3 a 5)
+
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
 - [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos

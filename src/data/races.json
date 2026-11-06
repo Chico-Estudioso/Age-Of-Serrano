@@ -74,13 +74,13 @@
     "traits": [
       {
         "name": "Cosecha de almas",
-        "help": "Cada enemigo que muere a 5 casillas o menos de una de sus unidades les da 3 de oro.",
+        "help": "Cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 4 de oro.",
         "effects": [
           {
             "type": "souls",
             "resource": "oro",
-            "amount": 3,
-            "radius": 5
+            "amount": 4,
+            "radius": 7
           }
         ]
       },
