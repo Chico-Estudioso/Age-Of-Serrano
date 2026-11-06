@@ -155,3 +155,18 @@ Con los asentamientos abandonados, la IA normal y la difícil levantan un segund
 | **Solo con todas sus edades (la elegida)** | **14-15** | **13-19** | **16-12** | **16-13** |
 
 Ni el daño del Pistolero ni Constructores eran la causa: era ahorrar a la vez para la edad y para el centro urbano. Con la elegida, la IA se expande en 9 de cada 12 partidas, hacia el minuto 20, y la difícil sigue ganando a la normal (14 a 4 en 20 partidas en Valle; antes de los asentamientos, 13 a 6). Los números de las razas no cambian.
+
+### Números de esta tanda
+
+Con la expansión elegida (12 partidas por pareja de razas; el informe entero, en [`docs/balance/informe.md`](balance/informe.md)):
+
+| | Resultado |
+|---|---|
+| Difícil contra normal | 5 victorias, 1 derrota (en 20 partidas aparte, 14 a 4) |
+| Difícil contra fácil | 3 victorias, 0 derrotas |
+| Normal contra fácil | 6 victorias, 0 derrotas |
+| Espejo normal (Valle y aleatorios) | 3-3 en Valle y 2-3 en los aleatorios, 1 sin ganador |
+| Entre razas (normal contra normal, Valle) | Lohloboh 14-15, Querberos 13-19, Sergones 16-12, Sevix 16-13; 13 de 72 sin ganador |
+| Etapa Serrana | minuto 15,4 (normal) y 14,3 (difícil) |
+
+Los Querberos se quedan en el 41 % (3-8 contra Sergones y contra Sevix). Con 12 partidas por pareja puede ser ruido: sin expansión, con el mismo Valle, los Sevix salían al 31 %. Si se repite en la próxima tanda, hay que mirar a los Querberos.
