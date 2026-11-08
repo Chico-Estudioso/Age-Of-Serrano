@@ -8,6 +8,11 @@ import {
   sortMembers,
 } from '../team/team';
 import type { TeamStore } from '../team/team-store';
+import type { VoiceStore } from '../team/voice-store';
+import type { CampaignDraft } from '../editor/campaign-doc';
+import type { MapStore } from '../editor/map-store';
+import type { MediaStore } from '../game/media-store';
+import { MemberVoices, OwnerVoices } from './team-voices';
 
 /**
  * Panel del equipo (`?equipo`, docs/TEAM_DESIGN.md). El autor ve a todo el
@@ -24,6 +29,13 @@ export interface TeamPanelOptions {
   onExit: () => void;
   /** La hora, para la fecha de alta (ms desde 1970). */
   now?: () => number;
+  /** Las voces (fase 2): dónde están en la nube y, para el autor, sus misiones y su navegador. */
+  voices?: {
+    store: VoiceStore;
+    maps: () => Promise<MapStore | null>;
+    media: () => Promise<MediaStore | null>;
+    drafts: () => readonly CampaignDraft[];
+  };
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -43,8 +55,13 @@ function button(text: string, className?: string): HTMLButtonElement {
   return b;
 }
 
-/** Una casilla con su nombre y, debajo, lo que permite. */
-function permissionBox(id: Permission, checked: boolean, owner: string): HTMLLabelElement {
+/** Una casilla con su nombre y, debajo (salvo en la lista del equipo), lo que permite. */
+function permissionBox(
+  id: Permission,
+  checked: boolean,
+  owner: string,
+  compact = false,
+): HTMLLabelElement {
   const info = PERMISSIONS.find((p) => p.id === id)!;
   const label = el('label', 'team-permission');
   const box = el('input');
@@ -53,7 +70,8 @@ function permissionBox(id: Permission, checked: boolean, owner: string): HTMLLab
   box.dataset.permission = id;
   box.setAttribute('aria-label', `${info.name} (${owner})`);
   const text = el('span', 'team-permission-text');
-  text.append(el('b', undefined, info.name), el('small', undefined, info.help));
+  text.append(el('b', undefined, info.name));
+  if (!compact) text.append(el('small', undefined, info.help));
   label.append(box, text);
   return label;
 }
@@ -71,6 +89,7 @@ export class TeamPanel {
   private readonly status: HTMLElement;
   private readonly body: HTMLElement;
   private members: Member[] = [];
+  private ownerVoices: OwnerVoices | null = null;
 
   constructor(
     root: HTMLElement,
@@ -165,6 +184,19 @@ export class TeamPanel {
     list.append(ul);
 
     this.body.replaceChildren(intro, form, how, list);
+    const voices = this.options.voices;
+    if (voices) {
+      this.ownerVoices ??= new OwnerVoices({
+        voices: voices.store,
+        members: () => this.members,
+        maps: voices.maps,
+        media: voices.media,
+        drafts: voices.drafts,
+        say: (text, problem) => this.say(text, problem),
+        now: () => (this.options.now ?? Date.now)(),
+      });
+      this.body.append(this.ownerVoices.root);
+    }
   }
 
   private memberRow(member: Member): HTMLLIElement {
@@ -173,7 +205,9 @@ export class TeamPanel {
     const who = el('div', 'team-who');
     who.append(el('b', undefined, member.name), el('small', undefined, member.email));
     const permissions = el('div', 'team-permissions');
-    permissions.append(...PERMISSIONS.map((p) => permissionBox(p.id, member[p.id], member.name)));
+    permissions.append(
+      ...PERMISSIONS.map((p) => permissionBox(p.id, member[p.id], member.name, true)),
+    );
     permissions.addEventListener('change', () => {
       void this.update(member, readPermissions(permissions));
     });
@@ -206,6 +240,7 @@ export class TeamPanel {
       this.members = sortMembers([...this.members, member]);
       this.renderOwner();
       this.say(`${member.name} ya está en el equipo: ${permissionsText(member).toLowerCase()}.`);
+      void this.ownerVoices?.reload();
     } catch (error) {
       this.say(`No se ha podido invitar: ${message(error)}.`, true);
     }
@@ -224,6 +259,7 @@ export class TeamPanel {
       this.members = this.members.map((m) => (m.email === member.email ? changed : m));
       this.renderOwner();
       this.say(`Guardado: ${changed.name}, ${permissionsText(changed).toLowerCase()}.`);
+      void this.ownerVoices?.reload();
     } catch (error) {
       this.renderOwner();
       this.say(`No se ha podido guardar: ${message(error)}.`, true);
@@ -237,6 +273,7 @@ export class TeamPanel {
       this.members = this.members.filter((m) => m.email !== member.email);
       this.renderOwner();
       this.say(`${member.name} ya no está en el equipo.`);
+      void this.ownerVoices?.reload();
     } catch (error) {
       this.say(`No se ha podido quitar: ${message(error)}.`, true);
     }
@@ -273,6 +310,16 @@ export class TeamPanel {
       'Lo que te asigne el autor aparecerá aquí, en esta misma pantalla.',
     );
     this.body.replaceChildren(intro, list, soon);
+    const voices = this.options.voices;
+    if (member.voces && voices) {
+      const section = new MemberVoices({
+        voices: voices.store,
+        email: member.email,
+        say: (text, problem) => this.say(text, problem),
+        now: () => (this.options.now ?? Date.now)(),
+      });
+      this.body.append(section.root);
+    }
   }
 }
 

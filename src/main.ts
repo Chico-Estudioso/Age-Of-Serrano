@@ -384,11 +384,16 @@ if (wantsTeam(location.search)) {
       say('El equipo es para quien ha iniciado sesión con su cuenta de Google.');
       return;
     }
-    const { TeamPanel } = await import('./ui/team-panel');
-    new TeamPanel(byId('team'), {
-      store: firestoreTeamStore(db),
-      owner: leadsTeam(),
-      email: accounts.account?.email ?? null,
+    // En el propio ordenador, `?equipo&como=<correo>` enseña el panel de ese colaborador.
+    const as = isLocalHost(location.hostname)
+      ? new URLSearchParams(location.search).get('como')
+      : null;
+    const { startTeam } = await import('./ui/team-scene');
+    startTeam(byId('team'), {
+      db,
+      owner: as ? false : leadsTeam(),
+      email: as ?? accounts.account?.email ?? null,
+      storage: browserStorage(),
       onExit: () => location.assign(campaignUrl(location.href, null)),
     });
   })();

@@ -56,6 +56,6 @@ En el servidor de desarrollo no hay Firebase: quien ejecuta el juego gestiona el
 ## 7. Fases
 
 1. **Panel del equipo**: invitar, permisos, quitar; la vista del colaborador; las reglas de todo el equipo. Hecho.
-2. **Voces**: asignar, grabar o subir, revisar y aceptar.
+2. **Voces**: asignar, grabar o subir, revisar y aceptar. Hecho.
 3. **Niveles**: encargar, editar en la nube, enviar y aceptar.
 4. **Campaña en desarrollo**: publicar y jugarla.

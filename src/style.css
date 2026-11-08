@@ -3155,9 +3155,24 @@ body.in-cinematic .top-messages {
   grid-column: 1 / -1;
 }
 
+.team-remove {
+  grid-column: 2;
+  grid-row: 1;
+}
+
 .team-who {
   display: flex;
   flex-direction: column;
+}
+
+/* El aviso de lo último que ha pasado, siempre a la vista abajo aunque el panel sea largo. */
+.team-status {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--gold-dark);
+  background: rgb(20 16 12 / 96%);
 }
 
 .team-status:empty {
@@ -3178,4 +3193,107 @@ body.in-cinematic .top-messages {
   .team-fields {
     grid-template-columns: 1fr;
   }
+}
+
+/* Voces del equipo (src/ui/team-voices.ts). */
+.team-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.team-subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.team-subsection h4 {
+  margin: 0;
+  color: var(--gold-light);
+  font-size: 1rem;
+}
+
+.team-box select {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--gold-dark);
+  background: rgb(0 0 0 / 35%);
+  color: var(--ink);
+  font: inherit;
+}
+
+.team-character,
+.team-voice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+}
+
+.team-character-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.team-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.team-row input[type='text'] {
+  flex: 1 1 180px;
+}
+
+.team-row audio {
+  max-width: 100%;
+  height: 40px;
+}
+
+.team-lines {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.team-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.team-line {
+  font-size: 1.1rem;
+  font-style: italic;
+}
+
+.team-state {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.team-state-enviada {
+  color: var(--gold-light);
+}
+
+.team-state-aceptada {
+  color: #8fd18a;
+}
+
+.team-state-repetir {
+  color: var(--danger);
 }
