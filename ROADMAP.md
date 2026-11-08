@@ -165,7 +165,8 @@ Pedido del autor el 2026-11-08: trabajo en equipo para la campaña (`docs/TEAM_D
 - [x] Equipo (2/4): voces: el autor pide las líneas de diálogos y cinemáticas de una misión por personaje, el colaborador las graba o sube, el autor las escucha y las acepta (entran en la misión) o pide repetir
 - [x] Equipo (3/4): niveles: el autor encarga una misión (nueva o de un mapa suyo) con notas, el colaborador la abre en su editor, la hace, la guarda en la nube y la envía con un mensaje; el autor la prueba en su editor y la acepta (queda en su editor) o pide cambios
 - [x] Equipo (4/4): campaña en desarrollo: el autor publica una campaña de su editor (con sus voces, también las aceptadas del equipo) y quien puede verla la juega desde **Equipo**, desde la misión que quiera, y vuelve a **Equipo** al salir
-- [ ] El jugador 1 (arriba a la izquierda en Valle) gana el 63 % de las partidas decididas entre razas: buscar el sesgo y arreglarlo
+- [x] El jugador 1 (arriba a la izquierda en Valle) ganaba el 63 % de las partidas decididas entre razas: la IA no usaba el azar y cada semilla daba casi la misma partida, decidida por un detalle de orden. Ahora cada IA piensa en una fase que sale de la semilla: 55 % (dentro del ruido) y cada semilla es una partida distinta (`docs/BALANCE.md`)
+- [ ] Con los lados de Valle cambiados (el jugador 1 abajo a la derecha), en el espejo de Sergones gana el jugador 1 15 de 19: mirar qué queda de sesgo por lado
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
