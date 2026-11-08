@@ -116,6 +116,7 @@ describe('guardar y cargar el estado', () => {
           delete old.resources;
           delete old.techs;
           delete old.ai;
+          delete old.aiPhase;
           return old;
         }),
       },

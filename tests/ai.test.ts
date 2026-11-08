@@ -137,9 +137,14 @@ describe('IA: héroes y habilidades', () => {
     );
   }
 
-  /** Las habilidades que manda la IA la próxima vez que piensa (la normal, cada 30 ticks). */
+  /** Pone el reloj en un tick en que piensa la IA del jugador 2 (la normal, cada 30 ticks). */
+  function thinkTick(world: World): void {
+    world.tick = (30 - (world.players[1]!.aiPhase! % 30)) % 30;
+  }
+
+  /** Las habilidades que manda la IA la próxima vez que piensa. */
   function abilities(world: World): Command[] {
-    world.tick = 16;
+    thinkTick(world);
     return aiCommands(world, rules).filter((c) => c.type === 'ability');
   }
 
@@ -178,7 +183,7 @@ describe('IA: héroes y habilidades', () => {
       },
       rules,
     );
-    world.tick = 16;
+    thinkTick(world);
     return aiCommands(world, rules).flatMap((c) =>
       c.type === 'train' && rules.units[c.unit]?.attack && !rules.units[c.unit]?.gatherer
         ? [c.unit]

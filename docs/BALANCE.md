@@ -185,3 +185,23 @@ Tras los asentamientos, los Querberos se quedaban por debajo (13-19 con 12 parti
 | **Almas: 4 de oro a 7 casillas (la elegida)** | **50 %** | **47 %** | **52 %** | **50 %** |
 
 Con 12 partidas por pareja también se probaron el Sangriento con 6 de daño y el Sacrificio curando 100 (y no 60): no cambiaron nada. El Acólito no puede tener más vida: con 56, la tropa a distancia ya no le gana con margen y no se cumple la tabla de contadores. Con la elegida, los Querberos empatan con los Sergones (10-11) y ganan a los Lohloboh (13-10), aunque siguen perdiendo contra los Sevix (9-14). El informe ([`docs/balance/informe.md`](balance/informe.md)) pasa a tener 24 partidas por pareja de razas.
+
+## El jugador 1 entre razas (noviembre de 2026)
+
+Con 24 partidas por pareja de razas, el jugador 1 (arriba a la izquierda en Valle) ganaba 87 de las 138 decididas (63 %), aunque cada raza juega la mitad de las veces en cada lado. Valle sigue siendo simétrico (terreno, alturas, recursos, asentamientos y unidades), así que se buscó con experimentos (`*.sim.ts` aparte, con `playMatch`):
+
+- **Las semillas casi no cambiaban nada.** La IA no usa el azar de la partida (solo lo usan los animales): con los lados cambiados, las 20 semillas daban exactamente la misma partida (20 a 0) y, en la orientación normal, unas pocas distintas. El 63 % contaba partidas casi repetidas.
+- **Las decidía un detalle de orden.** La economía era igual en los dos lados (las mismas edades al mismo minuto), pero el jugador 1 entrenaba más tropas y ganaba las 6 partidas de prueba. Pensar los dos en el mismo tick no lo arreglaba (5 de 6); invertir la lista de jugadores lo dejaba 3-3 y crear antes las cosas del jugador 2, 6-0 para el 1: con todo igual, cualquier detalle de orden inclinaba siempre igual la misma partida.
+
+**Arreglo:** cada IA piensa en una fase que sale de mezclar la semilla con su id (`aiPhaseFor` en `src/sim/world.ts`), sin gastar del azar de la partida (los animales hacen lo mismo que antes). Antes la fase salía solo del id. Las partidas guardadas antes no tienen la fase y piensan como entonces.
+
+| Medida | Antes | Después |
+|---|---|---|
+| Espejo de Sergones en Valle, 20 semillas: partidas distintas | casi todas iguales (con los lados cambiados, 1) | 18 y 19 de 20 |
+| Espejo de Sergones en Valle (jugador 1 / jugador 2 / sin ganador) | 7 / 11 / 2 | 9 / 10 / 1 |
+| Razas en Valle, 144 partidas: gana el jugador 1 / el 2 | 87 / 51 (63 %) | 70 / 57 (55 %, dentro del ruido) |
+
+Las dificultades siguen en orden (difícil contra normal 4-2, normal contra fácil 6-0, difícil contra fácil 3-0) y el informe ([`docs/balance/informe.md`](balance/informe.md)) se ha vuelto a generar entero. Las razas quedan así (porcentaje de victorias en las decididas): Lohloboh 44 %, Querberos 48 %, Sergones 53 % y Sevix 55 %. Los Querberos siguen perdiendo contra los Sevix (5-13) y ganando a los Lohloboh (14-8).
+
+**Queda por mirar:** con los lados de Valle cambiados (el jugador 1 abajo a la derecha), en el espejo de Sergones el jugador 1 gana 15 de 19. En la orientación de siempre está igualado, así que hay algo pequeño del lado y algo del orden que, con los lados cambiados, se suman. Antes no se veía porque todas esas partidas eran la misma.
+
