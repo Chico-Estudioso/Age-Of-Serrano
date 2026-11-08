@@ -39,7 +39,7 @@ El juego tiene "Iniciar sesión con Google" en la portada, y el editor de nivele
 La aldea de cada cuenta se guarda en Firestore (gratis en el plan Spark dentro de sus límites). Hasta que se haga esto, la aldea se guarda solo en el aparato y el juego funciona igual:
 
 1. **Firestore Database → Crear base de datos**: edición **Standard**, id `(default)`, ubicación `eur3 (Europa)` o la más cercana, y **modo de producción**.
-2. **Firestore Database → Reglas**: pega el contenido de `firestore.rules` y **Publicar**. Solo dejan a cada cuenta leer y escribir su aldea (`aldeas/{uid}`). Con la CLI de Firebase también vale: `firebase deploy --only firestore:rules`.
+2. **Firestore Database → Reglas**: pega el contenido de `firestore.rules` y **Publicar**. Dejan a cada cuenta leer y escribir solo su aldea (`aldeas/{uid}`) y, para el equipo (`docs/TEAM_DESIGN.md`), al autor gestionarlo todo y a cada colaborador ver y enviar solo lo suyo. Con la CLI de Firebase también vale: `firebase deploy --only firestore:rules`. Antes de publicarlas, `npm run test:reglas` las comprueba contra el emulador (hace falta Java).
 
 El despliegue de GitHub Actions solo publica Hosting: si cambian las reglas, hay que volver a publicarlas así.
 

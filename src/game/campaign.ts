@@ -23,7 +23,17 @@ export function campaignFrom(search: string): CampaignChoice | null {
  */
 export function campaignUrl(href: string, choice: CampaignChoice | null): string {
   const url = new URL(href);
-  for (const key of ['mapa', 'tamano', 'semilla', 'ia', 'cargar', 'campana', 'mision', 'aldea']) {
+  for (const key of [
+    'mapa',
+    'tamano',
+    'semilla',
+    'ia',
+    'cargar',
+    'campana',
+    'mision',
+    'aldea',
+    'equipo',
+  ]) {
     url.searchParams.delete(key);
   }
   if (choice) {

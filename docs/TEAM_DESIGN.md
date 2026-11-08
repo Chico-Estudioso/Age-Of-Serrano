@@ -1,0 +1,61 @@
+# El equipo: colaborar en la campaña
+
+**Estado:** pedido por el autor el 2026-11-08, con sus respuestas: los colaboradores entran por invitación con su correo de Google; los permisos son voces, niveles y ver la campaña (cada uno puede tener varios); todo en el plan gratuito de Firebase (Spark).
+
+## 1. Para qué
+
+Hacer la campaña entera lleva muchas horas. El autor quiere que otras personas le ayuden: que pongan voz a las líneas de diálogo y de las cinemáticas, que hagan algunos niveles y que prueben la campaña en desarrollo. Todo desde el propio juego, sin pasarse archivos a mano.
+
+## 2. Quién es quién
+
+- **El autor** (su cuenta de Google, la de `src/auth/owner.ts`): gestiona el equipo y decide qué entra en la campaña.
+- **Un colaborador**: cualquiera que el autor invite con su correo de Google. Entra en el juego con «Iniciar sesión con Google» y le sale **Equipo** en la portada. Solo puede hacer lo que le permita el autor:
+
+| Permiso | Qué puede hacer |
+|---|---|
+| **Voces** | Ve las líneas que el autor le asigna (personaje, texto, misión y notas de cómo decirla), las graba en el navegador o sube un archivo y las envía. |
+| **Niveles** | Abre en el editor las misiones que el autor le encarga, las guarda en la nube mientras trabaja y las envía cuando acaba. |
+| **Ver la campaña** | Juega la campaña en desarrollo que publique el autor, con las voces ya aceptadas. |
+
+Nadie que no esté en el equipo ve nada. Quitar a alguien le corta el acceso al momento.
+
+## 3. Cómo se trabaja
+
+1. **Invitar** (fase 1): en **Equipo**, el autor escribe el correo de Google, un nombre y marca los permisos.
+2. **Voces** (fase 2): el autor elige una misión de su editor y asigna sus líneas (de diálogos y de cinemáticas) a colaboradores, con notas. Cada uno las graba o sube y las envía. El autor las escucha y las **acepta** (la voz se guarda en su navegador con el nombre de la línea y la misión la usa al momento, también en sus cinemáticas) o pide **repetir** con un comentario.
+3. **Niveles** (fase 3): el autor encarga una misión (un mapa de su editor, o uno nuevo) a un colaborador con notas. Este la abre en el editor, la guarda en la nube y la **envía**. El autor la prueba, la **acepta** en su editor o pide **cambios** con un comentario. El colaborador no toca la campaña: solo la misión que le toca y mientras le toca.
+4. **Campaña en desarrollo** (fase 4): el autor publica una campaña de su editor. Quien puede verla la descarga desde **Equipo** y la juega como cualquier campaña importada.
+
+## 4. Dónde se guarda: Firestore, en el plan gratuito
+
+Todo va en Firestore, la base de datos que ya usa la aldea, por su API REST con el token de la sesión (`src/cloud/firestore.ts`), sin el SDK. Firebase Storage no: desde 2024 pide el plan de pago (Blaze).
+
+| Colección | Qué guarda | Quién la cambia |
+|---|---|---|
+| `equipo/{correo}` | Nombre, permisos (`voces`, `niveles`, `ver`) y fecha de alta | El autor |
+| `voces/{id}` | Para quién, misión, dónde está la línea, personaje, texto, notas, nombre del audio (`ruta`), estado (`pendiente`, `enviada`, `aceptada`, `repetir`), comentario | El autor; el colaborador solo la envía |
+| `voces/{id}/partes/{n}` | El audio (WAV como el del editor), en trozos de hasta 900 KB | El colaborador al enviarla; el autor |
+| `niveles/{id}` | Para quién, nombre, notas, estado (`asignado`, `enviado`, `aceptado`, `cambios`), comentario y respuesta | El autor; el colaborador solo guarda y envía |
+| `niveles/{id}/partes/{n}` | El mapa (JSON), en trozos | El colaborador mientras le toca; el autor |
+| `campanas/{id}` y sus `partes` | La campaña publicada y sus misiones | El autor |
+
+**Límites de Spark** (gratis, sin tarjeta): 1 GiB guardado, 50 000 lecturas, 20 000 escrituras y 20 000 borrados al día. Un documento no pasa de 1 MiB: por eso el audio y los mapas van en trozos. Una línea de 10 s en WAV (22 050 Hz, mono, como las del editor) ocupa unos 440 KB: caben más de 2000 líneas antes de llegar al giga. Al aceptar una voz, el autor puede borrarla de la nube cuando ya no la necesite nadie.
+
+## 5. Seguridad: las reglas de Firestore
+
+Lo que decide quién puede hacer qué son las reglas (`firestore.rules`), en el servidor de Firebase; el juego solo enseña lo que cada uno puede hacer. El autor se reconoce por la huella (SHA-256) de su correo verificado, la misma que usa el juego: su correo no está en el repositorio. Cada colaborador, por su correo verificado, que es el id de su ficha en `equipo`.
+
+`npm run test:reglas` comprueba las reglas contra el emulador de Firestore (hace falta Java): el autor puede todo; cada colaborador solo lee su ficha y lo que tiene asignado, solo envía lo suyo y solo con el permiso que toca; sin correo verificado o fuera del equipo, nada.
+
+Las reglas se pegan a mano en la consola de Firebase (**Firestore Database → Reglas**) cada vez que cambian (README, "Firestore").
+
+## 6. En el propio ordenador
+
+En el servidor de desarrollo no hay Firebase: quien ejecuta el juego gestiona el equipo (como el editor) y todo se guarda en el navegador (`StoredFirestore`). Así se prueba sin tocar la nube, y los e2e no dependen de ella.
+
+## 7. Fases
+
+1. **Panel del equipo**: invitar, permisos, quitar; la vista del colaborador; las reglas de todo el equipo. Hecho.
+2. **Voces**: asignar, grabar o subir, revisar y aceptar.
+3. **Niveles**: encargar, editar en la nube, enviar y aceptar.
+4. **Campaña en desarrollo**: publicar y jugarla.

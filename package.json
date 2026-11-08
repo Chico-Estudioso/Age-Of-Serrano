@@ -20,7 +20,8 @@
     "check:size": "node tools/check-build-size.mjs",
     "icons": "node tools/make-icons.mjs",
     "art": "node tools/art/pack.ts",
-    "balance": "vitest run --config vitest.balance.config.ts"
+    "balance": "vitest run --config vitest.balance.config.ts",
+    "test:reglas": "node tools/firestore/check-rules.mjs"
   },
   "dependencies": {
     "@firebase/app": "0.16.2",

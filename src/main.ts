@@ -34,7 +34,10 @@ import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
 import { skirmishFrom, skirmishUrl } from './game/skirmish';
 import { startGame } from './game/start-game';
 import { startAccounts } from './auth/account';
-import { canEdit } from './auth/owner';
+import { canEdit, isLocalHost } from './auth/owner';
+import { type Firestore, restFirestore, StoredFirestore } from './cloud/firestore';
+import { wantsTeam } from './team/team';
+import { firestoreTeamStore } from './team/team-store';
 import { mountAccountPanel } from './ui/account-panel';
 import { CampaignMenu } from './ui/campaign-menu';
 import { SkirmishMenu } from './ui/skirmish-menu';
@@ -327,6 +330,69 @@ if (editorKind) {
   })();
 }
 resume.addEventListener('click', () => begin(() => latestId));
+
+// El equipo (docs/TEAM_DESIGN.md): el autor invita y da permisos; cada colaborador
+// ve lo suyo. En la nube (Firestore, con las reglas de firestore.rules); en el propio
+// ordenador, donde no hay Firebase, en el navegador.
+const LOCAL_TEAM_KEY = 'age-of-serrano/equipo-local';
+function teamDb(): Firestore | null {
+  const project = accounts.projectId;
+  if (accounts.account && project) return restFirestore(project, () => accounts.idToken());
+  return isLocalHost(location.hostname)
+    ? new StoredFirestore(browserStorage(), LOCAL_TEAM_KEY)
+    : null;
+}
+/** ¿Gestiona el equipo? El autor y, en su ordenador, quien ejecuta el juego. */
+const leadsTeam = (): boolean =>
+  (accounts.account?.owner ?? false) || isLocalHost(location.hostname);
+const teamButton = byId<HTMLButtonElement>('team-open');
+/** "Equipo" en la portada: para el autor y para quien esté en el equipo (una lectura al entrar). */
+async function showTeamButton(): Promise<void> {
+  if (leadsTeam()) {
+    teamButton.hidden = false;
+    return;
+  }
+  const db = teamDb();
+  const email = accounts.account?.email ?? null;
+  if (!db || !email) {
+    teamButton.hidden = true;
+    return;
+  }
+  try {
+    teamButton.hidden = (await firestoreTeamStore(db).member(email)) === null;
+  } catch {
+    teamButton.hidden = true;
+  }
+}
+void showTeamButton();
+accounts.onChange(() => void showTeamButton());
+teamButton.addEventListener('click', () => {
+  const url = new URL(campaignUrl(location.href, null));
+  url.searchParams.set('equipo', '');
+  location.assign(url.href);
+});
+if (wantsTeam(location.search)) {
+  body.classList.add('started');
+  body.dataset.scene = 'equipo';
+  void (async () => {
+    if (!accounts.account) await accounts.ready;
+    const db = teamDb();
+    if (!db) {
+      body.classList.remove('started');
+      delete body.dataset.scene;
+      history.replaceState(null, '', campaignUrl(location.href, null));
+      say('El equipo es para quien ha iniciado sesión con su cuenta de Google.');
+      return;
+    }
+    const { TeamPanel } = await import('./ui/team-panel');
+    new TeamPanel(byId('team'), {
+      store: firestoreTeamStore(db),
+      owner: leadsTeam(),
+      email: accounts.account?.email ?? null,
+      onExit: () => location.assign(campaignUrl(location.href, null)),
+    });
+  })();
+}
 
 // La aldea: solo con la sesión iniciada (y en el ordenador de quien ejecuta el juego).
 function mayVisitVillage(): boolean {

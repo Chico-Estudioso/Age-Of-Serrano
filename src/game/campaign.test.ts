@@ -55,6 +55,10 @@ describe('campaña: dirección', () => {
     expect([...alone.searchParams.keys()]).toEqual(['aldea']);
     expect(wantsVillage(new URL(campaignUrl(next.href, null)).search)).toBe(false);
   });
+
+  it('volver a la portada desde el equipo quita el panel', () => {
+    expect(new URL(campaignUrl('https://juego.test/?equipo&debug', null)).search).toBe('?debug=');
+  });
 });
 
 describe('campaña: progreso', () => {
