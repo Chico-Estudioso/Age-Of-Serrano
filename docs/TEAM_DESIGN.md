@@ -23,7 +23,7 @@ Nadie que no esté en el equipo ve nada. Quitar a alguien le corta el acceso al 
 
 1. **Invitar** (fase 1): en **Equipo**, el autor escribe el correo de Google, un nombre y marca los permisos.
 2. **Voces** (fase 2): el autor elige una misión de su editor y asigna sus líneas (de diálogos y de cinemáticas) a colaboradores, con notas. Cada uno las graba o sube y las envía. El autor las escucha y las **acepta** (la voz se guarda en su navegador con el nombre de la línea y la misión la usa al momento, también en sus cinemáticas) o pide **repetir** con un comentario.
-3. **Niveles** (fase 3): el autor encarga una misión (un mapa de su editor, o uno nuevo) a un colaborador con notas. Este la abre en el editor, la guarda en la nube y la **envía**. El autor la prueba, la **acepta** en su editor o pide **cambios** con un comentario. El colaborador no toca la campaña: solo la misión que le toca y mientras le toca.
+3. **Niveles** (fase 3): el autor encarga una misión (un mapa de su editor, o uno nuevo) a un colaborador con notas. Este la abre en el editor, la guarda en la nube y la **envía**. El autor la prueba, la **acepta** en su editor o pide **cambios** con un comentario. El colaborador no toca la campaña: solo la misión que le toca y mientras le toca. Su copia vive en su editor (como `equipo-<id>`, con Ctrl+S); en la nube solo está cuando la guarda o la envía desde **Equipo**. Con permiso de niveles, el editor se le abre aunque no sea el autor (en el ordenador; en el iPad no hay editor). Al aceptarla, si partió de un mapa del autor, lo sustituye (avisando); si era nueva, queda como un mapa más.
 4. **Campaña en desarrollo** (fase 4): el autor publica una campaña de su editor. Quien puede verla la descarga desde **Equipo** y la juega como cualquier campaña importada.
 
 ## 4. Dónde se guarda: Firestore, en el plan gratuito
@@ -57,5 +57,5 @@ En el servidor de desarrollo no hay Firebase: quien ejecuta el juego gestiona el
 
 1. **Panel del equipo**: invitar, permisos, quitar; la vista del colaborador; las reglas de todo el equipo. Hecho.
 2. **Voces**: asignar, grabar o subir, revisar y aceptar. Hecho.
-3. **Niveles**: encargar, editar en la nube, enviar y aceptar.
+3. **Niveles**: encargar, editar en la nube, enviar y aceptar. Hecho.
 4. **Campaña en desarrollo**: publicar y jugarla.

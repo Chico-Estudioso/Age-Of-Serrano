@@ -36,7 +36,7 @@ import { startGame } from './game/start-game';
 import { startAccounts } from './auth/account';
 import { canEdit, isLocalHost } from './auth/owner';
 import { type Firestore, restFirestore, StoredFirestore } from './cloud/firestore';
-import { wantsTeam } from './team/team';
+import { type Member, wantsTeam } from './team/team';
 import { firestoreTeamStore } from './team/team-store';
 import { mountAccountPanel } from './ui/account-panel';
 import { CampaignMenu } from './ui/campaign-menu';
@@ -284,9 +284,15 @@ byId('campaign-open').addEventListener('click', () => {
 // La cuenta (Google): arriba a la derecha de la portada.
 const accounts = startAccounts(browserStorage());
 mountAccountPanel(byId('account'), accounts, (text) => say(text));
-/** El editor es del autor (y de quien ejecuta el juego en su ordenador). */
+/** La ficha del equipo de quien ha entrado (null si no está o aún no se sabe). */
+let teamMember: Member | null = null;
+/**
+ * El editor es del autor (y de quien ejecuta el juego en su ordenador), y de
+ * quien tenga permiso de niveles en el equipo (para hacer las misiones que le encarguen).
+ */
 const mayEdit = (): boolean =>
-  canEdit(location.hostname, accounts.account?.owner ?? null, accounts.wasOwner);
+  canEdit(location.hostname, accounts.account?.owner ?? null, accounts.wasOwner) ||
+  (teamMember?.niveles ?? false);
 
 // Editores (el de niveles y el de campaña): solo en escritorio (con ratón) y para el autor.
 // Se cargan aparte, al abrirlos.
@@ -314,14 +320,19 @@ if (editorKind) {
   body.dataset.scene = 'editor';
   void (async () => {
     // Si no se sabe aún, se espera a saber si hay sesión.
-    if (!mayEdit()) await accounts.ready;
+    if (!mayEdit()) {
+      await accounts.ready;
+      await showTeamButton();
+    }
     if (!mayEdit()) {
       body.classList.remove('started');
       delete body.dataset.scene;
       const url = new URL(location.href);
       url.searchParams.delete('editor');
       history.replaceState(null, '', url.href);
-      say('El editor de niveles es solo para el autor: inicia sesión con su cuenta de Google.');
+      say(
+        'El editor de niveles es para el autor y para quien tenga permiso de niveles en el equipo: inicia sesión con tu cuenta de Google.',
+      );
       return;
     }
     saveEditorKind(sessionStore(), editorKind);
@@ -359,10 +370,12 @@ async function showTeamButton(): Promise<void> {
     return;
   }
   try {
-    teamButton.hidden = (await firestoreTeamStore(db).member(email)) === null;
+    teamMember = await firestoreTeamStore(db).member(email);
   } catch {
-    teamButton.hidden = true;
+    teamMember = null;
   }
+  teamButton.hidden = teamMember === null;
+  showEditorButtons();
 }
 void showTeamButton();
 accounts.onChange(() => void showTeamButton());
@@ -395,6 +408,11 @@ if (wantsTeam(location.search)) {
       email: as ?? accounts.account?.email ?? null,
       storage: browserStorage(),
       onExit: () => location.assign(campaignUrl(location.href, null)),
+      editorUrl: (() => {
+        const url = new URL(campaignUrl(location.href, null));
+        url.searchParams.set('editor', '');
+        return url.href;
+      })(),
     });
   })();
 }

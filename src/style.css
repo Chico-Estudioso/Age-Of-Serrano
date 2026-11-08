@@ -3225,6 +3225,15 @@ body.in-cinematic .top-messages {
   font: inherit;
 }
 
+.team-box textarea {
+  padding: 6px 10px;
+  border: 1px solid var(--gold-dark);
+  background: rgb(0 0 0 / 35%);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
 .team-character,
 .team-voice {
   display: flex;
