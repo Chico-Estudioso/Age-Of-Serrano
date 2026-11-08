@@ -13,6 +13,8 @@ import type { CampaignDraft } from '../editor/campaign-doc';
 import type { MapStore } from '../editor/map-store';
 import type { MediaStore } from '../game/media-store';
 import { MemberVoices, OwnerVoices } from './team-voices';
+import type { LevelStore } from '../team/levels';
+import { MemberLevels, OwnerLevels } from './team-levels';
 
 /**
  * Panel del equipo (`?equipo`, docs/TEAM_DESIGN.md). El autor ve a todo el
@@ -35,6 +37,13 @@ export interface TeamPanelOptions {
     maps: () => Promise<MapStore | null>;
     media: () => Promise<MediaStore | null>;
     drafts: () => readonly CampaignDraft[];
+  };
+  /** Los niveles (fase 3): dónde están en la nube y cómo abrir un mapa en el editor. */
+  levels?: {
+    store: LevelStore;
+    maps: () => Promise<MapStore | null>;
+    openInEditor: (map: unknown, mapId: string | null) => void;
+    desktop: boolean;
   };
 }
 
@@ -90,6 +99,7 @@ export class TeamPanel {
   private readonly body: HTMLElement;
   private members: Member[] = [];
   private ownerVoices: OwnerVoices | null = null;
+  private ownerLevels: OwnerLevels | null = null;
 
   constructor(
     root: HTMLElement,
@@ -197,6 +207,19 @@ export class TeamPanel {
       });
       this.body.append(this.ownerVoices.root);
     }
+    const levels = this.options.levels;
+    if (levels) {
+      this.ownerLevels ??= new OwnerLevels({
+        levels: levels.store,
+        maps: levels.maps,
+        openInEditor: levels.openInEditor,
+        desktop: levels.desktop,
+        members: () => this.members,
+        say: (text, problem) => this.say(text, problem),
+        now: () => (this.options.now ?? Date.now)(),
+      });
+      this.body.append(this.ownerLevels.root);
+    }
   }
 
   private memberRow(member: Member): HTMLLIElement {
@@ -241,6 +264,7 @@ export class TeamPanel {
       this.renderOwner();
       this.say(`${member.name} ya está en el equipo: ${permissionsText(member).toLowerCase()}.`);
       void this.ownerVoices?.reload();
+      void this.ownerLevels?.reload();
     } catch (error) {
       this.say(`No se ha podido invitar: ${message(error)}.`, true);
     }
@@ -260,6 +284,7 @@ export class TeamPanel {
       this.renderOwner();
       this.say(`Guardado: ${changed.name}, ${permissionsText(changed).toLowerCase()}.`);
       void this.ownerVoices?.reload();
+      void this.ownerLevels?.reload();
     } catch (error) {
       this.renderOwner();
       this.say(`No se ha podido guardar: ${message(error)}.`, true);
@@ -274,6 +299,7 @@ export class TeamPanel {
       this.renderOwner();
       this.say(`${member.name} ya no está en el equipo.`);
       void this.ownerVoices?.reload();
+      void this.ownerLevels?.reload();
     } catch (error) {
       this.say(`No se ha podido quitar: ${message(error)}.`, true);
     }
@@ -314,6 +340,19 @@ export class TeamPanel {
     if (member.voces && voices) {
       const section = new MemberVoices({
         voices: voices.store,
+        email: member.email,
+        say: (text, problem) => this.say(text, problem),
+        now: () => (this.options.now ?? Date.now)(),
+      });
+      this.body.append(section.root);
+    }
+    const levels = this.options.levels;
+    if (member.niveles && levels) {
+      const section = new MemberLevels({
+        levels: levels.store,
+        maps: levels.maps,
+        openInEditor: levels.openInEditor,
+        desktop: levels.desktop,
         email: member.email,
         say: (text, problem) => this.say(text, problem),
         now: () => (this.options.now ?? Date.now)(),

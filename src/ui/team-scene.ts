@@ -4,6 +4,8 @@ import { openIndexedDbMaps } from '../editor/map-store';
 import { openIndexedDbMedia } from '../game/media-store';
 import { firestoreTeamStore } from '../team/team-store';
 import { firestoreVoiceStore } from '../team/voice-store';
+import { firestoreLevelStore } from '../team/levels';
+import { saveEditorTest, sessionStore } from '../game/editor-test';
 import { TeamPanel } from './team-panel';
 
 /**
@@ -18,8 +20,11 @@ export function startTeam(
     email: string | null;
     storage: Pick<Storage, 'getItem'> | null;
     onExit: () => void;
+    /** La dirección del editor (para abrir un mapa en él). */
+    editorUrl: string;
   },
 ): TeamPanel {
+  const maps = () => openIndexedDbMaps().catch(() => null);
   return new TeamPanel(root, {
     store: firestoreTeamStore(options.db),
     owner: options.owner,
@@ -27,7 +32,7 @@ export function startTeam(
     onExit: options.onExit,
     voices: {
       store: firestoreVoiceStore(options.db),
-      maps: () => openIndexedDbMaps().catch(() => null),
+      maps,
       media: () => openIndexedDbMedia().catch(() => null),
       drafts: () => {
         try {
@@ -36,6 +41,18 @@ export function startTeam(
           return [];
         }
       },
+    },
+    levels: {
+      store: firestoreLevelStore(options.db),
+      maps,
+      // El editor lo abre al empezar, como al volver de probar un mapa.
+      openInEditor: (map, mapId) => {
+        const session = sessionStore();
+        if (!session) return;
+        saveEditorTest(session, { map, mapId, saved: mapId !== null });
+        location.assign(options.editorUrl);
+      },
+      desktop: window.matchMedia('(pointer: fine)').matches,
     },
   });
 }
