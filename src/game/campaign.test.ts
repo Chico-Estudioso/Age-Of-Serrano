@@ -10,6 +10,7 @@ import {
   parseProgress,
   PROGRESS_KEY,
   saveProgress,
+  teamUrl,
   villageUrl,
   wantsVillage,
 } from './campaign';
@@ -58,6 +59,11 @@ describe('campaña: dirección', () => {
 
   it('volver a la portada desde el equipo quita el panel', () => {
     expect(new URL(campaignUrl('https://juego.test/?equipo&debug', null)).search).toBe('?debug=');
+  });
+
+  it('volver al equipo desde su campaña: el panel, sin la misión', () => {
+    const url = new URL(teamUrl('https://juego.test/?campana=prueba&mision=2&debug'));
+    expect([...url.searchParams.keys()].sort()).toEqual(['debug', 'equipo']);
   });
 });
 

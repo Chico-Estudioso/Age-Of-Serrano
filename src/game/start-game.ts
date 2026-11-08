@@ -77,6 +77,7 @@ import {
   markWon,
   missionLabel,
   saveProgress,
+  teamUrl,
   villageUrl,
 } from './campaign';
 import { exportSave, parseSaveFile, saveFileName } from './save-file';
@@ -124,7 +125,8 @@ export interface StartOptions {
    * Misión de campaña: la nueva es en su mapa; la guardada, la que era. Al ganarla
    * se apunta en el progreso y se ofrece la siguiente.
    */
-  campaign?: { loaded: LoadedCampaign; index: number; test?: boolean } | null;
+  /** `test`: la que se prueba desde el editor o, con `team`, desde el panel del equipo. */
+  campaign?: { loaded: LoadedCampaign; index: number; test?: boolean; team?: boolean } | null;
   /**
    * Mapa del editor que se está probando (ya validado): la partida es en él, con la
    * IA que diga el propio mapa, y se sale de vuelta al editor.
@@ -161,8 +163,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   let briefing: Omit<MissionBriefing, 'objectives' | 'defeat'> | null = null;
   const test = load ? null : (options.test ?? null);
   const campaign = options.campaign ?? null;
-  // Probando desde el editor (un mapa o una campaña): se sale de vuelta a él.
-  const fromEditor = Boolean(test) || Boolean(campaign?.test);
+  // Probando desde el editor (un mapa o una campaña): se sale de vuelta a él. Y
+  // jugando la campaña en desarrollo del equipo, al panel del equipo.
+  const fromTeam = Boolean(campaign?.team);
+  const back = fromTeam
+    ? { label: 'Volver al equipo', url: () => teamUrl(location.href) }
+    : test || campaign?.test
+      ? { label: 'Volver al editor', url: () => editorUrl(location.href) }
+      : null;
   const campaignNode = campaign?.loaded.campaign.nodes[campaign.index] ?? null;
   if (load) {
     created = loadSavedWorld(load, rules);
@@ -494,14 +502,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       },
       objectives: () => objectiveLines(session.world.mission),
       openGuide: () => guide.open(),
-      ...(fromEditor
-        ? {
-            leave: {
-              label: 'Volver al editor',
-              run: () => location.assign(editorUrl(location.href)),
-            },
-          }
-        : {}),
+      ...(back ? { leave: { label: back.label, run: () => location.assign(back.url()) } } : {}),
     },
     saves.problem,
     volumes,
@@ -518,9 +519,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       host.dataset.paused = String(session.paused);
       sound?.resumeMusic();
     },
-    onExit: () =>
-      location.assign(fromEditor ? editorUrl(location.href) : loadUrl(location.href, null)),
-    ...(fromEditor ? { exitLabel: 'Volver al editor' } : {}),
+    onExit: () => location.assign(back ? back.url() : loadUrl(location.href, null)),
+    ...(back ? { exitLabel: back.label } : {}),
     // En una campaña: la siguiente al ganar (si la hay) y otra vez la misma al perder.
     ...(campaign
       ? {

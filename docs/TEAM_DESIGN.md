@@ -24,7 +24,7 @@ Nadie que no esté en el equipo ve nada. Quitar a alguien le corta el acceso al 
 1. **Invitar** (fase 1): en **Equipo**, el autor escribe el correo de Google, un nombre y marca los permisos.
 2. **Voces** (fase 2): el autor elige una misión de su editor y asigna sus líneas (de diálogos y de cinemáticas) a colaboradores, con notas. Cada uno las graba o sube y las envía. El autor las escucha y las **acepta** (la voz se guarda en su navegador con el nombre de la línea y la misión la usa al momento, también en sus cinemáticas) o pide **repetir** con un comentario.
 3. **Niveles** (fase 3): el autor encarga una misión (un mapa de su editor, o uno nuevo) a un colaborador con notas. Este la abre en el editor, la guarda en la nube y la **envía**. El autor la prueba, la **acepta** en su editor o pide **cambios** con un comentario. El colaborador no toca la campaña: solo la misión que le toca y mientras le toca. Su copia vive en su editor (como `equipo-<id>`, con Ctrl+S); en la nube solo está cuando la guarda o la envía desde **Equipo**. Con permiso de niveles, el editor se le abre aunque no sea el autor (en el ordenador; en el iPad no hay editor). Al aceptarla, si partió de un mapa del autor, lo sustituye (avisando); si era nueva, queda como un mapa más.
-4. **Campaña en desarrollo** (fase 4): el autor publica una campaña de su editor. Quien puede verla la descarga desde **Equipo** y la juega como cualquier campaña importada.
+4. **Campaña en desarrollo** (fase 4): el autor publica una campaña de su editor: el mismo paquete que exporta el editor (guion, mapas y las voces y retratos que usen, también las voces aceptadas del equipo). Publicar otra con el mismo nombre la sustituye. Quien puede verla la juega desde **Equipo**, desde la misión que quiera: se descarga, sus voces y retratos se guardan en su navegador y se juega como una campaña probada desde el editor, pero al salir vuelve a **Equipo**.
 
 ## 4. Dónde se guarda: Firestore, en el plan gratuito
 
@@ -37,7 +37,8 @@ Todo va en Firestore, la base de datos que ya usa la aldea, por su API REST con 
 | `voces/{id}/partes/{n}` | El audio (WAV como el del editor), en trozos de hasta 900 KB | El colaborador al enviarla; el autor |
 | `niveles/{id}` | Para quién, nombre, notas, estado (`asignado`, `enviado`, `aceptado`, `cambios`), comentario y respuesta | El autor; el colaborador solo guarda y envía |
 | `niveles/{id}/partes/{n}` | El mapa (JSON), en trozos | El colaborador mientras le toca; el autor |
-| `campanas/{id}` y sus `partes` | La campaña publicada y sus misiones | El autor |
+| `campanas/{id}` | Nombre, descripción, nombres de las misiones, tamaño y fecha | El autor |
+| `campanas/{id}/partes/{n}` | El paquete de la campaña (ZIP, como el que exporta el editor), en trozos de hasta 900 KB (hasta 64: unos 57 MB) | El autor |
 
 **Límites de Spark** (gratis, sin tarjeta): 1 GiB guardado, 50 000 lecturas, 20 000 escrituras y 20 000 borrados al día. Un documento no pasa de 1 MiB: por eso el audio y los mapas van en trozos. Una línea de 10 s en WAV (22 050 Hz, mono, como las del editor) ocupa unos 440 KB: caben más de 2000 líneas antes de llegar al giga. Al aceptar una voz, el autor puede borrarla de la nube cuando ya no la necesite nadie.
 
@@ -58,4 +59,4 @@ En el servidor de desarrollo no hay Firebase: quien ejecuta el juego gestiona el
 1. **Panel del equipo**: invitar, permisos, quitar; la vista del colaborador; las reglas de todo el equipo. Hecho.
 2. **Voces**: asignar, grabar o subir, revisar y aceptar. Hecho.
 3. **Niveles**: encargar, editar en la nube, enviar y aceptar. Hecho.
-4. **Campaña en desarrollo**: publicar y jugarla.
+4. **Campaña en desarrollo**: publicar y jugarla. Hecho.
