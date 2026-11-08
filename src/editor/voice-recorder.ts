@@ -12,6 +12,11 @@ export function recordingExtension(mimeType: string): string {
 /** La grabación en marcha (solo una a la vez), con el nombre de su línea. */
 let current: { name: string; recorder: MediaRecorder } | null = null;
 
+export interface RecordOptions {
+  /** Descargar también el original al parar (el editor sí; el equipo, no). */
+  download?: boolean;
+}
+
 /** Los botones de grabar que haya en pantalla dicen si graban o no (el panel se rehace a menudo). */
 function refresh(): void {
   for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-voice]')) {
@@ -26,10 +31,17 @@ function refresh(): void {
  * Safari), para guardar el original; `tools/voices/compress.ts` lo deja en AAC
  * para el juego (docs/EDITOR.md).
  */
-export function recordButton(name: string, recorded: (blob: Blob) => void): HTMLButtonElement {
+export function recordButton(
+  name: string,
+  recorded: (blob: Blob) => void,
+  options: RecordOptions = {},
+): HTMLButtonElement {
+  const keep = options.download ?? true;
   const b = button(current?.name === name ? '■ Parar' : '● Grabar');
   b.dataset.voice = name;
-  b.title = `Graba la línea con el micrófono, la guarda en este navegador y descarga ${name}`;
+  b.title = keep
+    ? `Graba la línea con el micrófono, la guarda en este navegador y descarga ${name}`
+    : 'Graba la línea con el micrófono (otro toque para parar)';
   if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
     b.disabled = true;
     b.title = 'Este navegador no puede grabar';
@@ -43,7 +55,7 @@ export function recordButton(name: string, recorded: (blob: Blob) => void): HTML
       refresh();
       return;
     }
-    void start(name, b, recorded);
+    void start(name, b, recorded, keep);
   });
   return b;
 }
@@ -52,6 +64,7 @@ async function start(
   name: string,
   b: HTMLButtonElement,
   recorded: (blob: Blob) => void,
+  keep: boolean,
 ): Promise<void> {
   b.disabled = true;
   try {
@@ -64,7 +77,7 @@ async function start(
       const type = recorder.mimeType || 'audio/webm';
       const blob = new Blob(chunks, { type });
       recorded(blob);
-      download(blob, `${name}.${recordingExtension(type)}`);
+      if (keep) download(blob, `${name}.${recordingExtension(type)}`);
     });
     recorder.start();
     current = { name, recorder };
