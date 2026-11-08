@@ -318,19 +318,37 @@ body:not(.started) {
 }
 
 /* Botones de la portada: empezar y, si hay partidas guardadas, continuar la última.
-   Empiezan arriba para que quepan todos (y el aviso) en el iPad en horizontal. */
+   Empiezan arriba para que quepan todos (y el aviso) en el iPad en horizontal. Si aun
+   así no caben (una pantalla baja con todos los botones del autor), se desplazan. */
 .start-menu {
+  --start-top: max(8.5rem, 30dvh);
+
   position: fixed;
   left: 50%;
-  top: max(8.5rem, 30%);
+  top: var(--start-top);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
   align-items: center;
+  max-height: calc(100dvh - var(--start-top) - 12px);
+  overflow-y: auto;
   padding: 26px 34px 14px;
   background:
     url('./ui/theme/grain.svg'), linear-gradient(170deg, rgb(40 31 22 / 88%), rgb(16 12 9 / 92%));
+}
+
+.start-menu > * {
+  flex-shrink: 0;
+}
+
+/* En una pantalla baja (un portátil de 720 px), más arriba y más juntos. */
+@media (max-height: 800px) {
+  .start-menu {
+    --start-top: max(7.5rem, 21dvh);
+
+    gap: 0.6rem;
+  }
 }
 
 .start {
