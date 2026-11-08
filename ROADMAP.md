@@ -159,6 +159,14 @@ Pedido del autor el 2026-11-06:
 
 - [x] Ajustar a los Querberos, que se quedaban en el 39 % de victorias entre razas: Cosecha de almas pasa a 4 de oro a 7 casillas (antes, 3 a 5)
 
+Pedido del autor el 2026-11-08: trabajo en equipo para la campaña (`docs/TEAM_DESIGN.md`), todo en el plan gratuito de Firebase:
+
+- [x] Equipo (1/4): panel de administrador en **Equipo**: invitar por correo de Google, nombre y permisos (voces, niveles y ver la campaña), cambiarlos y quitar; cada colaborador ve con qué ayuda. Reglas de Firestore para todo el equipo, probadas con el emulador (`npm run test:reglas`)
+- [ ] Equipo (2/4): voces: el autor asigna líneas de diálogos y cinemáticas, el colaborador las graba o sube, el autor las escucha y las acepta (entran en la misión) o pide repetir
+- [ ] Equipo (3/4): niveles: el autor encarga una misión, el colaborador la hace en el editor y la envía, el autor la acepta o pide cambios
+- [ ] Equipo (4/4): campaña en desarrollo: el autor la publica y quien puede verla la juega con las voces aceptadas
+- [ ] El jugador 1 (arriba a la izquierda en Valle) gana el 63 % de las partidas decididas entre razas: buscar el sesgo y arreglarlo
+
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
 - [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos
@@ -201,6 +209,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Terreno nuevo en Safari: los caminos y las orillas se ven con el paso suave, las matas y las piedrecitas no parpadean al mover la cámara, el borde de la niebla sigue siendo un degradado y una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Interfaz medieval en Safari: marcos, textura de los paneles, letras Cinzel (también sin conexión) y el brillo de "Toca para empezar" sin tirones
 - [ ] Arriba en la partida (misión de ejemplo): el diálogo del narrador y el aviso "Explora el valle" no se tapan, en horizontal al lado y en vertical uno debajo del otro; sin nada elegido, la botonera enseña el escudo y "Elige una unidad o un edificio para darle órdenes"
+- [ ] Equipo en el iPad: el panel se usa bien con el dedo y el teclado, y a un colaborador invitado le sale **Equipo** al iniciar sesión
 - [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
 - [ ] Centro urbano con el dedo: el fantasma se pega al asentamiento abandonado al acercarlo, y las ruinas se distinguen bien al zoom inicial
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige

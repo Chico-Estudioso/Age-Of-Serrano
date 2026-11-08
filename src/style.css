@@ -61,7 +61,8 @@
 .village-bar,
 .village-notice,
 .village-hint,
-.village-side {
+.village-side,
+.team-box {
   border: 2px solid var(--gold-dark);
   border-image: var(--frame);
   border-radius: 0;
@@ -87,7 +88,8 @@
 .editor-mission button,
 .editor-timeline-head button,
 .editor-event button,
-.village button {
+.village button,
+.team-box button {
   border: 2px solid var(--gold-dark);
   border-image: var(--metal);
   border-radius: 0;
@@ -316,19 +318,37 @@ body:not(.started) {
 }
 
 /* Botones de la portada: empezar y, si hay partidas guardadas, continuar la última.
-   Empiezan arriba para que quepan todos (y el aviso) en el iPad en horizontal. */
+   Empiezan arriba para que quepan todos (y el aviso) en el iPad en horizontal. Si aun
+   así no caben (una pantalla baja con todos los botones del autor), se desplazan. */
 .start-menu {
+  --start-top: max(8.5rem, 30dvh);
+
   position: fixed;
   left: 50%;
-  top: max(8.5rem, 30%);
+  top: var(--start-top);
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
   align-items: center;
+  max-height: calc(100dvh - var(--start-top) - 12px);
+  overflow-y: auto;
   padding: 26px 34px 14px;
   background:
     url('./ui/theme/grain.svg'), linear-gradient(170deg, rgb(40 31 22 / 88%), rgb(16 12 9 / 92%));
+}
+
+.start-menu > * {
+  flex-shrink: 0;
+}
+
+/* En una pantalla baja (un portátil de 720 px), más arriba y más juntos. */
+@media (max-height: 800px) {
+  .start-menu {
+    --start-top: max(7.5rem, 21dvh);
+
+    gap: 0.6rem;
+  }
 }
 
 .start {
@@ -3011,5 +3031,151 @@ body.in-cinematic .top-messages {
     width: auto;
     max-height: 48vh;
     bottom: calc(max(env(safe-area-inset-bottom), 12px) + 56px);
+  }
+}
+
+/* Equipo (src/ui/team-panel.ts): un panel centrado que se desplaza si no cabe. */
+.team {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: max(env(safe-area-inset-top), 12px) max(env(safe-area-inset-right), 12px)
+    max(env(safe-area-inset-bottom), 12px) max(env(safe-area-inset-left), 12px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.team[hidden],
+.team [hidden] {
+  display: none;
+}
+
+.team-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(760px, 100%);
+  padding: 18px 20px;
+}
+
+.team-box h2,
+.team-box h3 {
+  margin: 0;
+  font-family: var(--display);
+  color: var(--gold-light);
+}
+
+.team-box p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.team-box button {
+  min-height: 44px;
+  padding: 6px 14px;
+}
+
+.team-box input[type='email'],
+.team-box input[type='text'] {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--gold-dark);
+  background: rgb(0 0 0 / 35%);
+  color: var(--ink);
+  font: inherit;
+}
+
+.team-invite {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+}
+
+.team-fields {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 8px;
+}
+
+.team-permissions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.team-permission {
+  display: flex;
+  flex: 1 1 200px;
+  gap: 8px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.team-permission input {
+  width: 22px;
+  height: 22px;
+  margin: 2px 0 0;
+}
+
+.team-permission-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.team-permission-text small,
+.team-who small,
+.team-help {
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.team-list ul,
+.team-can {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-member {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+}
+
+.team-member .team-permissions {
+  grid-column: 1 / -1;
+}
+
+.team-who {
+  display: flex;
+  flex-direction: column;
+}
+
+.team-status:empty {
+  display: none;
+}
+
+.team-problem {
+  color: var(--danger);
+}
+
+.team-exit {
+  align-self: flex-start;
+  font-family: var(--display);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .team-fields {
+    grid-template-columns: 1fr;
   }
 }

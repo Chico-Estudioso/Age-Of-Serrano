@@ -1,0 +1,293 @@
+import {
+  type Member,
+  memberProblem,
+  normalizeEmail,
+  type Permission,
+  PERMISSIONS,
+  permissionsText,
+  sortMembers,
+} from '../team/team';
+import type { TeamStore } from '../team/team-store';
+
+/**
+ * Panel del equipo (`?equipo`, docs/TEAM_DESIGN.md). El autor ve a todo el
+ * equipo: invita por correo de Google, cambia permisos y saca a quien quiera.
+ * Un colaborador ve lo suyo: con qué ayuda y, en las fases siguientes, lo que
+ * tiene asignado.
+ */
+export interface TeamPanelOptions {
+  store: TeamStore;
+  /** El autor gestiona el equipo; los demás ven su ficha. */
+  owner: boolean;
+  /** Correo de la cuenta con la que se ha entrado (null en el propio ordenador sin sesión). */
+  email: string | null;
+  onExit: () => void;
+  /** La hora, para la fecha de alta (ms desde 1970). */
+  now?: () => number;
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function button(text: string, className?: string): HTMLButtonElement {
+  const b = el('button', className, text);
+  b.type = 'button';
+  return b;
+}
+
+/** Una casilla con su nombre y, debajo, lo que permite. */
+function permissionBox(id: Permission, checked: boolean, owner: string): HTMLLabelElement {
+  const info = PERMISSIONS.find((p) => p.id === id)!;
+  const label = el('label', 'team-permission');
+  const box = el('input');
+  box.type = 'checkbox';
+  box.checked = checked;
+  box.dataset.permission = id;
+  box.setAttribute('aria-label', `${info.name} (${owner})`);
+  const text = el('span', 'team-permission-text');
+  text.append(el('b', undefined, info.name), el('small', undefined, info.help));
+  label.append(box, text);
+  return label;
+}
+
+function readPermissions(root: HTMLElement): Record<Permission, boolean> {
+  const out = { voces: false, niveles: false, ver: false };
+  for (const box of root.querySelectorAll<HTMLInputElement>('input[data-permission]')) {
+    out[box.dataset.permission as Permission] = box.checked;
+  }
+  return out;
+}
+
+export class TeamPanel {
+  private readonly box: HTMLElement;
+  private readonly status: HTMLElement;
+  private readonly body: HTMLElement;
+  private members: Member[] = [];
+
+  constructor(
+    root: HTMLElement,
+    private readonly options: TeamPanelOptions,
+  ) {
+    root.hidden = false;
+    root.replaceChildren();
+    this.box = el('section', 'team-box');
+    this.box.setAttribute('aria-labelledby', 'team-title');
+    const title = el('h2', undefined, 'Equipo');
+    title.id = 'team-title';
+    this.status = el('p', 'team-status');
+    this.status.setAttribute('role', 'status');
+    this.body = el('div', 'team-body');
+    const exit = button('Volver a la portada', 'team-exit');
+    exit.addEventListener('click', () => options.onExit());
+    this.box.append(title, this.body, this.status, exit);
+    root.append(this.box);
+    void this.load();
+  }
+
+  private say(text: string, problem = false): void {
+    this.status.textContent = text;
+    this.status.classList.toggle('team-problem', problem);
+  }
+
+  private async load(): Promise<void> {
+    this.body.replaceChildren(el('p', undefined, 'Cargando el equipo…'));
+    try {
+      if (this.options.owner) {
+        this.members = sortMembers(await this.options.store.members());
+        this.renderOwner();
+      } else {
+        const email = this.options.email;
+        const member = email ? await this.options.store.member(email) : null;
+        this.renderMember(member);
+      }
+    } catch (error) {
+      this.body.replaceChildren();
+      this.say(`No se puede leer el equipo: ${message(error)}.`, true);
+    }
+  }
+
+  /** Lo que ve el autor: invitar y la lista del equipo. */
+  private renderOwner(): void {
+    const intro = el(
+      'p',
+      'team-intro',
+      'Invita a quien te ayude con la campaña. Entra con su cuenta de Google y solo puede ' +
+        'hacer lo que le permitas aquí. Puedes cambiarlo o sacarlo cuando quieras.',
+    );
+
+    const form = el('form', 'team-invite');
+    form.setAttribute('aria-label', 'Invitar');
+    const email = el('input');
+    email.type = 'email';
+    email.autocomplete = 'off';
+    email.placeholder = 'nombre@gmail.com';
+    email.setAttribute('aria-label', 'Correo de Google');
+    const name = el('input');
+    name.type = 'text';
+    name.maxLength = 60;
+    name.placeholder = 'Nombre';
+    name.setAttribute('aria-label', 'Nombre');
+    const fields = el('div', 'team-fields');
+    fields.append(email, name);
+    const permissions = el('div', 'team-permissions');
+    permissions.append(...PERMISSIONS.map((p) => permissionBox(p.id, p.id === 'voces', 'nuevo')));
+    const invite = button('Invitar');
+    invite.type = 'submit';
+    form.append(el('h3', undefined, 'Invitar'), fields, permissions, invite);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void this.invite(email.value, name.value, readPermissions(permissions));
+    });
+
+    const how = el(
+      'p',
+      'team-help',
+      'Cómo entran: pásales la dirección del juego. Al iniciar sesión con Google con el ' +
+        'correo que pongas aquí, les sale «Equipo» en la portada con lo que pueden hacer.',
+    );
+
+    const list = el('section', 'team-list');
+    list.setAttribute('aria-label', 'En el equipo');
+    list.append(el('h3', undefined, `En el equipo (${this.members.length})`));
+    if (this.members.length === 0) {
+      list.append(el('p', 'team-empty', 'Aún no hay nadie en el equipo.'));
+    }
+    const ul = el('ul');
+    for (const member of this.members) ul.append(this.memberRow(member));
+    list.append(ul);
+
+    this.body.replaceChildren(intro, form, how, list);
+  }
+
+  private memberRow(member: Member): HTMLLIElement {
+    const li = el('li', 'team-member');
+    li.dataset.email = member.email;
+    const who = el('div', 'team-who');
+    who.append(el('b', undefined, member.name), el('small', undefined, member.email));
+    const permissions = el('div', 'team-permissions');
+    permissions.append(...PERMISSIONS.map((p) => permissionBox(p.id, member[p.id], member.name)));
+    permissions.addEventListener('change', () => {
+      void this.update(member, readPermissions(permissions));
+    });
+    const remove = button('Quitar', 'team-remove');
+    remove.setAttribute('aria-label', `Quitar a ${member.name}`);
+    remove.addEventListener('click', () => void this.remove(member));
+    li.append(who, permissions, remove);
+    return li;
+  }
+
+  private async invite(
+    emailText: string,
+    nameText: string,
+    permissions: Record<Permission, boolean>,
+  ): Promise<void> {
+    const input = { email: emailText, name: nameText, ...permissions };
+    const problem = memberProblem(input, this.members);
+    if (problem) {
+      this.say(problem, true);
+      return;
+    }
+    const member: Member = {
+      email: normalizeEmail(emailText)!,
+      name: nameText.trim(),
+      ...permissions,
+      joined: (this.options.now ?? Date.now)(),
+    };
+    try {
+      await this.options.store.save(member);
+      this.members = sortMembers([...this.members, member]);
+      this.renderOwner();
+      this.say(`${member.name} ya está en el equipo: ${permissionsText(member).toLowerCase()}.`);
+    } catch (error) {
+      this.say(`No se ha podido invitar: ${message(error)}.`, true);
+    }
+  }
+
+  private async update(member: Member, permissions: Record<Permission, boolean>): Promise<void> {
+    const problem = memberProblem({ ...member, ...permissions }, this.members, member.email);
+    if (problem) {
+      this.say(problem, true);
+      this.renderOwner();
+      return;
+    }
+    const changed: Member = { ...member, ...permissions };
+    try {
+      await this.options.store.save(changed);
+      this.members = this.members.map((m) => (m.email === member.email ? changed : m));
+      this.renderOwner();
+      this.say(`Guardado: ${changed.name}, ${permissionsText(changed).toLowerCase()}.`);
+    } catch (error) {
+      this.renderOwner();
+      this.say(`No se ha podido guardar: ${message(error)}.`, true);
+    }
+  }
+
+  private async remove(member: Member): Promise<void> {
+    if (!confirm(`¿Quitar a ${member.name} (${member.email}) del equipo?`)) return;
+    try {
+      await this.options.store.remove(member.email);
+      this.members = this.members.filter((m) => m.email !== member.email);
+      this.renderOwner();
+      this.say(`${member.name} ya no está en el equipo.`);
+    } catch (error) {
+      this.say(`No se ha podido quitar: ${message(error)}.`, true);
+    }
+  }
+
+  /** Lo que ve un colaborador: con qué ayuda. */
+  private renderMember(member: Member | null): void {
+    if (!member) {
+      const email = this.options.email ?? 'sin sesión';
+      this.body.replaceChildren(
+        el(
+          'p',
+          'team-intro',
+          `Tu cuenta (${email}) no está en el equipo. Pide al autor que te invite con este correo.`,
+        ),
+      );
+      return;
+    }
+    const intro = el(
+      'p',
+      'team-intro',
+      `Hola, ${member.name}. Ayudas con: ${permissionsText(member).toLowerCase()}.`,
+    );
+    const list = el('ul', 'team-can');
+    list.setAttribute('aria-label', 'Lo que puedes hacer');
+    for (const p of PERMISSIONS.filter((x) => member[x.id])) {
+      const li = el('li');
+      li.append(el('b', undefined, p.name), el('span', undefined, ` · ${memberHelp(p.id)}`));
+      list.append(li);
+    }
+    const soon = el(
+      'p',
+      'team-help',
+      'Lo que te asigne el autor aparecerá aquí, en esta misma pantalla.',
+    );
+    this.body.replaceChildren(intro, list, soon);
+  }
+}
+
+/** Lo que puede hacer un colaborador con cada permiso, dicho para él. */
+function memberHelp(id: Permission): string {
+  switch (id) {
+    case 'voces':
+      return 'grabar o subir las líneas que te asigne el autor';
+    case 'niveles':
+      return 'hacer en el editor las misiones que te asigne y enviárselas';
+    case 'ver':
+      return 'jugar la campaña en desarrollo';
+  }
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
