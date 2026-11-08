@@ -164,7 +164,7 @@ Pedido del autor el 2026-11-08: trabajo en equipo para la campaña (`docs/TEAM_D
 - [x] Equipo (1/4): panel de administrador en **Equipo**: invitar por correo de Google, nombre y permisos (voces, niveles y ver la campaña), cambiarlos y quitar; cada colaborador ve con qué ayuda. Reglas de Firestore para todo el equipo, probadas con el emulador (`npm run test:reglas`)
 - [x] Equipo (2/4): voces: el autor pide las líneas de diálogos y cinemáticas de una misión por personaje, el colaborador las graba o sube, el autor las escucha y las acepta (entran en la misión) o pide repetir
 - [x] Equipo (3/4): niveles: el autor encarga una misión (nueva o de un mapa suyo) con notas, el colaborador la abre en su editor, la hace, la guarda en la nube y la envía con un mensaje; el autor la prueba en su editor y la acepta (queda en su editor) o pide cambios
-- [ ] Equipo (4/4): campaña en desarrollo: el autor la publica y quien puede verla la juega con las voces aceptadas
+- [x] Equipo (4/4): campaña en desarrollo: el autor publica una campaña de su editor (con sus voces, también las aceptadas del equipo) y quien puede verla la juega desde **Equipo**, desde la misión que quiera, y vuelve a **Equipo** al salir
 - [ ] El jugador 1 (arriba a la izquierda en Valle) gana el 63 % de las partidas decididas entre razas: buscar el sesgo y arreglarlo
 
 ## Fase 10: Endurecimiento para 1.0
@@ -211,6 +211,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Arriba en la partida (misión de ejemplo): el diálogo del narrador y el aviso "Explora el valle" no se tapan, en horizontal al lado y en vertical uno debajo del otro; sin nada elegido, la botonera enseña el escudo y "Elige una unidad o un edificio para darle órdenes"
 - [ ] Equipo en el iPad: el panel se usa bien con el dedo y el teclado, y a un colaborador invitado le sale **Equipo** al iniciar sesión
 - [ ] Voces del equipo en el iPad: un colaborador graba una línea con el micrófono del iPad (Safari pide permiso), la escucha y la envía; el autor la oye en el ordenador y suena en la misión
+- [ ] Campaña del equipo en el iPad: quien puede verla pulsa **Jugar** en **Equipo → La campaña**, la misión empieza con sus voces y **Volver al equipo** vuelve al panel
 - [ ] Niveles del equipo en el iPad: a un colaborador con permiso de niveles, en **Equipo → Tus niveles**, el iPad le dice que el editor es de escritorio y le enseña sus misiones y lo que pide el autor
 - [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
 - [ ] Centro urbano con el dedo: el fantasma se pega al asentamiento abandonado al acercarlo, y las ruinas se distinguen bien al zoom inicial

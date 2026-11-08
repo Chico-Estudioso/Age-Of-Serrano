@@ -87,6 +87,11 @@ describe('probar un mapa del editor', () => {
       campaign: { id: 'mia' },
       maps: { uno: { name: 'Uno' } },
     });
+    // La del equipo dice de dónde viene (para volver al panel); lo demás no se cuela.
+    saveCampaignTest(storage, { campaign: {}, maps: {}, origin: 'equipo' });
+    expect(readCampaignTest(storage)?.origin).toBe('equipo');
+    storage.setItem('age-of-serrano:probar-campana', '{"campaign":{},"maps":{},"origin":"otro"}');
+    expect(readCampaignTest(storage)).toEqual({ campaign: {}, maps: {} });
     clearCampaignTest(storage);
     expect(readCampaignTest(storage)).toBeNull();
     storage.setItem('age-of-serrano:probar-campana', '{"campaign":{},"maps":[]}');

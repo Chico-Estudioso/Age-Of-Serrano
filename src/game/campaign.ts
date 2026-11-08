@@ -43,6 +43,14 @@ export function campaignUrl(href: string, choice: CampaignChoice | null): string
   return url.href;
 }
 
+/** La dirección del panel del equipo (`?equipo`), al volver de jugar la campaña en desarrollo. */
+export function teamUrl(href: string): string {
+  const url = new URL(campaignUrl(href, null));
+  url.searchParams.delete('editor');
+  url.searchParams.set('equipo', '');
+  return url.href;
+}
+
 /** ¿Pide la dirección la aldea (`?aldea`)? */
 export function wantsVillage(search: string): boolean {
   return new URLSearchParams(search).has('aldea');

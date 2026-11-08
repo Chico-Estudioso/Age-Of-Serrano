@@ -5,7 +5,9 @@ import { openIndexedDbMedia } from '../game/media-store';
 import { firestoreTeamStore } from '../team/team-store';
 import { firestoreVoiceStore } from '../team/voice-store';
 import { firestoreLevelStore } from '../team/levels';
-import { saveEditorTest, sessionStore } from '../game/editor-test';
+import { firestoreCampaignStore } from '../team/campaigns';
+import { saveCampaignTest, saveEditorTest, sessionStore } from '../game/editor-test';
+import { campaignUrl } from '../game/campaign';
 import { TeamPanel } from './team-panel';
 
 /**
@@ -25,6 +27,14 @@ export function startTeam(
   },
 ): TeamPanel {
   const maps = () => openIndexedDbMaps().catch(() => null);
+  const media = () => openIndexedDbMedia().catch(() => null);
+  const drafts = () => {
+    try {
+      return parseDrafts(options.storage?.getItem(DRAFTS_KEY) ?? null);
+    } catch {
+      return [];
+    }
+  };
   return new TeamPanel(root, {
     store: firestoreTeamStore(options.db),
     owner: options.owner,
@@ -33,14 +43,8 @@ export function startTeam(
     voices: {
       store: firestoreVoiceStore(options.db),
       maps,
-      media: () => openIndexedDbMedia().catch(() => null),
-      drafts: () => {
-        try {
-          return parseDrafts(options.storage?.getItem(DRAFTS_KEY) ?? null);
-        } catch {
-          return [];
-        }
-      },
+      media,
+      drafts,
     },
     levels: {
       store: firestoreLevelStore(options.db),
@@ -53,6 +57,34 @@ export function startTeam(
         location.assign(options.editorUrl);
       },
       desktop: window.matchMedia('(pointer: fine)').matches,
+    },
+    campaigns: {
+      store: firestoreCampaignStore(options.db),
+      maps,
+      media,
+      drafts,
+      // Como el editor al exportar: la del navegador o, si no, la del juego.
+      find: async (path) => {
+        const blob = await (await media())?.get(path);
+        if (blob) return new Uint8Array(await blob.arrayBuffer());
+        const response = await fetch(path).catch(() => null);
+        return response?.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+      },
+      // Se juega como una campaña probada desde el editor, pero vuelve aquí.
+      play: (test, id, index) => {
+        const session = sessionStore();
+        if (!session) {
+          alert('Este navegador no deja jugar la campaña desde aquí.');
+          return;
+        }
+        try {
+          saveCampaignTest(session, { ...test, origin: 'equipo' });
+        } catch {
+          alert('La campaña no cabe en la sesión del navegador.');
+          return;
+        }
+        location.assign(campaignUrl(location.href, { campaign: id, index }));
+      },
     },
   });
 }

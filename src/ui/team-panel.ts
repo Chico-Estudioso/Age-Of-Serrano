@@ -15,12 +15,15 @@ import type { MediaStore } from '../game/media-store';
 import { MemberVoices, OwnerVoices } from './team-voices';
 import type { LevelStore } from '../team/levels';
 import { MemberLevels, OwnerLevels } from './team-levels';
+import type { CampaignStore } from '../team/campaigns';
+import type { CampaignTest } from '../game/editor-test';
+import { MemberCampaign, OwnerCampaign } from './team-campaign';
 
 /**
  * Panel del equipo (`?equipo`, docs/TEAM_DESIGN.md). El autor ve a todo el
  * equipo: invita por correo de Google, cambia permisos y saca a quien quiera.
- * Un colaborador ve lo suyo: con qué ayuda y, en las fases siguientes, lo que
- * tiene asignado.
+ * Un colaborador ve lo suyo: con qué ayuda, lo que tiene asignado (voces y
+ * niveles) y, si puede verla, la campaña en desarrollo.
  */
 export interface TeamPanelOptions {
   store: TeamStore;
@@ -44,6 +47,15 @@ export interface TeamPanelOptions {
     maps: () => Promise<MapStore | null>;
     openInEditor: (map: unknown, mapId: string | null) => void;
     desktop: boolean;
+  };
+  /** La campaña en desarrollo (fase 4): dónde se publica y cómo se juega. */
+  campaigns?: {
+    store: CampaignStore;
+    maps: () => Promise<MapStore | null>;
+    media: () => Promise<MediaStore | null>;
+    drafts: () => readonly CampaignDraft[];
+    find: (path: string) => Promise<Uint8Array | null>;
+    play: (test: CampaignTest, id: string, index: number) => void;
   };
 }
 
@@ -100,6 +112,7 @@ export class TeamPanel {
   private members: Member[] = [];
   private ownerVoices: OwnerVoices | null = null;
   private ownerLevels: OwnerLevels | null = null;
+  private ownerCampaign: OwnerCampaign | null = null;
 
   constructor(
     root: HTMLElement,
@@ -219,6 +232,20 @@ export class TeamPanel {
         now: () => (this.options.now ?? Date.now)(),
       });
       this.body.append(this.ownerLevels.root);
+    }
+    const campaigns = this.options.campaigns;
+    if (campaigns) {
+      this.ownerCampaign ??= new OwnerCampaign({
+        campaigns: campaigns.store,
+        maps: campaigns.maps,
+        media: campaigns.media,
+        drafts: campaigns.drafts,
+        find: campaigns.find,
+        play: campaigns.play,
+        say: (text, problem) => this.say(text, problem),
+        now: () => (this.options.now ?? Date.now)(),
+      });
+      this.body.append(this.ownerCampaign.root);
     }
   }
 
@@ -354,6 +381,17 @@ export class TeamPanel {
         openInEditor: levels.openInEditor,
         desktop: levels.desktop,
         email: member.email,
+        say: (text, problem) => this.say(text, problem),
+        now: () => (this.options.now ?? Date.now)(),
+      });
+      this.body.append(section.root);
+    }
+    const campaigns = this.options.campaigns;
+    if (member.ver && campaigns) {
+      const section = new MemberCampaign({
+        campaigns: campaigns.store,
+        media: campaigns.media,
+        play: campaigns.play,
         say: (text, problem) => this.say(text, problem),
         now: () => (this.options.now ?? Date.now)(),
       });

@@ -132,6 +132,8 @@ export function editorUrl(href: string, kind: EditorKind = readEditorKind(sessio
 export interface CampaignTest {
   campaign: unknown;
   maps: Record<string, unknown>;
+  /** De dónde viene: del editor (sin decirlo) o del panel del equipo (la campaña en desarrollo). */
+  origin?: 'equipo';
 }
 
 const CAMPAIGN_KEY = 'age-of-serrano:probar-campana';
@@ -151,7 +153,11 @@ export function readCampaignTest(storage: TestStorage | null): CampaignTest | nu
   if (typeof data !== 'object' || data === null) return null;
   const test = data as Partial<CampaignTest>;
   if (typeof test.maps !== 'object' || test.maps === null || Array.isArray(test.maps)) return null;
-  return { campaign: test.campaign, maps: test.maps };
+  return {
+    campaign: test.campaign,
+    maps: test.maps,
+    ...(test.origin === 'equipo' ? { origin: 'equipo' as const } : {}),
+  };
 }
 
 export function clearCampaignTest(storage: TestStorage): void {
