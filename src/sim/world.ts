@@ -70,6 +70,11 @@ export interface Player {
   bonuses?: TechEffect[];
   /** Tropas que entrena cambiadas por un personaje del respeto (tropa → personaje). */
   swaps?: Record<string, string>;
+  /**
+   * En qué tick de su ciclo piensa la IA: sale de la semilla de la partida (src/sim/ai.ts).
+   * Las partidas guardadas antes no lo tienen: piensan según su id, como entonces.
+   */
+  aiPhase?: number;
 }
 
 /**
@@ -356,6 +361,20 @@ export interface WorldOptions {
   script?: ScriptSetup | null;
 }
 
+/**
+ * La fase en que piensa la IA de un jugador (0 a 9999), mezclando la semilla y
+ * su id, sin gastar del azar de la partida. Con una fase fija por id, las
+ * partidas IA contra IA eran casi la misma con cualquier semilla y un detalle
+ * de orden decidía quién ganaba; así cada semilla es una partida distinta.
+ */
+export function aiPhaseFor(seed: number, player: number): number {
+  let h = Math.imul(seed ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(player + 1, 0xc2b2ae35);
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x27d4eb2f);
+  h ^= h >>> 13;
+  return (h >>> 0) % 10000;
+}
+
 export function createWorld(options: WorldOptions, rules: Rules): World {
   const world: World = {
     tick: 0,
@@ -368,6 +387,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
       ai: p.ai ?? null,
       race: p.race ?? rules.races?.[0]?.id ?? '',
       side: p.side ?? p.id,
+      aiPhase: p.aiPhase ?? aiPhaseFor(options.seed, p.id),
     })),
     units: [],
     buildings: [],

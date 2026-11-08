@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { SIM_TICKS_PER_SECOND } from './constants';
-import { nextFloat, nextInt } from './rng';
+import { nextFloat, nextInt, seedRng } from './rng';
 import type { Rules } from './rules';
 import { flatMap } from './terrain';
 import { hashWorld } from './snapshot';
-import { type Command, createWorld, spawnUnit, step, type World } from './world';
+import { aiPhaseFor, type Command, createWorld, spawnUnit, step, type World } from './world';
 
 const RULES: Rules = {
   units: { soldado: { id: 'soldado', speed: 1, sight: 5, radius: 0.3, domain: 'land' } },
@@ -48,6 +48,21 @@ function randomCommands(world: World): Command[] {
 }
 
 describe('simulación', () => {
+  it('la fase en que piensa la IA sale de la semilla y del jugador, sin gastar del azar', () => {
+    expect(aiPhaseFor(1, 1)).toBe(aiPhaseFor(1, 1));
+    const phases = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => aiPhaseFor(seed, 1) % 30));
+    expect(phases.size).toBeGreaterThan(4);
+    expect(aiPhaseFor(1, 1)).not.toBe(aiPhaseFor(1, 2));
+    for (const seed of [0, 1, 2 ** 31 - 1, -5]) {
+      const phase = aiPhaseFor(seed, 3);
+      expect(Number.isInteger(phase) && phase >= 0 && phase < 10000).toBe(true);
+    }
+    const world = newWorld(7);
+    expect(world.players.map((p) => p.aiPhase)).toEqual([aiPhaseFor(7, 1), aiPhaseFor(7, 2)]);
+    // El azar de la partida sigue sin tocar.
+    expect(world.rng).toEqual(seedRng(7));
+  });
+
   it('crea las unidades iniciales con ids consecutivos', () => {
     const world = newWorld();
     expect(world.units.map((u) => u.id)).toEqual([1, 2]);

@@ -142,8 +142,10 @@ export function aiCommands(world: World, rules: Rules): Command[] {
   for (const player of world.players) {
     if (!player.ai || isDefeated(world, rules, player.id)) continue;
     const settings = SETTINGS[player.ai];
-    // Cada jugador piensa en un tick distinto: no todos a la vez.
-    if ((world.tick + player.id * 7) % settings.period !== 0) continue;
+    // Cada jugador piensa en su fase, que sale de la semilla (en las partidas
+    // guardadas antes, de su id): no todos a la vez ni siempre en el mismo orden.
+    const phase = player.aiPhase ?? player.id * 7;
+    if ((world.tick + phase) % settings.period !== 0) continue;
     out.push(...think(world, rules, player, settings));
   }
   return out;
