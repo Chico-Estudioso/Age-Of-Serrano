@@ -6,6 +6,7 @@ import { cinematicItems, type CinematicTools } from './cinematic-panel';
 import { characterItems, dialogItems } from './dialog-panel';
 import { type ForcesTools, playerItems } from './players-panel';
 import { triggerSummary } from './trigger-doc';
+import { applyTemplate, MISSION_TEMPLATES, type TemplateId } from './mission-templates';
 import { triggerItems, variableItems } from './trigger-panel';
 import {
   addDefeat,
@@ -102,6 +103,9 @@ export class MissionPanel {
   readonly root = element('aside', 'editor-mission');
   /** Qué secciones están abiertas (se mantienen al rehacer el panel). */
   private readonly open = new Set(['jugadores', 'objetivos']);
+  /** La plantilla elegida y lo que dijo la última puesta (se mantienen al rehacer el panel). */
+  private template: TemplateId = MISSION_TEMPLATES[0]!.id;
+  private templateNote = '';
   private readonly form: PanelForm = {
     current: () => this.callbacks.current(),
     media: () => this.callbacks.media(),
@@ -141,6 +145,7 @@ export class MissionPanel {
     const scroll = this.root.scrollTop;
     this.root.replaceChildren(
       this.section('mapa', 'Mapa', this.info(doc)),
+      this.section('plantilla', 'Plantilla de misión', this.templates()),
       this.section(
         'jugadores',
         `Bandos y jugadores (${doc.players.length})`,
@@ -195,6 +200,64 @@ export class MissionPanel {
     if (!details) return;
     details.open = true;
     details.scrollIntoView({ block: 'start' });
+  }
+
+  /**
+   * Las plantillas de misión (src/editor/mission-templates.ts): elegir una y
+   * ponerla en el mapa. Se deshace con Ctrl+Z, como todo.
+   */
+  private templates(): HTMLElement[] {
+    const intro = element('p', 'editor-note');
+    intro.textContent =
+      'Pone en el mapa lo de un tipo de misión, ya enlazado: regiones, objetivos, derrota y ' +
+      'triggers. Cambia los objetivos y la derrota por los suyos (Ctrl+Z lo deshace). ' +
+      'Recetas y más ideas: docs/GUIA_CAMPANA.md.';
+    const line = element('div', 'editor-line');
+    const pick = select(
+      MISSION_TEMPLATES.map((t) => [t.id, t.name]),
+      this.template,
+    );
+    pick.dataset.key = 'plantilla';
+    pick.setAttribute('aria-label', 'Plantilla de misión');
+    const help = element('p', 'editor-note');
+    const describe = () => {
+      help.textContent = MISSION_TEMPLATES.find((t) => t.id === pick.value)?.help ?? '';
+    };
+    describe();
+    pick.addEventListener('change', () => {
+      this.template = pick.value as TemplateId;
+      describe();
+    });
+    const put = button('Poner la plantilla');
+    put.dataset.key = 'plantilla-poner';
+    put.addEventListener('click', () => {
+      const current = this.form.current();
+      if (
+        current.objectives.length + current.defeat.length > 0 &&
+        !confirm(
+          'La plantilla cambia los objetivos y la derrota de este mapa por los suyos. ¿Seguir?',
+        )
+      ) {
+        return;
+      }
+      const result = applyTemplate(current, this.template);
+      if ('problem' in result) {
+        this.templateNote = result.problem;
+        this.form.update((d) => d);
+        return;
+      }
+      this.templateNote = `Puesta: ${result.summary} Las regiones se ven en el mapa en amarillo: si no están donde quieres, dibuja otras y cámbialas en los objetivos y los triggers.`;
+      this.openSections('regiones', 'objetivos', 'triggers');
+      this.form.update(() => result.doc);
+    });
+    line.append(pick, put);
+    const out: HTMLElement[] = [intro, line, help];
+    if (this.templateNote) {
+      const note = element('p', 'editor-note');
+      note.textContent = this.templateNote;
+      out.push(note);
+    }
+    return out;
   }
 
   private section(id: string, title: string, body: HTMLElement[]): HTMLElement {

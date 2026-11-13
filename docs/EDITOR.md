@@ -126,9 +126,21 @@ Lo que no cabe donde cae (fuera del mapa, en agua o roca, encima de otra cosa) n
 
 ## Jugadores y misión
 
-El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con cinco apartados (cada uno se abre y se cierra pulsando en su título):
+El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con sus apartados (cada uno se abre y se cierra pulsando en su título):
 
 - **Mapa:** la descripción, el autor y si hay niebla de guerra.
+- **Plantilla de misión:** pone en el mapa lo de un tipo de misión, ya enlazado: regiones, variables, objetivos, derrota y triggers. Se elige el tipo (debajo dice qué hace) y **Poner la plantilla**:
+
+  | Plantilla | Qué pone |
+  |---|---|
+  | Defensa por oleadas | Regiones Base y Entrada, la variable `oleada`, resistir 15 minutos, una oleada cada 90 segundos de la Entrada a la Base y la grande en la quinta |
+  | Escolta | Tu héroe (el que tengas o uno de tu raza), regiones Salida, Emboscada y Destino, llegar con él al Destino, perder si muere y una emboscada a mitad |
+  | Rescate | Región Prisión; al llegar, seis prisioneros se unen a ti y aparece el objetivo escondido de acabar con el enemigo |
+  | Traición | Un aliado de la IA (si no hay, uno nuevo) que en el minuto 10 se pasa al enemigo con sus edificios |
+  | Contrarreloj | Destruir su centro urbano con límite de 20 minutos y avisos a los 15 y a los 19 |
+  | Huida | Tu héroe, la región Paso en la esquina más lejos de las dos bases, llegar con él y perseguidores cada minuto por detrás |
+
+  Las regiones salen según dónde estén tu base y la del enemigo; si no están donde quieres, dibuja otras y cámbialas en los objetivos y los triggers. Si falta el enemigo (o el aliado de la traición), lo crea con la IA normal. Los objetivos y la derrota del mapa se cambian por los de la plantilla (lo pregunta); lo demás se añade. Los avisos son **Mensajes**: cámbialos por **Diálogos** con voz cuando la misión ya funcione. **Ctrl+Z** lo deshace todo de una vez. Más ideas y cómo combinarlas: [`docs/GUIA_CAMPANA.md`](GUIA_CAMPANA.md).
 - **Bandos y jugadores:** hasta ocho jugadores, agrupados por **bando** (cada bando en su caja; el tuyo dice "el tuyo"). Los del mismo bando son aliados: no se atacan, ven lo mismo, pasan por sus puertas y ganan juntos al acabar con todos los de los otros bandos. De cada jugador:
   - su **color** y su **nombre**;
   - **Lo lleva:** el primero eres tú (quien juega la misión); a los demás, la **IA fácil, normal o difícil**, o nadie (se queda quieto);

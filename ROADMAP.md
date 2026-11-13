@@ -172,7 +172,7 @@ Pedido del autor el 2026-11-13: orientar la campaña como las de los RTS clásic
 
 - [x] Guía de diseño de campaña (`docs/GUIA_CAMPANA.md`): la historia en actos, el ritmo, la ficha de cada misión, cuántas cinemáticas y cuándo, y una receta por tipo de misión (construir y conquistar, defensa por oleadas, solo héroes, escolta, rescate, traición, contrarreloj, huida, economía, con agua) con lo que hay que pulsar en el editor
 - [x] Empezar una misión en una edad más avanzada: en el editor, **Bandos y jugadores → Empieza en**, con las edades de antes ya pasadas (formato de mapa v9, `age` en cada jugador)
-- [ ] Plantillas de misión en el editor (defensa, escolta, rescate, traición, contrarreloj, huida) con sus regiones, objetivos y triggers ya puestos
+- [x] Plantillas de misión en el editor (**Jugadores y misión → Plantilla de misión**): defensa por oleadas, escolta, rescate, traición, contrarreloj y huida, con sus regiones (según dónde estén las bases), objetivos, derrota y triggers ya puestos
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista

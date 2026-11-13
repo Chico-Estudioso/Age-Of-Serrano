@@ -311,6 +311,34 @@ test.describe('editor de niveles', () => {
     await expect(editor).toHaveAttribute('data-objects', 'unidades:5,edificios:0,recursos:0');
   });
 
+  test('plantilla de misión: defensa por oleadas, con sus regiones, objetivo y triggers', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.getByText('Plantilla de misión', { exact: true }).click();
+    await panel.getByLabel('Plantilla de misión').selectOption({ label: 'Defensa por oleadas' });
+    await expect(panel.getByText('Aguanta 15 minutos', { exact: false })).toBeVisible();
+    await panel.getByRole('button', { name: 'Poner la plantilla' }).click();
+    await expect(editor).toHaveAttribute(
+      'data-mission',
+      'jugadores:2,regiones:2,objetivos:1,derrota:0',
+    );
+    await expect(panel.getByText('Puesta: Defensa por oleadas', { exact: false })).toBeVisible();
+    await expect(panel.getByText('Triggers (2)')).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('El mapa está bien.');
+    // Se deshace de una vez.
+    await page.keyboard.press('Control+z');
+    await expect(editor).toHaveAttribute(
+      'data-mission',
+      'jugadores:2,regiones:0,objetivos:0,derrota:0',
+    );
+  });
+
   test('deshacer y rehacer, guardar y abrir, exportar e importar', async ({ page }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
     await page.goto('/?editor');

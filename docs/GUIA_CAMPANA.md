@@ -66,6 +66,8 @@ Cada misión cuenta su parte de la historia con tres momentos, todos con trigger
 
 Combinando objetivos, derrotas y triggers salen estos tipos (y más). En cada receta, "Jugadores" es el apartado **Bandos y jugadores** del panel **"Jugadores y misión"**, y las regiones se dibujan con la herramienta **Región** (R).
 
+**Atajo:** la defensa por oleadas, la escolta, el rescate, la traición, el contrarreloj y la huida tienen **plantilla**: en **Jugadores y misión → Plantilla de misión**, se elige y **Poner la plantilla** monta lo de su receta en el mapa abierto (regiones según dónde estén las bases, objetivos, derrota y triggers). Después se cambia lo que haga falta: mover las regiones, los números, los mensajes por diálogos ([`docs/EDITOR.md`](EDITOR.md), "Jugadores y misión").
+
 ### Construir y conquistar
 
 La clásica: dos bases y gana quien acaba con el otro. Es la que trae el Editor de campaña al hacer una misión nueva.
@@ -170,7 +172,6 @@ No hay un evento "al destruir un edificio". Para que algo pase al caer un edific
   4. Dura más o menos lo que dice la ficha.
   5. El aviso de abajo del editor no dice ningún problema.
 
-## 7. Lo que falta y viene
+## 7. Lo que falta
 
-- **Plantillas de misión en el editor:** defensa, escolta, rescate, traición, contrarreloj y huida con sus regiones, objetivos y triggers ya puestos, para cambiar solo lo que haga falta. En camino.
 - No hay (de momento) caminos que se bifurquen en la campaña ni objetos que recoger y llevar (reliquias).
