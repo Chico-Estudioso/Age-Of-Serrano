@@ -1,0 +1,176 @@
+# Guía para diseñar la campaña
+
+Cómo pensar y montar una campaña larga, al estilo de las campañas de los RTS clásicos (Age of Mythology, Warcraft III): una historia en actos, misiones distintas entre sí, cinemáticas que cuentan la historia y héroes que vuelven. Todo lo de aquí se hace con el editor tal como está; cada receta dice qué pulsar. Qué hace cada pieza con detalle: [`docs/EDITOR.md`](EDITOR.md) y [`docs/MAP_FORMAT.md`](MAP_FORMAT.md); las cinemáticas paso a paso: [`docs/CINEMATICAS.md`](CINEMATICAS.md).
+
+## 1. La historia antes que los mapas
+
+Antes de abrir el editor, en un papel o un documento:
+
+1. **Una frase de toda la campaña.** Quién es el protagonista, qué quiere y quién se lo impide. Ejemplo: "Los Sergones llegan al valle y tienen que unir a las aldeas antes de que los Querberos despierten al demonio del volcán".
+2. **Un enemigo principal** con cara y nombre (un héroe enemigo, un retrato, una voz). Que aparezca pronto, aunque no se le pueda vencer hasta el final.
+3. **Dos o tres héroes propios** que vuelvan misión tras misión. Al jugador le importan porque los conoce.
+4. **Tres actos** de 6 a 10 misiones cada uno:
+   - **Acto 1, el planteamiento:** el mundo, los héroes y el enemigo. Misiones que enseñan a jugar (construir, recoger, entrenar).
+   - **Acto 2, la complicación:** aparecen las otras razas, aliados que pueden traicionar, el enemigo gana terreno.
+   - **Acto 3, el desenlace:** misiones grandes, varios enemigos a la vez y la batalla final.
+5. **Un giro por acto:** una traición, un aliado inesperado, un lugar que cae. Es lo que se recuerda.
+
+La campaña puede tener hasta 40 misiones. Una de 20 a 30 es una campaña larga y completa.
+
+## 2. El ritmo: que no se repitan
+
+Lo que más cansa en una campaña es hacer lo mismo dos veces seguidas. Reglas sencillas:
+
+- **Nunca dos misiones del mismo tipo seguidas** (ver los tipos en el apartado 5). Detrás de una grande de construir base, una corta de héroes, de defensa o de escolta.
+- **Cada misión trae algo nuevo:** una tropa, una raza enemiga, un héroe, una mecánica (agua, aliados, límite de tiempo) o un sitio nuevo del mundo.
+- **Duración variada:** misiones cortas de 10 a 15 minutos entre las largas de 30 a 40.
+- **La aldea, de respiro:** marca **"Aldea al ganarla"** en la última misión de cada acto (y, si quieres, en alguna del medio). Quien juega mejora su aldea antes de seguir ([`docs/VILLAGE_DESIGN.md`](VILLAGE_DESIGN.md)).
+- **Dificultad en escalera:** IA fácil al principio, normal a mitad del acto 1, difícil en las del final de cada acto. Mejor subir la dificultad con lo que hay en el mapa (más enemigos, menos recursos, más prisa) que solo con la IA.
+
+## 3. La ficha de cada misión
+
+Antes de hacer una misión, rellena su ficha. Si se la encargas a alguien del equipo (**Equipo → Niveles → Encargar un nivel**), pega la ficha en las notas: es todo lo que necesita saber.
+
+```
+Misión 7: El vado de los lobos
+Acto 2 · Tipo: escolta · Duración: unos 15 minutos
+Antes: (qué ha pasado en la misión anterior, en una frase)
+Objetivo: lleva al héroe herido al otro lado del río.
+Giro: a mitad, los Lohloboh del bosque atacan por sorpresa.
+Lo nuevo: primera vez contra los Lohloboh.
+Jugadores: tú (Sergones, sin base, 10 tropas y el héroe); Lohloboh (IA normal, campamentos en el bosque).
+Se pierde si: muere el héroe.
+Cinemáticas: entrada (llegan al vado), giro (aullidos en el bosque), final (cruzan el río).
+Diálogos: el héroe y su escudero (3 o 4 líneas en total).
+Después: (cómo enlaza con la siguiente, en una frase)
+```
+
+## 4. Las cinemáticas: cuántas y cuándo
+
+Cada misión cuenta su parte de la historia con tres momentos, todos con triggers en su mapa ([`docs/CINEMATICAS.md`](CINEMATICAS.md), "Paso 5"):
+
+| Momento | Cuánto | Trigger |
+|---|---|---|
+| **Entrada** | 30 a 60 segundos: dónde estamos, qué pasa, qué hay que hacer | Cuando: **Al empezar** → Haz: **Cinemática** |
+| **El giro** | 10 a 20 segundos, solo si la misión tiene giro | Cuando: **Al entrar en una región**, **Al morir una unidad** o **Al llegar a un tiempo** → Haz: **Cinemática** |
+| **Final** | 20 a 40 segundos: cómo acaba y qué viene | Cuando: **Al acabar la partida** (Victoria) → Haz: **Cinemática** |
+
+- **Mientras se juega, diálogos y no cinemáticas.** Un diálogo (Haz: **Diálogo**) sale con retrato y voz sin parar la partida. Úsalos para avisos de la historia ("¡Están cruzando el río!") y para que los héroes hablen entre ellos.
+- **Cinemáticas cortas:** mejor tres de 20 segundos que una de un minuto. Si hay mucho que contar, que lo cuente un diálogo durante la partida.
+- **La primera y la última misión de cada acto**, con cinemáticas más largas; las del medio, solo entrada y final.
+- **Las tropas del mapa como actores:** en el Editor de campaña, **"🎬 Cinemática con lo que se ve"** hace una con la cámara de ahora y las tropas que se ven.
+- **Las voces, al final:** se escriben primero las líneas (subtítulos) y, cuando la misión ya funciona, se piden por personaje en **Equipo → Voces**.
+
+## 5. Tipos de misión y cómo montar cada uno
+
+Combinando objetivos, derrotas y triggers salen estos tipos (y más). En cada receta, "Jugadores" es el apartado **Bandos y jugadores** del panel **"Jugadores y misión"**, y las regiones se dibujan con la herramienta **Región** (R).
+
+### Construir y conquistar
+
+La clásica: dos bases y gana quien acaba con el otro. Es la que trae el Editor de campaña al hacer una misión nueva.
+
+- **Objetivos:** **Derrotar a un jugador** (el enemigo) o **Destruir un tipo** (su centro urbano, si basta con eso).
+- **Para variarla:** dos enemigos en el mismo bando, un aliado tuyo (**+ Jugador en el bando 1**, con IA normal), más o menos recursos al empezar, o el enemigo con base ya grande y tú sin nada.
+
+### Defensa por oleadas
+
+Aguantar unos minutos mientras llegan ataques cada vez más fuertes.
+
+- **Regiones:** "Entrada" (por donde llegan) y "Base" (lo que defiendes).
+- **Variables:** `oleada`, empezando en 0.
+- **Objetivo:** **Resistir** hasta el minuto 15.
+- **Trigger "Oleada"** (sin **Solo una vez**): Cuando **Al llegar a un tiempo**, cada 90 segundos → Haz: **Crear unidades** (enemigo, 4 soldados en Entrada), **Mandar unidades** (enemigo, de Entrada a Base, atacando), **Cambiar una variable** (`oleada` +1), **Mensaje** ("¡Otra oleada!").
+- **Trigger "La grande"**: Cuando **Al cumplirse una variable** (`oleada` = 5) → Haz: **Diálogo** (el jefe enemigo amenaza), **Crear unidades** (el héroe enemigo y 10 tropas), **Mandar unidades**.
+- **Para variarla:** dos entradas (dos triggers, cada uno con su región), oleadas por agua con barcos, o que paren al destruir su campamento: en el trigger "Oleada", Si: **Cuántas unidades hay** (del enemigo, de ese edificio) mayor que 0. Al destruirlo, no salen más.
+
+### Solo héroes, sin base
+
+Un grupo pequeño, sin centro urbano ni aldeanos, que avanza por el mapa.
+
+- **Jugadores:** tú empiezas solo con los héroes y unas pocas tropas (**Empieza con**), sin edificios.
+- **Derrota:** **Perder un tipo**, el héroe principal.
+- **Objetivo:** **Llegar a una región** con el héroe ("La cueva del brujo").
+- **Triggers:** emboscadas por el camino (Cuando **Al entrar en una región** tu héroe → **Crear unidades** enemigas cerca y **Mandar unidades** atacando) y refuerzos al llegar a sitios clave (Cuando **Al entrar en una región** → **Crear unidades** tuyas + **Diálogo**).
+
+### Escolta
+
+Llevar a alguien débil (una caravana, un aldeano importante, un héroe herido) de un sitio a otro.
+
+- **Objetivo:** **Llegar a una región** con ese tipo de unidad.
+- **Derrota:** **Perder un tipo**, el mismo.
+- **Triggers:** ataques a lo largo del camino, cada uno con su región (Cuando **Al entrar en una región** → **Crear unidades** + **Mandar unidades** contra la región por donde pasa).
+- **Truco:** que lo que se escolta sea un tipo del que solo tengas uno y no puedas entrenar (un héroe, o una tropa de otra raza), para que no valga con llevar cualquiera.
+
+### Rescate
+
+Liberar a prisioneros que se unen al jugador.
+
+- **Mapa:** una región "Prisión" (con una empalizada o unas casas alrededor, de decoración) y guardias enemigos cerca.
+- **Trigger "Liberados"**: Cuando **Al entrar en una región** (tú, en Prisión) → Haz: **Crear unidades** (tuyas, en Prisión: los prisioneros), **Diálogo** (dan las gracias), **Enseñar un objetivo** (uno escondido: "Ahora, destruye la fortaleza").
+- Los prisioneros aparecen al llegar, y no antes: puestos desde el principio, los guardias los atacarían (no hay jugadores neutrales).
+- **Para variarla:** tres prisiones en distintos sitios (un trigger y un objetivo secundario por cada una), o prisioneros de una tropa que aún no puedes entrenar.
+
+### Traición
+
+Un aliado que, a mitad de misión, se pasa al enemigo.
+
+- **Jugadores:** un aliado en tu bando (IA normal) y el enemigo en el suyo, con su base y tropas.
+- **Trigger "La traición"**: Cuando **Al llegar a un tiempo** (minuto 12) o **Al acabar un edificio** (cuando construyas algo concreto) → Haz: **Cinemática** o **Diálogo** (el aliado se descubre), **Cambiar de bando** (del aliado al enemigo, con sus edificios), **Enseñar un objetivo** (escondido: "Destruye el centro urbano del traidor").
+- Lo contrario también vale: un enemigo que se une a ti (Cambiar de bando del enemigo a ti).
+
+### Contrarreloj
+
+Hacer algo antes de que se acabe el tiempo.
+
+- **Derrota:** **Límite de tiempo** (por ejemplo, 20 minutos).
+- **Objetivo:** **Destruir un tipo** (el templo enemigo antes de que acabe el ritual) o **Llegar a una región**.
+- **Triggers de aviso:** Cuando **Al llegar a un tiempo** (minuto 15) → **Mensaje** ("¡Quedan 5 minutos!"); y otro al 19 con un **Diálogo** de urgencia.
+
+### Huida
+
+Escapar con lo que se pueda mientras el enemigo persigue.
+
+- **Jugadores:** tú sin base, con tropas y el héroe; el enemigo con un ejército grande detrás.
+- **Objetivo:** **Llegar a una región** ("El paso de la montaña") con el héroe.
+- **Derrota:** **Perder un tipo**, el héroe.
+- **Trigger "Persecución"** (sin Solo una vez): Cuando **Al llegar a un tiempo**, cada 60 segundos → **Crear unidades** enemigas en una región detrás de ti y **Mandar unidades** atacando hacia donde vas.
+
+### Economía y construcción
+
+Para el principio de la campaña (enseñar a jugar) o para misiones tranquilas entre dos grandes.
+
+- **Objetivos:** **Reunir un recurso** (500 de oro), **Construir** (un cuartel, tres casas), y uno secundario.
+- **Triggers:** un **Diálogo** al acabar cada edificio importante (Cuando **Al acabar un edificio**) que explique para qué sirve.
+- **Para variarla:** con un ataque pequeño a mitad (Cuando **Al llegar a un tiempo** → Crear y Mandar unidades) para que no sea solo recoger.
+
+### Con agua
+
+Islas, ríos o una costa: barcos para transportar, pescar y atacar.
+
+- **Mapa:** agua navegable entre las bases ([`docs/EDITOR.md`](EDITOR.md), "Pinceles").
+- **Objetivos:** **Destruir un tipo** (los muelles enemigos) o llegar a una isla.
+- **Para variarla:** oleadas que llegan por mar, o la base enemiga solo alcanzable en barco.
+
+### Misiones con varios objetivos a la vez
+
+Las misiones grandes del final de cada acto quedan mejor con dos o tres objetivos: uno principal, uno secundario y uno escondido que aparece con el giro. Por ejemplo: "Destruye las torres del brujo" (principal), "Salva la aldea del río" (secundario) y, al llegar a su isla, "Mata al brujo" (escondido, con una cinemática y un **Diálogo** al enseñarlo).
+
+No hay un evento "al destruir un edificio". Para que algo pase al caer un edificio: Cuando **Al llegar a un tiempo**, cada 5 segundos, Si: **Cuántas unidades hay** (de su dueño, de ese tipo) menor que las que había → Haz lo que sea. Con **Solo una vez** marcado, salta la primera vez que se cumple.
+
+## 6. Cómo trabajar en equipo
+
+- **Tú escribes la historia y las fichas;** los mapas se pueden repartir. En **Equipo → Niveles → Encargar un nivel**, la ficha va en las notas y se parte de una **misión nueva** (ya trae lo básico) o de un mapa tuyo empezado.
+- **Las voces, por personaje:** cuando la misión ya funciona, **Equipo → Voces** con la misión elegida; a cada actor, sus líneas.
+- **Probarla todos:** **Equipo → Campaña en desarrollo → Publicar**. Quien tiene "ver la campaña" la juega y te cuenta qué le ha parecido.
+- **Antes de dar por buena una misión**, con **"▶ Probar"**:
+  1. Se puede ganar y se puede perder (prueba las dos).
+  2. Las cinemáticas de entrada y final salen, y la del giro solo una vez.
+  3. Los objetivos escondidos aparecen cuando toca.
+  4. Dura más o menos lo que dice la ficha.
+  5. El aviso de abajo del editor no dice ningún problema.
+
+## 7. Lo que falta y viene
+
+- **Empezar una misión en una edad más avanzada** (con sus tropas y edificios): para las misiones del final, sin tener que avanzar de edad cada vez. En camino.
+- **Plantillas de misión en el editor:** defensa, escolta, rescate, traición, contrarreloj y huida con sus regiones, objetivos y triggers ya puestos, para cambiar solo lo que haga falta. En camino.
+- No hay (de momento) caminos que se bifurquen en la campaña ni objetos que recoger y llevar (reliquias).

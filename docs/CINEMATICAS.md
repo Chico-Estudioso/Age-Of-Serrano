@@ -2,7 +2,7 @@
 
 Una **cinemática** es una escena con la partida parada. La cámara se mueve sola, los personajes andan y se animan, alguien habla (con subtítulo y, si la hay, su voz) y hay fundidos, sonidos y música. En la partida sale con franjas negras arriba y abajo, sin la interfaz, y **un toque la salta** ("Toca para saltar").
 
-Se hacen en el **editor de niveles** (en el ordenador), dentro del mapa de la misión. Esta guía va paso a paso con un ejemplo. La referencia corta de cada botón está en [`docs/EDITOR.md`](EDITOR.md#cinemáticas) y el formato del archivo, en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#cinemáticas).
+Cuántas poner en cada misión y cuándo: [`docs/GUIA_CAMPANA.md`](GUIA_CAMPANA.md), "Las cinemáticas". Se hacen en el **editor de niveles** (en el ordenador), dentro del mapa de la misión. Esta guía va paso a paso con un ejemplo. La referencia corta de cada botón está en [`docs/EDITOR.md`](EDITOR.md#cinemáticas) y el formato del archivo, en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#cinemáticas).
 
 ## Antes de empezar: el guion
 

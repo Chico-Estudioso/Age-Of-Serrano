@@ -256,7 +256,7 @@ Para ver si funcionan, **"▶ Probar"**: los triggers saltan en la partida igual
 
 ## Campañas
 
-Una **campaña** son tus misiones en orden: en el juego, cada una se abre al ganar la anterior (formato en `docs/MAP_FORMAT.md`, "Campañas"). Se hacen en Archivo → **Campañas…**, que va por pasos numerados (y, arriba, **"¿Cómo se hace una campaña?"** lo resume):
+Una **campaña** son tus misiones en orden: en el juego, cada una se abre al ganar la anterior (formato en `docs/MAP_FORMAT.md`, "Campañas"). Cómo pensarla (actos, ritmo, cinemáticas) y recetas para cada tipo de misión (defensa, escolta, rescate, traición…): [`docs/GUIA_CAMPANA.md`](GUIA_CAMPANA.md). Se hacen en Archivo → **Campañas…**, que va por pasos numerados (y, arriba, **"¿Cómo se hace una campaña?"** lo resume):
 
 1. **Elige la campaña.** **Nueva campaña** empieza una; si hay varias, se elige en la lista con cuál trabajar. **Importar paquete…** trae una exportada.
 2. **Sus datos:** **Nombre**, **Autor** y **Descripción**, que es lo que enseña el menú de campaña del juego.
