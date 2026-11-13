@@ -43,6 +43,7 @@ describe('jugadores del editor', () => {
       ai: null,
       race: 'sergones',
       side: 3,
+      age: null,
     });
     for (let k = 0; k < 10; k++) map = addPlayer(map);
     expect(map.players).toHaveLength(MAX_PLAYERS);
@@ -64,6 +65,7 @@ describe('jugadores del editor', () => {
       ai: 'dificil',
       race: 'lohloboh',
       side: 2,
+      age: null,
     });
     map = setStartingResource(map, 2, 'oro', 750.4);
     map = setStartingResource(map, 2, 'madera', 0);
@@ -72,6 +74,8 @@ describe('jugadores del editor', () => {
     map = setStartingResource(map, 2, 'madera', null);
     // Sin ninguno propio, ni siquiera queda la clave: empieza con lo de siempre.
     expect(map.players[1]).not.toHaveProperty('resources');
+    map = updatePlayer(map, 2, { age: 'etapa-serrana' });
+    expect(map.players[1]?.age).toBe('etapa-serrana');
     expect(parseMap(map)).toEqual(map);
   });
 

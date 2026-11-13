@@ -9,7 +9,7 @@ import {
 import type { MissionState } from '../sim/mission';
 import { copyCinematic, MAX_SPAWN, type ScriptSetup } from '../sim/triggers';
 import { isPassable, type MapState } from '../sim/terrain';
-import type { WorldOptions } from '../sim/world';
+import type { PlayerSetup, WorldOptions } from '../sim/world';
 import { AUDIO } from './audio';
 import { type Catalog, CATALOG, rulesFrom } from './catalog';
 import { CharacterSchema, CHARACTERS } from './characters';
@@ -20,7 +20,7 @@ import { TEAMS } from './teams';
 z.config(z.locales.es());
 
 export const MAP_FORMAT = 'age-of-serrano/mapa';
-export const MAP_VERSION = 8;
+export const MAP_VERSION = 9;
 
 /** Migraciones del formato de mapa: MAP_MIGRATIONS[n] convierte de n a n + 1. */
 export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
@@ -44,6 +44,13 @@ export const MAP_MIGRATIONS: Readonly<Record<number, Migration>> = {
     ...doc,
     players: (Array.isArray(doc.players) ? doc.players : []).map((p: unknown) =>
       typeof p === 'object' && p !== null ? { ...p, side: (p as { id?: unknown }).id } : p,
+    ),
+  }),
+  // v9: edad de inicio de cada jugador. En los mapas de antes todos empezaban en la primera.
+  8: (doc) => ({
+    ...doc,
+    players: (Array.isArray(doc.players) ? doc.players : []).map((p: unknown) =>
+      typeof p === 'object' && p !== null ? { ...p, age: null } : p,
     ),
   }),
   // v8: actores que hacen de una tropa del mapa. Los de antes eran solo de la cinemática.
@@ -77,6 +84,11 @@ const PlayerSchema = z.object({
   race: z.string().min(1),
   /** Su bando (1 a 8): los del mismo bando son aliados. */
   side: z.number().int().min(1).max(8),
+  /**
+   * La edad en la que empieza (id de src/data/ages.json), con las de antes ya
+   * pasadas; null, la primera. Para las misiones del final de una campaña.
+   */
+  age: z.string().min(1).nullable().default(null),
 });
 
 /** Zona rectangular con nombre: casillas enteras desde (x, y). */
@@ -561,6 +573,9 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
     if (!catalog.races.some((r) => r.id === p.race)) {
       problems.push(`Jugador ${p.id}: raza desconocida "${p.race}"`);
     }
+    if (p.age !== null && !catalog.ages.some((a) => a.id === p.age)) {
+      problems.push(`Jugador ${p.id}: edad desconocida "${p.age}"`);
+    }
     for (const id of Object.keys(p.resources ?? {})) {
       if (!catalog.resources.some((r) => r.id === id)) {
         problems.push(`Jugador ${p.id}: recurso desconocido "${id}"`);
@@ -968,11 +983,29 @@ export function toMapState(map: MapFile): MapState {
 }
 
 /** Opciones para crear el mundo de la simulación a partir del mapa. */
+/**
+ * Las edades que ya ha pasado quien empieza en `age` (en orden, sin la primera,
+ * que no se investiga): son tecnologías, como al avanzar en la partida.
+ */
+export function startingAges(age: string | null, catalog: Catalog = CATALOG): string[] {
+  const index = age === null ? 0 : catalog.ages.findIndex((a) => a.id === age);
+  return catalog.ages.slice(1, Math.max(index, 0) + 1).map((a) => a.id);
+}
+
+/** Un jugador del mapa tal como lo crea la simulación: su edad de inicio, en tecnologías. */
+export function playerSetup(
+  p: MapFile['players'][number],
+  catalog: Catalog = CATALOG,
+): PlayerSetup {
+  const { age, ...rest } = p;
+  return { ...rest, techs: startingAges(age, catalog) };
+}
+
 export function mapToWorldOptions(map: MapFile, seed: number): WorldOptions {
   return {
     seed,
     map: toMapState(map),
-    players: map.players.map((p) => ({ ...p })),
+    players: map.players.map((p) => playerSetup(p)),
     units: map.units.map((u) => ({ ...u })),
     buildings: map.buildings.map((b) => ({ ...b })),
     nodes: map.nodes.map((n) => ({ ...n })),

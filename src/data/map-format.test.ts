@@ -8,7 +8,9 @@ import {
   mapToWorldOptions,
   missionOf,
   parseMap,
+  startingAges,
 } from './map-format';
+import { currentAge } from '../sim/techs';
 import prueba from './maps/prueba.json';
 
 function smallMap(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -651,6 +653,32 @@ describe('cinemáticas (versión 5)', () => {
     expect(world.players.map((p) => p.side)).toEqual([1, 2, 1]);
     const bad = [{ ...players[0], side: 9 }, players[1]];
     expect(() => parseMap(missionMap({ players: bad }))).toThrow(MapError);
+  });
+
+  it('edad de inicio (versión 9): los mapas de antes empiezan en la primera; cada jugador, en la suya', () => {
+    const old = parseMap(missionMap({ version: 8 }));
+    expect(old.players.map((p) => p.age)).toEqual([null, null]);
+    expect(startingAges(null)).toEqual([]);
+    expect(startingAges('pasado-profundo')).toEqual([]);
+    expect(startingAges('etapa-serrana')).toEqual(['nueva-era', 'etapa-serrana']);
+    const players = [
+      { id: 1, name: 'Jugador', team: 'azul', race: 'sergones', side: 1, age: 'etapa-serrana' },
+      { id: 2, name: 'Rival', team: 'rojo', race: 'lohloboh', side: 2, age: 'futuro-arcano' },
+    ];
+    const map = parseMap(missionMap({ players }));
+    const rules = rulesFrom(CATALOG);
+    const world = createWorld(mapToWorldOptions(map, 1), rules);
+    expect(world.players.map((p) => currentAge(world, rules, p.id))).toEqual([
+      'etapa-serrana',
+      'futuro-arcano',
+    ]);
+    // La edad no pasa al mundo: allí son tecnologías, como al avanzar en la partida.
+    expect(world.players[0]).not.toHaveProperty('age');
+    expect(world.players[0]!.techs).toEqual(['nueva-era', 'etapa-serrana']);
+    const bad = [{ ...players[0], age: 'edad-de-hielo' }, players[1]];
+    expect(() => parseMap(missionMap({ players: bad }))).toThrow(
+      'Jugador 1: edad desconocida "edad-de-hielo"',
+    );
   });
 
   const cinematic = (events: unknown[], actors: unknown[] = []) => ({

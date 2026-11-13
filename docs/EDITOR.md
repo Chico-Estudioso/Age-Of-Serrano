@@ -133,6 +133,7 @@ El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con cin
   - su **color** y su **nombre**;
   - **Lo lleva:** el primero eres tú (quien juega la misión); a los demás, la **IA fácil, normal o difícil**, o nadie (se queda quieto);
   - su **raza** (Sergones, Lohloboh, Querberos o Sevix: dice qué tropas entrena) y su **bando** (para pasarlo a otro);
+  - **Empieza en:** la edad en la que empieza la misión, con las de antes ya pasadas (lo normal, la primera). Para las misiones del final de una campaña, sin tener que avanzar de edad cada vez;
   - con cuánto de cada recurso empieza (vacío es lo normal);
   - **Empieza con:** sus unidades y edificios del mapa, agrupados por tipo ("Soldado × 6"). Pulsar una ficha lleva la cámara a ese grupo; **+** pone más de ese tipo y **✕** quita todas las de ese tipo. **+ Poner tropas o edificios** elige la herramienta Poner con ese jugador de dueño: se elige qué y **Cuántas** a la izquierda y se toca el mapa (con más de una, salen en formación alrededor del ratón; las que no caben no se ponen).
   - **+ Jugador en el bando N** añade un aliado en ese bando; **Añadir jugador**, uno en un bando nuevo (enemigo de todos). **Quitar jugador** quita también sus unidades y edificios (pregunta antes si tiene algo).
