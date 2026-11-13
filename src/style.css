@@ -3183,6 +3183,32 @@ body.in-cinematic .top-messages {
   color: var(--danger);
 }
 
+/* Faltan las reglas del equipo en Firebase: los pasos para publicarlas. */
+.team-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.team-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.team-steps a {
+  color: var(--gold-light);
+}
+
+.team-box .team-rules-text {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
 .team-exit {
   align-self: flex-start;
   font-family: var(--display);

@@ -48,7 +48,7 @@ Lo que decide quién puede hacer qué son las reglas (`firestore.rules`), en el 
 
 `npm run test:reglas` comprueba las reglas contra el emulador de Firestore (hace falta Java): el autor puede todo; cada colaborador solo lee su ficha y lo que tiene asignado, solo envía lo suyo y solo con el permiso que toca; sin correo verificado o fuera del equipo, nada.
 
-Las reglas se pegan a mano en la consola de Firebase (**Firestore Database → Reglas**) cada vez que cambian (README, "Firestore").
+Las reglas se pegan a mano en la consola de Firebase (**Firestore Database → Reglas**) cada vez que cambian (README, "Firestore"). Si Firebase aún tiene las de antes, Firestore responde 403 y el panel lo explica: al autor le da las reglas para copiarlas y el enlace a esa página; a un colaborador, que avise al autor.
 
 ## 6. En el propio ordenador
 

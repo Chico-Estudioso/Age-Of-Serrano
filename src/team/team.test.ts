@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { MemoryFirestore } from '../cloud/firestore';
+import { FirestoreError, MemoryFirestore } from '../cloud/firestore';
 import {
   type Member,
   memberProblem,
+  missingRules,
   normalizeEmail,
   permissionsText,
+  rulesConsoleUrl,
   sortMembers,
   wantsTeam,
 } from './team';
@@ -84,5 +86,21 @@ describe('el equipo en Firestore', () => {
     expect(await store.member('no-es-correo')).toBeNull();
     await store.remove('ana@x.com');
     expect((await store.members()).map((m) => m.name)).toEqual(['Bea']);
+  });
+});
+
+describe('las reglas del equipo en Firebase', () => {
+  it('un 403 de Firestore es que faltan las reglas; lo demás, no', () => {
+    expect(missingRules(new FirestoreError(403, 'Missing or insufficient permissions'))).toBe(true);
+    expect(missingRules(new FirestoreError(401, 'sin sesión'))).toBe(false);
+    expect(missingRules(new FirestoreError(500, 'error'))).toBe(false);
+    expect(missingRules(new Error('sin conexión'))).toBe(false);
+  });
+
+  it('la página de las reglas en la consola del proyecto', () => {
+    expect(rulesConsoleUrl('age-of-serrano')).toBe(
+      'https://console.firebase.google.com/project/age-of-serrano/firestore/rules',
+    );
+    expect(rulesConsoleUrl(null)).toBeNull();
   });
 });

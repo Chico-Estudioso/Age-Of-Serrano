@@ -1,3 +1,5 @@
+import { FirestoreError } from '../cloud/firestore';
+
 /**
  * El equipo (docs/TEAM_DESIGN.md): quién ayuda al autor con la campaña y con
  * qué. Cada colaborador entra con su cuenta de Google; el autor lo apunta por su
@@ -45,6 +47,21 @@ export interface Member {
 }
 
 export const MAX_NAME = 60;
+
+/**
+ * ¿Ha dicho Firestore que no (403)? Con la cuenta del autor solo pasa si en
+ * Firebase siguen las reglas de antes: las del equipo hay que publicarlas a mano.
+ */
+export function missingRules(error: unknown): boolean {
+  return error instanceof FirestoreError && error.status === 403;
+}
+
+/** La página de las reglas de Firestore del proyecto en la consola de Firebase. */
+export function rulesConsoleUrl(projectId: string | null): string | null {
+  return projectId
+    ? `https://console.firebase.google.com/project/${encodeURIComponent(projectId)}/firestore/rules`
+    : null;
+}
 
 /** ¿Pide la dirección el panel del equipo (`?equipo`)? */
 export function wantsTeam(search: string): boolean {
