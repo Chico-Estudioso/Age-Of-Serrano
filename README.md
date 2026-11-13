@@ -41,7 +41,7 @@ La aldea de cada cuenta se guarda en Firestore (gratis en el plan Spark dentro d
 1. **Firestore Database → Crear base de datos**: edición **Standard**, id `(default)`, ubicación `eur3 (Europa)` o la más cercana, y **modo de producción**.
 2. **Firestore Database → Reglas**: pega el contenido de `firestore.rules` y **Publicar**. Dejan a cada cuenta leer y escribir solo su aldea (`aldeas/{uid}`) y, para el equipo (`docs/TEAM_DESIGN.md`), al autor gestionarlo todo y a cada colaborador ver y enviar solo lo suyo. Con la CLI de Firebase también vale: `firebase deploy --only firestore:rules`. Antes de publicarlas, `npm run test:reglas` las comprueba contra el emulador (hace falta Java).
 
-El despliegue de GitHub Actions solo publica Hosting: si cambian las reglas, hay que volver a publicarlas así.
+El despliegue de GitHub Actions solo publica Hosting: si cambian las reglas, hay que volver a publicarlas así. Si faltan, el panel **Equipo** lo dice y tiene un botón para copiarlas.
 
 La cuenta del autor va en `src/auth/owner.ts` como huella (SHA-256 del correo), no el correo. Para cambiarla: `node -e "console.log(require('crypto').createHash('sha256').update('correo@ejemplo.com').digest('hex'))"`.
 

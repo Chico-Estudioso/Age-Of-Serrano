@@ -8,6 +8,8 @@ import { firestoreLevelStore } from '../team/levels';
 import { firestoreCampaignStore } from '../team/campaigns';
 import { saveCampaignTest, saveEditorTest, sessionStore } from '../game/editor-test';
 import { campaignUrl } from '../game/campaign';
+import { rulesConsoleUrl } from '../team/team';
+import rulesText from '../../firestore.rules?raw';
 import { TeamPanel } from './team-panel';
 
 /**
@@ -24,6 +26,8 @@ export function startTeam(
     onExit: () => void;
     /** La dirección del editor (para abrir un mapa en él). */
     editorUrl: string;
+    /** El proyecto de Firebase (null en el propio ordenador), para la página de sus reglas. */
+    projectId: string | null;
   },
 ): TeamPanel {
   const maps = () => openIndexedDbMaps().catch(() => null);
@@ -40,6 +44,7 @@ export function startTeam(
     owner: options.owner,
     email: options.email,
     onExit: options.onExit,
+    rules: { text: rulesText, consoleUrl: rulesConsoleUrl(options.projectId) },
     voices: {
       store: firestoreVoiceStore(options.db),
       maps,

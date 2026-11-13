@@ -415,6 +415,7 @@ if (wantsTeam(location.search)) {
         url.searchParams.set('editor', '');
         return url.href;
       })(),
+      projectId: accounts.projectId,
     });
   })();
 }
