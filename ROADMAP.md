@@ -171,7 +171,7 @@ Pedido del autor el 2026-11-08: trabajo en equipo para la campaña (`docs/TEAM_D
 Pedido del autor el 2026-11-13: orientar la campaña como las de los RTS clásicos (actos, misiones variadas, cinemáticas):
 
 - [x] Guía de diseño de campaña (`docs/GUIA_CAMPANA.md`): la historia en actos, el ritmo, la ficha de cada misión, cuántas cinemáticas y cuándo, y una receta por tipo de misión (construir y conquistar, defensa por oleadas, solo héroes, escolta, rescate, traición, contrarreloj, huida, economía, con agua) con lo que hay que pulsar en el editor
-- [ ] Empezar una misión en una edad más avanzada (con sus tropas y edificios)
+- [x] Empezar una misión en una edad más avanzada: en el editor, **Bandos y jugadores → Empieza en**, con las edades de antes ya pasadas (formato de mapa v9, `age` en cada jugador)
 - [ ] Plantillas de misión en el editor (defensa, escolta, rescate, traición, contrarreloj, huida) con sus regiones, objetivos y triggers ya puestos
 
 ## Fase 10: Endurecimiento para 1.0

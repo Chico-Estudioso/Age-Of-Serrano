@@ -26,6 +26,7 @@ Lo que más cansa en una campaña es hacer lo mismo dos veces seguidas. Reglas s
 - **Duración variada:** misiones cortas de 10 a 15 minutos entre las largas de 30 a 40.
 - **La aldea, de respiro:** marca **"Aldea al ganarla"** en la última misión de cada acto (y, si quieres, en alguna del medio). Quien juega mejora su aldea antes de seguir ([`docs/VILLAGE_DESIGN.md`](VILLAGE_DESIGN.md)).
 - **Dificultad en escalera:** IA fácil al principio, normal a mitad del acto 1, difícil en las del final de cada acto. Mejor subir la dificultad con lo que hay en el mapa (más enemigos, menos recursos, más prisa) que solo con la IA.
+- **La edad, según el momento de la historia:** las primeras misiones empiezan en la primera edad; las del acto 2 y 3 pueden empezar más avanzadas, con **Bandos y jugadores → Empieza en** (tú y cada enemigo, cada uno en la suya), para no tener que avanzar de edad en cada misión.
 
 ## 3. La ficha de cada misión
 
@@ -38,7 +39,7 @@ Antes: (qué ha pasado en la misión anterior, en una frase)
 Objetivo: lleva al héroe herido al otro lado del río.
 Giro: a mitad, los Lohloboh del bosque atacan por sorpresa.
 Lo nuevo: primera vez contra los Lohloboh.
-Jugadores: tú (Sergones, sin base, 10 tropas y el héroe); Lohloboh (IA normal, campamentos en el bosque).
+Jugadores: tú (Sergones, sin base, 10 tropas y el héroe, en la Nueva Era); Lohloboh (IA normal, campamentos en el bosque).
 Se pierde si: muere el héroe.
 Cinemáticas: entrada (llegan al vado), giro (aullidos en el bosque), final (cruzan el río).
 Diálogos: el héroe y su escudero (3 o 4 líneas en total).
@@ -171,6 +172,5 @@ No hay un evento "al destruir un edificio". Para que algo pase al caer un edific
 
 ## 7. Lo que falta y viene
 
-- **Empezar una misión en una edad más avanzada** (con sus tropas y edificios): para las misiones del final, sin tener que avanzar de edad cada vez. En camino.
 - **Plantillas de misión en el editor:** defensa, escolta, rescate, traición, contrarreloj y huida con sus regiones, objetivos y triggers ya puestos, para cambiar solo lo que haga falta. En camino.
 - No hay (de momento) caminos que se bifurquen en la campaña ni objetos que recoger y llevar (reliquias).
