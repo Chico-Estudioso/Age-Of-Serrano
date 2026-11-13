@@ -168,6 +168,12 @@ Pedido del autor el 2026-11-08: trabajo en equipo para la campaña (`docs/TEAM_D
 - [x] El jugador 1 (arriba a la izquierda en Valle) ganaba el 63 % de las partidas decididas entre razas: la IA no usaba el azar y cada semilla daba casi la misma partida, decidida por un detalle de orden. Ahora cada IA piensa en una fase que sale de la semilla: 55 % (dentro del ruido) y cada semilla es una partida distinta (`docs/BALANCE.md`)
 - [ ] Con los lados de Valle cambiados (el jugador 1 abajo a la derecha), en el espejo de Sergones gana el jugador 1 15 de 19: mirar qué queda de sesgo por lado
 
+Pedido del autor el 2026-11-13: orientar la campaña como las de los RTS clásicos (actos, misiones variadas, cinemáticas):
+
+- [x] Guía de diseño de campaña (`docs/GUIA_CAMPANA.md`): la historia en actos, el ritmo, la ficha de cada misión, cuántas cinemáticas y cuándo, y una receta por tipo de misión (construir y conquistar, defensa por oleadas, solo héroes, escolta, rescate, traición, contrarreloj, huida, economía, con agua) con lo que hay que pulsar en el editor
+- [ ] Empezar una misión en una edad más avanzada (con sus tropas y edificios)
+- [ ] Plantillas de misión en el editor (defensa, escolta, rescate, traición, contrarreloj, huida) con sus regiones, objetivos y triggers ya puestos
+
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
 - [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos
