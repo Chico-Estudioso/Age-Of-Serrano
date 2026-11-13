@@ -36,7 +36,7 @@ export function addPlayer(doc: MapFile, side?: number): MapFile {
     ...doc,
     players: [
       ...doc.players,
-      { id, name: `Jugador ${id}`, team, ai: null, race, side: side ?? freeSide(doc) },
+      { id, name: `Jugador ${id}`, team, ai: null, race, side: side ?? freeSide(doc), age: null },
     ],
   };
 }
@@ -53,7 +53,7 @@ export function freeSide(doc: MapFile): number {
 export function updatePlayer(
   doc: MapFile,
   id: number,
-  patch: Partial<Pick<MapPlayer, 'name' | 'team' | 'ai' | 'race' | 'side'>>,
+  patch: Partial<Pick<MapPlayer, 'name' | 'team' | 'ai' | 'race' | 'side' | 'age'>>,
 ): MapFile {
   const next = {
     ...doc,

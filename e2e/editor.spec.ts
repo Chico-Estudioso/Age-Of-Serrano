@@ -285,6 +285,12 @@ test.describe('editor de niveles', () => {
     await expect(panel.getByLabel('Bando del jugador 3')).toHaveValue('1');
     await panel.locator('[data-key="jugador-3-ia"]').selectOption({ label: 'IA normal' });
 
+    // Empieza en la Etapa Serrana (con la Nueva Era ya pasada).
+    const age = panel.getByLabel('Edad en la que empieza el jugador 3');
+    await expect(age).toHaveValue('pasado-profundo');
+    await age.selectOption({ label: 'Etapa Serrana' });
+    await expect(age).toHaveValue('etapa-serrana');
+
     // Sus tropas: cinco soldados de un clic, en formación.
     await panel.locator('[data-key="jugador-3-poner"]').click();
     await expect(page.getByRole('radio', { name: 'Poner (P)' })).toBeChecked();

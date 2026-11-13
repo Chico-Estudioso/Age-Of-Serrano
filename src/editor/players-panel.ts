@@ -137,6 +137,21 @@ function playerCard(doc: MapFile, p: MapPlayer, form: PanelForm, tools: ForcesTo
   );
   details.append(side);
 
+  // La edad en la que empieza (con las de antes ya pasadas): la primera es lo de siempre.
+  const ageLine = element('div', 'editor-line');
+  const firstAge = CATALOG.ages[0]?.id ?? '';
+  const age = select(
+    CATALOG.ages.map((a) => [a.id, a.name]),
+    p.age ?? firstAge,
+  );
+  age.dataset.key = `jugador-${p.id}-edad`;
+  age.setAttribute('aria-label', `Edad en la que empieza el jugador ${p.id}`);
+  age.title = 'Con las edades de antes ya pasadas: sus tropas y edificios, desde el principio';
+  age.addEventListener('change', () =>
+    form.update((d) => updatePlayer(d, p.id, { age: age.value === firstAge ? null : age.value })),
+  );
+  field(ageLine, 'Empieza en', age);
+
   // Recursos al empezar: vacío es lo de siempre (src/data/economy.json).
   const defaults = CATALOG.economy.startingResources;
   const resources = element('div', 'editor-line editor-resources');
@@ -163,7 +178,7 @@ function playerCard(doc: MapFile, p: MapPlayer, form: PanelForm, tools: ForcesTo
     field(resources, r.name, input);
   }
 
-  item.append(head, who, details, resources, forcesBox(doc, p, form, tools));
+  item.append(head, who, details, ageLine, resources, forcesBox(doc, p, form, tools));
 
   if (!first) {
     const remove = button('Quitar jugador');

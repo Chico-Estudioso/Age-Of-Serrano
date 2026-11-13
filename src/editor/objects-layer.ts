@@ -1,6 +1,6 @@
 import { Container, Graphics, type Spritesheet } from 'pixi.js';
 import { kindSprite, CATALOG } from '../data/catalog';
-import { type MapFile, type ObjectRef, toMapState } from '../data/map-format';
+import { type MapFile, type ObjectRef, playerSetup, toMapState } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { type SpriteBounds, structureAt, type StructurePick, unitAt } from '../game/selection';
 import { depthOf, mapToWorld, TILE_HEIGHT, TILE_WIDTH } from '../render/iso';
@@ -210,7 +210,7 @@ function idOf(ref: ObjectRef): number {
  */
 export function previewWorld(doc: MapFile, rules: Rules): World {
   const world = createWorld(
-    { seed: 0, map: toMapState(doc), players: doc.players.map((p) => ({ ...p })), fog: false },
+    { seed: 0, map: toMapState(doc), players: doc.players.map((p) => playerSetup(p)), fog: false },
     rules,
   );
   doc.units.forEach((u, index) => {
