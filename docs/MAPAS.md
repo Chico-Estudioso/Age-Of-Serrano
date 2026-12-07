@@ -1,0 +1,150 @@
+# Mapas de la campaña
+
+Los 20 mapas que necesitan las 22 misiones del prólogo y de los actos 1 y 2, para repartirlos entre quienes hacen mapas. Aquí se apunta quién hace cada uno, si está hecho y lo que le falte. La historia de cada misión está en el guion de la campaña (un documento aparte); cómo se monta una misión, en [`GUIA_CAMPANA.md`](GUIA_CAMPANA.md).
+
+## Cómo se usa
+
+1. Elige un mapa que esté **Sin empezar** y pon tu nombre en **Quién** y **En curso** en **Estado**, para que nadie haga el mismo. Si el mapa sale del paquete de mapas del autor, en **Quién** va «Del paquete» y el nombre del mapa.
+2. Hazlo en el editor (Archivo → Mapa nuevo, con el tamaño de su ficha) siguiendo su ficha. Solo hace falta el terreno, las alturas, los recursos, las bases y las regiones con nombre. Los objetivos, los triggers, los diálogos y las cinemáticas se ponen después.
+3. Envíalo con **Equipo → Niveles** o pásaselo al autor, y pon **Hecho** en **Estado**.
+4. Si para hacerlo falta algo en el juego (un terreno, un edificio…), escríbelo en **Falta**. Si ya no falta, bórralo.
+
+Para todos los mapas:
+
+- El jugador 1 es siempre quien juega.
+- Las regiones llevan el nombre que dice la ficha (Cárcel, Mirador 1, Presos…).
+- Surtur (M04 a M09) es volcánica: **Ceniza** (tecla 7), **Lava** (8), **Agua hirviendo** (9), **Roca** para los riscos y el **árbol seco** (Catálogo → Recursos). La lava y el agua hirviendo no se cruzan, ni a pie ni en barco.
+- En Surtur la comida y la madera escasean pero no faltan: lo justo para cumplir el objetivo, cerca de la base o a la vista. El oro sí abunda.
+
+## Estado
+
+| Mapa | Misiones | Quién | Estado | Falta |
+|---|---|---|---|---|
+| M01 Granjas de Gonzard | P1 | | Sin empezar | |
+| M02 La aldea tomada | P2 | | Sin empezar | |
+| M03 El Puente del Cachorrillo | 1 | | Sin empezar | El puente (que se rompa con un trigger) y las puertas malditas |
+| M04 Costa de Surtur | 2 | | Sin empezar | |
+| M05 La aldea de ceniza | 3 | | Sin empezar | |
+| M06 El bosque que cierra el paso | 4 | | Sin empezar | |
+| M07 Los miradores del volcán | 5 | | Sin empezar | |
+| M08 La mina aislada | 6 | | Sin empezar | |
+| M09 Las minas de Surtur | 7 | | Sin empezar | |
+| M10 Loma del Yacimiento | 8 | | Sin empezar | Los cristales del Yacimiento (adorno) |
+| M11 La linde del Khan | 9 | | Sin empezar | |
+| M12 El bosque del Khan | 10 y 14 | | Sin empezar | El tótem del culto |
+| M13 Los claros de la manada | 11 | | Sin empezar | |
+| M14 La guarida de Elma | 12 | | Sin empezar | El tótem del culto |
+| M15 El río de Ledal | 13 | | Sin empezar | |
+| M16 Las Fauces del Lobo | 15 | | Sin empezar | |
+| M17 Tierra extraña | 16 y 17 | | Sin empezar | Los cristales del Yacimiento (adorno) |
+| M18 Los teletransportadores | 18 | | Sin empezar | El teletransportador sevix |
+| M19 La colonia | 19 | | Sin empezar | |
+| M20 El observatorio | 20 | | Sin empezar | El observatorio |
+
+Estado: **Sin empezar**, **En curso** o **Hecho**.
+
+## Fichas
+
+Los tamaños van en casillas (ancho × alto).
+
+### Prólogo: Gonzard
+
+**M01 Granjas de Gonzard** (misión P1, aprender a jugar). 64 × 64. Campo verde, un río con un vado y bosques pequeños.
+- Tu base abajo a la izquierda.
+- Bayas, ciervos, un bosque y una mina de oro cerca de tu base.
+- Un campamento de espías querberos al otro lado del vado.
+
+**M02 La aldea tomada** (misión P2, rescate y conquista). 80 × 80. Prados y caminos de Gonzard.
+- Una aldea con empalizada en el centro, ocupada por los Querberos.
+- La región **Cárcel** dentro de la aldea, donde están los aldeanos encerrados.
+- Tu base fuera, y dos caminos de entrada a la aldea.
+
+### Acto 1: Las minas de Surtur
+
+**M03 El Puente del Cachorrillo** (misión 1, defensa y huida). 96 × 64. Un barranco con un río profundo y el gran puente, al norte de Gonzard.
+- El puente en el centro, cruzando el río.
+- Tu lado, el sur: casas que evacuar y la ciudadela al fondo.
+- El otro lado, el norte: sitio para las puertas malditas.
+
+**M04 Costa de Surtur** (misión 2, fundar un campamento). 96 × 96. Costa volcánica: roca, ceniza y agua hirviendo.
+- Una playa de desembarco al este, por donde llegan los barcos.
+- Un asentamiento abandonado cerca de la playa (ahí se construye el centro urbano).
+- Mucho oro; madera y comida justas, a la vista de la base.
+- Un desfiladero por el que llega la patrulla querbera.
+
+**M05 La aldea de ceniza** (misión 3, conquistar una aldea). 96 × 96. Volcánico.
+- Una aldea minera con su guarnición querbera.
+- El camino por el que llega el capataz querbero.
+
+**M06 El bosque que cierra el paso** (misión 4, economía bajo presión). 96 × 96. Volcánico, con un bosque.
+- Un bosque muy espeso de lado a lado del mapa (el que quema el gran lanzallamas).
+- Tu base delante del bosque y el puesto querbero detrás.
+- Los asaltos entran por los lados.
+
+**M07 Los miradores del volcán** (misión 5, control de zonas). 96 × 96. Un volcán con laderas altas.
+- Tres miradores en alto, regiones **Mirador 1**, **Mirador 2** y **Mirador 3**, con subidas estrechas.
+- Tu base abajo.
+- Bases querberas a dos lados.
+
+**M08 La mina aislada** (misión 6, comando sin base). 80 × 80. Volcánico, una meseta.
+- La mina en una meseta con murallas y dos puertas.
+- Caminos estrechos para subir.
+- La región **Presos** dentro, donde están los mineros presos.
+- Sin base para ti: solo Durotan y sus soldados.
+
+**M09 Las minas de Surtur** (misión 7, asedio con base). 160 × 160. Volcánico, grande.
+- Dos minas fortificadas, separadas, cada una con murallas, puertas y su base querbera.
+- Tu base junto a la primera mina.
+- Un punto débil en cada mina: una puerta lateral o un paso por agua somera.
+- Mucho oro y poca madera: que importe dónde se construye.
+
+### Acto 2: Los bosques del Khan
+
+**M10 Loma del Yacimiento** (misión 8, defensa por oleadas, con el Carterista). 80 × 80. El Yacimiento del 4: arena, roca y cristales.
+- Una loma con recursos donde se defiende el Carterista.
+- Tres entradas por donde llegan las oleadas.
+- La costa al fondo, con los barcos para huir.
+
+**M11 La linde del Khan** (misión 9, traición). 96 × 96. La linde de un bosque muy espeso.
+- El campamento de los Lohloboh junto al tuyo.
+- El bosque profundo detrás.
+
+**M12 El bosque del Khan** (misiones 10, sabotaje, y 14, misión divertida). 128 × 128. Bosque con claros.
+- Misión 10: tres claros con un tótem del culto en cada uno.
+- Misión 14: cinco despensas escondidas por el bosque, regiones **Despensa 1** a **Despensa 5**.
+- Cada misión usa su zona del mapa.
+
+**M13 Los claros de la manada** (misión 11, control de zonas). 96 × 96. Bosque con tres claros grandes.
+- Tres claros, regiones **Claro 1**, **Claro 2** y **Claro 3**, a distancias parecidas de tu base.
+- Manadas de lobos alrededor.
+
+**M14 La guarida de Elma** (misión 12, solo héroes). 64 × 64. Una guarida entre rocas.
+- Un recorrido de caminos estrechos con sitios para emboscadas.
+- El tótem que controla a Elma, al fondo.
+
+**M15 El río de Ledal** (misión 13, contrarreloj). 128 × 64. Un río que cruza el bosque.
+- Un camino largo junto al río, por el que va el convoy que lleva a Ledal.
+- Vados para cortarle el paso.
+
+**M16 Las Fauces del Lobo** (misión 15, gran asedio). 192 × 192. Bosque y roca: la gran ciudad de los lobos.
+- Tres murallas, una dentro de otra, con sus puertas.
+- La capital en el centro.
+- Tu base fuera de la primera muralla.
+
+### Acto 2: Los hijos de Durotan
+
+**M17 Tierra extraña** (misiones 16, exploración, y 17, defensa). 128 × 128. El Yacimiento del 4: arena, roca y cristales raros.
+- Misión 16: un asentamiento libre para fundar y cuatro lugares raros que descubrir.
+- Misión 17: el campamento y la avanzada sevix.
+- Cada misión usa su zona del mapa.
+
+**M18 Los teletransportadores** (misión 18, contrarreloj). 96 × 96. El Yacimiento.
+- Tres teletransportadores sevix separados y defendidos.
+
+**M19 La colonia** (misión 19, construir y conquistar). 160 × 160. El Yacimiento.
+- Una gran base sevix.
+- Tu base en una esquina.
+
+**M20 El observatorio** (misión 20, subida a la cima). 96 × 128. Una montaña con terrazas.
+- Un camino de subida por terrazas hasta el observatorio, en la cima.
+- Los Sevix bajan desde arriba.
