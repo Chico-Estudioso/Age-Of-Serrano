@@ -49,6 +49,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'acolito-despertado',
       'aldeano',
       'arbol',
+      'arbol-seco',
       'arbusto-bayas',
       'arquero',
       'asentamiento',

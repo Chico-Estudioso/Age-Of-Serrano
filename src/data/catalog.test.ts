@@ -471,6 +471,9 @@ describe('catálogo', () => {
       ['roca', 'grietas'],
       ['somera', 'olas'],
       ['profunda', 'olas'],
+      ['ceniza', 'brasas'],
+      ['lava', 'costra'],
+      ['hirviendo', 'burbujas'],
     ]);
     const terrains = [
       {
@@ -485,6 +488,16 @@ describe('catálogo', () => {
       },
     ];
     expect(() => buildCatalog({ terrains })).toThrow();
+  });
+
+  it('Surtur: en la ceniza se anda y se construye; la lava y el agua hirviendo no se cruzan', () => {
+    const terrains = rulesFrom(CATALOG).terrains;
+    expect(terrains.c).toEqual({ id: 'ceniza', land: true, water: false, buildable: true });
+    // Ni a pie ni en barco: el agua hirviendo deshace los barcos.
+    expect(terrains.l).toEqual({ id: 'lava', land: false, water: false, buildable: false });
+    expect(terrains.v).toEqual({ id: 'hirviendo', land: false, water: false, buildable: false });
+    // Solo se ven como líquidos.
+    expect([CATALOG.terrains.l?.liquid, CATALOG.terrains.v?.liquid]).toEqual(['lava', 'hirviendo']);
   });
 
   it('el retrato de cada raza en los menús es el dibujo de una de sus tropas', () => {

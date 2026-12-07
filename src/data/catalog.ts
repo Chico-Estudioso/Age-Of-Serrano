@@ -318,7 +318,14 @@ export const TerrainTypeSchema = z.object({
   water: z.boolean(),
   buildable: z.boolean(),
   /** Detalles pequeños que se dibujan en algunas casillas (solo se ven: no cambian nada). */
-  detail: z.enum(['matas', 'piedras', 'grietas', 'olas']).optional(),
+  detail: z
+    .enum(['matas', 'piedras', 'grietas', 'olas', 'brasas', 'costra', 'burbujas'])
+    .optional(),
+  /**
+   * Se dibuja como un líquido aunque no se pueda navegar (solo se ve): agua que
+   * hierve o lava. Sin él, se ve como agua si `water` lo dice.
+   */
+  liquid: z.enum(['hirviendo', 'lava']).optional(),
 });
 
 /** Para qué unidades vale un efecto; sin él, para todas. */

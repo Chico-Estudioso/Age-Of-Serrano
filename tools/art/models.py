@@ -595,6 +595,47 @@ def tree(root):
     return _still
 
 
+def _limb(name, start, tilt, azimuth, length, radius, radius_top, mat, parent):
+    """Rama recta desde `start`, inclinada `tilt` sobre la vertical hacia `azimuth`; devuelve su punta."""
+    direction = (
+        math.sin(tilt) * math.cos(azimuth),
+        math.sin(tilt) * math.sin(azimuth),
+        math.cos(tilt),
+    )
+    center = tuple(s + d * length / 2 for s, d in zip(start, direction))
+    obj = cylinder(name, radius, length, center, mat, parent, segments=5, radius_top=radius_top)
+    obj.rotation_euler = (0, tilt, azimuth)
+    return tuple(s + d * length for s, d in zip(start, direction))
+
+
+def dead_tree(root):
+    """Árbol seco de Surtur: tronco quemado, ramas desnudas y ceniza al pie (unos 1,5 de alto)."""
+    bark = material("corteza_quemada", srgb("#3b2416"))
+    bark_light = material("corteza_seca", srgb("#5c3a22"))
+    ash = material("ceniza", srgb("#4a5162"))
+    cylinder("tronco", 0.13, 1.1, (0, 0, 0.55), bark, root, segments=6, radius_top=0.06)
+    mound = ico("ceniza", 0.22, (0, 0, 0.02), ash, root)
+    mound.scale = (1.3, 1.3, 0.25)
+    for k, azimuth in enumerate((0.5, 2.6, 4.5)):
+        start = (0.08 * math.cos(azimuth), 0.08 * math.sin(azimuth), 0.08)
+        _limb(f"raiz_{k}", start, math.radians(72), azimuth, 0.26, 0.06, 0.03, bark, root)
+    # (altura en el tronco, inclinación, hacia dónde, largo) y una ramita en la punta,
+    # repartidas alrededor para que se vean desde cualquier lado.
+    branches = [
+        (0.55, 58, 0.0, 0.5, 30, 0.5, 0.24),
+        (0.68, 50, 1.25, 0.48, 25, 1.9, 0.22),
+        (0.8, 52, 2.5, 0.48, 28, 2.0, 0.22),
+        (0.92, 46, 3.75, 0.44, 26, 4.3, 0.2),
+        (1.0, 44, 5.0, 0.42, 30, 5.6, 0.2),
+        (1.08, 12, 0.6, 0.32, 40, 2.8, 0.18),
+    ]
+    for k, (z, tilt, azimuth, length, twig_tilt, twig_azimuth, twig_length) in enumerate(branches):
+        mat = bark if k % 2 == 0 else bark_light
+        tip = _limb(f"rama_{k}", (0, 0, z), math.radians(tilt), azimuth, length, 0.065, 0.035, mat, root)
+        _limb(f"ramita_{k}", tip, math.radians(twig_tilt), twig_azimuth, twig_length, 0.035, 0.022, mat, root)
+    return _still
+
+
 def gold_mine(root):
     """Mina de oro de 2 x 2: un montón de rocas con pepitas de oro."""
     # Grises neutros: con la luz, uno azulado acabaría en el azul claro de la paleta.
@@ -932,6 +973,7 @@ MODELS = {
     "deer": deer,
     "goat": goat,
     "tree": tree,
+    "dead_tree": dead_tree,
     "gold_mine": gold_mine,
     "berry_bush": berry_bush,
     "meat": meat,

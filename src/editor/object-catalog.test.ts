@@ -37,7 +37,7 @@ describe('catálogo de objetos del editor', () => {
   it('la búsqueda mira en todas las pestañas, sin tildes ni mayúsculas', () => {
     expect(
       kinds(filterEntries(entries, { category: 'tropas', race: 'sevix', query: 'ARBOL' })),
-    ).toEqual(['arbol']);
+    ).toEqual(['arbol', 'arbol-seco']);
     expect(
       kinds(filterEntries(entries, { category: 'recursos', race: null, query: 'centro' })),
     ).toEqual(['centro-urbano']);

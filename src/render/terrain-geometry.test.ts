@@ -103,6 +103,63 @@ describe('geometría del terreno', () => {
     });
   });
 
+  it('el agua hirviendo y la lava se ven como líquidos aunque no se naveguen', () => {
+    const boiling = terrainLook({
+      color: '#000000',
+      land: false,
+      water: false,
+      liquid: 'hirviendo',
+    });
+    expect(boiling).toMatchObject({ water: true, hot: true });
+    expect(boiling.glow).toBeUndefined();
+    expect(boiling.shimmer).toBeGreaterThan(1);
+    const lava = terrainLook({
+      color: '#000000',
+      land: false,
+      water: false,
+      detail: 'costra',
+      liquid: 'lava',
+    });
+    expect(lava).toMatchObject({ water: true, hot: true, glow: true, detail: 'costra' });
+    expect(lava.shimmer).toBeGreaterThan(boiling.shimmer!);
+  });
+
+  it('la orilla de la lava no hace espuma; la del agua hirviendo, sí', () => {
+    const looks: Record<string, TerrainLook> = {
+      ...LOOKS,
+      l: terrainLook({ color: '#e0561c', land: false, water: false, liquid: 'lava' }),
+      v: terrainLook({ color: '#4e7d74', land: false, water: false, liquid: 'hirviendo' }),
+    };
+    const lava = buildTerrainChunk(
+      { width: 2, height: 1, terrain: ['lh'], heights: ['000', '000'] },
+      looks,
+      0,
+      0,
+    );
+    expect(lava.shore.every((v) => v === 0)).toBe(true);
+    // Pero late: la esquina que comparte con la hierba, a medias.
+    expect(lava.water[2]).toBeCloseTo(lava.water[0]! / 2);
+    const boiling = buildTerrainChunk(
+      { width: 2, height: 1, terrain: ['vh'], heights: ['000', '000'] },
+      looks,
+      0,
+      0,
+    );
+    expect(boiling.shore[2]).toBe(1);
+  });
+
+  it('la ceniza, la lava y el agua hirviendo tienen sus detalles', () => {
+    for (const [detail, color] of [
+      ['brasas', '#5b534d'],
+      ['costra', '#e0561c'],
+      ['burbujas', '#4e7d74'],
+    ] as const) {
+      const look = terrainLook({ color, land: true, water: false, detail });
+      const data = buildTerrainChunk(flatMap(16, 16, 'x'), { x: look }, 0, 0);
+      expect(data.indices.length, detail).toBeGreaterThan(16 * 16 * GROUND_VERTICES);
+    }
+  });
+
   it('el llano tiene tono 1 y la ladera al sol es más clara que la de sombra', () => {
     expect(
       shadeOf([

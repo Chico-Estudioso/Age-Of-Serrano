@@ -112,7 +112,9 @@ export class AmbientView {
     };
     for (let j = 0; j < map.height; j++) {
       for (let i = 0; i < map.width; i++) {
-        if (looks[tileAt(map, i, j)]?.water) this.water.push({ x: i + 0.5, y: j + 0.5 });
+        const look = looks[tileAt(map, i, j)];
+        // En el agua hirviendo y en la lava no saltan peces.
+        if (look?.water && !look.hot) this.water.push({ x: i + 0.5, y: j + 0.5 });
       }
     }
     const count = Math.max(3, Math.min(8, Math.round((map.width * map.height) / TILES_PER_CLOUD)));

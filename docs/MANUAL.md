@@ -60,7 +60,7 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 
 | De dónde | Recurso | Dónde se deja |
 |---|---|---|
-| Árboles | Madera | Centro urbano o almacén |
+| Árboles (también los secos de Surtur) | Madera | Centro urbano o almacén |
 | Mina de oro | Oro | Centro urbano o almacén |
 | Arbustos de bayas | Comida | Centro urbano o granero |
 | Ciervos (se cazan) y cabras (engordan con el tiempo) | Comida (carne) | Centro urbano o granero |

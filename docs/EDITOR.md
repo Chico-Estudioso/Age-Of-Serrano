@@ -64,7 +64,7 @@ Los mapas de más de 128 casillas por lado son grandes para el iPad: antes de us
 
 | Pincel | Tecla | Qué hace |
 |---|---|---|
-| Hierba, Tierra, Arena, Roca, Agua somera, Agua profunda | 1 a 6 | Pinta las casillas de ese terreno. La roca y el agua profunda no se pueden pisar; por el agua navegan los barcos |
+| Hierba, Tierra, Arena, Roca, Agua somera, Agua profunda, Ceniza, Lava, Agua hirviendo | 1 a 9 | Pinta las casillas de ese terreno. La roca, el agua profunda, la lava y el agua hirviendo no se pueden pisar; por el agua somera y la profunda navegan los barcos (por la hirviendo, no). La ceniza, la lava y el agua hirviendo son para Surtur, con el **árbol seco** (pestaña **Recursos**) |
 | Subir | S | Sube un nivel las esquinas de las casillas que pisa (hasta 9) |
 | Bajar | B | Las baja un nivel (hasta 0) |
 | Allanar | A | Las deja a la altura de la esquina donde empezó el trazo: sirve para hacer mesetas y caminos llanos |
