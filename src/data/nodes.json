@@ -9,6 +9,15 @@
     "color": "#2f5a2e"
   },
   {
+    "id": "arbol-seco",
+    "name": "Árbol seco",
+    "resource": "madera",
+    "amount": 100,
+    "size": [1, 1],
+    "sprite": "arbol-seco",
+    "color": "#5c3a22"
+  },
+  {
     "id": "mina-oro",
     "name": "Mina de oro",
     "resource": "oro",

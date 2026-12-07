@@ -18,21 +18,30 @@ const WARM: Rgb = [0.03, 0.015, -0.025];
 export type Rgb = readonly [number, number, number];
 
 /** Detalles pequeños que salen en algunas casillas de un terreno. */
-export type TerrainDetail = 'matas' | 'piedras' | 'grietas' | 'olas';
+export type TerrainDetail =
+  'matas' | 'piedras' | 'grietas' | 'olas' | 'brasas' | 'costra' | 'burbujas';
 
 export interface TerrainLook {
   /** Color base (0-1). */
   color: Rgb;
-  /** El agua no se sombrea por pendiente. */
+  /** Un líquido (agua, agua hirviendo, lava): no se sombrea por pendiente. */
   water: boolean;
-  /** Cuánto ondula su brillo, de 0 a 1; sin él, 1 si es agua y 0 si no. */
+  /** Cuánto ondula su brillo (1, el agua profunda); sin él, 1 si es agua y 0 si no. */
   shimmer?: number;
   /** Matas, piedras… en algunas casillas; sin él, ninguno. */
   detail?: TerrainDetail;
+  /** Agua hirviendo o lava: no saltan peces. */
+  hot?: boolean;
+  /** Lava: late con fuerza y su orilla no hace espuma. */
+  glow?: boolean;
 }
 
 /** Lo que ondula el agua somera, que se pisa, frente a la profunda. */
 const SHALLOW_SHIMMER = 0.5;
+/** Lo que ondula el agua hirviendo: más que la profunda, a borbotones. */
+const BOILING_SHIMMER = 1.6;
+/** Lo que late la lava: su brillo sube y baja un cuarto. */
+const LAVA_PULSE = 2.5;
 
 function shimmerOf(look: TerrainLook): number {
   return look.shimmer ?? (look.water ? 1 : 0);
@@ -44,12 +53,22 @@ export function terrainLook(terrain: {
   land: boolean;
   water: boolean;
   detail?: TerrainDetail | undefined;
+  liquid?: 'hirviendo' | 'lava' | undefined;
 }): TerrainLook {
-  return {
+  const base = {
     color: hexToRgb(terrain.color),
+    ...(terrain.detail ? { detail: terrain.detail } : {}),
+  };
+  if (terrain.liquid === 'lava') {
+    return { ...base, water: true, shimmer: LAVA_PULSE, hot: true, glow: true };
+  }
+  if (terrain.liquid === 'hirviendo') {
+    return { ...base, water: true, shimmer: BOILING_SHIMMER, hot: true };
+  }
+  return {
+    ...base,
     water: terrain.water && !terrain.land,
     ...(terrain.water && terrain.land ? { shimmer: SHALLOW_SHIMMER } : {}),
-    ...(terrain.detail ? { detail: terrain.detail } : {}),
   };
 }
 
@@ -244,6 +263,8 @@ class TileColors {
   private readonly colors: Float32Array;
   /** Lo que ondula cada casilla (1 en el agua profunda). */
   private readonly water: Float32Array;
+  /** De cada casilla: 0 en seco, 1 si hace espuma en la orilla (el agua), 2 si no (la lava). */
+  private readonly foam: Uint8Array;
   private readonly width: number;
 
   constructor(
@@ -257,12 +278,15 @@ class TileColors {
     this.width = i1 - i0 + 1;
     this.colors = new Float32Array(this.width * (j1 - j0 + 1) * 3);
     this.water = new Float32Array(this.width * (j1 - j0 + 1));
+    this.foam = new Uint8Array(this.width * (j1 - j0 + 1));
     for (let j = j0; j <= j1; j++) {
       for (let i = i0; i <= i1; i++) {
         if (!this.inside(i, j)) continue;
         const look = lookAt(map, looks, i, j);
-        this.colors.set(tileColor(look, i, j), this.index(i, j));
-        this.water[this.index(i, j) / 3] = shimmerOf(look);
+        const k = this.index(i, j);
+        this.colors.set(tileColor(look, i, j), k);
+        this.water[k / 3] = shimmerOf(look);
+        this.foam[k / 3] = look.glow ? 2 : shimmerOf(look) > 0 ? 1 : 0;
       }
     }
   }
@@ -291,15 +315,19 @@ class TileColors {
     return [r / count, g / count, b / count];
   }
 
-  /** ¿Comparten la esquina (ci, cj) casillas de agua y de tierra? Es la orilla. */
+  /**
+   * ¿Comparten la esquina (ci, cj) casillas de agua y de tierra? Es la orilla. La
+   * lava no cuenta: ni hace espuma ni la deja.
+   */
   shoreCorner(ci: number, cj: number): boolean {
     let wet = false;
     let dry = false;
     for (let j = cj - 1; j <= cj; j++) {
       for (let i = ci - 1; i <= ci; i++) {
         if (!this.inside(i, j)) continue;
-        if (this.water[this.index(i, j) / 3]! > 0) wet = true;
-        else dry = true;
+        const foam = this.foam[this.index(i, j) / 3];
+        if (foam === 1) wet = true;
+        else if (foam === 0) dry = true;
       }
     }
     return wet && dry;
@@ -486,10 +514,14 @@ const PETAL_COLORS: readonly Rgb[] = [
   [0.95, 0.84, 0.35],
   [0.93, 0.91, 0.86],
 ];
+/** Una brasa entre la ceniza. */
+const EMBER: Rgb = [0.98, 0.5, 0.16];
 
 /**
  * Los detalles de la casilla (i, j), siempre los mismos: matas de hierba (y alguna
- * flor), piedrecitas, grietas en la roca u ondas en el agua. Solo en algunas casillas.
+ * flor), piedrecitas, grietas en la roca, ondas en el agua, escoria y alguna brasa
+ * en la ceniza, costra en la lava o burbujas en el agua hirviendo. Solo en algunas
+ * casillas.
  */
 function addDetails(
   out: MeshBuilder,
@@ -532,8 +564,21 @@ function addDetails(
     if (chance < 20) pebble(4);
   } else if (detail === 'grietas') {
     if (chance < 100) put(3, CRACK, darker(0.62));
-  } else if (chance < 45) {
-    put(3, RIPPLE, darker(1.3));
+  } else if (detail === 'olas') {
+    if (chance < 45) put(3, RIPPLE, darker(1.3));
+  } else if (detail === 'brasas') {
+    // Escoria más oscura que la ceniza y, de vez en cuando, una brasa.
+    if (chance < 60) put(3, DIAMOND(2.4, 1.5), darker(0.62));
+    if (chance < 15) put(4, DIAMOND(1.8, 1.1), darker(0.7));
+    if (((roll >>> 8) & 255) < 14) put(5, DIAMOND(1.3, 0.8), EMBER);
+  } else if (detail === 'costra') {
+    // Placas de lava que se enfría: oscuras, laten con la lava.
+    if (chance < 110) put(3, DIAMOND(4.5, 2.4), darker(0.42));
+    if (chance < 40) put(4, DIAMOND(2.8, 1.5), darker(0.5));
+  } else if (chance < 90) {
+    // Burbujas: puntos claros, a veces dos.
+    put(3, DIAMOND(1.6, 1), darker(1.35));
+    if (chance < 35) put(4, DIAMOND(1.1, 0.7), darker(1.45));
   }
 }
 

@@ -278,8 +278,11 @@ Una campaña es una lista de misiones en orden: cada una se abre al ganar la ant
 | `r` | Roca | no | no | no | grietas |
 | `s` | Agua somera | sí | sí | no | ondas |
 | `p` | Agua profunda | no | sí | no | ondas |
+| `c` | Ceniza | sí | no | sí | escoria y alguna brasa |
+| `l` | Lava | no | no | no | costra; brilla y late |
+| `v` | Agua hirviendo | no | no | no | burbujas; ondula como el agua |
 
-Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con una entrada nueva con su letra. `detail` (opcional: `matas`, `piedras`, `grietas` u `olas`) son los detalles que se dibujan en algunas de sus casillas; solo se ven, no cambian nada de la partida.
+Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con una entrada nueva con su letra. `detail` (opcional: `matas`, `piedras`, `grietas`, `olas`, `brasas`, `costra` o `burbujas`) son los detalles que se dibujan en algunas de sus casillas; solo se ven, no cambian nada de la partida. `liquid` (opcional: `hirviendo` o `lava`) lo dibuja como un líquido aunque no se navegue: el agua hirviendo, como el agua (con espuma en la orilla, sin peces); la lava, brillando y latiendo, sin espuma. La ceniza, la lava y el agua hirviendo son los terrenos de Surtur: el agua hirviendo no se navega, porque deshace los barcos.
 
 ## Edificios y recursos
 
@@ -292,6 +295,7 @@ Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con 
 | `granja` | Granja | 2 x 2 | comida sin fin para un aldeano; se pisa |
 | `muelle` | Muelle (en el agua, junto a la orilla) | 2 x 2 | entrena barcos pesqueros; solo los barcos dejan comida en él |
 | `arbol` | Árbol | 1 x 1 | 100 de madera |
+| `arbol-seco` | Árbol seco (el de Surtur) | 1 x 1 | 100 de madera |
 | `mina-oro` | Mina de oro | 2 x 2 | 1500 de oro |
 | `arbusto-bayas` | Arbusto de bayas | 1 x 1 | 200 de comida |
 | `carne` | Carne de un animal cazado (se puede pisar; no suele ponerse en el mapa) | 1 x 1 | la comida del animal |

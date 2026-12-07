@@ -24,7 +24,7 @@ art/
 - Low poly, en Blockbench (`modelo/<id>.bbmodel`: mallas, huesos, animaciones y una textura de un color por material; 1 casilla = 64 píxeles, `"scale": 0.25`). Salieron de los modelos hechos por código en `tools/art/models.py` (`source.model`) con `tools/art/export_lowpoly.py`:
   - `soldado/` (con "andar", "reposo" y "atacar", con la espada) y `aldeano/` (con "andar", "reposo" y "trabajar", con su azada; al atacar usa "trabajar");
   - `ciervo/` y `cabra/`, con "andar" y "reposo";
-  - `arbol/`, `arbusto-bayas/`, `mina-oro/` y `carne/` (lo que queda de un animal cazado);
+  - `arbol/`, `arbol-seco/` (el de Surtur), `arbusto-bayas/`, `mina-oro/` y `carne/` (lo que queda de un animal cazado);
   - `galera/` (barco de guerra, con "andar", con los remos, y "reposo");
   - `lancero/`, `arquero/` y `jinete/`, con "andar", "reposo" y "atacar" (lanza al frente, disparo con el arco y tajo desde el caballo), y `cuartel/` (el segundo edificio low poly);
   - `barco-pesquero/` (con "andar", "reposo" y "trabajar", con su red), `muelle/` (el primer edificio low poly) y `pez/` (banco de peces).

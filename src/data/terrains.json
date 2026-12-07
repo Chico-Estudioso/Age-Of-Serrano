@@ -58,5 +58,37 @@
     "water": true,
     "buildable": false,
     "detail": "olas"
+  },
+  {
+    "id": "ceniza",
+    "char": "c",
+    "name": "Ceniza",
+    "color": "#5b534d",
+    "land": true,
+    "water": false,
+    "buildable": true,
+    "detail": "brasas"
+  },
+  {
+    "id": "lava",
+    "char": "l",
+    "name": "Lava",
+    "color": "#e0561c",
+    "land": false,
+    "water": false,
+    "buildable": false,
+    "detail": "costra",
+    "liquid": "lava"
+  },
+  {
+    "id": "hirviendo",
+    "char": "v",
+    "name": "Agua hirviendo",
+    "color": "#4e7d74",
+    "land": false,
+    "water": false,
+    "buildable": false,
+    "detail": "burbujas",
+    "liquid": "hirviendo"
   }
 ]

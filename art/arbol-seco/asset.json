@@ -1,0 +1,17 @@
+{
+  "id": "arbol-seco",
+  "name": "Árbol seco",
+  "type": "prop",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/arbol-seco.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "dead_tree"
+  },
+  "cell": [96, 168],
+  "anchor": [0.5, 0.82],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

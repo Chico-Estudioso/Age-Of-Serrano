@@ -174,6 +174,11 @@ Pedido del autor el 2026-11-13: orientar la campaña como las de los RTS clásic
 - [x] Empezar una misión en una edad más avanzada: en el editor, **Bandos y jugadores → Empieza en**, con las edades de antes ya pasadas (formato de mapa v9, `age` en cada jugador)
 - [x] Plantillas de misión en el editor (**Jugadores y misión → Plantilla de misión**): defensa por oleadas, escolta, rescate, traición, contrarreloj y huida, con sus regiones (según dónde estén las bases), objetivos, derrota y triggers ya puestos
 
+Pedido del autor el 2026-12-06: la campaña de Durotan (el guion está en un documento aparte). Antes de montar las misiones, el autor da el visto bueno:
+
+- [x] Assets de Surtur: terrenos de ceniza (se anda y se construye), lava (no se cruza; brilla y late) y agua hirviendo (no se cruza ni se navega: deshace los barcos), y el árbol seco (madera), en el editor y en la partida
+- [ ] Lista de mapas de la campaña en `docs/MAPAS.md`: cómo es cada uno, quién lo hace, si está hecho y lo que le falte
+
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
 - [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos
@@ -227,6 +232,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Efectos de combate en Safari: las chispas, el humo y el fuego se ven bien y una batalla grande (con `?estres=300`) no baja de 30 FPS
 - [ ] Aldea con el dedo: el panel de la derecha se lee y se desplaza en horizontal y en vertical, arrastrar mueve la vista, tocar un edificio lo elige y el fantasma verde o rojo sigue al dedo al construir o mover
 - [ ] Ambiente en Safari: las sombras de las nubes pasan suaves, se ven los pájaros y los peces, y la espuma de la orilla no parpadea
+- [ ] Surtur en Safari: la lava brilla y late sin parpadear, el agua hirviendo ondula y va a 30 FPS o más
 - [ ] Sombras y agua en Safari: las sombras se ven suaves (sin cuadrados ni bordes duros) bajo unidades, árboles y edificios, y el agua ondula sin tirones; una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 
