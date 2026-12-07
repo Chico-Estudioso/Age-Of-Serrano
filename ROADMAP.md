@@ -177,7 +177,7 @@ Pedido del autor el 2026-11-13: orientar la campaña como las de los RTS clásic
 Pedido del autor el 2026-12-06: la campaña de Durotan (el guion está en un documento aparte). Antes de montar las misiones, el autor da el visto bueno:
 
 - [x] Assets de Surtur: terrenos de ceniza (se anda y se construye), lava (no se cruza; brilla y late) y agua hirviendo (no se cruza ni se navega: deshace los barcos), y el árbol seco (madera), en el editor y en la partida
-- [ ] Lista de mapas de la campaña en `docs/MAPAS.md`: cómo es cada uno, quién lo hace, si está hecho y lo que le falte
+- [x] Lista de mapas de la campaña en `docs/MAPAS.md`: cómo es cada uno, quién lo hace, si está hecho y lo que le falte
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista

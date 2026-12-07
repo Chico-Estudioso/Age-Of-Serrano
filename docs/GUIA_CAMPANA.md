@@ -162,7 +162,7 @@ No hay un evento "al destruir un edificio". Para que algo pase al caer un edific
 
 ## 6. Cómo trabajar en equipo
 
-- **Tú escribes la historia y las fichas;** los mapas se pueden repartir. En **Equipo → Niveles → Encargar un nivel**, la ficha va en las notas y se parte de una **misión nueva** (ya trae lo básico) o de un mapa tuyo empezado.
+- **Tú escribes la historia y las fichas;** los mapas se pueden repartir (los de la campaña de Durotan, con quién hace cada uno, en [`MAPAS.md`](MAPAS.md)). En **Equipo → Niveles → Encargar un nivel**, la ficha va en las notas y se parte de una **misión nueva** (ya trae lo básico) o de un mapa tuyo empezado.
 - **Las voces, por personaje:** cuando la misión ya funciona, **Equipo → Voces** con la misión elegida; a cada actor, sus líneas.
 - **Probarla todos:** **Equipo → Campaña en desarrollo → Publicar**. Quien tiene "ver la campaña" la juega y te cuenta qué le ha parecido.
 - **Antes de dar por buena una misión**, con **"▶ Probar"**:

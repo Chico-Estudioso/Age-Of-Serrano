@@ -4,7 +4,7 @@ RTS isométrico clásico para iPad (táctil) y navegador, con editor de niveles 
 
 Jugar: https://age-of-serrano.web.app (en iPad: Safari → Compartir → Añadir a pantalla de inicio).
 
-Cómo se juega: [docs/MANUAL.md](docs/MANUAL.md). Cómo pensar y montar la campaña: [docs/GUIA_CAMPANA.md](docs/GUIA_CAMPANA.md).
+Cómo se juega: [docs/MANUAL.md](docs/MANUAL.md). Cómo pensar y montar la campaña: [docs/GUIA_CAMPANA.md](docs/GUIA_CAMPANA.md). Los mapas de la campaña que hay que hacer, con quién hace cada uno: [docs/MAPAS.md](docs/MAPAS.md).
 
 Documentación: CLAUDE.md, ROADMAP.md y la carpeta docs/.
 
