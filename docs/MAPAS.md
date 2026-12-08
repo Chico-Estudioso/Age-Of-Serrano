@@ -21,7 +21,7 @@ Para todos los mapas:
 | Mapa | Misiones | Quién | Estado | Falta |
 |---|---|---|---|---|
 | M01 Granjas de Gonzard | P1 | | Sin empezar | |
-| M02 La aldea tomada | P2 | | Sin empezar | |
+| M02 La aldea tomada | P2 | Borrador de ejemplo (`aldea-tomada`) | En curso | El señor feudal: personaje propio (en el borrador hace de él un lancero amarillo) |
 | M03 El Puente del Cachorrillo | 1 | | Sin empezar | El puente (que se rompa con un trigger) y las puertas malditas |
 | M04 Costa de Surtur | 2 | | Sin empezar | |
 | M05 La aldea de ceniza | 3 | | Sin empezar | |
@@ -58,6 +58,7 @@ Los tamaños van en casillas (ancho × alto).
 - Una aldea con empalizada en el centro, ocupada por los Querberos.
 - La región **Cárcel** dentro de la aldea, donde están los aldeanos encerrados.
 - Tu base fuera, y dos caminos de entrada a la aldea.
+- Hay un borrador ya montado, con la misión entera (objetivos, triggers, diálogos y cinemáticas): se juega en **Escaramuza → La aldea tomada** y se abre en el editor con **Archivo → Abrir… → Mapas del juego**. Sirve para ver cómo queda una misión de la campaña; quien haga el M02 puede partir de él o rehacerlo.
 
 ### Acto 1: Las minas de Surtur
 

@@ -178,6 +178,7 @@ Pedido del autor el 2026-12-06: la campaña de Durotan (el guion está en un doc
 
 - [x] Assets de Surtur: terrenos de ceniza (se anda y se construye), lava (no se cruza; brilla y late) y agua hirviendo (no se cruza ni se navega: deshace los barcos), y el árbol seco (madera), en el editor y en la partida
 - [x] Lista de mapas de la campaña en `docs/MAPAS.md`: cómo es cada uno, quién lo hace, si está hecho y lo que le falte
+- [x] Borrador del M02 «La aldea tomada» con su misión (P2), para ver cómo queda una misión de la campaña: se juega en la escaramuza y se abre en el editor
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
