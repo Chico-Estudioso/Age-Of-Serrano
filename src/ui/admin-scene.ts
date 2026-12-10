@@ -1,0 +1,100 @@
+import { MAPS } from '../data/maps';
+import { type AdminSection, adminUrl, markFromAdmin } from '../game/admin-link';
+import {
+  clearEditorTest,
+  readEditorTest,
+  saveEditorTest,
+  sessionStore,
+  testUrl,
+} from '../game/editor-test';
+import { openIndexedDbMedia } from '../game/media-store';
+import { loadDrafts, saveDrafts } from '../editor/campaign-doc';
+import { download } from '../editor/dom';
+import { openIndexedDbMaps } from '../editor/map-store';
+import { AdminPanel } from './admin-panel';
+
+/**
+ * La pantalla del panel de administrador (`?admin`, docs/PANEL_ADMIN.md). Se
+ * carga aparte, al abrirla. Lo que abre (el editor, una prueba o el equipo)
+ * vuelve aquí al salir, al mismo apartado.
+ */
+export function startAdmin(
+  root: HTMLElement,
+  options: {
+    section: AdminSection;
+    storage: Pick<Storage, 'getItem' | 'setItem'> | null;
+    desktop: boolean;
+    onExit: () => void;
+  },
+): AdminPanel {
+  const session = sessionStore();
+  // Al volver de probar un mapa desde aquí, se olvida (el editor no tiene que abrirlo).
+  if (session && readEditorTest(session)?.origin === 'admin') clearEditorTest(session);
+  let section = options.section;
+  const maps = openIndexedDbMaps().catch(() => null);
+  const media = openIndexedDbMedia().catch(() => null);
+  const editorHref = (kind: 'libre' | 'campana') => {
+    const url = new URL(location.href);
+    url.searchParams.delete('admin');
+    url.searchParams.set('editor', kind === 'campana' ? 'campana' : '');
+    return url.href;
+  };
+  return new AdminPanel(root, {
+    section,
+    maps: () => maps,
+    media: () => media,
+    drafts: {
+      load: () => loadDrafts(options.storage),
+      save: (drafts) => {
+        try {
+          saveDrafts(options.storage, drafts);
+        } catch {
+          alert('Este navegador no deja guardar campañas.');
+        }
+      },
+    },
+    gameMaps: MAPS,
+    desktop: options.desktop,
+    onSection: (next) => {
+      section = next;
+      history.replaceState(null, '', adminUrl(location.href, next));
+    },
+    // El editor abre el mapa al empezar, como al volver de probarlo.
+    openEditor: (kind, target) => {
+      if (target && session) {
+        saveEditorTest(session, {
+          map: target.map,
+          mapId: target.mapId,
+          saved: target.mapId !== null,
+        });
+      }
+      markFromAdmin(session, section);
+      location.assign(editorHref(kind));
+    },
+    test: (map, mapId, preview) => {
+      if (!session) {
+        alert('Este navegador no deja probar el mapa.');
+        return;
+      }
+      saveEditorTest(session, { map, mapId, saved: true, preview, origin: 'admin' });
+      markFromAdmin(session, section);
+      location.assign(testUrl(location.href));
+    },
+    openTeam: () => {
+      markFromAdmin(session, section);
+      const url = new URL(location.href);
+      url.searchParams.delete('admin');
+      url.searchParams.set('equipo', '');
+      location.assign(url.href);
+    },
+    onExit: options.onExit,
+    download,
+    // Como el editor al exportar: la del navegador o, si no, la del juego.
+    find: async (path) => {
+      const blob = await (await media)?.get(path);
+      if (blob) return new Uint8Array(await blob.arrayBuffer());
+      const response = await fetch(path).catch(() => null);
+      return response?.ok ? new Uint8Array(await response.arrayBuffer()) : null;
+    },
+  });
+}

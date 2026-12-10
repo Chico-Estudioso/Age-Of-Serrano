@@ -10,6 +10,8 @@ export interface MediaStore {
   put(path: string, blob: Blob): Promise<void>;
   /** Las rutas guardadas. */
   list(): Promise<string[]>;
+  /** Lo borra (si no está, nada). */
+  remove(path: string): Promise<void>;
 }
 
 // Las rutas y la comprobación del contenido, aparte: las usa también tools/campaigns/install.ts.
@@ -55,6 +57,10 @@ export class MemoryMediaStore implements MediaStore {
   async list(): Promise<string[]> {
     return [...this.files.keys()].sort();
   }
+
+  async remove(path: string): Promise<void> {
+    this.files.delete(path);
+  }
 }
 
 const DB_NAME = 'age-of-serrano-archivos';
@@ -96,11 +102,13 @@ class IndexedDbMedia implements MediaStore {
   async put(path: string, blob: Blob): Promise<void> {
     const tx = this.db.transaction(FILES, 'readwrite');
     tx.objectStore(FILES).put({ path, blob });
-    await new Promise<void>((resolve, reject) => {
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error ?? new Error('no se pudo guardar el archivo'));
-      tx.onabort = () => reject(tx.error ?? new Error('no se pudo guardar el archivo'));
-    });
+    await finished(tx, 'no se pudo guardar el archivo');
+  }
+
+  async remove(path: string): Promise<void> {
+    const tx = this.db.transaction(FILES, 'readwrite');
+    tx.objectStore(FILES).delete(path);
+    await finished(tx, 'no se pudo borrar el archivo');
   }
 
   async list(): Promise<string[]> {
@@ -108,6 +116,14 @@ class IndexedDbMedia implements MediaStore {
     const keys = await request<IDBValidKey[]>(tx.objectStore(FILES).getAllKeys());
     return keys.map(String).sort();
   }
+}
+
+function finished(tx: IDBTransaction, problem: string): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error ?? new Error(problem));
+    tx.onabort = () => reject(tx.error ?? new Error(problem));
+  });
 }
 
 function request<T>(req: IDBRequest): Promise<T> {

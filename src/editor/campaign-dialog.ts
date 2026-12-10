@@ -1,13 +1,12 @@
 import { parseCampaign } from '../data/campaign-format';
-import { MapError, type MapFile, readMap } from '../data/map-format';
+import { MapError, type MapFile } from '../data/map-format';
 import type { CampaignTest } from '../game/editor-test';
-import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
+import type { MediaStore } from '../game/media-store';
 import {
   addDraft,
   addMission,
-  buildCampaign,
+  assembleCampaign,
   type CampaignDraft,
-  type DraftMap,
   loadDrafts,
   moveMission,
   removeDraft,
@@ -18,9 +17,10 @@ import {
   updateDraft,
 } from './campaign-doc';
 import { buildCampaignPackage, readCampaignPackage } from './campaign-package';
+import { saveCampaignPackage } from './campaign-import';
 import { missionMediaPaths } from './mission-package';
 import { button, download, element } from './dom';
-import { fileSlug, type MapInfo, type MapStore, newMapId } from './map-store';
+import { fileSlug, type MapInfo, type MapStore } from './map-store';
 
 /** Lo que el diálogo de campañas necesita del editor. */
 export interface CampaignDeps {
@@ -499,25 +499,20 @@ export class CampaignDialog {
     const draft = this.draft;
     const store = await this.deps.maps;
     if (!draft || !store) return null;
-    const maps: DraftMap[] = [];
-    for (const id of draft.missions) {
+    const built = await assembleCampaign(draft, async (id) => {
       const raw = await store.get(id);
       const info = this.saved.find((m) => m.id === id);
-      if (raw === null || !info) {
-        this.say('Una de sus misiones es un mapa que ya no está: quítala de la lista.');
-        return null;
-      }
-      maps.push({ name: info.name, map: raw, aldea: draft.village.includes(id) });
-    }
-    const built = buildCampaign(draft, maps);
-    try {
-      const loaded = parseCampaign(built.campaign, built.maps);
-      return { ...built, parsed: loaded.maps };
-    } catch (error) {
-      const problems = error instanceof MapError ? error.problems : [String(error)];
-      this.say('Antes hay que arreglar:', problems);
+      return raw === null || !info ? null : { name: info.name, map: raw };
+    });
+    if (built.kind === 'missing') {
+      this.say('Una de sus misiones es un mapa que ya no está: quítala de la lista.');
       return null;
     }
+    if (built.kind === 'problems') {
+      this.say('Antes hay que arreglar:', built.problems);
+      return null;
+    }
+    return built;
   }
 
   private async play(index: number): Promise<void> {
@@ -569,39 +564,22 @@ export class CampaignDialog {
       );
       return;
     }
-    const campaign = pack.campaign as Partial<CampaignDraft> & {
-      nodes: { map: string; aldea?: boolean }[];
-    };
-    const missions: string[] = [];
-    const village: string[] = [];
-    for (const node of campaign.nodes) {
-      const id = newMapId(Date.now(), Math.random());
-      await store.put(id, readMap(pack.maps[node.map]), Date.now());
-      missions.push(id);
-      if (node.aldea) village.push(id);
-    }
-    const media = await this.deps.media;
-    for (const entry of pack.media) {
-      await media?.put(
-        mediaKey(entry.name),
-        new Blob([entry.data as BlobPart], { type: mediaType(entry.name) }),
-      );
-    }
-    const name = String(campaign.name ?? 'Campaña');
-    const { drafts, draft } = addDraft(this.drafts, name);
-    const next = updateDraft(drafts, draft.id, {
-      description: String(campaign.description ?? ''),
-      author: String(campaign.author ?? ''),
-    }).map((d) => (d.id === draft.id ? { ...d, missions, village } : d));
-    this.drafts = next;
+    const saved = await saveCampaignPackage(pack, {
+      maps: store,
+      media: await this.deps.media,
+      drafts: this.drafts,
+      now: () => Date.now(),
+      random: () => Math.random(),
+    });
+    const { draft } = saved;
+    const missions = draft.missions.length;
+    this.drafts = saved.drafts;
     await this.reload();
     this.select(draft.id);
-    this.change(next);
+    this.change(saved.drafts);
     this.say(
-      `Campaña importada: ${name} (${missions.length} ${missions.length === 1 ? 'misión' : 'misiones'}).`,
-      pack.media.length > 0 && !media
-        ? ['Sin sus voces y retratos: este navegador no deja guardarlos.']
-        : [],
+      `Campaña importada: ${draft.name} (${missions} ${missions === 1 ? 'misión' : 'misiones'}).`,
+      saved.withoutMedia ? ['Sin sus voces y retratos: este navegador no deja guardarlos.'] : [],
     );
   }
 }

@@ -60,7 +60,8 @@ import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
 import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
 import { withAi } from './ai-setup';
-import { editorUrl, TEST_MAP_ID } from './editor-test';
+import { editorUrl, readEditorTest, sessionStore, TEST_MAP_ID } from './editor-test';
+import { adminUrl, readFromAdmin } from './admin-link';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
 import { type AudioView, GameAudio } from './game-audio';
@@ -165,12 +166,19 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const campaign = options.campaign ?? null;
   // Probando desde el editor (un mapa o una campaña): se sale de vuelta a él. Y
   // jugando la campaña en desarrollo del equipo, al panel del equipo.
+  // Y probando un mapa desde el panel de administrador, al panel.
   const fromTeam = Boolean(campaign?.team);
+  const fromAdmin = test !== null && readEditorTest(sessionStore())?.origin === 'admin';
   const back = fromTeam
     ? { label: 'Volver al equipo', url: () => teamUrl(location.href) }
-    : test || campaign?.test
-      ? { label: 'Volver al editor', url: () => editorUrl(location.href) }
-      : null;
+    : fromAdmin
+      ? {
+          label: 'Volver al panel',
+          url: () => adminUrl(location.href, readFromAdmin(sessionStore()) ?? 'niveles'),
+        }
+      : test || campaign?.test
+        ? { label: 'Volver al editor', url: () => editorUrl(location.href) }
+        : null;
   const campaignNode = campaign?.loaded.campaign.nodes[campaign.index] ?? null;
   if (load) {
     created = loadSavedWorld(load, rules);

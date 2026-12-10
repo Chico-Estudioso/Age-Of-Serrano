@@ -14,6 +14,8 @@ export interface EditorTest {
   saved: boolean;
   /** Una cinemática que ver al empezar (la "vista previa" de la línea de tiempo), o null. */
   preview?: string | null;
+  /** `admin` si se prueba desde el panel de administrador: al salir, se vuelve a él. */
+  origin?: 'admin' | null;
 }
 
 /** Lo justo de `Storage` (sessionStorage en el navegador; un Map en los tests). */
@@ -52,6 +54,7 @@ export function readEditorTest(storage: TestStorage | null): EditorTest | null {
     mapId: typeof test.mapId === 'string' ? test.mapId : null,
     saved: test.saved === true,
     preview: typeof test.preview === 'string' ? test.preview : null,
+    ...(test.origin === 'admin' ? { origin: 'admin' as const } : {}),
   };
 }
 
@@ -83,6 +86,7 @@ export function testUrl(href: string): string {
   const url = new URL(href);
   url.searchParams.delete('editor');
   url.searchParams.delete('cargar');
+  url.searchParams.delete('admin');
   url.searchParams.set('probar', '');
   return url.href;
 }

@@ -1,4 +1,5 @@
-import { CAMPAIGN_FORMAT, CAMPAIGN_VERSION } from '../data/campaign-format';
+import { CAMPAIGN_FORMAT, CAMPAIGN_VERSION, parseCampaign } from '../data/campaign-format';
+import { MapError, type MapFile } from '../data/map-format';
 import { fileSlug } from './map-store';
 
 /**
@@ -189,4 +190,43 @@ export function buildCampaign(
     },
     maps: byId,
   };
+}
+
+/** Una campaña montada y comprobada, o por qué no se puede. */
+export type AssembledCampaign =
+  | {
+      kind: 'ok';
+      campaign: Record<string, unknown>;
+      maps: Record<string, unknown>;
+      parsed: MapFile[];
+    }
+  /** Una de sus misiones es un mapa que ya no está guardado. */
+  | { kind: 'missing'; mapId: string }
+  | { kind: 'problems'; problems: string[] };
+
+/**
+ * Monta la campaña con sus mapas guardados (`get` da el nombre y el JSON de
+ * cada uno) y la comprueba como el juego: la usan el editor de campaña y el
+ * panel de administrador para jugarla o exportarla.
+ */
+export async function assembleCampaign(
+  draft: CampaignDraft,
+  get: (mapId: string) => Promise<{ name: string; map: unknown } | null>,
+): Promise<AssembledCampaign> {
+  const maps: DraftMap[] = [];
+  for (const id of draft.missions) {
+    const saved = await get(id);
+    if (!saved) return { kind: 'missing', mapId: id };
+    maps.push({ name: saved.name, map: saved.map, aldea: draft.village.includes(id) });
+  }
+  const built = buildCampaign(draft, maps);
+  try {
+    const loaded = parseCampaign(built.campaign, built.maps);
+    return { kind: 'ok', ...built, parsed: loaded.maps };
+  } catch (error) {
+    return {
+      kind: 'problems',
+      problems: error instanceof MapError ? error.problems : [String(error)],
+    };
+  }
 }
