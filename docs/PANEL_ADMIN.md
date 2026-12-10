@@ -1,6 +1,6 @@
 # El panel de administrador
 
-**Estado:** pedido por el autor el 2026-12-10: un sitio para gestionarlo todo (niveles, importar y exportar mapas, cinemáticas, audios) con mejores pantallas; en el audio, que se pueda pausar al grabar, elegir el micrófono y regular después el volumen, y música de fondo con el volumen por tramos, quizá con una línea de tiempo de eventos. Fase 1 hecha; las demás, abajo.
+**Estado:** pedido por el autor el 2026-12-10: un sitio para gestionarlo todo (niveles, importar y exportar mapas, cinemáticas, audios) con mejores pantallas; en el audio, que se pueda pausar al grabar, elegir el micrófono y regular después el volumen, y música de fondo con el volumen por tramos, quizá con una línea de tiempo de eventos. Fases 1 y 2 hechas; las demás, abajo.
 
 ## 1. Para qué
 
@@ -31,7 +31,7 @@ Lo mismo que el editor: los mapas en IndexedDB (`age-of-serrano-mapas`), las voc
 ## 5. Fases
 
 1. **El panel** (hecho): los seis apartados, importar cualquier cosa, la copia de seguridad y volver al panel desde lo que se abre.
-2. **Estudio de grabación**: elegir el micrófono (y recordarlo), ver el nivel mientras se graba, **pausar y seguir**, la forma de onda al acabar, recortar el principio y el final, **volumen** (y normalizar) con aviso si satura, escucharla antes de guardarla y repetir. El mismo estudio en el panel, en el editor y en las voces del equipo.
+2. **Estudio de grabación** (hecho; cómo se usa en [EDITOR.md](EDITOR.md#grabar-las-voces)): elegir el micrófono (y recordarlo), ver el nivel mientras se graba, **pausar y seguir**, la forma de onda al acabar, recortar el principio y el final, **volumen** (y normalizar) con aviso si satura, escucharla antes de guardarla y repetir. El mismo estudio en el panel, en el editor y en las voces del equipo. Lo que se guarda es un WAV como los del juego (mono, 22 050 Hz) que ya no se vuelve a igualar: ni al guardarlo en el navegador, ni al comprimirlo (`tools/voices/compress.ts`), ni al meter la campaña en el juego (`tools/campaigns/install.ts`).
 3. **Música de fondo**: subir música (MP3, M4A, OGG, WAV…) a una biblioteca y ponerla en las cinemáticas con su **volumen por tramos** (por ejemplo, baja mientras habla el narrador) y fundidos al entrar y al salir. Va en los paquetes y en la copia; `tools/campaigns/install.ts` la pasa a AAC al meterla en el juego.
 4. **Línea de tiempo de eventos**: la de las cinemáticas, con pistas de audio: cada voz con su forma de onda, la música con su curva de volumen (los tramos se arrastran), reproducir con sonido desde cualquier punto, acercar y alejar.
 5. **Cinemáticas sin nivel**: cinemáticas sueltas (narrador, imágenes o texto, música) que la campaña pone entre misiones, como la de los años; se hacen y se prueban en el panel.

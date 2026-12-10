@@ -1,4 +1,4 @@
-import { looksLike } from '../game/media-paths';
+import { looksLike } from '../game/media-paths.ts';
 
 /**
  * Voces subidas o grabadas en el editor en cualquier formato que lea el
@@ -67,12 +67,31 @@ export function encodeWav(samples: Float32Array, rate: number): Uint8Array {
 }
 
 /**
- * Lo que se guarda de una voz: el `.m4a` tal cual o, en otro formato, el WAV
- * convertido. Falla (con el motivo en español) si el navegador no la entiende.
+ * ¿Es ya una voz como las del juego? WAV PCM de 16 bits, mono, a VOICE_RATE:
+ * lo que guarda el estudio de grabación, con el recorte y el volumen que se
+ * eligieron (no se vuelve a tocar).
  */
-export async function voiceForStore(file: Blob): Promise<Blob> {
+export function isGameWav(bytes: Uint8Array): boolean {
+  if (bytes.length < 44) return false;
+  const text = (at: number) => String.fromCharCode(...bytes.subarray(at, at + 4));
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  return (
+    text(0) === 'RIFF' &&
+    text(8) === 'WAVE' &&
+    text(12) === 'fmt ' &&
+    view.getUint16(20, true) === 1 &&
+    view.getUint16(22, true) === 1 &&
+    view.getUint32(24, true) === VOICE_RATE &&
+    view.getUint16(34, true) === 16
+  );
+}
+
+/**
+ * Una grabación o un archivo en cualquier formato que entienda el navegador,
+ * en mono a VOICE_RATE. Falla (con el motivo en español) si no lo entiende.
+ */
+export async function decodeVoice(file: Blob): Promise<Float32Array> {
   const data = await file.arrayBuffer();
-  if (looksLike('voz.m4a', new Uint8Array(data))) return new Blob([data], { type: 'audio/mp4' });
   let decoded: AudioBuffer;
   try {
     decoded = await new OfflineAudioContext(1, 1, VOICE_RATE).decodeAudioData(data);
@@ -87,6 +106,20 @@ export async function voiceForStore(file: Blob): Promise<Blob> {
   source.connect(context.destination);
   source.start();
   const rendered = await context.startRendering();
-  const wav = encodeWav(prepareVoice(rendered.getChannelData(0), VOICE_RATE), VOICE_RATE);
+  return rendered.getChannelData(0);
+}
+
+/**
+ * Lo que se guarda de una voz: el `.m4a` tal cual, la del estudio tal cual y,
+ * en otro formato, el WAV convertido (sin silencios y con el volumen igualado).
+ * Falla (con el motivo en español) si el navegador no la entiende.
+ */
+export async function voiceForStore(file: Blob): Promise<Blob> {
+  const data = await file.arrayBuffer();
+  const bytes = new Uint8Array(data);
+  if (looksLike('voz.m4a', bytes)) return new Blob([data], { type: 'audio/mp4' });
+  if (isGameWav(bytes)) return new Blob([data], { type: 'audio/wav' });
+  const samples = await decodeVoice(new Blob([data]));
+  const wav = encodeWav(prepareVoice(samples, VOICE_RATE), VOICE_RATE);
   return new Blob([wav as BlobPart], { type: 'audio/wav' });
 }

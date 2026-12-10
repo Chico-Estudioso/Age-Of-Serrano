@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isWav } from '../game/media-paths';
-import { encodeWav, prepareVoice, VOICE_RATE } from './voice-file';
+import { encodeWav, isGameWav, prepareVoice, VOICE_RATE } from './voice-file';
 
 describe('voces subidas en cualquier formato', () => {
   it('escribe un WAV mono de 16 bits que se lee igual', () => {
@@ -34,5 +34,17 @@ describe('voces subidas en cualquier formato', () => {
   it('el silencio entero se queda igual', () => {
     const silence = new Float32Array(10);
     expect(prepareVoice(silence, VOICE_RATE)).toBe(silence);
+  });
+});
+
+describe('voces del estudio de grabación', () => {
+  it('reconoce un WAV que ya es como los del juego (mono, 22 050 Hz, 16 bits)', () => {
+    const wav = encodeWav(new Float32Array([0, 0.5, -0.5]), VOICE_RATE);
+    expect(isGameWav(wav)).toBe(true);
+    expect(isGameWav(encodeWav(new Float32Array(3), 44_100))).toBe(false);
+    const stereo = wav.slice();
+    new DataView(stereo.buffer).setUint16(22, 2, true);
+    expect(isGameWav(stereo)).toBe(false);
+    expect(isGameWav(new Uint8Array(10))).toBe(false);
   });
 });

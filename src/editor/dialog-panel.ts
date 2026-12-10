@@ -1,5 +1,5 @@
 import { CATALOG } from '../data/catalog';
-import { CHARACTERS, portraitImageUrl, voiceUrl } from '../data/characters';
+import { CHARACTERS, findCharacter, portraitImageUrl, voiceUrl } from '../data/characters';
 import type { MapFile } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { button, download, element } from './dom';
@@ -203,16 +203,23 @@ function dialogBox(
     const actions = element('div', 'editor-line');
     // Graba y sube con el nombre que tenga (o el sugerido, que es el que se pondrá).
     const voice = line.audio ?? suggestedAudio(doc, dialog.id, k);
-    const record = recordButton(voice, (blob) => {
-      void saveVoice(form, voiceUrl(voice)!, blob).then((saved) => {
-        if (saved && line.audio === null) {
-          form.update((d) => {
-            const current = d.dialogs[index]?.lines[k];
-            return current ? updateLine(d, index, k, { ...current, audio: voice }) : d;
-          });
-        }
-      });
-    });
+    const record = recordButton(
+      voice,
+      (blob) => {
+        void saveVoice(form, voiceUrl(voice)!, blob).then((saved) => {
+          if (saved && line.audio === null) {
+            form.update((d) => {
+              const current = d.dialogs[index]?.lines[k];
+              return current ? updateLine(d, index, k, { ...current, audio: voice }) : d;
+            });
+          }
+        });
+      },
+      {
+        who: findCharacter(line.character, doc.characters)?.name ?? line.character,
+        text: line.text,
+      },
+    );
     const upload = uploadButton(
       form,
       voiceUrl(voice)!,

@@ -18,6 +18,12 @@ describe('herramienta de voces', () => {
     expect(args[args.indexOf('-af') + 1]).toMatch(/silenceremove.*areverse.*loudnorm/);
   });
 
+  it('las del navegador (editor y estudio) se pasan a AAC sin tocar su recorte ni su volumen', () => {
+    const args = ffmpegArgs('in.wav', 'out.m4a', { keepLevel: true });
+    expect(args).not.toContain('-af');
+    expect(args.join(' ')).toContain('-ac 1 -ar 44100 -c:a aac -b:a 64k');
+  });
+
   it('lee los audios de las líneas de un mapa', () => {
     const map = {
       dialogs: [{ lines: [{ audio: 'a-01' }, { audio: null }] }, { lines: [{ audio: 'b-01' }] }],

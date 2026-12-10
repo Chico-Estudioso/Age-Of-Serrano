@@ -453,7 +453,7 @@ export class MemberVoices {
         this.takes.set(voice.id, blob);
         this.render();
       },
-      { download: false },
+      { download: false, who: voice.personaje, text: voice.texto },
     );
     const file = el('input');
     file.type = 'file';
