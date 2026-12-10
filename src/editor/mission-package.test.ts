@@ -100,6 +100,28 @@ describe('paquete de misión', () => {
       ],
     };
     expect(missionMediaPaths(doc)).toEqual(['musica/calma.m4a', 'musica/batalla.m4a']);
+    // Y la de sus cinemáticas.
+    const track = { type: 'track' as const, at: 0, volume: 0.8, fade: 1, duck: 1 };
+    const withCinematic = {
+      ...doc,
+      cinematics: [
+        {
+          id: 'final',
+          name: 'Final',
+          actors: [],
+          events: [
+            { ...track, track: 'final' },
+            { ...track, track: 'calma' },
+            { ...track, track: null },
+          ],
+        },
+      ],
+    };
+    expect(missionMediaPaths(withCinematic)).toEqual([
+      'musica/calma.m4a',
+      'musica/batalla.m4a',
+      'musica/final.m4a',
+    ]);
     const files: Record<string, Uint8Array> = {
       'musica/calma.m4a': m4a,
       'musica/batalla.m4a': mp3,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Cinematic } from '../sim/cinematics';
+import { type Cinematic, cinematicTracks } from '../sim/cinematics';
 import { cinematicCues, cinematicFrame, standIns } from './cinematic';
 
 const LLEGADA: Cinematic = {
@@ -113,5 +113,72 @@ describe('actores que hacen de tropas del mapa', () => {
     ]);
     // Sin unidades (han muerto o se han ido), ninguno: los actores salen igual.
     expect(standIns({ actors }, []).size).toBe(0);
+  });
+});
+
+describe('música de las cinemáticas', () => {
+  const line = (at: number, duration: number) =>
+    ({ type: 'line', at, duration, character: 'narrador', text: 'Habla.', audio: null }) as const;
+  const MUSICA: Cinematic = {
+    id: 'musica',
+    name: 'Con música',
+    actors: [],
+    events: [
+      { type: 'track', at: 1, track: 'tension', volume: 0.8, fade: 2, duck: 1 },
+      { type: 'musicVolume', at: 5, duration: 2, to: 0.4 },
+      { type: 'track', at: 10, track: 'tension', volume: 1, fade: 1, duck: 1 },
+      { type: 'track', at: 12, track: 'final', volume: 0.5, fade: 3, duck: 1 },
+      { type: 'track', at: 20, track: null, volume: 0.8, fade: 1, duck: 1 },
+    ],
+  };
+  const at = (t: number, c: Cinematic = MUSICA) => cinematicFrame(c, t).track;
+
+  it('hasta su primera pista no tiene música propia; después, la pista con su fundido de entrada', () => {
+    expect(at(0.5)).toBeNull();
+    expect(at(1)).toEqual({ track: 'tension', volume: 0, fade: 2 });
+    expect(at(2)!.volume).toBeCloseTo(0.4);
+    expect(at(3)!.volume).toBeCloseTo(0.8);
+    expect(cinematicFrame({ ...MUSICA, events: [] }, 3).track).toBeNull();
+  });
+
+  it('por tramos: el volumen va a lo que diga cada tramo, y la misma pista no vuelve a entrar', () => {
+    expect(at(5)!.volume).toBeCloseTo(0.8);
+    expect(at(6)!.volume).toBeCloseTo(0.6);
+    expect(at(8)!.volume).toBeCloseTo(0.4);
+    // Otra vez la misma pista con otro volumen: sube en su fundido, sin volver a empezar.
+    expect(at(10)!.volume).toBeCloseTo(0.4);
+    expect(at(10.5)!.volume).toBeCloseTo(0.7);
+    expect(at(11)!.volume).toBeCloseTo(1);
+    // Otra pista: entra desde cero con su fundido (la de antes se va a la vez).
+    expect(at(12)).toEqual({ track: 'final', volume: 0, fade: 3 });
+    expect(at(13.5)!.volume).toBeCloseTo(0.25);
+    // Ninguna: calla.
+    expect(at(21)).toEqual({ track: null, volume: 0, fade: 1 });
+  });
+
+  it('con las voces baja a su parte: un poco antes de la línea, durante y un poco después', () => {
+    const c: Cinematic = {
+      ...MUSICA,
+      events: [
+        { type: 'track', at: 0, track: 'tension', volume: 1, fade: 0, duck: 0.25 },
+        line(4, 2),
+      ],
+    };
+    expect(at(3, c)!.volume).toBeCloseTo(1);
+    expect(at(3.8, c)!.volume).toBeCloseTo(0.625);
+    expect(at(4, c)!.volume).toBeCloseTo(0.25);
+    expect(at(5.9, c)!.volume).toBeCloseTo(0.25);
+    expect(at(6.4, c)!.volume).toBeCloseTo(0.625);
+    expect(at(7, c)!.volume).toBeCloseTo(1);
+    // Sin bajar (100 %), igual.
+    const flat = { ...c, events: [{ ...c.events[0]!, duck: 1 }, c.events[1]!] } as Cinematic;
+    expect(at(5, flat)!.volume).toBeCloseTo(1);
+  });
+
+  it('las pistas que pone (sin repetir) y que es determinista', () => {
+    expect(cinematicTracks(MUSICA)).toEqual(['tension', 'final']);
+    let step = 0;
+    for (let k = 0; k < 140; k++) step = at(k / 10)?.volume ?? 0;
+    expect(step).toBeCloseTo(at(13.9)!.volume);
   });
 });

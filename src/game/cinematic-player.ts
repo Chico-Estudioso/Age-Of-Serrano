@@ -9,7 +9,15 @@ export interface CinematicStage {
   /** Punto del mapa a punto del mundo (con su altura). */
   toWorld(x: number, y: number): { x: number; y: number };
   actors: { sync(actors: readonly ActorLook[]): void; clear(): void };
-  sound: { cue(id: string): boolean; stopMusic(): void; resumeMusic(): void } | null;
+  sound: {
+    cue(id: string): boolean;
+    stopMusic(): void;
+    resumeMusic(): void;
+    /** La música propia de la cinemática: esa pista (o ninguna) a ese volumen. */
+    cinematicTrack(track: string | null, volume: number, fade: number): void;
+    /** Acaba la música propia de la cinemática (con un fundido). */
+    endCinematicTrack(): void;
+  } | null;
   /** Nombre y retrato (dirección de imagen) de quien habla. */
   speaker(character: string): { name: string; portrait: string | null };
   /** Dirección de la voz de una línea, o null. */
@@ -30,7 +38,10 @@ export class CinematicPlayer {
   /** Segundos desde que empezó la actual. */
   private t = 0;
   private line: LineEvent | null = null;
-  private music: boolean | null = null;
+  /** La música de la misión está callada por esta cinemática. */
+  private held = false;
+  /** Ha puesto música propia. */
+  private ownMusic = false;
   private voiceAudio: HTMLAudioElement | null = null;
   /** Dónde estaba la cámara antes (se deja igual al acabar). */
   private before: { x: number; y: number; zoom: number } | null = null;
@@ -139,7 +150,8 @@ export class CinematicPlayer {
     this.played++;
     this.t = 0;
     this.line = null;
-    this.music = null;
+    this.held = false;
+    this.ownMusic = false;
     const cam = this.stage.camera;
     this.before ??= { x: cam.x, y: cam.y, zoom: cam.zoom };
     this.overlay.hidden = false;
@@ -161,11 +173,17 @@ export class CinematicPlayer {
       if (cue.type === 'sound') this.stage.sound?.cue(cue.sound);
     }
     if (frame.line !== this.line) this.showLine(frame.line);
-    if (frame.music !== null && frame.music !== this.music) {
-      if (frame.music) this.stage.sound?.resumeMusic();
-      else this.stage.sound?.stopMusic();
+    // La de la misión calla si lo pide un evento o mientras suena la de la cinemática.
+    const hold = frame.track !== null || frame.music === false;
+    if (hold !== this.held) {
+      if (hold) this.stage.sound?.stopMusic();
+      else this.stage.sound?.resumeMusic();
+      this.held = hold;
     }
-    this.music = frame.music;
+    if (frame.track) {
+      this.ownMusic = true;
+      this.stage.sound?.cinematicTrack(frame.track.track, frame.track.volume, frame.track.fade);
+    }
     if (frame.done) this.finish();
   }
 
@@ -196,8 +214,11 @@ export class CinematicPlayer {
   private finish(): void {
     this.stopVoice();
     this.stage.actors.clear();
-    // Si la calló, vuelve la música.
-    if (this.music === false) this.stage.sound?.resumeMusic();
+    // Se va la suya y, si la calló, vuelve la de la misión.
+    if (this.ownMusic) this.stage.sound?.endCinematicTrack();
+    if (this.held) this.stage.sound?.resumeMusic();
+    this.ownMusic = false;
+    this.held = false;
     this.current = null;
     if (this.queue.length > 0) {
       this.next();

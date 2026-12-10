@@ -222,7 +222,9 @@ Escenas con la partida parada: franjas negras arriba y abajo, la cámara que se 
 | `line` | Una línea de diálogo como subtítulo, con su voz si la tiene (como en los diálogos) | `character`, `text`, `audio` (opcional), `duration` |
 | `fade` | Fundido a negro (`to` 1) o desde negro (`to` 0) | `to`, `duration` |
 | `sound` | Un efecto de sonido del juego (`src/data/sounds.json`) | `sound` |
-| `music` | Para la música o la vuelve a poner | `play` |
+| `music` | Para la música de la misión o la vuelve a poner | `play` |
+| `track` | Pone la música propia de la cinemática: esa pista en bucle (`null`, ninguna) con su volumen, entrando en `fade` s (y la de antes saliendo). Mientras suena, la de la misión calla, y al acabar la cinemática vuelve donde iba. La misma pista con otro volumen solo cambia el volumen (en `fade` s). Con `duck` por debajo de 1, mientras hay una línea de diálogo (desde 0,4 s antes hasta 0,8 s después) baja a esa parte | `track`, `volume` (0 a 1; `0.8`), `fade` (0 a 30; `1`), `duck` (0 a 1; `1`, no baja) |
+| `musicVolume` | Un tramo de volumen: lleva el de la música propia de la cinemática a `to` en `duration` s | `to` (0 a 1), `duration` |
 
 Lo que se ve en cada instante sale solo del tiempo (`src/game/cinematic.ts`): la misma cinemática en el mismo segundo da siempre lo mismo. La simulación solo apunta que se ha lanzado (y se guarda con la partida); como no avanza mientras dura, no cambia lo que pasa en ella.
 

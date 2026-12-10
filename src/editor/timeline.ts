@@ -1,6 +1,8 @@
 import { AUDIO } from '../data/audio';
 import { CHARACTERS, findCharacter, voiceUrl } from '../data/characters';
 import type { MapFile } from '../data/map-format';
+import { SOUNDTRACK, trackName } from '../data/soundtrack';
+import { MAX_MUSIC_FADE } from '../sim/music';
 import type { MediaStore } from '../game/media-store';
 import { CINEMATIC_ANIMS, CINEMATIC_ZOOMS, cinematicLength } from '../sim/cinematics';
 import {
@@ -20,6 +22,8 @@ import {
 } from './cinematic-doc';
 import { button, element, field, select } from './dom';
 import { lineNumberIn, suggestedAudio } from './dialog-doc';
+import { libraryTracks } from './music-library';
+import { listenTrack, uploadTrackButton } from './music-panel';
 import { variableName } from './trigger-doc';
 import { recordButton } from './voice-recorder';
 import { playVoice, saveVoice, uploadButton } from './voice-tools';
@@ -72,6 +76,30 @@ function decimal(
   field(parent, label, el);
 }
 
+/** Un volumen (0 a 1) que se escribe en %. */
+function percentField(
+  parent: HTMLElement,
+  label: string,
+  value: number,
+  key: string,
+  onChange: (v: number) => void,
+): void {
+  const el = element('input');
+  el.type = 'number';
+  el.min = '0';
+  el.max = '100';
+  el.step = '5';
+  el.value = String(Math.round(value * 100));
+  el.dataset.key = key;
+  el.addEventListener('change', () => {
+    const n = Number(el.value);
+    if (el.value !== '' && Number.isFinite(n))
+      onChange(Math.min(100, Math.max(0, Math.round(n))) / 100);
+    else el.value = String(Math.round(value * 100));
+  });
+  field(parent, label, el);
+}
+
 function choice(
   parent: HTMLElement,
   label: string,
@@ -99,10 +127,20 @@ export class Timeline {
   private selected: number | null = null;
   /** Dónde se añaden los eventos nuevos (s). */
   private cursor = 0;
+  /** Las pistas de música del navegador (se miran al abrir y al subir una). */
+  private library: string[] = [];
 
   constructor(private readonly callbacks: TimelineCallbacks) {
     this.root.setAttribute('aria-label', 'Línea de tiempo');
     this.root.hidden = true;
+    void this.refreshTracks();
+  }
+
+  private async refreshTracks(): Promise<void> {
+    const tracks = await libraryTracks(await this.callbacks.media());
+    if (tracks.join() === this.library.join()) return;
+    this.library = tracks;
+    this.render();
   }
 
   get visible(): boolean {
@@ -200,11 +238,18 @@ export class Timeline {
       for (const option of add.options) {
         if (option.value) {
           option.disabled =
-            newCinematicEvent(doc, index, option.value as CinematicEventType, 0) === null;
+            newCinematicEvent(doc, index, option.value as CinematicEventType, 0, this.library) ===
+            null;
         }
       }
       add.addEventListener('change', () => {
-        const event = newCinematicEvent(doc, index, add.value as CinematicEventType, this.cursor);
+        const event = newCinematicEvent(
+          doc,
+          index,
+          add.value as CinematicEventType,
+          this.cursor,
+          this.library,
+        );
         if (!event) return;
         this.selected = c.events.length;
         this.change(addEvent(doc, index, event));
@@ -461,6 +506,60 @@ export class Timeline {
           `${key}-musica`,
           (v) => set({ ...e, play: v === 'si' }),
         );
+        break;
+      case 'track': {
+        const ids = new Set([
+          ...SOUNDTRACK.tracks.map((t) => t.id),
+          ...this.library,
+          ...(e.track ? [e.track] : []),
+        ]);
+        choice(
+          box,
+          'Pista',
+          [['', 'Ninguna (calla)'], ...[...ids].map((id): [string, string] => [id, trackName(id)])],
+          e.track ?? '',
+          `${key}-pista`,
+          (track) => set({ ...e, track: track || null }),
+        );
+        decimal(box, 'Fundido (s)', e.fade, 0, MAX_MUSIC_FADE, `${key}-fundido`, (fade) =>
+          set({ ...e, fade }),
+        );
+        if (e.track) {
+          const track = e.track;
+          percentField(box, 'Volumen (%)', e.volume, `${key}-volumen`, (volume) =>
+            set({ ...e, volume }),
+          );
+          percentField(box, 'Con las voces (%)', e.duck, `${key}-voces`, (duck) =>
+            set({ ...e, duck }),
+          );
+          const listen = button('▶');
+          listen.title = 'Escuchar la pista';
+          listen.setAttribute('aria-label', `Escuchar la música ${track}`);
+          listen.addEventListener('click', () => {
+            void listenTrack(this.callbacks, track).then((playing) => {
+              listen.textContent = playing ? '■' : '▶';
+            });
+          });
+          field(box, 'Escuchar', listen);
+        }
+        const upload = uploadTrackButton(
+          { media: () => this.callbacks.media(), refreshTracks: () => this.refreshTracks() },
+          'Subir la música de la cinemática',
+          (track) => {
+            const now = this.callbacks.current();
+            const at = now.cinematics.findIndex((x) => x.id === c.id);
+            const event = now.cinematics[at]?.events[k];
+            if (event?.type === 'track') this.change(updateEvent(now, at, k, { ...event, track }));
+          },
+        );
+        const note = element('p', 'editor-note');
+        note.textContent =
+          'Suena en bucle desde aquí; la de la misión calla mientras tanto y vuelve al acabar la cinemática. «Con las voces» la baja mientras hablan (100 %: no baja). Para cambiar el volumen por tramos, «Volumen de la música».';
+        box.append(upload, note);
+        break;
+      }
+      case 'musicVolume':
+        percentField(box, 'Volumen (%)', e.to, `${key}-volumen`, (to) => set({ ...e, to }));
         break;
       default:
         break;

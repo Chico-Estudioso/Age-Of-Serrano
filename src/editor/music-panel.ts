@@ -74,7 +74,7 @@ export function musicFields(
 
 /** Botón para subir una pista al navegador; `after` recibe su nombre. */
 export function uploadTrackButton(
-  form: PanelForm,
+  form: Pick<PanelForm, 'media' | 'refreshTracks'>,
   label: string,
   after: (track: string) => void,
 ): HTMLElement {

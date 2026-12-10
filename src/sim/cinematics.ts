@@ -54,14 +54,35 @@ export type CinematicEvent =
   | { type: 'fade'; at: number; duration: number; to: number }
   /** Un efecto de sonido del juego. */
   | { type: 'sound'; at: number; sound: string }
-  /** Parar o volver a poner la música. */
-  | { type: 'music'; at: number; play: boolean };
+  /** Parar o volver a poner la música de la misión. */
+  | { type: 'music'; at: number; play: boolean }
+  /**
+   * Música propia de la cinemática: desde `at` suena esa pista en bucle (null:
+   * ninguna) con su volumen, entrando en `fade` s; la de la misión calla hasta
+   * que acaba. Con `duck` por debajo de 1, baja a esa parte mientras hablan.
+   */
+  | {
+      type: 'track';
+      at: number;
+      track: string | null;
+      volume: number;
+      fade: number;
+      duck: number;
+    }
+  /** Un tramo de volumen: lleva el de la música de la cinemática a `to` en `duration` s. */
+  | { type: 'musicVolume'; at: number; duration: number; to: number };
 
 export interface Cinematic {
   id: string;
   name: string;
   actors: CinematicActor[];
   events: CinematicEvent[];
+}
+
+/** Las pistas de música que pone una cinemática (sin repetir). */
+export function cinematicTracks(c: Pick<Cinematic, 'events'>): string[] {
+  const tracks = c.events.flatMap((e) => (e.type === 'track' && e.track !== null ? [e.track] : []));
+  return [...new Set(tracks)];
 }
 
 /** Las líneas de diálogo de una cinemática (para buscar sus voces). */

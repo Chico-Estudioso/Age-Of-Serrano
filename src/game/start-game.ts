@@ -33,7 +33,7 @@ import { StructuresView } from '../render/structures-view';
 import { hexToRgb, type TerrainLook, terrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
-import { cinematicLines } from '../sim/cinematics';
+import { cinematicLines, cinematicTracks } from '../sim/cinematics';
 import { HIDDEN, isVisibleTo, VISIBLE, visibilityAt } from '../sim/fog';
 import type { MissionState } from '../sim/mission';
 import { type Outcome, outcomeFor } from '../sim/outcome';
@@ -596,13 +596,18 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
           startScript.characters,
         )
       : []),
-    // Y la música: la que suena ahora y la que pueden poner los triggers.
-    ...tracksIn([
-      session.world.music.choice,
-      ...(startScript?.triggers ?? []).flatMap((t) =>
-        t.actions.flatMap((a) => (a.type === 'music' ? [a.music] : [])),
-      ),
-    ]).map(musicUrl),
+    // Y la música: la que suena ahora, la que pueden poner los triggers y la de las cinemáticas.
+    ...[
+      ...new Set([
+        ...tracksIn([
+          session.world.music.choice,
+          ...(startScript?.triggers ?? []).flatMap((t) =>
+            t.actions.flatMap((a) => (a.type === 'music' ? [a.music] : [])),
+          ),
+        ]),
+        ...(startScript?.cinematics ?? []).flatMap(cinematicTracks),
+      ]),
+    ].map(musicUrl),
   ];
   const localMedia =
     wanted.length > 0
@@ -867,6 +872,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
     sound?.update(session.world, rules, audioView, controller.selection.list(), controller.markers);
     if (sound && host.dataset.music !== sound.musicNow) host.dataset.music = sound.musicNow;
+    if (sound && host.dataset.cinematicMusic !== sound.cinematicMusicNow) {
+      host.dataset.cinematicMusic = sound.cinematicMusicNow;
+    }
     const placing = controller.placingState();
     ghost.update(
       session.world,

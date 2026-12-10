@@ -235,14 +235,15 @@ En el panel **"Jugadores y misión"**, el apartado **Cinemáticas**: escenas con
 
 ### Línea de tiempo
 
-Abajo, una pista por clase de evento: **Cámara**, **Personajes**, **Diálogo**, **Pantalla** (fundidos) y **Sonido** (efectos y música). Cada evento es un bloque, tan largo como lo que dura.
+Abajo, una pista por clase de evento: **Cámara**, **Personajes**, **Diálogo**, **Pantalla** (fundidos), **Sonido** (efectos) y **Música** (la propia de la cinemática, con sus tramos de volumen, y callar o volver a poner la de la misión). Cada evento es un bloque, tan largo como lo que dura.
 
 - **Tocar la regla o una pista vacía** pone ahí el **cursor** (la raya roja). **"+"** en una pista añade en el cursor un evento de esa pista.
 - **Tocar un bloque** lo elige, y sus datos salen a la derecha:
   - el segundo en que empieza y lo que dura;
   - el actor, el punto (con **📍 Elegir en el mapa**) y el zoom;
   - la animación, quién habla, el texto y la voz, con **● Grabar**, **Subir** y **▶** para escucharla, como en los diálogos;
-  - el fundido, el sonido o la música.
+  - el fundido o el sonido;
+  - la **pista de música** (de las del juego o subidas al navegador, con **Subir música…**), su fundido de entrada, su volumen, cuánto baja **con las voces** y **▶** para escucharla; o el volumen de un **tramo**. Cómo se usan, en [`CINEMATICAS.md`](CINEMATICAS.md).
   - **Quitar evento** lo borra.
 - **Arrastrar un bloque** lo cambia de segundo, de décima en décima.
 - **▶ Ver en la partida** la pone al empezar una partida en el mapa, como "▶ Probar".
