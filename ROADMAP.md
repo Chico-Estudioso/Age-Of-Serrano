@@ -186,7 +186,7 @@ Pedido del autor el 2026-12-10: un panel de administrador para gestionarlo todo,
 - [x] Panel (2/5): estudio de grabación: elegir micrófono, nivel en directo, pausar y seguir, forma de onda, recortar, volumen y normalizar, escuchar antes de guardar; también en el editor y en el equipo
 - [x] Panel (3a/5): biblioteca de música en el panel (MP3, M4A o WAV), música de cada misión (la del juego, ninguna o una pista con su volumen), trigger **Cambiar la música** con fundido, y música de la portada; en los paquetes, la copia y la instalación de campañas
 - [x] Panel (3b/5): música en las cinemáticas: pista propia con fundido de entrada (la de la misión calla y vuelve donde iba), tramos de volumen y bajar sola con las voces; en el editor, la fila **Música** de la línea de tiempo
-- [ ] Panel (4/5): línea de tiempo de eventos con audio: formas de onda, curva de volumen de la música que se arrastra, reproducir con sonido y zoom
+- [x] Panel (4/5): línea de tiempo de eventos con audio: formas de onda de las voces (con aviso si se cortan y botón para que duren lo que la voz), curva de volumen de la música con puntos que se arrastran y doble clic para añadir, reproducir con sonido desde el cursor con su subtítulo, y zoom
 - [ ] Panel (5/5): cinemáticas sin nivel, entre misiones de la campaña, de las dos clases: ilustraciones con texto y narrador, y escenas con el motor del juego
 
 ## Fase 10: Endurecimiento para 1.0

@@ -215,4 +215,83 @@ test.describe('cinemáticas', () => {
     await expect(game).toHaveAttribute('data-cinematic', '');
     await expect(game).toHaveAttribute('data-offstage', '0');
   });
+
+  test('la línea de tiempo con sonido: la voz con su forma de onda, la curva de la música, acercar y reproducir', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304');
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Cinemáticas' }).click();
+    await panel.getByRole('button', { name: 'Añadir cinemática' }).click();
+    const timeline = page.getByRole('region', { name: 'Línea de tiempo' });
+
+    // Una línea con su voz (medio segundo): sale su forma de onda en el bloque.
+    await timeline.getByLabel('Añadir a Diálogo').selectOption({ label: 'Línea de diálogo' });
+    await timeline
+      .getByLabel('Subir la voz de la línea del segundo 0')
+      .setInputFiles({ name: 'voz.wav', mimeType: 'audio/wav', buffer: beepWav() });
+    const line = timeline.locator('[data-key="evento-3"]');
+    await expect(line).toHaveAttribute('data-voice', '0.50');
+    await expect(line.locator('canvas.editor-wave')).toHaveCount(1);
+    await expect(timeline.locator('[data-key="evento-3-largo"]')).toHaveText('La voz dura 0,5 s.');
+    // Más corta que la voz: se marca que se corta, y un botón la deja como la voz.
+    await timeline.locator('[data-key="evento-3-dura"]').fill('0.2');
+    await timeline.locator('[data-key="evento-3-dura"]').press('Enter');
+    await expect(line).toHaveClass(/editor-block-cut/);
+    await expect(timeline.locator('[data-key="evento-3-largo"]')).toContainText('se corta');
+    await timeline.getByRole('button', { name: 'Que dure lo que la voz (0,5 s)' }).click();
+    await expect(timeline.locator('[data-key="evento-3-dura"]')).toHaveValue('0.5');
+    await expect(line).not.toHaveClass(/editor-block-cut/);
+    await timeline.locator('[data-key="evento-3-dura"]').fill('3');
+    await timeline.locator('[data-key="evento-3-dura"]').press('Enter');
+
+    // Una pista de música subida aquí: su punto en la curva (al 80 % en el segundo 1).
+    await timeline.getByLabel('Añadir a Música').selectOption({ label: 'Pista de música' });
+    await timeline
+      .getByLabel('Subir la música de la cinemática')
+      .setInputFiles({ name: 'Tension.wav', mimeType: 'audio/wav', buffer: beepWav() });
+    await expect(timeline.locator('[data-key="evento-4-pista"]')).toHaveValue('tension');
+    const handle = timeline.locator('[data-key="curva-4"]');
+    await expect(handle).toHaveAttribute('cx', '48');
+    // Arrastrarlo un segundo a la derecha y medio alto abajo: entra en 2 s, al 30 %.
+    const box = (await handle.boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 24, y + 14, { steps: 4 });
+    await page.mouse.move(x + 48, y + 28, { steps: 4 });
+    await page.mouse.up();
+    await expect(timeline.locator('[data-key="evento-4-volumen"]')).toHaveValue('30');
+    await expect(timeline.locator('[data-key="evento-4-fundido"]')).toHaveValue('2');
+    await expect(timeline.locator('[data-key="evento-4"]')).toContainText(
+      'Música: tension al 30 %',
+    );
+
+    // Doble clic en la curva, arriba del todo en el segundo 4: un tramo que llega al 100 %.
+    await timeline.locator('[data-key="linea-curva"]').dblclick({ position: { x: 4 * 48, y: 8 } });
+    await expect(timeline.locator('[data-key="evento-5-volumen"]')).toHaveValue('100');
+    await expect(timeline.locator('[data-key="evento-5-segundo"]')).toHaveValue('3');
+    await expect(timeline.locator('[data-key="curva-5"]')).toHaveAttribute('cx', '192');
+
+    // Acercar y alejar.
+    await timeline.getByRole('button', { name: 'Acercar' }).click();
+    await expect(timeline.locator('[data-key="curva-5"]')).toHaveAttribute('cx', '384');
+    await timeline.getByRole('button', { name: 'Alejar' }).click();
+    await timeline.getByRole('button', { name: 'Alejar' }).click();
+    await expect(timeline.locator('[data-key="curva-5"]')).toHaveAttribute('cx', '96');
+
+    // Reproducir desde el cursor: avanza, sale el subtítulo y se para.
+    await timeline.getByRole('button', { name: '♪ Reproducir' }).click();
+    await expect(timeline).toHaveAttribute('data-playing', /^\d/);
+    await expect(timeline.locator('[data-key="linea-subtitulo"]')).toContainText(
+      'Escribe aquí lo que dice',
+    );
+    await timeline.getByRole('button', { name: '■ Parar' }).click();
+    await expect(timeline).toHaveAttribute('data-playing', '');
+    await expect(timeline.getByRole('button', { name: '♪ Reproducir' })).toBeVisible();
+  });
 });

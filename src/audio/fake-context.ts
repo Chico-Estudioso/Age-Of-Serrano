@@ -17,6 +17,15 @@ class FakeParam {
     return this;
   }
 
+  setValueCurveAtTime(values: Float32Array, t: number, duration: number): this {
+    if (values.length < 2 || !(duration > 0)) throw new RangeError('curva de menos de dos valores');
+    this.events.push(
+      ['curve', values.length, t],
+      ['curve-end', values[values.length - 1]!, t + duration],
+    );
+    return this;
+  }
+
   cancelScheduledValues(t: number): this {
     this.events.push(['cancel', 0, t]);
     return this;
@@ -98,6 +107,8 @@ class FakeCompressor extends FakeNode {
 
 export class FakeAudioContext {
   currentTime = 0;
+  /** Cerrado con close(): ya no suena nada. */
+  closed = false;
   readonly sampleRate = 8000;
   readonly destination = new FakeNode();
   readonly sources: FakeSource[] = [];
@@ -139,6 +150,15 @@ export class FakeAudioContext {
   createBuffer(_channels: number, length: number) {
     const data = new Float32Array(length);
     return { getChannelData: () => data };
+  }
+
+  resume(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  close(): Promise<void> {
+    this.closed = true;
+    return Promise.resolve();
   }
 
   /** Avanza el reloj y acaba lo que ya ha dejado de sonar. */

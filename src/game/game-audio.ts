@@ -8,6 +8,7 @@ import type { Rules } from '../sim/rules';
 import type { Outcome } from '../sim/outcome';
 import type { World } from '../sim/world';
 import type { MoveMarker } from './controller';
+import { CINEMATIC_TRACK_END } from './cinematic';
 import { SoundWatcher } from './sound-watcher';
 
 /**
@@ -20,9 +21,6 @@ export interface GameTracks {
   /** Dirección de una pista: la subida al navegador o la de `public/musica/`. */
   url(track: string): string;
 }
-
-/** Lo que tarda en irse la música de una cinemática al acabar (s). */
-const CINEMATIC_TRACK_END = 1;
 
 /** Cuánto se oye y por qué lado lo que pasa en un punto de la pantalla. */
 export interface SpatialMix {
