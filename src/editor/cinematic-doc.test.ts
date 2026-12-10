@@ -72,7 +72,7 @@ describe('cinemáticas en el editor', () => {
         map = addEvent(map, 0, event);
       }
     }
-    expect(parseMap(map).cinematics[0]!.events).toHaveLength(3 + 9);
+    expect(parseMap(map).cinematics[0]!.events).toHaveLength(3 + 11);
   });
 
   it('mover un evento en el tiempo va de décima en décima, sin salirse', () => {
@@ -95,6 +95,31 @@ describe('cinemáticas en el editor', () => {
     expect(label('line')).toBe('Narrador: Escribe aquí lo que dice');
     expect(label('fade')).toBe('A negro');
     expect(label('music')).toBe('Calla la música');
+    expect(label('musicVolume')).toBe('Música al 30 %');
+  });
+
+  it('música: la pista nueva es la que ya pone la cinemática o la primera de la biblioteca', () => {
+    let map = addCinematic(doc());
+    expect(newCinematicEvent(map, 0, 'track', 1)).toEqual({
+      type: 'track',
+      at: 1,
+      track: null,
+      volume: 0.8,
+      fade: 1,
+      duck: 1,
+    });
+    const first = newCinematicEvent(map, 0, 'track', 1, ['calma', 'tension'])!;
+    if (first.type !== 'track') throw new Error('no es una pista');
+    expect(first).toMatchObject({ track: 'calma' });
+    expect(eventLabel(map, first)).toBe('Música: calma al 80 %');
+    map = addEvent(map, 0, { ...first, track: 'tension', duck: 0.3 });
+    const second = newCinematicEvent(map, 0, 'track', 5, ['calma'])!;
+    expect(second).toMatchObject({ track: 'tension' });
+    expect(eventLabel(map, map.cinematics[0]!.events.at(-1)!)).toBe(
+      'Música: tension al 80 %, con las voces al 30 %',
+    );
+    expect(eventLabel(map, { ...first, track: null })).toBe('Quita la música');
+    expect(trackOf('track')).toBe('musica');
   });
 });
 

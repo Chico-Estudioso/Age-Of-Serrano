@@ -175,9 +175,9 @@ describe('la música de la misión', () => {
     };
   }
 
-  function withTracks() {
+  function withTracks(count = 2) {
     const ctx = new FakeAudioContext();
-    const elements = [element(), element()];
+    const elements = Array.from({ length: count }, element);
     const audio = new GameAudio(ctx.asContext(), AUDIO, 1, DEFAULT_VOLUMES, {
       slots: () =>
         elements.map((e) => ({
@@ -221,6 +221,39 @@ describe('la música de la misión', () => {
     audio.resumeMusic();
     expect(audio.musicNow).toBe('pista:musica/aldea.m4a');
     expect(elements[0]!.playing).toBe(true);
+  });
+
+  it('la música de una cinemática suena aparte: la de la misión sigue donde iba al acabar', () => {
+    const { elements, audio } = withTracks(4);
+    const world = newWorld();
+    world.music = { choice: { kind: 'track', track: 'aldea', volume: 1 }, fade: 0, tick: 0 };
+    audio.update(world, RULES, VIEW, [], []);
+    expect(audio.cinematicMusicNow).toBe('nada');
+
+    // Lo que hace el reproductor de cinemáticas: calla la de la misión y pone la suya.
+    audio.stopMusic();
+    audio.cinematicTrack('tension', 0.5, 1);
+    expect(audio.cinematicMusicNow).toBe('pista:musica/tension.m4a');
+    expect(elements[2]!.src).toBe('musica/tension.m4a');
+    expect(elements[2]!.playing).toBe(true);
+    // Los tramos solo cambian el volumen; otra pista entra por la otra ranura.
+    audio.cinematicTrack('tension', 0.2, 1);
+    expect(elements[3]!.src).toBe('');
+    audio.cinematicTrack('final', 0.8, 2);
+    expect(elements[3]!.src).toBe('musica/final.m4a');
+    audio.cinematicTrack(null, 0, 1);
+    expect(audio.cinematicMusicNow).toBe('nada');
+
+    audio.endCinematicTrack();
+    audio.resumeMusic();
+    expect(audio.musicNow).toBe('pista:musica/aldea.m4a');
+    expect(elements[0]!.src).toBe('musica/aldea.m4a');
+  });
+
+  it('sin ranuras para las cinemáticas, su música no suena (ni falla)', () => {
+    const { audio } = withTracks(2);
+    audio.cinematicTrack('tension', 0.5, 1);
+    expect(audio.cinematicMusicNow).toBe('nada');
   });
 
   it('si la pista no está, suena la del juego', () => {

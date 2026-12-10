@@ -10,12 +10,19 @@ import type { World } from '../sim/world';
 import type { MoveMarker } from './controller';
 import { SoundWatcher } from './sound-watcher';
 
-/** Las pistas de música: dónde suenan (sus `<audio>`, por el bus de la música) y de dónde salen. */
+/**
+ * Las pistas de música: dónde suenan (sus `<audio>`, por el bus de la música) y
+ * de dónde salen. Las dos primeras ranuras son de la misión; las dos siguientes,
+ * de las cinemáticas (así la de la misión sigue donde iba al acabar).
+ */
 export interface GameTracks {
   slots(musicBus: AudioNode): TrackSlot[];
   /** Dirección de una pista: la subida al navegador o la de `public/musica/`. */
   url(track: string): string;
 }
+
+/** Lo que tarda en irse la música de una cinemática al acabar (s). */
+const CINEMATIC_TRACK_END = 1;
 
 /** Cuánto se oye y por qué lado lo que pasa en un punto de la pantalla. */
 export interface SpatialMix {
@@ -69,6 +76,9 @@ export class GameAudio {
   private readonly watcher: SoundWatcher;
   private readonly music: MusicPlayer;
   private readonly tracks: TrackPlayer | null;
+  /** La música propia de las cinemáticas, y el volumen al que se puso. */
+  private readonly cinematicTracks: TrackPlayer | null;
+  private cinematicVolume = 0;
   /** La música de la partida que ya se ha puesto (null: todavía ninguna). */
   private applied: MusicState | null = null;
   /** Callada por una cinemática o por el final: no suena hasta `resumeMusic`. */
@@ -97,9 +107,39 @@ export class GameAudio {
       }),
     );
     this.music.start(this.synth.now + MUSIC_DELAY);
-    this.tracks = trackSource
-      ? new TrackPlayer(ctx, trackSource.slots(this.synth.musicBus), () => this.trackFailed())
-      : null;
+    const slots = trackSource?.slots(this.synth.musicBus) ?? [];
+    this.tracks =
+      slots.length > 0 ? new TrackPlayer(ctx, slots.slice(0, 2), () => this.trackFailed()) : null;
+    this.cinematicTracks = slots.length > 2 ? new TrackPlayer(ctx, slots.slice(2, 4)) : null;
+  }
+
+  /** La música propia de la cinemática que se ve (para los tests e2e): `nada` o `pista:<dirección>`. */
+  get cinematicMusicNow(): string {
+    const url = this.cinematicTracks?.playing;
+    return url ? `pista:${url}` : 'nada';
+  }
+
+  /** Pone la música propia de una cinemática (o ninguna); a cada instante, su volumen. */
+  cinematicTrack(track: string | null, volume: number, fade: number): void {
+    const player = this.cinematicTracks;
+    if (!player || !this.trackSource) return;
+    const url = track === null ? null : this.trackSource.url(track);
+    if (url !== player.playing) {
+      if (url === null) player.stop(fade);
+      else player.play(url, volume, fade);
+      this.cinematicVolume = volume;
+      return;
+    }
+    // Los tramos y las voces la mueven poco a poco: solo cuando cambia de verdad.
+    if (url !== null && Math.abs(volume - this.cinematicVolume) > 0.002) {
+      player.play(url, volume, 0);
+      this.cinematicVolume = volume;
+    }
+  }
+
+  /** Acaba la música de la cinemática: se va en un segundo. */
+  endCinematicTrack(): void {
+    this.cinematicTracks?.stop(CINEMATIC_TRACK_END);
   }
 
   /** Lo que suena de música (para los tests e2e): `juego`, `nada` o `pista:<dirección>`. */

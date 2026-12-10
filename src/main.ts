@@ -174,8 +174,9 @@ function begin(pick: () => string | null, test: MapFile | null = null): void {
     body.dataset.audio = audio.state;
   });
   if (audio) keepAudioAlive(audio);
-  // Dos para la música: la que suena y la que entra al cambiar (con fundido).
-  const musicElements = audio ? unlockedAudioElements(2) : [];
+  // Para la música: dos de la misión (la que suena y la que entra al cambiar, con
+  // fundido) y dos de las cinemáticas (así la de la misión sigue donde iba).
+  const musicElements = audio ? unlockedAudioElements(4) : [];
 
   void (async () => {
     await ready;

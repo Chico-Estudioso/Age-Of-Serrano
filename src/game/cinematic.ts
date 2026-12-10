@@ -27,10 +27,53 @@ export interface CinematicFrame {
   actors: ActorFrame[];
   /** La línea de diálogo que está sonando, o null. */
   line: LineEvent | null;
-  /** Si la música tiene que sonar (null: como estaba). */
+  /** Si la música de la misión tiene que sonar (null: como estaba). */
   music: boolean | null;
+  /** La música propia de la cinemática (null: aún no ha puesto ninguna). */
+  track: TrackFrame | null;
   /** Ya ha acabado. */
   done: boolean;
+}
+
+/** La música propia de la cinemática en un instante. */
+export interface TrackFrame {
+  /** La pista que suena (null: ninguna). */
+  track: string | null;
+  /** Su volumen ahora (0 a 1), con el fundido de entrada, los tramos y lo que baja con las voces. */
+  volume: number;
+  /** Lo que tarda en pasar de la de antes a esta (s). */
+  fade: number;
+}
+
+/** Lo que tarda en bajar la música antes de una línea y en volver después (s). */
+export const DUCK_IN = 0.4;
+export const DUCK_OUT = 0.8;
+
+/** Cuánto se está hablando en `t`: 1 durante una línea, y sube y baja antes y después. */
+export function voiceWeight(lines: readonly LineEvent[], t: number): number {
+  let w = 0;
+  for (const l of lines) {
+    const end = l.at + l.duration;
+    let x = 0;
+    if (t >= l.at && t <= end) x = 1;
+    else if (t < l.at && t > l.at - DUCK_IN) x = (t - (l.at - DUCK_IN)) / DUCK_IN;
+    else if (t > end && t < end + DUCK_OUT) x = 1 - (t - end) / DUCK_OUT;
+    w = Math.max(w, x);
+  }
+  return w;
+}
+
+/** Un volumen que va de `from` a `to` entre `at` y `at + duration`. */
+interface Ramp {
+  from: number;
+  to: number;
+  at: number;
+  duration: number;
+}
+
+function rampAt(r: Ramp, t: number): number {
+  if (r.duration <= 0 || t >= r.at + r.duration) return r.to;
+  return lerp(r.from, r.to, Math.max(0, (t - r.at) / r.duration));
 }
 
 /** Entra y sale despacio (para la cámara). */
@@ -64,6 +107,11 @@ export function cinematicFrame(c: Cinematic, t: number): CinematicFrame {
   let fade = 0;
   let line: LineEvent | null = null;
   let music: boolean | null = null;
+  // La música propia: el evento de la pista que suena, su volumen (los tramos) y su entrada.
+  let track: Extract<CinematicEvent, { type: 'track' }> | null = null;
+  let level: Ramp = { from: 0, to: 0, at: 0, duration: 0 };
+  let entry = { at: 0, fade: 0 };
+  const lines: LineEvent[] = [];
   const actors = new Map<string, ActorFrame>(
     c.actors.map((a) => [
       a.id,
@@ -108,16 +156,50 @@ export function cinematicFrame(c: Cinematic, t: number): CinematicFrame {
         break;
       }
       case 'line':
+        lines.push(e);
         if (t < e.at + e.duration) line = e;
         break;
       case 'music':
         music = e.play;
         break;
+      case 'track':
+        if (track && track.track !== null && track.track === e.track) {
+          // La misma pista: sigue sonando y va a su nuevo volumen en `fade`.
+          level = { from: rampAt(level, e.at), to: e.volume, at: e.at, duration: e.fade };
+        } else {
+          level = { from: e.volume, to: e.volume, at: e.at, duration: 0 };
+          entry = { at: e.at, fade: e.fade };
+        }
+        track = e;
+        break;
+      case 'musicVolume':
+        level = { from: rampAt(level, e.at), to: e.to, at: e.at, duration: e.duration };
+        break;
       case 'sound':
         break;
     }
   }
-  return { camera, fade, actors: [...actors.values()], line, music, done: t >= cinematicLength(c) };
+  let trackFrame: TrackFrame | null = null;
+  if (track) {
+    // Las líneas que aún no han empezado también cuentan (la música baja antes).
+    for (const e of c.events) if (e.type === 'line' && e.at > t) lines.push(e);
+    const entering = entry.fade > 0 ? Math.min(1, (t - entry.at) / entry.fade) : 1;
+    const voices = lerp(1, track.duck, voiceWeight(lines, t));
+    trackFrame = {
+      track: track.track,
+      volume: track.track === null ? 0 : rampAt(level, t) * entering * voices,
+      fade: track.fade,
+    };
+  }
+  return {
+    camera,
+    fade,
+    actors: [...actors.values()],
+    line,
+    music,
+    track: trackFrame,
+    done: t >= cinematicLength(c),
+  };
 }
 
 /** Lo lejos que puede estar la tropa de un actor `fromMap` de donde empieza (casillas). */

@@ -55,7 +55,8 @@ La línea de tiempo tiene una **pista** por clase de evento:
 | **Personajes** | Enseñar un actor, Esconder un actor, Llevar andando, Animar |
 | **Diálogo** | Línea de diálogo |
 | **Pantalla** | Fundido |
-| **Sonido** | Sonido, Música |
+| **Sonido** | Sonido |
+| **Música** | Pista de música, Volumen de la música, Música de la misión |
 
 Cómo se usa:
 
@@ -76,7 +77,9 @@ Lo que pide cada evento:
 | **Línea de diálogo** | **Quién**, **Texto**, **Voz** y **Dura** | El subtítulo abajo, con el retrato y el nombre, mientras dura; si tiene voz, suena |
 | **Fundido** | **A** ("Negro" o "Se ve todo") y **Dura** | Oscurecer o aclarar la pantalla poco a poco |
 | **Sonido** | **Sonido** (uno de los del juego) | Un efecto: `espada`, `golpe`, `talar`, `edificio-listo`, `alarma`, `victoria`… |
-| **Música** | "Calla" o "Vuelve" | Callar la música de la partida para la escena, o que vuelva antes de acabar (al acabar vuelve sola) |
+| **Pista de música** | **Pista** (o "Ninguna"), **Fundido (s)**, **Volumen (%)**, **Con las voces (%)**, **▶** y **Subir música…** | La cinemática pone su propia música, en bucle, entrando en los segundos del fundido. Mientras suena, la de la misión calla, y al acabar la cinemática vuelve donde iba. Otra pista más adelante pasa de una a otra; la misma con otro volumen solo cambia el volumen; "Ninguna" la calla. **Con las voces** la baja a esa parte mientras alguien habla (un poco antes de cada línea y un poco después; 100 %, no baja) |
+| **Volumen de la música** | **Volumen (%)** y **Dura** | Un **tramo**: lleva el volumen de la música de la cinemática al que digas en ese tiempo (por ejemplo, baja al 30 % en 2 segundos para un momento triste, y sube después con otro tramo) |
+| **Música de la misión** | "Calla" o "Vuelve" | Callar la música de la partida para la escena, o que vuelva antes de acabar (al acabar vuelve sola). Con una pista de música propia no hace falta: la calla sola |
 
 Una cinemática dura como mucho 300 segundos (5 minutos), con hasta 200 eventos; cada evento, hasta 60 segundos.
 
@@ -89,7 +92,7 @@ Con el actor `jefe` (aldeano, azul) en el bosque y el personaje "Aldeano jefe":
 | 0 | Pantalla | Fundido | A Negro, Dura 0 (ya viene) |
 | 0 | Pantalla | Fundido | A Se ve todo, Dura 1 (ya viene) |
 | 0 | Cámara | Mover la cámara | El bosque, Zoom x1, Dura 0 (cambia la que ya viene) |
-| 0 | Sonido | Música | Calla |
+| 0 | Música | Pista de música | `llegada` (subida en el panel), Fundido 2, Volumen 80 %, Con las voces 35 % |
 | 0,5 | Personajes | Enseñar un actor | jefe |
 | 0,5 | Personajes | Llevar andando | jefe al claro, Dura 6 |
 | 1 | Diálogo | Línea de diálogo | Narrador: "Tras días de camino, los serranos llegan al valle.", Dura 4 |
@@ -97,6 +100,7 @@ Con el actor `jefe` (aldeano, azul) en el bosque y el personaje "Aldeano jefe":
 | 7 | Personajes | Animar | jefe, trabajar, Dura 2 |
 | 7,5 | Diálogo | Línea de diálogo | Aldeano jefe: "Aquí levantaremos nuestro pueblo.", Dura 3 |
 | 9 | Sonido | Sonido | `talar` (el jefe trabaja) |
+| 11 | Música | Volumen de la música | 20 %, Dura 2,5 (se va apagando con el fundido) |
 | 12 | Pantalla | Fundido | A Negro, Dura 1,5 |
 
 Al acabar el último evento, la partida sigue: vuelven la interfaz, la cámara de quien juega y la música.

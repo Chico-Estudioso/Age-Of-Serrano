@@ -3,7 +3,7 @@ import type { MapFile } from '../data/map-format';
 import { musicUrl, tracksIn } from '../data/soundtrack';
 import type { MusicChoice } from '../sim/music';
 import { isMediaPath, looksLike, mediaFile } from '../game/media-store';
-import { cinematicLines } from '../sim/cinematics';
+import { cinematicLines, cinematicTracks } from '../sim/cinematics';
 import { makeZip, readZip, type ZipEntry } from './zip';
 
 /**
@@ -20,13 +20,18 @@ export function mapMusic(doc: Pick<MapFile, 'music' | 'triggers'>): MusicChoice[
   ];
 }
 
+/** Las pistas de música que usa un mapa: la suya, las de sus triggers y las de sus cinemáticas. */
+export function mapTracks(doc: Pick<MapFile, 'music' | 'triggers' | 'cinematics'>): string[] {
+  return [...new Set([...tracksIn(mapMusic(doc)), ...doc.cinematics.flatMap(cinematicTracks)])];
+}
+
 /**
  * Las voces, retratos y músicas que usa un mapa: los de sus diálogos, sus
  * cinemáticas, sus personajes y su música.
  */
 export function missionMediaPaths(doc: MapFile): string[] {
   const lines = [...doc.dialogs, ...doc.cinematics.map((c) => ({ lines: cinematicLines(c) }))];
-  return [...mediaPaths(lines, doc.characters), ...tracksIn(mapMusic(doc)).map(musicUrl)];
+  return [...mediaPaths(lines, doc.characters), ...mapTracks(doc).map(musicUrl)];
 }
 
 /**

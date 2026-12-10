@@ -333,6 +333,79 @@ test.describe('panel de administrador', () => {
       await expect(body).not.toHaveAttribute('data-menu-music');
     });
 
+    test('una cinemática con su música: la de la misión calla y vuelve donde iba al acabar', async ({
+      page,
+    }) => {
+      await page.goto('/?admin=niveles');
+      await page.getByText('Mapas del juego').click();
+      await page.getByRole('button', { name: 'Copiar «Prueba» a mis mapas' }).click();
+      await page.getByRole('button', { name: 'Editar «Prueba (copia)»' }).click();
+      const body = page.locator('body');
+      await expect(body).toHaveAttribute('data-scene', 'editor');
+
+      // El mapa, con una cinemática al empezar que pone su propia música y la baja con la voz.
+      await page.locator('.editor-menu summary').click();
+      const download = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Exportar JSON' }).click();
+      const map = JSON.parse(
+        Buffer.concat(await (await (await download).createReadStream()).toArray()).toString(),
+      );
+      map.cinematics = [
+        {
+          id: 'llegada',
+          name: 'Llegada',
+          actors: [],
+          events: [
+            { type: 'camera', at: 0, x: 16, y: 16 },
+            { type: 'track', at: 0, track: 'tension', volume: 0.9, fade: 1, duck: 0.3 },
+            { type: 'line', at: 1, duration: 20, character: 'narrador', text: 'Llegan.' },
+          ],
+        },
+      ];
+      map.triggers = [
+        {
+          id: 'ver',
+          event: { type: 'start' },
+          actions: [{ type: 'cinematic', cinematic: 'llegada' }],
+        },
+      ];
+      await page.locator('.editor-menu input[type="file"]').setInputFiles({
+        name: 'con-cinematica.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(map)),
+      });
+      await expect(page.locator('#editor')).toHaveAttribute(
+        'data-triggers',
+        'triggers:1,variables:0',
+      );
+
+      // Las dos pistas, subidas desde el editor: la última queda de música del mapa.
+      await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+      const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+      await panel.locator('summary', { hasText: 'Música' }).click();
+      for (const name of ['Tension.wav', 'Mision.wav']) {
+        await panel.getByLabel('Subir la música del mapa').setInputFiles({
+          name,
+          mimeType: 'audio/wav',
+          buffer: beep(),
+        });
+      }
+      await expect(panel.locator('[data-key="mapa-musica"]')).toHaveValue('pista:mision');
+
+      await page.getByRole('button', { name: 'Probar el mapa' }).click();
+      await page.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+      await expect(body).toHaveAttribute('data-scene', 'partida');
+      const game = page.locator('#game');
+      await expect(page.getByRole('dialog', { name: 'Cinemática' })).toBeVisible();
+      await expect(game).toHaveAttribute('data-cinematic-music', /^pista:blob:/);
+      await expect(game).toHaveAttribute('data-music', 'nada');
+
+      // Al saltarla se va la suya y vuelve la de la misión.
+      await page.getByRole('dialog', { name: 'Cinemática' }).click();
+      await expect(game).toHaveAttribute('data-cinematic-music', 'nada');
+      await expect(game).toHaveAttribute('data-music', /^pista:blob:/);
+    });
+
     test('lo que se abre desde el panel vuelve a él: el editor y la prueba', async ({ page }) => {
       await page.goto('/?admin=niveles');
       await page.getByText('Mapas del juego').click();

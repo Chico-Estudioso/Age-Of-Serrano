@@ -1,6 +1,7 @@
 import { AUDIO } from '../data/audio';
 import { CHARACTERS } from '../data/characters';
 import type { MapFile } from '../data/map-format';
+import { SOUNDTRACK, trackName } from '../data/soundtrack';
 import { CINEMATIC_ZOOMS, MAX_CINEMATIC_SECONDS } from '../sim/cinematics';
 import { variableName } from './trigger-doc';
 
@@ -16,7 +17,8 @@ export const TRACKS: readonly { id: string; name: string; types: readonly Cinema
     { id: 'personajes', name: 'Personajes', types: ['show', 'hide', 'move', 'animate'] },
     { id: 'dialogo', name: 'Diálogo', types: ['line'] },
     { id: 'pantalla', name: 'Pantalla', types: ['fade'] },
-    { id: 'sonido', name: 'Sonido', types: ['sound', 'music'] },
+    { id: 'sonido', name: 'Sonido', types: ['sound'] },
+    { id: 'musica', name: 'Música', types: ['track', 'musicVolume', 'music'] },
   ];
 
 /** Lo que se lee de cada tipo de evento en el editor. */
@@ -29,7 +31,9 @@ export const EVENT_NAMES: Readonly<Record<CinematicEventType, string>> = {
   line: 'Línea de diálogo',
   fade: 'Fundido',
   sound: 'Sonido',
-  music: 'Música',
+  music: 'Música de la misión',
+  track: 'Pista de música',
+  musicVolume: 'Volumen de la música',
 };
 
 /** La pista de un tipo de evento. */
@@ -203,6 +207,8 @@ export function newCinematicEvent(
   index: number,
   type: CinematicEventType,
   at: number,
+  /** Las pistas de música del navegador (para elegir una al poner la primera). */
+  library: readonly string[] = [],
 ): MapCinematicEvent | null {
   const c = doc.cinematics[index];
   if (!c) return null;
@@ -243,6 +249,18 @@ export function newCinematicEvent(
       return { type, at: time, sound: Object.keys(AUDIO.sounds)[0] ?? 'boton' };
     case 'music':
       return { type, at: time, play: false };
+    case 'track': {
+      // La que ya pone la cinemática (para cambiarle el volumen) o la primera que haya.
+      const before = c.events.findLast((e) => e.type === 'track' && e.track !== null);
+      const track =
+        (before?.type === 'track' ? before.track : null) ??
+        library[0] ??
+        SOUNDTRACK.tracks[0]?.id ??
+        null;
+      return { type, at: time, track, volume: 0.8, fade: 1, duck: 1 };
+    }
+    case 'musicVolume':
+      return { type, at: time, duration: 1, to: 0.3 };
   }
 }
 
@@ -304,5 +322,15 @@ export function eventLabel(doc: MapFile, e: MapCinematicEvent): string {
       return `Sonido: ${e.sound}`;
     case 'music':
       return e.play ? 'Vuelve la música' : 'Calla la música';
+    case 'track':
+      if (e.track === null) return 'Quita la música';
+      return `Música: ${trackName(e.track)} al ${percent(e.volume)}${e.duck < 1 ? `, con las voces al ${percent(e.duck)}` : ''}`;
+    case 'musicVolume':
+      return `Música al ${percent(e.to)}`;
   }
+}
+
+/** 0,8 → "80 %". */
+function percent(v: number): string {
+  return `${Math.round(v * 100)} %`;
 }

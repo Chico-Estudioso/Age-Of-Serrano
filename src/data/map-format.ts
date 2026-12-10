@@ -15,7 +15,7 @@ import { type Catalog, CATALOG, rulesFrom } from './catalog';
 import { CharacterSchema, CHARACTERS } from './characters';
 import { IdSchema } from './ids';
 import { migrate, type Migration } from './migrations';
-import { MusicChoiceSchema, MusicFadeSchema } from './soundtrack';
+import { MusicChoiceSchema, MusicFadeSchema, TrackIdSchema, TrackVolumeSchema } from './soundtrack';
 import { TEAMS } from './teams';
 
 z.config(z.locales.es());
@@ -365,6 +365,24 @@ const CinematicEventSchema = z.discriminatedUnion('type', [
     .strict(),
   z.object({ type: z.literal('sound'), at: AtSchema, sound: z.string().min(1) }).strict(),
   z.object({ type: z.literal('music'), at: AtSchema, play: z.boolean() }).strict(),
+  z
+    .object({
+      type: z.literal('track'),
+      at: AtSchema,
+      track: TrackIdSchema.nullable(),
+      volume: TrackVolumeSchema.default(0.8),
+      fade: MusicFadeSchema.default(1),
+      duck: TrackVolumeSchema.default(1),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('musicVolume'),
+      at: AtSchema,
+      duration: DurationSchema,
+      to: TrackVolumeSchema,
+    })
+    .strict(),
 ]);
 
 /** Una cinemática: sus actores (sprites de unidad que empiezan escondidos) y lo que pasa. */

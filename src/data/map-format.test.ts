@@ -795,3 +795,36 @@ describe('música del mapa', () => {
     expect(() => parseMap(missionMap(overrides))).toThrow(MapError);
   });
 });
+
+describe('música en las cinemáticas', () => {
+  const withEvents = (events: unknown[]) =>
+    missionMap({
+      cinematics: [{ id: 'c', actors: [], events }],
+      triggers: [
+        { id: 't', event: { type: 'start' }, actions: [{ type: 'cinematic', cinematic: 'c' }] },
+      ],
+    });
+
+  it('una pista (con sus valores por defecto) y los tramos de volumen', () => {
+    const map = parseMap(
+      withEvents([
+        { type: 'track', at: 0, track: 'tension' },
+        { type: 'musicVolume', at: 2, duration: 1, to: 0.3 },
+        { type: 'track', at: 5, track: null, fade: 0 },
+      ]),
+    );
+    expect(map.cinematics[0]!.events).toEqual([
+      { type: 'track', at: 0, track: 'tension', volume: 0.8, fade: 1, duck: 1 },
+      { type: 'musicVolume', at: 2, duration: 1, to: 0.3 },
+      { type: 'track', at: 5, track: null, volume: 0.8, fade: 0, duck: 1 },
+    ]);
+  });
+
+  it.each([
+    ['una pista con un nombre que no vale', { type: 'track', at: 0, track: 'Mi Pista' }],
+    ['un volumen de más de 1', { type: 'musicVolume', at: 0, duration: 1, to: 1.5 }],
+    ['bajar con las voces de más', { type: 'track', at: 0, track: 'a', duck: 2 }],
+  ])('rechaza %s', (_, event) => {
+    expect(() => parseMap(withEvents([event]))).toThrow(MapError);
+  });
+});
