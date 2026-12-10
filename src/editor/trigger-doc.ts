@@ -1,5 +1,7 @@
 import { type Catalog, CATALOG, kindName } from '../data/catalog';
 import type { MapFile } from '../data/map-format';
+import { trackName } from '../data/soundtrack';
+import type { MusicChoice } from '../sim/music';
 
 export type MapTrigger = MapFile['triggers'][number];
 export type MapEvent = MapTrigger['event'];
@@ -158,6 +160,8 @@ export function newAction(doc: MapFile, type: ActionType): MapAction | null {
       return d.rival === d.self
         ? null
         : { type, player: d.rival, kind: null, region: null, to: d.self, buildings: false };
+    case 'music':
+      return { type, music: { kind: 'synth' }, fade: 2 };
   }
 }
 
@@ -253,5 +257,19 @@ function actionWords(doc: MapFile, a: MapAction, catalog: Catalog): string {
     }
     case 'changeOwner':
       return `pasa ${kindWords(catalog, a.kind, 'las unidades')}${a.buildings ? ' (y los edificios)' : ''} de ${playerName(doc, a.player)}${a.region === null ? '' : ` de ${regionName(doc, a.region)}`} al bando de ${playerName(doc, a.to)}`;
+    case 'music':
+      return `${musicWords(a.music)}${a.fade > 0 ? ` (fundido de ${a.fade} s)` : ''}`;
+  }
+}
+
+/** Qué música pone, en palabras: "pon la música «Batalla» al 80 %". */
+export function musicWords(music: MusicChoice): string {
+  switch (music.kind) {
+    case 'synth':
+      return 'pon la música del juego';
+    case 'silence':
+      return 'quita la música';
+    case 'track':
+      return `pon la música «${trackName(music.track)}» al ${Math.round(music.volume * 100)} %`;
   }
 }

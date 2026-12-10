@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseMap } from '../data/map-format';
 import { addCharacter, addDialog, updateCharacter, updateLine } from './dialog-doc';
 import { blankMap } from './map-doc';
-import { buildPackage, PACKAGE_MAP, readPackage } from './mission-package';
+import { buildPackage, missionMediaPaths, PACKAGE_MAP, readPackage } from './mission-package';
 import { makeZip, readZip } from './zip';
 
 const m4a = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20, 7]);
@@ -69,6 +69,52 @@ describe('paquete de misión', () => {
       { name: 'voces/mision-1-fin.m4a', data: m4a },
     ]);
     expect(read.ignored).toEqual([]);
+  });
+
+  it('lleva la música del mapa y la de sus triggers (MP3 como .mp3), sin repetir', async () => {
+    const mp3 = new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0]);
+    const doc = {
+      ...blankMap({ name: 'Con música', width: 16, height: 16, terrain: 'h', level: 1 }),
+      music: { kind: 'track' as const, track: 'calma', volume: 0.8 },
+      triggers: [
+        {
+          id: 't',
+          name: 'Batalla',
+          enabled: true,
+          once: true,
+          event: { type: 'start' as const },
+          conditions: [],
+          actions: [
+            {
+              type: 'music' as const,
+              music: { kind: 'track' as const, track: 'batalla', volume: 1 },
+              fade: 2,
+            },
+            {
+              type: 'music' as const,
+              music: { kind: 'track' as const, track: 'calma', volume: 0.5 },
+              fade: 2,
+            },
+          ],
+        },
+      ],
+    };
+    expect(missionMediaPaths(doc)).toEqual(['musica/calma.m4a', 'musica/batalla.m4a']);
+    const files: Record<string, Uint8Array> = {
+      'musica/calma.m4a': m4a,
+      'musica/batalla.m4a': mp3,
+    };
+    const { zip, missing } = await buildPackage(doc, async (path) => files[path] ?? null);
+    expect(missing).toEqual([]);
+    expect((await readZip(zip)).map((e) => e.name)).toEqual([
+      PACKAGE_MAP,
+      'musica/calma.m4a',
+      'musica/batalla.mp3',
+    ]);
+    expect((await readPackage(zip)).media.map((m) => m.name)).toEqual([
+      'musica/calma.m4a',
+      'musica/batalla.mp3',
+    ]);
   });
 
   it('una voz convertida a WAV en el editor va como .wav y se lee igual', async () => {

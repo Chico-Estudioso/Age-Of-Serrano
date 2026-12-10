@@ -7,7 +7,7 @@ import {
   MAX_CINEMATIC_SECONDS,
 } from '../sim/cinematics';
 import type { MissionState } from '../sim/mission';
-import { copyCinematic, MAX_SPAWN, type ScriptSetup } from '../sim/triggers';
+import { copyAction, copyCinematic, MAX_SPAWN, type ScriptSetup } from '../sim/triggers';
 import { isPassable, type MapState } from '../sim/terrain';
 import type { PlayerSetup, WorldOptions } from '../sim/world';
 import { AUDIO } from './audio';
@@ -15,6 +15,7 @@ import { type Catalog, CATALOG, rulesFrom } from './catalog';
 import { CharacterSchema, CHARACTERS } from './characters';
 import { IdSchema } from './ids';
 import { migrate, type Migration } from './migrations';
+import { MusicChoiceSchema, MusicFadeSchema } from './soundtrack';
 import { TEAMS } from './teams';
 
 z.config(z.locales.es());
@@ -257,6 +258,13 @@ const TriggerActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('cinematic'), cinematic: IdSchema }).strict(),
   z
     .object({
+      type: z.literal('music'),
+      music: MusicChoiceSchema,
+      fade: MusicFadeSchema.default(2),
+    })
+    .strict(),
+  z
+    .object({
       type: z.literal('changeOwner'),
       player: PlayerRefSchema,
       kind: AnyKindSchema,
@@ -453,6 +461,8 @@ export const MapFileSchema = z
     dialogs: z.array(DialogSchema).default([]),
     /** Cinemáticas que lanzan los triggers. */
     cinematics: z.array(CinematicSchema).default([]),
+    /** La música al empezar (los triggers la pueden cambiar): por defecto, la del juego. */
+    music: MusicChoiceSchema.default({ kind: 'synth' }),
   })
   .superRefine((map, ctx) => {
     const issue = (message: string, path: (string | number)[]): void => {
@@ -951,7 +961,7 @@ export function scriptOf(map: MapFile): ScriptSetup | null {
       ...t,
       event: { ...t.event },
       conditions: t.conditions.map((c) => ({ ...c })),
-      actions: t.actions.map((a) => ({ ...a })),
+      actions: t.actions.map(copyAction),
     })),
     variables: { ...map.variables },
     regions: map.regions.map((r) => ({ ...r })),
@@ -1012,5 +1022,6 @@ export function mapToWorldOptions(map: MapFile, seed: number): WorldOptions {
     fog: map.fog,
     mission: missionOf(map),
     script: scriptOf(map),
+    music: { ...map.music },
   };
 }

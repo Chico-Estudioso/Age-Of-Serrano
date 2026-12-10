@@ -1,7 +1,8 @@
 /**
  * Mete en el juego una campaña exportada del editor (Archivo → Campañas… →
  * Exportar paquete): su guion y sus mapas van a `src/data/campaigns/<id>/` y
- * sus voces y retratos a `public/voces/` y `public/retratos/`. Desde ahí sale en
+ * sus voces, retratos y música a `public/voces/`, `public/retratos/` y
+ * `public/musica/`. Desde ahí sale en
  * el menú de campaña para todos, también sin conexión.
  *
  * Uso: node tools/campaigns/install.ts <paquete.zip> [--force]
@@ -10,6 +11,8 @@
  * - Una voz o un retrato que ya esté y sea distinto no se pisa: lo dice.
  * - Las voces en WAV (las subidas o grabadas en el editor en otro formato) se
  *   pasan a AAC (`.m4a`) con ffmpeg, como hace `tools/voices/compress.ts`.
+ * - La música en MP3 o WAV, también: a AAC estéreo (128 kbps), que suena en
+ *   todos los navegadores y ocupa poco.
  * - Después: `npm test` comprueba que la campaña y sus mapas son válidos.
  */
 import { spawnSync } from 'node:child_process';
@@ -18,7 +21,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readCampaignPackage } from '../../src/editor/campaign-package.ts';
-import { mediaKey } from '../../src/game/media-paths.ts';
+import { isMp3, mediaKey } from '../../src/game/media-paths.ts';
 import { ffmpegArgs } from '../voices/compress.ts';
 
 const ROOT = join(import.meta.dirname, '../..');
@@ -28,30 +31,62 @@ export interface InstallOptions {
   root?: string;
   /** Cambiar la campaña si ya está. */
   force?: boolean;
-  /** Pasa una voz WAV a AAC (`.m4a`); por defecto, con ffmpeg. */
-  toAac?: (wav: Uint8Array) => Uint8Array;
+  /** Pasa una voz WAV o una música (MP3 o WAV) a AAC (`.m4a`); por defecto, con ffmpeg. */
+  toAac?: (data: Uint8Array, kind: AudioKind) => Uint8Array;
+}
+
+/** Qué es un audio del paquete: una voz (mono, flojita) o música (estéreo). */
+export type AudioKind = 'voz' | 'musica';
+
+/** ffmpeg para la música: AAC estéreo a 128 kbps, tal cual (sin recortar ni igualar). */
+export function musicFfmpegArgs(input: string, output: string): string[] {
+  return [
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-y',
+    '-i',
+    input,
+    '-vn',
+    '-ac',
+    '2',
+    '-ar',
+    '44100',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '128k',
+    '-movflags',
+    '+faststart',
+    output,
+  ];
 }
 
 /**
- * Una voz WAV en AAC, con ffmpeg. Las WAV salen del navegador (convertidas en el
- * editor o del estudio de grabación) ya recortadas y con el volumen que eligió
- * el autor: se pasan tal cual, sin igualarlas otra vez.
+ * Una voz WAV o una música en AAC, con ffmpeg. Las voces WAV salen del
+ * navegador (convertidas en el editor o del estudio de grabación) ya recortadas
+ * y con el volumen que eligió el autor: se pasan tal cual, sin igualarlas otra vez.
  */
-export function ffmpegToAac(wav: Uint8Array): Uint8Array {
-  const dir = mkdtempSync(join(tmpdir(), 'voz-'));
+export function ffmpegToAac(data: Uint8Array, kind: AudioKind = 'voz'): Uint8Array {
+  const dir = mkdtempSync(join(tmpdir(), 'audio-'));
   try {
-    const from = join(dir, 'voz.wav');
-    const to = join(dir, 'voz.m4a');
-    writeFileSync(from, wav);
-    const run = spawnSync('ffmpeg', ffmpegArgs(from, to, { keepLevel: true }), {
-      encoding: 'utf8',
-    });
+    const from = join(dir, isMp3(data) ? 'entrada.mp3' : 'entrada.wav');
+    const to = join(dir, 'salida.m4a');
+    writeFileSync(from, data);
+    const args =
+      kind === 'musica' ? musicFfmpegArgs(from, to) : ffmpegArgs(from, to, { keepLevel: true });
+    const run = spawnSync('ffmpeg', args, { encoding: 'utf8' });
+    const what = kind === 'musica' ? 'música en MP3 o WAV' : 'voces en WAV';
     if (run.error) {
       throw new Error(
-        'hay voces en WAV y no se encuentra ffmpeg para pasarlas a .m4a (docs/EDITOR.md, "Grabar las voces")',
+        `hay ${what} y no se encuentra ffmpeg para pasarlas a .m4a (docs/EDITOR.md, "Grabar las voces")`,
       );
     }
-    if (run.status !== 0) throw new Error(`ffmpeg no ha podido con una voz: ${run.stderr}`);
+    if (run.status !== 0) {
+      throw new Error(
+        `ffmpeg no ha podido con ${kind === 'musica' ? 'una música' : 'una voz'}: ${run.stderr}`,
+      );
+    }
     return new Uint8Array(readFileSync(to));
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -63,7 +98,7 @@ export interface Installed {
   name: string;
   folder: string;
   missions: number;
-  /** Voces y retratos escritos en `public/`. */
+  /** Voces, retratos y música escritos en `public/`. */
   media: string[];
   /** Los que ya estaban, distintos, y no se han pisado. */
   kept: string[];
@@ -110,9 +145,10 @@ export async function installCampaign(
   const media: string[] = [];
   const kept: string[] = [];
   for (const entry of pack.media) {
-    // En public/ las voces van siempre en AAC: una WAV se convierte.
+    // En public/ las voces y la música van siempre en AAC: una WAV o MP3 se convierte.
     const name = mediaKey(entry.name);
     const wav = name !== entry.name;
+    const kind: AudioKind = name.startsWith('musica/') ? 'musica' : 'voz';
     const target = join(root, 'public', name);
     if (existsSync(target)) {
       // Una WAV convertida nunca sale igual byte a byte: si ya está, se deja.
@@ -121,7 +157,7 @@ export async function installCampaign(
       continue;
     }
     mkdirSync(join(target, '..'), { recursive: true });
-    writeFileSync(target, wav ? toAac(entry.data) : entry.data);
+    writeFileSync(target, wav ? toAac(entry.data, kind) : entry.data);
     media.push(name);
   }
   return {
@@ -151,7 +187,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const missions = `${done.missions} ${done.missions === 1 ? 'misión' : 'misiones'}`;
     console.log(`Campaña instalada: ${done.name} (${missions}) en ${done.folder}`);
     if (done.media.length > 0)
-      console.log(`Voces y retratos nuevos:\n- ${done.media.join('\n- ')}`);
+      console.log(`Voces, retratos y música nuevos:\n- ${done.media.join('\n- ')}`);
     if (done.kept.length > 0) {
       console.log(`Ya estaban y son distintos (no se han cambiado):\n- ${done.kept.join('\n- ')}`);
     }

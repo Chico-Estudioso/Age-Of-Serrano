@@ -85,6 +85,8 @@ import { exportSave, parseSaveFile, saveFileName } from './save-file';
 import { loadSettings, saveSettings } from './settings';
 import { dialogLines, readingTime } from './dialog-text';
 import { localMediaUrls, openIndexedDbMedia } from './media-store';
+import { trackSlots } from '../audio/track-player';
+import { musicUrl, tracksIn } from '../data/soundtrack';
 import type { SpriteBounds } from './selection';
 import {
   loadSavedWorld,
@@ -122,6 +124,8 @@ export interface StartOptions {
   load?: SavedGame | null;
   /** Contexto de audio ya desbloqueado con el toque de empezar; sin él, la partida no suena. */
   audio?: AudioContext | null;
+  /** `<audio>` desbloqueados con ese mismo toque, para las pistas de música. */
+  musicElements?: readonly HTMLAudioElement[];
   /**
    * Misión de campaña: la nueva es en su mapa; la guardada, la que era. Al ganarla
    * se apunta en el progreso y se ofrece la siguiente.
@@ -390,7 +394,23 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // Sonido: efectos, avisos y música, con los volúmenes que se eligieron la última vez.
   const volumes = loadVolumes(browserStorage());
   const settings = loadSettings(browserStorage());
-  const sound = options.audio ? new GameAudio(options.audio, AUDIO, viewer, volumes) : null;
+  const audioContext = options.audio;
+  const musicElements = options.musicElements ?? [];
+  const sound = audioContext
+    ? new GameAudio(
+        audioContext,
+        AUDIO,
+        viewer,
+        volumes,
+        musicElements.length > 0
+          ? {
+              slots: (bus) => trackSlots(audioContext, bus, musicElements),
+              // Las pistas subidas al navegador, o las de public/musica/.
+              url: (track) => media(musicUrl(track)) ?? musicUrl(track),
+            }
+          : null,
+      )
+    : null;
   const audioView: AudioView = {
     get width() {
       return camera.viewWidth;
@@ -566,15 +586,24 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // Las voces y retratos de las misiones importadas en paquete (o subidos en
   // el editor) están en el navegador; los demás, en public/.
   const startScript = session.world.script;
-  const wanted = startScript
-    ? mediaPaths(
-        [
-          ...startScript.dialogs,
-          ...startScript.cinematics.map((c) => ({ lines: cinematicLines(c) })),
-        ],
-        startScript.characters,
-      )
-    : [];
+  const wanted = [
+    ...(startScript
+      ? mediaPaths(
+          [
+            ...startScript.dialogs,
+            ...startScript.cinematics.map((c) => ({ lines: cinematicLines(c) })),
+          ],
+          startScript.characters,
+        )
+      : []),
+    // Y la música: la que suena ahora y la que pueden poner los triggers.
+    ...tracksIn([
+      session.world.music.choice,
+      ...(startScript?.triggers ?? []).flatMap((t) =>
+        t.actions.flatMap((a) => (a.type === 'music' ? [a.music] : [])),
+      ),
+    ]).map(musicUrl),
+  ];
   const localMedia =
     wanted.length > 0
       ? await localMediaUrls(await openIndexedDbMedia().catch(() => null), wanted)
@@ -837,6 +866,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     );
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
     sound?.update(session.world, rules, audioView, controller.selection.list(), controller.markers);
+    if (sound && host.dataset.music !== sound.musicNow) host.dataset.music = sound.musicNow;
     const placing = controller.placingState();
     ghost.update(
       session.world,

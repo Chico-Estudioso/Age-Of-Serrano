@@ -84,6 +84,29 @@ describe('instalar una campaña exportada', () => {
     expect(existsSync(join(root, 'public/voces/saga-02.wav'))).toBe(false);
   });
 
+  it('la música en MP3 o WAV va a public/musica/ en AAC (estéreo); la M4A, tal cual', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'campana-'));
+    const mp3 = new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0]);
+    const kinds: string[] = [];
+    const done = await installCampaign(
+      pack([
+        { name: 'musica/batalla.mp3', data: mp3 },
+        { name: 'musica/calma.m4a', data: m4a },
+      ]),
+      {
+        root,
+        toAac: (_data, kind) => {
+          kinds.push(kind);
+          return m4a;
+        },
+      },
+    );
+    expect(kinds).toEqual(['musica']);
+    expect(done.media).toEqual(['voces/saga-01.m4a', 'musica/batalla.m4a', 'musica/calma.m4a']);
+    expect(new Uint8Array(readFileSync(join(root, 'public/musica/batalla.m4a')))).toEqual(m4a);
+    expect(existsSync(join(root, 'public/musica/batalla.mp3'))).toBe(false);
+  });
+
   const ffmpeg = !spawnSync('ffmpeg', ['-version']).error;
   it.skipIf(!ffmpeg)('con ffmpeg, una voz WAV de verdad sale en AAC', () => {
     // Medio segundo de un pitido a 440 Hz, como los que escribe el editor.
@@ -91,6 +114,7 @@ describe('instalar una campaña exportada', () => {
       (_, k) => 0.5 * Math.sin((2 * Math.PI * 440 * k) / 22_050),
     );
     expect(looksLike('voces/a.m4a', ffmpegToAac(encodeWav(samples, 22_050)))).toBe(true);
+    expect(looksLike('musica/a.m4a', ffmpegToAac(encodeWav(samples, 22_050), 'musica'))).toBe(true);
   });
 
   it('dice por qué no instala un paquete que no vale', async () => {

@@ -36,6 +36,7 @@ import {
   placeNode,
 } from './structures';
 import { clampToMap, type MapState } from './terrain';
+import { copyMusicChoice, type MusicChoice, type MusicState, SYNTH_MUSIC } from './music';
 
 export { PATH_BUDGET_PER_TICK } from './movement';
 export { spawnUnit } from './spawn';
@@ -286,6 +287,8 @@ export interface World {
   mission: MissionState | null;
   /** Triggers del mapa, sus variables y lo que llevan hecho; null si el mapa no tiene. */
   script: ScriptState | null;
+  /** Qué música suena: la del mapa o la que ha puesto un trigger. */
+  music: MusicState;
 }
 
 /**
@@ -359,6 +362,8 @@ export interface WorldOptions {
   mission?: Omit<MissionState, 'done'> | null;
   /** Los triggers del mapa y sus variables. */
   script?: ScriptSetup | null;
+  /** La música del mapa (por defecto, la del juego). */
+  music?: MusicChoice;
 }
 
 /**
@@ -406,6 +411,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
         }
       : null,
     script: options.script ? createScript(options.script) : null,
+    music: { choice: copyMusicChoice(options.music ?? SYNTH_MUSIC), fade: 0, tick: 0 },
   };
   if (options.fog !== false) world.fog = createFog(world);
   // Primero lo que ocupa casillas: las unidades no pueden empezar encima.

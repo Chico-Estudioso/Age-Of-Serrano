@@ -8,6 +8,8 @@ const m4a = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x4
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 9]);
 // Un WAV mínimo: la cabecera RIFF/WAVE basta para reconocerlo.
 const wav = new Uint8Array([...'RIFF\0\0\0\0WAVE'].map((c) => c.charCodeAt(0)));
+// Un MP3 con su etiqueta ID3 al principio.
+const mp3 = new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0]);
 
 const draft: CampaignDraft = {
   id: 'la-saga',
@@ -19,7 +21,7 @@ const draft: CampaignDraft = {
 };
 
 describe('copia de seguridad del panel', () => {
-  it('lleva los mapas, las campañas y las voces y retratos, y se lee igual', async () => {
+  it('lleva los mapas, las campañas, las voces, los retratos y la música, y se lee igual', async () => {
     const map = blankMap({ name: 'Aldea', width: 16, height: 16, terrain: 'h', level: 1 });
     const { zip, skipped } = buildBackup(
       {
@@ -30,6 +32,8 @@ describe('copia de seguridad del panel', () => {
           // Una voz convertida en el editor: se guarda como .m4a pero es un WAV.
           { path: 'voces/aldea-02.m4a', data: wav },
           { path: 'retratos/abuela.png', data: png },
+          // La música, también (en MP3 sale como .mp3).
+          { path: 'musica/calma.m4a', data: mp3 },
           // Un archivo roto no entra.
           { path: 'voces/rota.m4a', data: new Uint8Array([1, 2, 3]) },
         ],
@@ -44,6 +48,7 @@ describe('copia de seguridad del panel', () => {
       'voces/aldea-01.m4a',
       'voces/aldea-02.wav',
       'retratos/abuela.png',
+      'musica/calma.mp3',
     ]);
 
     const back = await readBackup(zip);
@@ -54,9 +59,10 @@ describe('copia de seguridad del panel', () => {
       'voces/aldea-01.m4a',
       'voces/aldea-02.m4a',
       'retratos/abuela.png',
+      'musica/calma.m4a',
     ]);
     expect(back.ignored).toEqual([]);
-    expect(backupSummary(back)).toBe('1 mapa, 1 campaña y 3 archivos');
+    expect(backupSummary(back)).toBe('1 mapa, 1 campaña y 4 archivos');
   });
 
   it('vale aunque el ZIP se rehaga con una carpeta, y deja fuera lo que no es suyo', async () => {

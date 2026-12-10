@@ -1,6 +1,7 @@
 import type { Cinematic } from './cinematics';
 import { SIM_TICKS_PER_SECOND } from './constants';
 import type { Region } from './mission';
+import { copyMusicChoice, type MusicChoice } from './music';
 import { cancelPath, stopUnit } from './movement';
 import { navGrid, passableTile } from './nav';
 import { type Outcome, outcomeFor } from './outcome';
@@ -77,6 +78,8 @@ export type TriggerAction =
   | { type: 'dialog'; dialog: string }
   /** Lanzar una cinemática del mapa (la partida se para mientras dura). */
   | { type: 'cinematic'; cinematic: string }
+  /** Cambiar la música de la partida, pasando de la de antes a esta en `fade` segundos. */
+  | { type: 'music'; music: MusicChoice; fade: number }
   /**
    * Cambiar de bando: las unidades de un jugador (de un tipo y de una región, o
    * todas) pasan a otro, con sus mascotas; con `buildings`, también sus edificios.
@@ -379,6 +382,9 @@ function run(world: World, rules: Rules, script: ScriptState, a: TriggerAction):
     case 'changeOwner':
       changeOwner(world, rules, script, a);
       return;
+    case 'music':
+      world.music = { choice: copyMusicChoice(a.music), fade: a.fade, tick: world.tick };
+      return;
   }
 }
 
@@ -489,12 +495,17 @@ export function copyCinematic(c: Cinematic): Cinematic {
   };
 }
 
+/** Copia de una acción (la de música lleva dentro qué música). */
+export function copyAction(a: TriggerAction): TriggerAction {
+  return a.type === 'music' ? { ...a, music: copyMusicChoice(a.music) } : { ...a };
+}
+
 /** Copia de un trigger (sus listas y lo que llevan dentro son datos planos). */
 function structuredCopy(t: Trigger): Trigger {
   return {
     ...t,
     event: { ...t.event },
     conditions: t.conditions.map((c) => ({ ...c })),
-    actions: t.actions.map((a) => ({ ...a })),
+    actions: t.actions.map(copyAction),
   };
 }

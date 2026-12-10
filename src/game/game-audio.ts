@@ -1,12 +1,21 @@
 import type { AudioData } from '../data/audio';
 import { MusicPlayer } from '../audio/music';
 import { Synth } from '../audio/synth';
+import { TrackPlayer, type TrackSlot } from '../audio/track-player';
 import type { Volumes } from '../audio/volume';
+import { copyMusicState, type MusicState, sameMusic } from '../sim/music';
 import type { Rules } from '../sim/rules';
 import type { Outcome } from '../sim/outcome';
 import type { World } from '../sim/world';
 import type { MoveMarker } from './controller';
 import { SoundWatcher } from './sound-watcher';
+
+/** Las pistas de música: dónde suenan (sus `<audio>`, por el bus de la música) y de dónde salen. */
+export interface GameTracks {
+  slots(musicBus: AudioNode): TrackSlot[];
+  /** Dirección de una pista: la subida al navegador o la de `public/musica/`. */
+  url(track: string): string;
+}
 
 /** Cuánto se oye y por qué lado lo que pasa en un punto de la pantalla. */
 export interface SpatialMix {
@@ -59,6 +68,13 @@ export class GameAudio {
   private readonly synth: Synth;
   private readonly watcher: SoundWatcher;
   private readonly music: MusicPlayer;
+  private readonly tracks: TrackPlayer | null;
+  /** La música de la partida que ya se ha puesto (null: todavía ninguna). */
+  private applied: MusicState | null = null;
+  /** Callada por una cinemática o por el final: no suena hasta `resumeMusic`. */
+  private held = false;
+  /** La pista no se ha podido cargar: suena la del juego en su lugar. */
+  private fallback = false;
   private readonly lastPlayed = new Map<string, number>();
   private readonly heardMarkers = new WeakSet<MoveMarker>();
   private selected = new Set<number>();
@@ -68,6 +84,7 @@ export class GameAudio {
     private readonly data: AudioData,
     viewer: number,
     volumes: Volumes,
+    private readonly trackSource: GameTracks | null = null,
   ) {
     this.synth = new Synth(ctx, volumes);
     this.watcher = new SoundWatcher(data.triggers, viewer);
@@ -80,6 +97,18 @@ export class GameAudio {
       }),
     );
     this.music.start(this.synth.now + MUSIC_DELAY);
+    this.tracks = trackSource
+      ? new TrackPlayer(ctx, trackSource.slots(this.synth.musicBus), () => this.trackFailed())
+      : null;
+  }
+
+  /** Lo que suena de música (para los tests e2e): `juego`, `nada` o `pista:<dirección>`. */
+  get musicNow(): string {
+    const c = this.applied?.choice;
+    if (this.held) return 'nada';
+    if (c?.kind === 'track' && this.tracks && !this.fallback) return `pista:${this.tracks.playing}`;
+    if (c?.kind === 'silence') return 'nada';
+    return this.music.playing ? 'juego' : 'nada';
   }
 
   /** Sonidos que han empezado a sonar, música incluida (para los tests e2e). */
@@ -154,22 +183,60 @@ export class GameAudio {
       this.cue(marker.attack ? t.attackOrder : t.order);
     }
 
+    const wanted = world.music;
+    const applied = this.applied;
+    if (!applied || applied.tick !== wanted.tick || !sameMusic(applied.choice, wanted.choice)) {
+      this.applyMusic(wanted, applied === null);
+    }
     this.music.update(this.synth.now);
+  }
+
+  /** Pone la música que pide la partida: la del juego, ninguna o una pista, con su fundido. */
+  private applyMusic(wanted: MusicState, first: boolean): void {
+    this.applied = copyMusicState(wanted);
+    this.fallback = false;
+    const fade = first ? 0 : wanted.fade;
+    const choice = wanted.choice;
+    if (choice.kind === 'track' && this.tracks && this.trackSource) {
+      this.music.stop();
+      this.tracks.play(this.trackSource.url(choice.track), choice.volume, fade);
+      return;
+    }
+    this.tracks?.stop(fade);
+    if (choice.kind === 'silence') this.music.stop();
+    else this.startSynth();
+  }
+
+  /** La pista no se puede cargar (no está o no se entiende): la del juego en su lugar. */
+  private trackFailed(): void {
+    if (this.applied?.choice.kind !== 'track') return;
+    this.fallback = true;
+    this.tracks?.stop(0);
+    this.startSynth();
+  }
+
+  private startSynth(): void {
+    if (!this.held && !this.music.playing) this.music.start(this.synth.now + MUSIC_DELAY);
   }
 
   /** Final de la partida: calla la música y suena la victoria o la derrota. */
   end(outcome: Outcome): void {
-    this.music.stop();
+    this.stopMusic();
     this.cue(outcome === 'victoria' ? this.data.triggers.victory : this.data.triggers.defeat);
   }
 
-  /** Para la música (una cinemática que la quiere callada). */
+  /** Para la música (una cinemática que la quiere callada): la pista, sin perder por dónde iba. */
   stopMusic(): void {
+    this.held = true;
     this.music.stop();
+    this.tracks?.pause();
   }
 
-  /** Sigue la música (al seguir mirando tras el final). */
+  /** Sigue la música (al acabar la cinemática o al seguir mirando tras el final). */
   resumeMusic(): void {
-    if (!this.music.playing) this.music.start(this.synth.now + MUSIC_DELAY);
+    this.held = false;
+    const choice = this.applied?.choice;
+    if (choice?.kind === 'track' && this.tracks && !this.fallback) this.tracks.resume();
+    else if (choice?.kind !== 'silence') this.startSynth();
   }
 }

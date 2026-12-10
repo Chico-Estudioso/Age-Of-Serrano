@@ -64,6 +64,7 @@ export function blankMap(options: NewMapOptions): MapFile {
     characters: [],
     dialogs: [],
     cinematics: [],
+    music: { kind: 'synth' },
   };
 }
 

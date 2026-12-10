@@ -48,6 +48,26 @@ describe('voces y retratos guardados en el navegador', () => {
     expect(mediaFile('retratos/a.png', wav)).toBeNull();
   });
 
+  it('la música: AAC, MP3 o WAV, guardada con la ruta de la partida (.m4a)', () => {
+    const id3 = new Uint8Array([0x49, 0x44, 0x33, 4, 0, 0]);
+    const frame = new Uint8Array([0xff, 0xfb, 0x90, 0x64]);
+    expect(isMediaPath('musica/batalla.m4a')).toBe(true);
+    expect(isMediaPath('musica/batalla.mp3')).toBe(true);
+    expect(isMediaPath('musica/batalla.wav')).toBe(true);
+    expect(isMediaPath('musica/batalla.ogg')).toBe(false);
+    expect(looksLike('musica/a.mp3', id3)).toBe(true);
+    expect(looksLike('musica/a.mp3', frame)).toBe(true);
+    expect(looksLike('musica/a.mp3', m4a)).toBe(false);
+    expect(mediaType('musica/a.mp3')).toBe('audio/mpeg');
+    expect(mediaKey('musica/a.mp3')).toBe('musica/a.m4a');
+    expect(mediaKey('musica/a.wav')).toBe('musica/a.m4a');
+    expect(mediaFile('musica/a.m4a', id3)).toBe('musica/a.mp3');
+    expect(mediaFile('musica/a.m4a', wav)).toBe('musica/a.wav');
+    expect(mediaFile('musica/a.m4a', m4a)).toBe('musica/a.m4a');
+    // Una voz no puede ser MP3.
+    expect(mediaFile('voces/a.m4a', id3)).toBeNull();
+  });
+
   it('da dirección solo a lo guardado; lo demás sale de public/', async () => {
     const store = new MemoryMediaStore();
     await store.put('voces/a-01.m4a', new Blob([m4a], { type: 'audio/mp4' }));

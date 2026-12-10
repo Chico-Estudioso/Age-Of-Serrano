@@ -1,8 +1,10 @@
 import { CATALOG } from '../data/catalog';
 import type { MapFile } from '../data/map-format';
+import { MAX_MUSIC_FADE } from '../sim/music';
 import { MAX_SPAWN } from '../sim/triggers';
 import { button, element, select } from './dom';
 import type { PanelForm } from './mission-panel';
+import { musicFields } from './music-panel';
 import {
   type ActionType,
   addTrigger,
@@ -50,6 +52,7 @@ const ACTION_TYPES: readonly [ActionType, string][] = [
   ['enableTrigger', 'Activar o desactivar un trigger'],
   ['dialog', 'Diálogo'],
   ['cinematic', 'Cinemática'],
+  ['music', 'Cambiar la música'],
   ['changeOwner', 'Cambiar de bando'],
   ['victory', 'Gana quien juega'],
   ['defeat', 'Pierde quien juega'],
@@ -601,6 +604,12 @@ function actionParams(
       );
       form.check(parent, 'También los edificios', a.buildings, `${key}-edificios`, (buildings) =>
         set({ ...a, buildings }),
+      );
+      return;
+    case 'music':
+      musicFields(parent, form, a.music, key, (music) => set({ ...a, music }));
+      form.number(parent, 'Fundido (s)', a.fade, 0, MAX_MUSIC_FADE, `${key}-fundido`, (fade) =>
+        set({ ...a, fade }),
       );
       return;
     case 'victory':

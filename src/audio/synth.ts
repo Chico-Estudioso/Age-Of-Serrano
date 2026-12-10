@@ -63,6 +63,11 @@ export class Synth {
     this.setVolumes(volumes);
   }
 
+  /** El bus de la música (con el volumen del menú): por él salen también las pistas. */
+  get musicBus(): AudioNode {
+    return this.buses.music;
+  }
+
   /** Reloj del contexto de audio (s). */
   get now(): number {
     return this.ctx.currentTime;

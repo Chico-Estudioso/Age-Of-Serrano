@@ -131,6 +131,7 @@ Lo que no cabe donde cae (fuera del mapa, en agua o roca, encima de otra cosa) n
 El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con sus apartados (cada uno se abre y se cierra pulsando en su título):
 
 - **Mapa:** la descripción, el autor y si hay niebla de guerra.
+- **Música:** la que suena al empezar la misión: **La del juego** (la sintetizada de siempre), **Sin música** o una pista con su **Volumen (%)** y **▶** para escucharla. **Subir música…** guarda una del ordenador en el navegador (MP3, M4A o WAV; otro formato se convierte a WAV, que ocupa mucho más) y la pone. La pista suena en bucle; para cambiarla a mitad de partida (al llegar el enemigo, en la batalla final), un trigger con **Cambiar la música**. Todas las pistas se gestionan en el panel de administrador → **Audio** → **Música** ([`PANEL_ADMIN.md`](PANEL_ADMIN.md#7-la-música)).
 - **Plantilla de misión:** pone en el mapa lo de un tipo de misión, ya enlazado: regiones, variables, objetivos, derrota y triggers. Se elige el tipo (debajo dice qué hace) y **Poner la plantilla**:
 
   | Plantilla | Qué pone |
@@ -258,7 +259,8 @@ En el panel **"Jugadores y misión"**, los apartados **Variables** y **Triggers*
   - **Activo al empezar** (si no, otro trigger lo tiene que activar) y **Solo una vez** (si no, salta cada vez que pase);
   - **Cuando:** el evento (al empezar, a un tiempo, al entrar en una región, al morir una unidad, al acabar un edificio, al llegar a un recurso, al cumplirse una variable o al acabar la partida), con sus datos;
   - **Si:** las condiciones que se tienen que cumplir además (una variable, cuántas unidades hay, cuánto tiene de un recurso). Sin ninguna, siempre;
-  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, diálogo, cinemática, cambiar de bando, cambiar una variable, activar o desactivar un trigger, ganar o perder). Las cinemáticas se hacen en su apartado ([Cinemáticas](#cinemáticas)).
+  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, diálogo, cinemática, cambiar la música, cambiar de bando, cambiar una variable, activar o desactivar un trigger, ganar o perder). Las cinemáticas se hacen en su apartado ([Cinemáticas](#cinemáticas)).
+  - **Cambiar la música** pone otra (la del juego, ninguna o una pista con su volumen) con un **fundido** de los segundos que digas (0, de golpe). Por ejemplo, una más tensa cuando entra el enemigo en una región y otra al ganar.
   - **Cambiar de bando** sirve para los villanos de la campaña (un héroe que se une al jugador o lo traiciona), o para lo que se quiera: elige de quién son las unidades (también la naturaleza, para domar a sus animales), de qué tipo (o cualquiera), dónde (o todo el mapa), a quién pasan y si se llevan también los edificios.
 - Debajo del nombre, el trigger **en palabras** ("Cuando entre en El vado un soldado de Jugador, si oleadas = 0: crea 3 de soldado de Rival en El bosque…") para ver de un vistazo lo que hace.
 - Lo que no se puede en ese mapa sale apagado: por ejemplo, entrar en una región si no hay regiones, o cambiar una variable si no hay variables.
@@ -300,9 +302,9 @@ node tools/campaigns/install.ts mi-campana.zip
 npm test
 ```
 
-- Deja el guion y los mapas en `src/data/campaigns/<id>/` (una carpeta por campaña; el juego toma todas las que haya) y las voces y retratos en `public/voces/` y `public/retratos/`.
+- Deja el guion y los mapas en `src/data/campaigns/<id>/` (una carpeta por campaña; el juego toma todas las que haya), las voces y retratos en `public/voces/` y `public/retratos/` y la música en `public/musica/`.
 - Si ya hay una campaña con ese id, no la toca; con `--force` la cambia por la del paquete. Una voz o un retrato que ya esté y sea distinto no se pisa: lo dice.
-- Las voces en `.wav` (las convertidas en el editor) se pasan a `.m4a` con ffmpeg, como hace `tools/voices/compress.ts`: en el juego todas van en AAC.
+- Las voces en `.wav` (las convertidas en el editor) se pasan a `.m4a` con ffmpeg, como hace `tools/voices/compress.ts`: en el juego todas van en AAC. La música en `.mp3` o `.wav`, también: a AAC estéreo de 128 kbps (unos 1 MB por minuto).
 - `npm test` comprueba que la campaña y todos sus mapas son válidos. Después, con una PR como siempre, sale en el menú de campaña del juego publicado.
 - Borrar una campaña no borra sus mapas.
 

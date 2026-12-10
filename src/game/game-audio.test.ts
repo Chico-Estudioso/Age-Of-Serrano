@@ -151,3 +151,84 @@ describe('sonido de la partida', () => {
     expect(audio.played).toBeGreaterThan(before);
   });
 });
+
+describe('la música de la misión', () => {
+  /** Un `<audio>` de mentira para las pistas. */
+  function element() {
+    let fail = () => {};
+    return {
+      src: '',
+      loop: false,
+      currentTime: 0,
+      playing: false,
+      play() {
+        this.playing = true;
+        return Promise.resolve();
+      },
+      pause() {
+        this.playing = false;
+      },
+      addEventListener(_type: 'error', listener: () => void) {
+        fail = listener;
+      },
+      fail: () => fail(),
+    };
+  }
+
+  function withTracks() {
+    const ctx = new FakeAudioContext();
+    const elements = [element(), element()];
+    const audio = new GameAudio(ctx.asContext(), AUDIO, 1, DEFAULT_VOLUMES, {
+      slots: () =>
+        elements.map((e) => ({
+          element: e,
+          gain: ctx.createGain() as unknown as { gain: AudioParam },
+        })),
+      url: (track) => `musica/${track}.m4a`,
+    });
+    return { ctx, elements, audio };
+  }
+
+  it('suena la pista que pide la partida y, al cambiarla un trigger, la nueva', () => {
+    const { elements, audio } = withTracks();
+    const world = newWorld();
+    world.music = { choice: { kind: 'track', track: 'aldea', volume: 0.8 }, fade: 0, tick: 0 };
+    audio.update(world, RULES, VIEW, [], []);
+    expect(audio.musicNow).toBe('pista:musica/aldea.m4a');
+    expect(elements[0]!.playing).toBe(true);
+
+    world.music = { choice: { kind: 'track', track: 'batalla', volume: 1 }, fade: 2, tick: 50 };
+    audio.update(world, RULES, VIEW, [], []);
+    expect(audio.musicNow).toBe('pista:musica/batalla.m4a');
+    expect(elements[1]!.src).toBe('musica/batalla.m4a');
+
+    world.music = { choice: { kind: 'silence' }, fade: 1, tick: 90 };
+    audio.update(world, RULES, VIEW, [], []);
+    expect(audio.musicNow).toBe('nada');
+
+    world.music = { choice: { kind: 'synth' }, fade: 1, tick: 120 };
+    audio.update(world, RULES, VIEW, [], []);
+    expect(audio.musicNow).toBe('juego');
+  });
+
+  it('una cinemática la calla y al acabar sigue la misma pista', () => {
+    const { elements, audio } = withTracks();
+    const world = newWorld();
+    world.music = { choice: { kind: 'track', track: 'aldea', volume: 1 }, fade: 0, tick: 0 };
+    audio.update(world, RULES, VIEW, [], []);
+    audio.stopMusic();
+    expect(audio.musicNow).toBe('nada');
+    audio.resumeMusic();
+    expect(audio.musicNow).toBe('pista:musica/aldea.m4a');
+    expect(elements[0]!.playing).toBe(true);
+  });
+
+  it('si la pista no está, suena la del juego', () => {
+    const { elements, audio } = withTracks();
+    const world = newWorld();
+    world.music = { choice: { kind: 'track', track: 'no-esta', volume: 1 }, fade: 0, tick: 0 };
+    audio.update(world, RULES, VIEW, [], []);
+    elements[0]!.fail();
+    expect(audio.musicNow).toBe('juego');
+  });
+});

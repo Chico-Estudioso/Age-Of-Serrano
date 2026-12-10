@@ -1,14 +1,17 @@
+import { copyMusicState } from './music';
 import type { RngState } from './rng';
-import { copyCinematic, type ScriptState } from './triggers';
+import { copyAction, copyCinematic, type ScriptState } from './triggers';
 import { NEVER_HURT, type UnitTask, type World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 24;
+export const SNAPSHOT_VERSION = 25;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v25: música de las misiones. En las partidas de antes sonaba siempre la del juego.
+  24: (world) => ({ ...world, music: { choice: { kind: 'synth' }, fade: 0, tick: 0 } }),
   // v24: los grupos van a la velocidad del más lento. Las de antes iban cada una a la suya.
   23: (world) => ({
     ...world,
@@ -253,6 +256,7 @@ function structuredCloneWorld(world: World): World {
         }
       : null,
     script: world.script ? cloneScript(world.script) : null,
+    music: copyMusicState(world.music),
   };
 }
 
@@ -263,7 +267,7 @@ function cloneScript(script: ScriptState): ScriptState {
       ...t,
       event: { ...t.event },
       conditions: t.conditions.map((c) => ({ ...c })),
-      actions: t.actions.map((a) => ({ ...a })),
+      actions: t.actions.map(copyAction),
     })),
     variables: { ...script.variables },
     regions: script.regions.map((r) => ({ ...r })),

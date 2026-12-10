@@ -1,6 +1,10 @@
 import './style.css';
+import { unlockedAudioElements } from './audio/media-unlock';
+import { menuMusic, playMenuMusic } from './audio/menu-music';
 import { keepAudioAlive, unlockAudio } from './audio/unlock';
-import { browserStorage } from './audio/volume';
+import { browserStorage, loadVolumes } from './audio/volume';
+import { musicUrl } from './data/soundtrack';
+import { openIndexedDbMedia } from './game/media-store';
 import { type LoadedCampaign, parseCampaign } from './data/campaign-format';
 import { type MapFile, MapError, parseMap } from './data/map-format';
 import { VILLAGE } from './data/village';
@@ -162,6 +166,7 @@ let starting = false;
 function begin(pick: () => string | null, test: MapFile | null = null): void {
   if (starting) return;
   starting = true;
+  stopMenuMusic();
   // El audio se desbloquea dentro del propio toque (requisito de Safari).
   const audio = unlockAudio();
   body.dataset.audio = audio?.state ?? 'no-disponible';
@@ -169,6 +174,8 @@ function begin(pick: () => string | null, test: MapFile | null = null): void {
     body.dataset.audio = audio.state;
   });
   if (audio) keepAudioAlive(audio);
+  // Dos para la música: la que suena y la que entra al cambiar (con fundido).
+  const musicElements = audio ? unlockedAudioElements(2) : [];
 
   void (async () => {
     await ready;
@@ -185,6 +192,7 @@ function begin(pick: () => string | null, test: MapFile | null = null): void {
         saves,
         load,
         audio,
+        musicElements,
         test: id ? null : test,
         villageAllowed: mayVisitVillage(),
         village,
@@ -531,3 +539,38 @@ if (wantsVillage(location.search)) {
     });
   })();
 }
+
+// La música de la portada (la elegida en el panel de administrador o la del juego,
+// docs/PANEL_ADMIN.md): Safari no deja que suene antes del primer toque, así que
+// empieza con él (con el de empezar la partida, no) y se va al empezar la partida.
+let menuPlayer: { stop(): void } | null = null;
+const menuTrack = body.classList.contains('started') ? null : menuMusic(browserStorage());
+function menuTap(event: Event): void {
+  const target = event.target instanceof Element ? event.target : null;
+  if (starting || body.classList.contains('started') || target?.closest('#start, #continue')) {
+    return;
+  }
+  window.removeEventListener('click', menuTap, true);
+  const audio = menuTrack ? unlockAudio() : null;
+  if (!audio || !menuTrack) return;
+  // La del navegador (subida en el panel) o, si no está, la del juego.
+  const url = openIndexedDbMedia()
+    .then((store) => store.get(musicUrl(menuTrack.track)))
+    .then((blob) => (blob ? URL.createObjectURL(blob) : musicUrl(menuTrack.track)))
+    .catch(() => musicUrl(menuTrack.track));
+  menuPlayer = playMenuMusic(
+    audio,
+    unlockedAudioElements(2),
+    menuTrack,
+    url,
+    loadVolumes(browserStorage()),
+  );
+  body.dataset.menuMusic = menuTrack.track;
+}
+function stopMenuMusic(): void {
+  window.removeEventListener('click', menuTap, true);
+  menuPlayer?.stop();
+  menuPlayer = null;
+  delete body.dataset.menuMusic;
+}
+if (menuTrack) window.addEventListener('click', menuTap, true);

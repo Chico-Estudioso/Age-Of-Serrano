@@ -1,6 +1,7 @@
 import { parseCampaign } from '../data/campaign-format';
 import { voiceUrl } from '../data/characters';
 import { type MapFile, MapError, readMap } from '../data/map-format';
+import { type MenuMusic, SOUNDTRACK, trackName } from '../data/soundtrack';
 import type { AdminSection } from '../game/admin-link';
 import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
 import { BACKUP_FILE, backupSummary, buildBackup, mergeDrafts, readBackup } from '../editor/backup';
@@ -39,6 +40,7 @@ import {
   PACKAGE_MAP,
   readPackage,
 } from '../editor/mission-package';
+import { MUSIC_FOLDER, saveTrack, trackIdFrom, trackOfPath } from '../editor/music-library';
 import { recordButton } from '../editor/voice-recorder';
 import { type MediaAccess, saveVoice, uploadButton } from '../editor/voice-tools';
 import { isZip, readZip } from '../editor/zip';
@@ -74,6 +76,14 @@ export interface AdminPanelOptions {
   download(blob: Blob, fileName: string): void;
   /** Una voz o un retrato para un paquete: el del navegador o, si no, el del juego. */
   find(path: string): Promise<Uint8Array | null>;
+  /**
+   * La música de la portada elegida en este navegador: `undefined`, la del
+   * juego; `null`, sin música (src/audio/menu-music.ts).
+   */
+  menuMusic: {
+    load(): MenuMusic | null | undefined;
+    save(music: MenuMusic | null | undefined): void;
+  };
   now?: () => number;
   random?: () => number;
 }
@@ -137,6 +147,11 @@ function count(n: number, one: string, many: string): string {
 function message(error: unknown): string {
   if (error instanceof MapError) return error.message.split(':')[0] ?? error.message;
   return error instanceof Error ? error.message : String(error);
+}
+
+/** El formato de un audio guardado, por su tipo. */
+function formatName(type: string): string {
+  return type === 'audio/wav' ? 'WAV' : type === 'audio/mpeg' ? 'MP3' : 'AAC';
 }
 
 /** Un archivo guardado en el navegador, para la lista de audio. */
@@ -1016,29 +1031,189 @@ export class AdminPanel {
     const files = el('ul', 'admin-list');
     files.setAttribute('aria-label', 'Archivos en este navegador');
     const usage = mediaUsage(this.library);
-    if (this.files.length === 0) {
+    const others = this.files.filter((f) => !f.path.startsWith(MUSIC_FOLDER));
+    if (others.length === 0) {
       files.append(
         el('li', 'admin-empty', 'No hay voces ni retratos guardados en este navegador.'),
       );
     }
-    for (const f of this.files) files.append(this.fileItem(f, usage.get(f.path) ?? []));
-    const total = this.files.reduce((n, f) => n + f.size, 0);
+    for (const f of others) files.append(this.fileItem(f, usage.get(f.path) ?? []));
+    const total = others.reduce((n, f) => n + f.size, 0);
 
     return [
       ...this.heading(
         'Audio',
-        'Las voces de las líneas de diálogo y de las cinemáticas. Graba o sube cada una (las que no son .m4a se guardan en WAV para que suenen en el iPad); van en los paquetes y en la copia de seguridad.',
+        'Las voces de las líneas de diálogo y de las cinemáticas, y la música. Graba o sube cada voz (las que no son .m4a se guardan en WAV para que suenen en el iPad); todo va en los paquetes y en la copia de seguridad.',
       ),
       filters,
       el('h3', undefined, `Líneas (${shown.length} de ${all.length})`),
       lines,
+      ...this.renderMusic(usage),
       el(
         'h3',
         undefined,
-        `Archivos en este navegador (${this.files.length}${total > 0 ? ` · ${sizeText(total)}` : ''})`,
+        `Voces y retratos en este navegador (${others.length}${total > 0 ? ` · ${sizeText(total)}` : ''})`,
       ),
       files,
     ];
+  }
+
+  // --- Música (en Audio) ----------------------------------------------------
+
+  /** Las pistas de música subidas, con quién las usa, y la de la portada. */
+  private renderMusic(usage: ReadonlyMap<string, readonly string[]>): HTMLElement[] {
+    const tracks = this.files.filter((f) => trackOfPath(f.path) !== null);
+    const menu = this.options.menuMusic.load();
+    const list = el('ul', 'admin-list');
+    list.setAttribute('aria-label', 'Música');
+    if (tracks.length === 0) {
+      list.append(el('li', 'admin-empty', 'No hay música subida a este navegador.'));
+    }
+    for (const f of tracks) {
+      const inMenu = (menu === undefined ? SOUNDTRACK.menu : menu)?.track === trackOfPath(f.path);
+      list.append(this.trackItem(f, usage.get(f.path) ?? [], inMenu));
+    }
+    const total = tracks.reduce((n, f) => n + f.size, 0);
+    const tools = el('div', 'admin-toolbar');
+    tools.append(this.musicUploadButton(), ...this.menuMusicFields(menu, tracks));
+    return [
+      el('h3', undefined, `Música (${tracks.length}${total > 0 ? ` · ${sizeText(total)}` : ''})`),
+      el(
+        'p',
+        'admin-help',
+        'Para las misiones (en el editor, Mapa → Música, o un trigger «Cambiar la música»), las cinemáticas y la portada. Suena en bucle. Mejor en MP3 o M4A: en otro formato se guarda en WAV, que ocupa mucho más.',
+      ),
+      tools,
+      list,
+    ];
+  }
+
+  /** Qué suena en la portada (y a qué volumen, si es una pista). */
+  private menuMusicFields(
+    menu: MenuMusic | null | undefined,
+    tracks: readonly StoredFile[],
+  ): HTMLElement[] {
+    const pick = el('select');
+    pick.setAttribute('aria-label', 'Música de la portada');
+    const game = SOUNDTRACK.menu ? trackName(SOUNDTRACK.menu.track) : 'ninguna';
+    const ids = new Set([
+      ...SOUNDTRACK.tracks.map((t) => t.id),
+      ...tracks.map((f) => trackOfPath(f.path)!),
+      ...(menu ? [menu.track] : []),
+    ]);
+    const options: [string, string][] = [
+      ['juego', `Portada: la del juego (${game})`],
+      ['nada', 'Portada: sin música'],
+      ...[...ids].map((id): [string, string] => [`pista:${id}`, `Portada: ${trackName(id)}`]),
+    ];
+    for (const [value, text] of options) {
+      const option = el('option', undefined, text);
+      option.value = value;
+      pick.append(option);
+    }
+    pick.value = menu === undefined ? 'juego' : menu === null ? 'nada' : `pista:${menu.track}`;
+    pick.addEventListener('change', () => {
+      const value = pick.value;
+      const next = value.startsWith('pista:')
+        ? { track: value.slice('pista:'.length), volume: menu?.volume ?? 0.8 }
+        : value === 'nada'
+          ? null
+          : undefined;
+      this.options.menuMusic.save(next);
+      this.render();
+      this.say(
+        next
+          ? `En la portada sonará «${trackName(next.track)}».`
+          : next === null
+            ? 'La portada, sin música.'
+            : 'En la portada, la del juego.',
+      );
+    });
+    if (!menu) return [pick];
+    const volume = el('input');
+    volume.type = 'range';
+    volume.min = '0';
+    volume.max = '100';
+    volume.value = String(Math.round(menu.volume * 100));
+    volume.setAttribute('aria-label', 'Volumen de la música de la portada');
+    volume.setAttribute('aria-valuetext', `${volume.value} %`);
+    volume.addEventListener('change', () => {
+      this.options.menuMusic.save({ ...menu, volume: Number(volume.value) / 100 });
+      volume.setAttribute('aria-valuetext', `${volume.value} %`);
+      this.say(`Volumen de la portada: ${volume.value} %.`);
+    });
+    return [pick, volume];
+  }
+
+  private musicUploadButton(): HTMLElement {
+    const input = el('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.hidden = true;
+    input.accept = 'audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac';
+    input.setAttribute('aria-label', 'Subir música');
+    const b = button('Subir música…');
+    b.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+      const files = [...(input.files ?? [])];
+      input.value = '';
+      if (files.length > 0) void this.uploadMusic(files);
+    });
+    const wrap = el('span');
+    wrap.append(b, input);
+    return wrap;
+  }
+
+  private async uploadMusic(files: readonly File[]): Promise<void> {
+    if (!this.mediaStore) {
+      this.say('Este navegador no deja guardar archivos.', true);
+      return;
+    }
+    const saved: string[] = [];
+    const problems: string[] = [];
+    let converted = false;
+    for (const file of files) {
+      const id = trackIdFrom(file.name);
+      if (!id) {
+        problems.push(`${file.name}: ese nombre no vale`);
+        continue;
+      }
+      this.say(`Guardando ${file.name}…`);
+      try {
+        converted = (await saveTrack(this.mediaStore, id, file)) || converted;
+        saved.push(id);
+      } catch (error) {
+        problems.push(`${file.name}: ${message(error)}`);
+      }
+    }
+    await this.refresh();
+    const done =
+      saved.length > 0
+        ? `Música guardada: ${saved.join(', ')}.${converted ? ' Alguna se ha guardado en WAV (ocupa mucho más): mejor en MP3 o M4A.' : ''}`
+        : '';
+    this.say(
+      [done, ...problems.map((p) => `${p}.`)].filter(Boolean).join(' '),
+      problems.length > 0,
+    );
+  }
+
+  private trackItem(file: StoredFile, usedBy: readonly string[], inMenu: boolean): HTMLElement {
+    const track = trackOfPath(file.path)!;
+    const save = button('Descargar');
+    save.addEventListener('click', () => void this.downloadFile(file));
+    const remove = button('Borrar…', 'admin-danger');
+    const users = [...usedBy, ...(inMenu ? ['la portada'] : [])];
+    remove.addEventListener('click', () => void this.removeFile(file, users));
+    const li = this.item(
+      track,
+      [
+        `Música (${formatName(file.type)}) · ${sizeText(file.size)}`,
+        users.length > 0 ? `Suena en: ${users.join(', ')}` : '',
+      ].filter(Boolean),
+      [this.playButton(file.path, `Escuchar ${track}`), save, remove],
+    );
+    if (users.length === 0) li.querySelector('.admin-item-title')!.append(chip('Sin usar', 'warn'));
+    return li;
   }
 
   private lineItem(line: VoiceLine): HTMLElement {
@@ -1160,7 +1335,8 @@ export class AdminPanel {
     const blob = await this.mediaStore?.get(file.path);
     if (!blob) return;
     const name = file.path.split('/').pop() ?? file.path;
-    this.options.download(blob, file.type === 'audio/wav' ? name.replace(/\.m4a$/, '.wav') : name);
+    const extension = { 'audio/wav': '.wav', 'audio/mpeg': '.mp3' }[file.type];
+    this.options.download(blob, extension ? name.replace(/\.m4a$/, extension) : name);
   }
 
   private async removeFile(file: StoredFile, usedBy: readonly string[]): Promise<void> {
