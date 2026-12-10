@@ -1048,7 +1048,11 @@ export class AdminPanel {
     const actions: HTMLElement[] = [];
     if (has) actions.push(this.playButton(path, `Escuchar la línea de ${line.character}`));
     actions.push(
-      recordButton(name, (blob) => void this.saveLine(line, blob), { download: false }),
+      recordButton(name, (blob) => void this.saveLine(line, blob), {
+        download: false,
+        who: line.character,
+        text: line.text,
+      }),
       uploadButton(
         this.form,
         path,

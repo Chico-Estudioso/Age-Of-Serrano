@@ -32,6 +32,36 @@ function beep(): Buffer {
   return wav;
 }
 
+/**
+ * Un micrófono de mentira (un tono, para que el medidor se mueva) y dos en la
+ * lista; las restricciones pedidas quedan en `window.pedido` para mirarlas.
+ */
+async function fakeMicrophone(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const devices = [
+      { deviceId: 'mesa', groupId: 'a', kind: 'audioinput', label: 'Micrófono de mesa' },
+      { deviceId: 'cascos', groupId: 'b', kind: 'audioinput', label: 'Cascos' },
+    ];
+    let context: AudioContext | null = null;
+    const media = navigator.mediaDevices;
+    media.enumerateDevices = () =>
+      Promise.resolve(devices.map((d) => ({ ...d, toJSON: () => d })) as MediaDeviceInfo[]);
+    media.getUserMedia = (constraints) => {
+      (window as unknown as { pedido: unknown }).pedido = constraints;
+      context ??= new AudioContext();
+      void context.resume();
+      const tone = context.createOscillator();
+      tone.frequency.value = 220;
+      const level = context.createGain();
+      level.gain.value = 0.3;
+      const out = context.createMediaStreamDestination();
+      tone.connect(level).connect(out);
+      tone.start();
+      return Promise.resolve(out.stream);
+    };
+  });
+}
+
 function section(page: Page, name: string) {
   return page.getByRole('navigation', { name: 'Apartados del panel' }).getByRole('button', {
     name: new RegExp(`^${name}`),
@@ -155,6 +185,70 @@ test.describe('panel de administrador', () => {
       const zip = Buffer.concat(await (await file.createReadStream()).toArray());
       const names = (await readZip(new Uint8Array(zip))).map((e) => e.name);
       expect(names.some((n) => /^voces\/la-aldea-tomada-.+-01\.wav$/.test(n))).toBe(true);
+    });
+
+    test('el estudio graba con pausa, con el micrófono elegido, y deja ajustar el volumen', async ({
+      page,
+    }) => {
+      await fakeMicrophone(page);
+      await page.goto('/?admin=audio');
+      await importAldea(page);
+      await section(page, 'Audio').click();
+      await page.getByLabel('Qué líneas').selectOption('sin-voz');
+      const lines = page.getByRole('list', { name: 'Líneas' });
+      await expect(lines.getByRole('listitem')).toHaveCount(17);
+      await lines.getByRole('button', { name: 'Grabar la línea de Narrador' }).first().click();
+
+      const studio = page.getByRole('dialog', { name: 'Estudio de grabación' });
+      await expect(studio).toBeVisible();
+      await expect(studio).toContainText('Narrador:');
+      const mic = studio.getByRole('combobox', { name: /^Micrófono/ });
+      await expect(mic.locator('option')).toHaveText([
+        'El del sistema',
+        'Micrófono de mesa',
+        'Cascos',
+      ]);
+      await mic.selectOption({ label: 'Cascos' });
+      await expect
+        .poll(() => page.evaluate(() => JSON.stringify((window as { pedido?: unknown }).pedido)))
+        .toContain('"exact":"cascos"');
+      const meter = studio.getByRole('meter', { name: 'Nivel del micrófono' });
+      await expect
+        .poll(async () => Number(await meter.getAttribute('aria-valuenow')))
+        .toBeGreaterThan(50);
+
+      // Grabar, pausar, seguir y parar: una sola toma.
+      await studio.getByRole('button', { name: '● Grabar' }).click();
+      await expect(studio.getByRole('status')).toContainText('Grabando');
+      await expect(mic).toBeDisabled();
+      await page.waitForTimeout(400);
+      await studio.getByRole('button', { name: '❚❚ Pausar' }).click();
+      await expect(studio.getByRole('status')).toContainText('En pausa');
+      const paused = await studio.locator('.voice-studio-clock').textContent();
+      await page.waitForTimeout(300);
+      await expect(studio.locator('.voice-studio-clock')).toHaveText(paused!);
+      await studio.getByRole('button', { name: '▶ Seguir' }).click();
+      await page.waitForTimeout(400);
+      await studio.getByRole('button', { name: '■ Parar' }).click();
+
+      // La toma: recorte y volumen, y se guarda como WAV del juego.
+      await expect(studio.getByRole('status')).toContainText('Ya está');
+      const volume = studio.getByLabel('Volumen');
+      await expect(volume).toBeVisible();
+      await volume.fill('-3');
+      await expect(studio.locator('output')).toHaveText('−3 dB');
+      await expect(studio.getByText(/^De 0:0/)).toBeVisible();
+      await studio.getByRole('button', { name: 'Guardar' }).click();
+      await expect(studio).toHaveCount(0);
+      await expect(page.getByRole('status')).toContainText('Voz guardada: Narrador');
+      await expect(lines.getByRole('listitem')).toHaveCount(16);
+      await expect(page.getByRole('list', { name: 'Archivos en este navegador' })).toContainText(
+        'Voz (WAV)',
+      );
+      // El micrófono elegido se recuerda para la próxima vez.
+      expect(await page.evaluate(() => localStorage.getItem('age-of-serrano/microfono'))).toBe(
+        'cascos',
+      );
     });
 
     test('la copia de seguridad se lleva todo a otro navegador', async ({ page, browser }) => {

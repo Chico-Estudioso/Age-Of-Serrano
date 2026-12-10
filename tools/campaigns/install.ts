@@ -32,14 +32,20 @@ export interface InstallOptions {
   toAac?: (wav: Uint8Array) => Uint8Array;
 }
 
-/** Una voz WAV en AAC, con ffmpeg (iguala el volumen como las demás voces del juego). */
+/**
+ * Una voz WAV en AAC, con ffmpeg. Las WAV salen del navegador (convertidas en el
+ * editor o del estudio de grabación) ya recortadas y con el volumen que eligió
+ * el autor: se pasan tal cual, sin igualarlas otra vez.
+ */
 export function ffmpegToAac(wav: Uint8Array): Uint8Array {
   const dir = mkdtempSync(join(tmpdir(), 'voz-'));
   try {
     const from = join(dir, 'voz.wav');
     const to = join(dir, 'voz.m4a');
     writeFileSync(from, wav);
-    const run = spawnSync('ffmpeg', ffmpegArgs(from, to), { encoding: 'utf8' });
+    const run = spawnSync('ffmpeg', ffmpegArgs(from, to, { keepLevel: true }), {
+      encoding: 'utf8',
+    });
     if (run.error) {
       throw new Error(
         'hay voces en WAV y no se encuentra ffmpeg para pasarlas a .m4a (docs/EDITOR.md, "Grabar las voces")',

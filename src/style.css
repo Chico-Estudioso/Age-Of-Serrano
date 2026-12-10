@@ -193,6 +193,7 @@
 .editor-campaign-fields textarea,
 .editor-campaigns select,
 .editor-track-name select,
+.voice-studio select,
 .skirmish-seed input {
   border: 1px solid var(--line);
   border-radius: 2px;
@@ -3775,5 +3776,183 @@ body.in-cinematic .top-messages {
 
   .admin-item-actions {
     justify-content: flex-start;
+  }
+}
+
+/* El estudio de grabación: micrófono, nivel, grabar con pausa y, al acabar, recorte y volumen. */
+.menu-dialog.voice-studio {
+  width: min(44rem, calc(100vw - 32px));
+}
+
+.voice-studio-line {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--gold-dark);
+  background: rgb(0 0 0 / 25%);
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+.voice-studio-line b {
+  color: var(--gold-light);
+}
+
+.voice-studio-setup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+
+.voice-studio-setup label,
+.voice-studio-ranges label,
+.voice-studio-gain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.voice-studio-setup select {
+  min-width: min(20rem, 70vw);
+  min-height: 40px;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.voice-studio .voice-studio-check {
+  flex-direction: row;
+  align-items: center;
+  min-height: 40px;
+  color: var(--ink);
+}
+
+.voice-meter {
+  position: relative;
+  height: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: #0e0b08;
+}
+
+/* Verde hasta -12 dB, amarillo hasta -3 dB y rojo arriba (el medidor va de -60 a 0 dB). */
+.voice-meter-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to right, #5d9a4a 0 80%, #d9b44a 80% 95%, var(--danger) 95%);
+  clip-path: inset(0 100% 0 0);
+}
+
+.voice-meter-peak {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 100%;
+  background: var(--gold-light);
+}
+
+.voice-meter-hot {
+  border-color: var(--danger);
+  box-shadow: 0 0 6px var(--danger);
+}
+
+.voice-studio-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.voice-studio .voice-record {
+  color: #ffb4a0;
+}
+
+.voice-studio[data-phase='grabando'] .voice-studio-clock {
+  color: var(--danger);
+}
+
+.voice-studio-clock {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.3rem;
+  color: var(--gold-light);
+}
+
+.voice-studio-status {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  color: var(--ink-dim);
+}
+
+.voice-studio-edit {
+  margin-top: 12px;
+}
+
+.voice-wave {
+  display: block;
+  width: 100%;
+  height: 120px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.voice-studio-ranges {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+  margin-top: 10px;
+}
+
+.voice-studio-range {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-studio-gain {
+  margin-top: 10px;
+}
+
+.voice-studio-gain output {
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.voice-studio input[type='range'] {
+  width: 100%;
+  min-height: 32px;
+}
+
+.voice-studio-warning {
+  margin: 8px 0 0;
+  color: var(--danger);
+}
+
+/* Al recortar ya no hacen falta el micrófono ni el medidor («Grabar otra vez» los vuelve a poner). */
+.voice-studio[data-phase='editar'] :is(.voice-studio-setup, .voice-meter) {
+  display: none;
+}
+
+.voice-studio .menu-actions {
+  flex-direction: row;
+  margin-top: 16px;
+}
+
+.voice-studio .menu-actions button {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .voice-studio-ranges {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

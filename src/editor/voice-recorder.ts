@@ -1,35 +1,30 @@
-import { button, download } from './dom';
-
-/** La extensión del archivo según lo que graba el navegador. */
-export function recordingExtension(mimeType: string): string {
-  const type = mimeType.split(';')[0]?.trim() ?? '';
-  if (type === 'audio/mp4') return 'm4a';
-  if (type === 'audio/ogg') return 'ogg';
-  if (type === 'audio/wav') return 'wav';
-  return 'webm';
-}
-
-/** La grabación en marcha (solo una a la vez), con el nombre de su línea. */
-let current: { name: string; recorder: MediaRecorder } | null = null;
+import { button } from './dom';
+import { canRecord, openStudio, type StudioOptions } from './voice-studio';
 
 export interface RecordOptions {
-  /** Descargar también el original al parar (el editor sí; el equipo, no). */
+  /** Descargar también la voz al guardar (el editor sí; el equipo y el panel, no). */
   download?: boolean;
+  /** Quién dice la línea y qué dice, para leerla en el estudio. */
+  who?: string;
+  text?: string;
+  /** Dónde recordar el micrófono elegido (por defecto, el localStorage del navegador). */
+  storage?: StudioOptions['storage'];
 }
 
-/** Los botones de grabar que haya en pantalla dicen si graban o no (el panel se rehace a menudo). */
-function refresh(): void {
-  for (const b of document.querySelectorAll<HTMLButtonElement>('button[data-voice]')) {
-    b.textContent = current?.name === b.dataset.voice ? '■ Parar' : '● Grabar';
+function defaultStorage(): StudioOptions['storage'] {
+  try {
+    return localStorage;
+  } catch {
+    return null;
   }
 }
 
 /**
- * Botón para grabar una línea con el micrófono. Al parar, `recorded` recibe la
- * grabación (el panel la guarda en el navegador) y se descarga el archivo con
- * el nombre de la línea, en el formato del navegador (webm en Chrome, m4a en
- * Safari), para guardar el original; `tools/voices/compress.ts` lo deja en AAC
- * para el juego (docs/EDITOR.md).
+ * Botón para grabar una línea: abre el estudio de grabación (elegir
+ * micrófono, pausar, recortar y ajustar el volumen; `voice-studio.ts`). Al
+ * guardar, `recorded` recibe la voz como WAV del juego (el panel la guarda en
+ * el navegador); con `download`, además se descarga como `<nombre>.wav`, para
+ * no perderla y comprimirla para el juego (docs/EDITOR.md).
  */
 export function recordButton(
   name: string,
@@ -37,54 +32,29 @@ export function recordButton(
   options: RecordOptions = {},
 ): HTMLButtonElement {
   const keep = options.download ?? true;
-  const b = button(current?.name === name ? '■ Parar' : '● Grabar');
+  const b = button('● Grabar');
   b.dataset.voice = name;
+  const label = options.who ? `Grabar la línea de ${options.who}` : `Grabar ${name}`;
+  b.setAttribute('aria-label', label);
   b.title = keep
-    ? `Graba la línea con el micrófono, la guarda en este navegador y descarga ${name}`
-    : 'Graba la línea con el micrófono (otro toque para parar)';
-  if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+    ? `Abre el estudio: elige micrófono, graba con pausa, recorta y ajusta el volumen (y descarga ${name}.wav)`
+    : 'Abre el estudio: elige micrófono, graba con pausa, recorta y ajusta el volumen';
+  if (!canRecord()) {
     b.disabled = true;
     b.title = 'Este navegador no puede grabar';
     return b;
   }
   b.addEventListener('click', () => {
-    if (current) {
-      // Un toque en cualquier botón para lo que se esté grabando.
-      current.recorder.stop();
-      current = null;
-      refresh();
-      return;
-    }
-    void start(name, b, recorded, keep);
+    openStudio(
+      {
+        name,
+        download: keep,
+        ...(options.who ? { who: options.who } : {}),
+        ...(options.text ? { text: options.text } : {}),
+        storage: options.storage === undefined ? defaultStorage() : options.storage,
+      },
+      recorded,
+    );
   });
   return b;
-}
-
-async function start(
-  name: string,
-  b: HTMLButtonElement,
-  recorded: (blob: Blob) => void,
-  keep: boolean,
-): Promise<void> {
-  b.disabled = true;
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const recorder = new MediaRecorder(stream);
-    const chunks: Blob[] = [];
-    recorder.addEventListener('dataavailable', (e) => chunks.push(e.data));
-    recorder.addEventListener('stop', () => {
-      for (const track of stream.getTracks()) track.stop();
-      const type = recorder.mimeType || 'audio/webm';
-      const blob = new Blob(chunks, { type });
-      recorded(blob);
-      if (keep) download(blob, `${name}.${recordingExtension(type)}`);
-    });
-    recorder.start();
-    current = { name, recorder };
-  } catch {
-    alert('No se puede usar el micrófono: mira el permiso del navegador.');
-  } finally {
-    b.disabled = false;
-    refresh();
-  }
 }

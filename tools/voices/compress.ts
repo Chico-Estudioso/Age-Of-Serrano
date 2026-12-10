@@ -8,6 +8,8 @@
  *   grabado con otro programa: wav, webm, ogg, mp3, m4a, flac…) y escribe
  *   `--out/<nombre>.m4a`. El nombre del archivo es el que va en la línea del
  *   diálogo: minúsculas, números y guiones.
+ * - Lo que sale del estudio de grabación (WAV mono a 22 050 Hz) ya viene
+ *   recortado y con el volumen que eligió el autor: solo se comprime.
  * - Los que ya están y son más nuevos que la grabación no se rehacen (salvo
  *   con `--force`).
  * - Con `--map` (uno o varios JSON de mapa, por ejemplo el que exporta el
@@ -19,6 +21,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isGameWav } from '../../src/editor/voice-file.ts';
 
 /** Los audios que se convierten. */
 const AUDIO = new Set([
@@ -46,9 +49,18 @@ export function voiceName(file: string): string | null {
  * Los argumentos de ffmpeg: quita el silencio de los dos extremos (por
  * debajo de -50 dB), iguala el volumen (-16 LUFS, como las voces de los
  * podcasts) y lo guarda en AAC mono a 64 kbit/s, que basta para una voz.
+ * Con `keepLevel`, sin tocar el recorte ni el volumen: las voces del editor y
+ * del estudio de grabación ya vienen como el autor las ha dejado.
  */
-export function ffmpegArgs(input: string, output: string): string[] {
+export function ffmpegArgs(
+  input: string,
+  output: string,
+  { keepLevel = false }: { keepLevel?: boolean } = {},
+): string[] {
   const trim = 'silenceremove=start_periods=1:start_threshold=-50dB';
+  const filters = keepLevel
+    ? []
+    : ['-af', `${trim},areverse,${trim},areverse,loudnorm=I=-16:TP=-1.5:LRA=11`];
   return [
     '-hide_banner',
     '-loglevel',
@@ -57,8 +69,7 @@ export function ffmpegArgs(input: string, output: string): string[] {
     '-i',
     input,
     '-vn',
-    '-af',
-    `${trim},areverse,${trim},areverse,loudnorm=I=-16:TP=-1.5:LRA=11`,
+    ...filters,
     '-ac',
     '1',
     '-ar',
@@ -118,7 +129,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const from = join(input, file);
     const to = join(output, `${name}.m4a`);
     if (!force && existsSync(to) && statSync(to).mtimeMs >= statSync(from).mtimeMs) continue;
-    const run = spawnSync('ffmpeg', ffmpegArgs(from, to), { encoding: 'utf8' });
+    const keepLevel = extname(file).toLowerCase() === '.wav' && isGameWav(readFileSync(from));
+    const run = spawnSync('ffmpeg', ffmpegArgs(from, to, { keepLevel }), { encoding: 'utf8' });
     if (run.status !== 0) {
       console.error(`${file}: ffmpeg no ha podido.\n${run.stderr}`);
       failed = true;

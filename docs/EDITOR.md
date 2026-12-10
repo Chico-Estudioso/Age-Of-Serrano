@@ -191,15 +191,20 @@ Las voces son opcionales: se puede escribir toda la misión y grabar después. E
 
 1. **Nombres:** **"Poner nombres de voz"** (debajo de los diálogos) pone a cada línea sin voz, de los diálogos y de las cinemáticas, el nombre sugerido, `<mapa>-<diálogo o cinemática>-<número>` (por ejemplo `mision-1-intro-01`), para que no se pisen entre misiones.
 2. **Guion:** **"Guion para grabar"** descarga un texto con cada línea (también las de las cinemáticas, al final), quién la dice y el archivo que le toca. Sirve para leerlo mientras se graba.
-3. **Grabar:** **● Grabar** en una línea graba con el micrófono del ordenador (el navegador pide permiso la primera vez) y **■ Parar** termina. La voz queda guardada en este navegador, lista para la partida y el paquete, y además se descarga el original con el nombre de la línea, en el formato del navegador (`.webm` en Chrome, `.m4a` en Safari). También vale grabar con otro programa (Audacity, el móvil…) y subirla con **Subir**.
-   - Consejos: un sitio sin eco, a un palmo del micrófono, y un segundo de silencio antes y después (se quita solo).
+3. **Grabar:** **● Grabar** en una línea abre el **estudio de grabación** (el mismo en el editor, en el panel de administrador y en las voces del equipo), con el texto de la línea para leerlo:
+   - **Micrófono:** la lista de los que tiene el ordenador (el navegador pide permiso la primera vez); se recuerda el elegido. **Quitar el ruido de fondo** usa el filtro del navegador (viene apagado: suena más natural).
+   - **Nivel:** la barra se mueve mientras se habla: verde está bien, amarilla es fuerte y, si se pone roja (se marca un momento), satura y se oirá roto: aléjate un poco o habla más bajo.
+   - **● Grabar**, **❚❚ Pausar** y **▶ Seguir** (para respirar o pasar la página: es la misma toma) y **■ Parar**.
+   - **Al acabar:** la forma de onda, con el principio y el final ya recortados (sin el silencio de los extremos) y el volumen igualado al de las demás voces. Se recorta arrastrando las marcas (o con **Empieza en** y **Acaba en**), se sube o baja el **Volumen** (de −24 a +24 dB; en rojo lo que saturaría, con aviso), **Quitar silencios** e **Igualar volumen** lo vuelven a calcular, **▶ Escuchar** la oye tal como quedará y **↺ Grabar otra vez** tira la toma.
+   - **Guardar:** la voz queda guardada en este navegador, lista para la partida y el paquete, tal como se ha dejado (WAV mono, sin volver a igualarla), y además se descarga como `<nombre>.wav`. También vale grabar con otro programa (Audacity, el móvil…) y subirla con **Subir** (esas sí se recortan y se igualan solas).
+   - Consejos: un sitio sin eco, a un palmo del micrófono, y la barra de nivel en verde o amarillo.
 4. **Comprimir:** se dejan las grabaciones en `art-source/voces/` (no se sube a git) y se ejecuta:
 
    ```
    node tools/voices/compress.ts --map mi-mision.json
    ```
 
-   Deja cada una en `public/voces/<nombre>.m4a`: AAC mono a 64 kbit/s, con el volumen igualado y sin el silencio de los extremos (unos 8 KB por segundo). Las que ya están no se rehacen (`--force` para rehacerlas). Con `--map` (el JSON que exporta el editor, se puede repetir) dice qué líneas no tienen todavía su voz. Necesita [ffmpeg](https://ffmpeg.org/download.html) (en Windows, `winget install ffmpeg`; en macOS, `brew install ffmpeg`).
+   Deja cada una en `public/voces/<nombre>.m4a`: AAC mono a 64 kbit/s, con el volumen igualado y sin el silencio de los extremos (unos 8 KB por segundo); las `.wav` del estudio, como salieron de él (ya vienen recortadas y con su volumen). Las que ya están no se rehacen (`--force` para rehacerlas). Con `--map` (el JSON que exporta el editor, se puede repetir) dice qué líneas no tienen todavía su voz. Necesita [ffmpeg](https://ffmpeg.org/download.html) (en Windows, `winget install ffmpeg`; en macOS, `brew install ffmpeg`).
 5. **Ponerlas en la misión**, de una de estas dos formas:
    - **En el juego** (misiones que van con el juego): las de `public/voces/` se suben a git con la PR de la misión.
    - **En el navegador** (sin tocar el repositorio): **Subir** en cada línea guarda su voz en este navegador, **en cualquier formato que lea el navegador** (MP3, WAV, WebM, OGG, M4A…). Un `.m4a` se guarda tal cual; los demás se convierten a WAV (mono, sin el silencio de los extremos y con el volumen igualado), que suena en todas partes, también en el iPad. Así se graba en el ordenador y se escucha en el iPad: se lleva con [el paquete](#paquete-de-misión), sin volver a subirla desde él.
