@@ -419,6 +419,41 @@ describe('triggers', () => {
     expect(world.units.map((u) => [u.x, u.y])).toEqual(before);
   });
 
+  it('cambia la música (la partida la pone al ver el cambio) y sigue igual al guardar y cargar', () => {
+    const world = newWorld([
+      trigger('batalla', { type: 'time', seconds: 2, repeat: false }, [
+        { type: 'music', music: { kind: 'track', track: 'batalla', volume: 0.9 }, fade: 3 },
+      ]),
+    ]);
+    expect(world.music).toEqual({ choice: { kind: 'synth' }, fade: 0, tick: 0 });
+    run(world, 3 * SECOND);
+    expect(world.music).toEqual({
+      choice: { kind: 'track', track: 'batalla', volume: 0.9 },
+      fade: 3,
+      tick: 2 * SECOND,
+    });
+    // La de la acción no se toca al cambiar la del mundo.
+    world.music.choice = { kind: 'silence' };
+    expect(world.script!.triggers[0]!.actions[0]).toMatchObject({
+      music: { kind: 'track', track: 'batalla' },
+    });
+    const back = restoreWorld(serializeWorld(world));
+    expect(back.music).toEqual(world.music);
+    expect(hashWorld(back)).toBe(hashWorld(world));
+  });
+
+  it('una partida guardada antes de la música sigue con la del juego', () => {
+    const world = newWorld([]);
+    const saved = serializeWorld(world);
+    const old = { ...saved, version: 24, world: { ...saved.world } as Partial<World> };
+    delete old.world.music;
+    expect(restoreWorld(old as typeof saved).music).toEqual({
+      choice: { kind: 'synth' },
+      fade: 0,
+      tick: 0,
+    });
+  });
+
   it('al acabar la partida, también si la acaba otro trigger que va después en la lista', () => {
     const world = newWorld([
       trigger('fin', { type: 'missionEnd', result: 'victoria' }, [

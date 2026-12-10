@@ -279,6 +279,60 @@ test.describe('panel de administrador', () => {
       await other.close();
     });
 
+    test('la música se sube en el panel y suena en la portada y en una misión', async ({
+      page,
+    }) => {
+      await page.goto('/?admin=audio');
+      await page.getByLabel('Subir música').setInputFiles({
+        name: 'Calma total.wav',
+        mimeType: 'audio/wav',
+        buffer: beep(),
+      });
+      await expect(page.getByRole('status')).toHaveText('Música guardada: calma-total.');
+      const music = page.getByRole('list', { name: 'Música' });
+      await expect(music.getByText('calma-total', { exact: true })).toBeVisible();
+      await expect(music).toContainText('Música (WAV)');
+      await expect(music).toContainText('Sin usar');
+      // Las voces y retratos van aparte.
+      await expect(page.getByRole('list', { name: 'Archivos en este navegador' })).toContainText(
+        'No hay voces ni retratos',
+      );
+
+      await page.getByLabel('Música de la portada').selectOption('pista:calma-total');
+      await expect(page.getByRole('status')).toHaveText('En la portada sonará «calma-total».');
+      await expect(page.getByLabel('Volumen de la música de la portada')).toHaveValue('80');
+      await expect(music).toContainText('Suena en: la portada');
+
+      // En la portada empieza con el primer toque y se va al empezar la partida.
+      await page.getByRole('button', { name: 'Volver a la portada' }).click();
+      const body = page.locator('body');
+      await expect(page.getByRole('button', { name: 'Toca para empezar' })).toBeVisible();
+      await expect(body).not.toHaveAttribute('data-menu-music');
+      await page.locator('#game').click({ position: { x: 10, y: 10 } });
+      await expect(body).toHaveAttribute('data-menu-music', 'calma-total');
+      await page.getByRole('button', { name: 'Toca para empezar' }).click();
+      await expect(body).toHaveAttribute('data-scene', 'partida');
+      await expect(body).not.toHaveAttribute('data-menu-music');
+
+      // Como música de una misión: en el editor, Mapa → Música, y al probarla suena.
+      await page.goto('/?admin=niveles');
+      await page.getByText('Mapas del juego').click();
+      await page.getByRole('button', { name: 'Copiar «Prueba» a mis mapas' }).click();
+      await page.getByRole('button', { name: 'Editar «Prueba (copia)»' }).click();
+      await expect(body).toHaveAttribute('data-scene', 'editor');
+      await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+      const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+      await panel.locator('summary', { hasText: 'Música' }).click();
+      await panel.locator('[data-key="mapa-musica"]').selectOption('pista:calma-total');
+      await expect(panel.locator('[data-key="mapa-volumen"]')).toHaveValue('80');
+      await page.getByRole('button', { name: 'Probar el mapa' }).click();
+      await page.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+      await expect(body).toHaveAttribute('data-scene', 'partida');
+      // La del navegador (un blob), no la sintetizada del juego.
+      await expect(page.locator('#game')).toHaveAttribute('data-music', /^pista:blob:/);
+      await expect(body).not.toHaveAttribute('data-menu-music');
+    });
+
     test('lo que se abre desde el panel vuelve a él: el editor y la prueba', async ({ page }) => {
       await page.goto('/?admin=niveles');
       await page.getByText('Mapas del juego').click();

@@ -17,6 +17,11 @@ class FakeParam {
     return this;
   }
 
+  cancelScheduledValues(t: number): this {
+    this.events.push(['cancel', 0, t]);
+    return this;
+  }
+
   exponentialRampToValueAtTime(v: number, t: number): this {
     // Como el de verdad: una rampa exponencial no puede llegar a 0 ni a negativos.
     if (!(v > 0)) throw new RangeError('rampa exponencial a un valor no positivo');

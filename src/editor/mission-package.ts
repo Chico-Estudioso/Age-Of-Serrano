@@ -1,16 +1,32 @@
 import { mediaPaths } from '../data/characters';
 import type { MapFile } from '../data/map-format';
+import { musicUrl, tracksIn } from '../data/soundtrack';
+import type { MusicChoice } from '../sim/music';
 import { isMediaPath, looksLike, mediaFile } from '../game/media-store';
 import { cinematicLines } from '../sim/cinematics';
 import { makeZip, readZip, type ZipEntry } from './zip';
 
-/** El mapa dentro del paquete. Las voces van en `voces/` y los retratos en `retratos/`, como en `public/`. */
+/**
+ * El mapa dentro del paquete. Las voces van en `voces/`, la música en
+ * `musica/` y los retratos en `retratos/`, como en `public/`.
+ */
 export const PACKAGE_MAP = 'mapa.json';
 
-/** Las voces y retratos que usa un mapa: los de sus diálogos, sus cinemáticas y sus personajes. */
+/** Las músicas que puede poner un mapa: la del principio y las de sus triggers. */
+export function mapMusic(doc: Pick<MapFile, 'music' | 'triggers'>): MusicChoice[] {
+  return [
+    doc.music,
+    ...doc.triggers.flatMap((t) => t.actions.flatMap((a) => (a.type === 'music' ? [a.music] : []))),
+  ];
+}
+
+/**
+ * Las voces, retratos y músicas que usa un mapa: los de sus diálogos, sus
+ * cinemáticas, sus personajes y su música.
+ */
 export function missionMediaPaths(doc: MapFile): string[] {
   const lines = [...doc.dialogs, ...doc.cinematics.map((c) => ({ lines: cinematicLines(c) }))];
-  return [...mediaPaths(lines, doc.characters)];
+  return [...mediaPaths(lines, doc.characters), ...tracksIn(mapMusic(doc)).map(musicUrl)];
 }
 
 /**

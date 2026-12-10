@@ -14,6 +14,7 @@ import {
   removeVariable,
   setVariableValue,
   triggerSummary,
+  musicWords,
   updateTrigger,
   variableName,
 } from './trigger-doc';
@@ -141,6 +142,29 @@ describe('triggers del editor', () => {
       type: 'missionEnd',
       result: 'victoria',
     });
+  });
+
+  it('cambiar la música: la del juego por defecto, con fundido, también en palabras', () => {
+    const map = doc();
+    const action = newAction(map, 'music');
+    expect(action).toEqual({ type: 'music', music: { kind: 'synth' }, fade: 2 });
+    const trigger: MapTrigger = {
+      id: 'batalla',
+      name: 'Batalla',
+      enabled: true,
+      once: true,
+      event: newEvent(map, 'start')!,
+      conditions: [],
+      actions: [
+        { type: 'music', music: { kind: 'track', track: 'batalla', volume: 0.5 }, fade: 4 },
+      ],
+    };
+    expect(triggerSummary(map, trigger)).toBe(
+      'Cuando empiece la partida: pon la música «batalla» al 50 % (fundido de 4 s).',
+    );
+    expect(musicWords({ kind: 'silence' })).toBe('quita la música');
+    expect(musicWords({ kind: 'synth' })).toBe('pon la música del juego');
+    expect(parseMap({ ...map, triggers: [trigger] }).triggers[0]!.actions).toEqual(trigger.actions);
   });
 
   it('cambiar de bando: del rival a quien juega por defecto, también en palabras', () => {

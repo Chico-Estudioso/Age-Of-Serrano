@@ -7,6 +7,7 @@ import {
   sessionStore,
   testUrl,
 } from '../game/editor-test';
+import { loadMenuMusic, saveMenuMusic } from '../audio/menu-music';
 import { openIndexedDbMedia } from '../game/media-store';
 import { loadDrafts, saveDrafts } from '../editor/campaign-doc';
 import { download } from '../editor/dom';
@@ -22,7 +23,7 @@ export function startAdmin(
   root: HTMLElement,
   options: {
     section: AdminSection;
-    storage: Pick<Storage, 'getItem' | 'setItem'> | null;
+    storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
     desktop: boolean;
     onExit: () => void;
   },
@@ -89,6 +90,10 @@ export function startAdmin(
     },
     onExit: options.onExit,
     download,
+    menuMusic: {
+      load: () => loadMenuMusic(options.storage),
+      save: (music) => saveMenuMusic(options.storage, music),
+    },
     // Como el editor al exportar: la del navegador o, si no, la del juego.
     find: async (path) => {
       const blob = await (await media)?.get(path);

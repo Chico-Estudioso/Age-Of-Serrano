@@ -752,3 +752,46 @@ describe('cinemáticas (versión 5)', () => {
     expect(() => parseMap(withCinematic(overrides))).toThrow(message);
   });
 });
+
+describe('música del mapa', () => {
+  const change = (music: unknown, fade?: number) => ({
+    id: 'musica',
+    event: { type: 'time', seconds: 60 },
+    actions: [{ type: 'music', music, ...(fade === undefined ? {} : { fade }) }],
+  });
+
+  it('sin música, la del juego; una pista con su volumen pasa a la partida', () => {
+    expect(parseMap(missionMap()).music).toEqual({ kind: 'synth' });
+    const map = parseMap(missionMap({ music: { kind: 'track', track: 'calma' } }));
+    expect(map.music).toEqual({ kind: 'track', track: 'calma', volume: 0.8 });
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.music).toEqual({
+      choice: { kind: 'track', track: 'calma', volume: 0.8 },
+      fade: 0,
+      tick: 0,
+    });
+  });
+
+  it('la acción de cambiarla, con un fundido de 2 s si no dice otro', () => {
+    const map = parseMap(
+      missionMap({ triggers: [change({ kind: 'track', track: 'batalla', volume: 1 })] }),
+    );
+    expect(map.triggers[0]!.actions[0]).toEqual({
+      type: 'music',
+      music: { kind: 'track', track: 'batalla', volume: 1 },
+      fade: 2,
+    });
+    expect(
+      parseMap(missionMap({ triggers: [change({ kind: 'silence' }, 0)] })).triggers[0]!.actions[0],
+    ).toEqual({ type: 'music', music: { kind: 'silence' }, fade: 0 });
+  });
+
+  it.each([
+    ['un nombre de pista que no vale', { music: { kind: 'track', track: 'Mi Pista' } }],
+    ['un volumen de más de 1', { music: { kind: 'track', track: 'calma', volume: 2 } }],
+    ['otra clase de música', { music: { kind: 'radio' } }],
+    ['un fundido demasiado largo', { triggers: [change({ kind: 'synth' }, 31)] }],
+  ])('rechaza %s', (_, overrides) => {
+    expect(() => parseMap(missionMap(overrides))).toThrow(MapError);
+  });
+});

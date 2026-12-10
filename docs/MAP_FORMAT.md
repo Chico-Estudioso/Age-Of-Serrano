@@ -52,6 +52,7 @@ Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la direcci�
 | `triggers` | Eventos, condiciones y acciones (opcional). Ver [Triggers](#triggers). |
 | `characters`, `dialogs` | Personajes propios del mapa y diálogos que lanzan los triggers (opcional). Ver [Personajes y diálogos](#personajes-y-diálogos). |
 | `cinematics` | Cinemáticas que lanzan los triggers (opcional). Ver [Cinemáticas](#cinemáticas). |
+| `music` | La música que suena al empezar (opcional): `{ "kind": "synth" }`, la del juego (sintetizada, lo de siempre y lo que se pone si no se dice); `{ "kind": "silence" }`, ninguna; o `{ "kind": "track", "track": "<nombre>", "volume": 0.8 }`, una pista en bucle con su volumen de 0 a 1 (multiplica al de la música del menú; `0.8` si no se pone). La pista se busca en el navegador (subida en el panel de administrador) y si no, en `public/musica/<nombre>.m4a`. Los triggers la cambian con la acción `music`. |
 
 ## Misiones
 
@@ -151,6 +152,7 @@ Los que saltan "al pasar a cumplirse algo" (`enterRegion`, `resource`, `variable
 | `victory`, `defeat` | Acaba la partida: gana o pierde quien juega | — |
 | `dialog` | Lanza un diálogo del mapa (sale en pantalla sin parar la partida) | `dialog` |
 | `cinematic` | Pone una cinemática del mapa (la partida se para mientras dura) | `cinematic` |
+| `music` | Cambia la música (la del juego, ninguna o una pista con su volumen, como el campo `music` del mapa) pasando de una a otra en `fade` segundos. Se guarda en la partida: al cargar, suena la que sonaba | `music`, `fade` (de 0 a 30; `2` si no se pone) |
 | `changeOwner` | Cambia de bando: las unidades del jugador (de un tipo y de una región, o todas) pasan a otro, con las mascotas de los héroes que se pasan; dejan lo que hacían. Con `buildings`, también sus edificios, que devuelven a su dueño de antes lo que tenían en la cola. No se puede pasar a la naturaleza (0), pero sí pasar sus animales a un jugador | `player`, `kind` (opcional), `region` (opcional), `to`, `buildings` (`false` si no se pone) |
 
 Al cargar el mapa se comprueba lo que nombran los triggers (regiones, jugadores, tipos, recursos, variables declaradas, objetivos y otros triggers) y que todo objetivo escondido lo enseñe algún trigger.
@@ -234,6 +236,7 @@ Para llevar una misión con sus voces y retratos, el editor la exporta en un **p
 mapa.json                  el mapa, en este formato
 voces/<audio>.m4a          la voz de cada línea que la tenga
 retratos/<image>.png       los retratos dibujados de quien habla
+musica/<pista>.m4a         la música del mapa y la de sus triggers (.mp3 o .wav si es así)
 ```
 
 Al importarlo, el editor guarda las voces y los retratos en el navegador (IndexedDB, `age-of-serrano-archivos`) con esas mismas rutas, y la partida los busca ahí antes que en `public/`. Se leen también los `.zip` comprimidos (deflate), como los que hacen las herramientas del sistema, y los que llevan todo dentro de una carpeta. Solo se toman voces `.m4a` (AAC) y retratos `.png` con nombre estable y contenido de verdad; lo demás se deja fuera.

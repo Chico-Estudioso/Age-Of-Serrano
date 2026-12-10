@@ -184,9 +184,10 @@ Pedido del autor el 2026-12-10: un panel de administrador para gestionarlo todo,
 
 - [x] Panel (1/5): **Panel de administrador** en la portada (`?admin`), en el ordenador y en el iPad: inicio con lo que falta, niveles (editar, probar, duplicar, renombrar, exportar, importar cualquier paquete, borrar y copiar los del juego), campañas, cinemáticas, audio (las líneas sin voz, grabar y subir, y los archivos del navegador), equipo y copia de seguridad de todo; lo que se abre desde él vuelve a él
 - [x] Panel (2/5): estudio de grabación: elegir micrófono, nivel en directo, pausar y seguir, forma de onda, recortar, volumen y normalizar, escuchar antes de guardar; también en el editor y en el equipo
-- [ ] Panel (3/5): música de fondo en las cinemáticas, con volumen por tramos y fundidos (antes, el autor decide si también en las misiones)
+- [x] Panel (3a/5): biblioteca de música en el panel (MP3, M4A o WAV), música de cada misión (la del juego, ninguna o una pista con su volumen), trigger **Cambiar la música** con fundido, y música de la portada; en los paquetes, la copia y la instalación de campañas
+- [ ] Panel (3b/5): música en las cinemáticas (también las de entre misiones), con volumen por tramos y fundidos
 - [ ] Panel (4/5): línea de tiempo de eventos con audio: formas de onda, curva de volumen de la música que se arrastra, reproducir con sonido y zoom
-- [ ] Panel (5/5): cinemáticas sin nivel, entre misiones de la campaña (antes, el autor decide cómo son)
+- [ ] Panel (5/5): cinemáticas sin nivel, entre misiones de la campaña, de las dos clases: ilustraciones con texto y narrador, y escenas con el motor del juego
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
@@ -245,6 +246,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Sombras y agua en Safari: las sombras se ven suaves (sin cuadrados ni bordes duros) bajo unidades, árboles y edificios, y el agua ondula sin tirones; una escaramuza Enorme (192) va igual de fluida que antes
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 - [ ] Panel de administrador en el iPad: se abre desde la portada con la cuenta del autor, los apartados se tocan bien en horizontal y en vertical, **Más** se abre con el dedo, **● Grabar** pide el micrófono y la voz suena, e **Importar…** y **Exportar todo (ZIP)** funcionan con Archivos
+- [ ] Música en el iPad: la de una misión suena (también una subida al navegador en MP3), los fundidos de **Cambiar la música** se oyen, el volumen de **Música** del menú le afecta, y la de la portada empieza con el primer toque y se va al empezar la partida
 - [ ] Estudio de grabación en el iPad: la lista de micrófonos (el del iPad y unos auriculares con micro) y el elegido se recuerda, la barra de nivel se mueve al hablar, pausar y seguir dan una sola toma, las marcas de la forma de onda se arrastran con el dedo, **▶ Escuchar** suena y la voz guardada suena igual en la partida
 
 ## Pendiente de validar con Blockbench real

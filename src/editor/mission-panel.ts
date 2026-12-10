@@ -25,6 +25,8 @@ import {
   updateInfo,
   updateObjective,
 } from './mission-doc';
+import { libraryTracks } from './music-library';
+import { musicItems } from './music-panel';
 
 /** Lo que se lee de cada tipo de objetivo y de derrota en el panel. */
 export const OBJECTIVE_TYPES: readonly [ObjectiveType, string][] = [
@@ -46,6 +48,10 @@ export interface PanelForm {
   current(): MapFile;
   /** Las voces y retratos guardados en el navegador (null si no deja). */
   media(): Promise<MediaStore | null>;
+  /** Las pistas de música subidas al navegador (las del juego van aparte). */
+  tracks(): readonly string[];
+  /** Vuelve a mirar las pistas del navegador (tras subir una). */
+  refreshTracks(): Promise<void>;
   /** Un cambio que rehace el panel (listas, casillas, añadir y quitar). */
   update(change: (doc: MapFile) => MapFile): void;
   /** Un cambio al escribir: no rehace el panel. */
@@ -106,9 +112,13 @@ export class MissionPanel {
   /** La plantilla elegida y lo que dijo la última puesta (se mantienen al rehacer el panel). */
   private template: TemplateId = MISSION_TEMPLATES[0]!.id;
   private templateNote = '';
+  /** Las pistas de música del navegador (se miran al abrir y al subir una). */
+  private library: string[] = [];
   private readonly form: PanelForm = {
     current: () => this.callbacks.current(),
     media: () => this.callbacks.media(),
+    tracks: () => this.library,
+    refreshTracks: () => this.refreshTracks(),
     update: (change) => this.update(change),
     edit: (change) => this.edit(change),
     choice: (...args) => this.choice(...args),
@@ -129,6 +139,14 @@ export class MissionPanel {
   constructor(private readonly callbacks: PanelCallbacks) {
     this.root.setAttribute('aria-label', 'Jugadores y misión');
     this.root.hidden = true;
+    void this.refreshTracks();
+  }
+
+  private async refreshTracks(): Promise<void> {
+    const tracks = await libraryTracks(await this.callbacks.media());
+    if (tracks.join() === this.library.join()) return;
+    this.library = tracks;
+    if (this.root.childElementCount > 0) this.render(this.callbacks.current());
   }
 
   get visible(): boolean {
@@ -145,6 +163,7 @@ export class MissionPanel {
     const scroll = this.root.scrollTop;
     this.root.replaceChildren(
       this.section('mapa', 'Mapa', this.info(doc)),
+      this.section('musica', 'Música', musicItems(doc, this.form)),
       this.section('plantilla', 'Plantilla de misión', this.templates()),
       this.section(
         'jugadores',
