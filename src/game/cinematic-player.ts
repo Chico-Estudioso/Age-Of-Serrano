@@ -1,7 +1,13 @@
 import type { Camera } from '../render/camera';
 import type { ActorLook } from '../render/cinematic-actors';
 import type { Cinematic } from '../sim/cinematics';
-import { cinematicCues, cinematicFrame, type LineEvent } from './cinematic';
+import {
+  cinematicCues,
+  cinematicFrame,
+  type ImageFrame,
+  imageTransform,
+  type LineEvent,
+} from './cinematic';
 
 /** Lo que la cinemática mueve y suena en la partida. */
 export interface CinematicStage {
@@ -22,6 +28,8 @@ export interface CinematicStage {
   speaker(character: string): { name: string; portrait: string | null };
   /** Dirección de la voz de una línea, o null. */
   voice(audio: string | null): string | null;
+  /** Dirección de una ilustración. */
+  image(image: string): string;
   /** Volumen de las voces (0 a 1). */
   volume(): number;
 }
@@ -47,6 +55,9 @@ export class CinematicPlayer {
   private before: { x: number; y: number; zoom: number } | null = null;
   private readonly overlay: HTMLElement;
   private readonly fade: HTMLElement;
+  /** Las ilustraciones a pantalla completa, debajo del fundido y de los subtítulos. */
+  private readonly images: HTMLElement;
+  private readonly shown = new Map<number, HTMLImageElement>();
   private readonly subtitle: HTMLElement;
   private readonly portrait: HTMLImageElement;
   private readonly name: HTMLElement;
@@ -91,7 +102,9 @@ export class CinematicPlayer {
     bottom.append(this.subtitle);
     this.fade = document.createElement('div');
     this.fade.className = 'cinematic-fade';
-    this.overlay.append(this.fade, top, bottom);
+    this.images = document.createElement('div');
+    this.images.className = 'cinematic-images';
+    this.overlay.append(this.images, this.fade, top, bottom);
     // Se salta al soltar (click) y no al apoyar el dedo: si no, el clic de ese mismo toque
     // caía en lo que sale debajo al acabar (el «Siguiente misión» de la victoria).
     this.overlay.addEventListener('pointerdown', (e) => e.preventDefault());
@@ -168,6 +181,7 @@ export class CinematicPlayer {
       camera.centerOn(p.x, p.y);
     }
     this.fade.style.opacity = String(frame.fade);
+    this.showImages(frame.images);
     this.stage.actors.sync(frame.actors);
     for (const cue of cinematicCues(c, from, this.t)) {
       if (cue.type === 'sound') this.stage.sound?.cue(cue.sound);
@@ -185,6 +199,35 @@ export class CinematicPlayer {
       this.stage.sound?.cinematicTrack(frame.track.track, frame.track.volume, frame.track.fade);
     }
     if (frame.done) this.finish();
+  }
+
+  /** Pone, mueve y quita las ilustraciones de este instante (la de arriba, la última). */
+  private showImages(images: readonly ImageFrame[]): void {
+    const keep = new Set(images.map((i) => i.key));
+    for (const [key, img] of this.shown) {
+      if (keep.has(key)) continue;
+      img.remove();
+      this.shown.delete(key);
+    }
+    for (const frame of images) {
+      let img = this.shown.get(frame.key);
+      if (!img) {
+        img = document.createElement('img');
+        img.alt = '';
+        img.decoding = 'async';
+        img.src = this.stage.image(frame.image);
+        img.dataset.image = frame.image;
+        // Si no está, no se ve (y se ve lo de debajo), como una voz que falta.
+        img.addEventListener('error', () => img?.classList.add('cinematic-image-missing'));
+        this.shown.set(frame.key, img);
+      }
+      // En su orden: la que empieza después, encima.
+      this.images.append(img);
+      const { scale, x } = imageTransform(frame.effect, frame.progress);
+      img.style.opacity = String(frame.opacity);
+      img.style.transform = `translateX(${(x * 100).toFixed(3)}%) scale(${scale.toFixed(4)})`;
+    }
+    this.images.dataset.count = String(images.length);
   }
 
   private showLine(line: LineEvent | null): void {
@@ -213,6 +256,7 @@ export class CinematicPlayer {
 
   private finish(): void {
     this.stopVoice();
+    this.showImages([]);
     this.stage.actors.clear();
     // Se va la suya y, si la calló, vuelve la de la misión.
     if (this.ownMusic) this.stage.sound?.endCinematicTrack();

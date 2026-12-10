@@ -23,6 +23,7 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Terreno (tonos, pasos y detalles, también la ceniza, la lava y el agua hirviendo) | Geometría hecha en `src/render/terrain-geometry.ts`, sin imágenes | El suelo de la partida y del editor |
 | Marco, filete, textura de los paneles y escudo de la botonera | `src/ui/theme/frame.svg`, `divider.svg`, `grain.svg` y `emblem.svg` | Interfaz |
 | Fondo de la portada | `tools/make-title-art.mjs` (genera `src/ui/theme/portada.svg`) | Portada |
+| Ilustraciones de las cinemáticas | De momento ninguna en el juego. Cada una que se meta en `public/ilustraciones/` se apunta aquí: si es de otra persona, arriba con su autor y su licencia | Cinemáticas «como un libro» |
 | Efectos de sonido y música | Sintetizados en el navegador desde `src/data/sounds.json` y `src/data/music.json` (sin archivos de audio) | Todo el sonido de la partida |
 
 Capturas de pantalla de [Blockbench](https://www.blockbench.net) (GPL-3.0, de JannisX11) en `docs/artistas/blockbench-*.png`, para el guion de `docs/ARTISTAS.md`. Blockbench no forma parte del juego.

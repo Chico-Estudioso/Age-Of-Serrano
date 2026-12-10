@@ -2,7 +2,11 @@ import { AUDIO } from '../data/audio';
 import { CHARACTERS } from '../data/characters';
 import type { MapFile } from '../data/map-format';
 import { SOUNDTRACK, trackName } from '../data/soundtrack';
-import { CINEMATIC_ZOOMS, MAX_CINEMATIC_SECONDS } from '../sim/cinematics';
+import {
+  type CinematicImageEffect,
+  CINEMATIC_ZOOMS,
+  MAX_CINEMATIC_SECONDS,
+} from '../sim/cinematics';
 import { variableName } from './trigger-doc';
 
 export type MapCinematic = MapFile['cinematics'][number];
@@ -15,6 +19,7 @@ export const TRACKS: readonly { id: string; name: string; types: readonly Cinema
   [
     { id: 'camara', name: 'Cámara', types: ['camera'] },
     { id: 'personajes', name: 'Personajes', types: ['show', 'hide', 'move', 'animate'] },
+    { id: 'ilustraciones', name: 'Ilustraciones', types: ['image'] },
     { id: 'dialogo', name: 'Diálogo', types: ['line'] },
     { id: 'pantalla', name: 'Pantalla', types: ['fade'] },
     { id: 'sonido', name: 'Sonido', types: ['sound'] },
@@ -34,7 +39,26 @@ export const EVENT_NAMES: Readonly<Record<CinematicEventType, string>> = {
   music: 'Música de la misión',
   track: 'Pista de música',
   musicVolume: 'Volumen de la música',
+  image: 'Ilustración',
 };
+
+/** Cómo se dice cada efecto de una ilustración. */
+export const IMAGE_EFFECT_NAMES: Readonly<Record<CinematicImageEffect, string>> = {
+  quieta: 'Quieta',
+  acercar: 'Se acerca',
+  alejar: 'Se aleja',
+  izquierda: 'Hacia la izquierda',
+  derecha: 'Hacia la derecha',
+};
+
+/**
+ * El nombre que se sugiere para la ilustración número `n` (desde 0) de una
+ * cinemática: `<mapa>-<cinemática>-imagen-<número>`, para que no se pisen.
+ */
+export function suggestedImage(doc: Pick<MapFile, 'name'>, cinematicId: string, n: number): string {
+  const map = variableName(doc.name) || 'mapa';
+  return `${map}-${cinematicId}-imagen-${String(n + 1).padStart(2, '0')}`.slice(0, 60);
+}
 
 /** La pista de un tipo de evento. */
 export function trackOf(type: CinematicEventType): string {
@@ -261,6 +285,17 @@ export function newCinematicEvent(
     }
     case 'musicVolume':
       return { type, at: time, duration: 1, to: 0.3 };
+    case 'image': {
+      const n = c.events.filter((e) => e.type === 'image').length;
+      return {
+        type,
+        at: time,
+        duration: 5,
+        image: suggestedImage(doc, c.id, n),
+        effect: 'acercar',
+        fade: 1,
+      };
+    }
   }
 }
 
@@ -327,6 +362,8 @@ export function eventLabel(doc: MapFile, e: MapCinematicEvent): string {
       return `Música: ${trackName(e.track)} al ${percent(e.volume)}${e.duck < 1 ? `, con las voces al ${percent(e.duck)}` : ''}`;
     case 'musicVolume':
       return `Música al ${percent(e.to)}`;
+    case 'image':
+      return `Ilustración: ${e.image}${e.effect === 'quieta' ? '' : ` (${IMAGE_EFFECT_NAMES[e.effect].toLowerCase()})`}`;
   }
 }
 

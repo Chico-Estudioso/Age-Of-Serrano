@@ -53,6 +53,7 @@ La línea de tiempo tiene una **pista** por clase de evento:
 |---|---|
 | **Cámara** | Mover la cámara |
 | **Personajes** | Enseñar un actor, Esconder un actor, Llevar andando, Animar |
+| **Ilustraciones** | Ilustración |
 | **Diálogo** | Línea de diálogo |
 | **Pantalla** | Fundido |
 | **Sonido** | Sonido |
@@ -74,6 +75,7 @@ Lo que pide cada evento:
 | **Enseñar un actor** / **Esconder un actor** | **Actor** | Que aparezca o se vaya |
 | **Llevar andando** | **Actor**, punto de llegada y **Dura** | Anda (con su animación) hasta el punto; Dura es lo que tarda |
 | **Animar** | **Actor**, **Animación** (`andar`, `trabajar`, `atacar`) y **Dura** | Hace esa animación sin moverse |
+| **Ilustración** | **Imagen** (su nombre), **Efecto**, **Fundido (s)**, **Dura** y **Subir imagen** | Una imagen pintada **a pantalla completa**, encima del mapa y debajo de los subtítulos. Entra con su fundido y se mueve despacio mientras dura: **Quieta**, **Se acerca**, **Se aleja**, **Hacia la izquierda** o **Hacia la derecha**. Si la sigue otra antes de acabar (o justo al acabar), se funden una en otra; si no, se va con su fundido y vuelve a verse el mapa |
 | **Línea de diálogo** | **Quién**, **Texto**, **Voz** y **Dura** | El subtítulo abajo, con el retrato y el nombre, mientras dura; si tiene voz, suena |
 | **Fundido** | **A** ("Negro" o "Se ve todo") y **Dura** | Oscurecer o aclarar la pantalla poco a poco |
 | **Sonido** | **Sonido** (uno de los del juego) | Un efecto: `espada`, `golpe`, `talar`, `edificio-listo`, `alarma`, `victoria`… |
@@ -113,6 +115,19 @@ Trucos:
 - **Tiempo para leer:** como mínimo 1 segundo por cada 3 o 4 palabras en cada línea de diálogo.
 - **Terminar en negro** (un fundido a Negro al final) hace la vuelta a la partida más suave.
 - **Las unidades del mapa se ven, pero quietas** (la partida está parada). Lo que tenga que andar, animarse o aparecer en la escena tiene que ser un actor.
+
+## Como un libro: ilustraciones con narrador
+
+Para contar algo que no pasa en el mapa (lo que ocurrió años atrás, un viaje largo, un final), la cinemática puede ser **solo ilustraciones**, con el narrador y la música:
+
+1. Un **Fundido** a Negro de Dura 0 al principio (ya viene) y, al final, otro a Negro: así no se ve el mapa ni al empezar ni al acabar.
+2. En la fila **Ilustraciones**, una **Ilustración** por página, una detrás de otra (cada una en el segundo en que acaba la anterior). **Subir imagen** en cada una: PNG, JPEG o WebP, mejor apaisada (16:9). Se guarda en el navegador en JPEG de hasta 1920 × 1080 con el nombre de la ilustración (`ilustraciones/<nombre>.jpg`; el que sugiere el editor ya vale).
+3. Debajo, en **Diálogo**, las líneas del **Narrador** con su voz, y en **Música**, su pista con **Con las voces** al 35 % más o menos.
+4. Un efecto distinto en cada página (**Se acerca** en una, **Hacia la derecha** en la siguiente) da sensación de movimiento; con **Fundido** de 1 a 2 segundos, las páginas se funden despacio.
+
+Las ilustraciones van en el **paquete** de la misión y de la campaña y en la copia de seguridad, como las voces. Al meter la campaña en el juego van a `public/ilustraciones/`. Una ilustración que no sea tuya tiene que ir apuntada en `CREDITS.md` con su autor y su licencia.
+
+En la campaña, una cinemática así irá **entre dos misiones** con el paso **Escena** (fase 5b del panel; aún no está).
 
 ## Paso 4: oírla y verla
 

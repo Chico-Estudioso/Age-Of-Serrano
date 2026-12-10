@@ -20,6 +20,7 @@ export { isMediaPath, looksLike, mediaFile, mediaKey } from './media-paths.ts';
 /** El tipo para el navegador de cada archivo. */
 export function mediaType(path: string): string {
   if (path.endsWith('.png')) return 'image/png';
+  if (path.endsWith('.jpg')) return 'image/jpeg';
   if (path.endsWith('.mp3')) return 'audio/mpeg';
   return path.endsWith('.wav') ? 'audio/wav' : 'audio/mp4';
 }

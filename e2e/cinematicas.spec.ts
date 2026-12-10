@@ -1,3 +1,4 @@
+import { deflateSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 import { pickObject } from './helpers';
 
@@ -22,6 +23,43 @@ function beepWav(): Buffer {
     wav.writeInt16LE(Math.round(8000 * Math.sin((2 * Math.PI * 440 * k) / rate)), 44 + k * 2);
   }
   return wav;
+}
+
+/** Un PNG de un solo color (rojo oscuro), de 64 × 36. */
+function solidPng(width = 64, height = 36): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (bytes: Buffer) => {
+    let c = 0xffffffff;
+    for (const b of bytes) c = crcTable[(c ^ b) & 0xff]! ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const out = Buffer.alloc(body.length + 8);
+    out.writeUInt32BE(data.length, 0);
+    body.copy(out, 4);
+    out.writeUInt32BE(crc(body), body.length + 4);
+    return out;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // 8 bits por canal
+  header[9] = 2; // RGB
+  const rows = Buffer.alloc((width * 3 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) rows[y * (width * 3 + 1) + 1 + x * 3] = 160;
+  }
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(rows)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
 }
 
 test.describe('cinemáticas', () => {
@@ -293,5 +331,48 @@ test.describe('cinemáticas', () => {
     await timeline.getByRole('button', { name: '■ Parar' }).click();
     await expect(timeline).toHaveAttribute('data-playing', '');
     await expect(timeline.getByRole('button', { name: '♪ Reproducir' })).toBeVisible();
+  });
+
+  test('una ilustración a pantalla completa: se sube en el editor, se ve en su bloque y en la partida', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304');
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Cinemáticas' }).click();
+    await panel.getByRole('button', { name: 'Añadir cinemática' }).click();
+    const timeline = page.getByRole('region', { name: 'Línea de tiempo' });
+
+    // Una ilustración en el segundo 0, con su nombre sugerido y que se acerca.
+    await timeline.getByLabel('Añadir a Ilustraciones').selectOption({ label: 'Ilustración' });
+    const block = timeline.locator('[data-key="evento-3"]');
+    await expect(block).toHaveClass(/editor-block-image/);
+    await expect(block).toContainText('Ilustración: mapa-nuevo-cinematica-1-imagen-01 (se acerca)');
+    await expect(timeline.locator('[data-key="evento-3-efecto"]')).toHaveValue('acercar');
+    // Sin subir aún: no hay vista previa.
+    const preview = timeline.locator('[data-key="evento-3-vista"]');
+    await expect(preview).not.toBeVisible();
+    await timeline
+      .getByLabel('Subir la ilustración del segundo 0')
+      .setInputFiles({ name: 'Llegada.png', mimeType: 'image/png', buffer: solidPng() });
+    // Se guarda en JPEG con el nombre del evento, y sale en el formulario y en el bloque.
+    await expect(preview).toBeVisible();
+    await expect(preview).toHaveAttribute('src', /^blob:/);
+    await expect(preview).toHaveJSProperty('naturalWidth', 64);
+    await expect(block).toHaveAttribute('style', /url\("blob:/);
+    await expect(page.getByRole('status').first()).toHaveText('El mapa está bien.');
+
+    // En la partida: encima del mapa, con el archivo guardado en el navegador.
+    await timeline.getByRole('button', { name: '▶ Ver en la partida' }).click();
+    await page.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+    await expect(page.locator('#game')).toHaveAttribute('data-cinematic', 'cinematica-1');
+    const image = page.locator('.cinematic-images img');
+    await expect(image).toHaveCount(1, { timeout: 8000 });
+    await expect(image).toHaveAttribute('data-image', 'mapa-nuevo-cinematica-1-imagen-01');
+    await expect(image).toHaveAttribute('src', /^blob:/);
+    await expect(image).not.toHaveClass(/cinematic-image-missing/);
+    await expect(image).toHaveJSProperty('naturalWidth', 64);
   });
 });

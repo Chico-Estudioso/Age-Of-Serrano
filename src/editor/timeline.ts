@@ -1,6 +1,7 @@
 import { browserStorage, loadVolumes } from '../audio/volume';
 import { AUDIO } from '../data/audio';
 import { CHARACTERS, findCharacter, voiceUrl } from '../data/characters';
+import { illustrationUrl } from '../data/illustrations';
 import type { MapFile } from '../data/map-format';
 import { musicUrl, SOUNDTRACK, trackName } from '../data/soundtrack';
 import { cinematicFrame } from '../game/cinematic';
@@ -13,6 +14,7 @@ import {
   type CinematicEventType,
   EVENT_NAMES,
   eventLabel,
+  IMAGE_EFFECT_NAMES,
   type MapCinematic,
   type MapCinematicEvent,
   moveEvent,
@@ -24,6 +26,7 @@ import {
   updateEvent,
 } from './cinematic-doc';
 import { button, element, field, select } from './dom';
+import { uploadIllustrationButton } from './illustration-file';
 import { lineNumberIn, suggestedAudio } from './dialog-doc';
 import { libraryTracks } from './music-library';
 import { listenTrack, uploadTrackButton } from './music-panel';
@@ -202,6 +205,8 @@ export class Timeline {
   private frame: number | null = null;
   /** Arrastrando algo: no se vuelve a dibujar hasta soltarlo (y al soltarlo, siempre se dibuja). */
   private dragging = false;
+  /** Las ilustraciones para verlas: la dirección de la del navegador o la del juego (null: mirando). */
+  private readonly thumbs = new Map<string, string | null>();
 
   constructor(private readonly callbacks: TimelineCallbacks) {
     this.root.setAttribute('aria-label', 'Línea de tiempo');
@@ -472,11 +477,37 @@ export class Timeline {
         block.classList.add('editor-block-voice');
         block.style.lineHeight = '';
       }
+      if (e.type === 'image') {
+        block.classList.add('editor-block-image');
+        const url = this.thumb(illustrationUrl(e.image));
+        if (url) {
+          block.style.backgroundImage = `linear-gradient(rgb(0 0 0 / 50%), rgb(0 0 0 / 50%)), url("${url}")`;
+        }
+      }
       block.append(text);
       this.draggable(block, doc, index, k, e.at);
       lane.append(block);
     }
     return ends.length;
+  }
+
+  /** Dónde se ve una ilustración (undefined o null mientras se mira si está en el navegador). */
+  private thumb(path: string): string | null | undefined {
+    if (this.thumbs.has(path)) return this.thumbs.get(path);
+    this.thumbs.set(path, null);
+    void (async () => {
+      const blob = await (await this.callbacks.media())?.get(path).catch(() => null);
+      this.thumbs.set(path, blob ? URL.createObjectURL(blob) : path);
+      this.render();
+    })();
+    return undefined;
+  }
+
+  /** Se ha subido otra: se vuelve a mirar. */
+  private forgetThumb(path: string): void {
+    const url = this.thumbs.get(path);
+    if (url?.startsWith('blob:')) URL.revokeObjectURL(url);
+    this.thumbs.delete(path);
   }
 
   /** La forma de onda de la voz de una línea en su bloque (y si se corta, se marca); false si aún no hay. */
@@ -939,6 +970,55 @@ export class Timeline {
       case 'musicVolume':
         percentField(box, 'Volumen (%)', e.to, `${key}-volumen`, (to) => set({ ...e, to }));
         break;
+      case 'image': {
+        const name = element('input');
+        name.type = 'text';
+        name.maxLength = 60;
+        name.value = e.image;
+        name.title = 'Nombre del archivo en public/ilustraciones/ (sin .jpg)';
+        name.dataset.key = `${key}-imagen`;
+        name.addEventListener('change', () =>
+          set({ ...e, image: variableName(name.value) || e.image }),
+        );
+        field(box, 'Imagen', name);
+        choice(
+          box,
+          'Efecto',
+          Object.entries(IMAGE_EFFECT_NAMES),
+          e.effect,
+          `${key}-efecto`,
+          (effect) => set({ ...e, effect: effect as keyof typeof IMAGE_EFFECT_NAMES }),
+        );
+        decimal(box, 'Fundido (s)', e.fade, 0, 5, `${key}-fundido`, (fade) => set({ ...e, fade }));
+        const path = illustrationUrl(e.image);
+        const url = this.thumb(path);
+        if (url) {
+          const img = element('img', 'editor-illustration');
+          img.src = url;
+          img.alt = `Ilustración ${e.image}`;
+          img.dataset.key = `${key}-vista`;
+          img.addEventListener('error', () => {
+            img.hidden = true;
+          });
+          box.append(img);
+        }
+        box.append(
+          uploadIllustrationButton(
+            () => this.callbacks.media(),
+            path,
+            `Subir la ilustración del segundo ${e.at}`,
+            () => {
+              this.forgetThumb(path);
+              this.render();
+            },
+          ),
+        );
+        const note = element('p', 'editor-note');
+        note.textContent =
+          'A pantalla completa, encima del mapa y debajo de los subtítulos. Si la sigue otra antes de acabar, se funden; si no, se va con su fundido. Mejor apaisada (16:9): se recorta para llenar la pantalla y se guarda en JPEG de hasta 1920 × 1080.';
+        box.append(note);
+        break;
+      }
       default:
         break;
     }

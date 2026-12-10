@@ -215,7 +215,7 @@ Las voces son opcionales: se puede escribir toda la misión y grabar después. E
 
 Un **paquete** es la misión en un solo `.zip`, con todo lo que necesita: sirve para pasársela a otra persona o llevarla a otro ordenador sin perder las voces.
 
-- **Exportar:** Archivo → **Exportar paquete (ZIP)**. Lleva `mapa.json` (el mismo que "Exportar JSON"), las voces de las líneas en `voces/` (`.m4a`, o `.wav` las convertidas en el editor) y los retratos dibujados en `retratos/`. Los toma de los subidos a este navegador o, si no, de los del juego. Si falta alguno, avisa: la misión va sin él (la línea sale con subtítulo, el personaje sin retrato).
+- **Exportar:** Archivo → **Exportar paquete (ZIP)**. Lleva `mapa.json` (el mismo que "Exportar JSON"), las voces de las líneas en `voces/` (`.m4a`, o `.wav` las convertidas en el editor), los retratos dibujados en `retratos/`, la música en `musica/` y las ilustraciones de las cinemáticas en `ilustraciones/`. Los toma de los subidos a este navegador o, si no, de los del juego. Si falta alguno, avisa: la misión va sin él (la línea sale con subtítulo, el personaje sin retrato).
 - **Importar:** Archivo → **Importar…** y el `.zip`. Abre el mapa y guarda sus voces y retratos en este navegador, donde los usa la partida (y "▶ Probar"). Si se rehízo el `.zip` con la carpeta dentro, vale igual; lo que no es del paquete se deja fuera y lo dice.
 - Las voces y retratos guardados en el navegador sirven para todos los mapas: una voz con el mismo nombre que una del juego la sustituye en ese navegador.
 
@@ -235,7 +235,7 @@ En el panel **"Jugadores y misión"**, el apartado **Cinemáticas**: escenas con
 
 ### Línea de tiempo
 
-Abajo, una pista por clase de evento: **Cámara**, **Personajes**, **Diálogo**, **Pantalla** (fundidos), **Sonido** (efectos) y **Música** (la propia de la cinemática, con sus tramos de volumen, y callar o volver a poner la de la misión). Cada evento es un bloque, tan largo como lo que dura.
+Abajo, una pista por clase de evento: **Cámara**, **Personajes**, **Ilustraciones** (imágenes a pantalla completa), **Diálogo**, **Pantalla** (fundidos), **Sonido** (efectos) y **Música** (la propia de la cinemática, con sus tramos de volumen, y callar o volver a poner la de la misión). Cada evento es un bloque, tan largo como lo que dura.
 
 - **Tocar la regla o una pista vacía** pone ahí el **cursor** (la raya roja). **"+"** en una pista añade en el cursor un evento de esa pista.
 - **− y +** (o **Ctrl y la rueda**, o pellizcar en el trackpad) alejan y acercan: de 12 a 192 píxeles por segundo, sin perder de vista el cursor (con la rueda, lo que hay debajo del ratón).
@@ -245,6 +245,7 @@ Abajo, una pista por clase de evento: **Cámara**, **Personajes**, **Diálogo**,
 - **Tocar un bloque** lo elige, y sus datos salen a la derecha:
   - el segundo en que empieza y lo que dura;
   - el actor, el punto (con **📍 Elegir en el mapa**) y el zoom;
+  - la **ilustración**: su nombre, el efecto (quieta, se acerca, se aleja, hacia la izquierda o hacia la derecha), su fundido, la imagen en pequeño y **Subir imagen** (PNG, JPEG o WebP; se guarda en el navegador en JPEG de hasta 1920 × 1080). Su bloque lleva la imagen de fondo;
   - la animación, quién habla, el texto y la voz, con **● Grabar**, **Subir** y **▶** para escucharla, como en los diálogos;
   - el fundido o el sonido;
   - la **pista de música** (de las del juego o subidas al navegador, con **Subir música…**), su fundido de entrada, su volumen, cuánto baja **con las voces** y **▶** para escucharla; o el volumen de un **tramo**. Cómo se usan, en [`CINEMATICAS.md`](CINEMATICAS.md).
@@ -307,7 +308,7 @@ node tools/campaigns/install.ts mi-campana.zip
 npm test
 ```
 
-- Deja el guion y los mapas en `src/data/campaigns/<id>/` (una carpeta por campaña; el juego toma todas las que haya), las voces y retratos en `public/voces/` y `public/retratos/` y la música en `public/musica/`.
+- Deja el guion y los mapas en `src/data/campaigns/<id>/` (una carpeta por campaña; el juego toma todas las que haya), las voces y retratos en `public/voces/` y `public/retratos/`, la música en `public/musica/` y las ilustraciones en `public/ilustraciones/`.
 - Si ya hay una campaña con ese id, no la toca; con `--force` la cambia por la del paquete. Una voz o un retrato que ya esté y sea distinto no se pisa: lo dice.
 - Las voces en `.wav` (las convertidas en el editor) se pasan a `.m4a` con ffmpeg, como hace `tools/voices/compress.ts`: en el juego todas van en AAC. La música en `.mp3` o `.wav`, también: a AAC estéreo de 128 kbps (unos 1 MB por minuto).
 - `npm test` comprueba que la campaña y todos sus mapas son válidos. Después, con una PR como siempre, sale en el menú de campaña del juego publicado.

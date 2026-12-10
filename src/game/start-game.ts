@@ -33,7 +33,7 @@ import { StructuresView } from '../render/structures-view';
 import { hexToRgb, type TerrainLook, terrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
-import { cinematicLines, cinematicTracks } from '../sim/cinematics';
+import { cinematicImages, cinematicLines, cinematicTracks } from '../sim/cinematics';
 import { HIDDEN, isVisibleTo, VISIBLE, visibilityAt } from '../sim/fog';
 import type { MissionState } from '../sim/mission';
 import { type Outcome, outcomeFor } from '../sim/outcome';
@@ -86,6 +86,7 @@ import { loadSettings, saveSettings } from './settings';
 import { dialogLines, readingTime } from './dialog-text';
 import { localMediaUrls, openIndexedDbMedia } from './media-store';
 import { trackSlots } from '../audio/track-player';
+import { illustrationUrl } from '../data/illustrations';
 import { musicUrl, tracksIn } from '../data/soundtrack';
 import type { SpriteBounds } from './selection';
 import {
@@ -608,6 +609,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         ...(startScript?.cinematics ?? []).flatMap(cinematicTracks),
       ]),
     ].map(musicUrl),
+    // Y las ilustraciones de las cinemáticas.
+    ...[...new Set((startScript?.cinematics ?? []).flatMap(cinematicImages))].map(illustrationUrl),
   ];
   const localMedia =
     wanted.length > 0
@@ -638,6 +641,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         return { name: who?.name ?? id, portrait: who ? portraitUrl(who.portrait) : null };
       },
       voice: (audio) => media(voiceUrl(audio)),
+      image: (image) => media(illustrationUrl(image)) ?? illustrationUrl(image),
       volume: () => voiceVolume,
     },
     (playing) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type Cinematic, cinematicTracks } from '../sim/cinematics';
-import { cinematicCues, cinematicFrame, standIns } from './cinematic';
+import { type Cinematic, cinematicImages, cinematicTracks } from '../sim/cinematics';
+import { cinematicCues, cinematicFrame, imagesAt, imageTransform, standIns } from './cinematic';
 
 const LLEGADA: Cinematic = {
   id: 'llegada',
@@ -180,5 +180,72 @@ describe('música de las cinemáticas', () => {
     let step = 0;
     for (let k = 0; k < 140; k++) step = at(k / 10)?.volume ?? 0;
     expect(step).toBeCloseTo(at(13.9)!.volume);
+  });
+});
+
+describe('ilustraciones de las cinemáticas', () => {
+  const image = (at: number, duration: number, name: string, fade = 1) =>
+    ({ type: 'image', at, duration, image: name, effect: 'acercar', fade }) as const;
+  const LIBRO: Cinematic = {
+    id: 'libro',
+    name: 'Como un libro',
+    actors: [],
+    events: [image(0, 4, 'uno'), image(4, 4, 'dos'), image(10, 4, 'tres')],
+  };
+  const shown = (t: number) =>
+    imagesAt(LIBRO, t).map((f) => [f.image, Number(f.opacity.toFixed(2))]);
+
+  it('entra en su fundido y, si la sigue otra justo al acabar, se queda entera debajo hasta que la otra ha entrado', () => {
+    expect(shown(0)).toEqual([['uno', 0]]);
+    expect(shown(0.5)).toEqual([['uno', 0.5]]);
+    expect(shown(3)).toEqual([['uno', 1]]);
+    expect(shown(4.5)).toEqual([
+      ['uno', 1],
+      ['dos', 0.5],
+    ]);
+    // Ya ha entrado la otra: la de debajo no hace falta.
+    expect(shown(5)).toEqual([['dos', 1]]);
+  });
+
+  it('la última de una tanda se va en su fundido al acabar; entre medias no hay ninguna', () => {
+    expect(shown(7.5)).toEqual([['dos', 0.5]]);
+    expect(shown(9)).toEqual([]);
+    expect(shown(13.5)).toEqual([['tres', 0.5]]);
+    expect(shown(14)).toEqual([]);
+    // Muy corta: el fundido no pasa de la mitad.
+    expect(imagesAt({ events: [image(0, 1, 'flash', 2)] }, 0.5)[0]!.opacity).toBeCloseTo(1);
+  });
+
+  it('su movimiento va de 0 a 1 mientras se ve, también mientras se funde con la siguiente', () => {
+    expect(imagesAt(LIBRO, 2.5)[0]!.progress).toBeCloseTo(0.5);
+    expect(imagesAt(LIBRO, 4.5)[0]!.progress).toBeCloseTo(4.5 / 5);
+    expect(imagesAt(LIBRO, 12)[0]!.progress).toBeCloseTo(0.5);
+    // En el cuadro de la cinemática, con su número de evento.
+    expect(cinematicFrame(LIBRO, 12).images).toEqual([
+      { key: 2, image: 'tres', effect: 'acercar', progress: 0.5, opacity: 1 },
+    ]);
+    expect(cinematicImages({ events: [...LIBRO.events, image(20, 1, 'uno')] })).toEqual([
+      'uno',
+      'dos',
+      'tres',
+    ]);
+  });
+
+  it('cada efecto: se acerca, se aleja o se desliza sin que se vean los bordes', () => {
+    expect(imageTransform('quieta', 0.5)).toEqual({ scale: 1, x: 0 });
+    expect(imageTransform('acercar', 0).scale).toBe(1);
+    expect(imageTransform('acercar', 1).scale).toBeCloseTo(1.12);
+    expect(imageTransform('alejar', 0).scale).toBeCloseTo(1.12);
+    expect(imageTransform('alejar', 1).scale).toBe(1);
+    const left = [0, 0.5, 1].map((p) => imageTransform('izquierda', p).x);
+    expect(left[0]).toBeCloseTo(0.06);
+    expect(left[1]).toBeCloseTo(0);
+    expect(left[2]).toBeCloseTo(-0.06);
+    expect(imageTransform('derecha', 0).x).toBeCloseTo(-0.06);
+    // Desplazada, nunca más que lo que sobra por el lado al agrandarla.
+    for (const p of [0, 0.3, 1]) {
+      const { scale, x } = imageTransform('derecha', p);
+      expect(Math.abs(x)).toBeLessThanOrEqual((scale - 1) / 2 + 1e-9);
+    }
   });
 });

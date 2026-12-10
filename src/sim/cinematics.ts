@@ -8,6 +8,19 @@ export const CINEMATIC_ZOOMS = [0.5, 1, 2, 3, 4] as const;
 /** Animaciones que se pueden pedir a un actor; si su sprite no la tiene, se queda en reposo. */
 export const CINEMATIC_ANIMS = ['andar', 'trabajar', 'atacar'] as const;
 
+/**
+ * Cómo se mueve una ilustración mientras se ve (despacio): quieta, acercándose,
+ * alejándose o deslizándose hacia la izquierda o hacia la derecha.
+ */
+export const CINEMATIC_IMAGE_EFFECTS = [
+  'quieta',
+  'acercar',
+  'alejar',
+  'izquierda',
+  'derecha',
+] as const;
+export type CinematicImageEffect = (typeof CINEMATIC_IMAGE_EFFECTS)[number];
+
 /** Lo más que dura una cinemática (s). */
 export const MAX_CINEMATIC_SECONDS = 300;
 
@@ -70,7 +83,20 @@ export type CinematicEvent =
       duck: number;
     }
   /** Un tramo de volumen: lleva el de la música de la cinemática a `to` en `duration` s. */
-  | { type: 'musicVolume'; at: number; duration: number; to: number };
+  | { type: 'musicVolume'; at: number; duration: number; to: number }
+  /**
+   * Una ilustración a pantalla completa (encima del mapa y debajo de los
+   * subtítulos), que entra en `fade` s y se mueve con su efecto. Si la sigue
+   * otra, se funde con ella; si no, se va en `fade` s al acabar.
+   */
+  | {
+      type: 'image';
+      at: number;
+      duration: number;
+      image: string;
+      effect: CinematicImageEffect;
+      fade: number;
+    };
 
 export interface Cinematic {
   id: string;
@@ -83,6 +109,11 @@ export interface Cinematic {
 export function cinematicTracks(c: Pick<Cinematic, 'events'>): string[] {
   const tracks = c.events.flatMap((e) => (e.type === 'track' && e.track !== null ? [e.track] : []));
   return [...new Set(tracks)];
+}
+
+/** Las ilustraciones que enseña una cinemática (sin repetir). */
+export function cinematicImages(c: Pick<Cinematic, 'events'>): string[] {
+  return [...new Set(c.events.flatMap((e) => (e.type === 'image' ? [e.image] : [])))];
 }
 
 /** Las líneas de diálogo de una cinemática (para buscar sus voces). */

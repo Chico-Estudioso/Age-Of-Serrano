@@ -824,7 +824,21 @@ describe('música en las cinemáticas', () => {
     ['una pista con un nombre que no vale', { type: 'track', at: 0, track: 'Mi Pista' }],
     ['un volumen de más de 1', { type: 'musicVolume', at: 0, duration: 1, to: 1.5 }],
     ['bajar con las voces de más', { type: 'track', at: 0, track: 'a', duck: 2 }],
+    ['una ilustración sin nombre', { type: 'image', at: 0, duration: 2, image: '' }],
+    [
+      'una ilustración con un nombre que no vale',
+      { type: 'image', at: 0, duration: 2, image: 'Mi Dibujo' },
+    ],
+    ['un efecto que no hay', { type: 'image', at: 0, duration: 2, image: 'a', effect: 'girar' }],
+    ['un fundido de más', { type: 'image', at: 0, duration: 2, image: 'a', fade: 9 }],
   ])('rechaza %s', (_, event) => {
     expect(() => parseMap(withEvents([event]))).toThrow(MapError);
+  });
+
+  it('una ilustración, con su efecto y su fundido por defecto', () => {
+    const map = parseMap(withEvents([{ type: 'image', at: 1, duration: 4, image: 'llegada-01' }]));
+    expect(map.cinematics[0]!.events).toEqual([
+      { type: 'image', at: 1, duration: 4, image: 'llegada-01', effect: 'quieta', fade: 1 },
+    ]);
   });
 });

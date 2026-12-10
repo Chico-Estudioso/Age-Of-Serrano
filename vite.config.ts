@@ -47,13 +47,13 @@ export default defineConfig({
           },
         ],
       },
-      // Todo el juego (código, atlas, mapas, retratos y voces) se guarda en el aparato
+      // Todo el juego (código, atlas, mapas, retratos, ilustraciones, voces y música) se guarda en el aparato
       // al abrirlo la primera vez: después funciona sin conexión. Cada versión
       // publicada trae la lista con la huella de cada archivo; al actualizar se
       // bajan solo los que cambian y se quita lo que ya no se usa.
       workbox: {
         cacheId: 'age-of-serrano',
-        globPatterns: ['**/*.{js,css,html,png,svg,webp,json,webmanifest,m4a,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,jpg,svg,webp,json,webmanifest,m4a,woff2}'],
         maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         cleanupOutdatedCaches: true,
       },
