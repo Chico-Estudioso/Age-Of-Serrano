@@ -10,6 +10,7 @@ import {
 } from '../data/map-format';
 import { MAPS } from '../data/maps';
 import { browserStorage } from '../audio/volume';
+import { adminUrl, readFromAdmin } from '../game/admin-link';
 import { campaignUrl } from '../game/campaign';
 import { legendOf } from '../game/legend';
 import {
@@ -312,6 +313,12 @@ export async function startEditor(
       onExit: () => {
         if (!discardChanges()) return;
         leaving = true;
+        // Abierto desde el panel de administrador, se vuelve a él; si no, a la portada.
+        const panel = readFromAdmin(sessionStore());
+        if (panel) {
+          location.assign(adminUrl(location.href, panel));
+          return;
+        }
         const url = new URL(location.href);
         url.searchParams.delete('editor');
         location.assign(url.href);
@@ -1316,6 +1323,9 @@ function buildUi(
   missionButton.setAttribute('aria-pressed', 'false');
   missionButton.addEventListener('click', () => callbacks.onMission());
   const exit = button('Salir');
+  exit.title = readFromAdmin(sessionStore())
+    ? 'Volver al panel de administrador'
+    : 'Volver a la portada';
   exit.addEventListener('click', () => callbacks.onExit());
   bar.append(
     title,

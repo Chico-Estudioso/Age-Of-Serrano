@@ -12,6 +12,8 @@ Se está haciendo por partes. Por ahora:
 
 Lo hecho se guarda en el navegador con **Archivo → Guardar** (Ctrl+S) y se puede llevar a otro ordenador con **Exportar JSON**.
 
+Para ver todos tus mapas, campañas, cinemáticas y voces de un vistazo (y lo que les falta), importar y exportar de todo y hacer una copia de seguridad, está el **Panel de administrador** de la portada ([`docs/PANEL_ADMIN.md`](PANEL_ADMIN.md)). Si abres el editor desde el panel, **Salir** vuelve al panel.
+
 ## Pantalla
 
 - **Arriba:** el nombre del mapa (se puede cambiar ahí mismo), su tamaño (se pulsa para [cambiarlo](#cambiar-tamaño)), si está **Guardado** o **Sin guardar**, **deshacer** (↶) y **rehacer** (↷), el menú **Archivo**, **"Jugadores y misión"** (abre y cierra el panel de la derecha), **"▶ Probar"** y **"Salir"** (vuelve a la portada).

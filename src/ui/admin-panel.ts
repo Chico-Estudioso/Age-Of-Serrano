@@ -1,0 +1,1192 @@
+import { parseCampaign } from '../data/campaign-format';
+import { voiceUrl } from '../data/characters';
+import { type MapFile, MapError, readMap } from '../data/map-format';
+import type { AdminSection } from '../game/admin-link';
+import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
+import { BACKUP_FILE, backupSummary, buildBackup, mergeDrafts, readBackup } from '../editor/backup';
+import { assembleCampaign, type CampaignDraft, removeDraft } from '../editor/campaign-doc';
+import { saveCampaignPackage } from '../editor/campaign-import';
+import {
+  buildCampaignPackage,
+  CAMPAIGN_FILE,
+  readCampaignPackage,
+} from '../editor/campaign-package';
+import {
+  cinematicRows,
+  clock,
+  copyName,
+  type LibraryMap,
+  mapStats,
+  mediaUsage,
+  readLibraryMap,
+  setLineAudio,
+  sizeText,
+  statsText,
+  type VoiceLine,
+  voiceLines,
+} from '../editor/library';
+import {
+  fileSlug,
+  mapDetail,
+  mapFileName,
+  type MapStore,
+  newMapId,
+  packageFileName,
+} from '../editor/map-store';
+import {
+  buildPackage,
+  missionMediaPaths,
+  PACKAGE_MAP,
+  readPackage,
+} from '../editor/mission-package';
+import { recordButton } from '../editor/voice-recorder';
+import { type MediaAccess, saveVoice, uploadButton } from '../editor/voice-tools';
+import { isZip, readZip } from '../editor/zip';
+
+/**
+ * El panel de administrador (`?admin`, docs/PANEL_ADMIN.md): un sitio para
+ * todo lo que el autor hace para el juego. Niveles (abrir en el editor,
+ * probar, duplicar, exportar, importar y borrar), campañas, cinemáticas,
+ * audio (las voces de cada línea y los archivos guardados), el equipo y la
+ * copia de seguridad de todo. Lo de este navegador; la nube es cosa del equipo.
+ */
+export interface AdminPanelOptions {
+  section: AdminSection;
+  maps: () => Promise<MapStore | null>;
+  media: () => Promise<MediaStore | null>;
+  /** Las campañas del editor (en localStorage). */
+  drafts: { load(): CampaignDraft[]; save(drafts: CampaignDraft[]): void };
+  /** Los mapas que trae el juego (se copian para hacer uno a partir de ellos). */
+  gameMaps: Readonly<Record<string, unknown>>;
+  /** ¿Hay editor? (en el ordenador, con ratón; en el iPad no). */
+  desktop: boolean;
+  /** Ha cambiado de apartado (para la dirección). */
+  onSection(section: AdminSection): void;
+  /** Abre el editor (con ese mapa, o como estaba). */
+  openEditor(
+    kind: 'libre' | 'campana',
+    target: { map: MapFile; mapId: string | null } | null,
+  ): void;
+  /** Juega el mapa (y, con `preview`, empieza viendo esa cinemática). */
+  test(map: MapFile, mapId: string | null, preview: string | null): void;
+  openTeam(): void;
+  onExit(): void;
+  download(blob: Blob, fileName: string): void;
+  /** Una voz o un retrato para un paquete: el del navegador o, si no, el del juego. */
+  find(path: string): Promise<Uint8Array | null>;
+  now?: () => number;
+  random?: () => number;
+}
+
+const SECTIONS: readonly { id: AdminSection; name: string; icon: string }[] = [
+  { id: 'inicio', name: 'Inicio', icon: '<path d="M3 10 10 4l7 6v7h-4.5v-4.5h-5V17H3z"/>' },
+  {
+    id: 'niveles',
+    name: 'Niveles',
+    icon: '<path d="M2 5l5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12M13 5v12"/>',
+  },
+  { id: 'campanas', name: 'Campañas', icon: '<path d="M5 18V2M5 3h10l-2.5 3.5L15 10H5"/>' },
+  {
+    id: 'cinematicas',
+    name: 'Cinemáticas',
+    icon: '<rect x="2" y="6" width="16" height="11" rx="1"/><path d="M2 6l3-3h3L5 6M8 6l3-3h3l-3 3"/>',
+  },
+  {
+    id: 'audio',
+    name: 'Audio',
+    icon: '<rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4 9a6 6 0 0 0 12 0M10 15v3M7 18h6"/>',
+  },
+  {
+    id: 'equipo',
+    name: 'Equipo',
+    icon: '<circle cx="7" cy="7" r="3"/><circle cx="14" cy="8" r="2.5"/><path d="M1.5 17c.5-3.5 3-5 5.5-5s5 1.5 5.5 5M12 12.5c2.5 0 5 1 5.5 4.5"/>',
+  },
+];
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function button(text: string, className?: string): HTMLButtonElement {
+  const b = el('button', className, text);
+  b.type = 'button';
+  return b;
+}
+
+function icon(svg: string): HTMLElement {
+  const span = el('span', 'admin-icon');
+  span.innerHTML = `<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>`;
+  return span;
+}
+
+function chip(text: string, tone: 'ok' | 'warn' | 'dim' = 'dim'): HTMLElement {
+  return el('span', `admin-chip admin-chip-${tone}`, text);
+}
+
+function count(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+function message(error: unknown): string {
+  if (error instanceof MapError) return error.message.split(':')[0] ?? error.message;
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** Un archivo guardado en el navegador, para la lista de audio. */
+interface StoredFile {
+  path: string;
+  size: number;
+  type: string;
+}
+
+export class AdminPanel {
+  private section: AdminSection;
+  private readonly nav = new Map<AdminSection, HTMLButtonElement>();
+  private readonly main: HTMLElement;
+  private readonly status: HTMLElement;
+  private store: MapStore | null = null;
+  private mediaStore: MediaStore | null = null;
+  private library: LibraryMap[] = [];
+  private files: StoredFile[] = [];
+  private drafts: CampaignDraft[] = [];
+  private loaded = false;
+  private search = '';
+  private lineFilter: 'todas' | 'sin-voz' | 'con-voz' = 'todas';
+  private lineMap = '';
+  private gamesOpen = false;
+  private readonly player = new Audio();
+  private playing: string | null = null;
+  private readonly form: MediaAccess;
+
+  constructor(
+    root: HTMLElement,
+    private readonly options: AdminPanelOptions,
+  ) {
+    this.section = options.section;
+    this.form = { media: () => options.media() };
+    root.hidden = false;
+    root.replaceChildren();
+
+    const bar = el('header', 'admin-bar');
+    const brand = el('div', 'admin-brand');
+    const title = el('h1', undefined, 'Panel de administrador');
+    title.id = 'admin-title';
+    brand.append(
+      title,
+      el('p', 'admin-tagline', 'Tus niveles, campañas, cinemáticas y audios de este navegador'),
+    );
+    const exit = button('Volver a la portada', 'admin-exit');
+    exit.addEventListener('click', () => options.onExit());
+    bar.append(brand, exit);
+
+    const nav = el('nav', 'admin-nav');
+    nav.setAttribute('aria-label', 'Apartados del panel');
+    for (const s of SECTIONS) {
+      const b = button('', 'admin-nav-item');
+      b.dataset.section = s.id;
+      b.append(icon(s.icon), el('span', 'admin-nav-name', s.name), el('span', 'admin-badge'));
+      b.addEventListener('click', () => this.go(s.id));
+      this.nav.set(s.id, b);
+      nav.append(b);
+    }
+
+    this.main = el('main', 'admin-main');
+    this.main.setAttribute('aria-labelledby', 'admin-section-title');
+    this.status = el('p', 'admin-status');
+    this.status.setAttribute('role', 'status');
+    root.append(bar, nav, this.main, this.status);
+    this.player.addEventListener('ended', () => this.stopPlaying());
+    void this.refresh();
+  }
+
+  /** Cambia de apartado. */
+  go(section: AdminSection): void {
+    this.section = section;
+    this.options.onSection(section);
+    this.say('');
+    this.render();
+    this.main.scrollTop = 0;
+  }
+
+  private say(text: string, problem = false): void {
+    this.status.textContent = text;
+    this.status.classList.toggle('admin-problem', problem);
+  }
+
+  private now(): number {
+    return (this.options.now ?? Date.now)();
+  }
+
+  private newId(): string {
+    return newMapId(this.now(), (this.options.random ?? Math.random)());
+  }
+
+  /** Vuelve a leer todo lo del navegador y redibuja el apartado. */
+  private async refresh(): Promise<void> {
+    this.store = await this.options.maps();
+    this.mediaStore = await this.options.media();
+    const library: LibraryMap[] = [];
+    if (this.store) {
+      for (const info of await this.store.list()) {
+        library.push(readLibraryMap(info, await this.store.get(info.id)));
+      }
+    }
+    this.library = library;
+    const files: StoredFile[] = [];
+    if (this.mediaStore) {
+      for (const path of await this.mediaStore.list()) {
+        const blob = await this.mediaStore.get(path);
+        if (blob) files.push({ path, size: blob.size, type: blob.type || mediaType(path) });
+      }
+    }
+    this.files = files;
+    this.drafts = this.options.drafts.load();
+    this.loaded = true;
+    this.render();
+  }
+
+  private stored(path: string | null): boolean {
+    return path !== null && this.files.some((f) => f.path === path);
+  }
+
+  private render(): void {
+    for (const [id, b] of this.nav) {
+      if (id === this.section) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+    }
+    this.renderBadges();
+    if (!this.loaded) {
+      this.main.replaceChildren(el('p', 'admin-intro', 'Cargando lo que hay en este navegador…'));
+      return;
+    }
+    const parts: Record<AdminSection, () => HTMLElement[]> = {
+      inicio: () => this.renderHome(),
+      niveles: () => this.renderLevels(),
+      campanas: () => this.renderCampaigns(),
+      cinematicas: () => this.renderCinematics(),
+      audio: () => this.renderAudio(),
+      equipo: () => this.renderTeam(),
+    };
+    this.main.replaceChildren(...parts[this.section]());
+  }
+
+  private renderBadges(): void {
+    const missing = this.missingVoices().length;
+    const badges: Partial<Record<AdminSection, string>> = this.loaded
+      ? {
+          niveles: String(this.library.length),
+          campanas: String(this.drafts.length),
+          cinematicas: String(cinematicRows(this.library).length),
+          audio: missing > 0 ? String(missing) : '',
+        }
+      : {};
+    for (const [id, b] of this.nav) {
+      const badge = b.querySelector('.admin-badge')!;
+      badge.textContent = badges[id] ?? '';
+      badge.classList.toggle('admin-badge-warn', id === 'audio' && missing > 0);
+      b.title = id === 'audio' && missing > 0 ? `${count(missing, 'línea', 'líneas')} sin voz` : '';
+    }
+  }
+
+  private heading(text: string, intro?: string): HTMLElement[] {
+    const h = el('h2', undefined, text);
+    h.id = 'admin-section-title';
+    return intro ? [h, el('p', 'admin-intro', intro)] : [h];
+  }
+
+  private missingVoices(): VoiceLine[] {
+    return voiceLines(this.library).filter((l) => !this.stored(voiceUrl(l.audio)));
+  }
+
+  // --- Inicio ---------------------------------------------------------------
+
+  private renderHome(): HTMLElement[] {
+    const missions = this.library.filter((m) => m.map && mapStats(m.map).mission).length;
+    const broken = this.library.filter((m) => m.problems.length > 0);
+    const cinematics = cinematicRows(this.library);
+    const lines = voiceLines(this.library);
+    const missing = this.missingVoices();
+    const total = cinematics.reduce((n, c) => n + c.seconds, 0);
+
+    const cards = el('div', 'admin-cards');
+    const card = (section: AdminSection, big: number, label: string, detail: string) => {
+      const box = el('section', 'admin-card');
+      const go = button('Ver');
+      go.setAttribute('aria-label', `Ver ${SECTIONS.find((s) => s.id === section)!.name}`);
+      go.addEventListener('click', () => this.go(section));
+      box.append(
+        el('span', 'admin-card-label', label),
+        el('b', 'admin-big', String(big)),
+        el('span', 'admin-card-detail', detail),
+        go,
+      );
+      cards.append(box);
+    };
+    card(
+      'niveles',
+      this.library.length,
+      'Mapas guardados',
+      this.library.length === 0
+        ? 'ninguno aún'
+        : `${count(missions, 'misión', 'misiones')} · ${broken.length === 0 ? 'todos se pueden jugar' : `${broken.length} con problemas`}`,
+    );
+    card(
+      'campanas',
+      this.drafts.length,
+      'Campañas',
+      this.drafts.length === 0
+        ? 'ninguna aún'
+        : count(
+            this.drafts.reduce((n, d) => n + d.missions.length, 0),
+            'misión en total',
+            'misiones en total',
+          ),
+    );
+    card(
+      'cinematicas',
+      cinematics.length,
+      'Cinemáticas',
+      cinematics.length === 0 ? 'ninguna aún' : `${clock(total)} en total`,
+    );
+    card(
+      'audio',
+      lines.length - missing.length,
+      'Líneas con voz',
+      lines.length === 0
+        ? 'tus mapas aún no tienen líneas'
+        : missing.length === 0
+          ? `de ${lines.length}: no falta ninguna`
+          : `${count(missing.length, 'línea', 'líneas')} sin voz`,
+    );
+
+    const todo = el('ul', 'admin-list admin-todo');
+    const add = (text: string, action: string, run: () => void) => {
+      const li = el('li', 'admin-todo-item');
+      const b = button(action);
+      b.addEventListener('click', run);
+      li.append(el('span', undefined, text), b);
+      todo.append(li);
+    };
+    for (const m of broken) {
+      add(`«${m.name}» no se puede jugar: ${m.problems[0] ?? ''}`, 'Ver', () => this.go('niveles'));
+    }
+    const byMap = new Map<string, number>();
+    for (const l of missing) byMap.set(l.mapName, (byMap.get(l.mapName) ?? 0) + 1);
+    for (const [name, n] of byMap) {
+      add(`«${name}»: ${count(n, 'línea', 'líneas')} sin voz`, 'Grabar', () => {
+        this.lineFilter = 'sin-voz';
+        this.lineMap = this.library.find((m) => m.map?.name === name)?.id ?? '';
+        this.go('audio');
+      });
+    }
+    for (const c of cinematics.filter((c) => c.launchers.length === 0)) {
+      add(`Cinemática «${c.name}» de «${c.mapName}»: ningún trigger la lanza`, 'Ver', () =>
+        this.go('cinematicas'),
+      );
+    }
+    if (todo.childElementCount === 0) {
+      todo.append(el('li', 'admin-empty', 'No falta nada: todo se puede jugar y tiene su voz.'));
+    }
+
+    const backup = el('section', 'admin-block');
+    const exportAll = button('Exportar todo (ZIP)');
+    exportAll.addEventListener('click', () => void this.exportBackup());
+    const importAll = this.importButton('Importar una copia…', '.zip,application/zip', false);
+    const row = el('div', 'admin-row');
+    row.append(exportAll, importAll);
+    backup.append(
+      el('h3', undefined, 'Copia de seguridad'),
+      el(
+        'p',
+        'admin-help',
+        'Todo lo de este navegador en un solo ZIP: mapas, campañas, voces y retratos. Para no perderlo si se borran los datos del navegador, o para llevarlo a otro ordenador. Al importarla, lo que tenga el mismo id se sustituye.',
+      ),
+      row,
+    );
+
+    return [
+      ...this.heading(
+        'Inicio',
+        'Desde aquí gestionas lo que haces para el juego. Todo vive en este navegador: haz una copia de seguridad de vez en cuando.',
+      ),
+      cards,
+      el('h3', undefined, 'Lo que falta'),
+      todo,
+      backup,
+    ];
+  }
+
+  // --- Niveles --------------------------------------------------------------
+
+  private renderLevels(): HTMLElement[] {
+    const tools = el('div', 'admin-toolbar');
+    const search = el('input', 'admin-search');
+    search.type = 'search';
+    search.placeholder = 'Buscar por nombre';
+    search.setAttribute('aria-label', 'Buscar mapas por nombre');
+    search.value = this.search;
+    search.addEventListener('input', () => {
+      this.search = search.value;
+      list.replaceChildren(...this.levelItems());
+    });
+    tools.append(
+      search,
+      this.importButton('Importar…', '.json,.zip,application/json,application/zip', true),
+    );
+    if (this.options.desktop) {
+      const editor = button('Abrir el editor');
+      editor.addEventListener('click', () => this.options.openEditor('libre', null));
+      tools.append(editor);
+    }
+    const list = el('ul', 'admin-list');
+    list.setAttribute('aria-label', 'Tus mapas');
+    list.append(...this.levelItems());
+
+    const games = el('details', 'admin-block');
+    games.open = this.gamesOpen;
+    games.addEventListener('toggle', () => {
+      this.gamesOpen = games.open;
+    });
+    const entries = Object.entries(this.options.gameMaps);
+    games.append(el('summary', undefined, `Mapas del juego (${entries.length})`));
+    const gameList = el('ul', 'admin-list');
+    for (const [id, raw] of entries) {
+      let map: MapFile;
+      try {
+        map = readMap(raw);
+      } catch {
+        continue;
+      }
+      const copy = button('Copiar a mis mapas');
+      copy.setAttribute('aria-label', `Copiar «${map.name}» a mis mapas`);
+      copy.addEventListener('click', () => void this.copyGameMap(map));
+      const json = button('Exportar JSON');
+      json.addEventListener('click', () => this.downloadJson(map));
+      gameList.append(
+        this.item(
+          map.name,
+          [`${map.width} x ${map.height} · ${id}`, statsText(mapStats(map))],
+          [copy, json],
+        ),
+      );
+    }
+    games.append(gameList);
+
+    return [
+      ...this.heading(
+        'Niveles',
+        'Tus mapas y misiones guardados en este navegador. «Importar…» acepta mapas (.json), paquetes de misión o de campaña y copias de seguridad (.zip), varios a la vez.',
+      ),
+      tools,
+      el('h3', undefined, `Tus mapas (${this.library.length})`),
+      list,
+      games,
+    ];
+  }
+
+  private levelItems(): HTMLElement[] {
+    const wanted = this.search.trim().toLowerCase();
+    const maps = this.library.filter((m) => m.name.toLowerCase().includes(wanted));
+    if (this.library.length === 0) {
+      return [
+        el(
+          'li',
+          'admin-empty',
+          this.options.desktop
+            ? 'Aún no tienes mapas guardados: hazlos en el editor y guárdalos (Ctrl+S), impórtalos o copia uno del juego.'
+            : 'Aún no tienes mapas guardados en este aparato: impórtalos o copia uno del juego.',
+        ),
+      ];
+    }
+    if (maps.length === 0) return [el('li', 'admin-empty', 'Ningún mapa se llama así.')];
+    return maps.map((m) => this.levelItem(m));
+  }
+
+  private levelItem(entry: LibraryMap): HTMLElement {
+    const map = entry.map;
+    const actions: HTMLElement[] = [];
+    if (map && this.options.desktop) {
+      const edit = button('Editar');
+      edit.setAttribute('aria-label', `Editar «${entry.name}»`);
+      edit.addEventListener('click', () =>
+        this.options.openEditor('libre', { map, mapId: entry.id }),
+      );
+      actions.push(edit);
+    }
+    if (map && entry.problems.length === 0) {
+      const play = button('Probar');
+      play.setAttribute('aria-label', `Probar «${entry.name}»`);
+      play.addEventListener('click', () => this.options.test(map, entry.id, null));
+      actions.push(play);
+    }
+    const more: [string, () => void, boolean?][] = [];
+    if (map) {
+      more.push(
+        ['Duplicar', () => void this.duplicate(entry, map)],
+        ['Renombrar…', () => void this.rename(entry, map)],
+        ['Exportar JSON', () => this.downloadJson(map)],
+        ['Exportar paquete (ZIP)', () => void this.exportMission(map)],
+      );
+    }
+    more.push(['Borrar…', () => void this.removeMap(entry), true]);
+    actions.push(this.menu(`Más acciones de ${entry.name}`, more));
+
+    const lines = [mapDetail(entry)];
+    if (map) lines.push(statsText(mapStats(map)));
+    const li = this.item(entry.name, lines, actions);
+    const title = li.querySelector('.admin-item-title')!;
+    title.append(
+      entry.problems.length === 0
+        ? chip('Se puede jugar', 'ok')
+        : chip(
+            map ? count(entry.problems.length, 'problema', 'problemas') : 'No se puede abrir',
+            'warn',
+          ),
+    );
+    if (entry.problems.length > 0) {
+      const details = el('details', 'admin-problems');
+      details.append(el('summary', undefined, 'Ver qué le pasa'));
+      const ul = el('ul');
+      for (const p of entry.problems.slice(0, 12)) ul.append(el('li', undefined, p));
+      if (entry.problems.length > 12)
+        ul.append(el('li', undefined, `y ${entry.problems.length - 12} más`));
+      details.append(ul);
+      li.querySelector('.admin-item-main')!.append(details);
+    }
+    return li;
+  }
+
+  /** Una fila de lista: título, líneas de detalle y botones. */
+  private item(
+    title: string,
+    details: readonly string[],
+    actions: readonly HTMLElement[],
+  ): HTMLLIElement {
+    const li = el('li', 'admin-item');
+    const main = el('div', 'admin-item-main');
+    const head = el('div', 'admin-item-title');
+    head.append(el('b', undefined, title));
+    main.append(head, ...details.map((d) => el('span', 'admin-item-detail', d)));
+    const side = el('div', 'admin-item-actions');
+    side.append(...actions);
+    li.append(main, side);
+    return li;
+  }
+
+  /** "Más ▾": un menú con más acciones. */
+  private menu(label: string, items: readonly [string, () => void, boolean?][]): HTMLElement {
+    const details = el('details', 'admin-menu');
+    const summary = el('summary', undefined, 'Más ▾');
+    summary.setAttribute('aria-label', label);
+    const box = el('div', 'admin-menu-items');
+    for (const [text, run, danger] of items) {
+      const b = button(text, danger ? 'admin-danger' : undefined);
+      b.addEventListener('click', () => {
+        details.open = false;
+        run();
+      });
+      box.append(b);
+    }
+    details.append(summary, box);
+    return details;
+  }
+
+  private downloadJson(map: MapFile): void {
+    const blob = new Blob([`${JSON.stringify(map, null, 2)}\n`], { type: 'application/json' });
+    this.options.download(blob, mapFileName(map.name));
+  }
+
+  private async exportMission(map: MapFile): Promise<void> {
+    const { zip, missing } = await buildPackage(map, this.options.find);
+    this.options.download(
+      new Blob([zip as BlobPart], { type: 'application/zip' }),
+      packageFileName(map.name),
+    );
+    this.say(
+      missing.length > 0
+        ? `Paquete descargado, sin ${count(missing.length, 'archivo', 'archivos')} que no están: ${missing.join(', ')}.`
+        : `Paquete de «${map.name}» descargado.`,
+      missing.length > 0,
+    );
+  }
+
+  private async duplicate(entry: LibraryMap, map: MapFile): Promise<void> {
+    if (!this.store) return;
+    const name = copyName(
+      map.name,
+      this.library.map((m) => m.name),
+    );
+    await this.store.put(this.newId(), { ...map, name }, this.now());
+    await this.refresh();
+    this.say(`«${entry.name}» duplicado como «${name}».`);
+  }
+
+  private async rename(entry: LibraryMap, map: MapFile): Promise<void> {
+    if (!this.store) return;
+    const name = prompt('Nuevo nombre del mapa:', map.name)?.trim();
+    if (!name || name === map.name) return;
+    await this.store.put(entry.id, { ...map, name: name.slice(0, 80) }, this.now());
+    await this.refresh();
+    this.say(`Ahora se llama «${name.slice(0, 80)}».`);
+  }
+
+  private async removeMap(entry: LibraryMap): Promise<void> {
+    if (!this.store) return;
+    const campaigns = this.drafts.filter((d) => d.missions.includes(entry.id)).map((d) => d.name);
+    const warning = campaigns.length > 0 ? ` Es una misión de: ${campaigns.join(', ')}.` : '';
+    if (!confirm(`¿Borrar «${entry.name}»? No se puede deshacer.${warning}`)) return;
+    await this.store.remove(entry.id);
+    await this.refresh();
+    this.say(`«${entry.name}» borrado.`);
+  }
+
+  private async copyGameMap(map: MapFile): Promise<void> {
+    if (!this.store) {
+      this.say('Este navegador no deja guardar mapas.', true);
+      return;
+    }
+    const name = copyName(
+      map.name,
+      this.library.map((m) => m.name),
+    );
+    await this.store.put(this.newId(), { ...map, name }, this.now());
+    await this.refresh();
+    this.say(`Copiado a tus mapas como «${name}».`);
+  }
+
+  // --- Importar ---------------------------------------------------------------
+
+  /** Botón que abre archivos y los importa, sean lo que sean (mapa, paquete o copia). */
+  private importButton(text: string, accept: string, multiple: boolean): HTMLElement {
+    const wrap = el('span', 'admin-file');
+    const input = el('input');
+    input.type = 'file';
+    input.accept = accept;
+    input.multiple = multiple;
+    input.hidden = true;
+    input.setAttribute('aria-label', text);
+    const b = button(text);
+    b.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+      const files = [...(input.files ?? [])];
+      input.value = '';
+      if (files.length > 0) void this.importFiles(files);
+    });
+    wrap.append(b, input);
+    return wrap;
+  }
+
+  private async importFiles(files: readonly File[]): Promise<void> {
+    if (!this.store) {
+      this.say('Este navegador no deja guardar mapas: no se puede importar.', true);
+      return;
+    }
+    const notes: string[] = [];
+    let problem = false;
+    for (const file of files) {
+      try {
+        notes.push(await this.importOne(this.store, file));
+      } catch (error) {
+        problem = true;
+        notes.push(`No se puede importar «${file.name}»: ${message(error)}.`);
+      }
+    }
+    await this.refresh();
+    this.say(notes.join(' '), problem);
+  }
+
+  /** Importa un archivo y dice qué ha hecho. */
+  private async importOne(store: MapStore, file: File): Promise<string> {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!isZip(bytes)) {
+      let raw: unknown;
+      try {
+        raw = JSON.parse(new TextDecoder().decode(bytes));
+      } catch {
+        throw new Error('no es un mapa (JSON) ni un paquete (ZIP)');
+      }
+      const map = readMap(raw);
+      await store.put(this.newId(), map, this.now());
+      return `Mapa importado: «${map.name}».`;
+    }
+    const names = (await readZip(bytes)).map((e) => e.name);
+    const has = (name: string) => names.some((n) => n === name || n.endsWith(`/${name}`));
+    if (has(BACKUP_FILE)) return this.importBackup(store, bytes);
+    if (has(CAMPAIGN_FILE)) return this.importCampaign(store, bytes);
+    if (has(PACKAGE_MAP)) return this.importMission(store, bytes);
+    throw new Error('no es un paquete del juego (ni de misión, ni de campaña, ni una copia)');
+  }
+
+  private async importMission(store: MapStore, bytes: Uint8Array): Promise<string> {
+    const pack = await readPackage(bytes);
+    const map = readMap(pack.map);
+    await store.put(this.newId(), map, this.now());
+    const saved = await this.saveMedia(pack.media.map((e) => ({ path: e.name, data: e.data })));
+    return `Misión importada: «${map.name}»${saved > 0 ? ` con ${count(saved, 'archivo', 'archivos')}` : ''}.`;
+  }
+
+  private async importCampaign(store: MapStore, bytes: Uint8Array): Promise<string> {
+    const pack = await readCampaignPackage(bytes);
+    parseCampaign(pack.campaign, pack.maps);
+    const saved = await saveCampaignPackage(pack, {
+      maps: store,
+      media: this.mediaStore,
+      drafts: this.options.drafts.load(),
+      now: () => this.now(),
+      random: this.options.random ?? Math.random,
+    });
+    this.options.drafts.save(saved.drafts);
+    const n = saved.draft.missions.length;
+    return `Campaña importada: «${saved.draft.name}» (${count(n, 'misión', 'misiones')}).${saved.withoutMedia ? ' Sin sus voces y retratos: este navegador no deja guardarlos.' : ''}`;
+  }
+
+  private async importBackup(store: MapStore, bytes: Uint8Array): Promise<string> {
+    const backup = await readBackup(bytes);
+    if (
+      !confirm(
+        `La copia trae ${backupSummary(backup)}. Lo que tenga el mismo id se sustituye. ¿Seguir?`,
+      )
+    ) {
+      return 'Copia sin importar.';
+    }
+    const skipped: string[] = [];
+    for (const m of backup.maps) {
+      try {
+        await store.put(m.id, readMap(m.map), m.savedAt);
+      } catch {
+        skipped.push(m.id);
+      }
+    }
+    await this.saveMedia(backup.media);
+    if (backup.drafts.length > 0) {
+      this.options.drafts.save(mergeDrafts(this.options.drafts.load(), backup.drafts));
+    }
+    return `Copia importada: ${backupSummary(backup)}.${skipped.length > 0 ? ` No se han podido leer: ${skipped.join(', ')}.` : ''}`;
+  }
+
+  /** Guarda voces y retratos en el navegador; devuelve cuántos. */
+  private async saveMedia(files: readonly { path: string; data: Uint8Array }[]): Promise<number> {
+    if (!this.mediaStore) return 0;
+    for (const f of files) {
+      const blob = new Blob([f.data as BlobPart], { type: mediaType(f.path) });
+      await this.mediaStore.put(mediaKey(f.path), blob);
+    }
+    return files.length;
+  }
+
+  private async exportBackup(): Promise<void> {
+    if (!this.store) {
+      this.say('Este navegador no deja guardar mapas: no hay nada que copiar.', true);
+      return;
+    }
+    const maps = [];
+    for (const m of this.library)
+      maps.push({ id: m.id, savedAt: m.savedAt, map: await this.store.get(m.id) });
+    const media = [];
+    for (const f of this.files) {
+      const blob = await this.mediaStore?.get(f.path);
+      if (blob) media.push({ path: f.path, data: new Uint8Array(await blob.arrayBuffer()) });
+    }
+    const now = this.now();
+    const content = { maps, drafts: this.drafts, media };
+    const { zip, skipped } = buildBackup(content, now);
+    const day = new Date(now).toISOString().slice(0, 10);
+    this.options.download(
+      new Blob([zip as BlobPart], { type: 'application/zip' }),
+      `age-of-serrano-copia-${day}.zip`,
+    );
+    this.say(
+      `Copia descargada: ${backupSummary(content)}.${skipped.length > 0 ? ` Sin ${skipped.join(', ')} (no se leen bien).` : ''}`,
+      skipped.length > 0,
+    );
+  }
+
+  // --- Campañas -------------------------------------------------------------
+
+  private renderCampaigns(): HTMLElement[] {
+    const tools = el('div', 'admin-toolbar');
+    tools.append(this.importButton('Importar paquete…', '.zip,application/zip', true));
+    if (this.options.desktop) {
+      const editor = button('Abrir el editor de campaña');
+      editor.addEventListener('click', () => this.options.openEditor('campana', null));
+      tools.append(editor);
+    }
+    const list = el('ul', 'admin-list');
+    list.setAttribute('aria-label', 'Tus campañas');
+    if (this.drafts.length === 0) {
+      list.append(
+        el(
+          'li',
+          'admin-empty',
+          'No hay campañas: créalas en el editor de campaña o importa un paquete.',
+        ),
+      );
+    }
+    for (const draft of this.drafts) {
+      const exportButton = button('Exportar paquete (ZIP)');
+      exportButton.disabled = draft.missions.length === 0;
+      exportButton.addEventListener('click', () => void this.exportCampaign(draft));
+      const remove = button('Borrar…', 'admin-danger');
+      remove.addEventListener('click', () => this.removeCampaign(draft));
+      const details = [count(draft.missions.length, 'misión', 'misiones')];
+      if (draft.author) details.push(`De ${draft.author}`);
+      if (draft.description) details.push(draft.description);
+      const li = this.item(draft.name, details, [exportButton, remove]);
+      const missions = el('ol', 'admin-missions');
+      for (const id of draft.missions) {
+        const entry = this.library.find((m) => m.id === id);
+        const text = entry
+          ? `${entry.name}${draft.village.includes(id) ? ' (lleva a la aldea)' : ''}`
+          : 'Un mapa que ya no está';
+        const item = el('li', entry ? undefined : 'admin-problem', text);
+        if (entry && entry.problems.length > 0) item.append(' ', chip('con problemas', 'warn'));
+        missions.append(item);
+      }
+      li.querySelector('.admin-item-main')!.append(missions);
+      list.append(li);
+    }
+    return [
+      ...this.heading(
+        'Campañas',
+        'Las campañas que montas en el editor de campaña, con sus misiones en orden. Su paquete (ZIP) lleva los mapas, las voces y los retratos.',
+      ),
+      tools,
+      list,
+    ];
+  }
+
+  private async exportCampaign(draft: CampaignDraft): Promise<void> {
+    const built = await assembleCampaign(draft, async (id) => {
+      const entry = this.library.find((m) => m.id === id);
+      const raw = entry ? await this.store?.get(id) : null;
+      return entry && raw ? { name: entry.name, map: raw } : null;
+    });
+    if (built.kind === 'missing') {
+      this.say(
+        'Una de sus misiones es un mapa que ya no está: quítala en el editor de campaña.',
+        true,
+      );
+      return;
+    }
+    if (built.kind === 'problems') {
+      this.say(`Antes hay que arreglar: ${built.problems.slice(0, 3).join('; ')}.`, true);
+      return;
+    }
+    const ids = Object.keys(built.maps);
+    const maps = Object.fromEntries(ids.map((id, k) => [id, built.parsed[k]!]));
+    const { zip, missing } = await buildCampaignPackage(
+      built.campaign,
+      maps,
+      this.options.find,
+      missionMediaPaths,
+    );
+    this.options.download(
+      new Blob([zip as BlobPart], { type: 'application/zip' }),
+      `${fileSlug(draft.name, 'campana')}.zip`,
+    );
+    this.say(
+      missing.length > 0
+        ? `Paquete descargado, sin ${count(missing.length, 'archivo', 'archivos')} que no están: ${missing.join(', ')}.`
+        : `Paquete de «${draft.name}» descargado.`,
+      missing.length > 0,
+    );
+  }
+
+  private removeCampaign(draft: CampaignDraft): void {
+    if (!confirm(`¿Borrar la campaña «${draft.name}»? Sus mapas se quedan.`)) return;
+    this.drafts = removeDraft(this.options.drafts.load(), draft.id);
+    this.options.drafts.save(this.drafts);
+    this.render();
+    this.say(`Campaña «${draft.name}» borrada.`);
+  }
+
+  // --- Cinemáticas ----------------------------------------------------------
+
+  private renderCinematics(): HTMLElement[] {
+    const rows = cinematicRows(this.library);
+    const parts = this.heading(
+      'Cinemáticas',
+      'Las cinemáticas de tus mapas: cuánto duran, sus líneas con voz y qué trigger las lanza. Cada una va dentro de su mapa y se edita en su línea de tiempo del editor.',
+    );
+    if (rows.length === 0) {
+      parts.push(el('p', 'admin-empty', 'Ningún mapa tuyo tiene cinemáticas todavía.'));
+      return parts;
+    }
+    const byMap = new Map<string, typeof rows>();
+    for (const r of rows) byMap.set(r.mapId, [...(byMap.get(r.mapId) ?? []), r]);
+    for (const [mapId, list] of byMap) {
+      const entry = this.library.find((m) => m.id === mapId)!;
+      const map = entry.map!;
+      const ul = el('ul', 'admin-list');
+      ul.setAttribute('aria-label', `Cinemáticas de ${map.name}`);
+      for (const r of list) {
+        const voiced = r.voices.filter((p) => this.stored(p)).length;
+        const actions: HTMLElement[] = [];
+        if (entry.problems.length === 0) {
+          const see = button('Ver');
+          see.setAttribute('aria-label', `Ver la cinemática ${r.name}`);
+          see.addEventListener('click', () => this.options.test(map, mapId, r.id));
+          actions.push(see);
+        }
+        if (this.options.desktop) {
+          const edit = button('Editar');
+          edit.setAttribute('aria-label', `Editar «${map.name}» (la cinemática ${r.name})`);
+          edit.addEventListener('click', () => this.options.openEditor('libre', { map, mapId }));
+          actions.push(edit);
+        }
+        const li = this.item(
+          r.name,
+          [
+            `${count(r.actors, 'actor', 'actores')} · ${count(r.lines, 'línea', 'líneas')}${r.lines > 0 ? ` (${voiced} con voz)` : ''}`,
+            r.launchers.length > 0 ? `La lanza: ${r.launchers.join(', ')}` : '',
+          ].filter(Boolean),
+          actions,
+        );
+        const title = li.querySelector('.admin-item-title')!;
+        title.append(chip(clock(r.seconds)));
+        if (r.launchers.length === 0) title.append(chip('Ningún trigger la lanza', 'warn'));
+        ul.append(li);
+      }
+      parts.push(el('h3', undefined, map.name), ul);
+    }
+    return parts;
+  }
+
+  // --- Audio ----------------------------------------------------------------
+
+  private renderAudio(): HTMLElement[] {
+    const all = voiceLines(this.library);
+    const filters = el('div', 'admin-toolbar');
+    const which = el('select');
+    which.setAttribute('aria-label', 'Qué líneas');
+    for (const [value, text] of [
+      ['todas', 'Todas las líneas'],
+      ['sin-voz', 'Las que no tienen voz'],
+      ['con-voz', 'Las que tienen voz'],
+    ] as const) {
+      const option = el('option', undefined, text);
+      option.value = value;
+      which.append(option);
+    }
+    which.value = this.lineFilter;
+    which.addEventListener('change', () => {
+      this.lineFilter = which.value as typeof this.lineFilter;
+      this.render();
+    });
+    const mapPick = el('select');
+    mapPick.setAttribute('aria-label', 'De qué mapa');
+    const any = el('option', undefined, 'De todos los mapas');
+    any.value = '';
+    mapPick.append(any);
+    for (const m of this.library.filter((m) => m.map)) {
+      const option = el('option', undefined, m.name);
+      option.value = m.id;
+      mapPick.append(option);
+    }
+    mapPick.value = this.library.some((m) => m.id === this.lineMap) ? this.lineMap : '';
+    mapPick.addEventListener('change', () => {
+      this.lineMap = mapPick.value;
+      this.render();
+    });
+    filters.append(which, mapPick);
+
+    const shown = all.filter((l) => {
+      if (this.lineMap && l.mapId !== this.lineMap) return false;
+      const has = this.stored(voiceUrl(l.audio));
+      return this.lineFilter === 'todas' || (this.lineFilter === 'con-voz') === has;
+    });
+    const lines = el('ul', 'admin-list');
+    lines.setAttribute('aria-label', 'Líneas');
+    if (all.length === 0) {
+      lines.append(
+        el('li', 'admin-empty', 'Tus mapas no tienen líneas de diálogo ni de cinemáticas.'),
+      );
+    } else if (shown.length === 0) {
+      lines.append(el('li', 'admin-empty', 'Ninguna línea es así.'));
+    }
+    for (const line of shown) lines.append(this.lineItem(line));
+
+    const files = el('ul', 'admin-list');
+    files.setAttribute('aria-label', 'Archivos en este navegador');
+    const usage = mediaUsage(this.library);
+    if (this.files.length === 0) {
+      files.append(
+        el('li', 'admin-empty', 'No hay voces ni retratos guardados en este navegador.'),
+      );
+    }
+    for (const f of this.files) files.append(this.fileItem(f, usage.get(f.path) ?? []));
+    const total = this.files.reduce((n, f) => n + f.size, 0);
+
+    return [
+      ...this.heading(
+        'Audio',
+        'Las voces de las líneas de diálogo y de las cinemáticas. Graba o sube cada una (las que no son .m4a se guardan en WAV para que suenen en el iPad); van en los paquetes y en la copia de seguridad.',
+      ),
+      filters,
+      el('h3', undefined, `Líneas (${shown.length} de ${all.length})`),
+      lines,
+      el(
+        'h3',
+        undefined,
+        `Archivos en este navegador (${this.files.length}${total > 0 ? ` · ${sizeText(total)}` : ''})`,
+      ),
+      files,
+    ];
+  }
+
+  private lineItem(line: VoiceLine): HTMLElement {
+    const name = line.audio ?? line.suggested;
+    const path = voiceUrl(name)!;
+    const has = this.stored(voiceUrl(line.audio));
+    const actions: HTMLElement[] = [];
+    if (has) actions.push(this.playButton(path, `Escuchar la línea de ${line.character}`));
+    actions.push(
+      recordButton(name, (blob) => void this.saveLine(line, blob), { download: false }),
+      uploadButton(
+        this.form,
+        path,
+        `Subir la voz de ${line.character}`,
+        () => void this.saveLine(line, null),
+      ),
+    );
+    const li = this.item(
+      `${line.character}: «${line.text}»`,
+      [`${line.place} · ${line.mapName}`],
+      actions,
+    );
+    li.classList.add('admin-line');
+    li.querySelector('.admin-item-title')!.append(
+      has
+        ? chip('Con voz', 'ok')
+        : line.audio
+          ? chip('Falta la voz', 'warn')
+          : chip('Solo subtítulo'),
+    );
+    return li;
+  }
+
+  /**
+   * Guarda la voz de una línea (con `blob`, la grabada; sin él, ya la ha subido
+   * el botón de subir). Si la línea no tenía nombre de audio, se le pone el
+   * sugerido y se guarda su mapa.
+   */
+  private async saveLine(line: VoiceLine, blob: Blob | null): Promise<void> {
+    const audio = line.audio ?? line.suggested;
+    if (blob && !(await saveVoice(this.form, voiceUrl(audio)!, blob))) return;
+    if (!line.audio) {
+      const entry = this.library.find((m) => m.id === line.mapId);
+      if (entry?.map && this.store) {
+        await this.store.put(entry.id, setLineAudio(entry.map, line.ref, audio), this.now());
+      }
+    }
+    await this.refresh();
+    this.say(`Voz guardada: ${line.character}, «${line.text}».`);
+  }
+
+  private fileItem(file: StoredFile, usedBy: readonly string[]): HTMLElement {
+    const portrait = file.path.endsWith('.png');
+    const actions: HTMLElement[] = [];
+    if (!portrait) actions.push(this.playButton(file.path, `Escuchar ${file.path}`));
+    const save = button('Descargar');
+    save.addEventListener('click', () => void this.downloadFile(file));
+    const remove = button('Borrar…', 'admin-danger');
+    remove.addEventListener('click', () => void this.removeFile(file, usedBy));
+    actions.push(save, remove);
+    const kind = portrait ? 'Retrato' : file.type === 'audio/wav' ? 'Voz (WAV)' : 'Voz (AAC)';
+    const li = this.item(
+      file.path,
+      [
+        `${kind} · ${sizeText(file.size)}`,
+        usedBy.length > 0 ? `La usa: ${usedBy.join(', ')}` : '',
+      ].filter(Boolean),
+      actions,
+    );
+    if (usedBy.length === 0)
+      li.querySelector('.admin-item-title')!.append(chip('Sin usar', 'warn'));
+    return li;
+  }
+
+  private playButton(path: string, label: string): HTMLButtonElement {
+    const b = button(this.playing === path ? '■ Parar' : '▶ Escuchar');
+    b.dataset.play = path;
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', () => void this.togglePlay(path));
+    return b;
+  }
+
+  private async togglePlay(path: string): Promise<void> {
+    if (this.playing === path) {
+      this.stopPlaying();
+      return;
+    }
+    this.stopPlaying();
+    const blob = await this.mediaStore?.get(path);
+    if (!blob) return;
+    this.player.src = URL.createObjectURL(blob);
+    this.playing = path;
+    this.updatePlayButtons();
+    await this.player.play().catch(() => {
+      this.say('Este navegador no puede reproducir ese archivo.', true);
+      this.stopPlaying();
+    });
+  }
+
+  private stopPlaying(): void {
+    this.player.pause();
+    if (this.player.src) URL.revokeObjectURL(this.player.src);
+    this.player.removeAttribute('src');
+    this.playing = null;
+    this.updatePlayButtons();
+  }
+
+  private updatePlayButtons(): void {
+    for (const b of this.main.querySelectorAll<HTMLButtonElement>('button[data-play]')) {
+      b.textContent = b.dataset.play === this.playing ? '■ Parar' : '▶ Escuchar';
+    }
+  }
+
+  private async downloadFile(file: StoredFile): Promise<void> {
+    const blob = await this.mediaStore?.get(file.path);
+    if (!blob) return;
+    const name = file.path.split('/').pop() ?? file.path;
+    this.options.download(blob, file.type === 'audio/wav' ? name.replace(/\.m4a$/, '.wav') : name);
+  }
+
+  private async removeFile(file: StoredFile, usedBy: readonly string[]): Promise<void> {
+    const warning = usedBy.length > 0 ? ` Lo usa: ${usedBy.join(', ')}.` : '';
+    if (!confirm(`¿Borrar ${file.path} de este navegador?${warning}`)) return;
+    if (this.playing === file.path) this.stopPlaying();
+    await this.mediaStore?.remove(file.path);
+    await this.refresh();
+    this.say(`${file.path} borrado.`);
+  }
+
+  // --- Equipo ---------------------------------------------------------------
+
+  private renderTeam(): HTMLElement[] {
+    const open = button('Abrir el equipo');
+    open.addEventListener('click', () => this.options.openTeam());
+    const block = el('section', 'admin-block');
+    block.append(
+      el(
+        'p',
+        'admin-help',
+        'Invita a quien te ayude con su correo de Google y dale permisos: voces (graba las líneas que le pidas), niveles (hace las misiones que le encargues) y ver la campaña en desarrollo. Revisa lo que te envían y acéptalo: las voces entran en tus misiones y los niveles, en tus mapas.',
+      ),
+      el(
+        'p',
+        'admin-help',
+        'Va en la nube (Firebase) con tu cuenta de Google; en tu ordenador (npm run dev), en el navegador.',
+      ),
+      open,
+    );
+    return [...this.heading('Equipo'), block];
+  }
+}

@@ -35,6 +35,7 @@ import { skirmishFrom, skirmishUrl } from './game/skirmish';
 import { startGame } from './game/start-game';
 import { startAccounts } from './auth/account';
 import { canEdit, isLocalHost } from './auth/owner';
+import { adminFrom, adminUrl, clearFromAdmin, readFromAdmin } from './game/admin-link';
 import { type Firestore, restFirestore, StoredFirestore } from './cloud/firestore';
 import { type Member, wantsTeam } from './team/team';
 import { firestoreTeamStore } from './team/team-store';
@@ -310,6 +311,8 @@ showEditorButtons();
 accounts.onChange(showEditorButtons);
 for (const [button, kind] of editorButtons) {
   button.addEventListener('click', () => {
+    // Abierto desde la portada, al salir vuelve a la portada (no al panel).
+    clearFromAdmin(sessionStore());
     const url = new URL(location.href);
     url.searchParams.set('editor', kind === 'campana' ? 'campana' : '');
     url.searchParams.delete('cargar');
@@ -382,6 +385,7 @@ async function showTeamButton(): Promise<void> {
 void showTeamButton();
 accounts.onChange(() => void showTeamButton());
 teamButton.addEventListener('click', () => {
+  clearFromAdmin(sessionStore());
   const url = new URL(campaignUrl(location.href, null));
   url.searchParams.set('equipo', '');
   location.assign(url.href);
@@ -409,13 +413,58 @@ if (wantsTeam(location.search)) {
       owner: as ? false : leadsTeam(),
       email: as ?? accounts.account?.email ?? null,
       storage: browserStorage(),
-      onExit: () => location.assign(campaignUrl(location.href, null)),
+      onExit: () => {
+        const panel = readFromAdmin(sessionStore());
+        location.assign(panel ? adminUrl(location.href, panel) : campaignUrl(location.href, null));
+      },
       editorUrl: (() => {
         const url = new URL(campaignUrl(location.href, null));
         url.searchParams.set('editor', '');
         return url.href;
       })(),
       projectId: accounts.projectId,
+    });
+  })();
+}
+
+// El panel de administrador (docs/PANEL_ADMIN.md): niveles, campañas, cinemáticas,
+// audio y equipo en un sitio. Del autor (y de quien ejecuta el juego en su ordenador),
+// también en el iPad (allí sin editor). Se carga aparte, al abrirlo.
+const mayAdmin = (): boolean =>
+  canEdit(location.hostname, accounts.account?.owner ?? null, accounts.wasOwner);
+const adminButton = byId<HTMLButtonElement>('admin-open');
+const showAdminButton = (): void => {
+  adminButton.hidden = !mayAdmin();
+};
+showAdminButton();
+accounts.onChange(showAdminButton);
+adminButton.addEventListener('click', () => location.assign(adminUrl(location.href)));
+const adminSection = adminFrom(location.search);
+if (adminSection) {
+  body.classList.add('started');
+  body.dataset.scene = 'admin';
+  void (async () => {
+    if (!mayAdmin()) await accounts.ready;
+    if (!mayAdmin()) {
+      body.classList.remove('started');
+      delete body.dataset.scene;
+      const url = new URL(location.href);
+      url.searchParams.delete('admin');
+      history.replaceState(null, '', url.href);
+      say('El panel de administrador es para el autor: inicia sesión con tu cuenta de Google.');
+      return;
+    }
+    const { startAdmin } = await import('./ui/admin-scene');
+    startAdmin(byId('admin'), {
+      section: adminSection,
+      storage: browserStorage(),
+      desktop,
+      onExit: () => {
+        clearFromAdmin(sessionStore());
+        const url = new URL(location.href);
+        url.searchParams.delete('admin');
+        location.assign(url.href);
+      },
     });
   })();
 }
