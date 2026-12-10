@@ -1034,7 +1034,11 @@ export class AdminPanel {
     const others = this.files.filter((f) => !f.path.startsWith(MUSIC_FOLDER));
     if (others.length === 0) {
       files.append(
-        el('li', 'admin-empty', 'No hay voces ni retratos guardados en este navegador.'),
+        el(
+          'li',
+          'admin-empty',
+          'No hay voces, retratos ni ilustraciones guardados en este navegador.',
+        ),
       );
     }
     for (const f of others) files.append(this.fileItem(f, usage.get(f.path) ?? []));
@@ -1052,7 +1056,7 @@ export class AdminPanel {
       el(
         'h3',
         undefined,
-        `Voces y retratos en este navegador (${others.length}${total > 0 ? ` · ${sizeText(total)}` : ''})`,
+        `Voces, retratos e ilustraciones en este navegador (${others.length}${total > 0 ? ` · ${sizeText(total)}` : ''})`,
       ),
       files,
     ];
@@ -1271,14 +1275,22 @@ export class AdminPanel {
 
   private fileItem(file: StoredFile, usedBy: readonly string[]): HTMLElement {
     const portrait = file.path.endsWith('.png');
+    const illustration = file.path.endsWith('.jpg');
     const actions: HTMLElement[] = [];
-    if (!portrait) actions.push(this.playButton(file.path, `Escuchar ${file.path}`));
+    if (!portrait && !illustration)
+      actions.push(this.playButton(file.path, `Escuchar ${file.path}`));
     const save = button('Descargar');
     save.addEventListener('click', () => void this.downloadFile(file));
     const remove = button('Borrar…', 'admin-danger');
     remove.addEventListener('click', () => void this.removeFile(file, usedBy));
     actions.push(save, remove);
-    const kind = portrait ? 'Retrato' : file.type === 'audio/wav' ? 'Voz (WAV)' : 'Voz (AAC)';
+    const kind = portrait
+      ? 'Retrato'
+      : illustration
+        ? 'Ilustración'
+        : file.type === 'audio/wav'
+          ? 'Voz (WAV)'
+          : 'Voz (AAC)';
     const li = this.item(
       file.path,
       [

@@ -68,6 +68,18 @@ describe('voces y retratos guardados en el navegador', () => {
     expect(mediaFile('voces/a.m4a', id3)).toBeNull();
   });
 
+  it('las ilustraciones: JPEG en ilustraciones/', () => {
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16]);
+    expect(isMediaPath('ilustraciones/llegada-01.jpg')).toBe(true);
+    expect(isMediaPath('ilustraciones/llegada.png')).toBe(false);
+    expect(isMediaPath('ilustraciones/Llegada.jpg')).toBe(false);
+    expect(looksLike('ilustraciones/a.jpg', jpeg)).toBe(true);
+    expect(looksLike('ilustraciones/a.jpg', png)).toBe(false);
+    expect(mediaType('ilustraciones/a.jpg')).toBe('image/jpeg');
+    expect(mediaKey('ilustraciones/a.jpg')).toBe('ilustraciones/a.jpg');
+    expect(mediaFile('ilustraciones/a.jpg', jpeg)).toBe('ilustraciones/a.jpg');
+  });
+
   it('da dirección solo a lo guardado; lo demás sale de public/', async () => {
     const store = new MemoryMediaStore();
     await store.put('voces/a-01.m4a', new Blob([m4a], { type: 'audio/mp4' }));

@@ -1,4 +1,9 @@
-import { type Cinematic, type CinematicEvent, cinematicLength } from '../sim/cinematics';
+import {
+  type Cinematic,
+  type CinematicEvent,
+  type CinematicImageEffect,
+  cinematicLength,
+} from '../sim/cinematics';
 
 /** Un actor en un instante de la cinemática. */
 export interface ActorFrame {
@@ -31,6 +36,8 @@ export interface CinematicFrame {
   music: boolean | null;
   /** La música propia de la cinemática (null: aún no ha puesto ninguna). */
   track: TrackFrame | null;
+  /** Las ilustraciones que se ven, de la de abajo a la de arriba. */
+  images: ImageFrame[];
   /** Ya ha acabado. */
   done: boolean;
 }
@@ -43,6 +50,91 @@ export interface TrackFrame {
   volume: number;
   /** Lo que tarda en pasar de la de antes a esta (s). */
   fade: number;
+}
+
+/** Una ilustración en un instante de la cinemática. */
+export interface ImageFrame {
+  /** El evento (su número en la cinemática): la misma ilustración de un instante al siguiente. */
+  key: number;
+  image: string;
+  effect: CinematicImageEffect;
+  /** Cuánto lleva de su movimiento: 0 al entrar, 1 al irse. */
+  progress: number;
+  /** 0 no se ve, 1 se ve entera. */
+  opacity: number;
+}
+
+type ImageEvent = Extract<CinematicEvent, { type: 'image' }>;
+
+/**
+ * Las ilustraciones que se ven en `t`. Cada una entra en su fundido; si otra
+ * empieza antes de que acabe (o justo al acabar), se queda entera debajo hasta
+ * que la otra ha entrado del todo, y así se funden; si no, se va en su
+ * fundido al acabar.
+ */
+export function imagesAt(c: Pick<Cinematic, 'events'>, t: number): ImageFrame[] {
+  const images = c.events
+    .map((e, key) => ({ e, key }))
+    .filter((x): x is { e: ImageEvent; key: number } => x.e.type === 'image')
+    .sort((a, b) => a.e.at - b.e.at || a.key - b.key);
+  const frames: ImageFrame[] = [];
+  images.forEach(({ e, key }, k) => {
+    if (t < e.at) return;
+    const next = images[k + 1]?.e;
+    const handoff = next !== undefined && next.at <= e.at + e.duration;
+    let opacity: number;
+    let span: number;
+    if (handoff) {
+      // Entera hasta que la siguiente ha entrado.
+      span = next.at + Math.min(next.fade, next.duration) - e.at;
+      if (t >= e.at + span) return;
+      const fadeIn = Math.min(e.fade, e.duration);
+      opacity = fadeIn > 0 ? Math.min(1, (t - e.at) / fadeIn) : 1;
+    } else {
+      span = e.duration;
+      if (t >= e.at + span) return;
+      const fade = Math.min(e.fade, e.duration / 2);
+      const fadeIn = fade > 0 ? Math.min(1, (t - e.at) / fade) : 1;
+      const fadeOut = fade > 0 ? Math.min(1, (e.at + e.duration - t) / fade) : 1;
+      opacity = Math.min(fadeIn, fadeOut);
+    }
+    frames.push({
+      key,
+      image: e.image,
+      effect: e.effect,
+      progress: span > 0 ? Math.min(1, (t - e.at) / span) : 1,
+      opacity,
+    });
+  });
+  // Las que tapa del todo una que ya ha entrado no hace falta dibujarlas.
+  const covering = frames.findLastIndex((f) => f.opacity >= 1);
+  return covering > 0 ? frames.slice(covering) : frames;
+}
+
+/** Cuánto se agranda una ilustración que se mueve (para que no se vean sus bordes al desplazarse). */
+const IMAGE_ZOOM = 0.12;
+
+/**
+ * Cómo se ve una ilustración con su efecto en ese punto de su movimiento: su
+ * escala y cuánto se desplaza de lado (en fracción de su ancho).
+ */
+export function imageTransform(
+  effect: CinematicImageEffect,
+  progress: number,
+): { scale: number; x: number } {
+  const p = Math.min(1, Math.max(0, progress));
+  switch (effect) {
+    case 'quieta':
+      return { scale: 1, x: 0 };
+    case 'acercar':
+      return { scale: 1 + IMAGE_ZOOM * p, x: 0 };
+    case 'alejar':
+      return { scale: 1 + IMAGE_ZOOM * (1 - p), x: 0 };
+    case 'izquierda':
+      return { scale: 1 + IMAGE_ZOOM, x: (IMAGE_ZOOM / 2) * (1 - 2 * p) };
+    case 'derecha':
+      return { scale: 1 + IMAGE_ZOOM, x: (IMAGE_ZOOM / 2) * (2 * p - 1) };
+  }
 }
 
 /** Lo que tarda en irse la música de una cinemática al acabar (s). */
@@ -205,6 +297,7 @@ export function cinematicFrame(c: Cinematic, t: number): CinematicFrame {
       case 'track':
       case 'musicVolume':
       case 'sound':
+      case 'image':
         break;
     }
   }
@@ -216,6 +309,7 @@ export function cinematicFrame(c: Cinematic, t: number): CinematicFrame {
     line,
     music,
     track: track && { track: track.track, volume: track.volume, fade: track.fade },
+    images: imagesAt(c, t),
     done: t >= cinematicLength(c),
   };
 }

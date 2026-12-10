@@ -15,6 +15,7 @@ import {
   removeCinematic,
   removeEvent,
   snapTime,
+  suggestedImage,
   trackOf,
   TRACKS,
   updateActor,
@@ -72,7 +73,7 @@ describe('cinemáticas en el editor', () => {
         map = addEvent(map, 0, event);
       }
     }
-    expect(parseMap(map).cinematics[0]!.events).toHaveLength(3 + 11);
+    expect(parseMap(map).cinematics[0]!.events).toHaveLength(3 + 12);
   });
 
   it('mover un evento en el tiempo va de décima en décima, sin salirse', () => {
@@ -187,5 +188,29 @@ describe('cinemática con lo que se ve', () => {
     expect(launchersOf(map, 'cinematica-1')).toEqual(['Al empezar: Cinemática 1']);
     expect(launchAtStart(map, 'cinematica-1')).toBe(map);
     expect(launchAtStart(map, 'otra')).toBe(map);
+  });
+
+  it('una ilustración nueva: con un nombre sugerido que no se pisa y lo que dice su bloque', () => {
+    let map = addCinematic(doc());
+    const first = newCinematicEvent(map, 0, 'image', 1)!;
+    expect(first).toEqual({
+      type: 'image',
+      at: 1,
+      duration: 5,
+      image: 'cine-cinematica-1-imagen-01',
+      effect: 'acercar',
+      fade: 1,
+    });
+    map = addEvent(map, 0, first);
+    expect(newCinematicEvent(map, 0, 'image', 6)).toMatchObject({
+      image: 'cine-cinematica-1-imagen-02',
+    });
+    expect(suggestedImage({ name: '' }, 'intro', 9)).toBe('mapa-intro-imagen-10');
+    expect(eventLabel(map, first)).toBe('Ilustración: cine-cinematica-1-imagen-01 (se acerca)');
+    if (first.type !== 'image') throw new Error('no es una ilustración');
+    expect(eventLabel(map, { ...first, effect: 'quieta' })).toBe(
+      'Ilustración: cine-cinematica-1-imagen-01',
+    );
+    expect(trackOf('image')).toBe('ilustraciones');
   });
 });

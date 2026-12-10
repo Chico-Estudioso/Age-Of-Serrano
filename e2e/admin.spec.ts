@@ -293,9 +293,9 @@ test.describe('panel de administrador', () => {
       await expect(music.getByText('calma-total', { exact: true })).toBeVisible();
       await expect(music).toContainText('Música (WAV)');
       await expect(music).toContainText('Sin usar');
-      // Las voces y retratos van aparte.
+      // Las voces, retratos e ilustraciones van aparte.
       await expect(page.getByRole('list', { name: 'Archivos en este navegador' })).toContainText(
-        'No hay voces ni retratos',
+        'No hay voces, retratos ni ilustraciones',
       );
 
       await page.getByLabel('Música de la portada').selectOption('pista:calma-total');

@@ -2,13 +2,18 @@
 
 /**
  * Las rutas de archivo que se pueden guardar: voces en AAC (`.m4a`) o WAV
- * (`.wav`, las convertidas en el editor), música en AAC, MP3 o WAV, y
- * retratos en PNG, con nombre estable.
+ * (`.wav`, las convertidas en el editor), música en AAC, MP3 o WAV, retratos
+ * en PNG e ilustraciones en JPEG, con nombre estable.
  */
 export function isMediaPath(path: string): boolean {
-  return /^(voces\/[a-z0-9-]{1,60}\.(m4a|wav)|musica\/[a-z0-9-]{1,60}\.(m4a|mp3|wav)|retratos\/[a-z0-9-]{1,40}\.png)$/.test(
+  return /^(voces\/[a-z0-9-]{1,60}\.(m4a|wav)|musica\/[a-z0-9-]{1,60}\.(m4a|mp3|wav)|retratos\/[a-z0-9-]{1,40}\.png|ilustraciones\/[a-z0-9-]{1,60}\.jpg)$/.test(
     path,
   );
+}
+
+/** ¿Es un JPEG? Empieza con FF D8 FF. */
+export function isJpeg(bytes: Uint8Array): boolean {
+  return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 }
 
 /** ¿Es un WAV? Empieza con `RIFF` y lleva `WAVE` en el byte 8. */
@@ -31,13 +36,14 @@ export function isM4a(bytes: Uint8Array): boolean {
 
 /**
  * ¿Es de verdad lo que dice su ruta? Un `.m4a` lleva `ftyp` en el byte 4, un
- * `.wav` es RIFF/WAVE y un PNG empieza con su firma. Sirve también para no tomar
+ * `.wav` es RIFF/WAVE y un PNG y un JPEG empiezan con su firma. Sirve también para no tomar
  * por voz la página de "no encontrado" que algunos servidores devuelven en su lugar.
  */
 export function looksLike(path: string, bytes: Uint8Array): boolean {
   if (path.endsWith('.m4a')) return isM4a(bytes);
   if (path.endsWith('.mp3')) return isMp3(bytes);
   if (path.endsWith('.wav')) return isWav(bytes);
+  if (path.endsWith('.jpg')) return isJpeg(bytes);
   if (path.endsWith('.png')) {
     const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
     return png.every((b, k) => bytes[k] === b);

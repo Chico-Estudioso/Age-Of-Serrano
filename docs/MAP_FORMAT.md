@@ -225,6 +225,7 @@ Escenas con la partida parada: franjas negras arriba y abajo, la cámara que se 
 | `music` | Para la música de la misión o la vuelve a poner | `play` |
 | `track` | Pone la música propia de la cinemática: esa pista en bucle (`null`, ninguna) con su volumen, entrando en `fade` s (y la de antes saliendo). Mientras suena, la de la misión calla, y al acabar la cinemática vuelve donde iba. La misma pista con otro volumen solo cambia el volumen (en `fade` s). Con `duck` por debajo de 1, mientras hay una línea de diálogo (desde 0,4 s antes hasta 0,8 s después) baja a esa parte | `track`, `volume` (0 a 1; `0.8`), `fade` (0 a 30; `1`), `duck` (0 a 1; `1`, no baja) |
 | `musicVolume` | Un tramo de volumen: lleva el de la música propia de la cinemática a `to` en `duration` s | `to` (0 a 1), `duration` |
+| `image` | Una ilustración a pantalla completa (`ilustraciones/<image>.jpg`, del navegador o de `public/`), encima del mapa y debajo de los subtítulos, con un movimiento lento mientras dura (`effect`: `quieta`, `acercar`, `alejar`, `izquierda` o `derecha`). Entra en `fade` s; si otra empieza antes de que acabe (o justo al acabar), se queda entera debajo hasta que la otra ha entrado; si no, se va en `fade` s (como mucho, la mitad de lo que dura) | `image` (minúsculas, números y guiones; hasta 60), `duration`, `effect` (`quieta`), `fade` (0 a 5; `1`) |
 
 Lo que se ve en cada instante sale solo del tiempo (`src/game/cinematic.ts`): la misma cinemática en el mismo segundo da siempre lo mismo. La simulación solo apunta que se ha lanzado (y se guarda con la partida); como no avanza mientras dura, no cambia lo que pasa en ella.
 
@@ -239,9 +240,10 @@ mapa.json                  el mapa, en este formato
 voces/<audio>.m4a          la voz de cada línea que la tenga
 retratos/<image>.png       los retratos dibujados de quien habla
 musica/<pista>.m4a         la música del mapa y la de sus triggers (.mp3 o .wav si es así)
+ilustraciones/<image>.jpg  las ilustraciones de sus cinemáticas
 ```
 
-Al importarlo, el editor guarda las voces y los retratos en el navegador (IndexedDB, `age-of-serrano-archivos`) con esas mismas rutas, y la partida los busca ahí antes que en `public/`. Se leen también los `.zip` comprimidos (deflate), como los que hacen las herramientas del sistema, y los que llevan todo dentro de una carpeta. Solo se toman voces `.m4a` (AAC) y retratos `.png` con nombre estable y contenido de verdad; lo demás se deja fuera.
+Al importarlo, el editor guarda las voces y los retratos en el navegador (IndexedDB, `age-of-serrano-archivos`) con esas mismas rutas, y la partida los busca ahí antes que en `public/`. Se leen también los `.zip` comprimidos (deflate), como los que hacen las herramientas del sistema, y los que llevan todo dentro de una carpeta. Solo se toman voces `.m4a` (AAC), retratos `.png`, música e ilustraciones `.jpg` con nombre estable y contenido de verdad; lo demás se deja fuera.
 
 ## Campañas
 

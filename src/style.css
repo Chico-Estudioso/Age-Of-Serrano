@@ -926,6 +926,28 @@ body.started .offline-ready {
   pointer-events: none;
 }
 
+/* Las ilustraciones de la cinemática: a pantalla completa, por debajo de las franjas. */
+.cinematic-images {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cinematic-images img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.cinematic-image-missing {
+  visibility: hidden;
+}
+
 .cinematic-bar {
   position: relative;
   display: flex;
@@ -2919,6 +2941,25 @@ body.in-cinematic .top-messages {
   left: 0;
   height: 16px;
   pointer-events: none;
+}
+
+/* Una ilustración: se ve en su bloque, oscurecida para leer su nombre. */
+.editor-block-image {
+  background-position: center;
+  background-size: cover;
+}
+
+.editor-illustration {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 4px 0;
+  border: 1px solid var(--line);
+  object-fit: cover;
+}
+
+.editor-illustration[hidden] {
+  display: none;
 }
 
 /* La voz dura más que su línea: en la partida se corta. */

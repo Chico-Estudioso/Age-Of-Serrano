@@ -122,6 +122,35 @@ describe('paquete de misión', () => {
       'musica/batalla.m4a',
       'musica/final.m4a',
     ]);
+    // Y sus ilustraciones, sin repetir.
+    const image = {
+      type: 'image' as const,
+      at: 0,
+      duration: 2,
+      effect: 'quieta' as const,
+      fade: 1,
+    };
+    const withImages = {
+      ...doc,
+      cinematics: [
+        {
+          id: 'libro',
+          name: 'Libro',
+          actors: [],
+          events: [
+            { ...image, image: 'uno' },
+            { ...image, image: 'dos' },
+            { ...image, image: 'uno' },
+          ],
+        },
+      ],
+    };
+    expect(missionMediaPaths(withImages)).toEqual([
+      'musica/calma.m4a',
+      'musica/batalla.m4a',
+      'ilustraciones/uno.jpg',
+      'ilustraciones/dos.jpg',
+    ]);
     const files: Record<string, Uint8Array> = {
       'musica/calma.m4a': m4a,
       'musica/batalla.m4a': mp3,

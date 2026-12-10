@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { DIFFICULTIES, type Difficulty } from '../sim/ai';
 import {
   CINEMATIC_ANIMS,
+  CINEMATIC_IMAGE_EFFECTS,
   CINEMATIC_ZOOMS,
   cinematicLength,
   MAX_CINEMATIC_SECONDS,
@@ -276,6 +277,13 @@ const TriggerActionSchema = z.discriminatedUnion('type', [
 ]);
 
 /** Nombre estable del audio de una línea: `public/voces/<nombre>.m4a`. */
+/** El nombre de una ilustración: `public/ilustraciones/<nombre>.jpg`. */
+const IllustrationSchema = z
+  .string()
+  .min(1)
+  .max(60)
+  .regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones');
+
 const VoiceSchema = z
   .string()
   .max(60)
@@ -381,6 +389,16 @@ const CinematicEventSchema = z.discriminatedUnion('type', [
       at: AtSchema,
       duration: DurationSchema,
       to: TrackVolumeSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('image'),
+      at: AtSchema,
+      duration: DurationSchema,
+      image: IllustrationSchema,
+      effect: z.enum(CINEMATIC_IMAGE_EFFECTS).default('quieta'),
+      fade: z.number().min(0).max(5).default(1),
     })
     .strict(),
 ]);
