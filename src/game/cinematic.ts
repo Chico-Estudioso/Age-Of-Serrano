@@ -45,6 +45,9 @@ export interface TrackFrame {
   fade: number;
 }
 
+/** Lo que tarda en irse la música de una cinemática al acabar (s). */
+export const CINEMATIC_TRACK_END = 1;
+
 /** Lo que tarda en bajar la música antes de una línea y en volver después (s). */
 export const DUCK_IN = 0.4;
 export const DUCK_OUT = 0.8;
@@ -97,6 +100,49 @@ export function sortedEvents(c: Pick<Cinematic, 'events'>): CinematicEvent[] {
     .map(({ e }) => e);
 }
 
+/** La música propia de la cinemática en un instante, con su volumen sin contar las voces. */
+export interface TrackLevel extends TrackFrame {
+  /** El volumen de los tramos y del fundido de entrada, sin lo que baja con las voces. */
+  level: number;
+}
+
+/**
+ * La música propia de la cinemática en el segundo `t` (null si aún no ha
+ * puesto ninguna). La usan la partida y la curva de la línea de tiempo.
+ */
+export function trackAt(c: Pick<Cinematic, 'events'>, t: number): TrackLevel | null {
+  // El evento de la pista que suena, su volumen (los tramos) y su entrada.
+  let track: Extract<CinematicEvent, { type: 'track' }> | null = null;
+  let level: Ramp = { from: 0, to: 0, at: 0, duration: 0 };
+  let entry = { at: 0, fade: 0 };
+  for (const e of sortedEvents(c)) {
+    if (e.at > t) break;
+    if (e.type === 'track') {
+      if (track && track.track !== null && track.track === e.track) {
+        // La misma pista: sigue sonando y va a su nuevo volumen en `fade`.
+        level = { from: rampAt(level, e.at), to: e.volume, at: e.at, duration: e.fade };
+      } else {
+        level = { from: e.volume, to: e.volume, at: e.at, duration: 0 };
+        entry = { at: e.at, fade: e.fade };
+      }
+      track = e;
+    } else if (e.type === 'musicVolume') {
+      level = { from: rampAt(level, e.at), to: e.to, at: e.at, duration: e.duration };
+    }
+  }
+  if (!track) return null;
+  // Todas las líneas, también las que aún no han empezado (la música baja antes).
+  const lines = c.events.filter((e): e is LineEvent => e.type === 'line');
+  const entering = entry.fade > 0 ? Math.min(1, (t - entry.at) / entry.fade) : 1;
+  const value = track.track === null ? 0 : rampAt(level, t) * entering;
+  return {
+    track: track.track,
+    level: value,
+    volume: value * lerp(1, track.duck, voiceWeight(lines, t)),
+    fade: track.fade,
+  };
+}
+
 /**
  * Lo que se ve en el segundo `t` de la cinemática. Es una función pura del
  * tiempo: la misma cinemática en el mismo instante da siempre lo mismo, se
@@ -107,11 +153,6 @@ export function cinematicFrame(c: Cinematic, t: number): CinematicFrame {
   let fade = 0;
   let line: LineEvent | null = null;
   let music: boolean | null = null;
-  // La música propia: el evento de la pista que suena, su volumen (los tramos) y su entrada.
-  let track: Extract<CinematicEvent, { type: 'track' }> | null = null;
-  let level: Ramp = { from: 0, to: 0, at: 0, duration: 0 };
-  let entry = { at: 0, fade: 0 };
-  const lines: LineEvent[] = [];
   const actors = new Map<string, ActorFrame>(
     c.actors.map((a) => [
       a.id,
@@ -156,48 +197,25 @@ export function cinematicFrame(c: Cinematic, t: number): CinematicFrame {
         break;
       }
       case 'line':
-        lines.push(e);
         if (t < e.at + e.duration) line = e;
         break;
       case 'music':
         music = e.play;
         break;
       case 'track':
-        if (track && track.track !== null && track.track === e.track) {
-          // La misma pista: sigue sonando y va a su nuevo volumen en `fade`.
-          level = { from: rampAt(level, e.at), to: e.volume, at: e.at, duration: e.fade };
-        } else {
-          level = { from: e.volume, to: e.volume, at: e.at, duration: 0 };
-          entry = { at: e.at, fade: e.fade };
-        }
-        track = e;
-        break;
       case 'musicVolume':
-        level = { from: rampAt(level, e.at), to: e.to, at: e.at, duration: e.duration };
-        break;
       case 'sound':
         break;
     }
   }
-  let trackFrame: TrackFrame | null = null;
-  if (track) {
-    // Las líneas que aún no han empezado también cuentan (la música baja antes).
-    for (const e of c.events) if (e.type === 'line' && e.at > t) lines.push(e);
-    const entering = entry.fade > 0 ? Math.min(1, (t - entry.at) / entry.fade) : 1;
-    const voices = lerp(1, track.duck, voiceWeight(lines, t));
-    trackFrame = {
-      track: track.track,
-      volume: track.track === null ? 0 : rampAt(level, t) * entering * voices,
-      fade: track.fade,
-    };
-  }
+  const track = trackAt(c, t);
   return {
     camera,
     fade,
     actors: [...actors.values()],
     line,
     music,
-    track: trackFrame,
+    track: track && { track: track.track, volume: track.volume, fade: track.fade },
     done: t >= cinematicLength(c),
   };
 }

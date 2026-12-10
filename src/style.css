@@ -2732,7 +2732,7 @@ body.in-cinematic .top-messages {
   z-index: 11;
   display: flex;
   flex-direction: column;
-  height: min(20rem, 46dvh);
+  height: min(25rem, 52dvh);
 }
 
 .editor-timeline[hidden] {
@@ -2741,7 +2741,7 @@ body.in-cinematic .top-messages {
 
 /* Con la línea de tiempo abierta, el panel de la misión no baja hasta ella. */
 .editor:has(.editor-timeline:not([hidden])) .editor-mission {
-  max-height: calc(100dvh - 64px - min(20rem, 46dvh) - 64px);
+  max-height: calc(100dvh - 64px - min(25rem, 52dvh) - 64px);
 }
 
 .editor-timeline-head {
@@ -2857,6 +2857,120 @@ body.in-cinematic .top-messages {
   width: 2px;
   background: #e0503a;
   box-shadow: 0 0 4px #e0503a;
+  pointer-events: none;
+}
+
+/* Lo que suena al reproducir (el cursor se queda donde empezó). */
+.editor-playback {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #7fd48f;
+  box-shadow: 0 0 4px #7fd48f;
+  pointer-events: none;
+}
+
+.editor-playback[hidden] {
+  display: none;
+}
+
+.editor-timeline-subtitle {
+  flex: 2;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-zoom {
+  display: flex;
+  gap: 2px;
+}
+
+.editor-zoom button {
+  min-width: 2rem;
+}
+
+/* La forma de onda de la voz, detrás del texto de su línea. */
+.editor-block > span {
+  position: relative;
+}
+
+.editor-block-voice {
+  font-size: 0.7rem;
+}
+
+.editor-block-voice > span {
+  position: absolute;
+  top: 1px;
+  right: 6px;
+  left: 6px;
+  overflow: hidden;
+  line-height: 13px;
+  text-overflow: ellipsis;
+}
+
+.editor-wave {
+  position: absolute;
+  bottom: 1px;
+  left: 0;
+  height: 16px;
+  pointer-events: none;
+}
+
+/* La voz dura más que su línea: en la partida se corta. */
+.editor-block-cut {
+  border-right: 4px solid var(--danger);
+}
+
+.editor-warning {
+  color: var(--danger);
+}
+
+/* La curva del volumen de la música, debajo de sus bloques. */
+.editor-curve {
+  position: absolute;
+  left: 0;
+  overflow: visible;
+  cursor: copy;
+}
+
+.editor-curve-grid {
+  stroke: rgb(217 180 74 / 22%);
+  stroke-dasharray: 3 5;
+}
+
+.editor-curve-sound {
+  fill: rgb(127 212 143 / 28%);
+  stroke: none;
+}
+
+.editor-curve-level {
+  fill: none;
+  stroke: var(--gold-light);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.editor-curve-handle {
+  fill: #2a1d0e;
+  stroke: var(--gold-light);
+  stroke-width: 2;
+  cursor: grab;
+  touch-action: none;
+}
+
+.editor-curve-handle:hover,
+.editor-curve-handle-selected {
+  fill: var(--gold);
+}
+
+.editor-curve-readout {
+  fill: var(--ink);
+  font-size: 11px;
   pointer-events: none;
 }
 

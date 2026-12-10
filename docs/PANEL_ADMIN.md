@@ -1,6 +1,6 @@
 # El panel de administrador
 
-**Estado:** pedido por el autor el 2026-12-10: un sitio para gestionarlo todo (niveles, importar y exportar mapas, cinemáticas, audios) con mejores pantallas; en el audio, que se pueda pausar al grabar, elegir el micrófono y regular después el volumen, y música de fondo con el volumen por tramos, quizá con una línea de tiempo de eventos. Fases 1, 2 y 3 hechas; las demás, abajo. El autor decidió lo de la sección 6 el mismo día.
+**Estado:** pedido por el autor el 2026-12-10: un sitio para gestionarlo todo (niveles, importar y exportar mapas, cinemáticas, audios) con mejores pantallas; en el audio, que se pueda pausar al grabar, elegir el micrófono y regular después el volumen, y música de fondo con el volumen por tramos, quizá con una línea de tiempo de eventos. Fases 1 a 4 hechas; la 5, abajo. El autor decidió lo de la sección 6 el mismo día.
 
 ## 1. Para qué
 
@@ -35,7 +35,7 @@ Lo mismo que el editor: los mapas en IndexedDB (`age-of-serrano-mapas`), las voc
 3. **Música de fondo**, en dos partes:
    - **3a** (hecho; sección 7): la **biblioteca de música** del panel, la música de cada **misión** (la del juego, ninguna o una pista) y un trigger para **cambiarla con fundido**, y la música de la **portada**. Va en los paquetes y en la copia; `tools/campaigns/install.ts` la pasa a AAC al meterla en el juego.
    - **3b** (hecho; sección 7): la música en las **cinemáticas** con su **volumen por tramos**, que **baja sola mientras hablan** si se quiere, y fundidos al entrar y al salir. Las de entre misiones (fase 5) usarán lo mismo.
-4. **Línea de tiempo de eventos**: la de las cinemáticas, con pistas de audio: cada voz con su forma de onda, la música con su curva de volumen (los tramos se arrastran), reproducir con sonido desde cualquier punto, acercar y alejar.
+4. **Línea de tiempo de eventos** (hecho; cómo se usa en [EDITOR.md](EDITOR.md#línea-de-tiempo)): la de las cinemáticas, con pistas de audio: cada voz con su forma de onda (y aviso si se corta), la música con su curva de volumen (sus puntos se arrastran y con doble clic se pone uno), reproducir con sonido desde cualquier punto, acercar y alejar. Lo que suena sale de las mismas cuentas que la partida (`trackAt` en `src/game/cinematic.ts`).
 5. **Cinemáticas sin nivel**: cinemáticas sueltas que la campaña pone entre misiones, como la de los años, de las dos clases (sección 6); se hacen y se prueban en el panel.
 
 ## 6. Lo que decidió el autor (2026-12-10)

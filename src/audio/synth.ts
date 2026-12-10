@@ -63,6 +63,11 @@ export class Synth {
     this.setVolumes(volumes);
   }
 
+  /** El bus de los efectos (con su volumen del menú): por él salen también las voces que se ensayan. */
+  get effectsBus(): AudioNode {
+    return this.buses.effects;
+  }
+
   /** El bus de la música (con el volumen del menú): por él salen también las pistas. */
   get musicBus(): AudioNode {
     return this.buses.music;

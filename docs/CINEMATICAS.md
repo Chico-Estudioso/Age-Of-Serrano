@@ -83,6 +83,8 @@ Lo que pide cada evento:
 
 Una cinemática dura como mucho 300 segundos (5 minutos), con hasta 200 eventos; cada evento, hasta 60 segundos.
 
+La música también se ajusta a ojo: debajo de sus bloques está su **curva de volumen**, con un punto por cada pista y cada tramo que se arrastra (de lado, lo que tarda; de arriba abajo, el volumen), y con doble clic se pone uno nuevo. Lo verde de debajo es lo que suena de verdad, con lo que baja con las voces. Las líneas con voz enseñan su **forma de onda** y se marcan en rojo si la voz es más larga que la línea (en la partida se cortaría). Detalles en [EDITOR.md](EDITOR.md#línea-de-tiempo).
+
 ## Ejemplo completo: "Llegada" (unos 14 segundos)
 
 Con el actor `jefe` (aldeano, azul) en el bosque y el personaje "Aldeano jefe":
@@ -112,8 +114,9 @@ Trucos:
 - **Terminar en negro** (un fundido a Negro al final) hace la vuelta a la partida más suave.
 - **Las unidades del mapa se ven, pero quietas** (la partida está parada). Lo que tenga que andar, animarse o aparecer en la escena tiene que ser un actor.
 
-## Paso 4: verla
+## Paso 4: oírla y verla
 
+- **♪ Reproducir** (en la línea de tiempo) la hace sonar desde el cursor, sin salir del editor: voces, efectos y música, con el subtítulo arriba. Es lo más rápido para cuadrar la música con las voces.
 - Pulsa **▶ Ver** (en el apartado Cinemáticas) o **▶ Ver en la partida** (en la línea de tiempo). Empieza una partida en el mapa con esa cinemática al principio, sin poner ningún trigger.
 - Para volver, pulsa **Menú → "Volver al editor"**. El mapa sigue como estaba, también lo que no estaba guardado.
 - Ajusta segundos y duraciones, y vuelve a verla. Guarda con **Ctrl+S**.
