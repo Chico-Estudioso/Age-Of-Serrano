@@ -18,6 +18,7 @@ const draft: CampaignDraft = {
   author: 'Mauro',
   missions: ['mapa-1'],
   village: [],
+  scenes: [],
 };
 
 describe('copia de seguridad del panel', () => {

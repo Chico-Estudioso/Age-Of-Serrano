@@ -157,6 +157,56 @@ test.describe('campañas en el editor', () => {
     await expect(page.locator('.editor-bar').getByLabel('Nombre')).toHaveValue('Misión 1');
   });
 
+  test('una escena entre misiones: se ve su cinemática, sin jugarla, y sigue la campaña', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    await expect(page.locator('#editor')).toHaveAttribute('data-terrain', 'h:2304', EDITOR_LOAD);
+    const dialog = await openCampaigns(page);
+    await dialog.getByRole('button', { name: 'Nueva campaña' }).click();
+
+    // Una escena nueva: se abre para hacerle su cinemática.
+    await dialog.getByRole('button', { name: '+ Escena nueva' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.editor-bar').getByLabel('Nombre')).toHaveValue('Escena 1');
+    // Se abre con "Jugadores y misión" a la vista, como una misión nueva.
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Cinemáticas' }).click();
+    await panel.getByRole('button', { name: 'Añadir cinemática' }).click();
+    await page.keyboard.press('Control+s');
+    await expect(page.locator('.editor-saved')).toHaveText('Guardado');
+
+    // Y después, una misión.
+    await page.locator('.editor-menu summary').click();
+    await page.getByRole('button', { name: 'Abrir…' }).click();
+    await page
+      .getByRole('dialog', { name: 'Abrir mapa' })
+      .getByRole('list', { name: 'Mapas del juego' })
+      .getByRole('button', { name: 'Abrir Misión de ejemplo' })
+      .click();
+    const again = await openCampaigns(page);
+    await again.getByRole('button', { name: '+ Añadir la abierta: Misión de ejemplo' }).click();
+    const steps = again.getByRole('list', { name: 'Misiones de la campaña' }).getByRole('listitem');
+    await expect(steps).toHaveCount(2);
+    await expect(steps.first()).toContainText('Escena: se ve «Cinemática 1» y sigue la campaña');
+    await expect(steps.first().getByRole('checkbox', { name: 'Escena' })).toBeChecked();
+    await expect(steps.first().getByRole('checkbox', { name: 'Aldea al ganarla' })).toBeHidden();
+    await expect(steps.last().getByRole('checkbox', { name: 'Escena' })).not.toBeChecked();
+
+    // Jugarla: la escena se ve (la partida no se juega) y, al acabar, la misión 1.
+    await again.getByRole('button', { name: '▶ Jugar la campaña' }).click();
+    await page.getByRole('button', { name: 'Toca para ver la escena' }).click();
+    await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+    await expect(page.locator('#game')).toHaveAttribute('data-escena', 'viendo');
+    await expect(page.getByRole('button', { name: 'Toca para empezar la misión 1' })).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByRole('button', { name: 'Toca para empezar la misión 1' }).click();
+    await expect(page.locator('#game')).toHaveAttribute('data-map', 'mision-de-ejemplo');
+    await expect(page.locator('#game')).not.toHaveAttribute('data-escena', /./);
+  });
+
   test('el editor de campaña: misiones ya listas, de una en una, y zonas prefabricadas de un clic', async ({
     page,
   }) => {

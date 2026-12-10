@@ -57,6 +57,7 @@ Cada misión cuenta su parte de la historia con tres momentos, todos con trigger
 | **Final** | 20 a 40 segundos: cómo acaba y qué viene | Cuando: **Al acabar la partida** (Victoria) → Haz: **Cinemática** |
 
 - **Mientras se juega, diálogos y no cinemáticas.** Un diálogo (Haz: **Diálogo**) sale con retrato y voz sin parar la partida. Úsalos para avisos de la historia ("¡Están cruzando el río!") y para que los héroes hablen entre ellos.
+- **Lo que pasa entre misiones** (un salto de años, un viaje, el final de un acto) va en una **escena**: un paso de la campaña que no se juega, solo se ve su cinemática, que puede ser de **ilustraciones con el narrador** (como un libro) o con el motor del juego en un mapa decorado ([`docs/CINEMATICAS.md`](CINEMATICAS.md#entre-misiones-escenas)).
 - **Cinemáticas cortas:** mejor tres de 20 segundos que una de un minuto. Si hay mucho que contar, que lo cuente un diálogo durante la partida.
 - **La primera y la última misión de cada acto**, con cinemáticas más largas; las del medio, solo entrada y final.
 - **Las tropas del mapa como actores:** en el Editor de campaña, **"🎬 Cinemática con lo que se ve"** hace una con la cámara de ahora y las tropas que se ven.

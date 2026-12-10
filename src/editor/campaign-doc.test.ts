@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseCampaign } from '../data/campaign-format';
+import { addCinematic } from './cinematic-doc';
 import { blankMap } from './map-doc';
 import {
   addDraft,
@@ -13,6 +14,7 @@ import {
   removeMission,
   saveDrafts,
   setMissions,
+  setScene,
   setVillage,
   uniqueId,
   updateDraft,
@@ -28,6 +30,7 @@ describe('campañas del editor', () => {
       author: '',
       missions: [],
       village: [],
+      scenes: [],
     });
     // La clave en el editor no se repite (el id en el juego sale del nombre al montarla).
     const two = addDraft(one.drafts, 'La saga de Serrano');
@@ -53,7 +56,15 @@ describe('campañas del editor', () => {
     expect(loadDrafts(storage)).toEqual(renamed);
     expect(parseDrafts('{roto')).toEqual([]);
     expect(parseDrafts('[{"id":"a"},{"id":"b","name":"B","missions":["m",3]}]')).toEqual([
-      { id: 'b', name: 'B', description: '', author: '', missions: ['m'], village: [] },
+      {
+        id: 'b',
+        name: 'B',
+        description: '',
+        author: '',
+        missions: ['m'],
+        village: [],
+        scenes: [],
+      },
     ]);
     expect(() => saveDrafts(null, renamed)).toThrow('no deja guardar');
   });
@@ -99,7 +110,11 @@ describe('campañas del editor', () => {
     expect(Object.keys(built.maps)).toEqual(['el-rio', 'el-rio-2', 'la-cima']);
     const loaded = parseCampaign(built.campaign, built.maps);
     expect(loaded.maps.map((m) => m.name)).toEqual(['El río', 'El río', 'La Cima']);
-    expect(loaded.campaign.nodes.map((n) => n.aldea)).toEqual([false, true, false]);
+    expect(loaded.campaign.nodes.map((n) => n.type === 'mision' && n.aldea)).toEqual([
+      false,
+      true,
+      false,
+    ]);
   });
 
   it('"Aldea al ganarla" se pone y se quita por misión, y se guarda', () => {
@@ -110,5 +125,28 @@ describe('campañas del editor', () => {
     expect(next[0]!.village).toEqual(['m2']);
     expect(setVillage(next, 'otra', 'm1', true)).toEqual(next);
     expect(parseDrafts(JSON.stringify(next))).toEqual(next);
+  });
+
+  it('una escena: se marca por paso (sin aldea), se guarda y sale como escena en la campaña', () => {
+    const { drafts } = addDraft([], 'Uno');
+    let next = setScene(drafts, 'uno', 'm1', true);
+    next = setScene(next, 'uno', 'm2', true);
+    next = setScene(next, 'uno', 'm2', false);
+    expect(next[0]!.scenes).toEqual(['m1']);
+    expect(parseDrafts(JSON.stringify(next))).toEqual(next);
+
+    const intro = addCinematic(
+      blankMap({ name: 'Prólogo', width: 16, height: 16, terrain: 'h', level: 1 }),
+    );
+    const first = blankMap({ name: 'La Cima', width: 16, height: 16, terrain: 'h', level: 1 });
+    const built = buildCampaign(next[0]!, [
+      { name: 'Prólogo', map: intro, escena: true, aldea: true },
+      { name: 'La Cima', map: first },
+    ]);
+    expect((built.campaign as { nodes: unknown }).nodes).toEqual([
+      { type: 'escena', map: 'prologo' },
+      { type: 'mision', map: 'la-cima' },
+    ]);
+    expect(parseCampaign(built.campaign, built.maps).campaign.nodes[0]!.type).toBe('escena');
   });
 });

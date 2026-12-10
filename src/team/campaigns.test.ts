@@ -26,6 +26,7 @@ const draft: CampaignDraft = {
   author: 'Autor',
   missions: ['m1', 'm2'],
   village: [],
+  scenes: [],
 };
 
 const maps = [

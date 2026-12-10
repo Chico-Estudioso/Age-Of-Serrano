@@ -13,8 +13,11 @@ export const CAMPAIGN_VERSION = 1;
 export const CAMPAIGN_MIGRATIONS: Readonly<Record<number, Migration>> = {};
 
 /**
- * Un paso de la campaña: una misión (un mapa). Con `aldea`, al ganarla se pasa
- * por la aldea antes de la siguiente (docs/VILLAGE_DESIGN.md, apartado 1).
+ * Un paso de la campaña: una misión (un mapa) o una escena. Con `aldea`, al
+ * ganar la misión se pasa por la aldea antes de la siguiente
+ * (docs/VILLAGE_DESIGN.md, apartado 1). Una escena es un mapa del que solo se
+ * ve su primera cinemática, sin jugarlo: al acabar (o saltarla) sigue la
+ * campaña (docs/CINEMATICAS.md, "Entre misiones").
  */
 const NodeSchema = z.discriminatedUnion('type', [
   z
@@ -24,6 +27,13 @@ const NodeSchema = z.discriminatedUnion('type', [
       map: IdSchema,
       /** Visitar la aldea al ganarla (con la sesión iniciada). */
       aldea: z.boolean().default(false),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('escena'),
+      /** Id del mapa, entre los de la campaña: se ve su primera cinemática. */
+      map: IdSchema,
     })
     .strict(),
 ]);
@@ -36,7 +46,7 @@ export const CampaignSchema = z
     name: z.string().trim().min(1).max(60),
     description: z.string().max(600).default(''),
     author: z.string().max(60).default(''),
-    /** En orden: cada misión se abre al ganar la anterior. */
+    /** En orden: cada paso se abre al ganar (o ver) el anterior. */
     nodes: z.array(NodeSchema).min(1).max(40),
   })
   .strict();
@@ -78,7 +88,7 @@ export function parseCampaign(
   const problems: string[] = [];
   const loaded: MapFile[] = [];
   campaign.nodes.forEach((node, k) => {
-    const label = `Misión ${k + 1} (${node.map})`;
+    const label = `${node.type === 'escena' ? 'Escena' : 'Misión'} ${k + 1} (${node.map})`;
     if (campaign.nodes.findIndex((n) => n.map === node.map) !== k) {
       problems.push(`${label}: el mapa ya está antes en la campaña`);
       return;
@@ -89,7 +99,11 @@ export function parseCampaign(
       return;
     }
     try {
-      loaded.push(parseMap(raw, catalog));
+      const map = parseMap(raw, catalog);
+      if (node.type === 'escena' && map.cinematics.length === 0) {
+        problems.push(`${label}: el mapa no tiene ninguna cinemática que enseñar`);
+      }
+      loaded.push(map);
     } catch (err) {
       const inner = err instanceof MapError ? err.problems : [(err as Error).message];
       for (const p of inner) problems.push(`${label}: ${p}`);

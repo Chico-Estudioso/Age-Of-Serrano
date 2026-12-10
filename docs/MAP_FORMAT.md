@@ -269,9 +269,10 @@ Una campaña es una lista de misiones en orden: cada una se abre al ganar la ant
 |---|---|
 | `id` | Minúsculas, números y guiones. Va en la dirección (`?campana=ejemplo&mision=2`) y en el progreso guardado |
 | `name`, `description`, `author` | Lo que enseña el menú de campaña (descripción y autor, opcionales) |
-| `nodes` | Los pasos en orden (de 1 a 40). De momento solo hay `mision`, con el id de su mapa (cada mapa, una vez); la Fase 9 añadirá los de aldea |
+| `nodes` | Los pasos en orden (de 1 a 40), cada uno con el id de su mapa (`map`; cada mapa, una vez): `mision` (se juega; con `aldea: true`, al ganarla se pasa por la aldea) o `escena` (no se juega: se ve la **primera cinemática** de su mapa y sigue la campaña; el mapa tiene que tener alguna) |
 
 - Las cinemáticas de antes y después de cada misión van en su propio mapa: un trigger "al empezar" y otro "al acabar la partida" (victoria) con la acción de cinemática.
+- Las de **entre misiones** (un salto de años, un viaje, un final) van en una `escena`: su mapa se carga sin sus triggers, con negro hasta que empieza la cinemática y al acabar, y cuando acaba (o se salta) queda **vista** como una misión ganada y se pasa al paso siguiente (si era el último, a la portada). Puede ser una cinemática de ilustraciones con el narrador (eventos `image`) o una con el motor del juego en un mapa decorado. Las escenas no cuentan en "Misión 2 de 3".
 - Al ganar una misión se apunta en el navegador (`age-of-serrano/campanas`: los ids de mapa ganados de cada campaña) y la pantalla del final ofrece **"Siguiente misión"**; al perder, **"Reintentar"**. Las ganadas se pueden repetir desde el menú.
 - Una partida guardada en una misión de campaña recuerda cuál era: al ganarla después de cargarla, la campaña sigue igual.
 - `version` sube con cada cambio del formato, con su migración, como el de los mapas.

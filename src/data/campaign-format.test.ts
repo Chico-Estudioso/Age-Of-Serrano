@@ -62,6 +62,32 @@ describe('formato de campaña', () => {
     ).toMatch(/^Misión 1 \(roto\): /);
   });
 
+  it('una escena: un mapa con alguna cinemática, que no cuenta como misión', () => {
+    const llegada = CAMPAIGNS.ejemplo!.maps['la-llegada'];
+    const loaded = parseCampaign(
+      campaign([
+        { type: 'escena', map: 'la-llegada' },
+        { type: 'mision', map: 'valle' },
+      ]),
+      { 'la-llegada': llegada, valle },
+    );
+    expect(loaded.campaign.nodes).toEqual([
+      { type: 'escena', map: 'la-llegada' },
+      { type: 'mision', map: 'valle', aldea: false },
+    ]);
+    // Sin cinemáticas no tiene nada que enseñar; y una escena no lleva a la aldea.
+    expect(
+      problems(() => parseCampaign(campaign([{ type: 'escena', map: 'valle' }]), { valle })),
+    ).toEqual(['Escena 1 (valle): el mapa no tiene ninguna cinemática que enseñar']);
+    expect(
+      problems(() =>
+        parseCampaign(campaign([{ type: 'escena', map: 'la-llegada', aldea: true }]), {
+          'la-llegada': llegada,
+        }),
+      )[0],
+    ).toMatch(/^nodes\.0/);
+  });
+
   describe('campañas del juego', () => {
     it('todas son válidas, se llaman como su carpeta y sus mapas crean el mundo', () => {
       for (const [id, data] of Object.entries(CAMPAIGNS)) {
