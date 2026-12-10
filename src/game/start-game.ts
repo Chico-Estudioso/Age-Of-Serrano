@@ -78,6 +78,7 @@ import {
   markWon,
   missionLabel,
   saveProgress,
+  sceneMap,
   teamUrl,
   villageUrl,
 } from './campaign';
@@ -185,6 +186,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         ? { label: 'Volver al editor', url: () => editorUrl(location.href) }
         : null;
   const campaignNode = campaign?.loaded.campaign.nodes[campaign.index] ?? null;
+  // Una escena de la campaña: solo se ve su cinemática y sigue la campaña.
+  const scene = !test && campaignNode?.type === 'escena';
   if (load) {
     created = loadSavedWorld(load, rules);
     mapInfo = { id: load.mapId, name: load.name };
@@ -197,13 +200,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       briefing = { name: test.name, description: test.description, author: test.author };
     }
   } else if (campaign && campaignNode) {
-    // Misión de campaña: su mapa, con la IA que diga él.
+    // Misión de campaña: su mapa, con la IA que diga él. Una escena, sin sus
+    // triggers y con su primera cinemática al empezar.
     const parsed = campaign.loaded.maps[campaign.index]!;
-    const setup = mapToWorldOptions(parsed, 2026);
+    const setup = mapToWorldOptions(scene ? sceneMap(parsed) : parsed, 2026);
     created = createWorld(setup, rules);
     if (options.village && !campaign.test) withVillage(created, options.village);
     mapInfo = { id: campaignNode.map, name: parsed.name };
-    if (setup.mission) {
+    if (setup.mission && !scene) {
       briefing = {
         campaign: `${campaign.loaded.campaign.name} · ${missionLabel(campaign.loaded.campaign, campaign.index)}`,
         name: parsed.name,
@@ -558,7 +562,12 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
             const index = outcome === 'victoria' ? campaign.index + 1 : campaign.index;
             const more = index < campaign.loaded.campaign.nodes.length;
             // Una misión con "Aldea al ganarla": antes de la siguiente, la aldea.
-            if (outcome === 'victoria' && campaignNode?.aldea && options.villageAllowed) {
+            if (
+              outcome === 'victoria' &&
+              campaignNode?.type === 'mision' &&
+              campaignNode.aldea &&
+              options.villageAllowed
+            ) {
               return {
                 label: 'Ir a la aldea',
                 run: () =>
@@ -575,6 +584,22 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       : {}),
   });
   let outcomeShown = false;
+  let sceneDone = false;
+  /** Al acabar una escena: queda vista y se va al paso siguiente (o, si era el último, se sale). */
+  const leaveScene = (): void => {
+    if (!campaign || !campaignNode) return;
+    const id = campaign.loaded.campaign.id;
+    saveProgress(browserStorage(), markWon(loadProgress(browserStorage()), id, campaignNode.map));
+    host.dataset.escena = 'vista';
+    const index = campaign.index + 1;
+    location.assign(
+      index < campaign.loaded.campaign.nodes.length
+        ? campaignUrl(location.href, { campaign: id, index })
+        : back
+          ? back.url()
+          : campaignUrl(location.href, null),
+    );
+  };
   // Misión: avisos al cumplir un objetivo y, en una partida nueva, su pantalla al empezar.
   const notice = new Notice(messages.center);
   let noticed = session.world.mission?.done.length ?? 0;
@@ -622,6 +647,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     if ('image' in p) return media(portraitImageUrl(p.image));
     return spritePortrait(p.unit, teamColor[p.team] ?? '#ffffff');
   };
+  // En una escena, negro mientras no se ve su cinemática: antes de que empiece
+  // y al acabar, mientras se va al paso siguiente (no se ve la partida).
+  const curtain = scene ? document.createElement('div') : null;
+  if (curtain) {
+    curtain.className = 'scene-curtain';
+    byIdOrThrow('menu').append(curtain);
+    host.dataset.escena = 'viendo';
+  }
   // Cinemáticas: con la partida parada; sus actores van en la capa de las unidades.
   const cinematicActors = new CinematicActors(objects, sheets, spriteOf, teamColor, requestSheet);
   /** Las tropas que hacen los actores de la cinemática de ahora: no se dibujan mientras dura. */
@@ -649,6 +682,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       offstage = playing ? new Set(standIns(playing, session.world.units).values()) : undefined;
       host.dataset.offstage = String(offstage?.size ?? 0);
       document.body.classList.toggle('in-cinematic', playing !== null);
+      if (curtain) curtain.hidden = playing !== null;
       // La niebla se quita al empezar y vuelve al acabar.
       refreshFog();
     },
@@ -854,6 +888,11 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       if (c) cinematics.play(c);
     }
     playedSeen = played.length;
+    // La escena se ha visto (o saltado): queda vista y sigue la campaña.
+    if (scene && !sceneDone && !cinematics.active && played.length > 0) {
+      sceneDone = true;
+      leaveScene();
+    }
     controller.update(ticker.deltaMS);
     const seer = cinematics.playing ? undefined : viewer;
     units.sync(session.world, alpha, seer, controller.selection, ticker.deltaMS, offstage);
@@ -931,7 +970,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       objectivesSeen = new Set(lines.map((o) => o.id));
       // El final, después de la cinemática que lo cuente (si la hay).
       const result =
-        outcomeShown || cinematics.active ? null : outcomeFor(session.world, rules, viewer);
+        outcomeShown || cinematics.active || scene
+          ? null
+          : outcomeFor(session.world, rules, viewer);
       if (result) {
         outcomeShown = true;
         host.dataset.outcome = result;

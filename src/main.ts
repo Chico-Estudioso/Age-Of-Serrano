@@ -16,6 +16,7 @@ import {
   gameCampaigns,
   loadProgress,
   nodeStates,
+  startLabel,
   villageUrl,
   wantsVillage,
 } from './game/campaign';
@@ -123,7 +124,7 @@ const campaignChoice = campaignFrom(location.search);
 if (campaignChoice && !wanted && !testMap) {
   campaign = campaignOf(campaignChoice);
   if (campaign) {
-    start.textContent = `Toca para empezar la misión ${campaignChoice.index + 1}`;
+    start.textContent = startLabel(campaign.loaded.campaign, campaign.index);
   } else {
     say('Esa misión de campaña no existe.');
     history.replaceState(null, '', campaignUrl(location.href, null));
@@ -185,9 +186,15 @@ function begin(pick: () => string | null, test: MapFile | null = null): void {
     try {
       if (id) load = await (await saves).get(id);
       if (id && !load) throw new Error('ya no está guardada');
-      // Una misión de campaña nueva lleva lo que da la aldea.
+      // Una misión de campaña nueva lleva lo que da la aldea (una escena no se juega).
       const village =
-        !load && !test && campaign && !campaign.test ? await villageForMission() : null;
+        !load &&
+        !test &&
+        campaign &&
+        !campaign.test &&
+        campaign.loaded.campaign.nodes[campaign.index]?.type !== 'escena'
+          ? await villageForMission()
+          : null;
       body.classList.add('started');
       await startGame(byId('game'), {
         saves,
@@ -288,7 +295,11 @@ byId('campaign-open').addEventListener('click', () => {
       name: c.name,
       description: c.description,
       author: c.author,
-      missions: nodeStates(c, progress).map((state, k) => ({ name: maps[k]!.name, state })),
+      missions: nodeStates(c, progress).map((state, k) => ({
+        name: maps[k]!.name,
+        state,
+        scene: c.nodes[k]!.type === 'escena',
+      })),
     })),
   );
 });

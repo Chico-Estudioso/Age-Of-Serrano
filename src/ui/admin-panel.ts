@@ -858,7 +858,9 @@ export class AdminPanel {
       for (const id of draft.missions) {
         const entry = this.library.find((m) => m.id === id);
         const text = entry
-          ? `${entry.name}${draft.village.includes(id) ? ' (lleva a la aldea)' : ''}`
+          ? draft.scenes.includes(id)
+            ? `${entry.name} (escena)`
+            : `${entry.name}${draft.village.includes(id) ? ' (lleva a la aldea)' : ''}`
           : 'Un mapa que ya no está';
         const item = el('li', entry ? undefined : 'admin-problem', text);
         if (entry && entry.problems.length > 0) item.append(' ', chip('con problemas', 'warn'));

@@ -1,5 +1,7 @@
 import { type Campaign, type LoadedCampaign, parseCampaign } from '../data/campaign-format';
 import { CAMPAIGNS } from '../data/campaigns';
+import type { MapFile } from '../data/map-format';
+import { previewMap } from './editor-test';
 
 /** Qué misión de qué campaña se juega (`?campana=<id>&mision=<n>`, n desde 1). */
 export interface CampaignChoice {
@@ -121,7 +123,10 @@ export function markWon(
   return won.includes(map) ? progress : { ...progress, [campaign]: [...won, map] };
 }
 
-/** Cómo está cada misión: ganada, abierta (la primera o tras ganar la anterior) o cerrada. */
+/**
+ * Cómo está cada paso: ganado (una escena, vista), abierto (el primero o tras
+ * ganar o ver el anterior) o cerrado.
+ */
 export type NodeState = 'ganada' | 'abierta' | 'cerrada';
 
 export function nodeStates(campaign: Campaign, progress: CampaignProgress): NodeState[] {
@@ -133,9 +138,30 @@ export function nodeStates(campaign: Campaign, progress: CampaignProgress): Node
   });
 }
 
-/** "Misión 2 de 3", para la pantalla de la misión y el botón de empezar. */
+/** Cuántas misiones hay hasta el paso `index` (incluido), sin contar las escenas. */
+function missionsUpTo(campaign: Campaign, index: number): number {
+  return campaign.nodes.slice(0, index + 1).filter((n) => n.type === 'mision').length;
+}
+
+/** "Misión 2 de 3" (las escenas no cuentan), para la pantalla de la misión. */
 export function missionLabel(campaign: Campaign, index: number): string {
-  return `Misión ${index + 1} de ${campaign.nodes.length}`;
+  return `Misión ${missionsUpTo(campaign, index)} de ${missionsUpTo(campaign, campaign.nodes.length - 1)}`;
+}
+
+/** Lo que dice el botón de la portada para empezar ese paso. */
+export function startLabel(campaign: Campaign, index: number): string {
+  return campaign.nodes[index]?.type === 'escena'
+    ? 'Toca para ver la escena'
+    : `Toca para empezar la misión ${missionsUpTo(campaign, index)}`;
+}
+
+/**
+ * El mapa de una escena tal como se ve: sin sus triggers (nada de la misión
+ * salta) y con uno que pone su primera cinemática al empezar.
+ */
+export function sceneMap(map: MapFile): MapFile {
+  const first = map.cinematics[0];
+  return first ? previewMap({ ...map, triggers: [] }, first.id) : map;
 }
 
 /** Una campaña del juego ya comprobada, o null si no hay ninguna con ese id. */

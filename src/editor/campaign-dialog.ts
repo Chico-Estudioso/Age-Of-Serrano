@@ -11,6 +11,7 @@ import {
   moveMission,
   removeDraft,
   removeMission,
+  setScene,
   setVillage,
   saveDrafts,
   setMissions,
@@ -49,10 +50,12 @@ export interface CampaignDeps {
 /** Dónde se recuerda la campaña con la que se trabaja. */
 const SELECTED_KEY = 'age-of-serrano/editor-campana-elegida';
 
-/** Lo que se enseña de cada misión: su tamaño, sus objetivos y el principio de su texto. */
+/** Lo que se enseña de cada misión: su tamaño, sus objetivos, sus cinemáticas y el principio de su texto. */
 interface MissionDetail {
   size: string;
   objectives: number;
+  /** El nombre de su primera cinemática (la que enseña si es una escena), o null. */
+  cinematic: string | null;
   description: string;
 }
 
@@ -60,11 +63,17 @@ interface MissionDetail {
 function detailOf(info: MapInfo, raw: unknown): MissionDetail {
   const map = (typeof raw === 'object' && raw !== null ? raw : {}) as {
     objectives?: unknown;
+    cinematics?: unknown;
     description?: unknown;
   };
+  const first: unknown = Array.isArray(map.cinematics) ? map.cinematics[0] : undefined;
+  const firstName =
+    typeof first === 'object' && first !== null ? (first as { name?: unknown }).name : undefined;
   return {
     size: `${info.width} x ${info.height}`,
     objectives: Array.isArray(map.objectives) ? map.objectives.length : 0,
+    cinematic:
+      first === undefined ? null : typeof firstName === 'string' ? firstName : 'sin nombre',
     description: typeof map.description === 'string' ? map.description.trim() : '',
   };
 }
@@ -224,6 +233,7 @@ export class CampaignDialog {
     for (const text of [
       'Cada misión es un mapa del editor: su terreno, sus jugadores y, en "Jugadores y misión", sus objetivos (sin objetivos no es una misión), su texto de presentación y, si quieres, triggers, diálogos y cinemáticas.',
       'Aquí, crea la campaña y ponle nombre. Después mete las misiones en orden: la que tienes abierta, una nueva en blanco o cualquier mapa guardado.',
+      'Entre misiones, si quieres, escenas: pasos que no se juegan, solo se ve la primera cinemática de su mapa (ilustraciones con narrador o el mapa decorado). "+ Escena nueva" o la casilla "Escena".',
       'Ábrelas con "Editar" para cambiarlas (guarda con Ctrl+S) y vuelve aquí con Archivo → Campañas….',
       'Pruébala con "▶ Jugar la campaña". Cuando esté, "Exportar paquete (ZIP)" la lleva a otro navegador o al juego (docs/EDITOR.md, "Meter una campaña en el juego").',
     ]) {
@@ -330,7 +340,9 @@ export class CampaignDialog {
       const info = this.saved.find((m) => m.id === mapId);
       const name = info?.name ?? '(mapa borrado)';
       const detail = this.details.get(mapId);
+      const isScene = draft.scenes.includes(mapId);
       const item = element('li', 'editor-campaign-mission');
+      if (isScene) item.classList.add('editor-campaign-scene');
       const number = element('span', 'editor-campaign-number');
       number.textContent = String(index + 1);
       const text = element('div', 'editor-campaign-mission-text');
@@ -340,6 +352,12 @@ export class CampaignDialog {
       if (!info) {
         small.textContent = 'Ya no está guardado: quítalo de la lista.';
         small.classList.add('editor-campaign-bad');
+      } else if (detail && isScene) {
+        // Una escena no se juega: enseña su primera cinemática y sigue la campaña.
+        small.textContent = detail.cinematic
+          ? `Escena: se ve «${detail.cinematic}» y sigue la campaña`
+          : 'Escena sin cinemáticas: hazle una en "Jugadores y misión"';
+        small.classList.toggle('editor-campaign-bad', !detail.cinematic);
       } else if (detail) {
         const goals =
           detail.objectives === 0
@@ -349,6 +367,17 @@ export class CampaignDialog {
         small.classList.toggle('editor-campaign-bad', detail.objectives === 0);
       }
       text.append(strong, small);
+      // Una escena: entre misiones, solo su cinemática (un libro de ilustraciones o el mapa decorado).
+      const sceneBox = element('label', 'editor-campaign-village');
+      const sceneCheck = document.createElement('input');
+      sceneCheck.type = 'checkbox';
+      sceneCheck.checked = isScene;
+      sceneCheck.addEventListener('change', () =>
+        this.change(setScene(this.drafts, draft.id, mapId, sceneCheck.checked)),
+      );
+      sceneBox.append(sceneCheck, ' Escena');
+      sceneBox.title =
+        'No se juega: se ve su primera cinemática (ilustraciones con narrador o el mapa decorado) y sigue la campaña';
       // Al ganarla, a la aldea (con la sesión iniciada) antes de la siguiente.
       const villageBox = element('label', 'editor-campaign-village');
       const check = document.createElement('input');
@@ -359,7 +388,7 @@ export class CampaignDialog {
       );
       villageBox.append(check, ' Aldea al ganarla');
       villageBox.title = 'Al ganarla, quien tenga la sesión iniciada pasa por su aldea';
-      if (detail?.description) {
+      if (detail?.description && !isScene) {
         const brief = element('em');
         brief.textContent =
           detail.description.length > MAX_DESCRIPTION
@@ -367,7 +396,10 @@ export class CampaignDialog {
             : detail.description;
         text.append(brief);
       }
-      text.append(villageBox);
+      villageBox.hidden = isScene;
+      const flags = element('div', 'editor-campaign-flags');
+      flags.append(sceneBox, villageBox);
+      text.append(flags);
       const missions = (change: (m: string[]) => string[]) =>
         this.change(setMissions(this.drafts, draft.id, change));
       const up = button('↑');
@@ -411,6 +443,10 @@ export class CampaignDialog {
     const fresh = button('+ Misión nueva');
     fresh.title = 'Una misión nueva que se añade al final y se abre para hacerla';
     fresh.addEventListener('click', () => void this.createMission(draft));
+    const freshScene = button('+ Escena nueva');
+    freshScene.title =
+      'Una escena nueva (una cinemática entre misiones) que se añade al final y se abre para hacerla';
+    freshScene.addEventListener('click', () => void this.createMission(draft, true));
     const saved = element('div', 'editor-campaign-add-saved');
     const pick = element('select');
     pick.setAttribute('aria-label', 'Mapa guardado');
@@ -428,7 +464,7 @@ export class CampaignDialog {
       if (pick.value) void this.addToCampaign(draft, pick.value);
     });
     saved.append(pick, addButton);
-    add.append(current, fresh, saved);
+    add.append(current, fresh, freshScene, saved);
     parts.push(add);
     return parts;
   }
@@ -470,13 +506,18 @@ export class CampaignDialog {
     );
   }
 
-  /** Una misión nueva en blanco: se guarda, se añade al final y se abre para hacerla. */
-  private async createMission(draft: CampaignDraft): Promise<void> {
-    const id = await this.deps.create(`Misión ${draft.missions.length + 1}`);
+  /**
+   * Una misión (o una escena) nueva en blanco: se guarda, se añade al final y
+   * se abre para hacerla.
+   */
+  private async createMission(draft: CampaignDraft, scene = false): Promise<void> {
+    const n = draft.missions.length + 1;
+    const id = await this.deps.create(scene ? `Escena ${n}` : `Misión ${n}`);
     if (!id) return;
     this.dialog.close();
     this.drafts = loadDrafts(this.deps.storage);
-    const next = setMissions(this.drafts, draft.id, (m) => addMission(m, id));
+    const added = setMissions(this.drafts, draft.id, (m) => addMission(m, id));
+    const next = scene ? setScene(added, draft.id, id, true) : added;
     try {
       saveDrafts(this.deps.storage, next);
     } catch {

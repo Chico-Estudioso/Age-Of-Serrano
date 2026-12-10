@@ -502,6 +502,7 @@ export async function startEditor(
             name: active.name,
             index: mapId ? active.missions.indexOf(mapId) : -1,
             count: active.missions.length,
+            scene: mapId !== null && active.scenes.includes(mapId),
           }
         : null,
     );
@@ -1696,7 +1697,9 @@ function buildUi(
       catalog.refreshLegend();
     },
     /** La campaña con la que se trabaja y qué misión es la abierta (-1: no es de ella). */
-    showCampaign(campaign: { name: string; index: number; count: number } | null): void {
+    showCampaign(
+      campaign: { name: string; index: number; count: number; scene?: boolean } | null,
+    ): void {
       if (!campaign) {
         campaignButton.textContent = 'Elegir campaña';
         missionLabel.textContent = '';
@@ -1707,7 +1710,7 @@ function buildUi(
       campaignButton.textContent = `Campaña: ${campaign.name}`;
       missionLabel.textContent =
         campaign.index >= 0
-          ? `Misión ${campaign.index + 1} de ${campaign.count}`
+          ? `${campaign.scene ? 'Escena' : 'Misión'} ${campaign.index + 1} de ${campaign.count}`
           : campaign.count > 0
             ? 'Esta no es de la campaña'
             : 'Sin misiones';

@@ -3,8 +3,8 @@ import { MapError, type MapFile } from '../data/map-format';
 import { fileSlug } from './map-store';
 
 /**
- * Una campaña a medio hacer en el editor: su nombre y sus misiones en orden,
- * que son mapas guardados en el navegador (por su id del editor).
+ * Una campaña a medio hacer en el editor: su nombre y sus misiones (y escenas)
+ * en orden, que son mapas guardados en el navegador (por su id del editor).
  */
 export interface CampaignDraft {
   /** Clave de la campaña en el editor (la del juego sale de su nombre al montarla). */
@@ -16,6 +16,8 @@ export interface CampaignDraft {
   missions: string[];
   /** Las misiones (por su id) que llevan a la aldea al ganarlas. */
   village: string[];
+  /** Los pasos (por su id) que son escenas: solo se ve su primera cinemática. */
+  scenes: string[];
 }
 
 /** Dónde guarda el editor las campañas (localStorage: son pocas y pequeñas). */
@@ -47,6 +49,9 @@ export function parseDrafts(text: string | null): CampaignDraft[] {
         missions: d.missions.filter((m): m is string => typeof m === 'string'),
         village: Array.isArray(d.village)
           ? d.village.filter((m): m is string => typeof m === 'string')
+          : [],
+        scenes: Array.isArray(d.scenes)
+          ? d.scenes.filter((m): m is string => typeof m === 'string')
           : [],
       },
     ];
@@ -94,6 +99,7 @@ export function addDraft(
     author: '',
     missions: [],
     village: [],
+    scenes: [],
   };
   return { drafts: [...drafts, draft], draft };
 }
@@ -134,6 +140,23 @@ export function setVillage(
   });
 }
 
+/**
+ * Hace de un paso una escena (solo se ve su primera cinemática, sin jugarlo)
+ * o lo vuelve misión.
+ */
+export function setScene(
+  drafts: readonly CampaignDraft[],
+  id: string,
+  mapId: string,
+  on: boolean,
+): CampaignDraft[] {
+  return drafts.map((d) => {
+    if (d.id !== id) return d;
+    const scenes = d.scenes.filter((m) => m !== mapId);
+    return { ...d, scenes: on ? [...scenes, mapId] : scenes };
+  });
+}
+
 /** Añade un mapa al final (si ya está, no: cada mapa va una vez). */
 export function addMission(missions: string[], mapId: string): string[] {
   return missions.includes(mapId) ? missions : [...missions, mapId];
@@ -158,6 +181,8 @@ export interface DraftMap {
   map: unknown;
   /** Al ganarla, a la aldea. */
   aldea?: boolean;
+  /** Es una escena: solo se ve su primera cinemática. */
+  escena?: boolean;
 }
 
 /**
@@ -176,6 +201,7 @@ export function buildCampaign(
     const id = uniqueId(m.name, ids, 'mision');
     ids.add(id);
     byId[id] = m.map;
+    if (m.escena) return { type: 'escena', map: id };
     return { type: 'mision', map: id, ...(m.aldea ? { aldea: true } : {}) };
   });
   return {
@@ -217,7 +243,12 @@ export async function assembleCampaign(
   for (const id of draft.missions) {
     const saved = await get(id);
     if (!saved) return { kind: 'missing', mapId: id };
-    maps.push({ name: saved.name, map: saved.map, aldea: draft.village.includes(id) });
+    maps.push({
+      name: saved.name,
+      map: saved.map,
+      aldea: draft.village.includes(id),
+      escena: draft.scenes.includes(id),
+    });
   }
   const built = buildCampaign(draft, maps);
   try {

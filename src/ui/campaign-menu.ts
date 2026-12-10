@@ -6,8 +6,8 @@ export interface CampaignView {
   name: string;
   description: string;
   author: string;
-  /** Sus misiones en orden, con el nombre de su mapa y cómo están. */
-  missions: { name: string; state: NodeState }[];
+  /** Sus pasos en orden (misiones y escenas), con el nombre de su mapa y cómo están. */
+  missions: { name: string; state: NodeState; scene?: boolean }[];
 }
 
 const STATE_TEXT: Record<NodeState, string> = {
@@ -16,10 +16,17 @@ const STATE_TEXT: Record<NodeState, string> = {
   cerrada: 'Gana la anterior para jugarla',
 };
 
+/** Lo mismo de una escena (una cinemática entre misiones, que no se gana: se ve). */
+const SCENE_TEXT: Record<NodeState, string> = {
+  ganada: '✓ Vista',
+  abierta: 'Escena por ver',
+  cerrada: 'Termina la anterior para verla',
+};
+
 /**
- * Menú de campaña de la portada: cada campaña con sus misiones en orden. Se
- * juega la primera o cualquiera cuya anterior esté ganada; las ganadas se
- * pueden repetir.
+ * Menú de campaña de la portada: cada campaña con sus misiones (y escenas) en
+ * orden. Se juega la primera o cualquiera cuya anterior esté ganada (o vista);
+ * las ganadas se pueden repetir.
  */
 export class CampaignMenu {
   private readonly dialog: HTMLDialogElement;
@@ -71,13 +78,22 @@ export class CampaignMenu {
     view.missions.forEach((mission, index) => {
       const item = element('li', 'campaign-mission');
       item.dataset.state = mission.state;
+      if (mission.scene) item.dataset.scene = '';
       const text = element('span', 'campaign-mission-text');
       const name = element('strong');
       name.textContent = `${index + 1}. ${mission.name}`;
       const state = element('span');
-      state.textContent = STATE_TEXT[mission.state];
+      state.textContent = (mission.scene ? SCENE_TEXT : STATE_TEXT)[mission.state];
       text.append(name, state);
-      const play = button(mission.state === 'ganada' ? 'Repetir' : 'Jugar');
+      const play = button(
+        mission.scene
+          ? mission.state === 'ganada'
+            ? 'Ver otra vez'
+            : 'Ver'
+          : mission.state === 'ganada'
+            ? 'Repetir'
+            : 'Jugar',
+      );
       play.disabled = mission.state === 'cerrada';
       play.setAttribute('aria-label', `${play.textContent}: ${mission.name}`);
       play.addEventListener('click', () => {

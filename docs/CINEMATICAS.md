@@ -127,7 +127,7 @@ Para contar algo que no pasa en el mapa (lo que ocurrió años atrás, un viaje 
 
 Las ilustraciones van en el **paquete** de la misión y de la campaña y en la copia de seguridad, como las voces. Al meter la campaña en el juego van a `public/ilustraciones/`. Una ilustración que no sea tuya tiene que ir apuntada en `CREDITS.md` con su autor y su licencia.
 
-En la campaña, una cinemática así irá **entre dos misiones** con el paso **Escena** (fase 5b del panel; aún no está).
+En la campaña, una cinemática así va **entre dos misiones** con una **escena** (abajo, [Entre misiones](#entre-misiones-escenas)).
 
 ## Paso 4: oírla y verla
 
@@ -153,6 +153,16 @@ Deja marcado **"Solo una vez"** para que no se repita. Pruébalo todo con **"▶
 ## En una campaña
 
 Cada misión lleva sus cinemáticas en su propio mapa: la de presentación, con "Al empezar", y la del final, con "Al acabar la partida" → Victoria. Al ganar, "Siguiente misión" pasa a la próxima, que empieza con la suya. Ver [Campañas](EDITOR.md#campañas).
+
+### Entre misiones: escenas
+
+Lo que no es de ninguna misión (un prólogo, "pasaron diez años", un viaje, el final de la campaña) va en una **escena**: un paso de la campaña que **no se juega**, solo se ve.
+
+1. En **Archivo → Campañas…**, **+ Escena nueva** (o marca **Escena** en un mapa que ya esté en la lista). Se abre su mapa.
+2. En **Jugadores y misión → Cinemáticas**, **Añadir cinemática** y hazla: **como un libro** (ilustraciones con el narrador y la música, [arriba](#como-un-libro-ilustraciones-con-narrador)) o **con el motor del juego**, en el mapa decorado para la ocasión (actores, cámara, diálogos). La escena enseña la **primera** cinemática del mapa; no hace falta ningún trigger (los del mapa no cuentan en una escena).
+3. Ponla en su sitio con ↑ y ↓ y pruébala con **▶ Desde aquí**.
+
+En el juego, la portada dice **"Toca para ver la escena"**; se ve la cinemática (con negro antes y después, sin la partida detrás) y, al acabar o al saltarla, pasa sola al paso siguiente. En el menú de campaña sale como **"Escena por ver"** y luego **"✓ Vista"**, y se puede **ver otra vez**. Las escenas no cuentan en "Misión 2 de 3".
 
 ## Las voces
 

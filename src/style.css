@@ -903,6 +903,18 @@ body.started .offline-ready {
 }
 
 /* Cinemáticas: franjas negras arriba y abajo, fundido y subtítulos; tapa la partida. */
+/* Una escena de la campaña: negro mientras no se ve su cinemática. */
+.scene-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: #000;
+}
+
+.scene-curtain[hidden] {
+  display: none;
+}
+
 .cinematic {
   position: fixed;
   inset: 0;
@@ -2133,6 +2145,21 @@ body.in-cinematic .top-messages {
   margin-top: 2px;
   font-size: 0.85rem;
   cursor: pointer;
+}
+
+.editor-campaign-village[hidden] {
+  display: none;
+}
+
+.editor-campaign-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+/* Una escena entre misiones: su número en otro tono. */
+.editor-campaign-scene .editor-campaign-number {
+  background: radial-gradient(circle at 35% 35%, #d9c8f5, #8a6cc0 55%, #3a2a5c);
 }
 
 .editor-campaign-mission-buttons {

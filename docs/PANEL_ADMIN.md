@@ -1,6 +1,6 @@
 # El panel de administrador
 
-**Estado:** pedido por el autor el 2026-12-10: un sitio para gestionarlo todo (niveles, importar y exportar mapas, cinemáticas, audios) con mejores pantallas; en el audio, que se pueda pausar al grabar, elegir el micrófono y regular después el volumen, y música de fondo con el volumen por tramos, quizá con una línea de tiempo de eventos. Fases 1 a 4 y 5a hechas; la 5b, abajo. El autor decidió lo de la sección 6 el mismo día.
+**Estado:** pedido por el autor el 2026-12-10: un sitio para gestionarlo todo (niveles, importar y exportar mapas, cinemáticas, audios) con mejores pantallas; en el audio, que se pueda pausar al grabar, elegir el micrófono y regular después el volumen, y música de fondo con el volumen por tramos, quizá con una línea de tiempo de eventos. Las cinco fases, hechas. El autor decidió lo de la sección 6 el mismo día.
 
 ## 1. Para qué
 
@@ -38,7 +38,7 @@ Lo mismo que el editor: los mapas en IndexedDB (`age-of-serrano-mapas`), las voc
 4. **Línea de tiempo de eventos** (hecho; cómo se usa en [EDITOR.md](EDITOR.md#línea-de-tiempo)): la de las cinemáticas, con pistas de audio: cada voz con su forma de onda (y aviso si se corta), la música con su curva de volumen (sus puntos se arrastran y con doble clic se pone uno), reproducir con sonido desde cualquier punto, acercar y alejar. Lo que suena sale de las mismas cuentas que la partida (`trackAt` en `src/game/cinematic.ts`).
 5. **Cinemáticas sin nivel**: cinemáticas sueltas que la campaña pone entre misiones, como la de los años, de las dos clases (sección 6), en dos partes:
    - **5a** (hecho; cómo se usa en [CINEMATICAS.md](CINEMATICAS.md#como-un-libro-ilustraciones-con-narrador)): el evento **Ilustración** en la línea de tiempo: una imagen a pantalla completa con su fundido y un movimiento lento (acercar, alejar o desplazarse), que se funde con la siguiente. Con las líneas del narrador y la música sale la cinemática «como un libro», y sirve también dentro de las misiones. Las imágenes se suben en el editor y se guardan en JPEG de hasta 1920 × 1080; van en los paquetes, en la copia y, al meter la campaña en el juego, a `public/ilustraciones/`.
-   - **5b**: el paso **Escena** en la campaña: entre dos misiones, un mapa decorado pone su cinemática (de ilustraciones o con el motor del juego) y la campaña sigue con la siguiente misión. Se hace y se prueba en el editor de campaña y en el panel.
+   - **5b** (hecho; cómo se usa en [CINEMATICAS.md](CINEMATICAS.md#entre-misiones-escenas)): el paso **Escena** en la campaña: entre dos misiones, un mapa pone su primera cinemática (de ilustraciones o con el motor del juego, en el mapa decorado), sin jugarlo, y la campaña sigue con el paso siguiente. Se hace con **+ Escena nueva** (o la casilla **Escena**) en el editor de campaña y se prueba con **▶ Desde aquí**; en el panel, la campaña dice qué pasos son escenas.
 
 ## 6. Lo que decidió el autor (2026-12-10)
 

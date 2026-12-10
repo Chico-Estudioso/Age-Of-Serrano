@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CAMPAIGN_FORMAT, CAMPAIGN_VERSION, type Campaign } from '../data/campaign-format';
+import { CAMPAIGNS } from '../data/campaigns';
+import { parseMap } from '../data/map-format';
 import {
   campaignFrom,
   campaignUrl,
@@ -10,6 +12,8 @@ import {
   parseProgress,
   PROGRESS_KEY,
   saveProgress,
+  sceneMap,
+  startLabel,
   teamUrl,
   villageUrl,
   wantsVillage,
@@ -112,5 +116,49 @@ describe('campaña: progreso', () => {
 
   it('dice qué misión es de cuántas', () => {
     expect(missionLabel(campaign, 1)).toBe('Misión 2 de 3');
+    expect(startLabel(campaign, 1)).toBe('Toca para empezar la misión 2');
+  });
+});
+
+describe('escenas entre misiones', () => {
+  const withScenes: Campaign = {
+    ...campaign,
+    nodes: [
+      { type: 'escena', map: 'prologo' },
+      { type: 'mision', map: 'uno', aldea: false },
+      { type: 'escena', map: 'anos-despues' },
+      { type: 'mision', map: 'dos', aldea: false },
+    ],
+  };
+
+  it('no cuentan como misiones, y su botón dice que se ven', () => {
+    expect(missionLabel(withScenes, 1)).toBe('Misión 1 de 2');
+    expect(missionLabel(withScenes, 3)).toBe('Misión 2 de 2');
+    expect(startLabel(withScenes, 0)).toBe('Toca para ver la escena');
+    expect(startLabel(withScenes, 3)).toBe('Toca para empezar la misión 2');
+  });
+
+  it('vista, abre lo siguiente como una misión ganada', () => {
+    expect(nodeStates(withScenes, {})).toEqual(['abierta', 'cerrada', 'cerrada', 'cerrada']);
+    const seen = markWon(markWon({}, 'prueba', 'prologo'), 'prueba', 'uno');
+    expect(nodeStates(withScenes, seen)).toEqual(['ganada', 'ganada', 'abierta', 'cerrada']);
+  });
+
+  it('su mapa, sin sus triggers y con su primera cinemática al empezar', () => {
+    const map = parseMap(CAMPAIGNS.ejemplo!.maps['la-llegada']);
+    expect(map.triggers.length).toBeGreaterThan(1);
+    const scene = sceneMap(map);
+    expect(scene.triggers).toEqual([
+      expect.objectContaining({
+        once: true,
+        event: { type: 'start' },
+        conditions: [],
+        actions: [{ type: 'cinematic', cinematic: map.cinematics[0]!.id }],
+      }),
+    ]);
+    expect(scene.cinematics).toBe(map.cinematics);
+    // Sin cinemáticas (no pasa: la campaña no lo deja), tal cual.
+    const bare = { ...map, cinematics: [] };
+    expect(sceneMap(bare)).toBe(bare);
   });
 });

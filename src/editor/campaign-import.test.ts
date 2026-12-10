@@ -19,19 +19,20 @@ describe('importar una campaña', () => {
           name: 'La saga',
           description: 'Prólogo',
           author: 'Mauro',
-          nodes: [{ map: 'uno' }, { map: 'dos', aldea: true }],
+          nodes: [{ map: 'uno' }, { map: 'dos', aldea: true }, { type: 'escena', map: 'tres' }],
         },
-        maps: { uno: map('Uno'), dos: map('Dos') },
+        maps: { uno: map('Uno'), dos: map('Dos'), tres: map('Tres') },
         media: [{ name: 'voces/uno-01.m4a', data: m4a }],
       },
       { maps, media, drafts: [], now: () => 1000 + n++, random: () => 0.5 },
     );
     expect(saved.draft).toMatchObject({ name: 'La saga', author: 'Mauro', description: 'Prólogo' });
-    expect(saved.draft.missions).toHaveLength(2);
+    expect(saved.draft.missions).toHaveLength(3);
     expect(saved.draft.village).toEqual([saved.draft.missions[1]]);
+    expect(saved.draft.scenes).toEqual([saved.draft.missions[2]]);
     expect(saved.drafts).toEqual([saved.draft]);
     expect(saved.withoutMedia).toBe(false);
-    expect((await maps.list()).map((m) => m.name).sort()).toEqual(['Dos', 'Uno']);
+    expect((await maps.list()).map((m) => m.name).sort()).toEqual(['Dos', 'Tres', 'Uno']);
     expect(await media.list()).toEqual(['voces/uno-01.m4a']);
   });
 
@@ -43,6 +44,7 @@ describe('importar una campaña', () => {
       author: '',
       missions: ['a', 'b'],
       village: [],
+      scenes: [],
     };
     const stored: Record<string, unknown> = { a: map('A'), b: map('B') };
     const get = async (id: string) =>

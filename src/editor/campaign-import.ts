@@ -21,15 +21,17 @@ export async function saveCampaignPackage(
   },
 ): Promise<{ drafts: CampaignDraft[]; draft: CampaignDraft; withoutMedia: boolean }> {
   const campaign = pack.campaign as Partial<CampaignDraft> & {
-    nodes: { map: string; aldea?: boolean }[];
+    nodes: { type?: string; map: string; aldea?: boolean }[];
   };
   const missions: string[] = [];
   const village: string[] = [];
+  const scenes: string[] = [];
   for (const node of campaign.nodes) {
     const id = newMapId(deps.now(), deps.random());
     await deps.maps.put(id, readMap(pack.maps[node.map]), deps.now());
     missions.push(id);
     if (node.aldea) village.push(id);
+    if (node.type === 'escena') scenes.push(id);
   }
   for (const entry of pack.media) {
     await deps.media?.put(
@@ -42,7 +44,7 @@ export async function saveCampaignPackage(
   const drafts = updateDraft(added.drafts, added.draft.id, {
     description: String(campaign.description ?? ''),
     author: String(campaign.author ?? ''),
-  }).map((d) => (d.id === added.draft.id ? { ...d, missions, village } : d));
+  }).map((d) => (d.id === added.draft.id ? { ...d, missions, village, scenes } : d));
   const draft = drafts.find((d) => d.id === added.draft.id)!;
   return { drafts, draft, withoutMedia: pack.media.length > 0 && !deps.media };
 }
