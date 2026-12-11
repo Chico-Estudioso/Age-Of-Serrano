@@ -170,6 +170,19 @@ export class Sketch {
     this.buildings.push({ owner, kind, x, y });
   }
 
+  /** Un muelle: en el agua y pegado a la orilla (como en el juego). */
+  dock(owner: number, x: number, y: number): void {
+    const [w, h] = this.size('muelle');
+    if (!this.free(x, y, w, h, 'sp')) throw new Error(`No cabe el muelle en ${x},${y}`);
+    const land = (i: number, j: number) => this.inside(i, j) && WALKABLE.includes(this.at(i, j));
+    let shore = false;
+    for (let i = x; i < x + w; i++) shore ||= land(i, y - 1) || land(i, y + h);
+    for (let j = y; j < y + h; j++) shore ||= land(x - 1, j) || land(x + w, j);
+    if (!shore) throw new Error(`El muelle de ${x},${y} no está junto a la orilla`);
+    this.take(x, y, w, h, 'muelle');
+    this.buildings.push({ owner, kind: 'muelle', x, y });
+  }
+
   /** Un recurso; con `strict: false`, si no cabe se deja (para los bosques). */
   node(kind: string, x: number, y: number, options: { amount?: number; strict?: boolean } = {}) {
     const [w, h] = this.size(kind);
