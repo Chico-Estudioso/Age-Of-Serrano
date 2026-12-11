@@ -59,6 +59,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'galera',
       'gansito',
       'gominolo',
+      'gran-lanzallamas',
       'granero',
       'granja',
       'habitacion',

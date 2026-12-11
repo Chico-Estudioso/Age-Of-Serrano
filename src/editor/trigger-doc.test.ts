@@ -87,6 +87,8 @@ describe('triggers del editor', () => {
       'changeOwner',
       'terrain',
       'building',
+      'burn',
+      'resources',
       'victory',
       'defeat',
     ] as const;
@@ -243,6 +245,37 @@ describe('triggers del editor', () => {
     // Sin regiones no hay dónde.
     expect(newAction({ ...map, regions: [] }, 'terrain')).toBeNull();
     expect(newAction({ ...map, regions: [] }, 'building')).toBeNull();
+  });
+
+  it('quemar el bosque y dar o quitar recursos, también en palabras', () => {
+    const map = doc();
+    expect(newAction(map, 'burn')).toEqual({ type: 'burn', region: 'zona-1' });
+    expect(newAction(map, 'resources')).toEqual({
+      type: 'resources',
+      player: 1,
+      resource: 'oro',
+      amount: 100,
+    });
+    const trigger: MapTrigger = {
+      id: 'lanzallamas',
+      name: 'El lanzallamas',
+      enabled: true,
+      once: true,
+      event: { type: 'start' },
+      conditions: [],
+      actions: [
+        { type: 'resources', player: 1, resource: 'oro', amount: -600 },
+        { type: 'resources', player: 1, resource: 'madera', amount: 50 },
+        { type: 'burn', region: 'zona-1' },
+      ],
+    };
+    expect(triggerSummary(map, trigger)).toBe(
+      'Cuando empiece la partida: quita 600 de oro a Jugador; da 50 de madera a Jugador; ' +
+        'quema el bosque de Zona 1.',
+    );
+    expect(parseMap({ ...map, triggers: [trigger] }).triggers[0]!.actions).toEqual(trigger.actions);
+    // Sin regiones no hay dónde quemar.
+    expect(newAction({ ...map, regions: [] }, 'burn')).toBeNull();
   });
 
   it('un trigger en palabras', () => {

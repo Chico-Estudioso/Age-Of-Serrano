@@ -302,6 +302,15 @@ const TriggerActionSchema = z.discriminatedUnion('type', [
       region: IdSchema,
     })
     .strict(),
+  z.object({ type: z.literal('burn'), region: IdSchema }).strict(),
+  z
+    .object({
+      type: z.literal('resources'),
+      player: PlayerRefSchema,
+      resource: z.string().min(1),
+      amount: z.number().int().min(-100_000).max(100_000),
+    })
+    .strict(),
 ]);
 
 /** Nombre estable del audio de una línea: `public/voces/<nombre>.m4a`. */
@@ -962,6 +971,13 @@ function checkTriggers(map: MapFile, catalog: Catalog, problems: string[]): void
             problems.push(`${label}: ${catalog.buildings[a.kind]!.name} no cabe en la región`);
           }
         }
+      } else if (a.type === 'burn') {
+        region(a.region);
+      } else if (a.type === 'resources') {
+        player(a.player);
+        resource(a.resource);
+        if (a.player === 0) problems.push(`${label}: la naturaleza no tiene recursos`);
+        if (a.amount === 0) problems.push(`${label}: da 0 de ${a.resource}`);
       }
     }
   }

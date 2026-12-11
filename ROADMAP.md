@@ -199,7 +199,8 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Voces de la campaña mientras crece: cada línea de los mapas de Durotan trae su nombre de voz fijo, y en el panel **Poner al día mi copia** trae lo nuevo del juego a tu copia sin repetir mapas ni perder las voces grabadas
 - [x] Cambiar el texto de las líneas desde **Audio** y el estudio de grabación, sin ir al editor; se mantiene al poner la copia al día y se puede copiar para meterlo en el juego
 - [x] Acto 1, M03 «El Puente del Cachorrillo»: aguantar 8 minutos en el puente (oleadas, blodpums, una gran carga y refuerzos de la ciudadela) mientras se evacúan tres aldeas; el giro de las puertas malditas, el puente que cae y la huida de Durotan a la ciudadela; cinemáticas de entrada, giro y final (el señor feudal manda al Carterista al Yacimiento del 4 y a Durotan a Surtur)
-- [ ] Acto 1: M06 a M09 (con quemar el bosque); M04 y M05 se meten desde el panel cuando estén
+- [x] Piezas del M06: trigger **Quemar el bosque** (los árboles de una región desaparecen y en la partida arden unos segundos), trigger **Dar o quitar recursos** y el edificio **gran lanzallamas** (low poly)
+- [ ] Acto 1: M06 a M09; M04 y M05 se meten desde el panel cuando estén
 - [ ] Acto 2: M10 a M20 y la escena del salto de años
 
 ## Fase 10: Endurecimiento para 1.0
@@ -262,6 +263,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Ilustraciones de las cinemáticas en el iPad: se ven a pantalla completa sin saltos, el movimiento y los fundidos van suaves con Safari, y **Subir imagen** acepta una foto de Fotos o de Archivos (también HEIC)
 - [ ] Campaña de Durotan en el iPad: en «Lecciones en la granja», los diálogos se leen sin tapar lo que explican, el vado se distingue del río y se llega a él con el dedo, y la cinemática de entrada y la del final suenan
 - [ ] «El Puente del Cachorrillo» en el iPad: la batalla en la boca del puente va fluida con las oleadas, se elige a Durotan aparte para dejarlo detrás, y la dificultad (oleadas y refuerzos) se siente justa jugando con el dedo
+- [ ] Bosque quemado en el iPad: con muchos árboles ardiendo a la vez (un bosque entero) la partida sigue fluida, y el fuego se ve
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida
 - [ ] Puente en Safari: las tablas y la barandilla se ven nítidas sobre el río y, cuando cae, el agua aparece en su sitio sin parpadeos ni huecos en el terreno
 - [ ] Música en el iPad: la de una misión suena (también una subida al navegador en MP3), los fundidos de **Cambiar la música** se oyen, el volumen de **Música** del menú le afecta, y la de la portada empieza con el primer toque y se va al empezar la partida. En una cinemática con su pista, la de la misión calla y vuelve donde iba, los tramos y la bajada con las voces se oyen, y saltarla la apaga

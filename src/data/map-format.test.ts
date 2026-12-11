@@ -505,6 +505,54 @@ describe('triggers en el mapa (versión 3)', () => {
       /los edificios no pueden ser de la naturaleza/,
     ],
     [
+      'quemar el bosque de una región que no existe',
+      {
+        triggers: [
+          { id: 't', event: { type: 'start' }, actions: [{ type: 'burn', region: 'selva' }] },
+        ],
+      },
+      /región "selva" desconocida/,
+    ],
+    [
+      'dar un recurso que no existe',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'resources', player: 1, resource: 'diamantes', amount: 5 }],
+          },
+        ],
+      },
+      /recurso desconocido "diamantes"/,
+    ],
+    [
+      'dar recursos a la naturaleza',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'resources', player: 0, resource: 'oro', amount: 5 }],
+          },
+        ],
+      },
+      /la naturaleza no tiene recursos/,
+    ],
+    [
+      'dar 0 de un recurso',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'resources', player: 1, resource: 'oro', amount: 0 }],
+          },
+        ],
+      },
+      /da 0 de oro/,
+    ],
+    [
       'trigger desconocido',
       {
         triggers: [

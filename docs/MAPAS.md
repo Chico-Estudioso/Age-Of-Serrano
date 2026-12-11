@@ -14,6 +14,7 @@ Para todos los mapas:
 - El jugador 1 es siempre quien juega.
 - Las regiones llevan el nombre que dice la ficha (Cárcel, Mirador 1, Presos…).
 - El **Puente** es un terreno (tecla 0): plano, a la altura del agua. En el M03 se rompe con el trigger **Cambiar el terreno** (Puente → Agua profunda), y las **puertas malditas** son un edificio (Catálogo → Edificios) que se pone en el mapa o aparece con **Poner un edificio**.
+- En el M06, el bosque arde con el trigger **Quemar el bosque** (sus árboles desaparecen y arden un rato; con **Cambiar el terreno** queda ceniza). El **gran lanzallamas** es un edificio (Catálogo → Edificios) que aparece con **Poner un edificio**, y **Dar o quitar recursos** cobra lo reunido para hacerlo.
 - Surtur (M04 a M09) es volcánica: **Ceniza** (tecla 7), **Lava** (8), **Agua hirviendo** (9), **Roca** para los riscos y el **árbol seco** (Catálogo → Recursos). La lava y el agua hirviendo no se cruzan, ni a pie ni en barco.
 - En Surtur la comida y la madera escasean pero no faltan: lo justo para cumplir el objetivo, cerca de la base o a la vista. El oro sí abunda.
 

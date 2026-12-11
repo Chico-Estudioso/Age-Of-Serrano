@@ -11,10 +11,12 @@ import { spawnUnit } from './spawn';
 import {
   buildingFootprint,
   footprintCenter,
+  nodeFootprint,
   occupancy,
   placeBuilding,
   placementOf,
   placementProblem,
+  removeNode,
 } from './structures';
 import { isPassable } from './terrain';
 import { removeDestroyed, unitMaxHp } from './combat';
@@ -111,7 +113,11 @@ export type TriggerAction =
    * Poner un edificio acabado de un jugador en una región, lo más cerca de su
    * centro que quepa sin pisar a nadie; si no cabe, nada.
    */
-  | { type: 'building'; player: number; kind: string; region: string };
+  | { type: 'building'; player: number; kind: string; region: string }
+  /** Quemar el bosque de una región: sus árboles (lo que da madera) desaparecen y se puede pasar. */
+  | { type: 'burn'; region: string }
+  /** Dar recursos a un jugador, o quitárselos con una cantidad negativa (sin bajar de 0). */
+  | { type: 'resources'; player: number; resource: string; amount: number };
 
 /** Un trigger tal como va en el mapa. */
 export interface Trigger {
@@ -410,6 +416,16 @@ function run(world: World, rules: Rules, script: ScriptState, a: TriggerAction):
     case 'building':
       placeIn(world, rules, script, a);
       return;
+    case 'burn':
+      burn(world, rules, script, a.region);
+      return;
+    case 'resources': {
+      const player = world.players.find((p) => p.id === a.player);
+      if (!player) return;
+      const now = player.resources[a.resource] ?? 0;
+      player.resources[a.resource] = Math.max(0, now + a.amount);
+      return;
+    }
     case 'music':
       world.music = { choice: copyMusicChoice(a.music), fade: a.fade, tick: world.tick };
       return;
@@ -530,6 +546,18 @@ function changeTerrain(
   }
   // Mueren ya (como en un combate): cuentan para "al morir una unidad".
   if (fell) removeDestroyed(world, rules);
+}
+
+/** Quita los árboles (los nodos que dan madera) cuyo centro está en la región. */
+function burn(world: World, rules: Rules, script: ScriptState, id: string): void {
+  const region = script.regions.find((r) => r.id === id);
+  if (!region) return;
+  const trees = world.nodes.filter((n) => {
+    if (rules.nodes?.[n.kind]?.resource !== 'madera') return false;
+    const center = footprintCenter(nodeFootprint(rules, n));
+    return inRegion(region, center.x, center.y);
+  });
+  for (const tree of trees) removeNode(world, tree.id);
 }
 
 /** Pone el edificio en la región, lo más cerca de su centro, sin pisar unidades. */

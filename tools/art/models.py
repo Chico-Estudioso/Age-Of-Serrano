@@ -944,6 +944,60 @@ def cursed_gates(root):
     return _still
 
 
+def great_flamethrower(root):
+    """Gran lanzallamas de 3 x 3: un carro de guerra con un depósito de cobre, el horno detrás, el fuelle encima y una boca de dragón que escupe fuego hacia delante."""
+    wood = material("madera_carro", srgb("#5c4330"))
+    wood_dark = material("madera_carro_oscura", srgb("#3a2a1e"))
+    copper = material("cobre", srgb("#d47c3a"))
+    copper_light = material("cobre_claro", srgb("#f0a860"))
+    iron = material("hierro", srgb("#3a3c44"))
+    leather = material("cuero_fuelle", srgb("#7a5030"))
+    ember = material("brasas", srgb("#e0561c"))
+    flame = material("llama", srgb("#e8501c"))
+    flame_in = material("llama_centro", srgb("#f8b030"))
+    banner = material("estandarte_equipo", (1, 1, 1), team=True)
+
+    # El carro: plataforma de tablones y cuatro ruedas de radios gruesos.
+    box("plataforma", (1.9, 2.3, 0.14), (0, 0.1, 0.42), wood, root)
+    for k, y in enumerate((-0.85, 0.15, 1.05)):
+        box(f"travesano_{k}", (2.05, 0.14, 0.1), (0, y, 0.34), wood_dark, root)
+    for k, (x, y) in enumerate(((-1.0, -0.65), (1.0, -0.65), (-1.0, 0.85), (1.0, 0.85))):
+        cylinder(f"rueda_{k}", 0.36, 0.14, (x, y, 0.36), wood_dark, root, segments=10, axis="X")
+        cylinder(f"buje_{k}", 0.1, 0.2, (x, y, 0.36), iron, root, segments=6, axis="X")
+    # El depósito: un barril de cobre tumbado, con aros de hierro.
+    cylinder("deposito", 0.52, 1.3, (0, 0.25, 1.0), copper, root, segments=12, axis="Y")
+    for k, y in enumerate((-0.3, 0.25, 0.8)):
+        cylinder(f"aro_{k}", 0.55, 0.08, (0, y, 1.0), iron, root, segments=12, axis="Y")
+    cylinder("tapa", 0.18, 0.12, (0, 0.25, 1.56), copper_light, root, segments=8)
+    # Detrás, el horno con las brasas a la vista y su chimenea.
+    box("horno", (0.9, 0.55, 0.6), (0, 1.05, 0.79), iron, root)
+    box("brasas", (0.5, 0.05, 0.22), (0, 0.77, 0.72), ember, root)
+    cylinder("chimenea", 0.11, 0.7, (0.25, 1.1, 1.42), iron, root, segments=6)
+    # Encima, el fuelle de cuero entre dos tablas.
+    box("fuelle_abajo", (0.55, 0.7, 0.05), (-0.25, 0.45, 1.58), wood, root)
+    box("fuelle", (0.48, 0.62, 0.16), (-0.25, 0.45, 1.68), leather, root)
+    box("fuelle_arriba", (0.55, 0.7, 0.05), (-0.25, 0.45, 1.79), wood, root)
+    # La boca: un caño de cobre que sale hacia delante y termina en una cabeza de dragón.
+    cylinder("cano", 0.14, 1.0, (0, -0.75, 1.0), copper_light, root, segments=8, axis="Y")
+    head = ico("cabeza_dragon", 1.0, (0, -1.35, 1.04), copper, root)
+    head.scale = (0.34, 0.38, 0.28)
+    box("mandibula_dragon", (0.38, 0.4, 0.08), (0, -1.45, 0.84), copper_light, root)
+    for k, x in enumerate((-0.14, 0.14)):
+        _limb(f"cuerno_dragon_{k}", (x, -1.22, 1.24), math.radians(35), math.pi / 2, 0.38, 0.07, 0.0, iron, root)
+        box(f"ojo_dragon_{k}", (0.08, 0.05, 0.06), (x * 0.8, -1.68, 1.14), ember, root)
+    # El fuego que le sale de la boca.
+    fire = ico("llama", 1.0, (0, -1.9, 0.98), flame, root)
+    fire.scale = (0.3, 0.38, 0.24)
+    fire_in = ico("llama_centro", 1.0, (0, -2.02, 0.98), flame_in, root)
+    fire_in.scale = (0.17, 0.22, 0.14)
+    # El estandarte del equipo detrás, en su mástil, y unas cajas de aceite.
+    cylinder("mastil", 0.04, 1.6, (-0.75, 1.15, 1.25), wood_dark, root, segments=5)
+    box("estandarte", (0.03, 0.42, 0.55), (-0.75, 0.92, 1.68), banner, root)
+    for k, (x, y) in enumerate(((0.7, 0.85), (0.7, 0.45))):
+        box(f"caja_aceite_{k}", (0.3, 0.3, 0.26), (x, y, 0.62), wood if k else wood_dark, root)
+    return _still
+
+
 def settlement(root):
     """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
     stone = material("piedra_vieja", srgb("#8a8478"))
@@ -1012,6 +1066,7 @@ MODELS = {
     "horseman": horseman,
     "barracks": barracks,
     "cursed_gates": cursed_gates,
+    "great_flamethrower": great_flamethrower,
     "fishing_boat": fishing_boat,
     "war_galley": war_galley,
     "dock": dock,

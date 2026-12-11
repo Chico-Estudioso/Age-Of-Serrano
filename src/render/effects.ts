@@ -1,7 +1,7 @@
 import { Container, Sprite, Texture } from 'pixi.js';
 import { buildingMaxHp } from '../sim/combat';
 import type { Rules } from '../sim/rules';
-import { buildingFootprint, footprintCenter } from '../sim/structures';
+import { buildingFootprint, footprintCenter, nodeFootprint } from '../sim/structures';
 import type { World } from '../sim/world';
 import { mapToWorld } from './iso';
 
@@ -16,6 +16,14 @@ const FIRE_FROM = 0.66;
 const BURN_EVERY = 260;
 /** Cada cuánto levanta polvo una obra en marcha (ms). */
 const DUST_EVERY = 320;
+/** Cuánto arde un árbol quemado (ms) y cada cuánto echa llamas. */
+const TREE_FIRE_MS: readonly [number, number] = [3500, 6500];
+const TREE_FLAME_EVERY = 240;
+/**
+ * Un árbol que se acaba con alguien así de cerca (casillas) lo han talado; si
+ * no hay nadie, lo ha quemado un trigger ("Quemar el bosque").
+ */
+const CHOPPER_REACH = 1.8;
 
 interface Particle {
   /** La capa en la que está (la de su forma de mezclar). */
@@ -141,6 +149,20 @@ const KINDS = {
     alpha: 0.85,
     add: true,
   },
+  /** Un árbol que arde: llamas más grandes y más altas que las de un edificio. */
+  blaze: {
+    texture: 'soft',
+    tint: 0xff6a1a,
+    life: [520, 900],
+    speed: [22, 44],
+    angle: UP,
+    spread: 0.45,
+    gravity: -40,
+    scale: [1, 1.5],
+    grow: -0.45,
+    alpha: 0.9,
+    add: true,
+  },
   dust: {
     texture: 'soft',
     tint: 0xb59a74,
@@ -171,6 +193,14 @@ export type EffectKind = keyof typeof KINDS;
 
 const between = ([a, b]: readonly [number, number]) => a + Math.random() * (b - a);
 
+/** Un árbol que arde: dónde (px de mundo), cuánto le queda y cuándo echa la próxima llama. */
+interface TreeFire {
+  x: number;
+  y: number;
+  left: number;
+  next: number;
+}
+
 /** Lo que hacía falta recordar de cada edificio para ver qué ha cambiado. */
 interface Seen {
   damage: number;
@@ -195,6 +225,10 @@ export class EffectsView extends Container {
   private readonly spare: Sprite[] = [];
   private readonly unitDamage = new Map<number, number>();
   private readonly buildings = new Map<number, Seen>();
+  /** Los árboles del mapa (centro, en casillas), mirados cuando cambian los obstáculos. */
+  private readonly trees = new Map<number, { x: number; y: number }>();
+  private treesRevision = -1;
+  private readonly fires: TreeFire[] = [];
   private textures: EffectTextures | null;
   /**
    * Una capa por forma de mezclar: las normales (humo, polvo, escombros) y,
@@ -210,6 +244,11 @@ export class EffectsView extends Container {
     this.textures = textures ?? null;
     this.glow.blendMode = 'add';
     this.addChild(this.normal, this.glow);
+  }
+
+  /** Árboles que están ardiendo ahora (para los tests). */
+  get burning(): number {
+    return this.fires.length;
   }
 
   /** Partículas que se están viendo ahora (para los tests y el modo de depuración). */
@@ -321,7 +360,61 @@ export class EffectsView extends Container {
       }
       this.buildings.delete(id);
     }
+    this.watchTrees(world, rules, deltaMs, heightAt, visible);
     this.step(deltaMs);
+  }
+
+  /**
+   * Los árboles que desaparecen sin nadie talándolos al lado (los quema un
+   * trigger) arden unos segundos. Solo se miran cuando cambian los obstáculos.
+   */
+  private watchTrees(
+    world: World,
+    rules: Rules,
+    deltaMs: number,
+    heightAt: (x: number, y: number) => number,
+    visible: (x: number, y: number) => boolean,
+  ): void {
+    if (world.obstacleRevision !== this.treesRevision) {
+      this.treesRevision = world.obstacleRevision;
+      const now = new Set<number>();
+      for (const node of world.nodes) {
+        if (rules.nodes?.[node.kind]?.resource !== 'madera') continue;
+        now.add(node.id);
+        if (!this.trees.has(node.id)) {
+          this.trees.set(node.id, footprintCenter(nodeFootprint(rules, node)));
+        }
+      }
+      for (const [id, c] of this.trees) {
+        if (now.has(id)) continue;
+        this.trees.delete(id);
+        const chopped = world.units.some(
+          (u) => Math.abs(u.x - c.x) < CHOPPER_REACH && Math.abs(u.y - c.y) < CHOPPER_REACH,
+        );
+        if (chopped || !visible(c.x, c.y)) continue;
+        const p = mapToWorld(c.x, c.y, heightAt(c.x, c.y));
+        this.fires.push({
+          x: p.x,
+          y: p.y,
+          left: between(TREE_FIRE_MS),
+          next: Math.random() * TREE_FLAME_EVERY,
+        });
+      }
+    }
+    for (let i = this.fires.length - 1; i >= 0; i--) {
+      const fire = this.fires[i]!;
+      fire.left -= deltaMs;
+      fire.next -= deltaMs;
+      if (fire.left <= 0) {
+        this.fires.splice(i, 1);
+        continue;
+      }
+      if (fire.next > 0) continue;
+      this.burst('blaze', fire.x, fire.y - 10, 2, 7);
+      this.burst('fire', fire.x, fire.y - 26, 1, 5);
+      if (Math.random() < 0.5) this.burst('smoke', fire.x, fire.y - 34, 1, 6);
+      fire.next = TREE_FLAME_EVERY;
+    }
   }
 
   /** Mueve y apaga las partículas; las que acaban vuelven a la reserva. */

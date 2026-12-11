@@ -157,6 +157,8 @@ Los que saltan "al pasar a cumplirse algo" (`enterRegion`, `resource`, `variable
 | `changeOwner` | Cambia de bando: las unidades del jugador (de un tipo y de una región, o todas) pasan a otro, con las mascotas de los héroes que se pasan; dejan lo que hacían. Con `buildings`, también sus edificios, que devuelven a su dueño de antes lo que tenían en la cola. No se puede pasar a la naturaleza (0), pero sí pasar sus animales a un jugador | `player`, `kind` (opcional), `region` (opcional), `to`, `buildings` (`false` si no se pone) |
 | `terrain` | Cambia el terreno de la región: sus casillas de `from` (o todas, si no se pone) pasan a ser de `terrain` (la letra del terreno). Quien se queda sin suelo cae y muere (las unidades de tierra en agua profunda, lava o roca; los barcos en tierra), y cuenta para "al morir una unidad" en el tick siguiente. Para que caiga un puente: `from` `b`, `terrain` `p` | `region`, `terrain`, `from` (opcional) |
 | `building` | Pone un edificio acabado del jugador en la región, lo más cerca de su centro que quepa sin pisar a nadie (si no cabe, nada). Para lo que aparece a mitad de partida: las puertas malditas, una torre enemiga… | `player`, `kind`, `region` |
+| `burn` | Quema el bosque de la región: los árboles (lo que da madera) cuyo centro cae dentro desaparecen y por ahí ya se pasa. Lo demás (minas, bayas, edificios, unidades) se queda. En la partida, cada árbol quemado que se ve arde unos segundos. Para que quede ceniza, otra acción `terrain` en la misma región | `region` |
+| `resources` | Da recursos a un jugador o, con `amount` negativo, se los quita (sin bajar de 0). Para un premio o para pagar algo de la historia (el gran lanzallamas del M06) | `player`, `resource`, `amount` (de −100 000 a 100 000, sin 0) |
 
 Al cargar el mapa se comprueba lo que nombran los triggers (regiones, jugadores, tipos, recursos, variables declaradas, objetivos y otros triggers) y que todo objetivo escondido lo enseñe algún trigger.
 
@@ -310,6 +312,7 @@ Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con 
 | `granja` | Granja | 2 x 2 | comida sin fin para un aldeano; se pisa |
 | `muelle` | Muelle (en el agua, junto a la orilla) | 2 x 2 | entrena barcos pesqueros; solo los barcos dejan comida en él |
 | `puertas-malditas` | Puertas malditas de los Querberos: no se construyen ni se pueden atacar; se ponen en el mapa o con la acción `building` | 3 x 3 | nada |
+| `gran-lanzallamas` | Gran lanzallamas de Gonzard (un carro con un depósito de cobre y una boca de dragón): como las puertas malditas, no se construye ni se puede atacar; aparece con la acción `building` | 3 x 3 | nada |
 | `arbol` | Árbol | 1 x 1 | 100 de madera |
 | `arbol-seco` | Árbol seco (el de Surtur) | 1 x 1 | 100 de madera |
 | `mina-oro` | Mina de oro | 2 x 2 | 1500 de oro |
