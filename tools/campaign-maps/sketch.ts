@@ -234,11 +234,12 @@ export class Sketch {
 
   /**
    * Las alturas de las esquinas ((ancho + 1) x (alto + 1)) con lo que diga
-   * `level`; las esquinas que tocan agua bajan a 0. Comprueba que entre
+   * `level`; las esquinas que tocan agua o puente bajan a 0. Comprueba que entre
    * esquinas vecinas no se sube más de un nivel (como pide el juego).
    */
   heights(level: (x: number, y: number) => number): string[] {
-    const water = (x: number, y: number) => 'spv'.includes(this.at(x, y));
+    // El agua y el puente (que va a su altura).
+    const water = (x: number, y: number) => 'spvb'.includes(this.at(x, y));
     const rows: number[][] = [];
     for (let y = 0; y <= this.height; y++) {
       const row: number[] = [];
