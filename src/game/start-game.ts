@@ -930,7 +930,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       rules,
       ticker.deltaMS,
       (x, y) => heightAt(session.world.map, x, y),
-      (x, y) => isVisibleTo(session.world, viewer, x, y),
+      // Durante una cinemática se ve todo el mapa: también lo que arde.
+      (x, y) => cinematics.playing !== null || isVisibleTo(session.world, viewer, x, y),
     );
     markers.draw(controller.markers, (x, y) => heightAt(session.world.map, x, y));
     sound?.update(session.world, rules, audioView, controller.selection.list(), controller.markers);

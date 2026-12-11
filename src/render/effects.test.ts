@@ -4,7 +4,7 @@ import { CATALOG, rulesFrom } from '../data/catalog';
 import { placeBuilding, removeNode } from '../sim/structures';
 import { flatMap } from '../sim/terrain';
 import { createWorld, type World } from '../sim/world';
-import { EffectsView, MAX_PARTICLES } from './effects';
+import { EffectsView, fireSpots, MAX_PARTICLES } from './effects';
 
 const rules = rulesFrom(CATALOG);
 const textures = { soft: Texture.EMPTY, chip: Texture.EMPTY };
@@ -95,6 +95,49 @@ describe('efectos', () => {
     // Se apaga solo.
     for (let i = 0; i < 20; i++) fx.watch(w, rules, 500, flat, always);
     expect(fx.burning).toBe(0);
+  });
+
+  it('un bosque entero arde por zonas, y las llamas llegan a todas aunque se acaben las partículas', () => {
+    const w = world();
+    for (let y = 8; y < 20; y++) {
+      for (let x = 0; x < 20; x++)
+        w.nodes.push({ id: w.nextId++, kind: 'arbol', x, y, amount: 100 });
+    }
+    w.obstacleRevision++;
+    const fx = new EffectsView(textures);
+    fx.watch(w, rules, 16, flat, always);
+    for (const n of [...w.nodes]) {
+      if (n.kind === 'arbol') removeNode(w, n.id);
+    }
+    fx.watch(w, rules, 16, flat, always);
+    // 240 árboles en zonas de 3 x 3: 7 x 5 zonas (las del borde, más pequeñas).
+    expect(fx.burning).toBe(35);
+    let most = 0;
+    for (let i = 0; i < 12; i++) {
+      fx.watch(w, rules, 100, flat, always);
+      most = Math.max(most, fx.count);
+    }
+    expect(most).toBeLessThanOrEqual(MAX_PARTICLES);
+    expect(most).toBeGreaterThan(100);
+  });
+
+  it('pocos árboles arden de uno en uno', () => {
+    expect(
+      fireSpots([
+        { x: 1.5, y: 1.5 },
+        { x: 2.5, y: 1.5 },
+      ]),
+    ).toEqual([
+      { x: 1.5, y: 1.5, n: 1 },
+      { x: 2.5, y: 1.5, n: 1 },
+    ]);
+    const many = Array.from({ length: 50 }, (_, k) => ({
+      x: (k % 10) + 0.5,
+      y: Math.floor(k / 10) + 0.5,
+    }));
+    const spots = fireSpots(many);
+    expect(spots.reduce((a, s) => a + s.n, 0)).toBe(50);
+    expect(spots.length).toBeLessThan(50);
   });
 
   it('un árbol quemado donde no se ve no arde', () => {

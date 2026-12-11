@@ -24,6 +24,13 @@ const TREE_FLAME_EVERY = 240;
  * no hay nadie, lo ha quemado un trigger ("Quemar el bosque").
  */
 const CHOPPER_REACH = 1.8;
+/**
+ * Si arden más árboles que estos a la vez (un bosque entero), arden por zonas
+ * de `FIRE_CELL` x `FIRE_CELL` casillas: una llamarada más ancha por zona. Así
+ * las partículas llegan a todo el bosque y no solo a los primeros árboles.
+ */
+const MANY_TREES = 40;
+const FIRE_CELL = 3;
 
 interface Particle {
   /** La capa en la que está (la de su forma de mezclar). */
@@ -193,12 +200,16 @@ export type EffectKind = keyof typeof KINDS;
 
 const between = ([a, b]: readonly [number, number]) => a + Math.random() * (b - a);
 
-/** Un árbol que arde: dónde (px de mundo), cuánto le queda y cuándo echa la próxima llama. */
+/**
+ * Un árbol (o una zona del bosque) que arde: dónde (px de mundo), cuánto le
+ * queda, cuándo echa la próxima llama y lo ancha que es (1, un árbol).
+ */
 interface TreeFire {
   x: number;
   y: number;
   left: number;
   next: number;
+  size: number;
 }
 
 /** Lo que hacía falta recordar de cada edificio para ver qué ha cambiado. */
@@ -229,6 +240,8 @@ export class EffectsView extends Container {
   private readonly trees = new Map<number, { x: number; y: number }>();
   private treesRevision = -1;
   private readonly fires: TreeFire[] = [];
+  /** Por qué fuego se sigue echando llamas (por turnos: todos se reparten las partículas). */
+  private fireTurn = 0;
   private textures: EffectTextures | null;
   /**
    * Una capa por forma de mezclar: las normales (humo, polvo, escombros) y,
@@ -256,8 +269,8 @@ export class EffectsView extends Container {
     return this.live.length;
   }
 
-  /** Echa `n` partículas de un tipo en (x, y), en px de mundo. */
-  burst(kind: EffectKind, x: number, y: number, n: number, spreadX = 0): void {
+  /** Echa `n` partículas de un tipo en (x, y), en px de mundo; `grow` las hace más grandes. */
+  burst(kind: EffectKind, x: number, y: number, n: number, spreadX = 0, grow = 1): void {
     const k: Kind = KINDS[kind];
     for (let i = 0; i < n && this.live.length < MAX_PARTICLES; i++) {
       const sprite = this.spare.pop() ?? new Sprite();
@@ -266,7 +279,7 @@ export class EffectsView extends Container {
       sprite.anchor.set(0.5);
       sprite.tint = k.tint;
 
-      const scale = between(k.scale);
+      const scale = between(k.scale) * grow;
       sprite.scale.set(scale);
       sprite.position.set(x + (Math.random() - 0.5) * 2 * spreadX, y);
       sprite.alpha = k.alpha;
@@ -385,19 +398,23 @@ export class EffectsView extends Container {
           this.trees.set(node.id, footprintCenter(nodeFootprint(rules, node)));
         }
       }
+      const burnt: { x: number; y: number }[] = [];
       for (const [id, c] of this.trees) {
         if (now.has(id)) continue;
         this.trees.delete(id);
         const chopped = world.units.some(
           (u) => Math.abs(u.x - c.x) < CHOPPER_REACH && Math.abs(u.y - c.y) < CHOPPER_REACH,
         );
-        if (chopped || !visible(c.x, c.y)) continue;
-        const p = mapToWorld(c.x, c.y, heightAt(c.x, c.y));
+        if (!chopped && visible(c.x, c.y)) burnt.push(c);
+      }
+      for (const { x, y, n } of fireSpots(burnt)) {
+        const p = mapToWorld(x, y, heightAt(x, y));
         this.fires.push({
           x: p.x,
           y: p.y,
           left: between(TREE_FIRE_MS),
           next: Math.random() * TREE_FLAME_EVERY,
+          size: Math.min(FIRE_CELL, Math.sqrt(n)),
         });
       }
     }
@@ -405,14 +422,24 @@ export class EffectsView extends Container {
       const fire = this.fires[i]!;
       fire.left -= deltaMs;
       fire.next -= deltaMs;
-      if (fire.left <= 0) {
-        this.fires.splice(i, 1);
-        continue;
+      if (fire.left <= 0) this.fires.splice(i, 1);
+    }
+    // Por turnos: si se acaban las partículas, el próximo dibujo sigue por el que se quedó sin llamas.
+    const n = this.fires.length;
+    const start = n > 0 ? this.fireTurn % n : 0;
+    for (let k = 0; k < n; k++) {
+      if (this.live.length >= MAX_PARTICLES) {
+        this.fireTurn = start + k;
+        break;
       }
+      const fire = this.fires[(start + k) % n]!;
       if (fire.next > 0) continue;
-      this.burst('blaze', fire.x, fire.y - 10, 2, 7);
-      this.burst('fire', fire.x, fire.y - 26, 1, 5);
-      if (Math.random() < 0.5) this.burst('smoke', fire.x, fire.y - 34, 1, 6);
+      // Una zona del bosque: llamas más anchas y más grandes (con las mismas partículas).
+      const s = fire.size;
+      const big = 1 + (s - 1) * 0.45;
+      this.burst('blaze', fire.x, fire.y - 10, s > 1 ? 3 : 2, 7 * s, big);
+      this.burst('fire', fire.x, fire.y - 26 * big, 1, 5 * s, big);
+      if (Math.random() < 0.5) this.burst('smoke', fire.x, fire.y - 34 * big, 1, 6 * s, big);
       fire.next = TREE_FLAME_EVERY;
     }
   }
@@ -438,4 +465,25 @@ export class EffectsView extends Container {
       p.sprite.alpha = p.alpha * Math.min(1, (p.life / p.maxLife) * 1.5);
     }
   }
+}
+
+/**
+ * Dónde arde lo quemado: un fuego por árbol o, si son muchos a la vez, uno por
+ * zona de `FIRE_CELL` casillas (en el centro de sus árboles, con cuántos son).
+ */
+export function fireSpots(
+  trees: readonly { x: number; y: number }[],
+): { x: number; y: number; n: number }[] {
+  if (trees.length <= MANY_TREES) return trees.map((t) => ({ x: t.x, y: t.y, n: 1 }));
+  const cells = new Map<string, { x: number; y: number; n: number }>();
+  for (const t of trees) {
+    const key = `${Math.floor(t.x / FIRE_CELL)},${Math.floor(t.y / FIRE_CELL)}`;
+    const cell = cells.get(key);
+    if (cell) {
+      cell.x += t.x;
+      cell.y += t.y;
+      cell.n++;
+    } else cells.set(key, { x: t.x, y: t.y, n: 1 });
+  }
+  return [...cells.values()].map((c) => ({ x: c.x / c.n, y: c.y / c.n, n: c.n }));
 }
