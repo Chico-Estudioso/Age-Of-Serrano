@@ -27,7 +27,7 @@ Para todos los mapas:
 | M03 El Puente del Cachorrillo | 1 | Campaña del juego (`durotan/el-puente-del-cachorrillo`) | Hecho | |
 | M04 Costa de Surtur | 2 | El hermano del autor | En curso | |
 | M05 La aldea de ceniza | 3 | El hermano del autor | En curso | |
-| M06 El bosque que cierra el paso | 4 | | Sin empezar | |
+| M06 El bosque que cierra el paso | 4 | Campaña del juego (`durotan/el-gran-lanzallamas`) | Hecho | |
 | M07 Los miradores del volcán | 5 | | Sin empezar | |
 | M08 La mina aislada | 6 | | Sin empezar | |
 | M09 Las minas de Surtur | 7 | | Sin empezar | |
@@ -90,6 +90,10 @@ Los tamaños van en casillas (ancho × alto).
 - Un bosque muy espeso de lado a lado del mapa (el que quema el gran lanzallamas).
 - Tu base delante del bosque y el puesto querbero detrás.
 - Los asaltos entran por los lados.
+- **Hecho**, con la misión entera, en la campaña Durotan (`src/data/campaigns/durotan/el-gran-lanzallamas.json`, sale de `tools/campaign-maps/el-gran-lanzallamas.ts`), detrás del M03; el M04 y el M05 se meten entre los dos desde el panel cuando estén.
+- Un bosque seco de 12 filas cruza el mapa: las 6 del centro sin huecos (no se cruza), los bordes más claros (de ahí sale la madera). Al sur, la base con tres minas de oro y bayas justas; delante del bosque, el claro donde se monta el lanzallamas (no se construye nada ahí). Al norte, el puesto querbero amurallado, con dos cuarteles, y lagos de lava.
+- Hay que tener a la vez 600 de oro y 400 de madera. Cada 3 minutos asaltan por los dos flancos (2 acólitos y un sangriento por lado), con un blodpum más por lado desde las 9:00 y más fuertes (y un portaplagas) desde las 15:00. Al tenerlo todo, se paga, sale el gran lanzallamas (cinemática), el bosque arde entero y queda ceniza (cinemática del giro), se acaban los asaltos y sale el objetivo de destruir los dos cuarteles; el puesto contraataca y, mientras le quede uno, manda gente cada minuto. Se pierde si cae Durotan.
+- La dificultad se ajustó simulando la partida: sin tocar nada, los asaltos se comen a los aldeanos a los 7 minutos y a Durotan a los 15; con la tropa guardando la base, aguanta hasta los blodpums de las 9:00, así que hay que entrenar y darse prisa con el oro.
 
 **M07 Los miradores del volcán** (misión 5, control de zonas). 96 × 96. Un volcán con laderas altas.
 - Tres miradores en alto, regiones **Mirador 1**, **Mirador 2** y **Mirador 3**, con subidas estrechas.
