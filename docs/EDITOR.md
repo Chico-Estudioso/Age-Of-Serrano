@@ -315,6 +315,7 @@ npm test
 - Las voces en `.wav` (las convertidas en el editor) se pasan a `.m4a` con ffmpeg, como hace `tools/voices/compress.ts`: en el juego todas van en AAC. La música en `.mp3` o `.wav`, también: a AAC estéreo de 128 kbps (unos 1 MB por minuto).
 - `npm test` comprueba que la campaña y todos sus mapas son válidos. Después, con una PR como siempre, sale en el menú de campaña del juego publicado.
 - Borrar una campaña no borra sus mapas.
+- Para cambiar una que ya está en el juego (meter un mapa nuevo, cambiar el orden): en el **panel de administrador**, **Campañas → Campañas del juego → Copiar a mis campañas**, cámbiala allí, exporta el paquete y vuelve a meterlo con `--force` ([PANEL_ADMIN.md](PANEL_ADMIN.md#8-montar-una-campaña-en-el-panel)).
 
 ## Editor de campaña
 

@@ -180,12 +180,6 @@ Pedido del autor el 2026-12-06: la campaña de Durotan (el guion está en un doc
 - [x] Lista de mapas de la campaña en `docs/MAPAS.md`: cómo es cada uno, quién lo hace, si está hecho y lo que le falte
 - [x] Borrador del M02 «La aldea tomada» con su misión (P2), para ver cómo queda una misión de la campaña: se juega en la escaramuza y se abre en el editor
 
-Pedido del autor el 2026-12-11: montar la campaña de Durotan, todo vinculado a ella (las misiones van en `src/data/campaigns/durotan/`; el panel la copia para retocarla). Los mapas M04 y M05 los hace el hermano del autor:
-
-- [x] Prólogo en el juego: la campaña **Durotan** con M01 «Lecciones en la granja» (P1, tutorial por pasos: cada objetivo aparece al cumplir el anterior, con un diálogo que lo explica) y M02 «La aldea tomada» (P2, que deja la escaramuza); nuevo objetivo **Tener tropas**; los mapas los sacan scripts de `tools/campaign-maps/`
-- [ ] Acto 1: M03 «El Puente del Cachorrillo» (con el puente que se rompe y las puertas malditas), M06 a M09 (con quemar el bosque); M04 y M05 se meten desde el panel cuando estén
-- [ ] Acto 2: M10 a M20 y la escena del salto de años
-
 Pedido del autor el 2026-12-10: un panel de administrador para gestionarlo todo, con el audio de las cinemáticas bien hecho (`docs/PANEL_ADMIN.md`):
 
 - [x] Panel (1/5): **Panel de administrador** en la portada (`?admin`), en el ordenador y en el iPad: inicio con lo que falta, niveles (editar, probar, duplicar, renombrar, exportar, importar cualquier paquete, borrar y copiar los del juego), campañas, cinemáticas, audio (las líneas sin voz, grabar y subir, y los archivos del navegador), equipo y copia de seguridad de todo; lo que se abre desde él vuelve a él
@@ -195,6 +189,13 @@ Pedido del autor el 2026-12-10: un panel de administrador para gestionarlo todo,
 - [x] Panel (4/5): línea de tiempo de eventos con audio: formas de onda de las voces (con aviso si se cortan y botón para que duren lo que la voz), curva de volumen de la música con puntos que se arrastran y doble clic para añadir, reproducir con sonido desde el cursor con su subtítulo, y zoom
 - [x] Panel (5a/5): evento **Ilustración** en las cinemáticas: imagen a pantalla completa con fundido y movimiento lento (acercar, alejar, desplazarse), fundido entre una y la siguiente, subirla en el editor (JPEG de hasta 1920 × 1080) y llevarla en paquetes, copia e instalación
 - [x] Panel (5b/5): paso **Escena** en la campaña: entre misiones, un mapa pone su primera cinemática (de ilustraciones o con el motor del juego) sin jugarlo y sigue la campaña; **+ Escena nueva** y la casilla **Escena** en el editor de campaña, y en el menú de campaña "Escena por ver" y "✓ Vista"
+
+Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el visto bueno), con todo vinculado a la campaña y el panel para incluir mapas y misiones y reordenarlos. Los mapas M04 y M05 los hace su hermano; el resto, aquí:
+
+- [x] Campañas en el panel: **Nueva campaña**, **Añadir** mapas guardados (también desde Niveles), **↑**/**↓**, **Escena** y **Aldea al ganarla**, quitar, renombrar, **▶ Jugar** desde cualquier paso y volver al panel, el audio de cada paso (voces grabadas, músicas, ilustraciones) con **Grabar sus voces**, y **Copiar a mis campañas** las del juego para cambiarlas
+- [x] Prólogo en el juego: la campaña **Durotan** con M01 «Lecciones en la granja» (P1, tutorial por pasos: cada objetivo aparece al cumplir el anterior, con un diálogo que lo explica) y M02 «La aldea tomada» (P2, que deja la escaramuza); nuevo objetivo **Tener tropas**; los mapas los sacan scripts de `tools/campaign-maps/`
+- [ ] Acto 1: M03 «El Puente del Cachorrillo» (con el puente que se rompe y las puertas malditas), M06 a M09 (con quemar el bosque); M04 y M05 se meten desde el panel cuando estén
+- [ ] Acto 2: M10 a M20 y la escena del salto de años
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista

@@ -1,12 +1,34 @@
 import { parseCampaign } from '../data/campaign-format';
+import type { CampaignData } from '../data/campaigns';
 import { voiceUrl } from '../data/characters';
 import { type MapFile, MapError, readMap } from '../data/map-format';
 import { type MenuMusic, SOUNDTRACK, trackName } from '../data/soundtrack';
 import type { AdminSection } from '../game/admin-link';
+import type { CampaignTest } from '../game/editor-test';
 import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
 import { BACKUP_FILE, backupSummary, buildBackup, mergeDrafts, readBackup } from '../editor/backup';
-import { assembleCampaign, type CampaignDraft, removeDraft } from '../editor/campaign-doc';
+import {
+  addDraft,
+  addMission,
+  assembleCampaign,
+  type CampaignDraft,
+  moveMission,
+  removeDraft,
+  setMissions,
+  setScene,
+  setVillage,
+  updateDraft,
+} from '../editor/campaign-doc';
 import { saveCampaignPackage } from '../editor/campaign-import';
+import {
+  addableMaps,
+  audioText,
+  type CampaignStep,
+  campaignSteps,
+  removeStep,
+  stepsReady,
+  stepsText,
+} from '../editor/campaign-steps';
 import {
   buildCampaignPackage,
   CAMPAIGN_FILE,
@@ -60,6 +82,8 @@ export interface AdminPanelOptions {
   drafts: { load(): CampaignDraft[]; save(drafts: CampaignDraft[]): void };
   /** Los mapas que trae el juego (se copian para hacer uno a partir de ellos). */
   gameMaps: Readonly<Record<string, unknown>>;
+  /** Las campañas que trae el juego (se copian a las tuyas para cambiarlas). */
+  gameCampaigns: Readonly<Record<string, CampaignData>>;
   /** ¿Hay editor? (en el ordenador, con ratón; en el iPad no). */
   desktop: boolean;
   /** Ha cambiado de apartado (para la dirección). */
@@ -71,6 +95,8 @@ export interface AdminPanelOptions {
   ): void;
   /** Juega el mapa (y, con `preview`, empieza viendo esa cinemática). */
   test(map: MapFile, mapId: string | null, preview: string | null): void;
+  /** Juega una campaña desde el paso `index` (y vuelve al panel). */
+  playCampaign(test: CampaignTest, index: number): void;
   openTeam(): void;
   onExit(): void;
   download(blob: Blob, fileName: string): void;
@@ -176,6 +202,7 @@ export class AdminPanel {
   private lineFilter: 'todas' | 'sin-voz' | 'con-voz' = 'todas';
   private lineMap = '';
   private gamesOpen = false;
+  private gameCampaignsOpen = false;
   private readonly player = new Audio();
   private playing: string | null = null;
   private readonly form: MediaAccess;
@@ -549,6 +576,11 @@ export class AdminPanel {
         ['Exportar JSON', () => this.downloadJson(map)],
         ['Exportar paquete (ZIP)', () => void this.exportMission(map)],
       );
+      for (const d of this.drafts) {
+        if (!d.missions.includes(entry.id)) {
+          more.push([`Añadir a la campaña «${d.name}»`, () => this.addToCampaign(d.id, entry.id)]);
+        }
+      }
     }
     more.push(['Borrar…', () => void this.removeMap(entry), true]);
     actions.push(this.menu(`Más acciones de ${entry.name}`, more));
@@ -827,7 +859,9 @@ export class AdminPanel {
 
   private renderCampaigns(): HTMLElement[] {
     const tools = el('div', 'admin-toolbar');
-    tools.append(this.importButton('Importar paquete…', '.zip,application/zip', true));
+    const create = button('Nueva campaña');
+    create.addEventListener('click', () => this.createCampaign());
+    tools.append(create, this.importButton('Importar paquete…', '.zip,application/zip', true));
     if (this.options.desktop) {
       const editor = button('Abrir el editor de campaña');
       editor.addEventListener('click', () => this.options.openEditor('campana', null));
@@ -840,62 +874,374 @@ export class AdminPanel {
         el(
           'li',
           'admin-empty',
-          'No hay campañas: créalas en el editor de campaña o importa un paquete.',
+          'No hay campañas: crea una con «Nueva campaña», copia una del juego o importa un paquete.',
         ),
       );
     }
-    for (const draft of this.drafts) {
-      const exportButton = button('Exportar paquete (ZIP)');
-      exportButton.disabled = draft.missions.length === 0;
-      exportButton.addEventListener('click', () => void this.exportCampaign(draft));
-      const remove = button('Borrar…', 'admin-danger');
-      remove.addEventListener('click', () => this.removeCampaign(draft));
-      const details = [count(draft.missions.length, 'misión', 'misiones')];
-      if (draft.author) details.push(`De ${draft.author}`);
-      if (draft.description) details.push(draft.description);
-      const li = this.item(draft.name, details, [exportButton, remove]);
-      const missions = el('ol', 'admin-missions');
-      for (const id of draft.missions) {
-        const entry = this.library.find((m) => m.id === id);
-        const text = entry
-          ? draft.scenes.includes(id)
-            ? `${entry.name} (escena)`
-            : `${entry.name}${draft.village.includes(id) ? ' (lleva a la aldea)' : ''}`
-          : 'Un mapa que ya no está';
-        const item = el('li', entry ? undefined : 'admin-problem', text);
-        if (entry && entry.problems.length > 0) item.append(' ', chip('con problemas', 'warn'));
-        missions.append(item);
-      }
-      li.querySelector('.admin-item-main')!.append(missions);
-      list.append(li);
-    }
+    for (const draft of this.drafts) list.append(this.campaignItem(draft));
     return [
       ...this.heading(
         'Campañas',
-        'Las campañas que montas en el editor de campaña, con sus misiones en orden. Su paquete (ZIP) lleva los mapas, las voces y los retratos.',
+        'Tus campañas con sus pasos en orden: misiones y escenas (solo su cinemática, entre misiones). Añade tus mapas guardados, súbelos o bájalos y pruébala desde el paso que quieras. Su paquete (ZIP) lleva los mapas, las voces, los retratos, la música y las ilustraciones; con él se mete en el juego (docs/EDITOR.md).',
       ),
       tools,
       list,
+      this.gameCampaignsBlock(),
     ];
   }
 
-  private async exportCampaign(draft: CampaignDraft): Promise<void> {
+  private campaignItem(draft: CampaignDraft): HTMLElement {
+    const steps = campaignSteps(draft, this.library, (path) => this.stored(path));
+    const ready = stepsReady(steps);
+    const play = button('▶ Jugar');
+    play.setAttribute('aria-label', `Jugar «${draft.name}»`);
+    play.disabled = !ready;
+    play.addEventListener('click', () => void this.playCampaign(draft, 0));
+    const exportButton = button('Exportar paquete (ZIP)');
+    exportButton.setAttribute('aria-label', `Exportar el paquete de «${draft.name}»`);
+    exportButton.disabled = draft.missions.length === 0;
+    exportButton.addEventListener('click', () => void this.exportCampaign(draft));
+    const more = this.menu(`Más acciones de ${draft.name}`, [
+      ['Renombrar…', () => this.editCampaign(draft, 'name')],
+      ['Cambiar la descripción…', () => this.editCampaign(draft, 'description')],
+      ['Cambiar el autor…', () => this.editCampaign(draft, 'author')],
+      ['Borrar…', () => this.removeCampaign(draft), true],
+    ]);
+    const details = [stepsText(steps)];
+    if (draft.author) details.push(`De ${draft.author}`);
+    if (draft.description) details.push(draft.description);
+    if (steps.length > 0) details.push(audioText(steps));
+    const li = this.item(draft.name, details, [play, exportButton, more]);
+    li.classList.add('admin-campaign');
+    li.querySelector('.admin-item-title')!.append(
+      steps.length === 0
+        ? chip('Vacía')
+        : ready
+          ? chip('Se puede jugar', 'ok')
+          : chip('Falta arreglar', 'warn'),
+    );
+    const ol = el('ol', 'admin-steps');
+    ol.setAttribute('aria-label', `Pasos de «${draft.name}»`);
+    steps.forEach((step, k) => ol.append(this.stepItem(draft, step, k, steps.length)));
+    li.append(ol, this.addStepRow(draft));
+    return li;
+  }
+
+  /** Un paso de la campaña: qué es, cómo va su audio y sus botones (subir, bajar, escena, aldea…). */
+  private stepItem(
+    draft: CampaignDraft,
+    step: CampaignStep,
+    index: number,
+    total: number,
+  ): HTMLElement {
+    const name = step.name ?? 'Un mapa que ya no está';
+    const li = el('li', `admin-step${step.scene ? ' admin-step-scene' : ''}`);
+    const main = el('div', 'admin-step-main');
+    const head = el('div', 'admin-item-title');
+    head.append(
+      el('b', step.name ? undefined : 'admin-problem', name),
+      el('span', `admin-chip admin-step-kind${step.scene ? ' admin-chip-scene' : ''}`, step.label),
+    );
+    if (step.name && step.problems.length > 0) head.append(chip('con problemas', 'warn'));
+    if (step.sceneWithoutCinematic) head.append(chip('sin cinemática', 'warn'));
+    if (step.village) head.append(chip('lleva a la aldea', 'ok'));
+    main.append(head);
+    const audio: string[] = [];
+    if (step.lines > 0) {
+      audio.push(
+        step.linesWithoutVoice === 0
+          ? `Voces: las ${step.lines} líneas`
+          : `Voces: ${step.lines - step.linesWithoutVoice} de ${count(step.lines, 'línea', 'líneas')}`,
+      );
+    }
+    if (step.music.length > 0) audio.push(count(step.music.length, 'música', 'músicas'));
+    if (step.illustrations.length > 0) {
+      audio.push(count(step.illustrations.length, 'ilustración', 'ilustraciones'));
+    }
+    if (audio.length > 0) main.append(el('span', 'admin-item-detail', audio.join(' · ')));
+
+    const key = (what: string) => `${what}:${draft.id}:${step.mapId}`;
+    const side = el('div', 'admin-step-actions');
+    const up = button('↑');
+    up.setAttribute('aria-label', `Subir «${name}»`);
+    up.dataset.focus = key('subir');
+    up.disabled = index === 0;
+    up.addEventListener('click', () =>
+      this.changeDrafts(
+        setMissions(this.options.drafts.load(), draft.id, (m) => moveMission(m, index, -1)),
+        [key('subir'), key('bajar')],
+      ),
+    );
+    const down = button('↓');
+    down.setAttribute('aria-label', `Bajar «${name}»`);
+    down.dataset.focus = key('bajar');
+    down.disabled = index === total - 1;
+    down.addEventListener('click', () =>
+      this.changeDrafts(
+        setMissions(this.options.drafts.load(), draft.id, (m) => moveMission(m, index, 1)),
+        [key('bajar'), key('subir')],
+      ),
+    );
+    side.append(up, down);
+    if (step.name) {
+      side.append(
+        this.check('Escena', `«${name}» es una escena`, step.scene, key('escena'), (on) =>
+          this.changeDrafts(setScene(this.options.drafts.load(), draft.id, step.mapId, on), [
+            key('escena'),
+          ]),
+        ),
+      );
+      if (!step.scene) {
+        side.append(
+          this.check(
+            'Aldea al ganarla',
+            `«${name}» lleva a la aldea al ganarla`,
+            step.village,
+            key('aldea'),
+            (on) =>
+              this.changeDrafts(setVillage(this.options.drafts.load(), draft.id, step.mapId, on), [
+                key('aldea'),
+              ]),
+          ),
+        );
+      }
+    }
+    const entry = this.library.find((m) => m.id === step.mapId);
+    const map = entry?.map ?? null;
+    const more: [string, () => void, boolean?][] = [];
+    if (map) more.push(['Jugar desde aquí', () => void this.playCampaign(draft, index)]);
+    if (map && entry && this.options.desktop) {
+      more.push([
+        'Editar en el editor',
+        () => this.options.openEditor('libre', { map, mapId: entry.id }),
+      ]);
+    }
+    if (step.lines > 0) more.push(['Grabar sus voces', () => this.recordVoices(step)]);
+    more.push(['Quitar de la campaña', () => this.removeFromCampaign(draft, index, name), true]);
+    side.append(this.menu(`Más acciones de ${name}`, more));
+    li.append(main, side);
+    return li;
+  }
+
+  /** Una casilla con su texto (y un nombre más claro para quien no ve la fila). */
+  private check(
+    text: string,
+    label: string,
+    checked: boolean,
+    focus: string,
+    change: (on: boolean) => void,
+  ): HTMLElement {
+    const wrap = el('label', 'admin-check');
+    const input = el('input');
+    input.type = 'checkbox';
+    input.checked = checked;
+    input.dataset.focus = focus;
+    input.setAttribute('aria-label', label);
+    input.addEventListener('change', () => change(input.checked));
+    wrap.append(input, text);
+    return wrap;
+  }
+
+  /** "Añadir": los mapas guardados que no están en la campaña. */
+  private addStepRow(draft: CampaignDraft): HTMLElement {
+    const row = el('div', 'admin-row admin-add-step');
+    const free = addableMaps(draft, this.library);
+    if (free.length === 0) {
+      row.append(
+        el(
+          'span',
+          'admin-item-detail',
+          this.library.length === 0
+            ? 'Para añadir pasos, guarda mapas en el editor, impórtalos o cópialos del juego (en Niveles).'
+            : 'Todos tus mapas están ya en esta campaña.',
+        ),
+      );
+      return row;
+    }
+    const pick = el('select');
+    pick.setAttribute('aria-label', `Mapa para añadir a «${draft.name}»`);
+    pick.dataset.focus = `anadir:${draft.id}`;
+    const none = el('option', undefined, 'Elige un mapa guardado…');
+    none.value = '';
+    pick.append(none);
+    for (const m of free) {
+      const option = el(
+        'option',
+        undefined,
+        m.problems.length > 0 ? `${m.name} (con problemas)` : m.name,
+      );
+      option.value = m.id;
+      pick.append(option);
+    }
+    const add = button('Añadir');
+    add.setAttribute('aria-label', `Añadir a «${draft.name}»`);
+    add.addEventListener('click', () => {
+      if (pick.value) this.addToCampaign(draft.id, pick.value, [`anadir:${draft.id}`]);
+      else pick.focus();
+    });
+    row.append(pick, add);
+    return row;
+  }
+
+  /** Las campañas que trae el juego, para copiarlas a las tuyas y cambiarlas. */
+  private gameCampaignsBlock(): HTMLElement {
+    const block = el('details', 'admin-block');
+    block.open = this.gameCampaignsOpen;
+    block.addEventListener('toggle', () => {
+      this.gameCampaignsOpen = block.open;
+    });
+    const entries = Object.entries(this.options.gameCampaigns);
+    block.append(el('summary', undefined, `Campañas del juego (${entries.length})`));
+    block.append(
+      el(
+        'p',
+        'admin-help',
+        'Cópiala a tus campañas para cambiarla: sus mapas se guardan en Niveles y la campaña sale arriba, para añadirle mapas o cambiar el orden. Para que el cambio llegue al juego, exporta su paquete y mételo con tools/campaigns/install.ts.',
+      ),
+    );
+    const list = el('ul', 'admin-list');
+    for (const [id, data] of entries) {
+      let name: string;
+      let detail: string;
+      try {
+        const loaded = parseCampaign(data.campaign, data.maps);
+        name = loaded.campaign.name;
+        const scenes = loaded.campaign.nodes.filter((n) => n.type === 'escena').length;
+        const missions = loaded.campaign.nodes.length - scenes;
+        detail = `${count(missions, 'misión', 'misiones')}${scenes > 0 ? ` y ${count(scenes, 'escena', 'escenas')}` : ''} · ${id}`;
+      } catch {
+        continue;
+      }
+      const copy = button('Copiar a mis campañas');
+      copy.setAttribute('aria-label', `Copiar «${name}» a mis campañas`);
+      copy.addEventListener('click', () => void this.copyGameCampaign(name, data));
+      list.append(this.item(name, [detail], [copy]));
+    }
+    block.append(list);
+    return block;
+  }
+
+  /** Guarda las campañas, redibuja y deja el foco en el primero de `focus` que esté. */
+  private changeDrafts(next: CampaignDraft[], focus: readonly string[] = []): void {
+    this.options.drafts.save(next);
+    this.drafts = this.options.drafts.load();
+    this.render();
+    const targets = [...this.main.querySelectorAll<HTMLElement>('[data-focus]')];
+    for (const key of focus) {
+      const target = targets.find(
+        (t) => t.dataset.focus === key && !(t as HTMLButtonElement).disabled,
+      );
+      if (target) {
+        target.focus();
+        break;
+      }
+    }
+  }
+
+  private createCampaign(): void {
+    const name = prompt('Nombre de la campaña:', 'Campaña nueva')?.trim().slice(0, 60);
+    if (!name) return;
+    const added = addDraft(this.options.drafts.load(), name);
+    this.changeDrafts(added.drafts, [`anadir:${added.draft.id}`]);
+    this.say(`Campaña «${name}» creada: añádele tus mapas guardados.`);
+  }
+
+  private editCampaign(draft: CampaignDraft, field: 'name' | 'description' | 'author'): void {
+    const ask = {
+      name: 'Nombre de la campaña:',
+      description: 'De qué va (sale en el menú de campaña):',
+      author: 'Quién la ha hecho:',
+    }[field];
+    const max = { name: 60, description: 600, author: 60 }[field];
+    const value = prompt(ask, draft[field])?.trim().slice(0, max);
+    if (value === undefined || value === draft[field] || (field === 'name' && !value)) return;
+    this.changeDrafts(updateDraft(this.options.drafts.load(), draft.id, { [field]: value }));
+    this.say(
+      field === 'name'
+        ? `Ahora se llama «${value}». Ojo: en el juego, el progreso de una campaña va con su nombre.`
+        : 'Cambiado.',
+    );
+  }
+
+  private addToCampaign(draftId: string, mapId: string, focus: readonly string[] = []): void {
+    const entry = this.library.find((m) => m.id === mapId);
+    const next = setMissions(this.options.drafts.load(), draftId, (m) => addMission(m, mapId));
+    const draft = next.find((d) => d.id === draftId);
+    this.changeDrafts(next, focus);
+    if (entry && draft) {
+      this.say(`«${entry.name}» añadido a «${draft.name}» (paso ${draft.missions.length}).`);
+    }
+  }
+
+  private removeFromCampaign(draft: CampaignDraft, index: number, name: string): void {
+    const next = this.options.drafts
+      .load()
+      .map((d) => (d.id === draft.id ? removeStep(d, index) : d));
+    this.changeDrafts(next, [`anadir:${draft.id}`]);
+    this.say(`«${name}» quitado de «${draft.name}». El mapa sigue en Niveles.`);
+  }
+
+  /** Va a Audio con las líneas sin voz de ese mapa. */
+  private recordVoices(step: CampaignStep): void {
+    this.lineMap = step.mapId;
+    this.lineFilter = step.linesWithoutVoice > 0 ? 'sin-voz' : 'todas';
+    this.go('audio');
+  }
+
+  private async copyGameCampaign(name: string, data: CampaignData): Promise<void> {
+    if (!this.store) {
+      this.say('Este navegador no deja guardar mapas: no se puede copiar.', true);
+      return;
+    }
+    if (
+      this.drafts.some((d) => d.name === name) &&
+      !confirm(`Ya tienes una campaña «${name}». ¿Copiarla otra vez (con sus mapas)?`)
+    ) {
+      return;
+    }
+    const saved = await saveCampaignPackage(
+      { campaign: data.campaign, maps: data.maps, media: [] },
+      {
+        maps: this.store,
+        media: this.mediaStore,
+        drafts: this.options.drafts.load(),
+        now: () => this.now(),
+        random: this.options.random ?? Math.random,
+      },
+    );
+    this.options.drafts.save(saved.drafts);
+    await this.refresh();
+    this.say(
+      `Copiada a tus campañas: «${saved.draft.name}» (${count(saved.draft.missions.length, 'paso', 'pasos')}). Sus mapas están en Niveles.`,
+    );
+  }
+
+  /** La campaña montada con sus mapas guardados y comprobada, o null (y por qué, abajo). */
+  private async assemble(draft: CampaignDraft) {
     const built = await assembleCampaign(draft, async (id) => {
       const entry = this.library.find((m) => m.id === id);
       const raw = entry ? await this.store?.get(id) : null;
       return entry && raw ? { name: entry.name, map: raw } : null;
     });
     if (built.kind === 'missing') {
-      this.say(
-        'Una de sus misiones es un mapa que ya no está: quítala en el editor de campaña.',
-        true,
-      );
-      return;
+      this.say('Uno de sus pasos es un mapa que ya no está: quítalo de la campaña.', true);
+      return null;
     }
     if (built.kind === 'problems') {
       this.say(`Antes hay que arreglar: ${built.problems.slice(0, 3).join('; ')}.`, true);
-      return;
+      return null;
     }
+    return built;
+  }
+
+  private async playCampaign(draft: CampaignDraft, index: number): Promise<void> {
+    const built = await this.assemble(draft);
+    if (built) this.options.playCampaign({ campaign: built.campaign, maps: built.maps }, index);
+  }
+
+  private async exportCampaign(draft: CampaignDraft): Promise<void> {
+    const built = await this.assemble(draft);
+    if (!built) return;
     const ids = Object.keys(built.maps);
     const maps = Object.fromEntries(ids.map((id, k) => [id, built.parsed[k]!]));
     const { zip, missing } = await buildCampaignPackage(
@@ -918,9 +1264,7 @@ export class AdminPanel {
 
   private removeCampaign(draft: CampaignDraft): void {
     if (!confirm(`¿Borrar la campaña «${draft.name}»? Sus mapas se quedan.`)) return;
-    this.drafts = removeDraft(this.options.drafts.load(), draft.id);
-    this.options.drafts.save(this.drafts);
-    this.render();
+    this.changeDrafts(removeDraft(this.options.drafts.load(), draft.id));
     this.say(`Campaña «${draft.name}» borrada.`);
   }
 

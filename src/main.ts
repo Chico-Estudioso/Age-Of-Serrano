@@ -118,7 +118,13 @@ if (wantsTest(location.search)) {
 
 // `?campana=<id>&mision=<n>` (lo ponen el menú de campaña y "Siguiente misión"): esa misión.
 /** La misión de campaña que se juega; `test` si es la que se prueba (del editor o del equipo). */
-type PlayedCampaign = { loaded: LoadedCampaign; index: number; test: boolean; team?: boolean };
+type PlayedCampaign = {
+  loaded: LoadedCampaign;
+  index: number;
+  test: boolean;
+  team?: boolean;
+  admin?: boolean;
+};
 let campaign: PlayedCampaign | null = null;
 const campaignChoice = campaignFrom(location.search);
 if (campaignChoice && !wanted && !testMap) {
@@ -139,6 +145,7 @@ function campaignOf(choice: CampaignChoice): PlayedCampaign | null {
   let loaded: LoadedCampaign | null = null;
   let test = false;
   let team = false;
+  let admin = false;
   const tried = readCampaignTest(sessionStore());
   if (tried) {
     try {
@@ -147,6 +154,7 @@ function campaignOf(choice: CampaignChoice): PlayedCampaign | null {
         loaded = parsed;
         test = true;
         team = tried.origin === 'equipo';
+        admin = tried.origin === 'admin';
       }
     } catch {
       // Si no vale, como si no hubiera: la del juego, si la hay.
@@ -154,7 +162,7 @@ function campaignOf(choice: CampaignChoice): PlayedCampaign | null {
   }
   loaded ??= gameCampaign(choice.campaign);
   return loaded && choice.index < loaded.campaign.nodes.length
-    ? { loaded, index: choice.index, test, ...(team ? { team } : {}) }
+    ? { loaded, index: choice.index, test, ...(team ? { team } : {}), ...(admin ? { admin } : {}) }
     : null;
 }
 

@@ -408,6 +408,91 @@ test.describe('panel de administrador', () => {
       await expect(game).toHaveAttribute('data-music', /^pista:blob:/);
     });
 
+    test('las campañas se montan en el panel: copiar, ordenar, escenas, añadir y jugar', async ({
+      page,
+    }) => {
+      await page.goto('/?admin=campanas');
+      await page.getByText('Campañas del juego').click();
+      await page
+        .getByRole('button', { name: 'Copiar «Campaña de ejemplo» a mis campañas' })
+        .click();
+      await expect(page.getByRole('status')).toHaveText(
+        'Copiada a tus campañas: «Campaña de ejemplo» (3 pasos). Sus mapas están en Niveles.',
+      );
+      const campaigns = page.getByRole('list', { name: 'Tus campañas' });
+      const steps = campaigns.getByRole('list', { name: 'Pasos de «Campaña de ejemplo»' });
+      await expect(steps.getByRole('listitem')).toHaveText([
+        /La llegada\s*Misión 1/,
+        /El cuartel\s*Misión 2/,
+        /El asalto\s*Misión 3/,
+      ]);
+      await expect(campaigns).toContainText('Se puede jugar');
+      await expect(campaigns).toContainText('Voces: 0 de');
+
+      // Bajar un paso: cambia el orden y el foco sigue en su botón.
+      await steps.getByRole('button', { name: 'Bajar «La llegada»' }).click();
+      await expect(steps.getByRole('listitem').first()).toContainText('El cuartel');
+      await expect(steps.getByRole('button', { name: 'Bajar «La llegada»' })).toBeFocused();
+      await steps.getByRole('button', { name: 'Subir «La llegada»' }).click();
+      await expect(steps.getByRole('listitem').first()).toContainText('La llegada');
+
+      // Una escena no cuenta como misión; la aldea, solo en misiones.
+      await steps.getByRole('checkbox', { name: '«El cuartel» es una escena' }).check();
+      await expect(steps.getByRole('listitem')).toHaveText([
+        /La llegada\s*Misión 1/,
+        /El cuartel\s*Escena/,
+        /El asalto\s*Misión 2/,
+      ]);
+      await expect(
+        steps.getByRole('checkbox', { name: '«El cuartel» lleva a la aldea al ganarla' }),
+      ).toHaveCount(0);
+      await steps
+        .getByRole('checkbox', { name: '«El asalto» lleva a la aldea al ganarla' })
+        .check();
+      await expect(steps.getByRole('listitem').last()).toContainText('lleva a la aldea');
+      await expect(campaigns).toContainText('2 misiones y 1 escena');
+
+      // Una campaña nueva con un mapa guardado (desde aquí o desde Niveles).
+      await page.getByRole('button', { name: 'Nueva campaña' }).click();
+      await expect(page.getByRole('status')).toHaveText(
+        'Campaña «La aldea liberada» creada: añádele tus mapas guardados.',
+      );
+      await expect(page.getByLabel('Mapa para añadir a «La aldea liberada»')).toBeFocused();
+      await page.getByLabel('Mapa para añadir a «La aldea liberada»').selectOption('El asalto');
+      await page.getByRole('button', { name: 'Añadir a «La aldea liberada»' }).click();
+      await expect(page.getByRole('status')).toHaveText(
+        '«El asalto» añadido a «La aldea liberada» (paso 1).',
+      );
+      await section(page, 'Niveles').click();
+      const maps = page.getByRole('list', { name: 'Tus mapas' });
+      await maps.getByLabel('Más acciones de La llegada').click();
+      await maps.getByRole('button', { name: 'Añadir a la campaña «La aldea liberada»' }).click();
+      await section(page, 'Campañas').click();
+      const mine = campaigns.getByRole('list', { name: 'Pasos de «La aldea liberada»' });
+      await expect(mine.getByRole('listitem')).toHaveText([/El asalto/, /La llegada/]);
+      await mine.getByLabel('Más acciones de El asalto').click();
+      await mine.getByRole('button', { name: 'Quitar de la campaña' }).click();
+      await expect(page.getByRole('status')).toHaveText(
+        '«El asalto» quitado de «La aldea liberada». El mapa sigue en Niveles.',
+      );
+      await expect(mine.getByRole('listitem')).toHaveText([/La llegada\s*Misión 1/]);
+
+      // Se juega desde el panel y se vuelve a él.
+      await page.getByRole('button', { name: 'Jugar «Campaña de ejemplo»' }).click();
+      await page.getByRole('button', { name: 'Toca para empezar la misión 1' }).click();
+      await expect(page.locator('body')).toHaveAttribute('data-scene', 'partida');
+      await page
+        .getByRole('dialog', { name: 'La llegada' })
+        .getByRole('button', { name: 'Empezar' })
+        .click();
+      await page.getByRole('button', { name: 'Menú' }).click();
+      await page.getByRole('button', { name: 'Volver al panel' }).click();
+      await expect(page).toHaveURL(/\?admin=campanas$/);
+      await expect(
+        campaigns.getByRole('list', { name: 'Pasos de «Campaña de ejemplo»' }),
+      ).toBeVisible();
+    });
+
     test('lo que se abre desde el panel vuelve a él: el editor y la prueba', async ({ page }) => {
       await page.goto('/?admin=niveles');
       await page.getByText('Mapas del juego').click();
