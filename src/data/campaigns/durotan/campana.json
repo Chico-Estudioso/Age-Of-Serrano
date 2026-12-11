@@ -9,6 +9,7 @@
     { "type": "mision", "map": "lecciones-en-la-granja" },
     { "type": "mision", "map": "la-aldea-tomada" },
     { "type": "mision", "map": "el-puente-del-cachorrillo" },
-    { "type": "mision", "map": "el-gran-lanzallamas" }
+    { "type": "mision", "map": "el-gran-lanzallamas" },
+    { "type": "mision", "map": "los-miradores-del-volcan" }
   ]
 }

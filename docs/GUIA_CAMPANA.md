@@ -172,10 +172,10 @@ Tomar varios sitios y aguantarlos todos a la vez un rato mientras el enemigo int
 - **Regiones:** una por sitio ("Mirador 1", "Mirador 2", "Mirador 3").
 - **Variable:** `reloj`, que empieza en 0.
 - **Objetivo:** **Que una variable llegue a un valor**: `reloj` mayor o igual que 180 (los segundos), con el texto de lo que hay que hacer ("Aguanta los tres miradores a la vez durante 3 minutos").
-- **Trigger "Cuenta"** (sin Solo una vez): Cuando **Al llegar a un tiempo**, cada 1 segundo, Si: en cada región, **Cuántas unidades hay** tuyas mayor o igual que 1 y del enemigo igual a 0. Haz: **Cambiar una variable**, `reloj`, Sumar 1.
-- **Triggers "Se pierde"**, dos por región (sin Solo una vez, cada 1 segundo): uno si tus unidades en ella son 0 y otro si las del enemigo son 1 o más. Haz: **Cambiar una variable**, `reloj`, Poner a 0. Las condiciones de un trigger van todas a la vez (y), por eso cada «o» es un trigger aparte.
-- **Avisos:** Cuando **Al cumplirse una variable**, `reloj` igual a 60 → **Mensaje** ("Un minuto. Aguantad"); otro a 120.
-- **Para variarla:** que el enemigo mande tropas a retomarlos (Cuando **Al llegar a un tiempo**, cada 60 segundos → **Crear unidades** y **Mandar unidades** atacando hacia una región).
+- **Trigger "Cuenta"** (sin Solo una vez): Cuando **Al llegar a un tiempo**, cada 1 segundo, Si: en cada región, **Cuántas unidades hay** tuyas mayor o igual que 1 y del enemigo igual a 0. Haz: **Cambiar una variable**, `reloj`, Sumar 1. Con un enemigo dentro, el reloj se para.
+- **Triggers "Se pierde"**, uno por región (sin Solo una vez, cada 1 segundo), Si: tus unidades en ella igual a 0 **y** `reloj` mayor o igual que 1. Haz: **Mensaje** ("Se ha perdido el mirador 1: el tiempo vuelve a empezar") y **Cambiar una variable**, `reloj`, Poner a 0. Lo de `reloj` ≥ 1 es para que el aviso salga una vez y no cada segundo. Si quieres que también vuelva a 0 con un enemigo dentro, otro trigger igual con el enemigo 1 o más (las condiciones de un trigger van todas a la vez, y; cada «o» es un trigger aparte).
+- **Avisos:** Cuando **Al cumplirse una variable** (sin Solo una vez), `reloj` igual a 1 → **Mensaje** ("¡Los tres son nuestros!"); otros a 60 y a 120. Sin Solo una vez, vuelven a salir si el reloj empieza de nuevo.
+- **Para variarla:** que el enemigo mande tropas a retomarlos (Cuando **Al llegar a un tiempo**, cada 90 segundos → **Crear unidades** y **Mandar unidades** atacando hacia una región). Con la condición **Cuántas unidades hay** suyas en la región menor que 4, solo suben si arriba hay pocas: si nadie les planta cara, no se amontonan cientos. Y contraataques cuando el reloj va por la mitad (Cuando **Al cumplirse una variable**, `reloj` igual a 100).
 
 ### Misiones con varios objetivos a la vez
 

@@ -28,7 +28,7 @@ Para todos los mapas:
 | M04 Costa de Surtur | 2 | El hermano del autor | En curso | |
 | M05 La aldea de ceniza | 3 | El hermano del autor | En curso | |
 | M06 El bosque que cierra el paso | 4 | Campaña del juego (`durotan/el-gran-lanzallamas`) | Hecho | |
-| M07 Los miradores del volcán | 5 | | Sin empezar | |
+| M07 Los miradores del volcán | 5 | Campaña del juego (`durotan/los-miradores-del-volcan`) | Hecho | |
 | M08 La mina aislada | 6 | | Sin empezar | |
 | M09 Las minas de Surtur | 7 | | Sin empezar | |
 | M10 Loma del Yacimiento | 8 | | Sin empezar | Los cristales del Yacimiento (adorno) |
@@ -99,6 +99,12 @@ Los tamaños van en casillas (ancho × alto).
 - Tres miradores en alto, regiones **Mirador 1**, **Mirador 2** y **Mirador 3**, con subidas estrechas.
 - Tu base abajo.
 - Bases querberas a dos lados.
+- **Hecho**, con la misión entera, en la campaña Durotan (`src/data/campaigns/durotan/los-miradores-del-volcan.json`, sale de `tools/campaign-maps/los-miradores-del-volcan.ts`), detrás del M06.
+- El volcán ocupa el centro: laderas de roca (no se pasa), cráter de lava y dos ríos de lava. Los miradores son rellanos de tierra: el 1 al oeste, el 3 al este y el 2, el alto, detrás del cráter. Se sube a los de los lados desde tu base (al sur) y desde el campamento de su lado; al alto, por el borde del cráter desde los de los lados o desde el norte. Cada mirador empieza con guardia querbera (el alto, la más fuerte).
+- Hay que tener los tres a la vez 3 minutos: el reloj (la variable `reloj`) sube cada segundo con alguien tuyo en los tres y ningún querbero dentro; con un enemigo dentro se para y, si un mirador se queda sin nadie tuyo, vuelve a 0 (con aviso). Hay avisos al empezar a contar, a los 2 minutos, al minuto y a los 10 segundos.
+- Cada campamento manda 2 acólitos y un sangriento a su mirador cada 90 segundos (y un blodpum desde las 6:00) mientras le quede el cuartel; del norte suben 2 acólitos y un blodpum al alto cada 2 minutos y medio. Solo suben si arriba tienen menos de 4, para que no se amontonen. Con el reloj en marcha contraatacan: a los 30 segundos, al alto con un portaplagas; a los 100, por los dos lados. Destruir los cuarteles de los campamentos es secundario (y deja a ese lado sin tropas). Se pierde si cae Durotan.
+- Al ganar, desde el mirador alto se ven las tres minas, al norte, al otro lado de un río de lava (no se llega): la aislada, sola al oeste (la del M08), y las dos de la fortaleza amurallada de VINAGRE, al este (las del M09). El minero enseña los puntos débiles de la fortaleza, como pide el guion para el final de la misión 5: una puerta pequeña en el lado de poniente y un arroyo de agua somera donde no hay muralla. El M09 tiene que respetarlos.
+- La dificultad se ajustó simulando la partida: con la tropa del principio repartida en los tres miradores y sin entrenar más, el reloj llega a minuto y medio y luego se pierden; hay que entrenar y mandar refuerzos.
 
 **M08 La mina aislada** (misión 6, comando sin base). 80 × 80. Volcánico, una meseta.
 - La mina en una meseta con murallas y dos puertas.
