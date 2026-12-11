@@ -134,7 +134,13 @@ export interface StartOptions {
    * se apunta en el progreso y se ofrece la siguiente.
    */
   /** `test`: la que se prueba desde el editor o, con `team`, desde el panel del equipo. */
-  campaign?: { loaded: LoadedCampaign; index: number; test?: boolean; team?: boolean } | null;
+  campaign?: {
+    loaded: LoadedCampaign;
+    index: number;
+    test?: boolean;
+    team?: boolean;
+    admin?: boolean;
+  } | null;
   /**
    * Mapa del editor que se está probando (ya validado): la partida es en él, con la
    * IA que diga el propio mapa, y se sale de vuelta al editor.
@@ -173,15 +179,21 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const campaign = options.campaign ?? null;
   // Probando desde el editor (un mapa o una campaña): se sale de vuelta a él. Y
   // jugando la campaña en desarrollo del equipo, al panel del equipo.
-  // Y probando un mapa desde el panel de administrador, al panel.
+  // Y probando un mapa o una campaña desde el panel de administrador, al panel.
   const fromTeam = Boolean(campaign?.team);
-  const fromAdmin = test !== null && readEditorTest(sessionStore())?.origin === 'admin';
+  const fromAdmin =
+    (test !== null && readEditorTest(sessionStore())?.origin === 'admin') ||
+    Boolean(campaign?.admin);
   const back = fromTeam
     ? { label: 'Volver al equipo', url: () => teamUrl(location.href) }
     : fromAdmin
       ? {
           label: 'Volver al panel',
-          url: () => adminUrl(location.href, readFromAdmin(sessionStore()) ?? 'niveles'),
+          url: () =>
+            adminUrl(
+              location.href,
+              readFromAdmin(sessionStore()) ?? (test ? 'niveles' : 'campanas'),
+            ),
         }
       : test || campaign?.test
         ? { label: 'Volver al editor', url: () => editorUrl(location.href) }
