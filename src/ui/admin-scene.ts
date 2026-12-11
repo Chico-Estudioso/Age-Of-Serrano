@@ -1,8 +1,13 @@
+import { CAMPAIGNS } from '../data/campaigns';
 import { MAPS } from '../data/maps';
 import { type AdminSection, adminUrl, markFromAdmin } from '../game/admin-link';
+import { campaignUrl } from '../game/campaign';
 import {
+  clearCampaignTest,
   clearEditorTest,
+  readCampaignTest,
   readEditorTest,
+  saveCampaignTest,
   saveEditorTest,
   sessionStore,
   testUrl,
@@ -31,6 +36,7 @@ export function startAdmin(
   const session = sessionStore();
   // Al volver de probar un mapa desde aquí, se olvida (el editor no tiene que abrirlo).
   if (session && readEditorTest(session)?.origin === 'admin') clearEditorTest(session);
+  if (session && readCampaignTest(session)?.origin === 'admin') clearCampaignTest(session);
   let section = options.section;
   const maps = openIndexedDbMaps().catch(() => null);
   const media = openIndexedDbMedia().catch(() => null);
@@ -55,6 +61,7 @@ export function startAdmin(
       },
     },
     gameMaps: MAPS,
+    gameCampaigns: CAMPAIGNS,
     desktop: options.desktop,
     onSection: (next) => {
       section = next;
@@ -80,6 +87,23 @@ export function startAdmin(
       saveEditorTest(session, { map, mapId, saved: true, preview, origin: 'admin' });
       markFromAdmin(session, section);
       location.assign(testUrl(location.href));
+    },
+    playCampaign: (test, index) => {
+      if (!session) {
+        alert('Este navegador no deja probar la campaña.');
+        return;
+      }
+      try {
+        saveCampaignTest(session, { ...test, origin: 'admin' });
+      } catch {
+        alert('La campaña no cabe en la sesión del navegador.');
+        return;
+      }
+      markFromAdmin(session, section);
+      const url = new URL(location.href);
+      url.searchParams.delete('admin');
+      const id = String((test.campaign as { id?: unknown }).id);
+      location.assign(campaignUrl(url.href, { campaign: id, index }));
     },
     openTeam: () => {
       markFromAdmin(session, section);

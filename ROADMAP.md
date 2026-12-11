@@ -190,6 +190,10 @@ Pedido del autor el 2026-12-10: un panel de administrador para gestionarlo todo,
 - [x] Panel (5a/5): evento **Ilustración** en las cinemáticas: imagen a pantalla completa con fundido y movimiento lento (acercar, alejar, desplazarse), fundido entre una y la siguiente, subirla en el editor (JPEG de hasta 1920 × 1080) y llevarla en paquetes, copia e instalación
 - [x] Panel (5b/5): paso **Escena** en la campaña: entre misiones, un mapa pone su primera cinemática (de ilustraciones o con el motor del juego) sin jugarlo y sigue la campaña; **+ Escena nueva** y la casilla **Escena** en el editor de campaña, y en el menú de campaña "Escena por ver" y "✓ Vista"
 
+Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el visto bueno), con todo vinculado a la campaña y el panel para incluir mapas y misiones y reordenarlos. Los mapas M04 y M05 los hace su hermano; el resto, aquí:
+
+- [x] Campañas en el panel: **Nueva campaña**, **Añadir** mapas guardados (también desde Niveles), **↑**/**↓**, **Escena** y **Aldea al ganarla**, quitar, renombrar, **▶ Jugar** desde cualquier paso y volver al panel, el audio de cada paso (voces grabadas, músicas, ilustraciones) con **Grabar sus voces**, y **Copiar a mis campañas** las del juego para cambiarlas
+
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
 - [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos

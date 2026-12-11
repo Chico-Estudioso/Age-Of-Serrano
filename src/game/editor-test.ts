@@ -136,8 +136,11 @@ export function editorUrl(href: string, kind: EditorKind = readEditorKind(sessio
 export interface CampaignTest {
   campaign: unknown;
   maps: Record<string, unknown>;
-  /** De dónde viene: del editor (sin decirlo) o del panel del equipo (la campaña en desarrollo). */
-  origin?: 'equipo';
+  /**
+   * De dónde viene: del editor (sin decirlo), del panel del equipo (la campaña
+   * en desarrollo) o del panel de administrador. Al salir se vuelve ahí.
+   */
+  origin?: 'equipo' | 'admin';
 }
 
 const CAMPAIGN_KEY = 'age-of-serrano:probar-campana';
@@ -160,7 +163,7 @@ export function readCampaignTest(storage: TestStorage | null): CampaignTest | nu
   return {
     campaign: test.campaign,
     maps: test.maps,
-    ...(test.origin === 'equipo' ? { origin: 'equipo' as const } : {}),
+    ...(test.origin === 'equipo' || test.origin === 'admin' ? { origin: test.origin } : {}),
   };
 }
 
