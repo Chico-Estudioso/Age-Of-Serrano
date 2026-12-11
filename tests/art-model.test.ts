@@ -92,6 +92,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'pistolero',
       'portaplagas',
       'puerta',
+      'puertas-malditas',
       'punta-asteroidal',
       'rolca',
       'sangriento',

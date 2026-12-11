@@ -18,6 +18,7 @@ import { edgePan, GestureRecognizer } from '../input/gestures';
 import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
+import { changedArea } from './terrain-changes';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
 import { AmbientView } from '../render/ambient';
@@ -818,7 +819,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // La niebla se repinta 5 veces por segundo.
   const levels = new Uint8Array(map.width * map.height);
   let fogTimer = 0;
+  // El terreno que se ve: si un trigger lo cambia (un puente que cae), se rehace lo cambiado.
+  let shownTerrain = [...session.world.map.terrain];
   const refreshFog = (): void => {
+    const changed = changedArea(shownTerrain, session.world.map.terrain);
+    if (changed) {
+      terrain.update(session.world.map, changed.i0, changed.j0, changed.i1, changed.j1);
+      shownTerrain = [...session.world.map.terrain];
+    }
     for (let j = 0; j < map.height; j++) {
       for (let i = 0; i < map.width; i++) {
         // Durante una cinemática se ve todo el mapa (la cámara la decide el mapa).

@@ -90,5 +90,15 @@
     "buildable": false,
     "detail": "burbujas",
     "liquid": "hirviendo"
+  },
+  {
+    "id": "puente",
+    "char": "b",
+    "name": "Puente",
+    "color": "#8a6038",
+    "land": true,
+    "water": false,
+    "buildable": false,
+    "detail": "tablas"
   }
 ]

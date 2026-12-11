@@ -54,6 +54,8 @@ const ACTION_TYPES: readonly [ActionType, string][] = [
   ['cinematic', 'Cinemática'],
   ['music', 'Cambiar la música'],
   ['changeOwner', 'Cambiar de bando'],
+  ['terrain', 'Cambiar el terreno'],
+  ['building', 'Poner un edificio'],
   ['victory', 'Gana quien juega'],
   ['defeat', 'Pierde quien juega'],
 ];
@@ -78,6 +80,7 @@ function lists(doc: MapFile) {
     regions: doc.regions.map((r): [string, string] => [r.id, r.name]),
     units,
     buildings,
+    terrains: Object.values(CATALOG.terrains).map((t): [string, string] => [t.char, t.name]),
     resources: CATALOG.resources.map((r): [string, string] => [r.id, r.name]),
     variables: Object.keys(doc.variables).map((v): [string, string] => [v, v]),
     objectives: doc.objectives.map((o): [string, string] => [o.id, o.text]),
@@ -604,6 +607,33 @@ function actionParams(
       );
       form.check(parent, 'También los edificios', a.buildings, `${key}-edificios`, (buildings) =>
         set({ ...a, buildings }),
+      );
+      return;
+    case 'terrain':
+      form.choice(parent, 'En', l.regions, a.region, `${key}-region`, (v) =>
+        set({ ...a, region: v }),
+      );
+      form.choice(
+        parent,
+        'Lo que sea',
+        [['', 'Cualquier terreno'], ...l.terrains],
+        a.from ?? '',
+        `${key}-desde`,
+        (v) => set({ ...a, from: orNull(v) }),
+      );
+      form.choice(parent, 'Pasa a', l.terrains, a.terrain, `${key}-terreno`, (v) =>
+        set({ ...a, terrain: v }),
+      );
+      return;
+    case 'building':
+      form.choice(parent, 'De', l.players, String(a.player), `${key}-jugador`, (v) =>
+        set({ ...a, player: Number(v) }),
+      );
+      form.choice(parent, 'Edificio', l.buildings, a.kind, `${key}-tipo`, (v) =>
+        set({ ...a, kind: v }),
+      );
+      form.choice(parent, 'En', l.regions, a.region, `${key}-region`, (v) =>
+        set({ ...a, region: v }),
       );
       return;
     case 'music':

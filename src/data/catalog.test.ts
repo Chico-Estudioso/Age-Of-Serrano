@@ -474,6 +474,7 @@ describe('catálogo', () => {
       ['ceniza', 'brasas'],
       ['lava', 'costra'],
       ['hirviendo', 'burbujas'],
+      ['puente', 'tablas'],
     ]);
     const terrains = [
       {

@@ -178,6 +178,7 @@ Pedido del autor el 2026-12-06: la campaña de Durotan (el guion está en un doc
 
 - [x] Assets de Surtur: terrenos de ceniza (se anda y se construye), lava (no se cruza; brilla y late) y agua hirviendo (no se cruza ni se navega: deshace los barcos), y el árbol seco (madera), en el editor y en la partida
 - [x] Lista de mapas de la campaña en `docs/MAPAS.md`: cómo es cada uno, quién lo hace, si está hecho y lo que le falte
+- [x] Piezas del M03: el terreno **Puente** (tablas y barandilla; se cruza a pie), el trigger **Cambiar el terreno** (el puente cae y quien está encima, también), las **puertas malditas** (edificio low poly de los Querberos, que no se construye ni se ataca) y el trigger **Poner un edificio**
 - [x] Borrador del M02 «La aldea tomada» con su misión (P2), para ver cómo queda una misión de la campaña: se juega en la escaramuza y se abre en el editor
 
 Pedido del autor el 2026-12-10: un panel de administrador para gestionarlo todo, con el audio de las cinemáticas bien hecho (`docs/PANEL_ADMIN.md`):
@@ -249,6 +250,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Panel de administrador en el iPad: se abre desde la portada con la cuenta del autor, los apartados se tocan bien en horizontal y en vertical, **Más** se abre con el dedo, **● Grabar** pide el micrófono y la voz suena, e **Importar…** y **Exportar todo (ZIP)** funcionan con Archivos
 - [ ] Ilustraciones de las cinemáticas en el iPad: se ven a pantalla completa sin saltos, el movimiento y los fundidos van suaves con Safari, y **Subir imagen** acepta una foto de Fotos o de Archivos (también HEIC)
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida
+- [ ] Puente en Safari: las tablas y la barandilla se ven nítidas sobre el río y, cuando cae, el agua aparece en su sitio sin parpadeos ni huecos en el terreno
 - [ ] Música en el iPad: la de una misión suena (también una subida al navegador en MP3), los fundidos de **Cambiar la música** se oyen, el volumen de **Música** del menú le afecta, y la de la portada empieza con el primer toque y se va al empezar la partida. En una cinemática con su pista, la de la misión calla y vuelve donde iba, los tramos y la bajada con las voces se oyen, y saltarla la apaga
 - [ ] Estudio de grabación en el iPad: la lista de micrófonos (el del iPad y unos auriculares con micro) y el elegido se recuerda, la barra de nivel se mueve al hablar, pausar y seguir dan una sola toma, las marcas de la forma de onda se arrastran con el dedo, **▶ Escuchar** suena y la voz guardada suena igual en la partida
 

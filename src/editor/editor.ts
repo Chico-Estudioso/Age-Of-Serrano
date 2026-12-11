@@ -1385,7 +1385,17 @@ function buildUi(
       prefabGroup,
     ]),
   ];
-  const keys = [...terrains.map((_, k) => String(k + 1)), 's', 'b', 'a', 'p', 'm', 'x', 'r'];
+  // Los terrenos van del 1 al 9 y el décimo, al 0.
+  const keys = [
+    ...terrains.map((_, k) => (k < 9 ? String(k + 1) : k === 9 ? '0' : '')),
+    's',
+    'b',
+    'a',
+    'p',
+    'm',
+    'x',
+    'r',
+  ];
   const toolInputs = new Map<string, HTMLInputElement>();
   const brushGroup = element('fieldset', 'editor-group editor-row');
   const itemGroup = element('fieldset', 'editor-group editor-item');

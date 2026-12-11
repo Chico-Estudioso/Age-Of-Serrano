@@ -66,7 +66,7 @@ Los mapas de más de 128 casillas por lado son grandes para el iPad: antes de us
 
 | Pincel | Tecla | Qué hace |
 |---|---|---|
-| Hierba, Tierra, Arena, Roca, Agua somera, Agua profunda, Ceniza, Lava, Agua hirviendo | 1 a 9 | Pinta las casillas de ese terreno. La roca, el agua profunda, la lava y el agua hirviendo no se pueden pisar; por el agua somera y la profunda navegan los barcos (por la hirviendo, no). La ceniza, la lava y el agua hirviendo son para Surtur, con el **árbol seco** (pestaña **Recursos**) |
+| Hierba, Tierra, Arena, Roca, Agua somera, Agua profunda, Ceniza, Lava, Agua hirviendo, Puente | 1 a 9 y 0 | Pinta las casillas de ese terreno. El **Puente** (0) se cruza a pie y no se construye encima: para que caiga a mitad de partida, el trigger **Cambiar el terreno** lo pasa a agua profunda. La roca, el agua profunda, la lava y el agua hirviendo no se pueden pisar; por el agua somera y la profunda navegan los barcos (por la hirviendo, no). La ceniza, la lava y el agua hirviendo son para Surtur, con el **árbol seco** (pestaña **Recursos**) |
 | Subir | S | Sube un nivel las esquinas de las casillas que pisa (hasta 9) |
 | Bajar | B | Las baja un nivel (hasta 0) |
 | Allanar | A | Las deja a la altura de la esquina donde empezó el trazo: sirve para hacer mesetas y caminos llanos |
@@ -265,7 +265,7 @@ En el panel **"Jugadores y misión"**, los apartados **Variables** y **Triggers*
   - **Activo al empezar** (si no, otro trigger lo tiene que activar) y **Solo una vez** (si no, salta cada vez que pase);
   - **Cuando:** el evento (al empezar, a un tiempo, al entrar en una región, al morir una unidad, al acabar un edificio, al llegar a un recurso, al cumplirse una variable o al acabar la partida), con sus datos;
   - **Si:** las condiciones que se tienen que cumplir además (una variable, cuántas unidades hay, cuánto tiene de un recurso). Sin ninguna, siempre;
-  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, diálogo, cinemática, cambiar la música, cambiar de bando, cambiar una variable, activar o desactivar un trigger, ganar o perder). Las cinemáticas se hacen en su apartado ([Cinemáticas](#cinemáticas)).
+  - **Haz:** las acciones, en orden (crear unidades, mandar unidades, enseñar un objetivo, mensaje, diálogo, cinemática, cambiar la música, cambiar de bando, **cambiar el terreno** (lo de una región pasa a otro terreno; quien se queda sin suelo cae), **poner un edificio** (acabado, en una región: las puertas malditas, una torre enemiga…), cambiar una variable, activar o desactivar un trigger, ganar o perder). Las cinemáticas se hacen en su apartado ([Cinemáticas](#cinemáticas)).
   - **Cambiar la música** pone otra (la del juego, ninguna o una pista con su volumen) con un **fundido** de los segundos que digas (0, de golpe). Por ejemplo, una más tensa cuando entra el enemigo en una región y otra al ganar.
   - **Cambiar de bando** sirve para los villanos de la campaña (un héroe que se une al jugador o lo traiciona), o para lo que se quiera: elige de quién son las unidades (también la naturaleza, para domar a sus animales), de qué tipo (o cualquiera), dónde (o todo el mapa), a quién pasan y si se llevan también los edificios.
 - Debajo del nombre, el trigger **en palabras** ("Cuando entre en El vado un soldado de Jugador, si oleadas = 0: crea 3 de soldado de Rival en El bosque…") para ver de un vistazo lo que hace.

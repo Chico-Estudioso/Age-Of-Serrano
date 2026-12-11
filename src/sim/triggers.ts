@@ -8,7 +8,16 @@ import { type Outcome, outcomeFor } from './outcome';
 import { cancelTraining } from './production';
 import type { Rules } from './rules';
 import { spawnUnit } from './spawn';
-import { buildingFootprint, footprintCenter } from './structures';
+import {
+  buildingFootprint,
+  footprintCenter,
+  occupancy,
+  placeBuilding,
+  placementOf,
+  placementProblem,
+} from './structures';
+import { isPassable } from './terrain';
+import { removeDestroyed, unitMaxHp } from './combat';
 import type { Command, World } from './world';
 
 /** Cómo se compara un número (una variable, cuántos hay, un recurso). */
@@ -91,7 +100,18 @@ export type TriggerAction =
       region: string | null;
       to: number;
       buildings: boolean;
-    };
+    }
+  /**
+   * Cambiar el terreno de una región: sus casillas de `from` (o todas, si es null)
+   * pasan a ser de `terrain` (letra del terreno). Las unidades que se quedan sin
+   * suelo caen (las de tierra en agua profunda, los barcos en tierra).
+   */
+  | { type: 'terrain'; region: string; terrain: string; from: string | null }
+  /**
+   * Poner un edificio acabado de un jugador en una región, lo más cerca de su
+   * centro que quepa sin pisar a nadie; si no cabe, nada.
+   */
+  | { type: 'building'; player: number; kind: string; region: string };
 
 /** Un trigger tal como va en el mapa. */
 export interface Trigger {
@@ -206,6 +226,8 @@ export function takeScriptCommands(world: World): Command[] {
 export function updateTriggers(world: World, rules: Rules): void {
   const script = world.script;
   if (!script) return;
+  // Lo que pase por las acciones de ahora (los que caen de un puente) se mira en el tick siguiente.
+  const seen = script.events.length;
   // Los de fin de la partida, al final: así ven el final que decidan los demás en este tick.
   const last = (t: Trigger) => t.event.type === 'missionEnd';
   for (const pass of [false, true]) {
@@ -219,7 +241,7 @@ export function updateTriggers(world: World, rules: Rules): void {
       for (const action of trigger.actions) run(world, rules, script, action);
     }
   }
-  script.events = [];
+  script.events = script.events.slice(seen);
 }
 
 function eventFires(
@@ -382,6 +404,12 @@ function run(world: World, rules: Rules, script: ScriptState, a: TriggerAction):
     case 'changeOwner':
       changeOwner(world, rules, script, a);
       return;
+    case 'terrain':
+      changeTerrain(world, rules, script, a);
+      return;
+    case 'building':
+      placeIn(world, rules, script, a);
+      return;
     case 'music':
       world.music = { choice: copyMusicChoice(a.music), fade: a.fade, tick: world.tick };
       return;
@@ -460,6 +488,88 @@ function spawnIn(
   for (let k = 0; k < count; k++) {
     const [i, j] = tiles[k % tiles.length]!;
     spawnUnit(world, rules, { owner: a.player, kind: a.kind, x: i + 0.5, y: j + 0.5 });
+  }
+}
+
+/** Cambia el terreno de la región; quien se queda sin suelo, cae. */
+function changeTerrain(
+  world: World,
+  rules: Rules,
+  script: ScriptState,
+  a: Extract<TriggerAction, { type: 'terrain' }>,
+): void {
+  const region = script.regions.find((r) => r.id === a.region);
+  if (!region || !rules.terrains[a.terrain]) return;
+  const map = world.map;
+  const i0 = Math.max(0, region.x);
+  const i1 = Math.min(map.width, region.x + region.width);
+  let changed = false;
+  for (let j = Math.max(0, region.y); j < Math.min(map.height, region.y + region.height); j++) {
+    const row = map.terrain[j]!;
+    let next = '';
+    for (let i = 0; i < row.length; i++) {
+      const c = row[i]!;
+      next += i >= i0 && i < i1 && (a.from === null || c === a.from) ? a.terrain : c;
+    }
+    if (next !== row) {
+      map.terrain[j] = next;
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  let fell = false;
+  for (const unit of world.units) {
+    if (!inRegion(region, unit.x, unit.y)) continue;
+    const domain = rules.units[unit.kind]?.domain ?? 'land';
+    if (isPassable(map, rules, domain, unit.x, unit.y)) continue;
+    const hp = unitMaxHp(rules, unit);
+    if (hp > 0) {
+      unit.damage = hp;
+      fell = true;
+    }
+  }
+  // Mueren ya (como en un combate): cuentan para "al morir una unidad".
+  if (fell) removeDestroyed(world, rules);
+}
+
+/** Pone el edificio en la región, lo más cerca de su centro, sin pisar unidades. */
+function placeIn(
+  world: World,
+  rules: Rules,
+  script: ScriptState,
+  a: Extract<TriggerAction, { type: 'building' }>,
+): void {
+  const region = script.regions.find((r) => r.id === a.region);
+  const type = rules.buildings?.[a.kind];
+  if (!region || !type || !world.players.some((p) => p.id === a.player)) return;
+  const [w, h] = type.size;
+  const owners = occupancy(world, rules);
+  const width = world.map.width;
+  // Las casillas con alguien encima cuentan como ocupadas: que nadie quede atrapado.
+  const taken = Int32Array.from(owners);
+  for (const u of world.units) {
+    const i = Math.floor(u.x);
+    const j = Math.floor(u.y);
+    if (i >= 0 && j >= 0 && i < width && j < world.map.height) taken[i + j * width] = -1;
+  }
+  const cx = region.x + region.width / 2;
+  const cy = region.y + region.height / 2;
+  const spots: [number, number][] = [];
+  for (let y = region.y; y + h <= region.y + region.height; y++) {
+    for (let x = region.x; x + w <= region.x + region.width; x++) spots.push([x, y]);
+  }
+  const far = ([x, y]: [number, number]) => {
+    const dx = x + w / 2 - cx;
+    const dy = y + h / 2 - cy;
+    return dx * dx + dy * dy;
+  };
+  spots.sort((p, q) => far(p) - far(q) || p[1] - q[1] || p[0] - q[0]);
+  const where = placementOf(rules, a.kind);
+  for (const [x, y] of spots) {
+    if (placementProblem(world, rules, { x, y, w, h }, taken, where) === null) {
+      placeBuilding(world, rules, { owner: a.player, kind: a.kind, x, y }, owners);
+      return;
+    }
   }
 }
 

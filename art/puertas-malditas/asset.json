@@ -1,0 +1,17 @@
+{
+  "id": "puertas-malditas",
+  "name": "Puertas malditas",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/puertas-malditas.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "cursed_gates"
+  },
+  "cell": [288, 360],
+  "anchor": [0.5, 0.775],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}
