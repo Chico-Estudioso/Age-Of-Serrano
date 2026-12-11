@@ -115,6 +115,8 @@ const ObjectiveBase = z.object({
   hidden: z.boolean().default(false),
 });
 
+const CompareSchema = z.enum(['<', '<=', '=', '>=', '>']);
+
 /** Objetivo de una misión (los cumple el primer jugador, el que juega). */
 const ObjectiveSchema = z.discriminatedUnion('type', [
   ObjectiveBase.extend({ type: z.literal('conquer'), player: z.number().int() }).strict(),
@@ -147,6 +149,12 @@ const ObjectiveSchema = z.discriminatedUnion('type', [
     type: z.literal('survive'),
     minutes: z.number().positive().max(600),
   }).strict(),
+  ObjectiveBase.extend({
+    type: z.literal('variable'),
+    name: IdSchema,
+    op: CompareSchema,
+    value: z.number(),
+  }).strict(),
 ]);
 
 /** Además de quedarse sin nada, cuándo se pierde la misión. */
@@ -155,7 +163,6 @@ const DefeatSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lose'), kind: z.string().min(1) }).strict(),
 ]);
 
-const CompareSchema = z.enum(['<', '<=', '=', '>=', '>']);
 /** Un tipo de unidad o edificio, o null: cualquiera. */
 const AnyKindSchema = z.string().min(1).nullable().default(null);
 const PlayerRefSchema = z.number().int().min(0).max(8);
@@ -580,6 +587,9 @@ export const MapFileSchema = z
       }
       if (o.type === 'reach' && !regionIds.includes(o.region)) {
         issue(`Región "${o.region}" desconocida`, ['objectives', k, 'region']);
+      }
+      if (o.type === 'variable' && !Object.hasOwn(map.variables, o.name)) {
+        issue(`Variable "${o.name}" sin declarar`, ['objectives', k, 'name']);
       }
     });
   });

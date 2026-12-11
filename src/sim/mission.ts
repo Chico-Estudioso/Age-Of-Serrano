@@ -1,6 +1,7 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
 import { isDefeated } from './outcome';
 import type { Rules } from './rules';
+import { type CompareOp, compare } from './triggers';
 import type { World } from './world';
 
 /** Zona rectangular del mapa con nombre (casillas enteras desde x, y). */
@@ -40,6 +41,8 @@ export type Objective = ObjectiveBase &
     | { type: 'reach'; region: string; kind: string | null }
     /** Aguantar hasta el minuto `minutes`. */
     | { type: 'survive'; minutes: number }
+    /** Que una variable de los triggers llegue a un valor (un reloj, un contador…). */
+    | { type: 'variable'; name: string; op: CompareOp; value: number }
   );
 
 /** Además de quedarse sin nada, cuándo se pierde una misión. */
@@ -105,6 +108,8 @@ function achieved(world: World, rules: Rules, mission: MissionState, o: Objectiv
     }
     case 'survive':
       return world.tick >= minuteTicks(o.minutes);
+    case 'variable':
+      return compare(world.script?.variables[o.name] ?? 0, o.op, o.value);
   }
 }
 

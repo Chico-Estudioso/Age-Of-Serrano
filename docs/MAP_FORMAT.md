@@ -66,6 +66,7 @@ Los objetivos los cumple el primer jugador (el que juega). Cada uno lleva `id`, 
 | `gather` | Tener guardado al menos tanto de un recurso | `resource`, `amount` |
 | `reach` | Llevar una unidad a una región (de un tipo, o cualquiera si no se pone `kind`) | `region`, `kind` |
 | `survive` | Aguantar hasta un minuto de juego | `minutes` |
+| `variable` | Que una variable de los triggers llegue a un valor (un reloj, un contador). Tiene que estar en `variables`; si no se toca, vale lo de su principio | `name`, `op` (`<`, `<=`, `=`, `>=`, `>`), `value` |
 
 Además de quedarse sin edificios ni unidades, se pierde con estas condiciones de `defeat`:
 

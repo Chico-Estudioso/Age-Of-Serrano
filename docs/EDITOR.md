@@ -164,6 +164,7 @@ El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con sus
   | Reunir un recurso | Tener guardado tanto de un recurso |
   | Llegar a una región | Llevar una unidad (de un tipo, o cualquiera) a una región |
   | Resistir | Aguantar hasta el minuto que se diga |
+  | Que una variable llegue a un valor | Que una variable de los triggers (un reloj, un contador…) cumpla una comparación: «reloj mayor o igual que 180». Sale cuando el mapa ya tiene alguna variable (apartado **Variables**) |
 
   Cada objetivo trae un **texto** que se escribe solo con sus datos ("Reúne 500 de oro") y cambia si cambian (también al cambiar el nombre de un jugador o una región). Si se escribe otro a mano, ese se queda. **Secundario** quiere decir que no hace falta para ganar. Sin ningún objetivo, el mapa es libre: se gana conquistando.
 - **Derrota:** además de quedarse sin nada, cuándo pierde quien juega: al llegar a un **límite de tiempo** o al **perder** todo lo de un tipo (el centro urbano, un héroe…).

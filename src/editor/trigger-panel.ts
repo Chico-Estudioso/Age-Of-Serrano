@@ -59,7 +59,7 @@ const ACTION_TYPES: readonly [ActionType, string][] = [
   ['victory', 'Gana quien juega'],
   ['defeat', 'Pierde quien juega'],
 ];
-const OPS: Options = [
+export const OPS: Options = [
   ['<', 'menor que'],
   ['<=', 'menor o igual que'],
   ['=', 'igual a'],
@@ -67,7 +67,7 @@ const OPS: Options = [
   ['>', 'mayor que'],
 ];
 /** Lo más que puede valer una variable o una comparación en el panel. */
-const LIMIT = 1_000_000;
+export const LIMIT = 1_000_000;
 
 /** Listas para elegir, con lo que hay en el mapa. */
 function lists(doc: MapFile) {
