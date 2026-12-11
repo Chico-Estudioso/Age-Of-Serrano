@@ -21,11 +21,11 @@ Para todos los mapas:
 
 | Mapa | Misiones | Quién | Estado | Falta |
 |---|---|---|---|---|
-| M01 Granjas de Gonzard | P1 | | Sin empezar | |
-| M02 La aldea tomada | P2 | Borrador de ejemplo (`aldea-tomada`) | En curso | El señor feudal: personaje propio (en el borrador hace de él un lancero amarillo) |
+| M01 Granjas de Gonzard | P1 | Campaña del juego (`durotan/lecciones-en-la-granja`) | Hecho | |
+| M02 La aldea tomada | P2 | Campaña del juego (`durotan/la-aldea-tomada`) | Hecho | El señor feudal: personaje propio (de momento hace de él un lancero amarillo) |
 | M03 El Puente del Cachorrillo | 1 | | Sin empezar | |
-| M04 Costa de Surtur | 2 | | Sin empezar | |
-| M05 La aldea de ceniza | 3 | | Sin empezar | |
+| M04 Costa de Surtur | 2 | El hermano del autor | En curso | |
+| M05 La aldea de ceniza | 3 | El hermano del autor | En curso | |
 | M06 El bosque que cierra el paso | 4 | | Sin empezar | |
 | M07 Los miradores del volcán | 5 | | Sin empezar | |
 | M08 La mina aislada | 6 | | Sin empezar | |
@@ -54,12 +54,15 @@ Los tamaños van en casillas (ancho × alto).
 - Tu base abajo a la izquierda.
 - Bayas, ciervos, un bosque y una mina de oro cerca de tu base.
 - Un campamento de espías querberos al otro lado del vado.
+- **Hecho**, con su misión «Lecciones en la granja», en la campaña Durotan (`src/data/campaigns/durotan/lecciones-en-la-granja.json`). Lo saca `node tools/campaign-maps/lecciones-en-la-granja.ts`: para cambiarlo, se cambia el script y se vuelve a sacar (o se copia la campaña al panel y se retoca en el editor).
+- Es un tutorial por pasos: cada objetivo aparece al cumplir el anterior (llegar a la granja → 100 de madera y 100 de comida → una casa y un cuartel → 5 soldados → acabar con los espías), con un diálogo del Carterista que explica el paso. Empiezas sin madera ni comida, para tener que recogerlas.
+- Los espías no tienen IA: su campamento espera quieto. Es a propósito, para que la primera misión no meta prisa.
 
 **M02 La aldea tomada** (misión P2, rescate y conquista). 80 × 80. Prados y caminos de Gonzard.
 - Una aldea con empalizada en el centro, ocupada por los Querberos.
 - La región **Cárcel** dentro de la aldea, donde están los aldeanos encerrados.
 - Tu base fuera, y dos caminos de entrada a la aldea.
-- Hay un borrador ya montado, con la misión entera (objetivos, triggers, diálogos y cinemáticas): se juega en **Escaramuza → La aldea tomada** y se abre en el editor con **Archivo → Abrir… → Mapas del juego**. Sirve para ver cómo queda una misión de la campaña; quien haga el M02 puede partir de él o rehacerlo.
+- **Hecho**, con la misión entera (objetivos, triggers, diálogos y cinemáticas), en la campaña Durotan (`src/data/campaigns/durotan/la-aldea-tomada.json`): se juega en **Campaña → Durotan**, después de «Lecciones en la granja». Para retocarlo: **Panel → Campañas → Campañas del juego → Copiar «Durotan» a mis campañas** y se abre en el editor.
 
 ### Acto 1: Las minas de Surtur
 

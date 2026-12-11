@@ -160,6 +160,7 @@ El botón **"Jugadores y misión"** de arriba abre un panel a la derecha con sus
   | Derrotar a un jugador | Que no le quede nada |
   | Destruir un tipo | Que a un jugador no le quede nada de un tipo (su centro urbano, por ejemplo) |
   | Construir | Tener tantos edificios de un tipo |
+  | Tener tropas | Tener tantas unidades de un tipo (cinco soldados, por ejemplo) |
   | Reunir un recurso | Tener guardado tanto de un recurso |
   | Llegar a una región | Llevar una unidad (de un tipo, o cualquiera) a una región |
   | Resistir | Aguantar hasta el minuto que se diga |

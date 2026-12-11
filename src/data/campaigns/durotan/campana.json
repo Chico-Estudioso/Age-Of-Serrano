@@ -1,0 +1,12 @@
+{
+  "format": "age-of-serrano/campana",
+  "version": 1,
+  "id": "durotan",
+  "name": "Durotan",
+  "description": "Durotan, heredero de Gonzard con la marca de la calvicie suprema, recupera su península de manos de los Querberos. Empieza con el prólogo: el Carterista, su primo, enseña a jugar.",
+  "author": "Age of Serrano",
+  "nodes": [
+    { "type": "mision", "map": "lecciones-en-la-granja" },
+    { "type": "mision", "map": "la-aldea-tomada" }
+  ]
+}

@@ -148,6 +148,13 @@ Para el principio de la campaña (enseñar a jugar) o para misiones tranquilas e
 - **Triggers:** un **Diálogo** al acabar cada edificio importante (Cuando **Al acabar un edificio**) que explique para qué sirve.
 - **Para variarla:** con un ataque pequeño a mitad (Cuando **Al llegar a un tiempo** → Crear y Mandar unidades) para que no sea solo recoger.
 
+**Tutorial por pasos** (así va «Lecciones en la granja», la P1): cada objetivo aparece al cumplir el anterior, con un **Diálogo** que explica el paso. Todos los objetivos menos el primero van **escondidos**, y una variable `paso` dice por dónde va.
+
+- Por cada paso, un trigger Cuando **Al llegar a un tiempo**, cada 1 segundo (repetir), con **Solo una vez**. Si: `paso` = el de ahora **y la misma condición que cumple el objetivo de ahora** (por ejemplo, **Cuántas unidades hay** de soldado ≥ 5 si el objetivo es tener 5 soldados). Haz: `paso` + 1, **Enseñar un objetivo** (el siguiente) y su **Diálogo**.
+- Si un paso tiene dos objetivos (madera y comida), cada uno se apunta en su variable con un trigger igual (cada 1 s, si se cumple → variable = 1), y el del paso siguiente mira las dos.
+- Por qué así: los objetivos se miran una vez por segundo y se gana en cuanto están cumplidos todos los que se ven. Si el siguiente se enseñara con otro evento (al acabar un edificio) o un poco después, habría un momento con todo lo visible hecho y se ganaría antes de tiempo.
+- Para el paso de entrenar, el objetivo **Tener tropas** (tantas unidades de un tipo).
+
 ### Con agua
 
 Islas, ríos o una costa: barcos para transportar, pescar y atacar.

@@ -9,7 +9,6 @@ Mapas del juego (`src/data/maps/index.ts`), elegidos con `?mapa=` en la direcci�
 - `valle` (por defecto): 96 x 96 casillas, para dos jugadores. Lo hace `tools/maps/generate.ts` y es simétrico respecto al centro: colinas, dos lagos con orilla, un camino entre las bases, bosques, minas de oro, arbustos de bayas, ciervos y cabras. Para rehacerlo o sacar otro: `node tools/maps/generate.ts --size 96 --seed 2026 --name Valle --out src/data/maps/valle.json` y después `npx prettier --write` sobre el archivo. Un test comprueba que el archivo es lo que sale del generador.
 - `prueba` (`?mapa=prueba`): 32 x 32, hecho a mano. Lo usan los tests e2e porque sus posiciones no cambian.
 - `mision-ejemplo` (`?mapa=mision-ejemplo`): la misión de ejemplo, sobre el mapa de prueba. Hay que construir un cuartel, reunir 300 de oro y destruir el centro urbano del rival (la IA en fácil), con un objetivo secundario (subir un soldado a la colina del sur). Se pierde si cae el centro urbano propio o en el minuto 40. Tiene cuatro triggers de ejemplo: un aviso y un diálogo del narrador al empezar, un aviso al acabar el primer cuartel, una cinemática con un vigía al subir un soldado a la colina (la cámara va hasta el campamento rival) y otra al ganar.
-- `aldea-tomada` (`?mapa=aldea-tomada`): borrador del mapa M02 de la campaña de Durotan con su misión, la P2 del prólogo (`docs/MAPAS.md`). Es de 80 x 80: una aldea con empalizada en el centro, tomada por los Querberos (IA fácil), con sus vecinos en un cercado (la región Cárcel), tu base al suroeste y dos caminos hasta sus puertas. Hay que llevar al Carterista a la cárcel; al llegar salen 8 vecinos que se unen a ti y corren a tu base, aparece el objetivo de destruir el centro urbano querbero y, poco después, llegan 8 Querberos por el camino del norte (cinemática corta). Se pierde si cae el Carterista. Cinemáticas de entrada y final, diálogos y un objetivo secundario (su cuartel). Sirve de referencia: se juega desde la escaramuza y se abre en el editor.
 - `aleatorio` (`?mapa=aleatorio&tamano=96&semilla=1`): uno nuevo del mismo generador que Valle (`src/data/map-generator.ts`), de 64, 96, 128 o 192 casillas de lado (pequeño, mediano, grande o enorme). Es lo que da "Aleatorio" en el menú de escaramuza.
 
 ```json
@@ -63,6 +62,7 @@ Los objetivos los cumple el primer jugador (el que juega). Cada uno lleva `id`, 
 | `conquer` | Derrotar a un jugador: que no le queden edificios ni unidades | `player` |
 | `destroy` | Que a un jugador no le quede nada de un tipo (edificio o unidad). Tiene que empezar con alguno | `player`, `kind` |
 | `build` | Tener edificios acabados de un tipo | `kind`, `count` (1 si no se pone) |
+| `units` | Tener tantas unidades de un tipo (contando las que se tienen en ese momento) | `kind`, `count` (1 si no se pone) |
 | `gather` | Tener guardado al menos tanto de un recurso | `resource`, `amount` |
 | `reach` | Llevar una unidad a una región (de un tipo, o cualquiera si no se pone `kind`) | `region`, `kind` |
 | `survive` | Aguantar hasta un minuto de juego | `minutes` |
@@ -250,6 +250,8 @@ Al importarlo, el editor guarda las voces y los retratos en el navegador (Indexe
 ## Campañas
 
 Una campaña es una lista de misiones en orden: cada una se abre al ganar la anterior. Su guion va en un JSON aparte (`campana.json`) que nombra sus mapas por id; los mapas son mapas normales (de este formato) y solo se juegan dentro de su campaña, no en la escaramuza. Las del juego están en `src/data/campaigns/<id>/`, una carpeta por campaña con su `campana.json` y un `<id del mapa>.json` por misión: el juego toma todas las carpetas que haya (en orden de nombre). Una exportada del editor se mete con `node tools/campaigns/install.ts` (`docs/EDITOR.md`, "Meter una campaña en el juego").
+
+Campañas del juego: `durotan` (la de la historia, que se va llenando misión a misión; el estado de cada mapa, en `docs/MAPAS.md`) y `ejemplo` (tres misiones cortas que usan los tests). Los mapas de Durotan los sacan scripts de `tools/campaign-maps/` (uno por mapa, sobre el kit de `sketch.ts`): `node tools/campaign-maps/<mapa>.ts` vuelve a escribir su JSON.
 
 ```json
 {

@@ -113,18 +113,27 @@ describe('regiones del editor', () => {
 describe('objetivos del editor', () => {
   it('cada tipo sale con lo más probable y el mapa sigue valiendo', () => {
     let map = addRegion(doc(), { i0: 6, j0: 6, i1: 8, j1: 8 }).doc;
-    for (const type of ['conquer', 'destroy', 'build', 'gather', 'reach', 'survive'] as const) {
+    for (const type of [
+      'conquer',
+      'destroy',
+      'build',
+      'units',
+      'gather',
+      'reach',
+      'survive',
+    ] as const) {
       map = addObjective(map, type);
     }
     expect(map.objectives.map((o) => [o.id, o.text])).toEqual([
       ['objetivo-1', 'Derrota a Rival'],
       ['objetivo-2', 'Destruye: Centro urbano de Rival'],
       ['objetivo-3', 'Construye: Casa'],
-      ['objetivo-4', 'Reúne 500 de oro'],
-      ['objetivo-5', 'Llega a Zona 1'],
-      ['objetivo-6', 'Resiste 10 minutos'],
+      ['objetivo-4', 'Entrena: Soldado (5)'],
+      ['objetivo-5', 'Reúne 500 de oro'],
+      ['objetivo-6', 'Llega a Zona 1'],
+      ['objetivo-7', 'Resiste 10 minutos'],
     ]);
-    expect(parseMap(map).objectives).toHaveLength(6);
+    expect(parseMap(map).objectives).toHaveLength(7);
   });
 
   it('sin rival ni regiones, no hay objetivos contra nadie ni de llegar', () => {

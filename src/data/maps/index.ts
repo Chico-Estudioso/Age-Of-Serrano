@@ -1,4 +1,3 @@
-import aldeaTomada from './aldea-tomada.json';
 import misionEjemplo from './mision-ejemplo.json';
 import prueba from './prueba.json';
 import valle from './valle.json';
@@ -11,7 +10,6 @@ export const MAPS: Readonly<Record<string, unknown>> = {
   valle,
   prueba,
   'mision-ejemplo': misionEjemplo,
-  'aldea-tomada': aldeaTomada,
 };
 
 /** Mapa con el que empieza la partida si no se pide otro (`?mapa=`, src/game/skirmish.ts). */

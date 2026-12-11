@@ -32,6 +32,8 @@ export type Objective = ObjectiveBase &
     | { type: 'destroy'; player: number; kind: string }
     /** Tener al menos `count` edificios acabados de un tipo. */
     | { type: 'build'; kind: string; count: number }
+    /** Tener al menos `count` unidades de un tipo (entrenarlas, por ejemplo). */
+    | { type: 'units'; kind: string; count: number }
     /** Tener guardado al menos `amount` de un recurso. */
     | { type: 'gather'; resource: string; amount: number }
     /** Llevar una unidad (de un tipo, o cualquiera) a una región. */
@@ -84,6 +86,8 @@ function achieved(world: World, rules: Rules, mission: MissionState, o: Objectiv
         world.buildings.filter((b) => b.owner === player && b.kind === o.kind && b.built).length >=
         o.count
       );
+    case 'units':
+      return world.units.filter((u) => u.owner === player && u.kind === o.kind).length >= o.count;
     case 'gather':
       return (world.players.find((p) => p.id === player)?.resources[o.resource] ?? 0) >= o.amount;
     case 'reach': {
