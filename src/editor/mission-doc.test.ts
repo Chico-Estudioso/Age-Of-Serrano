@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseMap } from '../data/map-format';
 import { addObject, blankMap } from './map-doc';
+import { addVariable } from './trigger-doc';
 import {
   addDefeat,
   addObjective,
@@ -112,7 +113,7 @@ describe('regiones del editor', () => {
 
 describe('objetivos del editor', () => {
   it('cada tipo sale con lo más probable y el mapa sigue valiendo', () => {
-    let map = addRegion(doc(), { i0: 6, j0: 6, i1: 8, j1: 8 }).doc;
+    let map = addVariable(addRegion(doc(), { i0: 6, j0: 6, i1: 8, j1: 8 }).doc, 'reloj');
     for (const type of [
       'conquer',
       'destroy',
@@ -121,6 +122,7 @@ describe('objetivos del editor', () => {
       'gather',
       'reach',
       'survive',
+      'variable',
     ] as const) {
       map = addObjective(map, type);
     }
@@ -132,15 +134,17 @@ describe('objetivos del editor', () => {
       ['objetivo-5', 'Reúne 500 de oro'],
       ['objetivo-6', 'Llega a Zona 1'],
       ['objetivo-7', 'Resiste 10 minutos'],
+      ['objetivo-8', 'Lleva reloj a al menos 1'],
     ]);
-    expect(parseMap(map).objectives).toHaveLength(7);
+    expect(parseMap(map).objectives).toHaveLength(8);
   });
 
-  it('sin rival ni regiones, no hay objetivos contra nadie ni de llegar', () => {
+  it('sin rival, regiones ni variables, no hay objetivos contra nadie, de llegar ni de variable', () => {
     const alone = removePlayer(doc(), 2);
     expect(newObjective(alone, 'conquer')).toBeNull();
     expect(newObjective(alone, 'destroy')).toBeNull();
     expect(newObjective(alone, 'reach')).toBeNull();
+    expect(newObjective(alone, 'variable')).toBeNull();
     expect(addObjective(alone, 'reach')).toBe(alone);
   });
 
@@ -174,6 +178,12 @@ describe('objetivos del editor', () => {
       'Llega a Zona 1 con: Soldado',
     );
     expect(objectiveText(map, { ...base, type: 'conquer', player: 5 })).toBe('Derrota a Jugador 5');
+    expect(
+      objectiveText(map, { ...base, type: 'variable', name: 'reloj', op: '>=', value: 180 }),
+    ).toBe('Lleva reloj a al menos 180');
+    expect(
+      objectiveText(map, { ...base, type: 'variable', name: 'bajas', op: '<', value: 3 }),
+    ).toBe('Lleva bajas a menos de 3');
   });
 
   it('se quitan', () => {

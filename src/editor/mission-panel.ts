@@ -7,7 +7,7 @@ import { characterItems, dialogItems } from './dialog-panel';
 import { type ForcesTools, playerItems } from './players-panel';
 import { triggerSummary } from './trigger-doc';
 import { applyTemplate, MISSION_TEMPLATES, type TemplateId } from './mission-templates';
-import { triggerItems, variableItems } from './trigger-panel';
+import { LIMIT, OPS, triggerItems, variableItems } from './trigger-panel';
 import {
   addDefeat,
   addObjective,
@@ -37,6 +37,7 @@ export const OBJECTIVE_TYPES: readonly [ObjectiveType, string][] = [
   ['gather', 'Reunir un recurso'],
   ['reach', 'Llegar a una región'],
   ['survive', 'Resistir'],
+  ['variable', 'Que una variable llegue a un valor'],
 ];
 const DEFEAT_TYPES: readonly [DefeatType, string][] = [
   ['timeLimit', 'Límite de tiempo'],
@@ -532,6 +533,22 @@ export class MissionPanel {
       case 'survive':
         this.number(params, 'Minutos', o.minutes, 1, 600, `${key}-minutos`, (n) =>
           set({ ...o, minutes: n }),
+        );
+        break;
+      case 'variable':
+        this.choice(
+          params,
+          'Variable',
+          Object.keys(doc.variables).map((v): [string, string] => [v, v]),
+          o.name,
+          `${key}-variable`,
+          (v) => set({ ...o, name: v }),
+        );
+        this.choice(params, 'Es', OPS, o.op, `${key}-op`, (v) =>
+          set({ ...o, op: v as typeof o.op }),
+        );
+        this.number(params, 'Valor', o.value, -LIMIT, LIMIT, `${key}-valor`, (n) =>
+          set({ ...o, value: n }),
         );
         break;
     }

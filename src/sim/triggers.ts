@@ -581,7 +581,8 @@ function resourceOf(world: World, player: number, resource: string): number {
   return world.players.find((p) => p.id === player)?.resources[resource] ?? 0;
 }
 
-function compare(a: number, op: CompareOp, b: number): boolean {
+/** Compara dos números con el operador de un trigger o un objetivo. */
+export function compare(a: number, op: CompareOp, b: number): boolean {
   switch (op) {
     case '<':
       return a < b;

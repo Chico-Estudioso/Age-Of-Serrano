@@ -179,7 +179,8 @@ export function removeRegion(doc: MapFile, id: string): MapFile {
 
 /**
  * Un objetivo nuevo de ese tipo con lo más probable rellenado, o null si en
- * este mapa no se puede (contra nadie, o llegar sin regiones).
+ * este mapa no se puede (contra nadie, llegar sin regiones o una variable sin
+ * variables).
  */
 export function newObjective(
   doc: MapFile,
@@ -230,6 +231,12 @@ export function newObjective(
     case 'survive':
       objective = { ...base, type, minutes: 10 };
       break;
+    case 'variable': {
+      const name = Object.keys(doc.variables)[0];
+      if (name === undefined) return null;
+      objective = { ...base, type, name, op: '>=', value: 1 };
+      break;
+    }
   }
   return { ...objective, text: objectiveText(doc, objective, catalog) };
 }
@@ -265,6 +272,15 @@ export function removeObjective(doc: MapFile, index: number): MapFile {
   return { ...doc, objectives: doc.objectives.filter((_, k) => k !== index) };
 }
 
+/** Cómo se lee una comparación en el texto de un objetivo. */
+const COMPARE_WORDS: Record<Extract<MapObjective, { type: 'variable' }>['op'], string> = {
+  '<': 'menos de',
+  '<=': 'como mucho',
+  '=': 'justo',
+  '>=': 'al menos',
+  '>': 'más de',
+};
+
 /** Lo que se lee de un objetivo si nadie escribe otra cosa. */
 export function objectiveText(doc: MapFile, o: MapObjective, catalog: Catalog = CATALOG): string {
   const player = (id: number) => doc.players.find((p) => p.id === id)?.name ?? `Jugador ${id}`;
@@ -291,6 +307,8 @@ export function objectiveText(doc: MapFile, o: MapObjective, catalog: Catalog = 
     }
     case 'survive':
       return `Resiste ${o.minutes} minuto${o.minutes === 1 ? '' : 's'}`;
+    case 'variable':
+      return `Lleva ${o.name} a ${COMPARE_WORDS[o.op]} ${o.value}`;
   }
 }
 

@@ -283,6 +283,11 @@ describe('misiones (formato de mapa v2)', () => {
     ['contra un jugador que no existe', objective({ type: 'conquer', player: 5 }), /Jugador 5/],
     ['contra quien juega', objective({ type: 'conquer', player: 1 }), /contra quien juega/],
     ['región desconocida', objective({ type: 'reach', region: 'rio' }), /Región "rio"/],
+    [
+      'variable sin declarar',
+      objective({ type: 'variable', name: 'reloj', op: '>=', value: 180 }),
+      /Variable "reloj" sin declarar/,
+    ],
     ['tipo de objetivo desconocido', objective({ type: 'bailar' }), /type/],
     [
       'destruir algo que no tiene al empezar',

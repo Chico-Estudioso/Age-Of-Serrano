@@ -163,6 +163,18 @@ Islas, ríos o una costa: barcos para transportar, pescar y atacar.
 - **Objetivos:** **Destruir un tipo** (los muelles enemigos) o llegar a una isla.
 - **Para variarla:** oleadas que llegan por mar, o la base enemiga solo alcanzable en barco.
 
+### Controlar zonas
+
+Tomar varios sitios y aguantarlos todos a la vez un rato mientras el enemigo intenta recuperarlos (así van los miradores del volcán, el M07).
+
+- **Regiones:** una por sitio ("Mirador 1", "Mirador 2", "Mirador 3").
+- **Variable:** `reloj`, que empieza en 0.
+- **Objetivo:** **Que una variable llegue a un valor**: `reloj` mayor o igual que 180 (los segundos), con el texto de lo que hay que hacer ("Aguanta los tres miradores a la vez durante 3 minutos").
+- **Trigger "Cuenta"** (sin Solo una vez): Cuando **Al llegar a un tiempo**, cada 1 segundo, Si: en cada región, **Cuántas unidades hay** tuyas mayor o igual que 1 y del enemigo igual a 0. Haz: **Cambiar una variable**, `reloj`, Sumar 1.
+- **Triggers "Se pierde"**, dos por región (sin Solo una vez, cada 1 segundo): uno si tus unidades en ella son 0 y otro si las del enemigo son 1 o más. Haz: **Cambiar una variable**, `reloj`, Poner a 0. Las condiciones de un trigger van todas a la vez (y), por eso cada «o» es un trigger aparte.
+- **Avisos:** Cuando **Al cumplirse una variable**, `reloj` igual a 60 → **Mensaje** ("Un minuto. Aguantad"); otro a 120.
+- **Para variarla:** que el enemigo mande tropas a retomarlos (Cuando **Al llegar a un tiempo**, cada 60 segundos → **Crear unidades** y **Mandar unidades** atacando hacia una región).
+
 ### Misiones con varios objetivos a la vez
 
 Las misiones grandes del final de cada acto quedan mejor con dos o tres objetivos: uno principal, uno secundario y uno escondido que aparece con el giro. Por ejemplo: "Destruye las torres del brujo" (principal), "Salva la aldea del río" (secundario) y, al llegar a su isla, "Mata al brujo" (escondido, con una cinemática y un **Diálogo** al enseñarlo).

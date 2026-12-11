@@ -204,6 +204,80 @@ describe('misiones', () => {
     expect(missionResult(world, RULES)?.outcome).toBe('victoria');
   });
 
+  it('que una variable llegue a un valor: lo mira cada segundo y queda cumplido', () => {
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(10, 10),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul' },
+          { id: 2, name: 'Rival', team: 'rojo' },
+        ],
+        units: [
+          { owner: 1, kind: 'soldado', x: 2.5, y: 2.5 },
+          { owner: 2, kind: 'soldado', x: 8.5, y: 8.5 },
+        ],
+        fog: false,
+        mission: {
+          ...base,
+          objectives: [
+            {
+              id: 'reloj',
+              text: 'Aguanta tres minutos en los miradores',
+              optional: false,
+              hidden: false,
+              type: 'variable',
+              name: 'reloj',
+              op: '>=',
+              value: 180,
+            },
+          ],
+        },
+        script: {
+          player: 1,
+          triggers: [],
+          variables: { reloj: 0 },
+          regions: [],
+          characters: [],
+          dialogs: [],
+          cinematics: [],
+        },
+      },
+      RULES,
+    );
+    world.script!.variables['reloj'] = 179;
+    run(world, 20);
+    expect(world.mission?.done).toEqual([]);
+    world.script!.variables['reloj'] = 180;
+    run(world, 20);
+    expect(world.mission?.done).toEqual(['reloj']);
+    expect(outcomeFor(world, RULES, 1)).toBe('victoria');
+    // Si el reloj vuelve a cero, sigue cumplido.
+    world.script!.variables['reloj'] = 0;
+    run(world, 20);
+    expect(world.mission?.done).toEqual(['reloj']);
+  });
+
+  it('sin triggers, una variable vale cero', () => {
+    const world = newWorld({
+      ...base,
+      objectives: [
+        {
+          id: 'cero',
+          text: 'Cero',
+          optional: false,
+          hidden: false,
+          type: 'variable',
+          name: 'nada',
+          op: '=',
+          value: 0,
+        },
+      ],
+    });
+    run(world, 20);
+    expect(world.mission?.done).toEqual(['cero']);
+  });
+
   it('los objetivos secundarios no hacen falta para ganar', () => {
     const world = newWorld({
       ...base,
