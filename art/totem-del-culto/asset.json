@@ -1,0 +1,17 @@
+{
+  "id": "totem-del-culto",
+  "name": "Tótem del culto",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/totem-del-culto.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "cult_totem"
+  },
+  "cell": [192, 288],
+  "anchor": [0.5, 0.833],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

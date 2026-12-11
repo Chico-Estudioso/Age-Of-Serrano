@@ -103,6 +103,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'soldado',
       'thehitano',
       'titoh',
+      'totem-del-culto',
       'tritonman',
       'trofollo',
       'vinagre',
