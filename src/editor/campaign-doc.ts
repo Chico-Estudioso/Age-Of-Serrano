@@ -18,6 +18,11 @@ export interface CampaignDraft {
   village: string[];
   /** Los pasos (por su id) que son escenas: solo se ve su primera cinemática. */
   scenes: string[];
+  /**
+   * Los textos de línea que has cambiado en el panel, por el nombre de audio de
+   * la línea: al poner la campaña al día con la del juego se vuelven a poner.
+   */
+  texts?: Record<string, string>;
 }
 
 /** Dónde guarda el editor las campañas (localStorage: son pocas y pequeñas). */
@@ -53,9 +58,36 @@ export function parseDrafts(text: string | null): CampaignDraft[] {
         scenes: Array.isArray(d.scenes)
           ? d.scenes.filter((m): m is string => typeof m === 'string')
           : [],
+        ...parseTexts(d.texts),
       },
     ];
   });
+}
+
+/** Los textos cambiados que se entienden (nombre de audio → texto), o nada. */
+function parseTexts(value: unknown): Pick<CampaignDraft, 'texts'> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return {};
+  const texts = Object.fromEntries(
+    Object.entries(value).filter(
+      (pair): pair is [string, string] => typeof pair[1] === 'string' && pair[1].length > 0,
+    ),
+  );
+  return Object.keys(texts).length > 0 ? { texts } : {};
+}
+
+/**
+ * Apunta el texto nuevo de una línea (por su nombre de audio) en las campañas
+ * que llevan su mapa, para no perderlo al ponerlas al día.
+ */
+export function rememberText(
+  drafts: readonly CampaignDraft[],
+  mapId: string,
+  audio: string,
+  text: string,
+): CampaignDraft[] {
+  return drafts.map((d) =>
+    d.missions.includes(mapId) ? { ...d, texts: { ...d.texts, [audio]: text } } : d,
+  );
 }
 
 export function loadDrafts(storage: Pick<Storage, 'getItem'> | null | undefined): CampaignDraft[] {

@@ -4,9 +4,11 @@ import { canRecord, openStudio, type StudioOptions } from './voice-studio';
 export interface RecordOptions {
   /** Descargar también la voz al guardar (el editor sí; el equipo y el panel, no). */
   download?: boolean;
-  /** Quién dice la línea y qué dice, para leerla en el estudio. */
+  /** Quién dice la línea y qué dice, para leerla en el estudio (lo que diga al abrirlo). */
   who?: string;
-  text?: string;
+  text?: string | (() => string);
+  /** Para cambiar el texto en el estudio (`StudioOptions.onText`). */
+  onText?: StudioOptions['onText'];
   /** Dónde recordar el micrófono elegido (por defecto, el localStorage del navegador). */
   storage?: StudioOptions['storage'];
 }
@@ -45,12 +47,14 @@ export function recordButton(
     return b;
   }
   b.addEventListener('click', () => {
+    const text = typeof options.text === 'function' ? options.text() : options.text;
     openStudio(
       {
         name,
         download: keep,
         ...(options.who ? { who: options.who } : {}),
-        ...(options.text ? { text: options.text } : {}),
+        ...(text ? { text } : {}),
+        ...(options.onText ? { onText: options.onText } : {}),
         storage: options.storage === undefined ? defaultStorage() : options.storage,
       },
       recorded,

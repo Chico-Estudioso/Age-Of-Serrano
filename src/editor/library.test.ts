@@ -3,14 +3,17 @@ import type { MapFile } from '../data/map-format';
 import { addCinematic, addEvent, launchAtStart, newCinematicEvent } from './cinematic-doc';
 import { addCharacter, addDialog, updateLine } from './dialog-doc';
 import {
+  applyTexts,
   cinematicRows,
   clock,
   copyName,
   type LibraryMap,
   mapStats,
   mediaUsage,
+  lineTexts,
   readLibraryMap,
   setLineAudio,
+  setLineText,
   sizeText,
   statsText,
   voiceLines,
@@ -113,6 +116,23 @@ describe('lo que el panel sabe de los mapas guardados', () => {
     expect(voiceLines(library(b))[1]!.audio).toBe('nueva');
     // El mapa de antes no cambia.
     expect(map.dialogs[0]!.lines[0]!.audio).toBe('la-aldea-01');
+  });
+
+  it('cambia el texto de una línea y pone textos por nombre de audio', () => {
+    const map = setLineAudio(mission(), voiceLines(library())[1]!.ref, 'la-aldea-cine-01');
+    const [dialog, cinematic] = voiceLines(library(map));
+    const a = setLineText(map, dialog!.ref, 'Buenos días');
+    expect(a.dialogs[0]!.lines[0]).toMatchObject({ text: 'Buenos días', audio: 'la-aldea-01' });
+    const b = setLineText(a, cinematic!.ref, 'Mirad allí');
+    expect(voiceLines(library(b)).map((l) => l.text)).toEqual(['Buenos días', 'Mirad allí']);
+    expect(map.dialogs[0]!.lines[0]!.text).toBe('Hola');
+    expect([...lineTexts(b)]).toEqual([
+      ['la-aldea-01', 'Buenos días'],
+      ['la-aldea-cine-01', 'Mirad allí'],
+    ]);
+    // Solo cambian las líneas cuyo nombre de audio está en la lista.
+    const c = applyTexts(map, { 'la-aldea-cine-01': 'Otra cosa', 'no-esta': 'Nada' });
+    expect(voiceLines(library(c)).map((l) => l.text)).toEqual(['Hola', 'Otra cosa']);
   });
 
   it('dice qué mapas usan cada voz', () => {

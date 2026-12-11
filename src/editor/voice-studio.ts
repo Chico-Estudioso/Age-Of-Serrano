@@ -29,6 +29,12 @@ export interface StudioOptions {
   who?: string;
   text?: string;
   /**
+   * Si se da, el texto se puede cambiar en el estudio (el panel de
+   * administrador): recibe el texto nuevo cuando cambia, y devuelve si se ha
+   * guardado (si no, el cuadro vuelve a lo que había).
+   */
+  onText?: (text: string) => Promise<boolean>;
+  /**
    * Descargar también la voz al guardar, como `<nombre>.wav` (el editor lo hace,
    * para no perderla y comprimirla con tools/voices/compress.ts, que la deja como está).
    */
@@ -53,6 +59,49 @@ type Phase = 'listo' | 'grabando' | 'pausa' | 'editar';
 export function openStudio(options: StudioOptions, saved: (voice: Blob) => void): VoiceStudio {
   return new VoiceStudio(options, saved);
 }
+
+/**
+ * Un cuadro para cambiar lo que dice una línea: se guarda al salir de él o con
+ * Intro (los subtítulos van en una línea: los saltos se quedan en espacios).
+ * `save` dice si se ha guardado; si no, vuelve a lo que había.
+ */
+export function lineTextBox(
+  text: string,
+  save: (text: string) => Promise<boolean>,
+): HTMLTextAreaElement {
+  const box = element('textarea', 'line-text');
+  box.value = text;
+  box.rows = 2;
+  box.maxLength = MAX_TEXT;
+  box.spellcheck = true;
+  let saved = text;
+  let busy = false;
+  const commit = async () => {
+    const next = box.value.replace(/\s+/g, ' ').trim();
+    if (busy || next === saved) {
+      if (!busy) box.value = saved;
+      return;
+    }
+    busy = true;
+    try {
+      if (await save(next)) saved = next;
+    } finally {
+      busy = false;
+    }
+    box.value = saved;
+  };
+  box.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    box.blur();
+  });
+  // Al salir del cuadro (también al cerrar el estudio con Escape).
+  box.addEventListener('focusout', () => void commit());
+  return box;
+}
+
+/** Lo más largo que puede ser el texto de una línea (como en el formato de mapa). */
+const MAX_TEXT = 300;
 
 export class VoiceStudio {
   readonly dialog: HTMLDialogElement;
@@ -94,6 +143,7 @@ export class VoiceStudio {
   private readonly warning: HTMLElement;
   private readonly listenButton: HTMLButtonElement;
   private readonly saveButton: HTMLButtonElement;
+  private readonly textBox: HTMLTextAreaElement | null = null;
 
   constructor(
     private readonly options: StudioOptions,
@@ -105,9 +155,15 @@ export class VoiceStudio {
     const title = element('h2');
     title.id = 'voice-studio-title';
     title.textContent = 'Estudio de grabación';
-    const line = element('p', 'voice-studio-line');
+    const line = element(options.onText ? 'label' : 'p', 'voice-studio-line');
     if (options.who) line.append(Object.assign(element('b'), { textContent: `${options.who}: ` }));
-    line.append(options.text ? `«${options.text}»` : `Voz ${options.name}`);
+    if (options.onText) {
+      this.textBox = lineTextBox(options.text ?? '', options.onText);
+      this.textBox.setAttribute('aria-label', 'Texto de la línea');
+      line.append(this.textBox);
+    } else {
+      line.append(options.text ? `«${options.text}»` : `Voz ${options.name}`);
+    }
 
     // Micrófono y si se quita el ruido de fondo.
     const setup = element('div', 'voice-studio-setup');
