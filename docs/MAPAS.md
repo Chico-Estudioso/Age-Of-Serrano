@@ -23,7 +23,7 @@ Para todos los mapas:
 |---|---|---|---|---|
 | M01 Granjas de Gonzard | P1 | Campaña del juego (`durotan/lecciones-en-la-granja`) | Hecho | |
 | M02 La aldea tomada | P2 | Campaña del juego (`durotan/la-aldea-tomada`) | Hecho | El señor feudal: personaje propio (de momento hace de él un lancero amarillo) |
-| M03 El Puente del Cachorrillo | 1 | | Sin empezar | |
+| M03 El Puente del Cachorrillo | 1 | Campaña del juego (`durotan/el-puente-del-cachorrillo`) | Hecho | |
 | M04 Costa de Surtur | 2 | El hermano del autor | En curso | |
 | M05 La aldea de ceniza | 3 | El hermano del autor | En curso | |
 | M06 El bosque que cierra el paso | 4 | | Sin empezar | |
@@ -70,6 +70,10 @@ Los tamaños van en casillas (ancho × alto).
 - El puente en el centro, cruzando el río.
 - Tu lado, el sur: casas que evacuar y la ciudadela al fondo.
 - El otro lado, el norte: sitio para las puertas malditas.
+- **Hecho**, con su misión «El Puente del Cachorrillo», en la campaña Durotan (`src/data/campaigns/durotan/el-puente-del-cachorrillo.json`), después del prólogo. Lo saca `node tools/campaign-maps/el-puente-del-cachorrillo.ts`.
+- El barranco es de roca con el río en el fondo, y el puente (4 casillas de ancho) es lo único que lo cruza. Al norte, el campamento querbero; al sur, tres aldeas (oeste, este y junto al puente) que se van vaciando hacia la ciudadela amurallada, con su centro urbano y tres puertas.
+- Aguantar 8 minutos: una oleada cada 45 s, blodpums cada minuto desde las 4:00 y una gran carga a las 6:30, y cada 2 minutos llegan 2 soldados y un arquero de la ciudadela. A los 7:50, cinemática de las puertas malditas; al acabar, el puente cae (quien esté encima, cae con él), sale el objetivo de la huida y los Querberos suben por el barranco por los dos lados, cada 15 s, hacia el camino de la ciudadela. Se pierde si cae Durotan.
+- La dificultad se ajustó simulando la partida: si Durotan va delante de todo, los blodpums lo tumban; con las tropas en la boca del puente y él detrás, se llega al giro con una docena de unidades.
 
 **M04 Costa de Surtur** (misión 2, fundar un campamento). 96 × 96. Costa volcánica: roca, ceniza y agua hirviendo.
 - Una playa de desembarco al este, por donde llegan los barcos.

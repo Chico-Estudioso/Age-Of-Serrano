@@ -19,11 +19,12 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('el prólogo va en orden: la granja y luego la aldea tomada', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada) y el puente', () => {
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
       ['mision', 'lecciones-en-la-granja'],
       ['mision', 'la-aldea-tomada'],
+      ['mision', 'el-puente-del-cachorrillo'],
     ]);
   });
 
@@ -232,6 +233,140 @@ describe('campaña de Durotan', () => {
       run(world, 21);
       expect(count(world, 2, null)).toBeGreaterThanOrEqual(enemies + 8 - 2);
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'contraataque']);
+    });
+  });
+  describe('El Puente del Cachorrillo (M03, acto 1, misión 1)', () => {
+    const map = parseMap(durotan.maps['el-puente-del-cachorrillo']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const count = (world: World, owner: number, kind: string | null, where?: string) =>
+      world.units.filter(
+        (u) =>
+          u.owner === owner &&
+          (kind === null || u.kind === kind) &&
+          (where === undefined || inRegion(region(where), u.x, u.y)),
+      ).length;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const bridgeTiles = (terrain: readonly string[]) => {
+      const r = region('puente');
+      let n = 0;
+      for (let y = r.y; y < r.y + r.height; y++) {
+        for (let x = r.x; x < r.x + r.width; x++) if (terrain[y]![x] === 'b') n++;
+      }
+      return n;
+    };
+
+    it('96 x 64: Durotan en la boca del puente, la ciudadela al fondo y los Querberos al norte, sin IA', () => {
+      expect([map.width, map.height]).toEqual([96, 64]);
+      expect(map.players.map((p) => [p.race, p.ai])).toEqual([
+        ['sergones', null],
+        ['querberos', null],
+      ]);
+      const durotanUnit = map.units.filter((u) => u.kind === 'durotan');
+      expect(durotanUnit).toHaveLength(1);
+      expect(inRegion(region('cabeza-de-puente'), durotanUnit[0]!.x, durotanUnit[0]!.y)).toBe(true);
+      // La ciudadela, amurallada y con su centro urbano dentro.
+      const walls = map.buildings.filter((b) => b.owner === 1 && b.kind === 'muralla');
+      expect(walls.length).toBeGreaterThan(60);
+      const centro = map.buildings.find((b) => b.owner === 1 && b.kind === 'centro-urbano')!;
+      expect(inRegion(region('ciudadela'), centro.x, centro.y)).toBe(true);
+      // Solo se ve aguantar: la huida la enseña el giro.
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['aguantar']);
+      expect(bridgeTiles(map.terrain)).toBeGreaterThan(20);
+    });
+
+    it('el barranco solo se cruza por el puente', () => {
+      const zones = (terrain: string[]) => {
+        const world = createWorld(mapToWorldOptions({ ...map, terrain }, 1), rules);
+        const grid = navGrid(world, rules, 'land');
+        const durotanUnit = world.units.find((u) => u.kind === 'durotan')!;
+        const camp = world.buildings.find((b) => b.owner === 2 && b.kind === 'cuartel')!;
+        return [
+          zoneAt(grid, Math.floor(durotanUnit.x), Math.floor(durotanUnit.y)),
+          zoneAt(grid, camp.x - 1, camp.y - 1),
+        ];
+      };
+      const [south, north] = zones(map.terrain);
+      expect(south).toBeGreaterThan(0);
+      expect(north).toBe(south);
+      // Sin el puente (agua profunda), las dos orillas quedan separadas.
+      const [southDry, northDry] = zones(map.terrain.map((row) => row.replaceAll('b', 'p')));
+      expect(southDry).toBeGreaterThan(0);
+      expect(northDry).not.toBe(southDry);
+    });
+
+    it('las oleadas salen del norte y la gente del puente se va a la ciudadela', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const enemies = count(world, 2, null);
+      run(world, 3);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada']);
+      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos']);
+      expect(count(world, 1, 'aldeano', 'aldea-cerca')).toBe(3);
+      run(world, 43);
+      // A los 45 s, tres acólitos y un sangriento; la gente del puente ya ha salido.
+      expect(count(world, 2, null)).toBe(enemies + 4);
+      expect(count(world, 1, 'aldeano', 'aldea-cerca')).toBe(0);
+      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'evacua-cerca']);
+    });
+
+    it('cada dos minutos llegan refuerzos de la ciudadela a la boca del puente', () => {
+      const quiet = { ...map, triggers: map.triggers.filter((t) => t.id !== 'oleada') };
+      const world = createWorld(mapToWorldOptions(quiet, 1), rules);
+      const soldiers = count(world, 1, 'soldado');
+      const archers = count(world, 1, 'arquero');
+      run(world, 122);
+      expect(count(world, 1, 'soldado')).toBe(soldiers + 2);
+      expect(count(world, 1, 'arquero')).toBe(archers + 1);
+      expect(world.script!.said.map((s) => s.dialog)).toContain('ayuda');
+      run(world, 20);
+      expect(count(world, 1, null, 'cabeza-de-puente')).toBeGreaterThanOrEqual(
+        soldiers + archers + 3,
+      );
+    });
+
+    it('a los 7:50 salen las puertas malditas, cae el puente y sale la huida sin ganar antes de tiempo', () => {
+      // Sin las oleadas del norte, para mirar solo el giro.
+      const waves = ['oleada', 'endurecer', 'oleada-dura', 'carga', 'ayuda'];
+      const quiet = { ...map, triggers: map.triggers.filter((t) => !waves.includes(t.id)) };
+      const world = createWorld(mapToWorldOptions(quiet, 1), rules);
+      run(world, 470.5);
+      const gates = world.buildings.filter((b) => b.kind === 'puertas-malditas');
+      expect(gates).toHaveLength(1);
+      expect(gates[0]!.owner).toBe(2);
+      expect(inRegion(region('puertas'), gates[0]!.x, gates[0]!.y)).toBe(true);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'giro']);
+      // El puente sigue en pie mientras dura la cinemática...
+      expect(bridgeTiles(world.map.terrain)).toBeGreaterThan(0);
+      expect(objective(world, 'huida').hidden).toBe(true);
+
+      // ...y cae justo después; sale la huida antes de cumplirse los 8 minutos.
+      run(world, 1);
+      expect(bridgeTiles(world.map.terrain)).toBe(0);
+      expect(objective(world, 'huida').hidden).toBe(false);
+      expect(world.script!.said.map((s) => s.dialog)).toContain('huida');
+      expect(missionResult(world, rules)).toBeNull();
+
+      // A los 8 minutos se ha aguantado, pero sin la huida no se gana; suben por el barranco.
+      const enemies = count(world, 2, null);
+      run(world, 10);
+      expect(world.mission!.done).toContain('aguantar');
+      expect(missionResult(world, rules)).toBeNull();
+      expect(count(world, 2, null)).toBeGreaterThan(enemies);
+
+      // Con Durotan en la ciudadela, victoria y el señor feudal reparte las misiones.
+      const hero = world.units.find((u) => u.kind === 'durotan')!;
+      hero.x = hero.px = 48.5;
+      hero.y = hero.py = 52.5;
+      run(world, 1);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'giro', 'final']);
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
     });
   });
 });
