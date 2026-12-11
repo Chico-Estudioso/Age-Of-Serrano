@@ -13,6 +13,7 @@ import {
   assembleCampaign,
   type CampaignDraft,
   moveMission,
+  rememberText,
   removeDraft,
   setMissions,
   setScene,
@@ -39,10 +40,12 @@ import {
   clock,
   copyName,
   type LibraryMap,
+  MAX_LINE_TEXT,
   mapStats,
   mediaUsage,
   readLibraryMap,
   setLineAudio,
+  setLineText,
   sizeText,
   statsText,
   type VoiceLine,
@@ -64,6 +67,7 @@ import {
 } from '../editor/mission-package';
 import { MUSIC_FOLDER, saveTrack, trackIdFrom, trackOfPath } from '../editor/music-library';
 import { recordButton } from '../editor/voice-recorder';
+import { lineTextBox } from '../editor/voice-studio';
 import { type MediaAccess, saveVoice, uploadButton } from '../editor/voice-tools';
 import { isZip, readZip } from '../editor/zip';
 
@@ -316,7 +320,28 @@ export class AdminPanel {
       audio: () => this.renderAudio(),
       equipo: () => this.renderTeam(),
     };
+    // Si estabas escribiendo en un cuadro de texto de línea, sigues en él.
+    const active = document.activeElement;
+    const keep =
+      active instanceof HTMLTextAreaElement && this.main.contains(active) && active.dataset.line
+        ? {
+            key: active.dataset.line,
+            value: active.value,
+            start: active.selectionStart,
+            end: active.selectionEnd,
+          }
+        : null;
     this.main.replaceChildren(...parts[this.section]());
+    if (keep) {
+      const box = [...this.main.querySelectorAll<HTMLTextAreaElement>('textarea[data-line]')].find(
+        (t) => t.dataset.line === keep.key,
+      );
+      if (box) {
+        box.value = keep.value;
+        box.focus();
+        box.setSelectionRange(keep.start, keep.end);
+      }
+    }
   }
 
   private renderBadges(): void {
@@ -1202,7 +1227,7 @@ export class AdminPanel {
     if (mine) {
       if (
         !confirm(
-          `Ya tienes la campaña «${name}». ¿Ponerla al día con la del juego? Sus mapas pasan a ser los del juego (lo que hayas cambiado en ellos se pierde); los pasos que añadiste tú y las voces que hayas grabado se quedan.`,
+          `Ya tienes la campaña «${name}». ¿Ponerla al día con la del juego? Sus mapas pasan a ser los del juego (lo que hayas cambiado en el editor se pierde); los pasos que añadiste tú, las voces que hayas grabado y los textos que cambiaste en Audio se quedan.`,
         )
       ) {
         return;
@@ -1221,7 +1246,7 @@ export class AdminPanel {
       this.options.drafts.save(fresh.drafts);
       await this.refresh();
       this.say(
-        `Puesta al día: «${name}» (${count(fresh.updated, 'mapa cambiado', 'mapas cambiados')} y ${count(fresh.added, 'nuevo', 'nuevos')}). Las voces siguen ahí.`,
+        `Puesta al día: «${name}» (${count(fresh.updated, 'mapa cambiado', 'mapas cambiados')} y ${count(fresh.added, 'nuevo', 'nuevos')}). Las voces y tus textos siguen ahí.`,
       );
       return;
     }
@@ -1383,6 +1408,19 @@ export class AdminPanel {
       this.render();
     });
     filters.append(which, mapPick);
+    const changed = this.drafts.reduce((n, d) => n + Object.keys(d.texts ?? {}).length, 0);
+    if (changed > 0) {
+      const copy = button(`Copiar los textos cambiados (${changed})`);
+      copy.title =
+        'Copia la lista de los textos que has cambiado, para pasarla y que salgan así en el juego';
+      copy.addEventListener('click', () => {
+        void navigator.clipboard
+          ?.writeText(this.changedTexts())
+          .then(() => this.say('Copiados: pégalos donde quieras mandarlos.'))
+          .catch(() => this.say('Este navegador no deja copiar.', true));
+      });
+      filters.append(copy);
+    }
 
     const shown = all.filter((l) => {
       if (this.lineMap && l.mapId !== this.lineMap) return false;
@@ -1419,7 +1457,7 @@ export class AdminPanel {
     return [
       ...this.heading(
         'Audio',
-        'Las voces de las líneas de diálogo y de las cinemáticas, y la música. Graba o sube cada voz (las que no son .m4a se guardan en WAV para que suenen en el iPad); todo va en los paquetes y en la copia de seguridad.',
+        'Las voces de las líneas de diálogo y de las cinemáticas, y la música. Cambia el texto de cada línea en su cuadro (o en el estudio) y graba o sube su voz (las que no son .m4a se guardan en WAV para que suenen en el iPad); todo va en los paquetes y en la copia de seguridad.',
       ),
       filters,
       el('h3', undefined, `Líneas (${shown.length} de ${all.length})`),
@@ -1596,27 +1634,42 @@ export class AdminPanel {
     const name = line.audio ?? line.suggested;
     const path = voiceUrl(name)!;
     const has = this.stored(voiceUrl(line.audio));
+    // Lo que dice ahora (cambia si lo editas en el estudio).
+    let text = line.text;
+    const changeText = async (next: string) => {
+      const ok = await this.saveText({ ...line, text }, next);
+      if (ok) text = next;
+      return ok;
+    };
     const actions: HTMLElement[] = [];
     if (has) actions.push(this.playButton(path, `Escuchar la línea de ${line.character}`));
     actions.push(
-      recordButton(name, (blob) => void this.saveLine(line, blob), {
+      recordButton(name, (blob) => void this.saveLine({ ...line, text }, blob), {
         download: false,
         who: line.character,
-        text: line.text,
+        text: () => text,
+        onText: changeText,
       }),
       uploadButton(
         this.form,
         path,
         `Subir la voz de ${line.character}`,
-        () => void this.saveLine(line, null),
+        () => void this.saveLine({ ...line, text }, null),
       ),
     );
-    const li = this.item(
-      `${line.character}: «${line.text}»`,
-      [`${line.place} · ${line.mapName}`],
-      actions,
-    );
+    const li = this.item(line.character, [`${line.place} · ${line.mapName}`], actions);
     li.classList.add('admin-line');
+    const box = lineTextBox(line.text, changeText);
+    box.setAttribute('aria-label', `Texto de la línea de ${line.character}`);
+    box.title = 'Lo que sale en el subtítulo. Se guarda al salir del cuadro o con Intro.';
+    const ref = line.ref;
+    box.dataset.line = [
+      line.mapId,
+      ref.kind,
+      ref.index,
+      ref.kind === 'dialog' ? ref.line : ref.event,
+    ].join('|');
+    li.querySelector('.admin-item-title')!.after(box);
     li.querySelector('.admin-item-title')!.append(
       has
         ? chip('Con voz', 'ok')
@@ -1625,6 +1678,35 @@ export class AdminPanel {
           : chip('Solo subtítulo'),
     );
     return li;
+  }
+
+  /**
+   * Cambia lo que dice una línea en su mapa guardado. Si no tenía nombre de
+   * audio se le pone el sugerido, y el texto se apunta en las campañas que
+   * llevan ese mapa, para que no se pierda al ponerlas al día con el juego.
+   */
+  private async saveText(line: VoiceLine, text: string): Promise<boolean> {
+    if (text === '') {
+      this.say('El texto de una línea no puede quedar vacío.', true);
+      return false;
+    }
+    if (text.length > MAX_LINE_TEXT) {
+      this.say(`El texto de una línea puede tener como mucho ${MAX_LINE_TEXT} letras.`, true);
+      return false;
+    }
+    const entry = this.library.find((m) => m.id === line.mapId);
+    if (!entry?.map || !this.store) {
+      this.say('No se puede guardar: el mapa ya no está en este navegador.', true);
+      return false;
+    }
+    const audio = line.audio ?? line.suggested;
+    let map = setLineText(entry.map, line.ref, text);
+    if (!line.audio) map = setLineAudio(map, line.ref, audio);
+    await this.store.put(entry.id, map, this.now());
+    this.options.drafts.save(rememberText(this.options.drafts.load(), entry.id, audio, text));
+    await this.refresh();
+    this.say(`Texto cambiado: ${line.character}, «${text}».`);
+    return true;
   }
 
   /**
@@ -1643,6 +1725,23 @@ export class AdminPanel {
     }
     await this.refresh();
     this.say(`Voz guardada: ${line.character}, «${line.text}».`);
+  }
+
+  /** Los textos que has cambiado (en tus campañas), para pasárselos a quien hace el juego. */
+  private changedTexts(): string {
+    const lines = voiceLines(this.library);
+    const out: string[] = [];
+    for (const draft of this.drafts) {
+      const texts = Object.entries(draft.texts ?? {});
+      if (texts.length === 0) continue;
+      out.push(`Campaña «${draft.name}»:`);
+      for (const [audio, text] of texts) {
+        const line = lines.find((l) => l.audio === audio);
+        const where = line ? `${line.mapName} · ${line.place} · ${line.character}` : audio;
+        out.push(`- ${where} (${audio}): «${text}»`);
+      }
+    }
+    return out.join('\n');
   }
 
   private fileItem(file: StoredFile, usedBy: readonly string[]): HTMLElement {

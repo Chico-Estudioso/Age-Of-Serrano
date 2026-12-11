@@ -110,6 +110,53 @@ describe('importar una campaña', () => {
     expect(now.dialogs[0]!.lines.map((l) => l.audio)).toEqual(['uno-hola-01', null]);
   });
 
+  it('al ponerse al día vuelve a poner los textos que cambiaste y olvida los que el juego ya trae', async () => {
+    const maps = new MemoryMapStore();
+    let n = 0;
+    const deps = { maps, media: null, now: () => 1000 + n++, random: () => n / 100 };
+    const lines = (a: string, b: string) => ({
+      ...map('Uno'),
+      dialogs: [
+        {
+          id: 'hola',
+          name: 'Hola',
+          lines: [
+            { character: 'narrador', text: a, audio: 'uno-hola-01' },
+            { character: 'narrador', text: b, audio: 'uno-hola-02' },
+          ],
+        },
+      ],
+    });
+    const pack = (a: string, b: string) => ({
+      campaign: { name: 'La saga', nodes: [{ map: 'uno' }] },
+      maps: { uno: lines(a, b) },
+      media: [],
+    });
+    const first = await saveCampaignPackage(pack('Hola', 'Adiós'), { ...deps, drafts: [] });
+    const drafts = first.drafts.map((d) => ({
+      ...d,
+      texts: { 'uno-hola-01': 'Hola, amigo', 'uno-hola-02': 'Hasta luego' },
+    }));
+    // El juego cambia la primera línea a lo mismo que pusiste tú; la segunda, a otra cosa.
+    const fresh = await refreshCampaignPackage(
+      pack('Hola, amigo', 'Adiós, adiós'),
+      first.draft.id,
+      {
+        ...deps,
+        drafts,
+      },
+    );
+    const now = readMap(await maps.get(fresh.draft.missions[0]!));
+    expect(now.dialogs[0]!.lines.map((l) => l.text)).toEqual(['Hola, amigo', 'Hasta luego']);
+    expect(fresh.draft.texts).toEqual({ 'uno-hola-02': 'Hasta luego' });
+    // Cuando el juego trae ya todos tus textos, la campaña no apunta ninguno.
+    const again = await refreshCampaignPackage(pack('Hola, amigo', 'Hasta luego'), first.draft.id, {
+      ...deps,
+      drafts: fresh.drafts,
+    });
+    expect(again.draft).not.toHaveProperty('texts');
+  });
+
   it('se monta otra vez como campaña y dice si le falta un mapa', async () => {
     const draft: CampaignDraft = {
       id: 'saga',

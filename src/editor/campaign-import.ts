@@ -2,6 +2,7 @@ import { type MapFile, readMap } from '../data/map-format';
 import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
 import { addDraft, type CampaignDraft, updateDraft } from './campaign-doc';
 import { lineNumberIn } from './dialog-doc';
+import { applyTexts, lineTexts } from './library';
 import { type MapStore, newMapId } from './map-store';
 import type { ZipEntry } from './zip';
 
@@ -59,7 +60,9 @@ export async function saveCampaignPackage(
  *
  * Las voces grabadas no se pierden: van por el nombre de audio de cada línea, y
  * si una línea nueva no lo trae pero la de antes (el mismo diálogo y la misma
- * posición) sí, se queda con el de antes.
+ * posición) sí, se queda con el de antes. Los textos que cambiaste en el panel
+ * (`texts` de la campaña) se vuelven a poner; los que el juego ya trae igual
+ * se dejan de apuntar, para que los cambios que lleguen después se vean.
  */
 export async function refreshCampaignPackage(
   pack: { campaign: unknown; maps: Readonly<Record<string, unknown>>; media: readonly ZipEntry[] },
@@ -92,12 +95,17 @@ export async function refreshCampaignPackage(
   const scenes: string[] = [];
   let updated = 0;
   let added = 0;
+  const texts = { ...old.texts };
   for (const node of campaign.nodes) {
     const fresh = readMap(pack.maps[node.map]);
     const before = mine.find((m) => !used.has(m.id) && m.map.name === fresh.name);
     const id = before?.id ?? newMapId(deps.now(), deps.random());
     used.add(id);
-    await deps.maps.put(id, before ? keepVoices(fresh, before.map) : fresh, deps.now());
+    const voiced = before ? keepVoices(fresh, before.map) : fresh;
+    for (const [audio, text] of lineTexts(voiced)) {
+      if (texts[audio] === text) delete texts[audio];
+    }
+    await deps.maps.put(id, applyTexts(voiced, texts), deps.now());
     if (before) updated++;
     else added++;
     missions.push(id);
@@ -121,7 +129,13 @@ export async function refreshCampaignPackage(
   const drafts = updateDraft(deps.drafts, draftId, {
     description: String(campaign.description ?? old.description),
     author: String(campaign.author ?? old.author),
-  }).map((d) => (d.id === draftId ? { ...d, missions, village, scenes } : d));
+  }).map((d) => {
+    if (d.id !== draftId) return d;
+    const next: CampaignDraft = { ...d, missions, village, scenes };
+    if (Object.keys(texts).length > 0) next.texts = texts;
+    else delete next.texts;
+    return next;
+  });
   const draft = drafts.find((d) => d.id === draftId)!;
   return { drafts, draft, updated, added };
 }

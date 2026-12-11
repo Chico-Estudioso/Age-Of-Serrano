@@ -409,6 +409,69 @@ test.describe('panel de administrador', () => {
       await expect(game).toHaveAttribute('data-music', /^pista:blob:/);
     });
 
+    test('el texto de una línea se cambia en Audio y en el estudio, y sigue al poner la campaña al día', async ({
+      page,
+    }) => {
+      await fakeMicrophone(page);
+      await page.goto('/?admin=campanas');
+      await page.getByText('Campañas del juego').click();
+      const copy = page.getByRole('button', {
+        name: 'Copiar «Campaña de ejemplo» a mis campañas',
+      });
+      await copy.click();
+      await expect(page.getByRole('status')).toContainText('Copiada a tus campañas');
+
+      await section(page, 'Audio').click();
+      await page.getByLabel('De qué mapa').selectOption({ label: 'La llegada' });
+      const first = page.getByRole('list', { name: 'Líneas' }).getByRole('listitem').first();
+      const text = first.getByRole('textbox', { name: 'Texto de la línea de Narrador' });
+      await expect(text).toHaveValue(/^Esta es la campaña de ejemplo/);
+      await expect(first).toContainText('Solo subtítulo');
+
+      // En la lista: se guarda con Intro, y la línea ya tiene nombre de voz.
+      await text.fill('Bienvenido a la campaña de ejemplo.');
+      await text.press('Enter');
+      await expect(page.getByRole('status')).toHaveText(
+        'Texto cambiado: Narrador, «Bienvenido a la campaña de ejemplo.».',
+      );
+      await expect(text).toHaveValue('Bienvenido a la campaña de ejemplo.');
+      await expect(first).toContainText('Falta la voz');
+      await expect(
+        page.getByRole('button', { name: 'Copiar los textos cambiados (1)' }),
+      ).toBeVisible();
+
+      // Vacío no vale: vuelve a lo que había.
+      await text.fill('   ');
+      await text.press('Enter');
+      await expect(page.getByRole('status')).toHaveText(
+        'El texto de una línea no puede quedar vacío.',
+      );
+      await expect(text).toHaveValue('Bienvenido a la campaña de ejemplo.');
+
+      // En el estudio: el mismo texto, y al cambiarlo cambia también en la lista.
+      await first.getByRole('button', { name: 'Grabar la línea de Narrador' }).click();
+      const studio = page.getByRole('dialog', { name: 'Estudio de grabación' });
+      const inStudio = studio.getByRole('textbox', { name: 'Texto de la línea' });
+      await expect(inStudio).toHaveValue('Bienvenido a la campaña de ejemplo.');
+      await inStudio.fill('Bienvenida, Durotan, a la campaña de ejemplo.');
+      await studio.getByRole('button', { name: 'Cancelar' }).click();
+      await expect(studio).toHaveCount(0);
+      await expect(page.getByRole('status')).toHaveText(
+        'Texto cambiado: Narrador, «Bienvenida, Durotan, a la campaña de ejemplo.».',
+      );
+      await expect(text).toHaveValue('Bienvenida, Durotan, a la campaña de ejemplo.');
+
+      // Al poner la campaña al día con la del juego, tu texto se queda.
+      await section(page, 'Campañas').click();
+      await page
+        .getByRole('button', { name: 'Poner al día mi copia de «Campaña de ejemplo»' })
+        .click();
+      await expect(page.getByRole('status')).toContainText('Las voces y tus textos siguen ahí.');
+      await section(page, 'Audio').click();
+      await page.getByLabel('De qué mapa').selectOption({ label: 'La llegada' });
+      await expect(text).toHaveValue('Bienvenida, Durotan, a la campaña de ejemplo.');
+    });
+
     test('las campañas se montan en el panel: copiar, ordenar, escenas, añadir y jugar', async ({
       page,
     }) => {
@@ -435,7 +498,7 @@ test.describe('panel de administrador', () => {
         .getByRole('button', { name: 'Poner al día mi copia de «Campaña de ejemplo»' })
         .click();
       await expect(page.getByRole('status')).toHaveText(
-        'Puesta al día: «Campaña de ejemplo» (3 mapas cambiados y 0 nuevos). Las voces siguen ahí.',
+        'Puesta al día: «Campaña de ejemplo» (3 mapas cambiados y 0 nuevos). Las voces y tus textos siguen ahí.',
       );
       await expect(page.getByRole('button', { name: 'Jugar «Campaña de ejemplo»' })).toHaveCount(1);
       await expect(steps.getByRole('listitem')).toHaveCount(3);

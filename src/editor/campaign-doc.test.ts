@@ -11,6 +11,7 @@ import {
   moveMission,
   parseDrafts,
   removeDraft,
+  rememberText,
   removeMission,
   saveDrafts,
   setMissions,
@@ -67,6 +68,25 @@ describe('campañas del editor', () => {
       },
     ]);
     expect(() => saveDrafts(null, renamed)).toThrow('no deja guardar');
+  });
+
+  it('apunta los textos cambiados en las campañas que llevan el mapa, y se guardan', () => {
+    const a = { ...addDraft([], 'A').draft, missions: ['m1', 'm2'] };
+    const b = { ...addDraft([a], 'B').draft, missions: ['m3'] };
+    let drafts = rememberText([a, b], 'm2', 'a-hola-01', 'Hola');
+    drafts = rememberText(drafts, 'm2', 'a-hola-02', 'Adiós');
+    drafts = rememberText(drafts, 'm2', 'a-hola-01', 'Buenas');
+    expect(drafts[0]!.texts).toEqual({ 'a-hola-01': 'Buenas', 'a-hola-02': 'Adiós' });
+    expect(drafts[1]).not.toHaveProperty('texts');
+    expect(parseDrafts(JSON.stringify(drafts))).toEqual(drafts);
+    // Lo que no es texto se deja fuera; sin ninguno, la campaña no lleva la lista.
+    const odd = [
+      { ...a, texts: { x: 3, y: '', z: 'Vale' } },
+      { ...b, texts: ['no'] },
+    ];
+    const parsed = parseDrafts(JSON.stringify(odd));
+    expect(parsed[0]!.texts).toEqual({ z: 'Vale' });
+    expect(parsed[1]).not.toHaveProperty('texts');
   });
 
   it('las misiones se añaden una vez, se mueven y se quitan', () => {

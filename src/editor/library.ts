@@ -191,14 +191,14 @@ export function voiceLines(
   return out;
 }
 
-/** Le pone nombre de audio a una línea (la que se graba o se sube sin tenerlo). */
-export function setLineAudio(map: MapFile, ref: LineRef, audio: string): MapFile {
+/** Cambia una línea (de diálogo o de cinemática) de su mapa. */
+function changeLine(map: MapFile, ref: LineRef, patch: { audio?: string; text?: string }): MapFile {
   if (ref.kind === 'dialog') {
     return {
       ...map,
       dialogs: map.dialogs.map((d, i) =>
         i === ref.index
-          ? { ...d, lines: d.lines.map((l, k) => (k === ref.line ? { ...l, audio } : l)) }
+          ? { ...d, lines: d.lines.map((l, k) => (k === ref.line ? { ...l, ...patch } : l)) }
           : d,
       ),
     };
@@ -210,11 +210,48 @@ export function setLineAudio(map: MapFile, ref: LineRef, audio: string): MapFile
         ? {
             ...c,
             events: c.events.map((e, k) =>
-              k === ref.event && e.type === 'line' ? { ...e, audio } : e,
+              k === ref.event && e.type === 'line' ? { ...e, ...patch } : e,
             ),
           }
         : c,
     ),
+  };
+}
+
+/** Le pone nombre de audio a una línea (la que se graba o se sube sin tenerlo). */
+export function setLineAudio(map: MapFile, ref: LineRef, audio: string): MapFile {
+  return changeLine(map, ref, { audio });
+}
+
+/** Lo más largo que puede ser el texto de una línea (como en el formato de mapa). */
+export const MAX_LINE_TEXT = 300;
+
+/** Cambia lo que dice una línea (su subtítulo). */
+export function setLineText(map: MapFile, ref: LineRef, text: string): MapFile {
+  return changeLine(map, ref, { text });
+}
+
+/** Lo que dice cada línea con nombre de audio de un mapa, por ese nombre. */
+export function lineTexts(map: MapFile): Map<string, string> {
+  const texts = new Map<string, string>();
+  for (const d of map.dialogs) for (const l of d.lines) if (l.audio) texts.set(l.audio, l.text);
+  for (const c of map.cinematics) {
+    for (const e of c.events) if (e.type === 'line' && e.audio) texts.set(e.audio, e.text);
+  }
+  return texts;
+}
+
+/** El mapa con el texto de `texts` en cada línea cuyo nombre de audio está ahí. */
+export function applyTexts(map: MapFile, texts: Readonly<Record<string, string>>): MapFile {
+  const pick = <T extends { audio: string | null; text: string }>(line: T): T =>
+    line.audio && Object.hasOwn(texts, line.audio) ? { ...line, text: texts[line.audio]! } : line;
+  return {
+    ...map,
+    dialogs: map.dialogs.map((d) => ({ ...d, lines: d.lines.map(pick) })),
+    cinematics: map.cinematics.map((c) => ({
+      ...c,
+      events: c.events.map((e) => (e.type === 'line' ? pick(e) : e)),
+    })),
   };
 }
 
