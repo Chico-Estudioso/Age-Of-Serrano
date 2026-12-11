@@ -297,8 +297,58 @@ export class Sketch {
   }
 }
 
+/**
+ * El nombre de la voz de una línea, como lo sugiere el editor
+ * (src/editor/dialog-doc.ts, `suggestedAudio`): `<mapa>-<diálogo>-<número>`.
+ */
+export function voiceName(mapName: string, id: string, k: number): string {
+  const map =
+    mapName
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'mapa';
+  return `${map}-${id}-${String(k + 1).padStart(2, '0')}`.slice(0, 60);
+}
+
+interface Line {
+  type?: string;
+  audio?: string | null;
+}
+
+/**
+ * Pone su nombre de voz fijo a cada línea (de diálogo y de cinemática) que no
+ * lo tenga. Así, lo que se grabe en el panel sigue enganchado aunque el mapa
+ * cambie después; si el archivo aún no está, la línea sale con su subtítulo.
+ */
+export function withVoices(map: Record<string, unknown>): Record<string, unknown> {
+  const name = String(map.name);
+  const dialogs = (map.dialogs ?? []) as { id: string; lines: Line[] }[];
+  const cinematics = (map.cinematics ?? []) as { id: string; events: Line[] }[];
+  return {
+    ...map,
+    dialogs: dialogs.map((d) => ({
+      ...d,
+      lines: d.lines.map((line, k) => ({ ...line, audio: line.audio ?? voiceName(name, d.id, k) })),
+    })),
+    cinematics: cinematics.map((c) => {
+      let n = 0;
+      return {
+        ...c,
+        events: c.events.map((e) =>
+          e.type === 'line' ? { ...e, audio: e.audio ?? voiceName(name, c.id, n++) } : e,
+        ),
+      };
+    }),
+  };
+}
+
 /** Escribe el mapa con una línea por unidad, edificio y nodo (se lee y se compara mejor). */
-export function writeMap(file: string, map: Record<string, unknown>): void {
+export function writeMap(file: string, raw: Record<string, unknown>): void {
+  const map = withVoices(raw);
   const text = JSON.stringify(map, null, 2).replace(
     /\{\s+("(?:owner|kind)"[^{}]*?)\s+\}/g,
     (_, body: string) => `{ ${body.replace(/\s*\n\s*/g, ' ')} }`,

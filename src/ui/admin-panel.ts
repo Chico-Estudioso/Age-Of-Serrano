@@ -19,7 +19,7 @@ import {
   setVillage,
   updateDraft,
 } from '../editor/campaign-doc';
-import { saveCampaignPackage } from '../editor/campaign-import';
+import { refreshCampaignPackage, saveCampaignPackage } from '../editor/campaign-import';
 import {
   addableMaps,
   audioText,
@@ -1096,7 +1096,7 @@ export class AdminPanel {
       el(
         'p',
         'admin-help',
-        'Cópiala a tus campañas para cambiarla: sus mapas se guardan en Niveles y la campaña sale arriba, para añadirle mapas o cambiar el orden. Para que el cambio llegue al juego, exporta su paquete y mételo con tools/campaigns/install.ts.',
+        'Cópiala a tus campañas para cambiarla: sus mapas se guardan en Niveles y la campaña sale arriba, para añadirle mapas o cambiar el orden. Cuando el juego la amplíe, «Poner al día mi copia» trae lo nuevo sin perder las voces que hayas grabado. Para que el cambio llegue al juego, exporta su paquete y mételo con tools/campaigns/install.ts.',
       ),
     );
     const list = el('ul', 'admin-list');
@@ -1112,8 +1112,12 @@ export class AdminPanel {
       } catch {
         continue;
       }
-      const copy = button('Copiar a mis campañas');
-      copy.setAttribute('aria-label', `Copiar «${name}» a mis campañas`);
+      const owned = this.drafts.some((d) => d.name === name);
+      const copy = button(owned ? 'Poner al día mi copia' : 'Copiar a mis campañas');
+      copy.setAttribute(
+        'aria-label',
+        owned ? `Poner al día mi copia de «${name}»` : `Copiar «${name}» a mis campañas`,
+      );
       copy.addEventListener('click', () => void this.copyGameCampaign(name, data));
       list.append(this.item(name, [detail], [copy]));
     }
@@ -1193,10 +1197,32 @@ export class AdminPanel {
       this.say('Este navegador no deja guardar mapas: no se puede copiar.', true);
       return;
     }
-    if (
-      this.drafts.some((d) => d.name === name) &&
-      !confirm(`Ya tienes una campaña «${name}». ¿Copiarla otra vez (con sus mapas)?`)
-    ) {
+    // Si ya la tienes, se pone al día en su sitio: el juego la va ampliando.
+    const mine = this.drafts.find((d) => d.name === name);
+    if (mine) {
+      if (
+        !confirm(
+          `Ya tienes la campaña «${name}». ¿Ponerla al día con la del juego? Sus mapas pasan a ser los del juego (lo que hayas cambiado en ellos se pierde); los pasos que añadiste tú y las voces que hayas grabado se quedan.`,
+        )
+      ) {
+        return;
+      }
+      const fresh = await refreshCampaignPackage(
+        { campaign: data.campaign, maps: data.maps, media: [] },
+        mine.id,
+        {
+          maps: this.store,
+          media: this.mediaStore,
+          drafts: this.options.drafts.load(),
+          now: () => this.now(),
+          random: this.options.random ?? Math.random,
+        },
+      );
+      this.options.drafts.save(fresh.drafts);
+      await this.refresh();
+      this.say(
+        `Puesta al día: «${name}» (${count(fresh.updated, 'mapa cambiado', 'mapas cambiados')} y ${count(fresh.added, 'nuevo', 'nuevos')}). Las voces siguen ahí.`,
+      );
       return;
     }
     const saved = await saveCampaignPackage(

@@ -161,7 +161,8 @@ test.describe('panel de administrador', () => {
       const lines = page.getByRole('list', { name: 'Líneas' });
       await expect(lines.getByRole('listitem')).toHaveCount(17);
       const first = lines.getByRole('listitem').first();
-      await expect(first).toContainText('Solo subtítulo');
+      // Las de la campaña ya traen su nombre de voz: falta grabarla.
+      await expect(first).toContainText('Falta la voz');
       await first.getByLabel('Subir la voz de Narrador').setInputFiles({
         name: 'narrador.wav',
         mimeType: 'audio/wav',
@@ -428,6 +429,16 @@ test.describe('panel de administrador', () => {
       ]);
       await expect(campaigns).toContainText('Se puede jugar');
       await expect(campaigns).toContainText('Voces: 0 de');
+
+      // Copiarla otra vez la pone al día en su sitio, sin repetir sus mapas.
+      await page
+        .getByRole('button', { name: 'Poner al día mi copia de «Campaña de ejemplo»' })
+        .click();
+      await expect(page.getByRole('status')).toHaveText(
+        'Puesta al día: «Campaña de ejemplo» (3 mapas cambiados y 0 nuevos). Las voces siguen ahí.',
+      );
+      await expect(page.getByRole('button', { name: 'Jugar «Campaña de ejemplo»' })).toHaveCount(1);
+      await expect(steps.getByRole('listitem')).toHaveCount(3);
 
       // Bajar un paso: cambia el orden y el foco sigue en su botón.
       await steps.getByRole('button', { name: 'Bajar «La llegada»' }).click();
