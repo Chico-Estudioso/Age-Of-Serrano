@@ -200,7 +200,8 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Cambiar el texto de las líneas desde **Audio** y el estudio de grabación, sin ir al editor; se mantiene al poner la copia al día y se puede copiar para meterlo en el juego
 - [x] Acto 1, M03 «El Puente del Cachorrillo»: aguantar 8 minutos en el puente (oleadas, blodpums, una gran carga y refuerzos de la ciudadela) mientras se evacúan tres aldeas; el giro de las puertas malditas, el puente que cae y la huida de Durotan a la ciudadela; cinemáticas de entrada, giro y final (el señor feudal manda al Carterista al Yacimiento del 4 y a Durotan a Surtur)
 - [x] Piezas del M06: trigger **Quemar el bosque** (los árboles de una región desaparecen y en la partida arden unos segundos), trigger **Dar o quitar recursos** y el edificio **gran lanzallamas** (low poly)
-- [ ] Acto 1: M06 a M09; M04 y M05 se meten desde el panel cuando estén
+- [x] Acto 1, M06 «El gran lanzallamas»: tener a la vez 600 de oro y 400 de madera con asaltos por los dos flancos cada 3 minutos; el lanzallamas sale en el claro, quema el bosque entero (cinemática del giro) y hay que destruir los cuarteles del puesto querbero, que contraataca
+- [ ] Acto 1: M07 a M09; M04 y M05 se meten desde el panel cuando estén
 - [ ] Acto 2: M10 a M20 y la escena del salto de años
 
 ## Fase 10: Endurecimiento para 1.0
@@ -264,6 +265,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Campaña de Durotan en el iPad: en «Lecciones en la granja», los diálogos se leen sin tapar lo que explican, el vado se distingue del río y se llega a él con el dedo, y la cinemática de entrada y la del final suenan
 - [ ] «El Puente del Cachorrillo» en el iPad: la batalla en la boca del puente va fluida con las oleadas, se elige a Durotan aparte para dejarlo detrás, y la dificultad (oleadas y refuerzos) se siente justa jugando con el dedo
 - [ ] Bosque quemado en el iPad: con muchos árboles ardiendo a la vez (un bosque entero) la partida sigue fluida, y el fuego se ve
+- [ ] «El gran lanzallamas» en el iPad: el bosque de casi 900 árboles se mueve fluido, la cinemática del fuego se ve arder de lado a lado y la misión se gana en 15 a 20 minutos
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida
 - [ ] Puente en Safari: las tablas y la barandilla se ven nítidas sobre el río y, cuando cae, el agua aparece en su sitio sin parpadeos ni huecos en el terreno
 - [ ] Música en el iPad: la de una misión suena (también una subida al navegador en MP3), los fundidos de **Cambiar la música** se oyen, el volumen de **Música** del menú le afecta, y la de la portada empieza con el primer toque y se va al empezar la partida. En una cinemática con su pista, la de la misión calla y vuelve donde iba, los tramos y la bajada con las voces se oyen, y saltarla la apaga

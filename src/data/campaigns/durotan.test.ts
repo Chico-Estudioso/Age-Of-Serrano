@@ -19,12 +19,14 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada) y el puente', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente y el lanzallamas', () => {
+    // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
       ['mision', 'lecciones-en-la-granja'],
       ['mision', 'la-aldea-tomada'],
       ['mision', 'el-puente-del-cachorrillo'],
+      ['mision', 'el-gran-lanzallamas'],
     ]);
   });
 
@@ -360,6 +362,156 @@ describe('campaña de Durotan', () => {
       run(world, 1);
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'giro', 'final']);
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+
+  describe('El gran lanzallamas (M06, acto 1, misión 4)', () => {
+    const map = parseMap(durotan.maps['el-gran-lanzallamas']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const count = (world: World, owner: number, kind: string | null, where?: string) =>
+      world.units.filter(
+        (u) =>
+          u.owner === owner &&
+          (kind === null || u.kind === kind) &&
+          (where === undefined || inRegion(region(where), u.x, u.y)),
+      ).length;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const gonzard = (world: World) => world.players.find((p) => p.id === 1)!;
+    const trees = (world: World) =>
+      world.nodes.filter((n) => n.kind === 'arbol-seco' && inRegion(region('bosque'), n.x, n.y))
+        .length;
+    const sides = (world: World) => {
+      const grid = navGrid(world, rules, 'land');
+      const base = world.buildings.find((b) => b.owner === 1 && b.kind === 'centro-urbano')!;
+      // Delante de la puerta del puesto (dentro, la muralla también cierra).
+      const gate = region('salida');
+      return [zoneAt(grid, base.x, base.y - 1), zoneAt(grid, gate.x + 2, gate.y + 2)];
+    };
+    // Sin los asaltos, para mirar solo el lanzallamas.
+    const waves = ['asalto', 'endurecer', 'asalto-duro', 'fortalecer', 'asalto-fuerte'];
+    const quiet = { ...map, triggers: map.triggers.filter((t) => !waves.includes(t.id)) };
+
+    it('96 x 96: la base delante del bosque, el puesto detrás con dos cuarteles, sin IA', () => {
+      expect([map.width, map.height]).toEqual([96, 96]);
+      expect(map.players.map((p) => [p.race, p.ai])).toEqual([
+        ['sergones', null],
+        ['querberos', null],
+      ]);
+      const hero = map.units.filter((u) => u.kind === 'durotan');
+      expect(hero).toHaveLength(1);
+      expect(inRegion(region('base'), hero[0]!.x, hero[0]!.y)).toBe(true);
+      const barracks = map.buildings.filter((b) => b.owner === 2 && b.kind === 'cuartel');
+      expect(barracks).toHaveLength(2);
+      for (const b of barracks) expect(inRegion(region('puesto'), b.x, b.y)).toBe(true);
+      // El oro abunda: tres minas.
+      expect(map.nodes.filter((n) => n.kind === 'mina-oro')).toHaveLength(3);
+      // Solo se ve el lanzallamas: el puesto lo enseña el giro.
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['lanzallamas']);
+    });
+
+    it('el bosque cierra el paso de lado a lado', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      expect(trees(world)).toBeGreaterThan(700);
+      const [base, post] = sides(world);
+      expect(base).toBeGreaterThan(0);
+      expect(post).toBeGreaterThan(0);
+      expect(post).not.toBe(base);
+    });
+
+    it('cada 3 minutos asaltan por los dos flancos', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada']);
+      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos']);
+      const enemies = count(world, 2, null);
+      run(world, 178.5);
+      // Dos acólitos y un sangriento por cada lado.
+      expect(count(world, 2, null)).toBe(enemies + 6);
+      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'asalto']);
+    });
+
+    it('con 600 de oro y 400 de madera a la vez sale el lanzallamas, arde el bosque y sale el puesto', () => {
+      const world = createWorld(mapToWorldOptions(quiet, 1), rules);
+      run(world, 3);
+      // Solo el oro no basta.
+      gonzard(world).resources.oro = 650;
+      gonzard(world).resources.madera = 399;
+      run(world, 2);
+      expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(false);
+
+      // Con los dos: se gastan, sale el lanzallamas en el claro y su cinemática.
+      gonzard(world).resources.madera = 420;
+      run(world, 1);
+      expect(gonzard(world).resources).toMatchObject({ oro: 50, madera: 20 });
+      const machine = world.buildings.filter((b) => b.kind === 'gran-lanzallamas');
+      expect(machine).toHaveLength(1);
+      expect(machine[0]!.owner).toBe(1);
+      expect(inRegion(region('lanzallamas'), machine[0]!.x, machine[0]!.y)).toBe(true);
+      expect(objective(world, 'puesto').hidden).toBe(false);
+
+      // Tras el montaje, arde el bosque: sin árboles y en ceniza; y tras el fuego, al puesto.
+      run(world, 0.2);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'montaje', 'arde']);
+      expect(trees(world)).toBe(0);
+      const r = region('bosque');
+      for (let y = r.y; y < r.y + r.height; y++) {
+        expect(world.map.terrain[y]!.slice(r.x, r.x + r.width)).not.toContain('t');
+      }
+      const [base, post] = sides(world);
+      expect(post).toBe(base);
+      expect(world.script!.said.map((s) => s.dialog)).toContain('puesto');
+      expect(count(world, 2, null, 'salida')).toBeGreaterThanOrEqual(4);
+      // Montado el lanzallamas, aún falta el puesto: no se gana.
+      run(world, 1);
+      expect(world.mission!.done).toContain('lanzallamas');
+      expect(missionResult(world, rules)).toBeNull();
+
+      // Mientras le quede un cuartel, el puesto manda refuerzos cada minuto.
+      const before = world.nextId;
+      run(world, 53.5); // hasta pasado el minuto 1
+      const fresh = world.units.filter((u) => u.owner === 2 && u.id >= before);
+      expect(fresh.map((u) => u.kind).sort()).toEqual([
+        'acolito-despertado',
+        'acolito-despertado',
+        'blodpum',
+      ]);
+
+      // Sin cuarteles: victoria y el camino de las minas.
+      world.buildings = world.buildings.filter((b) => !(b.owner === 2 && b.kind === 'cuartel'));
+      run(world, 1);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual([
+        'entrada',
+        'montaje',
+        'arde',
+        'final',
+      ]);
+    });
+
+    it('si el lanzallamas llega pronto, ya no hay asaltos', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      gonzard(world).resources.oro = 600;
+      gonzard(world).resources.madera = 400;
+      run(world, 2);
+      expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(true);
+      // Ni el de los 3 minutos ni los blodpums de después.
+      world.units = world.units.filter(
+        (u) => u.owner !== 2 || inRegion(region('puesto'), u.x, u.y),
+      );
+      const flanks = () =>
+        count(world, 2, null, 'flanco-oeste') + count(world, 2, null, 'flanco-este');
+      run(world, 560);
+      expect(flanks()).toBe(0);
+      expect(world.script!.said.map((s) => s.dialog)).not.toContain('blodpums');
     });
 
     it('si cae Durotan, se pierde', () => {
