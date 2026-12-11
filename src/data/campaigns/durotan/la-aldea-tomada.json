@@ -221,7 +221,7 @@
       "owner": 1,
       "kind": "soldado",
       "x": 20.6,
-      "y": 62.0
+      "y": 62
     },
     {
       "owner": 1,
@@ -340,14 +340,14 @@
     {
       "owner": 2,
       "kind": "acolito-despertado",
-      "x": 36.0,
+      "x": 36,
       "y": 40.6
     },
     {
       "owner": 2,
       "kind": "acolito-despertado",
       "x": 33.5,
-      "y": 43.0
+      "y": 43
     },
     {
       "owner": 2,
@@ -401,7 +401,7 @@
       "owner": 0,
       "kind": "ciervo",
       "x": 28.8,
-      "y": 57.0
+      "y": 57
     },
     {
       "owner": 0,
@@ -5241,19 +5241,23 @@
       "lines": [
         {
           "character": "narrador",
-          "text": "Rompe una de las puertas de la empalizada y lleva al Carterista hasta la cárcel."
+          "text": "Rompe una de las puertas de la empalizada y lleva al Carterista hasta la cárcel.",
+          "audio": "la-aldea-tomada-objetivos-01"
         },
         {
           "character": "narrador",
-          "text": "La cárcel está cerrada con otra puerta: también hay que romperla."
+          "text": "La cárcel está cerrada con otra puerta: también hay que romperla.",
+          "audio": "la-aldea-tomada-objetivos-02"
         },
         {
           "character": "carterista",
-          "text": "Las puertas son de madera: con los soldados, abajo en un momento."
+          "text": "Las puertas son de madera: con los soldados, abajo en un momento.",
+          "audio": "la-aldea-tomada-objetivos-03"
         },
         {
           "character": "narrador",
-          "text": "Si cae el Carterista, se pierde la misión."
+          "text": "Si cae el Carterista, se pierde la misión.",
+          "audio": "la-aldea-tomada-objetivos-04"
         }
       ]
     },
@@ -5263,11 +5267,13 @@
       "lines": [
         {
           "character": "vecina",
-          "text": "¡Carterista! Sabíamos que vendría alguien."
+          "text": "¡Carterista! Sabíamos que vendría alguien.",
+          "audio": "la-aldea-tomada-liberados-01"
         },
         {
           "character": "carterista",
-          "text": "Corred a nuestra base y echad una mano allí. Esto aún no ha acabado."
+          "text": "Corred a nuestra base y echad una mano allí. Esto aún no ha acabado.",
+          "audio": "la-aldea-tomada-liberados-02"
         }
       ]
     }
@@ -5343,7 +5349,8 @@
           "at": 0.8,
           "duration": 4.5,
           "character": "narrador",
-          "text": "Los espías querberos no estaban solos: se han quedado con una aldea de Gonzard."
+          "text": "Los espías querberos no estaban solos: se han quedado con una aldea de Gonzard.",
+          "audio": "la-aldea-tomada-entrada-01"
         },
         {
           "type": "move",
@@ -5382,7 +5389,8 @@
           "at": 5.8,
           "duration": 4.5,
           "character": "carterista",
-          "text": "Ahí está. Han cerrado la empalizada y hay guardias en las puertas."
+          "text": "Ahí está. Han cerrado la empalizada y hay guardias en las puertas.",
+          "audio": "la-aldea-tomada-entrada-02"
         },
         {
           "type": "camera",
@@ -5397,7 +5405,8 @@
           "at": 10.6,
           "duration": 4.5,
           "character": "carterista",
-          "text": "Y a los vecinos los tienen encerrados en ese cercado, en medio de la aldea."
+          "text": "Y a los vecinos los tienen encerrados en ese cercado, en medio de la aldea.",
+          "audio": "la-aldea-tomada-entrada-03"
         },
         {
           "type": "camera",
@@ -5412,7 +5421,8 @@
           "at": 15.6,
           "duration": 5.5,
           "character": "carterista",
-          "text": "Hay dos caminos hasta sus puertas. Rompemos una, sacamos a los nuestros y echamos a esos cultistas."
+          "text": "Hay dos caminos hasta sus puertas. Rompemos una, sacamos a los nuestros y echamos a esos cultistas.",
+          "audio": "la-aldea-tomada-entrada-04"
         },
         {
           "type": "fade",
@@ -5445,7 +5455,8 @@
           "at": 0.5,
           "duration": 4,
           "character": "carterista",
-          "text": "¡Por el camino del norte! Vienen más Querberos."
+          "text": "¡Por el camino del norte! Vienen más Querberos.",
+          "audio": "la-aldea-tomada-contraataque-01"
         },
         {
           "type": "camera",
@@ -5460,7 +5471,8 @@
           "at": 4.8,
           "duration": 4.2,
           "character": "carterista",
-          "text": "¡Que los vecinos corran a la base! Los demás, conmigo."
+          "text": "¡Que los vecinos corran a la base! Los demás, conmigo.",
+          "audio": "la-aldea-tomada-contraataque-02"
         }
       ]
     },
@@ -5548,7 +5560,8 @@
           "at": 0.8,
           "duration": 4.2,
           "character": "narrador",
-          "text": "La aldea vuelve a ser de Gonzard. Esa tarde llega el señor feudal."
+          "text": "La aldea vuelve a ser de Gonzard. Esa tarde llega el señor feudal.",
+          "audio": "la-aldea-tomada-final-01"
         },
         {
           "type": "move",
@@ -5563,21 +5576,24 @@
           "at": 5.2,
           "duration": 4,
           "character": "senor-feudal",
-          "text": "Buen trabajo, Carterista. ¿Eran solo unos pocos?"
+          "text": "Buen trabajo, Carterista. ¿Eran solo unos pocos?",
+          "audio": "la-aldea-tomada-final-02"
         },
         {
           "type": "line",
           "at": 9.4,
           "duration": 5.5,
           "character": "carterista",
-          "text": "No, señor. Los presos los oían hablar: se están juntando todos en el Puente del Cachorrillo."
+          "text": "No, señor. Los presos los oían hablar: se están juntando todos en el Puente del Cachorrillo.",
+          "audio": "la-aldea-tomada-final-03"
         },
         {
           "type": "line",
           "at": 15.1,
           "duration": 4.5,
           "character": "senor-feudal",
-          "text": "El puente es la única salida de la península. Si lo toman, nos dejan encerrados."
+          "text": "El puente es la única salida de la península. Si lo toman, nos dejan encerrados.",
+          "audio": "la-aldea-tomada-final-04"
         },
         {
           "type": "camera",
@@ -5592,7 +5608,8 @@
           "at": 19.8,
           "duration": 3.8,
           "character": "carterista",
-          "text": "Entonces habrá que llegar antes que ellos."
+          "text": "Entonces habrá que llegar antes que ellos.",
+          "audio": "la-aldea-tomada-final-05"
         },
         {
           "type": "fade",
