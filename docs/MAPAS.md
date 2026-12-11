@@ -30,7 +30,7 @@ Para todos los mapas:
 | M06 El bosque que cierra el paso | 4 | Campaña del juego (`durotan/el-gran-lanzallamas`) | Hecho | |
 | M07 Los miradores del volcán | 5 | Campaña del juego (`durotan/los-miradores-del-volcan`) | Hecho | |
 | M08 La mina aislada | 6 | Campaña del juego (`durotan/la-mina-aislada`) | Hecho | |
-| M09 Las minas de Surtur | 7 | | Sin empezar | |
+| M09 Las minas de Surtur | 7 | Campaña del juego (`durotan/las-minas-de-surtur`) | Hecho | |
 | M10 Loma del Yacimiento | 8 | | Sin empezar | Los cristales del Yacimiento (adorno) |
 | M11 La linde del Khan | 9 | | Sin empezar | |
 | M12 El bosque del Khan | 10 y 14 | | Sin empezar | El tótem del culto |
@@ -123,6 +123,12 @@ Los tamaños van en casillas (ancho × alto).
 - Tu base junto a la primera mina.
 - Un punto débil en cada mina: una puerta lateral o un paso por agua somera.
 - Mucho oro y poca madera: que importe dónde se construye.
+- **Hecho**, con la misión entera, en la campaña Durotan (`src/data/campaigns/durotan/las-minas-de-surtur.json`, sale de `tools/campaign-maps/las-minas-de-surtur.ts`), detrás del M08. Al ganarla, la campaña pasa por la aldea (**Aldea al ganarla**).
+- La fortaleza de VINAGRE ocupa el norte, contra los riscos: dos recintos amurallados, uno al lado del otro y con un muro en medio (como se ve en el final del M07 y del M08), cada uno con su mina, su centro urbano y sus casas. VINAGRE (jugador 2, IA normal) tiene las dos bases; la guarnición (jugador 3, sin IA) tiene las murallas y las puertas y no se mueve de su sitio. Las puertas grandes, al sur, están muy guardadas (dos blodpums, un portaplagas y cinco más).
+- Los puntos débiles, los del M07: la mina del oeste tiene una puerta pequeña en poniente con dos de guardia; a la del este se entra andando por el arroyo, que cruza la muralla por donde no la hay, con uno solo.
+- Gonzard empieza en la Nueva Era, al suroeste, con centro urbano, cuartel, tres casas y un almacén, Durotan, 8 aldeanos, 6 soldados y 4 arqueros. Hay 26 000 de oro (un campo de tres minas en el centro, con un puesto querbero, y más al este y junto a la puerta pequeña) y unos 12 000 de madera en bosquecillos secos sueltos; poca comida (bayas y granjas).
+- Objetivos: destruir el centro urbano de cada mina (las variables `oeste` y `este`); derrotar a VINAGRE es secundario. Al caer la primera mina, de la otra salen a recuperarla (4 acólitos, 2 blodpums y un portaplagas). Se pierde si cae Durotan.
+- La dificultad se ajustó simulando la partida con un bot (la economía de la IA normal para Gonzard y un ejército que ataca por la puerta pequeña y luego por el arroyo): dejando 8 de guardia en el campamento se gana en unos 18 minutos, y atacando pronto con 20, en 13. Si Durotan va delante o el campamento se queda con 4, cae: VINAGRE ataca el campamento desde el minuto 9 con unos diez, casi todos blodpums.
 
 ### Acto 2: Los bosques del Khan
 

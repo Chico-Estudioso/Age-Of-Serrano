@@ -203,7 +203,8 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Acto 1, M06 «El gran lanzallamas»: tener a la vez 600 de oro y 400 de madera con asaltos por los dos flancos cada 3 minutos; el lanzallamas sale en el claro, quema el bosque entero (cinemática del giro) y hay que destruir los cuarteles del puesto querbero, que contraataca
 - [x] Acto 1, M07 «Los miradores del volcán»: tener a la vez los tres miradores del volcán durante 3 minutos (el reloj se para con un enemigo dentro y vuelve a 0 si se pierde uno), con los campamentos de los lados y el norte subiendo a recuperarlos y contraataques con el reloj en marcha; al ganar se ven las tres minas y los puntos débiles de la fortaleza
 - [x] Acto 1, M08 «La mina aislada»: con Durotan y 12 soldados, sin base, romper una de las dos puertas de la muralla de la meseta y acabar con el capataz en el patio de la mina; al caer la puerta llegan refuerzos de Gonzard y querberos de la fortaleza (y más por detrás al minuto y cuarto); liberar a los mineros presos es secundario
-- [ ] Acto 1: M09; M04 y M05 se meten desde el panel cuando estén
+- [x] Acto 1, M09 «Las minas de Surtur»: asedio con base en la Nueva Era contra las dos minas amuralladas de VINAGRE (IA normal) y su guarnición; destruir sus dos centros urbanos, entrando por la puerta pequeña de poniente o por el arroyo; al caer una mina, salen de la otra a recuperarla; al ganar nace la aldea de Durotan
+- [ ] Acto 1: M04 y M05 se meten desde el panel cuando estén
 - [ ] Acto 2: M10 a M20 y la escena del salto de años
 
 ## Fase 10: Endurecimiento para 1.0
@@ -269,6 +270,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Bosque quemado en el iPad: con muchos árboles ardiendo a la vez (un bosque entero) la partida sigue fluida, y el fuego se ve
 - [ ] «El gran lanzallamas» en el iPad: el bosque de casi 900 árboles se mueve fluido, la cinemática del fuego se ve arder de lado a lado y la misión se gana en 15 a 20 minutos
 - [ ] «Los miradores del volcán» en el iPad: las laderas y los miradores se distinguen bien, se manda a tres grupos a la vez sin perderse y los avisos del reloj se leen
+- [ ] «Las minas de Surtur» en el iPad: la partida va fluida con las murallas de la fortaleza, dos jugadores querberos y un mapa de 160 × 160, y la puerta pequeña y el arroyo se ven en la cinemática de entrada
 - [ ] «La mina aislada» en el iPad: las murallas y las puertas se distinguen en la meseta, se elige la puerta con el dedo para atacarla y los subtítulos de la cinemática del final se leen
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida
 - [ ] Puente en Safari: las tablas y la barandilla se ven nítidas sobre el río y, cuando cae, el agua aparece en su sitio sin parpadeos ni huecos en el terreno
