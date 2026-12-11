@@ -197,7 +197,8 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Prólogo en el juego: la campaña **Durotan** con M01 «Lecciones en la granja» (P1, tutorial por pasos: cada objetivo aparece al cumplir el anterior, con un diálogo que lo explica) y M02 «La aldea tomada» (P2, que deja la escaramuza); nuevo objetivo **Tener tropas**; los mapas los sacan scripts de `tools/campaign-maps/`
 - [x] Voces de la campaña mientras crece: cada línea de los mapas de Durotan trae su nombre de voz fijo, y en el panel **Poner al día mi copia** trae lo nuevo del juego a tu copia sin repetir mapas ni perder las voces grabadas
 - [x] Cambiar el texto de las líneas desde **Audio** y el estudio de grabación, sin ir al editor; se mantiene al poner la copia al día y se puede copiar para meterlo en el juego
-- [ ] Acto 1: M03 «El Puente del Cachorrillo» (con el puente que se rompe y las puertas malditas), M06 a M09 (con quemar el bosque); M04 y M05 se meten desde el panel cuando estén
+- [x] Acto 1, M03 «El Puente del Cachorrillo»: aguantar 8 minutos en el puente (oleadas, blodpums, una gran carga y refuerzos de la ciudadela) mientras se evacúan tres aldeas; el giro de las puertas malditas, el puente que cae y la huida de Durotan a la ciudadela; cinemáticas de entrada, giro y final (el señor feudal manda al Carterista al Yacimiento del 4 y a Durotan a Surtur)
+- [ ] Acto 1: M06 a M09 (con quemar el bosque); M04 y M05 se meten desde el panel cuando estén
 - [ ] Acto 2: M10 a M20 y la escena del salto de años
 
 ## Fase 10: Endurecimiento para 1.0
@@ -259,6 +260,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Panel de administrador en el iPad: se abre desde la portada con la cuenta del autor, los apartados se tocan bien en horizontal y en vertical, **Más** se abre con el dedo, **● Grabar** pide el micrófono y la voz suena, e **Importar…** y **Exportar todo (ZIP)** funcionan con Archivos
 - [ ] Ilustraciones de las cinemáticas en el iPad: se ven a pantalla completa sin saltos, el movimiento y los fundidos van suaves con Safari, y **Subir imagen** acepta una foto de Fotos o de Archivos (también HEIC)
 - [ ] Campaña de Durotan en el iPad: en «Lecciones en la granja», los diálogos se leen sin tapar lo que explican, el vado se distingue del río y se llega a él con el dedo, y la cinemática de entrada y la del final suenan
+- [ ] «El Puente del Cachorrillo» en el iPad: la batalla en la boca del puente va fluida con las oleadas, se elige a Durotan aparte para dejarlo detrás, y la dificultad (oleadas y refuerzos) se siente justa jugando con el dedo
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida
 - [ ] Puente en Safari: las tablas y la barandilla se ven nítidas sobre el río y, cuando cae, el agua aparece en su sitio sin parpadeos ni huecos en el terreno
 - [ ] Música en el iPad: la de una misión suena (también una subida al navegador en MP3), los fundidos de **Cambiar la música** se oyen, el volumen de **Música** del menú le afecta, y la de la portada empieza con el primer toque y se va al empezar la partida. En una cinemática con su pista, la de la misión calla y vuelve donde iba, los tramos y la bajada con las voces se oyen, y saltarla la apaga

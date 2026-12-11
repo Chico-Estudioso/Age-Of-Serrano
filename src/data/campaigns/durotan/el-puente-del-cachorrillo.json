@@ -1,0 +1,1964 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "El Puente del Cachorrillo",
+  "description": "Acto 1, misión 1. Los Querberos se juntan al norte del Puente del Cachorrillo, la única entrada a Gonzard por tierra. Durotan tiene que aguantar en el puente mientras la gente de las aldeas llega a la ciudadela.",
+  "author": "Age of Serrano",
+  "width": 96,
+  "height": 64,
+  "terrain": [
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrhhhhhhhhhhhtttthhhhhhhhhhhrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "rrrrrrrrrrrrrrrppprrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrhhhhhhhhhrrrrrrrrrrr",
+    "rrppppppppppppppppppppppppppppppppprrrrrrrrrrrbbbbrrrrrrrrrrrpppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "ppppppppppppppppppppppppppppppppppppppppppppppbbbbpppppppppppppppppppppppppprrrrrrrrrppppppppppp",
+    "ppppppppppppppppppppppppppppppppppppppppppppppbbbbpppppppppppppppppppppppppppppppppppppppppppppp",
+    "ppppppppppppppppppppppppppppppppppppppppppppppbbbbpppppppppppppppppppppppppppppppppppppppppppppp",
+    "ppppppppppppppppppppppppppppppppppppppppppppppbbbbpppppppppppppppppppppppppppppppppppppppppppppp",
+    "ppppprrrrrrrrrrrrrrrrrrrrrrrrrppppppppppppppppbbbbpppppppppppppppppppppppppppppppppppppppppppppp",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbrrrrrrrrrrrrrrrrrrrrrrrppppppppppppppprrrrrrrr",
+    "rrrrrhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrrrrrbbbbrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrrrrhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhttttthhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhhttttthhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhhtttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhttttttttttttttttttttttthhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhttttttttttttttttttttttthhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhttttthhhhhttttttttttttttttttttttthhhhttttthhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttthhhttttttttttttttttttttttthhttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
+  ],
+  "heights": [
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222221111222222222222222222222222222111112222222222222222222222222222222222222222222222",
+    "2211111111111110000111111111111111112222222221000001222222222111112222222222222222222222222222222",
+    "1100000000000000000000000000000000001111111111000001111111111000001111111111122222222111111111111",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000011111111000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "0000001111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000",
+    "1111112222222222222222222222221111111111111111000001111111111111111111111000000000000000011111111",
+    "2222222222222222222222222222222222222222222221000001222222222222222222222111111111111111122222222",
+    "2222222222222222222222222222222222222222222222111112222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222223333322",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222333333333",
+    "2233333222222222222222222222222222222222222222222222222222222222222222222222222222222223333333333",
+    "3333333332222222222222222222222222222222222222222222222222222222222222222222222222222233333333333",
+    "3333333333222222222222222222222222222222222222222222222222222222222222222222222222222233333333333",
+    "3333333333322222222222222222222222222222222222222222222222222222222222222222222222222333333444333",
+    "3333333333322222222222222222222222222222222222222222222222222222222222222222222222222333334444433",
+    "3334443333332222222222222222222222222222222222222222222222222222222222222222222222222333334444433",
+    "3344444333332222222222222222222222222222222222222222222222222222222222222222222222222333334444433",
+    "3344444333332222222222222222222222222222222222222222222222222222222222222222222222222333333444333",
+    "3344444333332222222222222222222222222222222222222222222222222222222222222222222222222233333333333",
+    "3334443333332222222222222222222222222222222222222222222222222222222222222222222222222233333333333",
+    "3333333333322222222222222222222222222222222222222222222222222222222222222222222222222223333333333",
+    "3333333333322222222222222222222222222222222222222222222222222222222222222222222222222222333333333",
+    "3333333333222222222222222222222222222222222222222222222222222222222222222222222222222222223333322",
+    "3333333332222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2233333222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222",
+    "2222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "ai": null,
+      "age": null,
+      "resources": {
+        "comida": 200,
+        "madera": 200,
+        "oro": 150
+      }
+    },
+    {
+      "id": 2,
+      "name": "Querberos",
+      "team": "rojo",
+      "race": "querberos",
+      "side": 2,
+      "ai": null,
+      "age": null
+    }
+  ],
+  "units": [
+    { "owner": 1, "kind": "aldeano", "x": 13.5, "y": 41.5 },
+    { "owner": 1, "kind": "aldeano", "x": 14.5, "y": 42.3 },
+    { "owner": 1, "kind": "aldeano", "x": 15.4, "y": 41.3 },
+    { "owner": 1, "kind": "aldeano", "x": 12.6, "y": 42.6 },
+    { "owner": 1, "kind": "aldeano", "x": 81.5, "y": 41.5 },
+    { "owner": 1, "kind": "aldeano", "x": 82.5, "y": 42.4 },
+    { "owner": 1, "kind": "aldeano", "x": 83.4, "y": 41.4 },
+    { "owner": 1, "kind": "aldeano", "x": 80.6, "y": 42.6 },
+    { "owner": 1, "kind": "aldeano", "x": 33.5, "y": 40.5 },
+    { "owner": 1, "kind": "aldeano", "x": 34.5, "y": 41.4 },
+    { "owner": 1, "kind": "aldeano", "x": 35.4, "y": 40.4 },
+    { "owner": 1, "kind": "durotan", "x": 48, "y": 38.5 },
+    { "owner": 1, "kind": "soldado", "x": 45.5, "y": 35.5 },
+    { "owner": 1, "kind": "soldado", "x": 46.5, "y": 35.5 },
+    { "owner": 1, "kind": "soldado", "x": 47.5, "y": 35.5 },
+    { "owner": 1, "kind": "soldado", "x": 48.5, "y": 35.5 },
+    { "owner": 1, "kind": "soldado", "x": 49.5, "y": 35.5 },
+    { "owner": 1, "kind": "soldado", "x": 50.5, "y": 35.5 },
+    { "owner": 1, "kind": "lancero", "x": 45.5, "y": 36.5 },
+    { "owner": 1, "kind": "lancero", "x": 46.5, "y": 36.5 },
+    { "owner": 1, "kind": "lancero", "x": 47.5, "y": 36.5 },
+    { "owner": 1, "kind": "lancero", "x": 48.5, "y": 36.5 },
+    { "owner": 1, "kind": "lancero", "x": 49.5, "y": 36.5 },
+    { "owner": 1, "kind": "lancero", "x": 50.5, "y": 36.5 },
+    { "owner": 1, "kind": "arquero", "x": 46.5, "y": 39.5 },
+    { "owner": 1, "kind": "arquero", "x": 47.5, "y": 39.5 },
+    { "owner": 1, "kind": "arquero", "x": 48.5, "y": 39.5 },
+    { "owner": 1, "kind": "arquero", "x": 49.5, "y": 39.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 44.5, "y": 7.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 45.5, "y": 7.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 46.5, "y": 7.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 47.5, "y": 7.5 },
+    { "owner": 2, "kind": "sangriento", "x": 51.5, "y": 9.5 },
+    { "owner": 2, "kind": "sangriento", "x": 52.5, "y": 9.5 }
+  ],
+  "buildings": [
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 37, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 37, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 38, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 38, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 39, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 39, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 40, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 40, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 41, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 41, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 42, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 42, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 43, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 43, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 44, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 44, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 45, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 45, "y": 62 },
+    { "owner": 1, "kind": "puerta", "x": 46, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 46, "y": 62 },
+    { "owner": 1, "kind": "puerta", "x": 47, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 47, "y": 62 },
+    { "owner": 1, "kind": "puerta", "x": 48, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 48, "y": 62 },
+    { "owner": 1, "kind": "puerta", "x": 49, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 49, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 50, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 50, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 51, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 51, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 52, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 52, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 53, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 53, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 54, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 54, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 55, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 55, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 56, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 56, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 57, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 57, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 58, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 58, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 59, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 59, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 49 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 62 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 50 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 50 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 51 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 51 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 52 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 52 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 53 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 53 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 54 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 54 },
+    { "owner": 1, "kind": "puerta", "x": 36, "y": 55 },
+    { "owner": 1, "kind": "puerta", "x": 60, "y": 55 },
+    { "owner": 1, "kind": "puerta", "x": 36, "y": 56 },
+    { "owner": 1, "kind": "puerta", "x": 60, "y": 56 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 57 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 57 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 58 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 58 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 59 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 59 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 60 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 60 },
+    { "owner": 1, "kind": "muralla", "x": 36, "y": 61 },
+    { "owner": 1, "kind": "muralla", "x": 60, "y": 61 },
+    { "owner": 1, "kind": "centro-urbano", "x": 47, "y": 55 },
+    { "owner": 1, "kind": "casa", "x": 38, "y": 51 },
+    { "owner": 1, "kind": "casa", "x": 38, "y": 58 },
+    { "owner": 1, "kind": "casa", "x": 57, "y": 51 },
+    { "owner": 1, "kind": "casa", "x": 57, "y": 58 },
+    { "owner": 1, "kind": "granero", "x": 42, "y": 59 },
+    { "owner": 1, "kind": "almacen", "x": 53, "y": 59 },
+    { "owner": 1, "kind": "casa", "x": 10, "y": 39 },
+    { "owner": 1, "kind": "casa", "x": 14, "y": 38 },
+    { "owner": 1, "kind": "casa", "x": 18, "y": 40 },
+    { "owner": 1, "kind": "casa", "x": 10, "y": 44 },
+    { "owner": 1, "kind": "casa", "x": 16, "y": 45 },
+    { "owner": 1, "kind": "casa", "x": 78, "y": 39 },
+    { "owner": 1, "kind": "casa", "x": 82, "y": 38 },
+    { "owner": 1, "kind": "casa", "x": 86, "y": 40 },
+    { "owner": 1, "kind": "casa", "x": 79, "y": 45 },
+    { "owner": 1, "kind": "casa", "x": 85, "y": 45 },
+    { "owner": 1, "kind": "casa", "x": 31, "y": 38 },
+    { "owner": 1, "kind": "casa", "x": 35, "y": 37 },
+    { "owner": 1, "kind": "casa", "x": 32, "y": 43 },
+    { "owner": 1, "kind": "cuartel", "x": 53, "y": 41 },
+    { "owner": 2, "kind": "cuartel", "x": 41, "y": 3 },
+    { "owner": 2, "kind": "casa", "x": 52, "y": 2 },
+    { "owner": 2, "kind": "casa", "x": 55, "y": 6 },
+    { "owner": 2, "kind": "casa", "x": 39, "y": 8 }
+  ],
+  "nodes": [
+    { "kind": "mina-oro", "x": 31, "y": 52 },
+    { "kind": "mina-oro", "x": 63, "y": 51 },
+    { "kind": "arbusto-bayas", "x": 32, "y": 60 },
+    { "kind": "arbusto-bayas", "x": 33, "y": 61 },
+    { "kind": "arbusto-bayas", "x": 31, "y": 61 },
+    { "kind": "arbusto-bayas", "x": 62, "y": 60 },
+    { "kind": "arbusto-bayas", "x": 63, "y": 61 },
+    { "kind": "arbusto-bayas", "x": 64, "y": 60 },
+    { "kind": "arbol", "x": 7, "y": 4 },
+    { "kind": "arbol", "x": 8, "y": 4 },
+    { "kind": "arbol", "x": 9, "y": 4 },
+    { "kind": "arbol", "x": 11, "y": 4 },
+    { "kind": "arbol", "x": 12, "y": 4 },
+    { "kind": "arbol", "x": 13, "y": 4 },
+    { "kind": "arbol", "x": 14, "y": 4 },
+    { "kind": "arbol", "x": 15, "y": 4 },
+    { "kind": "arbol", "x": 16, "y": 4 },
+    { "kind": "arbol", "x": 17, "y": 4 },
+    { "kind": "arbol", "x": 7, "y": 5 },
+    { "kind": "arbol", "x": 10, "y": 5 },
+    { "kind": "arbol", "x": 12, "y": 5 },
+    { "kind": "arbol", "x": 14, "y": 5 },
+    { "kind": "arbol", "x": 16, "y": 5 },
+    { "kind": "arbol", "x": 17, "y": 5 },
+    { "kind": "arbol", "x": 4, "y": 6 },
+    { "kind": "arbol", "x": 7, "y": 6 },
+    { "kind": "arbol", "x": 9, "y": 6 },
+    { "kind": "arbol", "x": 10, "y": 6 },
+    { "kind": "arbol", "x": 11, "y": 6 },
+    { "kind": "arbol", "x": 12, "y": 6 },
+    { "kind": "arbol", "x": 13, "y": 6 },
+    { "kind": "arbol", "x": 14, "y": 6 },
+    { "kind": "arbol", "x": 16, "y": 6 },
+    { "kind": "arbol", "x": 3, "y": 7 },
+    { "kind": "arbol", "x": 4, "y": 7 },
+    { "kind": "arbol", "x": 5, "y": 7 },
+    { "kind": "arbol", "x": 7, "y": 7 },
+    { "kind": "arbol", "x": 8, "y": 7 },
+    { "kind": "arbol", "x": 9, "y": 7 },
+    { "kind": "arbol", "x": 10, "y": 7 },
+    { "kind": "arbol", "x": 11, "y": 7 },
+    { "kind": "arbol", "x": 13, "y": 7 },
+    { "kind": "arbol", "x": 14, "y": 7 },
+    { "kind": "arbol", "x": 15, "y": 7 },
+    { "kind": "arbol", "x": 16, "y": 7 },
+    { "kind": "arbol", "x": 17, "y": 7 },
+    { "kind": "arbol", "x": 5, "y": 8 },
+    { "kind": "arbol", "x": 6, "y": 8 },
+    { "kind": "arbol", "x": 7, "y": 8 },
+    { "kind": "arbol", "x": 9, "y": 8 },
+    { "kind": "arbol", "x": 10, "y": 8 },
+    { "kind": "arbol", "x": 11, "y": 8 },
+    { "kind": "arbol", "x": 12, "y": 8 },
+    { "kind": "arbol", "x": 13, "y": 8 },
+    { "kind": "arbol", "x": 14, "y": 8 },
+    { "kind": "arbol", "x": 15, "y": 8 },
+    { "kind": "arbol", "x": 16, "y": 8 },
+    { "kind": "arbol", "x": 17, "y": 8 },
+    { "kind": "arbol", "x": 19, "y": 8 },
+    { "kind": "arbol", "x": 3, "y": 9 },
+    { "kind": "arbol", "x": 4, "y": 9 },
+    { "kind": "arbol", "x": 5, "y": 9 },
+    { "kind": "arbol", "x": 6, "y": 9 },
+    { "kind": "arbol", "x": 8, "y": 9 },
+    { "kind": "arbol", "x": 12, "y": 9 },
+    { "kind": "arbol", "x": 15, "y": 9 },
+    { "kind": "arbol", "x": 16, "y": 9 },
+    { "kind": "arbol", "x": 17, "y": 9 },
+    { "kind": "arbol", "x": 19, "y": 9 },
+    { "kind": "arbol", "x": 20, "y": 9 },
+    { "kind": "arbol", "x": 21, "y": 9 },
+    { "kind": "arbol", "x": 3, "y": 10 },
+    { "kind": "arbol", "x": 4, "y": 10 },
+    { "kind": "arbol", "x": 6, "y": 10 },
+    { "kind": "arbol", "x": 8, "y": 10 },
+    { "kind": "arbol", "x": 9, "y": 10 },
+    { "kind": "arbol", "x": 11, "y": 10 },
+    { "kind": "arbol", "x": 12, "y": 10 },
+    { "kind": "arbol", "x": 13, "y": 10 },
+    { "kind": "arbol", "x": 14, "y": 10 },
+    { "kind": "arbol", "x": 16, "y": 10 },
+    { "kind": "arbol", "x": 17, "y": 10 },
+    { "kind": "arbol", "x": 18, "y": 10 },
+    { "kind": "arbol", "x": 19, "y": 10 },
+    { "kind": "arbol", "x": 5, "y": 11 },
+    { "kind": "arbol", "x": 6, "y": 11 },
+    { "kind": "arbol", "x": 7, "y": 11 },
+    { "kind": "arbol", "x": 8, "y": 11 },
+    { "kind": "arbol", "x": 9, "y": 11 },
+    { "kind": "arbol", "x": 10, "y": 11 },
+    { "kind": "arbol", "x": 11, "y": 11 },
+    { "kind": "arbol", "x": 12, "y": 11 },
+    { "kind": "arbol", "x": 14, "y": 11 },
+    { "kind": "arbol", "x": 16, "y": 11 },
+    { "kind": "arbol", "x": 17, "y": 11 },
+    { "kind": "arbol", "x": 18, "y": 11 },
+    { "kind": "arbol", "x": 19, "y": 11 },
+    { "kind": "arbol", "x": 20, "y": 11 },
+    { "kind": "arbol", "x": 21, "y": 11 },
+    { "kind": "arbol", "x": 4, "y": 12 },
+    { "kind": "arbol", "x": 5, "y": 12 },
+    { "kind": "arbol", "x": 7, "y": 12 },
+    { "kind": "arbol", "x": 8, "y": 12 },
+    { "kind": "arbol", "x": 9, "y": 12 },
+    { "kind": "arbol", "x": 11, "y": 12 },
+    { "kind": "arbol", "x": 12, "y": 12 },
+    { "kind": "arbol", "x": 13, "y": 12 },
+    { "kind": "arbol", "x": 14, "y": 12 },
+    { "kind": "arbol", "x": 16, "y": 12 },
+    { "kind": "arbol", "x": 18, "y": 12 },
+    { "kind": "arbol", "x": 19, "y": 12 },
+    { "kind": "arbol", "x": 20, "y": 12 },
+    { "kind": "arbol", "x": 21, "y": 12 },
+    { "kind": "arbol", "x": 3, "y": 13 },
+    { "kind": "arbol", "x": 4, "y": 13 },
+    { "kind": "arbol", "x": 5, "y": 13 },
+    { "kind": "arbol", "x": 6, "y": 13 },
+    { "kind": "arbol", "x": 7, "y": 13 },
+    { "kind": "arbol", "x": 8, "y": 13 },
+    { "kind": "arbol", "x": 9, "y": 13 },
+    { "kind": "arbol", "x": 10, "y": 13 },
+    { "kind": "arbol", "x": 14, "y": 13 },
+    { "kind": "arbol", "x": 15, "y": 13 },
+    { "kind": "arbol", "x": 16, "y": 13 },
+    { "kind": "arbol", "x": 17, "y": 13 },
+    { "kind": "arbol", "x": 19, "y": 13 },
+    { "kind": "arbol", "x": 20, "y": 13 },
+    { "kind": "arbol", "x": 21, "y": 13 },
+    { "kind": "arbol", "x": 5, "y": 14 },
+    { "kind": "arbol", "x": 6, "y": 14 },
+    { "kind": "arbol", "x": 7, "y": 14 },
+    { "kind": "arbol", "x": 8, "y": 14 },
+    { "kind": "arbol", "x": 10, "y": 14 },
+    { "kind": "arbol", "x": 12, "y": 14 },
+    { "kind": "arbol", "x": 13, "y": 14 },
+    { "kind": "arbol", "x": 14, "y": 14 },
+    { "kind": "arbol", "x": 15, "y": 14 },
+    { "kind": "arbol", "x": 18, "y": 14 },
+    { "kind": "arbol", "x": 9, "y": 15 },
+    { "kind": "arbol", "x": 10, "y": 15 },
+    { "kind": "arbol", "x": 11, "y": 15 },
+    { "kind": "arbol", "x": 13, "y": 15 },
+    { "kind": "arbol", "x": 14, "y": 15 },
+    { "kind": "arbol", "x": 15, "y": 15 },
+    { "kind": "arbol", "x": 16, "y": 15 },
+    { "kind": "arbol", "x": 17, "y": 15 },
+    { "kind": "arbol", "x": 8, "y": 16 },
+    { "kind": "arbol", "x": 11, "y": 16 },
+    { "kind": "arbol", "x": 12, "y": 16 },
+    { "kind": "arbol", "x": 15, "y": 16 },
+    { "kind": "arbol", "x": 17, "y": 16 },
+    { "kind": "arbol", "x": 84, "y": 5 },
+    { "kind": "arbol", "x": 79, "y": 6 },
+    { "kind": "arbol", "x": 81, "y": 6 },
+    { "kind": "arbol", "x": 83, "y": 6 },
+    { "kind": "arbol", "x": 85, "y": 6 },
+    { "kind": "arbol", "x": 78, "y": 7 },
+    { "kind": "arbol", "x": 79, "y": 7 },
+    { "kind": "arbol", "x": 80, "y": 7 },
+    { "kind": "arbol", "x": 81, "y": 7 },
+    { "kind": "arbol", "x": 83, "y": 7 },
+    { "kind": "arbol", "x": 85, "y": 7 },
+    { "kind": "arbol", "x": 87, "y": 7 },
+    { "kind": "arbol", "x": 89, "y": 7 },
+    { "kind": "arbol", "x": 90, "y": 7 },
+    { "kind": "arbol", "x": 79, "y": 8 },
+    { "kind": "arbol", "x": 81, "y": 8 },
+    { "kind": "arbol", "x": 84, "y": 8 },
+    { "kind": "arbol", "x": 85, "y": 8 },
+    { "kind": "arbol", "x": 86, "y": 8 },
+    { "kind": "arbol", "x": 87, "y": 8 },
+    { "kind": "arbol", "x": 88, "y": 8 },
+    { "kind": "arbol", "x": 89, "y": 8 },
+    { "kind": "arbol", "x": 90, "y": 8 },
+    { "kind": "arbol", "x": 91, "y": 8 },
+    { "kind": "arbol", "x": 75, "y": 9 },
+    { "kind": "arbol", "x": 78, "y": 9 },
+    { "kind": "arbol", "x": 84, "y": 9 },
+    { "kind": "arbol", "x": 85, "y": 9 },
+    { "kind": "arbol", "x": 86, "y": 9 },
+    { "kind": "arbol", "x": 87, "y": 9 },
+    { "kind": "arbol", "x": 88, "y": 9 },
+    { "kind": "arbol", "x": 89, "y": 9 },
+    { "kind": "arbol", "x": 92, "y": 9 },
+    { "kind": "arbol", "x": 75, "y": 10 },
+    { "kind": "arbol", "x": 76, "y": 10 },
+    { "kind": "arbol", "x": 77, "y": 10 },
+    { "kind": "arbol", "x": 78, "y": 10 },
+    { "kind": "arbol", "x": 80, "y": 10 },
+    { "kind": "arbol", "x": 81, "y": 10 },
+    { "kind": "arbol", "x": 82, "y": 10 },
+    { "kind": "arbol", "x": 83, "y": 10 },
+    { "kind": "arbol", "x": 84, "y": 10 },
+    { "kind": "arbol", "x": 85, "y": 10 },
+    { "kind": "arbol", "x": 86, "y": 10 },
+    { "kind": "arbol", "x": 87, "y": 10 },
+    { "kind": "arbol", "x": 88, "y": 10 },
+    { "kind": "arbol", "x": 89, "y": 10 },
+    { "kind": "arbol", "x": 90, "y": 10 },
+    { "kind": "arbol", "x": 91, "y": 10 },
+    { "kind": "arbol", "x": 93, "y": 10 },
+    { "kind": "arbol", "x": 76, "y": 11 },
+    { "kind": "arbol", "x": 79, "y": 11 },
+    { "kind": "arbol", "x": 81, "y": 11 },
+    { "kind": "arbol", "x": 82, "y": 11 },
+    { "kind": "arbol", "x": 83, "y": 11 },
+    { "kind": "arbol", "x": 84, "y": 11 },
+    { "kind": "arbol", "x": 86, "y": 11 },
+    { "kind": "arbol", "x": 87, "y": 11 },
+    { "kind": "arbol", "x": 88, "y": 11 },
+    { "kind": "arbol", "x": 89, "y": 11 },
+    { "kind": "arbol", "x": 92, "y": 11 },
+    { "kind": "arbol", "x": 93, "y": 11 },
+    { "kind": "arbol", "x": 74, "y": 12 },
+    { "kind": "arbol", "x": 75, "y": 12 },
+    { "kind": "arbol", "x": 76, "y": 12 },
+    { "kind": "arbol", "x": 77, "y": 12 },
+    { "kind": "arbol", "x": 78, "y": 12 },
+    { "kind": "arbol", "x": 79, "y": 12 },
+    { "kind": "arbol", "x": 80, "y": 12 },
+    { "kind": "arbol", "x": 82, "y": 12 },
+    { "kind": "arbol", "x": 83, "y": 12 },
+    { "kind": "arbol", "x": 84, "y": 12 },
+    { "kind": "arbol", "x": 85, "y": 12 },
+    { "kind": "arbol", "x": 86, "y": 12 },
+    { "kind": "arbol", "x": 87, "y": 12 },
+    { "kind": "arbol", "x": 88, "y": 12 },
+    { "kind": "arbol", "x": 89, "y": 12 },
+    { "kind": "arbol", "x": 90, "y": 12 },
+    { "kind": "arbol", "x": 91, "y": 12 },
+    { "kind": "arbol", "x": 93, "y": 12 },
+    { "kind": "arbol", "x": 94, "y": 12 },
+    { "kind": "arbol", "x": 76, "y": 13 },
+    { "kind": "arbol", "x": 77, "y": 13 },
+    { "kind": "arbol", "x": 79, "y": 13 },
+    { "kind": "arbol", "x": 81, "y": 13 },
+    { "kind": "arbol", "x": 82, "y": 13 },
+    { "kind": "arbol", "x": 83, "y": 13 },
+    { "kind": "arbol", "x": 84, "y": 13 },
+    { "kind": "arbol", "x": 85, "y": 13 },
+    { "kind": "arbol", "x": 86, "y": 13 },
+    { "kind": "arbol", "x": 87, "y": 13 },
+    { "kind": "arbol", "x": 88, "y": 13 },
+    { "kind": "arbol", "x": 89, "y": 13 },
+    { "kind": "arbol", "x": 90, "y": 13 },
+    { "kind": "arbol", "x": 92, "y": 13 },
+    { "kind": "arbol", "x": 93, "y": 13 },
+    { "kind": "arbol", "x": 75, "y": 14 },
+    { "kind": "arbol", "x": 76, "y": 14 },
+    { "kind": "arbol", "x": 77, "y": 14 },
+    { "kind": "arbol", "x": 78, "y": 14 },
+    { "kind": "arbol", "x": 80, "y": 14 },
+    { "kind": "arbol", "x": 81, "y": 14 },
+    { "kind": "arbol", "x": 82, "y": 14 },
+    { "kind": "arbol", "x": 83, "y": 14 },
+    { "kind": "arbol", "x": 84, "y": 14 },
+    { "kind": "arbol", "x": 85, "y": 14 },
+    { "kind": "arbol", "x": 86, "y": 14 },
+    { "kind": "arbol", "x": 87, "y": 14 },
+    { "kind": "arbol", "x": 88, "y": 14 },
+    { "kind": "arbol", "x": 89, "y": 14 },
+    { "kind": "arbol", "x": 90, "y": 14 },
+    { "kind": "arbol", "x": 91, "y": 14 },
+    { "kind": "arbol", "x": 92, "y": 14 },
+    { "kind": "arbol", "x": 75, "y": 15 },
+    { "kind": "arbol", "x": 77, "y": 15 },
+    { "kind": "arbol", "x": 79, "y": 15 },
+    { "kind": "arbol", "x": 80, "y": 15 },
+    { "kind": "arbol", "x": 82, "y": 15 },
+    { "kind": "arbol", "x": 83, "y": 15 },
+    { "kind": "arbol", "x": 87, "y": 15 },
+    { "kind": "arbol", "x": 88, "y": 15 },
+    { "kind": "arbol", "x": 90, "y": 15 },
+    { "kind": "arbol", "x": 91, "y": 15 },
+    { "kind": "arbol", "x": 78, "y": 16 },
+    { "kind": "arbol", "x": 80, "y": 16 },
+    { "kind": "arbol", "x": 81, "y": 16 },
+    { "kind": "arbol", "x": 82, "y": 16 },
+    { "kind": "arbol", "x": 84, "y": 16 },
+    { "kind": "arbol", "x": 85, "y": 16 },
+    { "kind": "arbol", "x": 86, "y": 16 },
+    { "kind": "arbol", "x": 87, "y": 16 },
+    { "kind": "arbol", "x": 90, "y": 16 },
+    { "kind": "arbol", "x": 92, "y": 16 },
+    { "kind": "arbol", "x": 79, "y": 17 },
+    { "kind": "arbol", "x": 80, "y": 17 },
+    { "kind": "arbol", "x": 82, "y": 17 },
+    { "kind": "arbol", "x": 83, "y": 17 },
+    { "kind": "arbol", "x": 85, "y": 17 },
+    { "kind": "arbol", "x": 86, "y": 17 },
+    { "kind": "arbol", "x": 87, "y": 17 },
+    { "kind": "arbol", "x": 89, "y": 17 },
+    { "kind": "arbol", "x": 90, "y": 17 },
+    { "kind": "arbol", "x": 79, "y": 18 },
+    { "kind": "arbol", "x": 80, "y": 18 },
+    { "kind": "arbol", "x": 81, "y": 18 },
+    { "kind": "arbol", "x": 83, "y": 18 },
+    { "kind": "arbol", "x": 85, "y": 18 },
+    { "kind": "arbol", "x": 87, "y": 18 },
+    { "kind": "arbol", "x": 89, "y": 18 },
+    { "kind": "arbol", "x": 84, "y": 19 },
+    { "kind": "arbol", "x": 27, "y": 14 },
+    { "kind": "arbol", "x": 28, "y": 14 },
+    { "kind": "arbol", "x": 30, "y": 14 },
+    { "kind": "arbol", "x": 31, "y": 14 },
+    { "kind": "arbol", "x": 24, "y": 15 },
+    { "kind": "arbol", "x": 27, "y": 15 },
+    { "kind": "arbol", "x": 29, "y": 15 },
+    { "kind": "arbol", "x": 30, "y": 15 },
+    { "kind": "arbol", "x": 25, "y": 16 },
+    { "kind": "arbol", "x": 26, "y": 16 },
+    { "kind": "arbol", "x": 27, "y": 16 },
+    { "kind": "arbol", "x": 28, "y": 16 },
+    { "kind": "arbol", "x": 29, "y": 16 },
+    { "kind": "arbol", "x": 30, "y": 16 },
+    { "kind": "arbol", "x": 33, "y": 16 },
+    { "kind": "arbol", "x": 23, "y": 17 },
+    { "kind": "arbol", "x": 24, "y": 17 },
+    { "kind": "arbol", "x": 25, "y": 17 },
+    { "kind": "arbol", "x": 26, "y": 17 },
+    { "kind": "arbol", "x": 28, "y": 17 },
+    { "kind": "arbol", "x": 29, "y": 17 },
+    { "kind": "arbol", "x": 30, "y": 17 },
+    { "kind": "arbol", "x": 23, "y": 18 },
+    { "kind": "arbol", "x": 26, "y": 18 },
+    { "kind": "arbol", "x": 27, "y": 18 },
+    { "kind": "arbol", "x": 28, "y": 18 },
+    { "kind": "arbol", "x": 29, "y": 18 },
+    { "kind": "arbol", "x": 30, "y": 18 },
+    { "kind": "arbol", "x": 32, "y": 18 },
+    { "kind": "arbol", "x": 33, "y": 18 },
+    { "kind": "arbol", "x": 24, "y": 19 },
+    { "kind": "arbol", "x": 26, "y": 19 },
+    { "kind": "arbol", "x": 28, "y": 19 },
+    { "kind": "arbol", "x": 29, "y": 19 },
+    { "kind": "arbol", "x": 30, "y": 19 },
+    { "kind": "arbol", "x": 31, "y": 19 },
+    { "kind": "arbol", "x": 32, "y": 19 },
+    { "kind": "arbol", "x": 33, "y": 19 },
+    { "kind": "arbol", "x": 25, "y": 20 },
+    { "kind": "arbol", "x": 26, "y": 20 },
+    { "kind": "arbol", "x": 28, "y": 20 },
+    { "kind": "arbol", "x": 29, "y": 20 },
+    { "kind": "arbol", "x": 30, "y": 20 },
+    { "kind": "arbol", "x": 28, "y": 21 },
+    { "kind": "arbol", "x": 65, "y": 15 },
+    { "kind": "arbol", "x": 63, "y": 16 },
+    { "kind": "arbol", "x": 69, "y": 16 },
+    { "kind": "arbol", "x": 73, "y": 16 },
+    { "kind": "arbol", "x": 63, "y": 17 },
+    { "kind": "arbol", "x": 64, "y": 17 },
+    { "kind": "arbol", "x": 67, "y": 17 },
+    { "kind": "arbol", "x": 69, "y": 17 },
+    { "kind": "arbol", "x": 70, "y": 17 },
+    { "kind": "arbol", "x": 71, "y": 17 },
+    { "kind": "arbol", "x": 72, "y": 17 },
+    { "kind": "arbol", "x": 62, "y": 18 },
+    { "kind": "arbol", "x": 63, "y": 18 },
+    { "kind": "arbol", "x": 65, "y": 18 },
+    { "kind": "arbol", "x": 66, "y": 18 },
+    { "kind": "arbol", "x": 67, "y": 18 },
+    { "kind": "arbol", "x": 68, "y": 18 },
+    { "kind": "arbol", "x": 69, "y": 18 },
+    { "kind": "arbol", "x": 70, "y": 18 },
+    { "kind": "arbol", "x": 72, "y": 18 },
+    { "kind": "arbol", "x": 63, "y": 19 },
+    { "kind": "arbol", "x": 66, "y": 19 },
+    { "kind": "arbol", "x": 67, "y": 19 },
+    { "kind": "arbol", "x": 71, "y": 19 },
+    { "kind": "arbol", "x": 73, "y": 19 },
+    { "kind": "arbol", "x": 63, "y": 20 },
+    { "kind": "arbol", "x": 69, "y": 20 },
+    { "kind": "arbol", "x": 70, "y": 20 },
+    { "kind": "arbol", "x": 73, "y": 20 },
+    { "kind": "arbol", "x": 67, "y": 21 },
+    { "kind": "arbol", "x": 68, "y": 21 },
+    { "kind": "arbol", "x": 69, "y": 21 },
+    { "kind": "arbol", "x": 70, "y": 21 },
+    { "kind": "arbol", "x": 71, "y": 21 },
+    { "kind": "arbol", "x": 8, "y": 52 },
+    { "kind": "arbol", "x": 4, "y": 53 },
+    { "kind": "arbol", "x": 6, "y": 53 },
+    { "kind": "arbol", "x": 9, "y": 53 },
+    { "kind": "arbol", "x": 10, "y": 53 },
+    { "kind": "arbol", "x": 12, "y": 53 },
+    { "kind": "arbol", "x": 4, "y": 54 },
+    { "kind": "arbol", "x": 7, "y": 54 },
+    { "kind": "arbol", "x": 8, "y": 54 },
+    { "kind": "arbol", "x": 9, "y": 54 },
+    { "kind": "arbol", "x": 12, "y": 54 },
+    { "kind": "arbol", "x": 2, "y": 55 },
+    { "kind": "arbol", "x": 3, "y": 55 },
+    { "kind": "arbol", "x": 4, "y": 55 },
+    { "kind": "arbol", "x": 5, "y": 55 },
+    { "kind": "arbol", "x": 6, "y": 55 },
+    { "kind": "arbol", "x": 7, "y": 55 },
+    { "kind": "arbol", "x": 8, "y": 55 },
+    { "kind": "arbol", "x": 10, "y": 55 },
+    { "kind": "arbol", "x": 11, "y": 55 },
+    { "kind": "arbol", "x": 13, "y": 55 },
+    { "kind": "arbol", "x": 2, "y": 56 },
+    { "kind": "arbol", "x": 3, "y": 56 },
+    { "kind": "arbol", "x": 5, "y": 56 },
+    { "kind": "arbol", "x": 6, "y": 56 },
+    { "kind": "arbol", "x": 7, "y": 56 },
+    { "kind": "arbol", "x": 8, "y": 56 },
+    { "kind": "arbol", "x": 9, "y": 56 },
+    { "kind": "arbol", "x": 10, "y": 56 },
+    { "kind": "arbol", "x": 11, "y": 56 },
+    { "kind": "arbol", "x": 13, "y": 56 },
+    { "kind": "arbol", "x": 14, "y": 56 },
+    { "kind": "arbol", "x": 1, "y": 57 },
+    { "kind": "arbol", "x": 2, "y": 57 },
+    { "kind": "arbol", "x": 4, "y": 57 },
+    { "kind": "arbol", "x": 6, "y": 57 },
+    { "kind": "arbol", "x": 7, "y": 57 },
+    { "kind": "arbol", "x": 8, "y": 57 },
+    { "kind": "arbol", "x": 9, "y": 57 },
+    { "kind": "arbol", "x": 10, "y": 57 },
+    { "kind": "arbol", "x": 11, "y": 57 },
+    { "kind": "arbol", "x": 12, "y": 57 },
+    { "kind": "arbol", "x": 14, "y": 57 },
+    { "kind": "arbol", "x": 15, "y": 57 },
+    { "kind": "arbol", "x": 2, "y": 58 },
+    { "kind": "arbol", "x": 3, "y": 58 },
+    { "kind": "arbol", "x": 4, "y": 58 },
+    { "kind": "arbol", "x": 6, "y": 58 },
+    { "kind": "arbol", "x": 7, "y": 58 },
+    { "kind": "arbol", "x": 8, "y": 58 },
+    { "kind": "arbol", "x": 9, "y": 58 },
+    { "kind": "arbol", "x": 10, "y": 58 },
+    { "kind": "arbol", "x": 12, "y": 58 },
+    { "kind": "arbol", "x": 13, "y": 58 },
+    { "kind": "arbol", "x": 14, "y": 58 },
+    { "kind": "arbol", "x": 3, "y": 59 },
+    { "kind": "arbol", "x": 4, "y": 59 },
+    { "kind": "arbol", "x": 5, "y": 59 },
+    { "kind": "arbol", "x": 6, "y": 59 },
+    { "kind": "arbol", "x": 7, "y": 59 },
+    { "kind": "arbol", "x": 8, "y": 59 },
+    { "kind": "arbol", "x": 9, "y": 59 },
+    { "kind": "arbol", "x": 10, "y": 59 },
+    { "kind": "arbol", "x": 11, "y": 59 },
+    { "kind": "arbol", "x": 4, "y": 60 },
+    { "kind": "arbol", "x": 7, "y": 60 },
+    { "kind": "arbol", "x": 8, "y": 60 },
+    { "kind": "arbol", "x": 9, "y": 60 },
+    { "kind": "arbol", "x": 10, "y": 60 },
+    { "kind": "arbol", "x": 11, "y": 60 },
+    { "kind": "arbol", "x": 12, "y": 60 },
+    { "kind": "arbol", "x": 13, "y": 60 },
+    { "kind": "arbol", "x": 4, "y": 61 },
+    { "kind": "arbol", "x": 5, "y": 61 },
+    { "kind": "arbol", "x": 6, "y": 61 },
+    { "kind": "arbol", "x": 10, "y": 61 },
+    { "kind": "arbol", "x": 88, "y": 52 },
+    { "kind": "arbol", "x": 84, "y": 53 },
+    { "kind": "arbol", "x": 85, "y": 53 },
+    { "kind": "arbol", "x": 86, "y": 53 },
+    { "kind": "arbol", "x": 88, "y": 53 },
+    { "kind": "arbol", "x": 90, "y": 53 },
+    { "kind": "arbol", "x": 91, "y": 53 },
+    { "kind": "arbol", "x": 92, "y": 53 },
+    { "kind": "arbol", "x": 83, "y": 54 },
+    { "kind": "arbol", "x": 84, "y": 54 },
+    { "kind": "arbol", "x": 85, "y": 54 },
+    { "kind": "arbol", "x": 88, "y": 54 },
+    { "kind": "arbol", "x": 89, "y": 54 },
+    { "kind": "arbol", "x": 90, "y": 54 },
+    { "kind": "arbol", "x": 91, "y": 54 },
+    { "kind": "arbol", "x": 82, "y": 55 },
+    { "kind": "arbol", "x": 83, "y": 55 },
+    { "kind": "arbol", "x": 84, "y": 55 },
+    { "kind": "arbol", "x": 85, "y": 55 },
+    { "kind": "arbol", "x": 86, "y": 55 },
+    { "kind": "arbol", "x": 87, "y": 55 },
+    { "kind": "arbol", "x": 88, "y": 55 },
+    { "kind": "arbol", "x": 89, "y": 55 },
+    { "kind": "arbol", "x": 90, "y": 55 },
+    { "kind": "arbol", "x": 91, "y": 55 },
+    { "kind": "arbol", "x": 93, "y": 55 },
+    { "kind": "arbol", "x": 94, "y": 55 },
+    { "kind": "arbol", "x": 82, "y": 56 },
+    { "kind": "arbol", "x": 84, "y": 56 },
+    { "kind": "arbol", "x": 85, "y": 56 },
+    { "kind": "arbol", "x": 86, "y": 56 },
+    { "kind": "arbol", "x": 88, "y": 56 },
+    { "kind": "arbol", "x": 89, "y": 56 },
+    { "kind": "arbol", "x": 90, "y": 56 },
+    { "kind": "arbol", "x": 91, "y": 56 },
+    { "kind": "arbol", "x": 93, "y": 56 },
+    { "kind": "arbol", "x": 94, "y": 56 },
+    { "kind": "arbol", "x": 84, "y": 57 },
+    { "kind": "arbol", "x": 85, "y": 57 },
+    { "kind": "arbol", "x": 87, "y": 57 },
+    { "kind": "arbol", "x": 88, "y": 57 },
+    { "kind": "arbol", "x": 89, "y": 57 },
+    { "kind": "arbol", "x": 91, "y": 57 },
+    { "kind": "arbol", "x": 92, "y": 57 },
+    { "kind": "arbol", "x": 94, "y": 57 },
+    { "kind": "arbol", "x": 82, "y": 58 },
+    { "kind": "arbol", "x": 84, "y": 58 },
+    { "kind": "arbol", "x": 86, "y": 58 },
+    { "kind": "arbol", "x": 88, "y": 58 },
+    { "kind": "arbol", "x": 89, "y": 58 },
+    { "kind": "arbol", "x": 90, "y": 58 },
+    { "kind": "arbol", "x": 92, "y": 58 },
+    { "kind": "arbol", "x": 93, "y": 58 },
+    { "kind": "arbol", "x": 94, "y": 58 },
+    { "kind": "arbol", "x": 84, "y": 59 },
+    { "kind": "arbol", "x": 85, "y": 59 },
+    { "kind": "arbol", "x": 87, "y": 59 },
+    { "kind": "arbol", "x": 88, "y": 59 },
+    { "kind": "arbol", "x": 90, "y": 59 },
+    { "kind": "arbol", "x": 93, "y": 59 },
+    { "kind": "arbol", "x": 83, "y": 60 },
+    { "kind": "arbol", "x": 85, "y": 60 },
+    { "kind": "arbol", "x": 86, "y": 60 },
+    { "kind": "arbol", "x": 88, "y": 60 },
+    { "kind": "arbol", "x": 89, "y": 60 },
+    { "kind": "arbol", "x": 90, "y": 60 },
+    { "kind": "arbol", "x": 91, "y": 60 },
+    { "kind": "arbol", "x": 93, "y": 60 },
+    { "kind": "arbol", "x": 84, "y": 61 },
+    { "kind": "arbol", "x": 85, "y": 61 },
+    { "kind": "arbol", "x": 86, "y": 61 },
+    { "kind": "arbol", "x": 88, "y": 61 },
+    { "kind": "arbol", "x": 89, "y": 61 },
+    { "kind": "arbol", "x": 90, "y": 61 },
+    { "kind": "arbol", "x": 91, "y": 61 },
+    { "kind": "arbol", "x": 24, "y": 56 },
+    { "kind": "arbol", "x": 21, "y": 57 },
+    { "kind": "arbol", "x": 22, "y": 57 },
+    { "kind": "arbol", "x": 23, "y": 57 },
+    { "kind": "arbol", "x": 24, "y": 57 },
+    { "kind": "arbol", "x": 26, "y": 57 },
+    { "kind": "arbol", "x": 27, "y": 57 },
+    { "kind": "arbol", "x": 20, "y": 58 },
+    { "kind": "arbol", "x": 21, "y": 58 },
+    { "kind": "arbol", "x": 22, "y": 58 },
+    { "kind": "arbol", "x": 23, "y": 58 },
+    { "kind": "arbol", "x": 24, "y": 58 },
+    { "kind": "arbol", "x": 26, "y": 58 },
+    { "kind": "arbol", "x": 27, "y": 58 },
+    { "kind": "arbol", "x": 22, "y": 59 },
+    { "kind": "arbol", "x": 23, "y": 59 },
+    { "kind": "arbol", "x": 24, "y": 59 },
+    { "kind": "arbol", "x": 25, "y": 59 },
+    { "kind": "arbol", "x": 26, "y": 59 },
+    { "kind": "arbol", "x": 27, "y": 59 },
+    { "kind": "arbol", "x": 22, "y": 60 },
+    { "kind": "arbol", "x": 23, "y": 60 },
+    { "kind": "arbol", "x": 24, "y": 60 },
+    { "kind": "arbol", "x": 25, "y": 60 },
+    { "kind": "arbol", "x": 26, "y": 60 },
+    { "kind": "arbol", "x": 24, "y": 61 },
+    { "kind": "arbol", "x": 73, "y": 56 },
+    { "kind": "arbol", "x": 74, "y": 56 },
+    { "kind": "arbol", "x": 69, "y": 57 },
+    { "kind": "arbol", "x": 70, "y": 57 },
+    { "kind": "arbol", "x": 71, "y": 57 },
+    { "kind": "arbol", "x": 72, "y": 57 },
+    { "kind": "arbol", "x": 73, "y": 57 },
+    { "kind": "arbol", "x": 74, "y": 57 },
+    { "kind": "arbol", "x": 68, "y": 58 },
+    { "kind": "arbol", "x": 70, "y": 58 },
+    { "kind": "arbol", "x": 71, "y": 58 },
+    { "kind": "arbol", "x": 72, "y": 58 },
+    { "kind": "arbol", "x": 74, "y": 58 },
+    { "kind": "arbol", "x": 69, "y": 59 },
+    { "kind": "arbol", "x": 70, "y": 59 },
+    { "kind": "arbol", "x": 71, "y": 59 },
+    { "kind": "arbol", "x": 72, "y": 59 },
+    { "kind": "arbol", "x": 74, "y": 59 },
+    { "kind": "arbol", "x": 75, "y": 59 },
+    { "kind": "arbol", "x": 70, "y": 60 },
+    { "kind": "arbol", "x": 71, "y": 60 },
+    { "kind": "arbol", "x": 72, "y": 60 },
+    { "kind": "arbol", "x": 74, "y": 60 },
+    { "kind": "arbol", "x": 72, "y": 61 }
+  ],
+  "regions": [
+    {
+      "id": "puente",
+      "name": "Puente",
+      "x": 46,
+      "y": 25,
+      "width": 4,
+      "height": 9
+    },
+    {
+      "id": "cabeza-de-puente",
+      "name": "Boca del puente",
+      "x": 42,
+      "y": 34,
+      "width": 13,
+      "height": 8
+    },
+    {
+      "id": "camino",
+      "name": "Camino de la ciudadela",
+      "x": 43,
+      "y": 42,
+      "width": 11,
+      "height": 7
+    },
+    {
+      "id": "ciudadela",
+      "name": "La ciudadela",
+      "x": 37,
+      "y": 50,
+      "width": 23,
+      "height": 12
+    },
+    {
+      "id": "aldea-oeste",
+      "name": "Aldea del oeste",
+      "x": 6,
+      "y": 36,
+      "width": 16,
+      "height": 13
+    },
+    {
+      "id": "aldea-este",
+      "name": "Aldea del este",
+      "x": 75,
+      "y": 36,
+      "width": 16,
+      "height": 13
+    },
+    {
+      "id": "aldea-cerca",
+      "name": "Aldea del puente",
+      "x": 29,
+      "y": 36,
+      "width": 11,
+      "height": 11
+    },
+    {
+      "id": "refuerzos",
+      "name": "Llegan los Querberos",
+      "x": 45,
+      "y": 12,
+      "width": 6,
+      "height": 5
+    },
+    {
+      "id": "puertas",
+      "name": "Sitio de las puertas malditas",
+      "x": 43,
+      "y": 17,
+      "width": 10,
+      "height": 7
+    },
+    {
+      "id": "barranco-oeste",
+      "name": "Suben por el oeste",
+      "x": 22,
+      "y": 34,
+      "width": 7,
+      "height": 5
+    },
+    {
+      "id": "barranco-este",
+      "name": "Suben por el este",
+      "x": 67,
+      "y": 34,
+      "width": 7,
+      "height": 5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "aguantar",
+      "text": "Aguanta en el puente mientras la gente va a la ciudadela",
+      "type": "survive",
+      "minutes": 8
+    },
+    {
+      "id": "huida",
+      "text": "Lleva a Durotan a la ciudadela antes de que os rodeen",
+      "type": "reach",
+      "region": "ciudadela",
+      "kind": "durotan",
+      "hidden": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "durotan"
+    }
+  ],
+  "variables": {},
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "entrada"
+        }
+      ]
+    },
+    {
+      "id": "objetivos",
+      "name": "Qué hay que hacer",
+      "event": {
+        "type": "time",
+        "seconds": 2,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "evacua-cerca",
+      "name": "Salen los del puente",
+      "event": {
+        "type": "time",
+        "seconds": 20,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "order",
+          "player": 1,
+          "kind": "aldeano",
+          "from": "aldea-cerca",
+          "to": "ciudadela",
+          "attack": false
+        },
+        {
+          "type": "dialog",
+          "dialog": "evacua-cerca"
+        }
+      ]
+    },
+    {
+      "id": "evacua-oeste",
+      "name": "Salen los del oeste",
+      "event": {
+        "type": "time",
+        "seconds": 140,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "order",
+          "player": 1,
+          "kind": "aldeano",
+          "from": "aldea-oeste",
+          "to": "ciudadela",
+          "attack": false
+        },
+        {
+          "type": "dialog",
+          "dialog": "evacua-oeste"
+        }
+      ]
+    },
+    {
+      "id": "evacua-este",
+      "name": "Salen los del este",
+      "event": {
+        "type": "time",
+        "seconds": 260,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "order",
+          "player": 1,
+          "kind": "aldeano",
+          "from": "aldea-este",
+          "to": "ciudadela",
+          "attack": false
+        },
+        {
+          "type": "dialog",
+          "dialog": "evacua-este"
+        }
+      ]
+    },
+    {
+      "id": "ayuda",
+      "name": "Refuerzos de la ciudadela",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 120,
+        "repeat": true
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 2,
+          "region": "camino"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "arquero",
+          "count": 1,
+          "region": "camino"
+        },
+        {
+          "type": "order",
+          "player": 1,
+          "kind": null,
+          "from": "camino",
+          "to": "cabeza-de-puente",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "ayuda-aviso",
+      "name": "Avisa de los refuerzos",
+      "event": {
+        "type": "time",
+        "seconds": 121,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "ayuda"
+        }
+      ]
+    },
+    {
+      "id": "oleada",
+      "name": "Oleada",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 45,
+        "repeat": true
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "refuerzos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "refuerzos"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "refuerzos",
+          "to": "cabeza-de-puente",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "endurecer",
+      "name": "Llegan los blodpums",
+      "event": {
+        "type": "time",
+        "seconds": 200,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "enableTrigger",
+          "trigger": "oleada-dura",
+          "enabled": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "blodpums"
+        }
+      ]
+    },
+    {
+      "id": "oleada-dura",
+      "name": "Oleada con blodpums",
+      "enabled": false,
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 60,
+        "repeat": true
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "refuerzos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "refuerzos"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "refuerzos",
+          "to": "cabeza-de-puente",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "carga",
+      "name": "La gran carga",
+      "event": {
+        "type": "time",
+        "seconds": 390,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "refuerzos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "refuerzos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "refuerzos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "refuerzos"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "refuerzos",
+          "to": "cabeza-de-puente",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "carga"
+        }
+      ]
+    },
+    {
+      "id": "giro",
+      "name": "Las puertas malditas",
+      "event": {
+        "type": "time",
+        "seconds": 470,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "enableTrigger",
+          "trigger": "oleada",
+          "enabled": false
+        },
+        {
+          "type": "enableTrigger",
+          "trigger": "oleada-dura",
+          "enabled": false
+        },
+        {
+          "type": "enableTrigger",
+          "trigger": "ayuda",
+          "enabled": false
+        },
+        {
+          "type": "building",
+          "player": 2,
+          "kind": "puertas-malditas",
+          "region": "puertas"
+        },
+        {
+          "type": "cinematic",
+          "cinematic": "giro"
+        }
+      ]
+    },
+    {
+      "id": "cae-el-puente",
+      "name": "Cae el puente",
+      "event": {
+        "type": "time",
+        "seconds": 471,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "terrain",
+          "region": "puente",
+          "terrain": "p",
+          "from": "b"
+        },
+        {
+          "type": "showObjective",
+          "objective": "huida"
+        },
+        {
+          "type": "dialog",
+          "dialog": "huida"
+        },
+        {
+          "type": "enableTrigger",
+          "trigger": "cerco",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "cerco",
+      "name": "Suben por el barranco",
+      "enabled": false,
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 15,
+        "repeat": true
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "barranco-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "barranco-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "barranco-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "barranco-oeste",
+          "to": "camino",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "barranco-este",
+          "to": "camino",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Final",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "final"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "durotan",
+      "name": "Durotan",
+      "portrait": {
+        "unit": "durotan",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "vecina",
+      "name": "Vecina",
+      "portrait": {
+        "unit": "aldeano",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "layahyah",
+      "name": "LaYahYah",
+      "portrait": {
+        "unit": "layahyah",
+        "team": "rojo"
+      }
+    },
+    {
+      "id": "silvidos",
+      "name": "Silvidos del Campanario",
+      "portrait": {
+        "unit": "silvidos-del-campanario",
+        "team": "rojo"
+      }
+    },
+    {
+      "id": "senor-feudal",
+      "name": "Señor feudal",
+      "portrait": {
+        "unit": "lancero",
+        "team": "amarillo"
+      }
+    },
+    {
+      "id": "carterista",
+      "name": "Carterista",
+      "portrait": {
+        "unit": "carterista",
+        "team": "azul"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "objetivos",
+      "name": "El puente",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "Mi padre ha mandado a la gente a la ciudadela. Hasta que lleguen todos, este puente no lo cruza nadie.",
+          "audio": "el-puente-del-cachorrillo-objetivos-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Soldados y lanceros, en la boca del puente. Arqueros, detrás de ellos.",
+          "audio": "el-puente-del-cachorrillo-objetivos-02"
+        },
+        {
+          "character": "durotan",
+          "text": "Si caen soldados, el cuartel entrena más. Y si caigo yo, se acabó.",
+          "audio": "el-puente-del-cachorrillo-objetivos-03"
+        }
+      ]
+    },
+    {
+      "id": "evacua-cerca",
+      "name": "Los del puente",
+      "lines": [
+        {
+          "character": "vecina",
+          "text": "¡Vamos, vamos! ¡Los del puente, todos a la ciudadela!",
+          "audio": "el-puente-del-cachorrillo-evacua-cerca-01"
+        }
+      ]
+    },
+    {
+      "id": "evacua-oeste",
+      "name": "Los del oeste",
+      "lines": [
+        {
+          "character": "vecina",
+          "text": "¡Ya salimos los del oeste! ¡Aguantad un poco más!",
+          "audio": "el-puente-del-cachorrillo-evacua-oeste-01"
+        }
+      ]
+    },
+    {
+      "id": "evacua-este",
+      "name": "Los del este",
+      "lines": [
+        {
+          "character": "vecina",
+          "text": "¡Los últimos, los del este! ¡Ya casi estamos!",
+          "audio": "el-puente-del-cachorrillo-evacua-este-01"
+        }
+      ]
+    },
+    {
+      "id": "blodpums",
+      "name": "Blodpums",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Cuidado, traen blodpums! Escupen desde lejos, y van a por mí.",
+          "audio": "el-puente-del-cachorrillo-blodpums-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Que los soldados crucen a por ellos. Yo me quedo detrás de la línea.",
+          "audio": "el-puente-del-cachorrillo-blodpums-02"
+        }
+      ]
+    },
+    {
+      "id": "ayuda",
+      "name": "Refuerzos",
+      "lines": [
+        {
+          "character": "vecina",
+          "text": "¡Señor Durotan! Su padre manda soldados desde la ciudadela.",
+          "audio": "el-puente-del-cachorrillo-ayuda-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Bien. Que vengan a la boca del puente: nadie se adelanta, que nos rodean.",
+          "audio": "el-puente-del-cachorrillo-ayuda-02"
+        }
+      ]
+    },
+    {
+      "id": "carga",
+      "name": "La carga",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Ahí viene todo su ejército! ¡Aguantad!",
+          "audio": "el-puente-del-cachorrillo-carga-01"
+        }
+      ]
+    },
+    {
+      "id": "huida",
+      "name": "El puente ha caído",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡El puente! ¡Se ha venido abajo!",
+          "audio": "el-puente-del-cachorrillo-huida-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Por aquí ya no pasan... pero están subiendo por el barranco, por los dos lados.",
+          "audio": "el-puente-del-cachorrillo-huida-02"
+        },
+        {
+          "character": "durotan",
+          "text": "¡A la ciudadela, rápido, antes de que nos rodeen!",
+          "audio": "el-puente-del-cachorrillo-huida-03"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "entrada",
+      "name": "Durotan",
+      "actors": [
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 48,
+          "y": 38.5,
+          "fromMap": true
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 2,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 48,
+          "y": 6,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 5.2,
+          "character": "narrador",
+          "text": "Pasaron los años. Los Querberos ya no mandan espías: se juntan al norte, al otro lado del Puente del Cachorrillo.",
+          "audio": "el-puente-del-cachorrillo-entrada-01"
+        },
+        {
+          "type": "camera",
+          "at": 5,
+          "duration": 6,
+          "x": 48,
+          "y": 29,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 6.6,
+          "duration": 4.8,
+          "character": "narrador",
+          "text": "El puente es la única entrada a Gonzard por tierra. Si cae en sus manos, caen las aldeas.",
+          "audio": "el-puente-del-cachorrillo-entrada-02"
+        },
+        {
+          "type": "camera",
+          "at": 11.6,
+          "duration": 5,
+          "x": 48,
+          "y": 55,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 11.8,
+          "duration": 5,
+          "character": "narrador",
+          "text": "El señor feudal ha mandado a la gente a la ciudadela, y a su hijo, a guardar el puente.",
+          "audio": "el-puente-del-cachorrillo-entrada-03"
+        },
+        {
+          "type": "camera",
+          "at": 17,
+          "duration": 4,
+          "x": 48,
+          "y": 38.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 17.4,
+          "actor": "durotan"
+        },
+        {
+          "type": "line",
+          "at": 17.2,
+          "duration": 4.4,
+          "character": "narrador",
+          "text": "Durotan ya no es un niño. Y su calva brilla más que nunca.",
+          "audio": "el-puente-del-cachorrillo-entrada-04"
+        },
+        {
+          "type": "line",
+          "at": 21.8,
+          "duration": 4.4,
+          "character": "durotan",
+          "text": "Mientras quede un vecino fuera de la ciudadela, aquí no pasa nadie.",
+          "audio": "el-puente-del-cachorrillo-entrada-05"
+        },
+        {
+          "type": "fade",
+          "at": 26.4,
+          "duration": 1,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 27.4,
+          "duration": 1,
+          "to": 0
+        }
+      ]
+    },
+    {
+      "id": "giro",
+      "name": "Las puertas malditas",
+      "actors": [
+        {
+          "id": "layahyah",
+          "kind": "layahyah",
+          "team": "rojo",
+          "x": 44.5,
+          "y": 12.5
+        },
+        {
+          "id": "silvidos",
+          "kind": "silvidos-del-campanario",
+          "team": "rojo",
+          "x": 51.5,
+          "y": 12.5
+        }
+      ],
+      "events": [
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 2,
+          "x": 48,
+          "y": 17,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0.4,
+          "actor": "layahyah"
+        },
+        {
+          "type": "show",
+          "at": 0.4,
+          "actor": "silvidos"
+        },
+        {
+          "type": "move",
+          "at": 0.6,
+          "duration": 3,
+          "actor": "layahyah",
+          "x": 44.5,
+          "y": 16.5
+        },
+        {
+          "type": "move",
+          "at": 0.6,
+          "duration": 3,
+          "actor": "silvidos",
+          "x": 51.5,
+          "y": 16.5
+        },
+        {
+          "type": "line",
+          "at": 1.6,
+          "duration": 4,
+          "character": "layahyah",
+          "text": "¿Lo oyes, Silvidos? Es el puente, que tiembla de miedo.",
+          "audio": "el-puente-del-cachorrillo-giro-01"
+        },
+        {
+          "type": "line",
+          "at": 5.8,
+          "duration": 4.4,
+          "character": "silvidos",
+          "text": "Las campanas del infierno ya han sonado, señora. Las puertas están en pie.",
+          "audio": "el-puente-del-cachorrillo-giro-02"
+        },
+        {
+          "type": "line",
+          "at": 10.4,
+          "duration": 5,
+          "character": "narrador",
+          "text": "Con los cultos del infierno, LaYahYah y Silvidos del Campanario levantaron las puertas malditas.",
+          "audio": "el-puente-del-cachorrillo-giro-03"
+        },
+        {
+          "type": "line",
+          "at": 15.6,
+          "duration": 4.6,
+          "character": "layahyah",
+          "text": "Desde hoy, a Gonzard se podrá entrar. Salir, ya no. No hace falta ni luchar.",
+          "audio": "el-puente-del-cachorrillo-giro-04"
+        },
+        {
+          "type": "camera",
+          "at": 20.4,
+          "duration": 2.5,
+          "x": 48,
+          "y": 29,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 20.4,
+          "duration": 3,
+          "character": "layahyah",
+          "text": "Silvidos: el puente.",
+          "audio": "el-puente-del-cachorrillo-giro-05"
+        },
+        {
+          "type": "move",
+          "at": 21,
+          "duration": 5,
+          "actor": "layahyah",
+          "x": 44.5,
+          "y": 4.5
+        },
+        {
+          "type": "move",
+          "at": 21,
+          "duration": 5,
+          "actor": "silvidos",
+          "x": 51.5,
+          "y": 4.5
+        },
+        {
+          "type": "sound",
+          "at": 23.6,
+          "sound": "derrumbe"
+        },
+        {
+          "type": "hide",
+          "at": 26,
+          "actor": "layahyah"
+        },
+        {
+          "type": "hide",
+          "at": 26,
+          "actor": "silvidos"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "El señor feudal reparte las misiones",
+      "actors": [
+        {
+          "id": "senor",
+          "kind": "lancero",
+          "team": "amarillo",
+          "x": 48.5,
+          "y": 53.5
+        },
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 46.5,
+          "y": 51.5
+        },
+        {
+          "id": "carterista",
+          "kind": "carterista",
+          "team": "azul",
+          "x": 54.5,
+          "y": 52.5
+        }
+      ],
+      "events": [
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 48,
+          "y": 53,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "senor"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "durotan"
+        },
+        {
+          "type": "line",
+          "at": 0.6,
+          "duration": 4.8,
+          "character": "senor-feudal",
+          "text": "Las puertas malditas cierran el norte. Por ahí entrarán todos los Querberos que quieran.",
+          "audio": "el-puente-del-cachorrillo-final-01"
+        },
+        {
+          "type": "line",
+          "at": 5.6,
+          "duration": 3.8,
+          "character": "durotan",
+          "text": "Y nosotros no podremos salir. Nos ahogarán poco a poco.",
+          "audio": "el-puente-del-cachorrillo-final-02"
+        },
+        {
+          "type": "line",
+          "at": 9.6,
+          "duration": 4.8,
+          "character": "senor-feudal",
+          "text": "No si les quitamos el oro. Los Querberos viven del oro de las minas de Surtur.",
+          "audio": "el-puente-del-cachorrillo-final-03"
+        },
+        {
+          "type": "show",
+          "at": 13.8,
+          "actor": "carterista"
+        },
+        {
+          "type": "move",
+          "at": 13.8,
+          "duration": 2,
+          "actor": "carterista",
+          "x": 50.5,
+          "y": 51.5
+        },
+        {
+          "type": "line",
+          "at": 14.6,
+          "duration": 4.4,
+          "character": "carterista",
+          "text": "¿Y el Gran Yacimiento del 4? Dicen que allí hay cosas que nadie ha visto.",
+          "audio": "el-puente-del-cachorrillo-final-04"
+        },
+        {
+          "type": "line",
+          "at": 19.2,
+          "duration": 3.6,
+          "character": "senor-feudal",
+          "text": "Por eso irás tú, Carterista: al este, al Yacimiento.",
+          "audio": "el-puente-del-cachorrillo-final-05"
+        },
+        {
+          "type": "line",
+          "at": 23,
+          "duration": 4.6,
+          "character": "senor-feudal",
+          "text": "Y tú, Durotan, al oeste, a Surtur. Por tierra no se llega: irás en barco.",
+          "audio": "el-puente-del-cachorrillo-final-06"
+        },
+        {
+          "type": "line",
+          "at": 27.8,
+          "duration": 3.4,
+          "character": "durotan",
+          "text": "Pues a Surtur. Que se vayan preparando.",
+          "audio": "el-puente-del-cachorrillo-final-07"
+        },
+        {
+          "type": "fade",
+          "at": 31.6,
+          "duration": 1.5,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}
