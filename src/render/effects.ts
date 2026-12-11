@@ -9,6 +9,8 @@ import { mapToWorld } from './iso';
 export const MAX_PARTICLES = 500;
 /** Altura del golpe sobre los pies de una unidad (px de mundo). */
 const HIT_LIFT = 22;
+/** Altura de una explosión sobre el suelo, por cada punto de tamaño (px de mundo). */
+const EXPLOSION_LIFT = 10;
 /** Desde qué daño un edificio echa humo, y desde cuál además arde. */
 const SMOKE_FROM = 0.33;
 const FIRE_FROM = 0.66;
@@ -170,6 +172,47 @@ const KINDS = {
     alpha: 0.9,
     add: true,
   },
+  /** El fogonazo de una explosión: amarillo, grande y muy corto. */
+  flash: {
+    texture: 'soft',
+    tint: 0xffc860,
+    life: [90, 160],
+    speed: [0, 10],
+    angle: UP,
+    spread: Math.PI * 2,
+    gravity: 0,
+    scale: [1.4, 1.8],
+    grow: 2,
+    alpha: 0.9,
+    add: true,
+  },
+  /** La bola de fuego de una explosión: sale hacia todos lados y sube. */
+  blast: {
+    texture: 'soft',
+    tint: 0xff6a1a,
+    life: [500, 900],
+    speed: [30, 90],
+    angle: UP,
+    spread: Math.PI * 2,
+    gravity: -50,
+    scale: [1.1, 1.7],
+    grow: 0.5,
+    alpha: 0.9,
+    add: true,
+  },
+  /** El humo de una explosión: oscuro, se abre hacia arriba y tarda en irse. */
+  plume: {
+    texture: 'soft',
+    tint: 0x3a3430,
+    life: [1600, 2600],
+    speed: [18, 46],
+    angle: UP,
+    spread: Math.PI * 0.9,
+    gravity: -8,
+    scale: [0.8, 1.2],
+    grow: 0.9,
+    alpha: 0.5,
+  },
   dust: {
     texture: 'soft',
     tint: 0xb59a74,
@@ -300,6 +343,22 @@ export class EffectsView extends Container {
       });
       (k.add ? this.glow : this.normal).addChild(sprite);
     }
+  }
+
+  /**
+   * Una explosión en (x, y), en px de mundo, de tamaño `size` (1, la de un
+   * barco): un fogonazo, la bola de fuego que sube, chispas, escombros y el humo
+   * que se queda. Para las cinemáticas.
+   */
+  explode(x: number, y: number, size = 1): void {
+    const n = (base: number) => Math.max(1, Math.round(base * size));
+    const top = y - EXPLOSION_LIFT * size;
+    this.burst('flash', x, top, n(2), 4 * size, size);
+    this.burst('blast', x, top, n(24), 10 * size, size);
+    this.burst('spark', x, top, n(20), 6 * size);
+    // Los escombros, como mucho la mitad más grandes: si no, parecen ladrillos.
+    this.burst('debris', x, top, n(12), 6 * size, Math.min(size, 1.5));
+    this.burst('plume', x, top, n(14), 14 * size, size);
   }
 
   /**

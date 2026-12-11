@@ -288,7 +288,7 @@ export const BuildingTypeSchema = z.object({
 export const NodeTypeSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  /** Recurso que da (sin él, solo un asentamiento abandonado). */
+  /** Recurso que da (sin él, un asentamiento abandonado o un adorno). */
   resource: z.string().min(1).optional(),
   /** Cantidad con la que empieza (valores provisionales hasta el equilibrado). */
   amount: z.number().int().positive(),
@@ -306,6 +306,11 @@ export const NodeTypeSchema = z.object({
    * (los edificios con `settlement`), y al caer este vuelve a quedar libre.
    */
   settlement: z.boolean().default(false),
+  /**
+   * Adorno (los cristales del Yacimiento): no da nada ni se recoge; solo está
+   * ahí y, si bloquea, no deja pasar.
+   */
+  decor: z.boolean().default(false),
 });
 
 export const TerrainTypeSchema = z.object({
@@ -716,11 +721,17 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
   }
   const nodeList = NodeListSchema.parse(data.nodes ?? rawNodes);
   for (const node of nodeList) {
-    if (node.settlement ? node.resource !== undefined : !isResource(node.resource ?? '')) {
+    if (node.settlement && node.decor) {
+      throw new Error(`El nodo ${node.id} no puede ser asentamiento y adorno a la vez`);
+    }
+    const nothing = node.settlement || node.decor;
+    if (nothing ? node.resource !== undefined : !isResource(node.resource ?? '')) {
       throw new Error(
         node.settlement
           ? `El asentamiento ${node.id} no da recursos`
-          : `El nodo ${node.id} da un recurso que no existe: ${node.resource}`,
+          : node.decor
+            ? `El adorno ${node.id} no da recursos`
+            : `El nodo ${node.id} da un recurso que no existe: ${node.resource}`,
       );
     }
   }

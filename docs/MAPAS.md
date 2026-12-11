@@ -16,6 +16,7 @@ Para todos los mapas:
 - El **Puente** es un terreno (tecla 0): plano, a la altura del agua. En el M03 se rompe con el trigger **Cambiar el terreno** (Puente → Agua profunda), y las **puertas malditas** son un edificio (Catálogo → Edificios) que se pone en el mapa o aparece con **Poner un edificio**.
 - En el M06, el bosque arde con el trigger **Quemar el bosque** (sus árboles desaparecen y arden un rato; con **Cambiar el terreno** queda ceniza). El **gran lanzallamas** es un edificio (Catálogo → Edificios) que aparece con **Poner un edificio**, y **Dar o quitar recursos** cobra lo reunido para hacerlo.
 - Surtur (M04 a M09) es volcánica: **Ceniza** (tecla 7), **Lava** (8), **Agua hirviendo** (9), **Roca** para los riscos y el **árbol seco** (Catálogo → Recursos). La lava y el agua hirviendo no se cruzan, ni a pie ni en barco.
+- El Yacimiento del 4 (M10, M17 a M19) es de **Arena** y **Roca**, con los **cristales del Yacimiento** de adorno (Catálogo → Recursos: no dan nada y no dejan pasar). Para que algo explote en una cinemática (los barcos del M10), el evento **Explosión** de la pista **Pantalla**.
 - En Surtur la comida y la madera escasean pero no faltan: lo justo para cumplir el objetivo, cerca de la base o a la vista. El oro sí abunda.
 
 ## Estado
@@ -31,14 +32,14 @@ Para todos los mapas:
 | M07 Los miradores del volcán | 5 | Campaña del juego (`durotan/los-miradores-del-volcan`) | Hecho | |
 | M08 La mina aislada | 6 | Campaña del juego (`durotan/la-mina-aislada`) | Hecho | |
 | M09 Las minas de Surtur | 7 | Campaña del juego (`durotan/las-minas-de-surtur`) | Hecho | |
-| M10 Loma del Yacimiento | 8 | | Sin empezar | Los cristales del Yacimiento (adorno) |
+| M10 Loma del Yacimiento | 8 | | Sin empezar | |
 | M11 La linde del Khan | 9 | | Sin empezar | |
 | M12 El bosque del Khan | 10 y 14 | | Sin empezar | El tótem del culto |
 | M13 Los claros de la manada | 11 | | Sin empezar | |
 | M14 La guarida de Elma | 12 | | Sin empezar | El tótem del culto |
 | M15 El río de Ledal | 13 | | Sin empezar | |
 | M16 Las Fauces del Lobo | 15 | | Sin empezar | |
-| M17 Tierra extraña | 16 y 17 | | Sin empezar | Los cristales del Yacimiento (adorno) |
+| M17 Tierra extraña | 16 y 17 | | Sin empezar | |
 | M18 Los teletransportadores | 18 | | Sin empezar | El teletransportador sevix |
 | M19 La colonia | 19 | | Sin empezar | |
 | M20 El observatorio | 20 | | Sin empezar | El observatorio |

@@ -1,4 +1,11 @@
-import { CINEMATIC_TRACK_END, DUCK_IN, DUCK_OUT, sortedEvents, trackAt } from '../game/cinematic';
+import {
+  CINEMATIC_TRACK_END,
+  DUCK_IN,
+  DUCK_OUT,
+  EXPLOSION_SOUND,
+  sortedEvents,
+  trackAt,
+} from '../game/cinematic';
 import { type Cinematic, cinematicLength } from '../sim/cinematics';
 import { MAX_MUSIC_FADE } from '../sim/music';
 import { type MapCinematicEvent, snapTime } from './cinematic-doc';
@@ -241,14 +248,20 @@ export function voiceCues(c: Pick<Cinematic, 'events'>, from: number): VoiceCue[
   );
 }
 
-/** Los efectos de sonido que se oyen al reproducir desde `from` (y cuándo, desde que se pulsa). */
+/**
+ * Los efectos de sonido que se oyen al reproducir desde `from` (y cuándo, desde
+ * que se pulsa), con el estruendo de las explosiones.
+ */
 export function soundCues(
   c: Pick<Cinematic, 'events'>,
   from: number,
 ): { sound: string; when: number }[] {
-  return sortedEvents(c).flatMap((e) =>
-    e.type === 'sound' && e.at >= from ? [{ sound: e.sound, when: e.at - from }] : [],
-  );
+  return sortedEvents(c).flatMap((e) => {
+    if (e.at < from) return [];
+    if (e.type === 'sound') return [{ sound: e.sound, when: e.at - from }];
+    if (e.type === 'explosion') return [{ sound: EXPLOSION_SOUND, when: e.at - from }];
+    return [];
+  });
 }
 
 /** El volumen de una pista al reproducir desde `from`: cuándo empieza y sus valores cada `step`. */

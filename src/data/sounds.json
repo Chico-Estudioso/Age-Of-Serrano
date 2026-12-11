@@ -711,6 +711,45 @@
       ]
     },
     {
+      "id": "explosion",
+      "volume": 0.9,
+      "cooldown": 0.15,
+      "layers": [
+        {
+          "wave": "sine",
+          "freq": 90,
+          "freqEnd": 30,
+          "attack": 0.002,
+          "release": 0.9,
+          "gain": 0.9
+        },
+        {
+          "wave": "noise",
+          "attack": 0.003,
+          "hold": 0.08,
+          "release": 1.3,
+          "gain": 1,
+          "filter": {
+            "type": "lowpass",
+            "freq": 2400,
+            "freqEnd": 200
+          }
+        },
+        {
+          "wave": "noise",
+          "delay": 0.12,
+          "attack": 0.02,
+          "release": 0.9,
+          "gain": 0.35,
+          "filter": {
+            "type": "bandpass",
+            "freq": 1200,
+            "q": 0.8
+          }
+        }
+      ]
+    },
+    {
       "id": "talar",
       "volume": 0.9,
       "vary": 120,

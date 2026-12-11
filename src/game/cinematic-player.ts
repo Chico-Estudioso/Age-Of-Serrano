@@ -4,6 +4,7 @@ import type { Cinematic } from '../sim/cinematics';
 import {
   cinematicCues,
   cinematicFrame,
+  EXPLOSION_SOUND,
   type ImageFrame,
   imageTransform,
   type LineEvent,
@@ -32,6 +33,8 @@ export interface CinematicStage {
   image(image: string): string;
   /** Volumen de las voces (0 a 1). */
   volume(): number;
+  /** Una explosión en un punto del mapa, de ese tamaño (sin su sonido). */
+  explode?(x: number, y: number, size: number): void;
 }
 
 /**
@@ -185,6 +188,10 @@ export class CinematicPlayer {
     this.stage.actors.sync(frame.actors);
     for (const cue of cinematicCues(c, from, this.t)) {
       if (cue.type === 'sound') this.stage.sound?.cue(cue.sound);
+      if (cue.type === 'explosion') {
+        this.stage.explode?.(cue.x, cue.y, cue.size);
+        this.stage.sound?.cue(EXPLOSION_SOUND);
+      }
     }
     if (frame.line !== this.line) this.showLine(frame.line);
     // La de la misión calla si lo pide un evento o mientras suena la de la cinemática.

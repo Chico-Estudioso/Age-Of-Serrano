@@ -700,6 +700,7 @@ describe('cinemáticas (versión 5)', () => {
             { type: 'move', at: 1, duration: 2, actor: 'heroe', x: 4.5, y: 4.5 },
             { type: 'line', at: 1, duration: 3, character: 'narrador', text: 'Llega el héroe.' },
             { type: 'sound', at: 3, sound: 'espada' },
+            { type: 'explosion', at: 1, x: 3, y: 2 },
             { type: 'music', at: 0, play: false },
           ],
         },
@@ -726,6 +727,13 @@ describe('cinemáticas (versión 5)', () => {
       fromMap: false,
     });
     expect(c.events[1]).toEqual({ type: 'camera', at: 0, duration: 0, x: 2, y: 2, zoom: 1 });
+    expect(c.events.find((e) => e.type === 'explosion')).toEqual({
+      type: 'explosion',
+      at: 1,
+      x: 3,
+      y: 2,
+      size: 1,
+    });
     expect(c.events[4]).toMatchObject({ type: 'line', audio: null });
     const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
     expect(world.script!.cinematics.map((x) => x.id)).toEqual(['llegada']);
@@ -838,6 +846,12 @@ describe('cinemáticas (versión 5)', () => {
       /fuera del mapa/,
     ],
     ['zoom que no existe', cinematic([{ type: 'camera', at: 0, x: 2, y: 2, zoom: 1.5 }]), /zoom/],
+    [
+      'explosión fuera del mapa',
+      cinematic([{ type: 'explosion', at: 0, x: 2, y: 500 }]),
+      /fuera del mapa/,
+    ],
+    ['explosión enorme', cinematic([{ type: 'explosion', at: 0, x: 2, y: 2, size: 4 }]), /size/],
     [
       'quien habla no existe',
       cinematic([{ type: 'line', at: 0, duration: 2, character: 'nadie', text: 'Hola' }]),

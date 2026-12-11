@@ -6,6 +6,7 @@ import {
   CINEMATIC_ZOOMS,
   cinematicLength,
   MAX_CINEMATIC_SECONDS,
+  MAX_EXPLOSION_SIZE,
 } from '../sim/cinematics';
 import type { MissionState } from '../sim/mission';
 import { copyAction, copyCinematic, MAX_SPAWN, type ScriptSetup } from '../sim/triggers';
@@ -409,6 +410,14 @@ const CinematicEventSchema = z.discriminatedUnion('type', [
     })
     .strict(),
   z.object({ type: z.literal('sound'), at: AtSchema, sound: z.string().min(1) }).strict(),
+  z
+    .object({
+      type: z.literal('explosion'),
+      at: AtSchema,
+      ...PointSchema,
+      size: z.number().min(0.5).max(MAX_EXPLOSION_SIZE).default(1),
+    })
+    .strict(),
   z.object({ type: z.literal('music'), at: AtSchema, play: z.boolean() }).strict(),
   z
     .object({
@@ -1043,7 +1052,10 @@ function checkCinematics(map: MapFile, catalog: Catalog, problems: string[]): vo
       if ('actor' in e && !actors.includes(e.actor)) {
         problems.push(`${at}: actor "${e.actor}" desconocido`);
       }
-      if ((e.type === 'camera' || e.type === 'move') && !inside(e.x, e.y)) {
+      if (
+        (e.type === 'camera' || e.type === 'move' || e.type === 'explosion') &&
+        !inside(e.x, e.y)
+      ) {
         problems.push(`${at}: el punto está fuera del mapa`);
       }
       if (e.type === 'line' && !speakers.has(e.character)) {

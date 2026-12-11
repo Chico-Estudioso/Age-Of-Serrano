@@ -7,7 +7,12 @@ import { musicUrl, SOUNDTRACK, trackName } from '../data/soundtrack';
 import { cinematicFrame } from '../game/cinematic';
 import { MAX_MUSIC_FADE } from '../sim/music';
 import type { MediaStore } from '../game/media-store';
-import { CINEMATIC_ANIMS, CINEMATIC_ZOOMS, cinematicLength } from '../sim/cinematics';
+import {
+  CINEMATIC_ANIMS,
+  CINEMATIC_ZOOMS,
+  cinematicLength,
+  MAX_EXPLOSION_SIZE,
+} from '../sim/cinematics';
 import { waveform } from './audio-edit';
 import {
   addEvent,
@@ -761,7 +766,7 @@ export class Timeline {
         (actor) => set({ ...e, actor }),
       );
     }
-    if (e.type === 'camera' || e.type === 'move') {
+    if (e.type === 'camera' || e.type === 'move' || e.type === 'explosion') {
       decimal(box, 'x', e.x, 0, doc.width, `${key}-x`, (x) => set({ ...e, x }));
       decimal(box, 'y', e.y, 0, doc.height, `${key}-y`, (y) => set({ ...e, y }));
       const pick = button('📍 Elegir en el mapa');
@@ -900,6 +905,11 @@ export class Timeline {
           e.sound,
           `${key}-sonido`,
           (sound) => set({ ...e, sound }),
+        );
+        break;
+      case 'explosion':
+        decimal(box, 'Tamaño', e.size, 0.5, MAX_EXPLOSION_SIZE, `${key}-tamano`, (size) =>
+          set({ ...e, size }),
         );
         break;
       case 'music':

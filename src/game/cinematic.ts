@@ -297,6 +297,7 @@ export function cinematicFrame(c: Cinematic, t: number): CinematicFrame {
       case 'track':
       case 'musicVolume':
       case 'sound':
+      case 'explosion':
       case 'image':
         break;
     }
@@ -349,17 +350,25 @@ export function standIns(
   return taken;
 }
 
+/** El sonido de las explosiones de las cinemáticas (src/data/sounds.json). */
+export const EXPLOSION_SOUND = 'explosion';
+
+/** Lo que pasa de golpe en un instante: un sonido, una línea (su voz) o una explosión. */
+export type CinematicCue = Extract<CinematicEvent, { type: 'sound' | 'line' | 'explosion' }>;
+
 /**
- * Lo que empieza entre `from` (sin contarlo) y `to`: los efectos de sonido y
- * las líneas (para que suene su voz). Desde el principio, `from` es -1.
+ * Lo que empieza entre `from` (sin contarlo) y `to`: los efectos de sonido, las
+ * líneas (para que suene su voz) y las explosiones. Desde el principio, `from` es -1.
  */
 export function cinematicCues(
   c: Pick<Cinematic, 'events'>,
   from: number,
   to: number,
-): Extract<CinematicEvent, { type: 'sound' | 'line' }>[] {
+): CinematicCue[] {
   return sortedEvents(c).filter(
-    (e): e is Extract<CinematicEvent, { type: 'sound' | 'line' }> =>
-      (e.type === 'sound' || e.type === 'line') && e.at > from && e.at <= to,
+    (e): e is CinematicCue =>
+      (e.type === 'sound' || e.type === 'line' || e.type === 'explosion') &&
+      e.at > from &&
+      e.at <= to,
   );
 }

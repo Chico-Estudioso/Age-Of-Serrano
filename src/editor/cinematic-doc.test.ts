@@ -73,7 +73,7 @@ describe('cinemáticas en el editor', () => {
         map = addEvent(map, 0, event);
       }
     }
-    expect(parseMap(map).cinematics[0]!.events).toHaveLength(3 + 12);
+    expect(parseMap(map).cinematics[0]!.events).toHaveLength(3 + 13);
   });
 
   it('mover un evento en el tiempo va de décima en décima, sin salirse', () => {

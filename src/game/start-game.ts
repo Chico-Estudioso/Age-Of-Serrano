@@ -689,6 +689,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       voice: (audio) => media(voiceUrl(audio)),
       image: (image) => media(illustrationUrl(image)) ?? illustrationUrl(image),
       volume: () => voiceVolume,
+      explode: (x, y, size) => {
+        const p = mapToWorld(x, y, heightAt(session.world.map, x, y));
+        effects.explode(p.x, p.y, size);
+      },
     },
     (playing) => {
       host.dataset.cinematic = playing?.id ?? '';

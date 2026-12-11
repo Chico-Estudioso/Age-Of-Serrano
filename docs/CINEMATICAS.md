@@ -55,7 +55,7 @@ La línea de tiempo tiene una **pista** por clase de evento:
 | **Personajes** | Enseñar un actor, Esconder un actor, Llevar andando, Animar |
 | **Ilustraciones** | Ilustración |
 | **Diálogo** | Línea de diálogo |
-| **Pantalla** | Fundido |
+| **Pantalla** | Fundido, Explosión |
 | **Sonido** | Sonido |
 | **Música** | Pista de música, Volumen de la música, Música de la misión |
 
@@ -78,6 +78,7 @@ Lo que pide cada evento:
 | **Ilustración** | **Imagen** (su nombre), **Efecto**, **Fundido (s)**, **Dura** y **Subir imagen** | Una imagen pintada **a pantalla completa**, encima del mapa y debajo de los subtítulos. Entra con su fundido y se mueve despacio mientras dura: **Quieta**, **Se acerca**, **Se aleja**, **Hacia la izquierda** o **Hacia la derecha**. Si la sigue otra antes de acabar (o justo al acabar), se funden una en otra; si no, se va con su fundido y vuelve a verse el mapa |
 | **Línea de diálogo** | **Quién**, **Texto**, **Voz** y **Dura** | El subtítulo abajo, con el retrato y el nombre, mientras dura; si tiene voz, suena |
 | **Fundido** | **A** ("Negro" o "Se ve todo") y **Dura** | Oscurecer o aclarar la pantalla poco a poco |
+| **Explosión** | punto (**📍 Elegir en el mapa**) y **Tamaño** (1, la de un barco; hasta 3) | Un fogonazo, una bola de fuego, chispas, escombros y humo en ese punto, con su estruendo. Lo de la partida no cambia: si algo tiene que desaparecer, se esconde su actor (o se quita con un trigger) en ese mismo segundo |
 | **Sonido** | **Sonido** (uno de los del juego) | Un efecto: `espada`, `golpe`, `talar`, `edificio-listo`, `alarma`, `victoria`… |
 | **Pista de música** | **Pista** (o "Ninguna"), **Fundido (s)**, **Volumen (%)**, **Con las voces (%)**, **▶** y **Subir música…** | La cinemática pone su propia música, en bucle, entrando en los segundos del fundido. Mientras suena, la de la misión calla, y al acabar la cinemática vuelve donde iba. Otra pista más adelante pasa de una a otra; la misma con otro volumen solo cambia el volumen; "Ninguna" la calla. **Con las voces** la baja a esa parte mientras alguien habla (un poco antes de cada línea y un poco después; 100 %, no baja) |
 | **Volumen de la música** | **Volumen (%)** y **Dura** | Un **tramo**: lleva el volumen de la música de la cinemática al que digas en ese tiempo (por ejemplo, baja al 30 % en 2 segundos para un momento triste, y sube después con otro tramo) |

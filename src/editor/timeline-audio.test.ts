@@ -180,6 +180,17 @@ describe('reproducir desde un segundo', () => {
     expect(soundCues(c, 3)).toEqual([{ sound: 'boton', when: 3 }]);
   });
 
+  it('una explosión suena con su estruendo', () => {
+    const boom: MapCinematic = {
+      ...c,
+      events: [...c.events, { type: 'explosion', at: 4, x: 2, y: 2, size: 1 }],
+    };
+    expect(soundCues(boom, 3)).toEqual([
+      { sound: 'explosion', when: 1 },
+      { sound: 'boton', when: 3 },
+    ]);
+  });
+
   it('la música: desde dónde de la pista, cuánto suena y su volumen hasta que se va', () => {
     const [curve] = gainCurves(c, 3, 0.5);
     expect(curve).toMatchObject({ track: 'tension', when: 0, position: 3, duration: 5 });

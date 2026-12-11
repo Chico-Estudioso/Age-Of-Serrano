@@ -66,6 +66,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'ciervo',
       'colmillar',
       'colmillo-alto',
+      'cristales',
       'cuartel',
       'durotan',
       'elma',

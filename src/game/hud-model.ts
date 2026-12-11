@@ -778,12 +778,15 @@ function selectionView(
       name: kindName(catalog, node.kind),
       owner: 0,
       ...(legend ? { role: legend.role, summary: legend.summary } : {}),
-      stats: [
-        {
-          label: catalog.resources.find((r) => r.id === resource)?.name ?? resource,
-          value: String(Math.floor(node.amount)),
-        },
-      ],
+      // Un asentamiento o un adorno no dan nada: no hay cantidad que enseñar.
+      stats: resource
+        ? [
+            {
+              label: catalog.resources.find((r) => r.id === resource)?.name ?? resource,
+              value: String(Math.floor(node.amount)),
+            },
+          ]
+        : [],
     };
   }
   if (total === 1) {

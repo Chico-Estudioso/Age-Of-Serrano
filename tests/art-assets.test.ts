@@ -53,6 +53,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'ciervo',
       'colmillar',
       'colmillo-alto',
+      'cristales',
       'cuartel',
       'durotan',
       'elma',

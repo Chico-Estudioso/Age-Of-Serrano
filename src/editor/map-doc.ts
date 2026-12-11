@@ -390,7 +390,9 @@ export function resizeMap(
   const cinematics = doc.cinematics.map((c) => ({
     ...c,
     actors: c.actors.map(point),
-    events: c.events.map((e) => (e.type === 'camera' || e.type === 'move' ? point(e) : e)),
+    events: c.events.map((e) =>
+      e.type === 'camera' || e.type === 'move' || e.type === 'explosion' ? point(e) : e,
+    ),
   }));
 
   return {

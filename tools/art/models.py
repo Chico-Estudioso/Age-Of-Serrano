@@ -636,6 +636,47 @@ def dead_tree(root):
     return _still
 
 
+def _crystal(name, start, tilt, azimuth, length, radius, mat, parent):
+    """Un cristal: un prisma de 6 caras desde `start`, inclinado `tilt` hacia `azimuth`, que acaba en punta."""
+    direction = (
+        math.sin(tilt) * math.cos(azimuth),
+        math.sin(tilt) * math.sin(azimuth),
+        math.cos(tilt),
+    )
+    body = length * 0.72
+    tip = length - body
+    for part, (offset, depth, r0, r1) in enumerate(((0.0, body, radius, radius * 0.92), (body, tip, radius * 0.92, 0.004))):
+        center = tuple(s + d * (offset + depth / 2) for s, d in zip(start, direction))
+        obj = cylinder(f"{name}_{part}", r0, depth, center, mat, parent, segments=6, radius_top=r1)
+        obj.rotation_euler = (0, tilt, azimuth)
+
+
+def crystals(root):
+    """Cristales del Yacimiento del 4 (1 x 1): un racimo de cristales azules y violetas que salen de unas rocas (adorno, sin color de equipo)."""
+    rock = material("roca_yacimiento", srgb("#737a8c"))
+    rock_dark = material("roca_yacimiento_oscura", srgb("#4a5162"))
+    blue = material("cristal_azul", srgb("#4a7fb5"))
+    light = material("cristal_claro", srgb("#8cc0e8"))
+    violet = material("cristal_violeta", srgb("#5e4a6e"))
+    for k, (r, x, y, z, mat) in enumerate(((0.26, -0.12, 0.08, 0.08, rock), (0.2, 0.16, -0.1, 0.06, rock_dark), (0.16, 0.05, 0.22, 0.05, rock_dark))):
+        obj = ico(f"roca_{k}", r, (x, y, z), mat, root)
+        obj.scale = (1.1, 1.0, 0.55)
+        obj.rotation_euler = (k * 0.7, k * 0.4, k * 1.1)
+    # (dónde sale, inclinación, hacia dónde, largo, grosor, color): el grande en medio y los demás abiertos.
+    shards = [
+        ((0.0, 0.0, 0.1), 6, 0.3, 0.95, 0.11, light),
+        ((0.08, -0.06, 0.08), 28, 5.6, 0.62, 0.08, blue),
+        ((-0.1, 0.05, 0.08), 32, 2.6, 0.66, 0.085, violet),
+        ((0.06, 0.12, 0.06), 38, 1.3, 0.48, 0.07, blue),
+        ((-0.06, -0.12, 0.06), 40, 4.2, 0.44, 0.065, light),
+        ((0.18, 0.02, 0.04), 55, 0.1, 0.34, 0.055, violet),
+        ((-0.2, -0.02, 0.04), 58, 3.3, 0.3, 0.05, blue),
+    ]
+    for k, (start, tilt, azimuth, length, radius, mat) in enumerate(shards):
+        _crystal(f"cristal_{k}", start, math.radians(tilt), azimuth, length, radius, mat, root)
+    return _still
+
+
 def gold_mine(root):
     """Mina de oro de 2 x 2: un montón de rocas con pepitas de oro."""
     # Grises neutros: con la luz, uno azulado acabaría en el azul claro de la paleta.
@@ -1077,6 +1118,7 @@ MODELS = {
     "goat": goat,
     "tree": tree,
     "dead_tree": dead_tree,
+    "crystals": crystals,
     "gold_mine": gold_mine,
     "berry_bush": berry_bush,
     "meat": meat,

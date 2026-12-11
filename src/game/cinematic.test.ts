@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { type Cinematic, cinematicImages, cinematicTracks } from '../sim/cinematics';
-import { cinematicCues, cinematicFrame, imagesAt, imageTransform, standIns } from './cinematic';
+import { AUDIO } from '../data/audio';
+import {
+  cinematicCues,
+  cinematicFrame,
+  EXPLOSION_SOUND,
+  imagesAt,
+  imageTransform,
+  standIns,
+} from './cinematic';
 
 const LLEGADA: Cinematic = {
   id: 'llegada',
@@ -81,6 +89,19 @@ describe('cinemáticas', () => {
     expect(cues(1, 2.9)).toEqual([]);
     expect(cues(2.9, 3)).toEqual(['sound']);
     expect(cues(-1, 10)).toEqual(['line', 'sound']);
+  });
+
+  it('una explosión pasa de golpe, como un sonido, y su estruendo es uno de los del juego', () => {
+    const boom: Cinematic = {
+      ...LLEGADA,
+      events: [...LLEGADA.events, { type: 'explosion', at: 3.5, x: 8, y: 4, size: 2 }],
+    };
+    expect(cinematicCues(boom, 3, 4)).toEqual([
+      { type: 'explosion', at: 3.5, x: 8, y: 4, size: 2 },
+    ]);
+    // No cambia lo que se ve de la cinemática (lo dibuja el mapa).
+    expect(cinematicFrame(boom, 4)).toEqual(cinematicFrame(LLEGADA, 4));
+    expect(AUDIO.sounds[EXPLOSION_SOUND]).toBeDefined();
   });
 });
 
