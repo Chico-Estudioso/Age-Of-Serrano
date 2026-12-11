@@ -897,6 +897,53 @@ def barracks(root):
     return _still
 
 
+def cursed_gates(root):
+    """Puertas malditas de 3 x 3: dos pilares de basalto con cuernos, una calavera en el dintel y el portal del inframundo ardiendo entre ellos."""
+    basalt = material("basalto", srgb("#3a3440"))
+    basalt_light = material("basalto_claro", srgb("#5a5260"))
+    bone = material("hueso", srgb("#e8dcc0"))
+    bone_dark = material("hueso_oscuro", srgb("#b0a080"))
+    fire_out = material("portal_borde", srgb("#9b1c1c"))
+    fire = material("portal", srgb("#e0561c"))
+    fire_in = material("portal_centro", srgb("#f0d870"))
+    ember = material("grieta_ardiente", srgb("#e0561c"))
+    banner = material("estandarte_equipo", (1, 1, 1), team=True)
+
+    # Losa de basalto agrietada, con las grietas encendidas.
+    box("losa", (2.7, 2.7, 0.08), (0, 0, 0.04), basalt, root)
+    for k, (x, y, w, d) in enumerate(((-0.6, -0.8, 0.9, 0.05), (0.7, -0.5, 0.05, 0.8), (0.2, 0.9, 1.1, 0.05))):
+        box(f"grieta_{k}", (w, d, 0.02), (x, y, 0.085), ember, root)
+    box("escalon", (2.2, 0.5, 0.1), (0, -0.35, 0.13), basalt_light, root)
+    # Dos pilares con capitel y, encima, un cuerno curvado hacia fuera.
+    for k, x in enumerate((-0.95, 0.95)):
+        box(f"pilar_{k}", (0.42, 0.42, 1.9), (x, 0.2, 1.03), basalt, root)
+        box(f"basa_{k}", (0.56, 0.56, 0.16), (x, 0.2, 0.16), basalt_light, root)
+        box(f"capitel_{k}", (0.54, 0.54, 0.14), (x, 0.2, 1.98), basalt_light, root)
+        side = -1 if x < 0 else 1
+        tip = _limb(f"cuerno_{k}", (x, 0.2, 2.05), math.radians(40), 0 if side > 0 else math.pi, 0.7, 0.17, 0.08, bone, root)
+        _limb(f"punta_cuerno_{k}", tip, math.radians(-10), 0 if side > 0 else math.pi, 0.4, 0.08, 0.0, bone_dark, root)
+        box(f"estandarte_{k}", (0.3, 0.03, 0.6), (x, -0.03, 1.25), banner, root)
+    # Dintel con la calavera en medio, los ojos encendidos.
+    box("dintel", (2.36, 0.44, 0.26), (0, 0.2, 2.18), basalt, root)
+    skull = ico("calavera", 1.0, (0, -0.05, 2.22), bone, root)
+    skull.scale = (0.3, 0.24, 0.27)
+    for k, x in enumerate((-0.08, 0.08)):
+        box(f"ojo_{k}", (0.07, 0.04, 0.05), (x, -0.22, 2.25), fire_in, root)
+    box("mandibula", (0.22, 0.12, 0.06), (0, -0.12, 2.06), bone_dark, root)
+    # El portal: tres capas, del borde oscuro al centro claro, como si ardiera.
+    box("portal_borde", (1.5, 0.06, 1.78), (0, 0.22, 1.02), fire_out, root)
+    box("portal", (1.26, 0.06, 1.56), (0, 0.18, 1.0), fire, root)
+    box("portal_centro", (0.7, 0.06, 1.0), (0, 0.14, 0.9), fire_in, root)
+    # Dientes de hueso a los pies del portal y dos braseros delante.
+    for k, x in enumerate((-0.6, -0.3, 0.0, 0.3, 0.6)):
+        cylinder(f"diente_{k}", 0.06, 0.22, (x, -0.02, 0.28), bone, root, segments=5, radius_top=0.0)
+    for k, x in enumerate((-1.0, 1.0)):
+        cylinder(f"brasero_{k}", 0.16, 0.18, (x, -0.95, 0.17), basalt_light, root, segments=6, radius_top=0.2)
+        fire_ball = ico(f"llama_{k}", 1.0, (x, -0.95, 0.34), fire, root)
+        fire_ball.scale = (0.14, 0.14, 0.18)
+    return _still
+
+
 def settlement(root):
     """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
     stone = material("piedra_vieja", srgb("#8a8478"))
@@ -964,6 +1011,7 @@ MODELS = {
     "archer": archer,
     "horseman": horseman,
     "barracks": barracks,
+    "cursed_gates": cursed_gates,
     "fishing_boat": fishing_boat,
     "war_galley": war_galley,
     "dock": dock,

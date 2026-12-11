@@ -162,6 +162,10 @@ export function newAction(doc: MapFile, type: ActionType): MapAction | null {
         : { type, player: d.rival, kind: null, region: null, to: d.self, buildings: false };
     case 'music':
       return { type, music: { kind: 'synth' }, fade: 2 };
+    case 'terrain':
+      return d.region === null ? null : { type, region: d.region, terrain: 'p', from: null };
+    case 'building':
+      return d.region === null ? null : { type, player: d.rival, kind: 'casa', region: d.region };
   }
 }
 
@@ -259,7 +263,15 @@ function actionWords(doc: MapFile, a: MapAction, catalog: Catalog): string {
       return `pasa ${kindWords(catalog, a.kind, 'las unidades')}${a.buildings ? ' (y los edificios)' : ''} de ${playerName(doc, a.player)}${a.region === null ? '' : ` de ${regionName(doc, a.region)}`} al bando de ${playerName(doc, a.to)}`;
     case 'music':
       return `${musicWords(a.music)}${a.fade > 0 ? ` (fundido de ${a.fade} s)` : ''}`;
+    case 'terrain':
+      return `en ${regionName(doc, a.region)}, ${a.from === null ? 'todo' : terrainName(catalog, a.from)} pasa a ${terrainName(catalog, a.terrain)}`;
+    case 'building':
+      return `pon ${kindWords(catalog, a.kind, '')} de ${playerName(doc, a.player)} en ${regionName(doc, a.region)}`;
   }
+}
+
+function terrainName(catalog: Catalog, char: string): string {
+  return (catalog.terrains[char]?.name ?? char).toLowerCase();
 }
 
 /** Qué música pone, en palabras: "pon la música «Batalla» al 80 %". */

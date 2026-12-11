@@ -448,6 +448,58 @@ describe('triggers en el mapa (versión 3)', () => {
       /cambia de bando al mismo jugador/,
     ],
     [
+      'cambiar a un terreno que no existe',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'terrain', region: 'colina', terrain: 'z' }],
+          },
+        ],
+      },
+      /terreno desconocido "z"/,
+    ],
+    [
+      'cambiar un terreno por el mismo',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'terrain', region: 'colina', terrain: 'p', from: 'p' }],
+          },
+        ],
+      },
+      /cambia un terreno por el mismo/,
+    ],
+    [
+      'poner un edificio que no existe',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'building', player: 2, kind: 'torre-oscura', region: 'colina' }],
+          },
+        ],
+      },
+      /edificio desconocido "torre-oscura"/,
+    ],
+    [
+      'poner un edificio de la naturaleza',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'building', player: 0, kind: 'casa', region: 'colina' }],
+          },
+        ],
+      },
+      /los edificios no pueden ser de la naturaleza/,
+    ],
+    [
       'trigger desconocido',
       {
         triggers: [

@@ -319,7 +319,7 @@ export const TerrainTypeSchema = z.object({
   buildable: z.boolean(),
   /** Detalles pequeños que se dibujan en algunas casillas (solo se ven: no cambian nada). */
   detail: z
-    .enum(['matas', 'piedras', 'grietas', 'olas', 'brasas', 'costra', 'burbujas'])
+    .enum(['matas', 'piedras', 'grietas', 'olas', 'brasas', 'costra', 'burbujas', 'tablas'])
     .optional(),
   /**
    * Se dibuja como un líquido aunque no se pueda navegar (solo se ve): agua que

@@ -85,6 +85,8 @@ describe('triggers del editor', () => {
       'setVariable',
       'enableTrigger',
       'changeOwner',
+      'terrain',
+      'building',
       'victory',
       'defeat',
     ] as const;
@@ -204,6 +206,43 @@ describe('triggers del editor', () => {
     expect(parseMap({ ...map, triggers: [trigger] }).triggers[0]!.actions).toHaveLength(2);
     // Con un solo jugador no hay a quién pasarse.
     expect(newAction({ ...map, players: map.players.slice(0, 1) }, 'changeOwner')).toBeNull();
+  });
+
+  it('cambiar el terreno y poner un edificio, también en palabras', () => {
+    const map = doc();
+    expect(newAction(map, 'terrain')).toEqual({
+      type: 'terrain',
+      region: 'zona-1',
+      terrain: 'p',
+      from: null,
+    });
+    expect(newAction(map, 'building')).toEqual({
+      type: 'building',
+      player: 2,
+      kind: 'casa',
+      region: 'zona-1',
+    });
+    const trigger: MapTrigger = {
+      id: 'giro',
+      name: 'Giro',
+      enabled: true,
+      once: true,
+      event: { type: 'start' },
+      conditions: [],
+      actions: [
+        { type: 'terrain', region: 'zona-1', terrain: 'p', from: 'b' },
+        { type: 'terrain', region: 'zona-1', terrain: 'c', from: null },
+        { type: 'building', player: 2, kind: 'puertas-malditas', region: 'zona-1' },
+      ],
+    };
+    expect(triggerSummary(map, trigger)).toBe(
+      'Cuando empiece la partida: en Zona 1, puente pasa a agua profunda; ' +
+        'en Zona 1, todo pasa a ceniza; pon puertas malditas de Rival en Zona 1.',
+    );
+    expect(parseMap({ ...map, triggers: [trigger] }).triggers[0]!.actions).toEqual(trigger.actions);
+    // Sin regiones no hay dónde.
+    expect(newAction({ ...map, regions: [] }, 'terrain')).toBeNull();
+    expect(newAction({ ...map, regions: [] }, 'building')).toBeNull();
   });
 
   it('un trigger en palabras', () => {

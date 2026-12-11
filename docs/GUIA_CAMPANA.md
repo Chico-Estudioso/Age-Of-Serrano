@@ -138,6 +138,7 @@ Escapar con lo que se pueda mientras el enemigo persigue.
 - **Objetivo:** **Llegar a una región** ("El paso de la montaña") con el héroe.
 - **Derrota:** **Perder un tipo**, el héroe.
 - **Trigger "Persecución"** (sin Solo una vez): Cuando **Al llegar a un tiempo**, cada 60 segundos → **Crear unidades** enemigas en una región detrás de ti y **Mandar unidades** atacando hacia donde vas.
+- **Para variarla:** que caiga el camino de vuelta. Pinta un **Puente** (tecla 0) sobre el río, con una región encima; en el giro, **Cambiar el terreno** (Puente → Agua profunda) en esa región: quien esté encima cae, y ya no hay vuelta atrás. Con **Poner un edificio** aparece lo que lo ha roto (las **puertas malditas**).
 
 ### Economía y construcción
 

@@ -19,7 +19,7 @@ export type Rgb = readonly [number, number, number];
 
 /** Detalles pequeños que salen en algunas casillas de un terreno. */
 export type TerrainDetail =
-  'matas' | 'piedras' | 'grietas' | 'olas' | 'brasas' | 'costra' | 'burbujas';
+  'matas' | 'piedras' | 'grietas' | 'olas' | 'brasas' | 'costra' | 'burbujas' | 'tablas';
 
 export interface TerrainLook {
   /** Color base (0-1). */
@@ -150,7 +150,9 @@ export function buildTerrainChunk(
           shore[(k + 1) % 4]!,
         );
       }
-      if (look.detail) {
+      if (look.detail === 'tablas') {
+        addDeck(details, map, own, shadeSum / 4, i, j, corners);
+      } else if (look.detail) {
         addDetails(details, look.detail, own, shadeSum / 4, i, j, corners, ownWet);
       }
     }
@@ -579,6 +581,83 @@ function addDetails(
     // Burbujas: puntos claros, a veces dos.
     put(3, DIAMOND(1.6, 1), darker(1.35));
     if (chance < 35) put(4, DIAMOND(1.1, 0.7), darker(1.45));
+  }
+}
+
+/** Tablas del puente: cuántas hay a lo largo de cada casilla. */
+const DECK_BOARDS = 3;
+/** Alto de la barandilla del puente, en píxeles de mundo. */
+const RAIL_HEIGHT = 7;
+
+/**
+ * El tablero de una casilla de puente, encima de su suelo: un fondo oscuro, tres
+ * tablas atravesadas (a lo ancho del puente, que va hacia donde hay más casillas
+ * de puente seguidas) y, en los lados sin puente al lado, la barandilla con su poste.
+ */
+function addDeck(
+  out: MeshBuilder,
+  map: MapState,
+  own: Rgb,
+  shade: number,
+  i: number,
+  j: number,
+  corners: readonly Corner[],
+): void {
+  const char = tileAt(map, i, j);
+  const same = (a: number, b: number) =>
+    a >= 0 && b >= 0 && a < map.width && b < map.height && tileAt(map, a, b) === char;
+  const run = (di: number, dj: number) => {
+    let n = 0;
+    while (n < 8 && same(i + di * (n + 1), j + dj * (n + 1))) n++;
+    return n;
+  };
+  const alongI = run(1, 0) + run(-1, 0) >= run(0, 1) + run(0, -1);
+  // (a lo largo, a lo ancho) del puente → punto del mundo.
+  const at = (along: number, across: number) => {
+    const [u, v] = alongI ? [along, across] : [across, along];
+    return mapToWorld(i + u, j + v, heightIn(corners, u, v));
+  };
+  const put = (x: number, y: number, color: Rgb) => out.point(x, y, color, shade, i, j, true, 0);
+  const quad = (a0: number, a1: number, c0: number, c1: number, color: Rgb, lift = 0) => {
+    const p = [at(a0, c0), at(a1, c0), at(a1, c1), at(a0, c1)];
+    for (const k of [0, 1, 2, 2, 3, 0]) put(p[k]!.x, p[k]!.y - lift, color);
+  };
+  const tone = (k: number): Rgb => [own[0] * k, own[1] * k, own[2] * k];
+
+  quad(0, 1, 0, 1, tone(0.5));
+  for (let k = 0; k < DECK_BOARDS; k++) {
+    const grain = 0.92 + ((hash(i, j, 10 + k) & 255) / 255) * 0.22;
+    quad(k / DECK_BOARDS + 0.03, (k + 1) / DECK_BOARDS - 0.03, 0.03, 0.97, tone(grain));
+  }
+  for (const side of [0, 1]) {
+    const [ni, nj] = alongI ? [i, j + (side ? 1 : -1)] : [i + (side ? 1 : -1), j];
+    if (same(ni, nj)) continue;
+    const edge = side ? 0.94 : 0.06;
+    // La viga de arriba y un poste en medio, en madera oscura.
+    const a = at(0, edge);
+    const b = at(1, edge);
+    const top = RAIL_HEIGHT;
+    for (const [x, y] of [
+      [a.x, a.y - top],
+      [b.x, b.y - top],
+      [b.x, b.y - top + 2],
+      [b.x, b.y - top + 2],
+      [a.x, a.y - top + 2],
+      [a.x, a.y - top],
+    ] as const) {
+      put(x, y, tone(0.42));
+    }
+    const m = at(0.5, edge);
+    for (const [x, y] of [
+      [m.x - 1.2, m.y],
+      [m.x + 1.2, m.y],
+      [m.x + 1.2, m.y - top],
+      [m.x + 1.2, m.y - top],
+      [m.x - 1.2, m.y - top],
+      [m.x - 1.2, m.y],
+    ] as const) {
+      put(x, y, tone(0.36));
+    }
   }
 }
 

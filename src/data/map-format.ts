@@ -279,6 +279,22 @@ const TriggerActionSchema = z.discriminatedUnion('type', [
       buildings: z.boolean().default(false),
     })
     .strict(),
+  z
+    .object({
+      type: z.literal('terrain'),
+      region: IdSchema,
+      terrain: z.string().length(1),
+      from: z.string().length(1).nullable().default(null),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('building'),
+      player: PlayerRefSchema,
+      kind: z.string().min(1),
+      region: IdSchema,
+    })
+    .strict(),
 ]);
 
 /** Nombre estable del audio de una línea: `public/voces/<nombre>.m4a`. */
@@ -915,6 +931,27 @@ function checkTriggers(map: MapFile, catalog: Catalog, problems: string[]): void
         region(a.region);
         if (a.to === 0) problems.push(`${label}: no se puede pasar al bando de la naturaleza`);
         else if (a.to === a.player) problems.push(`${label}: cambia de bando al mismo jugador`);
+      } else if (a.type === 'terrain') {
+        region(a.region);
+        for (const c of a.from === null ? [a.terrain] : [a.terrain, a.from]) {
+          if (!catalog.terrains[c]) {
+            problems.push(`${label}: terreno desconocido "${c}"`);
+          }
+        }
+        if (a.from === a.terrain) problems.push(`${label}: cambia un terreno por el mismo`);
+      } else if (a.type === 'building') {
+        player(a.player);
+        region(a.region);
+        if (!catalog.buildings[a.kind]) problems.push(`${label}: edificio desconocido "${a.kind}"`);
+        else if (a.player === 0)
+          problems.push(`${label}: los edificios no pueden ser de la naturaleza`);
+        else {
+          const r = map.regions.find((g) => g.id === a.region);
+          const [w, h] = catalog.buildings[a.kind]!.size;
+          if (r && (r.width < w || r.height < h)) {
+            problems.push(`${label}: ${catalog.buildings[a.kind]!.name} no cabe en la región`);
+          }
+        }
       }
     }
   }

@@ -251,6 +251,64 @@ describe('triggers', () => {
     expect(outcomeFor(world, rules, 1)).toBe('derrota');
   });
 
+  it('cambiar el terreno: el puente cae y quien estaba encima, también', () => {
+    const rules: Rules = {
+      ...RULES,
+      terrains: {
+        ...RULES.terrains,
+        b: { id: 'puente', land: true, water: false, buildable: false },
+        p: { id: 'profunda', land: false, water: true, buildable: false },
+      },
+    };
+    const world = newWorld([
+      trigger('cae', { type: 'time', seconds: 1, repeat: false }, [
+        { type: 'terrain', region: 'vado', terrain: 'p', from: 'b' },
+      ]),
+      trigger('baja', { type: 'unitDies', player: 1, kind: 'soldado' }, [
+        { type: 'message', text: 'Se ha caído' },
+      ]),
+    ]);
+    // Un puente de dos filas por el vado (10-12, 11-12), con una casilla de hierba dentro.
+    const rows = world.map.terrain;
+    rows[11] = 'hhhhhhhhhhbbbhhhhhhh';
+    rows[12] = 'hhhhhhhhhhbhbhhhhhhh';
+    const [far, near] = world.units;
+    for (let t = 0; t < SECOND + 2; t++) step(world, rules);
+    expect(rows[11]).toBe('hhhhhhhhhhppphhhhhhh');
+    expect(rows[12]).toBe('hhhhhhhhhhphphhhhhhh');
+    // El del puente se ha caído; el de fuera sigue.
+    expect(world.units).not.toContain(near);
+    expect(world.units).toContain(far);
+    // Y cuenta como una baja.
+    expect(texts(world)).toEqual(['Se ha caído']);
+  });
+
+  it('poner un edificio: en la región, sin pisar a nadie; si no cabe, nada', () => {
+    const world = newWorld([
+      trigger('puertas', { type: 'time', seconds: 1, repeat: false }, [
+        { type: 'building', player: 2, kind: 'casa', region: 'bosque' },
+        { type: 'building', player: 2, kind: 'casa', region: 'bosque' },
+        { type: 'building', player: 2, kind: 'casa', region: 'bosque' },
+      ]),
+    ]);
+    // Alguien en el centro del bosque (2-5, 14-17): la primera casa va al lado.
+    spawnUnit(world, RULES, { owner: 1, kind: 'aldeano', x: 4.5, y: 15.5 });
+    run(world, SECOND + 1);
+    const houses = world.buildings.filter((b) => b.kind === 'casa');
+    // En 4 x 4 con alguien en medio caben dos de 2 x 2; la tercera no cabe.
+    expect(houses).toHaveLength(2);
+    for (const h of houses) {
+      expect(h.owner).toBe(2);
+      expect(h.built).toBe(true);
+      expect(h.x).toBeGreaterThanOrEqual(2);
+      expect(h.y).toBeGreaterThanOrEqual(14);
+      expect(h.x + 2).toBeLessThanOrEqual(6);
+      expect(h.y + 2).toBeLessThanOrEqual(18);
+      const covers = h.x <= 4 && 4 < h.x + 2 && h.y <= 15 && 15 < h.y + 2;
+      expect(covers).toBe(false);
+    }
+  });
+
   it('al morir una unidad y con condiciones', () => {
     const world = newWorld(
       [

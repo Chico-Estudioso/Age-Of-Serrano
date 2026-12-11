@@ -154,6 +154,8 @@ Los que saltan "al pasar a cumplirse algo" (`enterRegion`, `resource`, `variable
 | `cinematic` | Pone una cinemática del mapa (la partida se para mientras dura) | `cinematic` |
 | `music` | Cambia la música (la del juego, ninguna o una pista con su volumen, como el campo `music` del mapa) pasando de una a otra en `fade` segundos. Se guarda en la partida: al cargar, suena la que sonaba | `music`, `fade` (de 0 a 30; `2` si no se pone) |
 | `changeOwner` | Cambia de bando: las unidades del jugador (de un tipo y de una región, o todas) pasan a otro, con las mascotas de los héroes que se pasan; dejan lo que hacían. Con `buildings`, también sus edificios, que devuelven a su dueño de antes lo que tenían en la cola. No se puede pasar a la naturaleza (0), pero sí pasar sus animales a un jugador | `player`, `kind` (opcional), `region` (opcional), `to`, `buildings` (`false` si no se pone) |
+| `terrain` | Cambia el terreno de la región: sus casillas de `from` (o todas, si no se pone) pasan a ser de `terrain` (la letra del terreno). Quien se queda sin suelo cae y muere (las unidades de tierra en agua profunda, lava o roca; los barcos en tierra), y cuenta para "al morir una unidad" en el tick siguiente. Para que caiga un puente: `from` `b`, `terrain` `p` | `region`, `terrain`, `from` (opcional) |
+| `building` | Pone un edificio acabado del jugador en la región, lo más cerca de su centro que quepa sin pisar a nadie (si no cabe, nada). Para lo que aparece a mitad de partida: las puertas malditas, una torre enemiga… | `player`, `kind`, `region` |
 
 Al cargar el mapa se comprueba lo que nombran los triggers (regiones, jugadores, tipos, recursos, variables declaradas, objetivos y otros triggers) y que todo objetivo escondido lo enseñe algún trigger.
 
@@ -292,8 +294,9 @@ Campañas del juego: `durotan` (la de la historia, que se va llenando misión a 
 | `c` | Ceniza | sí | no | sí | escoria y alguna brasa |
 | `l` | Lava | no | no | no | costra; brilla y late |
 | `v` | Agua hirviendo | no | no | no | burbujas; ondula como el agua |
+| `b` | Puente | sí | no | no | tablas atravesadas y, en los lados sin puente, barandilla |
 
-Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con una entrada nueva con su letra. `detail` (opcional: `matas`, `piedras`, `grietas`, `olas`, `brasas`, `costra` o `burbujas`) son los detalles que se dibujan en algunas de sus casillas; solo se ven, no cambian nada de la partida. `liquid` (opcional: `hirviendo` o `lava`) lo dibuja como un líquido aunque no se navegue: el agua hirviendo, como el agua (con espuma en la orilla, sin peces); la lava, brillando y latiendo, sin espuma. La ceniza, la lava y el agua hirviendo son los terrenos de Surtur: el agua hirviendo no se navega, porque deshace los barcos.
+Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con una entrada nueva con su letra. `detail` (opcional: `matas`, `piedras`, `grietas`, `olas`, `brasas`, `costra`, `burbujas` o `tablas`) son los detalles que se dibujan en algunas de sus casillas; solo se ven, no cambian nada de la partida. `liquid` (opcional: `hirviendo` o `lava`) lo dibuja como un líquido aunque no se navegue: el agua hirviendo, como el agua (con espuma en la orilla, sin peces); la lava, brillando y latiendo, sin espuma. La ceniza, la lava y el agua hirviendo son los terrenos de Surtur: el agua hirviendo no se navega, porque deshace los barcos. El **puente** es un tablero plano a la altura del agua (sus esquinas, como las del agua, a la altura 0): se cruza a pie, no se construye encima y los barcos no pasan por debajo. Las tablas van atravesadas al puente, que va hacia donde hay más casillas de puente seguidas. Para que caiga, la acción `terrain` lo cambia por agua profunda.
 
 ## Edificios y recursos
 
@@ -305,6 +308,7 @@ Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con 
 | `granero` | Granero | 2 x 2 | se deja comida |
 | `granja` | Granja | 2 x 2 | comida sin fin para un aldeano; se pisa |
 | `muelle` | Muelle (en el agua, junto a la orilla) | 2 x 2 | entrena barcos pesqueros; solo los barcos dejan comida en él |
+| `puertas-malditas` | Puertas malditas de los Querberos: no se construyen ni se pueden atacar; se ponen en el mapa o con la acción `building` | 3 x 3 | nada |
 | `arbol` | Árbol | 1 x 1 | 100 de madera |
 | `arbol-seco` | Árbol seco (el de Surtur) | 1 x 1 | 100 de madera |
 | `mina-oro` | Mina de oro | 2 x 2 | 1500 de oro |

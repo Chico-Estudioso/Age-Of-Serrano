@@ -81,6 +81,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'pistolero',
       'portaplagas',
       'puerta',
+      'puertas-malditas',
       'punta-asteroidal',
       'rolca',
       'sangriento',

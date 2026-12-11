@@ -82,6 +82,7 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Cabra | `cabra` | andar y reposo |
 | Barco pesquero | `barco-pesquero` | andar, reposo y trabajar (la pértiga con la red) |
 | Muelle | `muelle` | quieto (un edificio low poly) |
+| Puertas malditas | `puertas-malditas` | quieto (un edificio low poly) |
 | Banco de peces | `pez` | quieto |
 | Árbol | `arbol` | quieto (sin huesos) |
 | Árbol seco | `arbol-seco` | quieto (sin huesos) |

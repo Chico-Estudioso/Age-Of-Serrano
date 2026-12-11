@@ -7,7 +7,10 @@
     "population": 15,
     "dropSite": ["oro", "madera", "comida"],
     "key": "V",
-    "cost": { "madera": 300, "oro": 200 },
+    "cost": {
+      "madera": 300,
+      "oro": 200
+    },
     "buildTime": 90,
     "age": "nueva-era",
     "settlement": true,
@@ -216,6 +219,14 @@
       "perforacion": 0.9,
       "aplastamiento": 0.2
     },
+    "classes": ["edificio"]
+  },
+  {
+    "id": "puertas-malditas",
+    "name": "Puertas malditas",
+    "size": [3, 3],
+    "sight": 6,
+    "sprite": "puertas-malditas",
     "classes": ["edificio"]
   }
 ]

@@ -13,6 +13,7 @@ Para todos los mapas:
 
 - El jugador 1 es siempre quien juega.
 - Las regiones llevan el nombre que dice la ficha (Cárcel, Mirador 1, Presos…).
+- El **Puente** es un terreno (tecla 0): plano, a la altura del agua. En el M03 se rompe con el trigger **Cambiar el terreno** (Puente → Agua profunda), y las **puertas malditas** son un edificio (Catálogo → Edificios) que se pone en el mapa o aparece con **Poner un edificio**.
 - Surtur (M04 a M09) es volcánica: **Ceniza** (tecla 7), **Lava** (8), **Agua hirviendo** (9), **Roca** para los riscos y el **árbol seco** (Catálogo → Recursos). La lava y el agua hirviendo no se cruzan, ni a pie ni en barco.
 - En Surtur la comida y la madera escasean pero no faltan: lo justo para cumplir el objetivo, cerca de la base o a la vista. El oro sí abunda.
 
@@ -22,7 +23,7 @@ Para todos los mapas:
 |---|---|---|---|---|
 | M01 Granjas de Gonzard | P1 | Campaña del juego (`durotan/lecciones-en-la-granja`) | Hecho | |
 | M02 La aldea tomada | P2 | Campaña del juego (`durotan/la-aldea-tomada`) | Hecho | El señor feudal: personaje propio (de momento hace de él un lancero amarillo) |
-| M03 El Puente del Cachorrillo | 1 | | Sin empezar | El puente (que se rompa con un trigger) y las puertas malditas |
+| M03 El Puente del Cachorrillo | 1 | | Sin empezar | |
 | M04 Costa de Surtur | 2 | El hermano del autor | En curso | |
 | M05 La aldea de ceniza | 3 | El hermano del autor | En curso | |
 | M06 El bosque que cierra el paso | 4 | | Sin empezar | |
