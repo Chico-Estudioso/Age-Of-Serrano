@@ -56,6 +56,8 @@ const ACTION_TYPES: readonly [ActionType, string][] = [
   ['changeOwner', 'Cambiar de bando'],
   ['terrain', 'Cambiar el terreno'],
   ['building', 'Poner un edificio'],
+  ['burn', 'Quemar el bosque'],
+  ['resources', 'Dar o quitar recursos'],
   ['victory', 'Gana quien juega'],
   ['defeat', 'Pierde quien juega'],
 ];
@@ -634,6 +636,29 @@ function actionParams(
       );
       form.choice(parent, 'En', l.regions, a.region, `${key}-region`, (v) =>
         set({ ...a, region: v }),
+      );
+      return;
+    case 'burn':
+      form.choice(parent, 'En', l.regions, a.region, `${key}-region`, (v) =>
+        set({ ...a, region: v }),
+      );
+      return;
+    case 'resources':
+      form.choice(parent, 'A', l.players, String(a.player), `${key}-jugador`, (v) =>
+        set({ ...a, player: Number(v) }),
+      );
+      form.choice(parent, 'Recurso', l.resources, a.resource, `${key}-recurso`, (v) =>
+        set({ ...a, resource: v }),
+      );
+      // Negativo: se lo quita (sin bajar de 0).
+      form.number(
+        parent,
+        'Cantidad (− quita)',
+        a.amount,
+        -100_000,
+        100_000,
+        `${key}-cantidad`,
+        (n) => set({ ...a, amount: n }),
       );
       return;
     case 'music':

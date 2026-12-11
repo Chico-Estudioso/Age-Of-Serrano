@@ -309,6 +309,56 @@ describe('triggers', () => {
     }
   });
 
+  it('quemar el bosque: se van los árboles de la región, y lo demás se queda', () => {
+    const rules: Rules = {
+      ...RULES,
+      nodes: {
+        arbol: { id: 'arbol', resource: 'madera', amount: 100, size: [1, 1] },
+        mina: { id: 'mina', resource: 'oro', amount: 800, size: [2, 2] },
+      },
+    };
+    const world = newWorld([
+      trigger('arde', { type: 'time', seconds: 1, repeat: false }, [
+        { type: 'burn', region: 'bosque' },
+      ]),
+    ]);
+    // El bosque es 2-5, 14-17: dos árboles y una mina dentro, y un árbol fuera.
+    world.nodes.push(
+      { id: world.nextId++, kind: 'arbol', x: 2, y: 14, amount: 100 },
+      { id: world.nextId++, kind: 'arbol', x: 5, y: 17, amount: 40 },
+      { id: world.nextId++, kind: 'mina', x: 3, y: 15, amount: 800 },
+      { id: world.nextId++, kind: 'arbol', x: 6, y: 14, amount: 100 },
+    );
+    const revision = world.obstacleRevision;
+    for (let t = 0; t < SECOND + 1; t++) step(world, rules);
+    expect(world.nodes.map((n) => [n.kind, n.x, n.y])).toEqual([
+      ['mina', 3, 15],
+      ['arbol', 6, 14],
+    ]);
+    // Los caminos se rehacen: donde estaban los árboles ya se pasa.
+    expect(world.obstacleRevision).toBeGreaterThan(revision);
+  });
+
+  it('dar y quitar recursos, sin bajar de 0', () => {
+    const world = newWorld([
+      trigger('premio', { type: 'time', seconds: 1, repeat: false }, [
+        { type: 'resources', player: 1, resource: 'oro', amount: 300 },
+        { type: 'resources', player: 2, resource: 'madera', amount: 50 },
+      ]),
+      trigger('pago', { type: 'time', seconds: 2, repeat: false }, [
+        { type: 'resources', player: 1, resource: 'oro', amount: -120 },
+        { type: 'resources', player: 2, resource: 'madera', amount: -500 },
+      ]),
+    ]);
+    const gold = (id: number) => world.players.find((p) => p.id === id)!.resources;
+    run(world, SECOND + 1);
+    expect(gold(1).oro).toBe(300);
+    expect(gold(2).madera).toBe(50);
+    run(world, SECOND);
+    expect(gold(1).oro).toBe(180);
+    expect(gold(2).madera).toBe(0);
+  });
+
   it('al morir una unidad y con condiciones', () => {
     const world = newWorld(
       [

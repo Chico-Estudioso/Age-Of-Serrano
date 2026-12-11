@@ -166,6 +166,10 @@ export function newAction(doc: MapFile, type: ActionType): MapAction | null {
       return d.region === null ? null : { type, region: d.region, terrain: 'p', from: null };
     case 'building':
       return d.region === null ? null : { type, player: d.rival, kind: 'casa', region: d.region };
+    case 'burn':
+      return d.region === null ? null : { type, region: d.region };
+    case 'resources':
+      return { type, player: d.self, resource: d.resource, amount: 100 };
   }
 }
 
@@ -267,6 +271,12 @@ function actionWords(doc: MapFile, a: MapAction, catalog: Catalog): string {
       return `en ${regionName(doc, a.region)}, ${a.from === null ? 'todo' : terrainName(catalog, a.from)} pasa a ${terrainName(catalog, a.terrain)}`;
     case 'building':
       return `pon ${kindWords(catalog, a.kind, '')} de ${playerName(doc, a.player)} en ${regionName(doc, a.region)}`;
+    case 'burn':
+      return `quema el bosque de ${regionName(doc, a.region)}`;
+    case 'resources':
+      return a.amount >= 0
+        ? `da ${a.amount} de ${resourceName(catalog, a.resource)} a ${playerName(doc, a.player)}`
+        : `quita ${-a.amount} de ${resourceName(catalog, a.resource)} a ${playerName(doc, a.player)}`;
   }
 }
 

@@ -228,5 +228,13 @@
     "sight": 6,
     "sprite": "puertas-malditas",
     "classes": ["edificio"]
+  },
+  {
+    "id": "gran-lanzallamas",
+    "name": "Gran lanzallamas",
+    "size": [3, 3],
+    "sight": 5,
+    "sprite": "gran-lanzallamas",
+    "classes": ["edificio"]
   }
 ]

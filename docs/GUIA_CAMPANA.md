@@ -147,6 +147,7 @@ Para el principio de la campaña (enseñar a jugar) o para misiones tranquilas e
 - **Objetivos:** **Reunir un recurso** (500 de oro), **Construir** (un cuartel, tres casas), y uno secundario.
 - **Triggers:** un **Diálogo** al acabar cada edificio importante (Cuando **Al acabar un edificio**) que explique para qué sirve.
 - **Para variarla:** con un ataque pequeño a mitad (Cuando **Al llegar a un tiempo** → Crear y Mandar unidades) para que no sea solo recoger.
+- **Reunir para hacer algo de la historia** (así va el gran lanzallamas del M06): dos objetivos **Reunir un recurso** (600 de oro, 400 de madera) y un trigger que mire las dos cosas cada segundo (como en el tutorial por pasos). Al tenerlas, **Dar o quitar recursos** con −600 y −400 (lo paga), **Poner un edificio** (el gran lanzallamas) y lo que pasa (**Quemar el bosque** de una región, con **Cambiar el terreno** a ceniza para que quede quemado). El objetivo siguiente se enseña en ese mismo trigger, para no ganar antes de tiempo.
 
 **Tutorial por pasos** (así va «Lecciones en la granja», la P1): cada objetivo aparece al cumplir el anterior, con un **Diálogo** que explica el paso. Todos los objetivos menos el primero van **escondidos**, y una variable `paso` dice por dónde va.
 
