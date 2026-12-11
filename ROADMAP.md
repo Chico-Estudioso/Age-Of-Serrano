@@ -195,6 +195,7 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 
 - [x] Campañas en el panel: **Nueva campaña**, **Añadir** mapas guardados (también desde Niveles), **↑**/**↓**, **Escena** y **Aldea al ganarla**, quitar, renombrar, **▶ Jugar** desde cualquier paso y volver al panel, el audio de cada paso (voces grabadas, músicas, ilustraciones) con **Grabar sus voces**, y **Copiar a mis campañas** las del juego para cambiarlas
 - [x] Prólogo en el juego: la campaña **Durotan** con M01 «Lecciones en la granja» (P1, tutorial por pasos: cada objetivo aparece al cumplir el anterior, con un diálogo que lo explica) y M02 «La aldea tomada» (P2, que deja la escaramuza); nuevo objetivo **Tener tropas**; los mapas los sacan scripts de `tools/campaign-maps/`
+- [x] Voces de la campaña mientras crece: cada línea de los mapas de Durotan trae su nombre de voz fijo, y en el panel **Poner al día mi copia** trae lo nuevo del juego a tu copia sin repetir mapas ni perder las voces grabadas
 - [ ] Acto 1: M03 «El Puente del Cachorrillo» (con el puente que se rompe y las puertas malditas), M06 a M09 (con quemar el bosque); M04 y M05 se meten desde el panel cuando estén
 - [ ] Acto 2: M10 a M20 y la escena del salto de años
 

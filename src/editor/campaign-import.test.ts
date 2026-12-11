@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { readMap } from '../data/map-format';
 import { MemoryMediaStore } from '../game/media-store';
 import { assembleCampaign, type CampaignDraft } from './campaign-doc';
-import { saveCampaignPackage } from './campaign-import';
+import { refreshCampaignPackage, saveCampaignPackage } from './campaign-import';
 import { blankMap } from './map-doc';
 import { MemoryMapStore } from './map-store';
 
@@ -34,6 +35,79 @@ describe('importar una campaña', () => {
     expect(saved.withoutMedia).toBe(false);
     expect((await maps.list()).map((m) => m.name).sort()).toEqual(['Dos', 'Tres', 'Uno']);
     expect(await media.list()).toEqual(['voces/uno-01.m4a']);
+  });
+
+  it('se pone al día con la versión nueva: mismos mapas, los nuevos en su sitio y las voces de antes', async () => {
+    const maps = new MemoryMapStore();
+    let n = 0;
+    const deps = { maps, media: null, now: () => 1000 + n++, random: () => n / 100 };
+    // La primera versión: dos misiones, y la primera línea de "Uno" ya grabada.
+    const first = await saveCampaignPackage(
+      {
+        campaign: { name: 'La saga', nodes: [{ map: 'uno' }, { map: 'dos' }] },
+        maps: { uno: map('Uno'), dos: map('Dos') },
+        media: [],
+      },
+      { ...deps, drafts: [] },
+    );
+    const [uno, dos] = first.draft.missions as [string, string];
+    const voiced = {
+      ...map('Uno'),
+      dialogs: [
+        {
+          id: 'hola',
+          name: 'Hola',
+          lines: [
+            { character: 'narrador', text: 'Hola', audio: 'uno-hola-01' },
+            { character: 'narrador', text: 'Adiós', audio: null },
+          ],
+        },
+      ],
+    };
+    await maps.put(uno, readMap(voiced), 1);
+    // Añado yo un paso al final.
+    const mine = 'mapa-mio';
+    await maps.put(mine, map('Mío'), 2);
+    const drafts = first.drafts.map((d) => ({ ...d, missions: [...d.missions, mine] }));
+
+    // La nueva: "Uno" cambia (sin nombres de audio), sale "Medio" entre las dos y "Dos" es escena.
+    const fresh = await refreshCampaignPackage(
+      {
+        campaign: {
+          name: 'La saga',
+          description: 'Más larga',
+          nodes: [{ map: 'uno' }, { map: 'medio', aldea: true }, { type: 'escena', map: 'dos' }],
+        },
+        maps: {
+          uno: {
+            ...voiced,
+            description: 'Nueva',
+            dialogs: [
+              {
+                ...voiced.dialogs[0],
+                lines: voiced.dialogs[0]!.lines.map((l) => ({ ...l, audio: null })),
+              },
+            ],
+          },
+          medio: map('Medio'),
+          dos: map('Dos'),
+        },
+        media: [],
+      },
+      first.draft.id,
+      { ...deps, drafts },
+    );
+    expect(fresh).toMatchObject({ updated: 2, added: 1 });
+    const [a, medio, b, c] = fresh.draft.missions;
+    expect([a, b, c]).toEqual([uno, dos, mine]);
+    expect(fresh.draft.village).toEqual([medio]);
+    expect(fresh.draft.scenes).toEqual([dos]);
+    expect(fresh.draft.description).toBe('Más larga');
+    // Sin mapas repetidos, y la línea grabada sigue con su voz.
+    expect((await maps.list()).map((m) => m.name).sort()).toEqual(['Dos', 'Medio', 'Mío', 'Uno']);
+    const now = readMap(await maps.get(uno));
+    expect(now.description).toBe('Nueva');
+    expect(now.dialogs[0]!.lines.map((l) => l.audio)).toEqual(['uno-hola-01', null]);
   });
 
   it('se monta otra vez como campaña y dice si le falta un mapa', async () => {

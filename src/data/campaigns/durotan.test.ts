@@ -4,6 +4,7 @@ import { CATALOG, rulesFrom } from '../catalog';
 import { parseCampaign } from '../campaign-format';
 import { mapToWorldOptions, parseMap } from '../map-format';
 import { CAMPAIGNS } from '.';
+import { fillAudioNames, lineNumberIn, suggestedAudio } from '../../editor/dialog-doc';
 import { navGrid, zoneAt } from '../../sim/nav';
 import { SIM_TICKS_PER_SECOND } from '../../sim/constants';
 import { missionResult } from '../../sim/outcome';
@@ -24,6 +25,39 @@ describe('campaña de Durotan', () => {
       ['mision', 'lecciones-en-la-granja'],
       ['mision', 'la-aldea-tomada'],
     ]);
+  });
+
+  it('cada línea trae su nombre de voz fijo, el que sugiere el editor (lo grabado sigue enganchado)', () => {
+    const names = new Set<string>();
+    for (const [id, raw] of Object.entries(durotan.maps)) {
+      const map = parseMap(raw);
+      // Los que ya tienen nombre lo conservan: si están todos, no cambia nada.
+      expect(fillAudioNames(map), id).toEqual(map);
+      for (const d of map.dialogs) {
+        d.lines.forEach((line, k) => {
+          expect(line.audio, `${id} ${d.id} ${k}`).toBe(suggestedAudio(map, d.id, k));
+          names.add(line.audio!);
+        });
+      }
+      for (const c of map.cinematics) {
+        c.events.forEach((e, k) => {
+          if (e.type !== 'line') return;
+          expect(e.audio, `${id} ${c.id} ${k}`).toBe(suggestedAudio(map, c.id, lineNumberIn(c, k)));
+          names.add(e.audio!);
+        });
+      }
+    }
+    // Ninguna se pisa con otra.
+    const lines = Object.values(durotan.maps)
+      .map((raw) => parseMap(raw))
+      .reduce(
+        (n, m) =>
+          n +
+          m.dialogs.reduce((a, d) => a + d.lines.length, 0) +
+          m.cinematics.reduce((a, c) => a + c.events.filter((e) => e.type === 'line').length, 0),
+        0,
+      );
+    expect(names.size).toBe(lines);
   });
 
   describe('Lecciones en la granja (M01, misión P1)', () => {

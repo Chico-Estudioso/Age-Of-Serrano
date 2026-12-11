@@ -251,7 +251,7 @@ Al importarlo, el editor guarda las voces y los retratos en el navegador (Indexe
 
 Una campaña es una lista de misiones en orden: cada una se abre al ganar la anterior. Su guion va en un JSON aparte (`campana.json`) que nombra sus mapas por id; los mapas son mapas normales (de este formato) y solo se juegan dentro de su campaña, no en la escaramuza. Las del juego están en `src/data/campaigns/<id>/`, una carpeta por campaña con su `campana.json` y un `<id del mapa>.json` por misión: el juego toma todas las carpetas que haya (en orden de nombre). Una exportada del editor se mete con `node tools/campaigns/install.ts` (`docs/EDITOR.md`, "Meter una campaña en el juego").
 
-Campañas del juego: `durotan` (la de la historia, que se va llenando misión a misión; el estado de cada mapa, en `docs/MAPAS.md`) y `ejemplo` (tres misiones cortas que usan los tests). Los mapas de Durotan los sacan scripts de `tools/campaign-maps/` (uno por mapa, sobre el kit de `sketch.ts`): `node tools/campaign-maps/<mapa>.ts` vuelve a escribir su JSON.
+Campañas del juego: `durotan` (la de la historia, que se va llenando misión a misión; el estado de cada mapa, en `docs/MAPAS.md`) y `ejemplo` (tres misiones cortas que usan los tests). Los mapas de Durotan los sacan scripts de `tools/campaign-maps/` (uno por mapa, sobre el kit de `sketch.ts`): `node tools/campaign-maps/<mapa>.ts` vuelve a escribir su JSON, con el nombre de voz fijo de cada línea (`<mapa>-<diálogo>-<número>`, el que sugiere el editor) para que lo grabado en el panel siga enganchado aunque el mapa cambie.
 
 ```json
 {
