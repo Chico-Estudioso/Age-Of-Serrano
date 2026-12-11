@@ -1,0 +1,320 @@
+/**
+ * Un lienzo para dibujar los borradores de los mapas de la campaña
+ * (docs/MAPAS.md): terreno, alturas, edificios, recursos y unidades, sin pisar
+ * nada. Cada mapa es un script en esta carpeta que escribe su JSON en
+ * `src/data/campaigns/<campaña>/`; `npm test` lo valida como el juego. El
+ * borrador es determinista (el azar sale de una semilla). Si después se cambia
+ * el mapa en el editor, manda el JSON: el script ya no se vuelve a pasar.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = join(import.meta.dirname, '../..');
+
+/** Casillas que ocupa cada edificio y cada nodo, de los datos del juego. */
+export function gameSizes(): Record<string, readonly [number, number]> {
+  const sizes: Record<string, readonly [number, number]> = {};
+  for (const file of ['buildings.json', 'nodes.json']) {
+    const list = JSON.parse(readFileSync(join(ROOT, 'src/data', file), 'utf8')) as {
+      id: string;
+      size: [number, number];
+    }[];
+    for (const item of list) sizes[item.id] = item.size;
+  }
+  return sizes;
+}
+
+/** Un punto del mapa (en casillas). */
+export type Point = readonly [number, number];
+/** Un rectángulo de casillas, con sus bordes: x0, y0, x1, y1. */
+export type Rect = readonly [number, number, number, number];
+
+/** Terrenos en los que se construye y por los que se anda (docs/MAP_FORMAT.md). */
+export const BUILDABLE = 'htac';
+export const WALKABLE = 'htasc';
+
+/** Azar con semilla (mulberry32): el mismo borrador cada vez. */
+export function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Distancia de un punto a una línea quebrada. */
+export function distanceToPath(x: number, y: number, points: readonly Point[]): number {
+  let best = Infinity;
+  for (let k = 0; k + 1 < points.length; k++) {
+    const [x0, y0] = points[k]!;
+    const [x1, y1] = points[k + 1]!;
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = dx * dx + dy * dy;
+    const t = len === 0 ? 0 : Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / len));
+    best = Math.min(best, Math.hypot(x - (x0 + t * dx), y - (y0 + t * dy)));
+  }
+  return best;
+}
+
+export interface Placed {
+  owner?: number;
+  kind: string;
+  x: number;
+  y: number;
+  amount?: number;
+}
+
+export class Sketch {
+  readonly width: number;
+  readonly height: number;
+  readonly terrain: string[][];
+  private readonly occupied: (string | null)[][];
+  readonly units: Placed[] = [];
+  readonly buildings: Placed[] = [];
+  readonly nodes: Placed[] = [];
+  readonly random: () => number;
+  private readonly sizes = gameSizes();
+
+  constructor(width: number, height: number, base: string, seed: number) {
+    this.width = width;
+    this.height = height;
+    this.terrain = Array.from({ length: height }, () => Array<string>(width).fill(base));
+    this.occupied = Array.from({ length: height }, () => Array<string | null>(width).fill(null));
+    this.random = seeded(seed);
+  }
+
+  inside(x: number, y: number): boolean {
+    return x >= 0 && y >= 0 && x < this.width && y < this.height;
+  }
+
+  at(x: number, y: number): string {
+    return this.terrain[y]?.[x] ?? '';
+  }
+
+  /** Pinta una casilla (si está dentro y, con `over`, solo encima de esos terrenos). */
+  set(x: number, y: number, char: string, over?: string): void {
+    if (!this.inside(x, y) || this.occupied[y]![x] !== null) return;
+    if (over !== undefined && !over.includes(this.at(x, y))) return;
+    this.terrain[y]![x] = char;
+  }
+
+  /** Pinta cada casilla con lo que diga `pick` (null: la deja). */
+  paint(pick: (x: number, y: number, now: string) => string | null): void {
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const char = pick(x, y, this.at(x, y));
+        if (char !== null) this.set(x, y, char);
+      }
+    }
+  }
+
+  rect([x0, y0, x1, y1]: Rect, char: string, over?: string): void {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, char, over);
+  }
+
+  /** Una elipse rellena (centro y radios en casillas). */
+  ellipse(cx: number, cy: number, rx: number, ry: number, char: string, over?: string): void {
+    this.paint((x, y, now) =>
+      ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1 &&
+      (over === undefined || over.includes(now))
+        ? char
+        : null,
+    );
+  }
+
+  /**
+   * Una franja a lo largo de una línea quebrada: un río (agua profunda en el
+   * centro y somera en las orillas) o un camino (un solo terreno). Cada capa es
+   * [ancho desde el centro, terreno, sobre qué terrenos]; de dentro afuera.
+   */
+  band(points: readonly Point[], layers: readonly [number, string, string?][]): void {
+    this.paint((x, y, now) => {
+      const d = distanceToPath(x + 0.5, y + 0.5, points);
+      for (const [width, char, over] of layers) {
+        if (d <= width) return over === undefined || over.includes(now) ? char : null;
+      }
+      return null;
+    });
+  }
+
+  /** ¿Están libres esas casillas y son de esos terrenos? */
+  free(x: number, y: number, w: number, h: number, kinds: string): boolean {
+    for (let j = y; j < y + h; j++) {
+      for (let i = x; i < x + w; i++) {
+        if (!this.inside(i, j) || this.occupied[j]![i] !== null || !kinds.includes(this.at(i, j)))
+          return false;
+      }
+    }
+    return true;
+  }
+
+  private size(kind: string): readonly [number, number] {
+    const size = this.sizes[kind];
+    if (!size) throw new Error(`No existe "${kind}"`);
+    return size;
+  }
+
+  private take(x: number, y: number, w: number, h: number, kind: string): void {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.occupied[j]![i] = kind;
+  }
+
+  /** Un edificio; si no cabe, para con un error (el borrador está mal). */
+  building(owner: number, kind: string, x: number, y: number): void {
+    const [w, h] = this.size(kind);
+    if (!this.free(x, y, w, h, BUILDABLE)) throw new Error(`No cabe ${kind} en ${x},${y}`);
+    this.take(x, y, w, h, kind);
+    this.buildings.push({ owner, kind, x, y });
+  }
+
+  /** Un recurso; con `strict: false`, si no cabe se deja (para los bosques). */
+  node(kind: string, x: number, y: number, options: { amount?: number; strict?: boolean } = {}) {
+    const [w, h] = this.size(kind);
+    const on = kind === 'pez' ? 'sp' : WALKABLE;
+    if (!this.free(x, y, w, h, on)) {
+      if (options.strict === false) return false;
+      throw new Error(`No cabe ${kind} en ${x},${y}`);
+    }
+    this.take(x, y, w, h, kind);
+    this.nodes.push({ kind, x, y, ...(options.amount ? { amount: options.amount } : {}) });
+    return true;
+  }
+
+  /** Una unidad, en una casilla libre por la que se anda. */
+  unit(owner: number, kind: string, x: number, y: number): void {
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    if (!this.inside(i, j) || this.occupied[j]![i] !== null || !WALKABLE.includes(this.at(i, j)))
+      throw new Error(`No cabe la unidad ${kind} en ${x},${y}`);
+    this.units.push({ owner, kind, x, y });
+  }
+
+  /** Varias unidades iguales en fila, empezando en (x, y), de `step` en `step`. */
+  row(owner: number, kind: string, x: number, y: number, n: number, step: Point = [1, 0]): void {
+    for (let k = 0; k < n; k++) this.unit(owner, kind, x + k * step[0], y + k * step[1]);
+  }
+
+  /** Un bosque: árboles al azar dentro de una elipse, más espesos en el centro. */
+  forest(
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    density: number,
+    options: { keep?: readonly Rect[]; on?: string; kind?: string } = {},
+  ): void {
+    const on = options.on ?? 'h';
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+      for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+        if (!this.inside(x, y) || !on.includes(this.at(x, y))) continue;
+        const d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2;
+        if (d > 1) continue;
+        if (options.keep?.some(([x0, y0, x1, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1))
+          continue;
+        if (this.random() < density * (1.15 - d * 0.5)) {
+          this.node(options.kind ?? 'arbol', x, y, { strict: false });
+        }
+      }
+    }
+  }
+
+  /** Un cercado de muralla (el borde del rectángulo) con puertas en esas casillas. */
+  wall(owner: number, [x0, y0, x1, y1]: Rect, gates: readonly Point[]): void {
+    const gate = (x: number, y: number) => gates.some(([gx, gy]) => gx === x && gy === y);
+    for (let x = x0; x <= x1; x++) {
+      for (const y of [y0, y1]) this.building(owner, gate(x, y) ? 'puerta' : 'muralla', x, y);
+    }
+    for (let y = y0 + 1; y < y1; y++) {
+      for (const x of [x0, x1]) this.building(owner, gate(x, y) ? 'puerta' : 'muralla', x, y);
+    }
+  }
+
+  /**
+   * Las alturas de las esquinas ((ancho + 1) x (alto + 1)) con lo que diga
+   * `level`; las esquinas que tocan agua bajan a 0. Comprueba que entre
+   * esquinas vecinas no se sube más de un nivel (como pide el juego).
+   */
+  heights(level: (x: number, y: number) => number): string[] {
+    const water = (x: number, y: number) => 'spv'.includes(this.at(x, y));
+    const rows: number[][] = [];
+    for (let y = 0; y <= this.height; y++) {
+      const row: number[] = [];
+      for (let x = 0; x <= this.width; x++) {
+        const wet = [
+          [x - 1, y - 1],
+          [x, y - 1],
+          [x - 1, y],
+          [x, y],
+        ].some(([i, j]) => this.inside(i!, j!) && water(i!, j!));
+        row.push(wet ? 0 : Math.max(0, Math.min(9, Math.round(level(x, y)))));
+      }
+      rows.push(row);
+    }
+    // Suaviza: ninguna esquina más de un nivel por encima de una vecina.
+    for (let pass = 0; pass < 10; pass++) {
+      for (let y = 0; y <= this.height; y++) {
+        for (let x = 0; x <= this.width; x++) {
+          const near = [rows[y - 1]?.[x], rows[y + 1]?.[x], rows[y]?.[x - 1], rows[y]?.[x + 1]];
+          const low = Math.min(...near.filter((v): v is number => v !== undefined));
+          if (rows[y]![x]! > low + 1) rows[y]![x] = low + 1;
+        }
+      }
+    }
+    return rows.map((row) => row.join(''));
+  }
+
+  /** El mapa en su formato (lo que no es terreno ni piezas lo pone quien llama). */
+  map(meta: Record<string, unknown> & { heights: string[] }): Record<string, unknown> {
+    const { heights, ...rest } = meta;
+    return {
+      format: 'age-of-serrano/mapa',
+      version: 9,
+      name: rest.name,
+      description: rest.description ?? '',
+      author: rest.author ?? 'Age of Serrano',
+      width: this.width,
+      height: this.height,
+      terrain: this.terrain.map((row) => row.join('')),
+      heights,
+      fog: rest.fog ?? true,
+      players: rest.players,
+      units: this.units,
+      buildings: this.buildings,
+      nodes: this.nodes,
+      regions: rest.regions ?? [],
+      objectives: rest.objectives ?? [],
+      defeat: rest.defeat ?? [],
+      variables: rest.variables ?? {},
+      triggers: rest.triggers ?? [],
+      characters: rest.characters ?? [],
+      dialogs: rest.dialogs ?? [],
+      cinematics: rest.cinematics ?? [],
+      ...(rest.music ? { music: rest.music } : {}),
+    };
+  }
+}
+
+/** Escribe el mapa con una línea por unidad, edificio y nodo (se lee y se compara mejor). */
+export function writeMap(file: string, map: Record<string, unknown>): void {
+  const text = JSON.stringify(map, null, 2).replace(
+    /\{\s+("(?:owner|kind)"[^{}]*?)\s+\}/g,
+    (_, body: string) => `{ ${body.replace(/\s*\n\s*/g, ' ')} }`,
+  );
+  writeFileSync(join(ROOT, file), `${text}\n`);
+  const count = (key: string) => (map[key] as unknown[]).length;
+  console.log(
+    `${file}: ${String(map.width)} x ${String(map.height)}, ${count('units')} unidades, ${count('buildings')} edificios, ${count('nodes')} recursos`,
+  );
+}
+
+/** Un diálogo: id, nombre y líneas [quién, qué dice]. */
+export function dialog(
+  id: string,
+  name: string,
+  ...lines: readonly (readonly [string, string])[]
+): Record<string, unknown> {
+  return { id, name, lines: lines.map(([character, text]) => ({ character, text })) };
+}

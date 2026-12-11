@@ -291,6 +291,11 @@ describe('misiones (formato de mapa v2)', () => {
     ],
     ['construir algo que no existe', objective({ type: 'build', kind: 'torre' }), /"torre"/],
     [
+      'entrenar una tropa que no existe',
+      objective({ type: 'units', kind: 'dragon', count: 2 }),
+      /unidad desconocida "dragon"/,
+    ],
+    [
       'reunir un recurso que no existe',
       objective({ type: 'gather', resource: 'plata', amount: 5 }),
       /"plata"/,
