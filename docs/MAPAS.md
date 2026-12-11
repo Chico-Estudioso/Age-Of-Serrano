@@ -29,7 +29,7 @@ Para todos los mapas:
 | M05 La aldea de ceniza | 3 | El hermano del autor | En curso | |
 | M06 El bosque que cierra el paso | 4 | Campaña del juego (`durotan/el-gran-lanzallamas`) | Hecho | |
 | M07 Los miradores del volcán | 5 | Campaña del juego (`durotan/los-miradores-del-volcan`) | Hecho | |
-| M08 La mina aislada | 6 | | Sin empezar | |
+| M08 La mina aislada | 6 | Campaña del juego (`durotan/la-mina-aislada`) | Hecho | |
 | M09 Las minas de Surtur | 7 | | Sin empezar | |
 | M10 Loma del Yacimiento | 8 | | Sin empezar | Los cristales del Yacimiento (adorno) |
 | M11 La linde del Khan | 9 | | Sin empezar | |
@@ -111,6 +111,12 @@ Los tamaños van en casillas (ancho × alto).
 - Caminos estrechos para subir.
 - La región **Presos** dentro, donde están los mineros presos.
 - Sin base para ti: solo Durotan y sus soldados.
+- **Hecho**, con la misión entera, en la campaña Durotan (`src/data/campaigns/durotan/la-mina-aislada.json`, sale de `tools/campaign-maps/la-mina-aislada.ts`), detrás del M07.
+- La meseta, en el norte, rodeada de riscos de roca y charcas de lava; se sube por dos caminos estrechos, uno desde el sur (donde empieza Durotan con 12 soldados) y otro que rodea por el este. Cada uno acaba en una puerta de la muralla con un blodpum y dos querberos detrás, y en los caminos hay guardias en lo más estrecho.
+- Dentro, la mina tiene su propio patio amurallado con otra puerta y un blodpum; allí está el **capataz** (un portaplagas) con su guardia. El corral de los presos (región **Presos**), en la esquina del noroeste, tiene su puerta y dos guardias.
+- Objetivos: romper una de las dos puertas (la variable `brecha`) y acabar con el capataz. Al caer la primera llegan refuerzos de Gonzard abajo (4 soldados y 2 arqueros) y, por el camino del este, querberos de la fortaleza de VINAGRE; al minuto y cuarto suben más por el camino del sur, por detrás. Liberar a los presos es secundario: al romper la puerta del corral salen 5 mineros tuyos y la casa del corral pasa a ser tuya. Se pierde si cae Durotan.
+- Al este, al otro lado de la lava (no se llega), se ve de lejos la fortaleza de VINAGRE con sus dos minas, la puerta pequeña de poniente y el arroyo, como en el final del M07. La cinemática del final los enseña y lleva al M09.
+- La dificultad se ajustó simulando la partida con un jugador sencillo que pega al enemigo más cercano: por el sur se gana en unos 2 minutos y medio con 4 soldados vivos y Durotan muy tocado; liberando a los presos o yendo por el este se llega con más tropa.
 
 **M09 Las minas de Surtur** (misión 7, asedio con base). 160 × 160. Volcánico, grande.
 - Dos minas fortificadas, separadas, cada una con murallas, puertas y su base querbera.

@@ -95,6 +95,7 @@ Un grupo pequeño, sin centro urbano ni aldeanos, que avanza por el mapa.
 - **Derrota:** **Perder un tipo**, el héroe principal.
 - **Objetivo:** **Llegar a una región** con el héroe ("La cueva del brujo").
 - **Triggers:** emboscadas por el camino (Cuando **Al entrar en una región** tu héroe → **Crear unidades** enemigas cerca y **Mandar unidades** atacando) y refuerzos al llegar a sitios clave (Cuando **Al entrar en una región** → **Crear unidades** tuyas + **Diálogo**).
+- **Para variarla: entrar rompiendo una puerta** (así va la mina aislada, el M08). Una muralla con dos puertas, cada una con una región encima. Un trigger por puerta, Cuando **Al llegar a un tiempo**, cada 1 segundo, Si: **Cuántas unidades hay** del enemigo, de tipo puerta, en su región, = 0 → **Cambiar una variable** `brecha` a 1. Y uno más, Cuando **Al cumplirse una variable** `brecha` = 1, con lo que pasa al entrar (refuerzos, un contraataque, un diálogo): así salta una vez, caiga la que caiga. El objetivo, **Que una variable llegue a un valor** `brecha` ≥ 1.
 
 ### Escolta
 
@@ -113,6 +114,7 @@ Liberar a prisioneros que se unen al jugador.
 - **Trigger "Liberados"**: Cuando **Al entrar en una región** (tú, en Prisión) → Haz: **Crear unidades** (tuyas, en Prisión: los prisioneros), **Diálogo** (dan las gracias), **Enseñar un objetivo** (uno escondido: "Ahora, destruye la fortaleza").
 - Los prisioneros aparecen al llegar, y no antes: puestos desde el principio, los guardias los atacarían (no hay jugadores neutrales).
 - **Para variarla:** tres prisiones en distintos sitios (un trigger y un objetivo secundario por cada una), o prisioneros de una tropa que aún no puedes entrenar.
+- **Con una puerta:** encierra la prisión con murallas y una puerta del enemigo, y que el trigger sea Cuando **Al llegar a un tiempo**, cada 1 segundo, Si: **Cuántas unidades hay** (puerta, en Prisión) = 0. Con **Cambiar de bando** (con edificios) las casas de dentro pasan a ser tuyas.
 
 ### Traición
 
@@ -148,7 +150,7 @@ Para el principio de la campaña (enseñar a jugar) o para misiones tranquilas e
 - **Triggers:** un **Diálogo** al acabar cada edificio importante (Cuando **Al acabar un edificio**) que explique para qué sirve.
 - **Para variarla:** con un ataque pequeño a mitad (Cuando **Al llegar a un tiempo** → Crear y Mandar unidades) para que no sea solo recoger.
 - **Reunir para hacer algo de la historia** (así va el gran lanzallamas del M06): un objetivo **Construir** el edificio que sale (el gran lanzallamas), con el texto de lo que hay que reunir («Ten a la vez 600 de oro y 400 de madera…»), y un trigger Cuando **Al llegar a un tiempo**, cada 1 segundo, Si: **Recursos** de oro ≥ 600 **y** de madera ≥ 400. Haz: **Dar o quitar recursos** con −600 y −400 (lo paga), **Poner un edificio** y **Enseñar un objetivo** (el siguiente, escondido hasta ahora: así no se gana antes de tiempo). Mejor que dos objetivos **Reunir un recurso**: esos se apuntan cada uno por su lado y se quedan cumplidos aunque luego se gaste, y saldrían marcados sin que pase nada.
-- **Varias cinemáticas seguidas** (el montaje del lanzallamas y luego el bosque que arde): una variable `fase` y un trigger por paso, Cuando **Al cambiar una variable** `fase` = 1, = 2… Cada uno pone la `fase` siguiente y su cinemática. Ponlos en la lista **antes** del que los empieza: así cada uno salta en el tick siguiente al anterior, que es cuando acaba su cinemática (la partida está parada mientras se ve). Lo que tiene que verse arder (**Quemar el bosque**) va en el mismo trigger que la cinemática que lo enseña: durante una cinemática se ve todo el mapa.
+- **Varias cinemáticas seguidas** (el montaje del lanzallamas y luego el bosque que arde): una variable `fase` y un trigger por paso, Cuando **Al cumplirse una variable** `fase` = 1, = 2… Cada uno pone la `fase` siguiente y su cinemática. Ponlos en la lista **antes** del que los empieza: así cada uno salta en el tick siguiente al anterior, que es cuando acaba su cinemática (la partida está parada mientras se ve). Lo que tiene que verse arder (**Quemar el bosque**) va en el mismo trigger que la cinemática que lo enseña: durante una cinemática se ve todo el mapa.
 
 **Tutorial por pasos** (así va «Lecciones en la granja», la P1): cada objetivo aparece al cumplir el anterior, con un **Diálogo** que explica el paso. Todos los objetivos menos el primero van **escondidos**, y una variable `paso` dice por dónde va.
 
