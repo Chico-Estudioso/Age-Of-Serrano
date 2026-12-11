@@ -210,6 +210,14 @@ export function newObjective(
         count: 1,
       };
       break;
+    case 'units':
+      objective = {
+        ...base,
+        type,
+        kind: catalog.units['soldado'] ? 'soldado' : (Object.keys(catalog.units)[0] ?? ''),
+        count: 5,
+      };
+      break;
     case 'gather':
       objective = { ...base, type, resource: catalog.resources[0]?.id ?? '', amount: 500 };
       break;
@@ -269,6 +277,10 @@ export function objectiveText(doc: MapFile, o: MapObjective, catalog: Catalog = 
       return o.count > 1
         ? `Construye: ${kindName(catalog, o.kind)} (${o.count})`
         : `Construye: ${kindName(catalog, o.kind)}`;
+    case 'units':
+      return o.count > 1
+        ? `Entrena: ${kindName(catalog, o.kind)} (${o.count})`
+        : `Entrena: ${kindName(catalog, o.kind)}`;
     case 'gather': {
       const name = catalog.resources.find((r) => r.id === o.resource)?.name ?? o.resource;
       return `Reúne ${o.amount} de ${name.toLowerCase()}`;

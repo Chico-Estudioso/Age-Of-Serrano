@@ -33,6 +33,7 @@ export const OBJECTIVE_TYPES: readonly [ObjectiveType, string][] = [
   ['conquer', 'Derrotar a un jugador'],
   ['destroy', 'Destruir un tipo'],
   ['build', 'Construir'],
+  ['units', 'Tener tropas'],
   ['gather', 'Reunir un recurso'],
   ['reach', 'Llegar a una región'],
   ['survive', 'Resistir'],
@@ -474,6 +475,21 @@ export class MissionPanel {
           (v) => set({ ...o, kind: v }),
         );
         this.number(params, 'Cuántos', o.count, 1, 100, `${key}-cuantos`, (n) =>
+          set({ ...o, count: n }),
+        );
+        break;
+      case 'units':
+        this.choice(
+          params,
+          'Tropa',
+          Object.values(CATALOG.units)
+            .filter((u) => !u.animal)
+            .map((u): [string, string] => [u.id, u.name]),
+          o.kind,
+          `${key}-tropa`,
+          (v) => set({ ...o, kind: v }),
+        );
+        this.number(params, 'Cuántas', o.count, 1, 200, `${key}-cuantas`, (n) =>
           set({ ...o, count: n }),
         );
         break;

@@ -7,7 +7,9 @@ import { readZip } from '../src/editor/zip';
  * ordenador (localhost: el autor), con todo guardado en el navegador.
  */
 
-const ALDEA = readFileSync(new URL('../src/data/maps/aldea-tomada.json', import.meta.url));
+const ALDEA = readFileSync(
+  new URL('../src/data/campaigns/durotan/la-aldea-tomada.json', import.meta.url),
+);
 
 /** Medio segundo de pitido en WAV mono (una voz cualquiera para subir). */
 function beep(): Buffer {

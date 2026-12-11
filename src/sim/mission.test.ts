@@ -145,6 +145,37 @@ describe('misiones', () => {
     expect(outcomeFor(world, RULES, 1)).toBe('victoria');
   });
 
+  it('tener tropas: cuenta las unidades de ese tipo que tiene ahora', () => {
+    const world = newWorld({
+      ...base,
+      objectives: [
+        {
+          id: 'ejercito',
+          text: 'Entrena 3 soldados',
+          optional: false,
+          hidden: false,
+          type: 'units',
+          kind: 'soldado',
+          count: 3,
+        },
+      ],
+    });
+    run(world, 20);
+    expect(world.mission?.done).toEqual([]);
+    // Las del rival no cuentan.
+    spawnUnit(world, RULES, { owner: 2, kind: 'soldado', x: 12.5, y: 12.5 });
+    spawnUnit(world, RULES, { owner: 1, kind: 'soldado', x: 6.5, y: 5.5 });
+    run(world, 20);
+    expect(world.mission?.done).toEqual([]);
+    spawnUnit(world, RULES, { owner: 1, kind: 'soldado', x: 7.5, y: 5.5 });
+    run(world, 20);
+    expect(world.mission?.done).toEqual(['ejercito']);
+    // Perderlas después no lo deshace.
+    world.units = world.units.filter((u) => u.owner !== 1);
+    run(world, 20);
+    expect(missionResult(world, RULES)?.outcome).toBe('victoria');
+  });
+
   it('destruir y conquistar: cuando al rival no le queda eso, o nada', () => {
     const world = newWorld({
       ...base,

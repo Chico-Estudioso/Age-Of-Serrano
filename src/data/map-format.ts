@@ -129,6 +129,11 @@ const ObjectiveSchema = z.discriminatedUnion('type', [
     count: z.number().int().min(1).max(100).default(1),
   }).strict(),
   ObjectiveBase.extend({
+    type: z.literal('units'),
+    kind: z.string().min(1),
+    count: z.number().int().min(1).max(200).default(1),
+  }).strict(),
+  ObjectiveBase.extend({
     type: z.literal('gather'),
     resource: z.string().min(1),
     amount: z.number().int().min(1),
@@ -793,6 +798,9 @@ function checkMission(map: MapFile, catalog: Catalog, problems: string[]): void 
     }
     if (o.type === 'build' && !catalog.buildings[o.kind]) {
       problems.push(`${label}: edificio desconocido "${o.kind}"`);
+    }
+    if (o.type === 'units' && !catalog.units[o.kind]) {
+      problems.push(`${label}: unidad desconocida "${o.kind}"`);
     }
     if (o.type === 'gather' && !catalog.resources.some((r) => r.id === o.resource)) {
       problems.push(`${label}: recurso desconocido "${o.resource}"`);

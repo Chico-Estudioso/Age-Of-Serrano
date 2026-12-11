@@ -180,6 +180,12 @@ Pedido del autor el 2026-12-06: la campaña de Durotan (el guion está en un doc
 - [x] Lista de mapas de la campaña en `docs/MAPAS.md`: cómo es cada uno, quién lo hace, si está hecho y lo que le falte
 - [x] Borrador del M02 «La aldea tomada» con su misión (P2), para ver cómo queda una misión de la campaña: se juega en la escaramuza y se abre en el editor
 
+Pedido del autor el 2026-12-11: montar la campaña de Durotan, todo vinculado a ella (las misiones van en `src/data/campaigns/durotan/`; el panel la copia para retocarla). Los mapas M04 y M05 los hace el hermano del autor:
+
+- [x] Prólogo en el juego: la campaña **Durotan** con M01 «Lecciones en la granja» (P1, tutorial por pasos: cada objetivo aparece al cumplir el anterior, con un diálogo que lo explica) y M02 «La aldea tomada» (P2, que deja la escaramuza); nuevo objetivo **Tener tropas**; los mapas los sacan scripts de `tools/campaign-maps/`
+- [ ] Acto 1: M03 «El Puente del Cachorrillo» (con el puente que se rompe y las puertas malditas), M06 a M09 (con quemar el bosque); M04 y M05 se meten desde el panel cuando estén
+- [ ] Acto 2: M10 a M20 y la escena del salto de años
+
 Pedido del autor el 2026-12-10: un panel de administrador para gestionarlo todo, con el audio de las cinemáticas bien hecho (`docs/PANEL_ADMIN.md`):
 
 - [x] Panel (1/5): **Panel de administrador** en la portada (`?admin`), en el ordenador y en el iPad: inicio con lo que falta, niveles (editar, probar, duplicar, renombrar, exportar, importar cualquier paquete, borrar y copiar los del juego), campañas, cinemáticas, audio (las líneas sin voz, grabar y subir, y los archivos del navegador), equipo y copia de seguridad de todo; lo que se abre desde él vuelve a él
@@ -248,6 +254,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Cinemáticas: que las franjas negras respeten las zonas seguras, que un toque las salte (el e2e la prueba con ratón, en escritorio) y que la voz de sus líneas suene
 - [ ] Panel de administrador en el iPad: se abre desde la portada con la cuenta del autor, los apartados se tocan bien en horizontal y en vertical, **Más** se abre con el dedo, **● Grabar** pide el micrófono y la voz suena, e **Importar…** y **Exportar todo (ZIP)** funcionan con Archivos
 - [ ] Ilustraciones de las cinemáticas en el iPad: se ven a pantalla completa sin saltos, el movimiento y los fundidos van suaves con Safari, y **Subir imagen** acepta una foto de Fotos o de Archivos (también HEIC)
+- [ ] Campaña de Durotan en el iPad: en «Lecciones en la granja», los diálogos se leen sin tapar lo que explican, el vado se distingue del río y se llega a él con el dedo, y la cinemática de entrada y la del final suenan
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida
 - [ ] Música en el iPad: la de una misión suena (también una subida al navegador en MP3), los fundidos de **Cambiar la música** se oyen, el volumen de **Música** del menú le afecta, y la de la portada empieza con el primer toque y se va al empezar la partida. En una cinemática con su pista, la de la misión calla y vuelve donde iba, los tramos y la bajada con las voces se oyen, y saltarla la apaga
 - [ ] Estudio de grabación en el iPad: la lista de micrófonos (el del iPad y unos auriculares con micro) y el elegido se recuerda, la barra de nivel se mueve al hablar, pausar y seguir dan una sola toma, las marcas de la forma de onda se arrastran con el dedo, **▶ Escuchar** suena y la voz guardada suena igual en la partida
