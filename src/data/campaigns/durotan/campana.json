@@ -18,6 +18,7 @@
     { "type": "mision", "map": "los-totems-de-rolca" },
     { "type": "mision", "map": "los-claros-de-la-manada" },
     { "type": "mision", "map": "la-guarida-de-elma" },
-    { "type": "mision", "map": "el-rio-de-ledal" }
+    { "type": "mision", "map": "el-rio-de-ledal" },
+    { "type": "mision", "map": "el-festin-de-rolca" }
   ]
 }

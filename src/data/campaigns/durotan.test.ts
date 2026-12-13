@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma y el río de Ledal', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal y el festín de RolCa', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -37,6 +37,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'los-claros-de-la-manada'],
       ['mision', 'la-guarida-de-elma'],
       ['mision', 'el-rio-de-ledal'],
+      ['mision', 'el-festin-de-rolca'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -2236,6 +2237,165 @@ describe('campaña de Durotan', () => {
       run(world, 1);
       world.units = world.units.filter((u) => u.kind !== 'durotan');
       expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+
+  describe('El festín de RolCa (misión 14, acto 2, en el bosque del M12)', () => {
+    const map = parseMap(durotan.maps['el-festin-de-rolca']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const DESPENSAS = [1, 2, 3, 4, 5].map((k) => `despensa-${k}`);
+    const hero = (world: World, kind: string) =>
+      world.units.find((u) => u.owner === 1 && u.kind === kind)!;
+    const put = (world: World, kind: string, id: string) => {
+      const { x, y } = centre(id);
+      Object.assign(hero(world, kind), { x, y, target: null, path: [] });
+    };
+    const fresh = (world: World, since: number) =>
+      world.units.filter((u) => u.owner === 2 && u.id >= since);
+    const stock = (world: World) => ({ ...world.players.find((p) => p.id === 1)!.resources });
+
+    it('128 x 128: Durotan y RolCa con su campamento; cinco despensas; se gana con las cinco', () => {
+      expect([map.width, map.height]).toEqual([128, 128]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['lohloboh', 2, null, 'etapa-serrana'],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1).map((u) => u.kind);
+      expect(mine).toContain('durotan');
+      expect(mine).toContain('rolca');
+      expect(map.buildings.filter((b) => b.owner === 1).map((b) => b.kind)).toContain(
+        'centro-urbano',
+      );
+      for (const id of DESPENSAS) expect(region(id).name).toBe(`Despensa ${id.slice(-1)}`);
+      expect(map.objectives).toMatchObject([
+        { id: 'despensas', type: 'variable', name: 'despensas', op: '>=', value: 5 },
+      ]);
+      expect(map.defeat).toEqual([
+        { type: 'lose', kind: 'rolca' },
+        { type: 'lose', kind: 'durotan' },
+        { type: 'timeLimit', minutes: 10 },
+      ]);
+    });
+
+    it('desde el campamento se llega a pie a las cinco despensas', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land');
+      const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+      const rolca = hero(world, 'rolca');
+      const start = zone(rolca.x, rolca.y);
+      expect(start).toBeGreaterThan(0);
+      for (const id of [...DESPENSAS, 'cruce']) {
+        const { x, y } = centre(id);
+        expect(zone(x, y), id).toBe(start);
+      }
+    });
+
+    it('una despensa solo cuenta si llega RolCa: da lo suyo y trae una manada por la vereda', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      expect(said(world)).toEqual(['objetivos']);
+      put(world, 'durotan', 'despensa-1');
+      run(world, 1);
+      expect(world.script!.variables.despensas).toBe(0);
+      const before = stock(world);
+      const since = world.nextId;
+      put(world, 'rolca', 'despensa-1');
+      run(world, 1);
+      expect(world.script!.variables.despensas).toBe(1);
+      expect(said(world)).toContain('despensa-1');
+      expect(stock(world).comida).toBe(before.comida! + 400);
+      const pack = fresh(world, since);
+      expect(pack.map((u) => u.kind)).toEqual(['can', 'can', 'can', 'can']);
+      const trail = centre('vereda-1');
+      for (const u of pack) expect(Math.hypot(u.x - trail.x, u.y - trail.y)).toBeLessThan(4);
+    });
+
+    it('la despensa de la cueva es una trampa del culto', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      const before = stock(world);
+      const since = world.nextId;
+      put(world, 'rolca', 'despensa-4');
+      run(world, 1);
+      expect(said(world)).toContain('despensa-4');
+      expect(stock(world).oro).toBe(before.oro! + 200);
+      expect(fresh(world, since).map((u) => u.kind)).toEqual([
+        'acolito-despertado',
+        'acolito-despertado',
+        'acolito-despertado',
+        'sangriento',
+        'blodpum',
+      ]);
+    });
+
+    it('con las cinco despensas se gana y sale el festín', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      for (const id of DESPENSAS) {
+        put(world, 'rolca', id);
+        run(world, 1);
+      }
+      expect(world.script!.variables.despensas).toBe(5);
+      expect(said(world)).toContain('cuatro');
+      run(world, 1);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['festin']);
+    });
+
+    it('a los dos minutos y medio baja la primera cacería por el cruce, camino del campamento', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 149);
+      const since = world.nextId;
+      run(world, 2);
+      const hunt = fresh(world, since);
+      expect(hunt.map((u) => u.kind)).toEqual(['can', 'can', 'can']);
+      const cruce = centre('cruce');
+      for (const u of hunt) expect(Math.hypot(u.x - cruce.x, u.y - cruce.y)).toBeLessThan(8);
+      const camp = centre('campamento');
+      run(world, 20);
+      expect(said(world)).toContain('caza');
+      for (const u of hunt) expect(Math.hypot(u.x - camp.x, u.y - camp.y)).toBeLessThan(30);
+    });
+
+    it('la cacería sigue el rastro de RolCa: va a la última despensa que ha vaciado', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      put(world, 'rolca', 'despensa-3');
+      run(world, 1);
+      expect(world.script!.variables.rastro).toBe(3);
+      // RolCa vuelve al campamento (y lo que trae la despensa se queda sin presa).
+      put(world, 'rolca', 'campamento');
+      run(world, 147);
+      const since = world.nextId;
+      run(world, 4);
+      const hunt = fresh(world, since);
+      expect(hunt).toHaveLength(3);
+      const pantry = centre('despensa-3');
+      const cruce = centre('cruce');
+      const start = Math.hypot(pantry.x - cruce.x, pantry.y - cruce.y);
+      run(world, 20);
+      for (const u of hunt)
+        expect(Math.hypot(u.x - pantry.x, u.y - pantry.y)).toBeLessThan(start - 15);
+    });
+
+    it('se pierde si cae RolCa, si cae Durotan o al llegar el minuto 10', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      expect(missionResult(world, rules)).toBeNull();
+      world.units = world.units.filter((u) => u.kind !== 'rolca');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'rolca' });
+      const other = createWorld(mapToWorldOptions(map, 1), rules);
+      run(other, 1);
+      other.units = other.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(other, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+      const late = createWorld(mapToWorldOptions(map, 1), rules);
+      late.tick = 10 * 60 * SIM_TICKS_PER_SECOND;
+      expect(missionResult(late, rules)).toMatchObject({ outcome: 'derrota', end: 'timeLimit' });
     });
   });
 });
