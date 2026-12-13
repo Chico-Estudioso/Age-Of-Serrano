@@ -46,6 +46,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'cabra',
       'can',
       'carne',
+      'carro-del-totem',
       'carterista',
       'casa',
       'centro-urbano',
