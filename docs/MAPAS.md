@@ -39,7 +39,7 @@ Para todos los mapas:
 | M13 Los claros de la manada | 11 | Campaña del juego (`durotan/los-claros-de-la-manada`) | Hecho | |
 | M14 La guarida de Elma | 12 | Campaña del juego (`durotan/la-guarida-de-elma`) | Hecho | |
 | M15 El río de Ledal | 13 | Campaña del juego (`durotan/el-rio-de-ledal`) | Hecho | |
-| M16 Las Fauces del Lobo | 15 | | Sin empezar | |
+| M16 Las Fauces del Lobo | 15 | Campaña del juego (`durotan/las-fauces-del-lobo`) | Hecho | |
 | M17 Tierra extraña | 16 y 17 | | Sin empezar | |
 | M18 Los teletransportadores | 18 | | Sin empezar | El teletransportador sevix |
 | M19 La colonia | 19 | | Sin empezar | |
@@ -221,6 +221,14 @@ Los tamaños van en casillas (ancho × alto).
 - Tres murallas, una dentro de otra, con sus puertas.
 - La capital en el centro.
 - Tu base fuera de la primera muralla.
+- **Hecha** («Las Fauces del Lobo», en la campaña Durotan: `src/data/campaigns/durotan/las-fauces-del-lobo.json`, sale de `tools/campaign-maps/las-fauces-del-lobo.ts`), detrás de la misión 14.
+- La ciudad está al fondo de un valle entre dos paredes de roca que se cierran hacia el norte, como unas fauces. Las dos primeras murallas cruzan el valle de pared a pared (**La primera muralla**, con tres puertas, y **La segunda muralla**, con dos); la tercera es la de **La capital**, un recinto con una sola puerta al sur (**La puerta de la capital**). Entre las murallas están las madrigueras y la ciudad de los lobos, con oro y bosquecillos. Fuera del valle, bosque espeso, con dos claros de oro a los lados a los que se llega por una senda desde el campamento.
+- Gonzard empieza en la Etapa Serrana, al sur, con centro urbano, cuatro casas, dos cuarteles, almacén, granero y tres granjas; Durotan, RolCa, Elma y Ledal, 14 aldeanos, 8 soldados, 4 lanceros, 6 arqueros y 4 jinetes, y 500 de comida, 500 de madera y 400 de oro. Tres minas de oro, bayas y caza en el campamento.
+- Los lobos de Titoh (jugador 3, sin IA, en la Nueva Era: no se regeneran) guardan las dos primeras murallas, las madrigueras y su ciudad. Los querberos de LaYahYah (jugador 2, IA fácil) tienen la capital, con su guarnición detrás de la puerta. Titoh está al fondo de la capital, con los ojos rojos. LaYahYah no está en el mapa: sale en las cinemáticas.
+- Objetivos, uno detrás de otro: romper una puerta de la primera muralla, una de la segunda y la de la capital, y llevar a RolCa, Elma y Ledal hasta Titoh. Al caer la primera muralla, bajan lobos de la ciudad a recuperarla; al caer la segunda, salen querberos de la capital. Mientras Titoh no vuelva en sí, cada cuatro minutos baja una manada desde la muralla que aguante.
+- Cuando los tres están dentro de la capital, le aúllan a Titoh (cinemática «El aullido»): vuelve en sí y se pasa a Durotan con sus lobos, su ciudad y sus murallas. Queda destruir el centro urbano querbero de la capital. Al ganar, LaYahYah huye por detrás de la capital (cinemática «La huida») y Titoh promete que la manada acudirá cuando la llamen.
+- Si cae RolCa, Elma o Ledal, los lobos se lo llevan y vuelve al campamento al minuto. Se pierde si cae Durotan. No hay límite de tiempo.
+- La dificultad se ajustó simulando la partida con un bot: el campamento con la economía de la IA y la tropa con los tres lobos yendo de puerta en puerta en cuanto junta 16 a 30 militares, volviendo a defender el campamento si entran enemigos, y Durotan junto al centro urbano. Con la economía de la IA normal y 16 militares gana hacia el minuto 23 (la primera muralla cae hacia el 2, la segunda hacia el 9 y la capital hacia el 20); con la de la IA difícil, hacia el 24 con 24 y hacia el 33 con 30. Sin atacar, se aguanta.
 
 ### Acto 2: Los hijos de Durotan
 
