@@ -19,7 +19,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente y el lanzallamas', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas y los miradores', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -27,6 +27,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'la-aldea-tomada'],
       ['mision', 'el-puente-del-cachorrillo'],
       ['mision', 'el-gran-lanzallamas'],
+      ['mision', 'los-miradores-del-volcan'],
     ]);
   });
 
@@ -512,6 +513,209 @@ describe('campaña de Durotan', () => {
       run(world, 560);
       expect(flanks()).toBe(0);
       expect(world.script!.said.map((s) => s.dialog)).not.toContain('blodpums');
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+
+  describe('Los miradores del volcán (M07, acto 1, misión 5)', () => {
+    const map = parseMap(durotan.maps['los-miradores-del-volcan']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const miradores = ['mirador-1', 'mirador-2', 'mirador-3'];
+    const count = (world: World, owner: number, kind: string | null, where?: string) =>
+      world.units.filter(
+        (u) =>
+          u.owner === owner &&
+          (kind === null || u.kind === kind) &&
+          (where === undefined || inRegion(region(where), u.x, u.y)),
+      ).length;
+    const clock = (world: World) => world.script!.variables['reloj'];
+    const texts = (world: World) => world.script!.messages.map((m) => m.text);
+    const middle = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    /** Un soldado tuyo en un mirador. */
+    const hold = (world: World, id: string) => {
+      const { x, y } = middle(id);
+      return spawnUnit(world, rules, { owner: 1, kind: 'soldado', x, y });
+    };
+    // Sin las tropas que suben ni la guardia de los miradores, para mirar solo el reloj.
+    const attacks = [
+      'oeste',
+      'este',
+      'endurecer',
+      'norte',
+      'contraataque-norte',
+      'contraataque-lados',
+    ];
+    const quiet = { ...map, triggers: map.triggers.filter((t) => !attacks.includes(t.id)) };
+    const calm = (world: World) => {
+      world.units = world.units.filter(
+        (u) => u.owner !== 2 || !miradores.some((m) => inRegion(region(m), u.x, u.y)),
+      );
+    };
+
+    it('96 x 96: tu base abajo, un campamento con cuartel a cada lado y tres miradores con guardia', () => {
+      expect([map.width, map.height]).toEqual([96, 96]);
+      expect(map.players.map((p) => [p.race, p.ai])).toEqual([
+        ['sergones', null],
+        ['querberos', null],
+      ]);
+      const hero = map.units.filter((u) => u.kind === 'durotan');
+      expect(hero).toHaveLength(1);
+      expect(inRegion(region('base'), hero[0]!.x, hero[0]!.y)).toBe(true);
+      for (const side of ['campamento-oeste', 'campamento-este']) {
+        const barracks = map.buildings.filter(
+          (b) => b.owner === 2 && b.kind === 'cuartel' && inRegion(region(side), b.x, b.y),
+        );
+        expect(barracks, side).toHaveLength(1);
+      }
+      expect(map.buildings.filter((b) => b.owner === 2 && b.kind === 'cuartel')).toHaveLength(2);
+      for (const m of miradores) {
+        expect(
+          map.units.filter((u) => u.owner === 2 && inRegion(region(m), u.x, u.y)).length,
+          m,
+        ).toBeGreaterThanOrEqual(3);
+      }
+      // Lo que hay que hacer: el reloj; los campamentos, de secundario.
+      expect(map.objectives.map((o) => [o.id, o.type, o.optional, o.hidden])).toEqual([
+        ['miradores', 'variable', false, false],
+        ['campamentos', 'destroy', true, false],
+      ]);
+    });
+
+    it('a cada mirador se sube por caminos; las minas del norte, al otro lado de la lava, no se alcanzan', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land');
+      const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+      const base = world.buildings.find((b) => b.owner === 1 && b.kind === 'centro-urbano')!;
+      const home = zoneAt(grid, base.x, base.y - 1);
+      expect(home).toBeGreaterThan(0);
+      for (const id of [...miradores, 'salida-oeste', 'salida-este', 'norte', 'norte-oeste']) {
+        const { x, y } = middle(id);
+        expect(zone(x, y), id).toBe(home);
+      }
+      const mine = world.nodes.find((n) => n.kind === 'mina-oro' && n.y < 5)!;
+      expect(zone(mine.x + 2.5, mine.y + 0.5)).not.toBe(home);
+      // Las laderas son de roca: los miradores no se tocan entre sí si no es por el borde del cráter.
+      const m1 = region('mirador-1');
+      expect(world.map.terrain[m1.y - 3]!.slice(m1.x - 6, m1.x - 2)).toMatch(/r/);
+    });
+
+    it('el reloj cuenta con los tres tuyos; con un enemigo dentro se para y sin nadie tuyo vuelve a 0', () => {
+      const world = createWorld(mapToWorldOptions(quiet, 1), rules);
+      calm(world);
+      run(world, 3);
+      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos']);
+      // Con dos no cuenta.
+      hold(world, 'mirador-1');
+      hold(world, 'mirador-3');
+      run(world, 5);
+      expect(clock(world)).toBe(0);
+      const top = hold(world, 'mirador-2');
+      run(world, 61);
+      expect(clock(world)).toBeGreaterThanOrEqual(60);
+      expect(texts(world)).toEqual([
+        '¡Los tres miradores son nuestros! Aguantadlos tres minutos.',
+        'Quedan dos minutos.',
+      ]);
+      // Un acólito en el mirador alto: se para (sin volver a 0).
+      const { x, y } = middle('mirador-2');
+      const intruder = spawnUnit(world, rules, {
+        owner: 2,
+        kind: 'acolito-despertado',
+        x: x + 1,
+        y,
+      });
+      run(world, 1);
+      const paused = clock(world);
+      run(world, 1);
+      expect(clock(world)).toBe(paused);
+      expect(paused).toBeGreaterThan(0);
+      // Sin nadie tuyo en el alto: vuelta a empezar, con aviso.
+      world.units = world.units.filter((u) => u.id !== top.id && u.id !== intruder.id);
+      run(world, 1);
+      expect(clock(world)).toBe(0);
+      expect(texts(world)).toContain('Se ha perdido el mirador 2: el tiempo vuelve a empezar.');
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('tres minutos seguidos con los tres: victoria y se ven las minas', () => {
+      const world = createWorld(mapToWorldOptions(quiet, 1), rules);
+      calm(world);
+      for (const m of miradores) hold(world, m);
+      run(world, 179);
+      expect(missionResult(world, rules)).toBeNull();
+      run(world, 3);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(texts(world)).toEqual([
+        '¡Los tres miradores son nuestros! Aguantadlos tres minutos.',
+        'Quedan dos minutos.',
+        'Queda un minuto.',
+        '¡Diez segundos!',
+      ]);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
+      // Con el reloj en marcha, contraatacan: del norte a los 30 y por los lados a los 100.
+      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'norte', 'lados']);
+    });
+
+    it('los campamentos suben cada 90 segundos y el norte cada 2 minutos y medio; sin cuartel, ese campamento para', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      calm(world);
+      run(world, 3);
+      const before = world.nextId;
+      run(world, 88);
+      const fresh = () => world.units.filter((u) => u.owner === 2 && u.id >= before);
+      // Dos acólitos y un sangriento por cada lado.
+      expect(
+        fresh()
+          .map((u) => u.kind)
+          .sort(),
+      ).toEqual([
+        'acolito-despertado',
+        'acolito-despertado',
+        'acolito-despertado',
+        'acolito-despertado',
+        'sangriento',
+        'sangriento',
+      ]);
+      run(world, 60);
+      // Y del norte, dos acólitos y un blodpum.
+      expect(fresh()).toHaveLength(9);
+      expect(fresh().filter((u) => u.kind === 'blodpum')).toHaveLength(1);
+
+      // Sin el cuartel del oeste: aviso y solo sube el del este.
+      world.buildings = world.buildings.filter(
+        (b) =>
+          !(
+            b.owner === 2 &&
+            b.kind === 'cuartel' &&
+            inRegion(region('campamento-oeste'), b.x, b.y)
+          ),
+      );
+      run(world, 2);
+      expect(texts(world)).toContain('El campamento oeste ya no manda tropas.');
+      const later = world.nextId;
+      run(world, 30); // hasta pasado el minuto 3
+      const wave = world.units.filter((u) => u.owner === 2 && u.id >= later);
+      expect(wave).toHaveLength(3);
+      // Salen del campamento este (ya van subiendo).
+      for (const u of wave) expect(u.x).toBeGreaterThan(70);
+    });
+
+    it('si nadie les planta cara, no se amontonan en los miradores', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      // Sin tus tropas: los Querberos suben y se quedan arriba.
+      world.units = world.units.filter((u) => u.owner !== 1 || u.kind === 'durotan');
+      run(world, 15 * 60);
+      for (const m of miradores) expect(count(world, 2, null, m), m).toBeLessThanOrEqual(8);
+      expect(count(world, 2, null)).toBeLessThan(45);
     });
 
     it('si cae Durotan, se pierde', () => {

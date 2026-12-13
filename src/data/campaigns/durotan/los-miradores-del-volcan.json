@@ -1,0 +1,1660 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "Los miradores del volcán",
+  "description": "Acto 1, misión 5. Desde los tres miradores del volcán de Surtur se ve el camino de las minas. Durotan tiene que tenerlos a la vez durante tres minutos mientras los Querberos intentan recuperarlos.",
+  "author": "Age of Serrano",
+  "width": 96,
+  "height": 96,
+  "terrain": [
+    "ttttttttttttttttttccccccccccccccccccccccccccccccccccccccccccccccccttttttttttttttttttttttttttsstt",
+    "ttttttttttttttttttccccccccccccccccccccccccccccccccccccccccccccccccttttttttttttttttttttttttttsstt",
+    "ttttttttttttttttttccccccccccccccccccccccccccccccccccccccccccccccccttttttttttttttttttttttttttsstt",
+    "ttttttttttttttttttccccccccccccccccccccccccccccccccccccccccccccccccttttttttttttttttttttttttttsstt",
+    "ttttttttttttttttttccccccccccccccccccccccccccccccccccccccccccccccccttttttttttttttttttttttttttsstt",
+    "llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll",
+    "llllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllllll",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccrrrrccrrrrccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccrrrrrrrrccrrrrrrrrccccccccccccccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccccccccccccrrrrrrrrrrrccrrrrrrrrrrrcccccccccccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccccccccccrrrrrrrrrrrrrccrrrrrrrrrrrrrcccccccccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccccccccrrrrrrrrrrrrrrrccrrrrrrrrrrrrrrrcccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccrrrrrrrrrrrrrrrrccrrrrrrrrrrrrrrrrccccccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccccccrrrrrrrrrrrrrrrttttttrrrrrrrrrrrrrrrcccccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccccrrrrrrrrrrrccccccttttttccccccrrrrrrrrrrrcccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccrrrrrrrrrrrcccccccttttttcccccccrrrrrrrrrrrccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccrrrrrrrrrrcccrrrrrrttttttrrrrrrcccrrrrrrrrrrcccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccrrrrrrrrrcccrrrrrrrttttttrrrrrrrcccrrrrrrrrrcccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccrrrrrrrrrcccrrrrrrrrrrrrrrrrrrrrrrcccrrrrrrrrrccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccrrrrrrrrcccrrrrrrrrrrrrrrrrrrrrrrrrrrcccrrrrrrrrcccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccrrrrrrrrccrrrrrrrrrrrrrrrrrrrrrrrrrrrrccrrrrrrrrcccccccccccccccccccccccc",
+    "cccccccccccccccccccccccrrrrrrrrccrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrccrrrrrrrrccccccccccccccccccccccc",
+    "cccccccccccccccccccccccrrrrrrrrccrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrccrrrrrrrrccccccccccccccccccccccc",
+    "ccccccccccccccccccccccrrrrrrrrccrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrccrrrrrrrrcccccccccccccccccccccc",
+    "ccccccccccccccccccccccrrrrrrrrccrrrrrrrrrrrrrllllllrrrrrrrrrrrrrccrrrrrrrrcccccccccccccccccccccc",
+    "ccccccccccccccccccccccrrrrrrrccrrrrrrrrrrrllllllllllllrrrrrrrrrrrccrrrrrrrcccccccccccccccccccccc",
+    "cccccccccccccccccccccrrrrrrrrccrrrrrrrrrrllllllllllllllrrrrrrrrrrccrrrrrrrrccccccccccccccccccccc",
+    "cccccccccccccccccccccrrrrrrrccrrrrrrrrrrllllllllllllllllrrrrrrrrrrccrrrrrrrccccccccccccccccccccc",
+    "cccccccccccccccccccccrrrrrtttttttrrrrrrrllllllllllllllllrrrrrrrtttttttrrrrrccccccccccccccccccccc",
+    "cccccccccccccccccccccrrrrrtttttttrrrrrrllllllllllllllllllrrrrrrtttttttrrrrrccccccccccccccccccccc",
+    "cccccccccccccccccccccrrrrctttttttrrrrrrllllllllllllllllllrrrrrrtttttttcrrrrccccccccccccccccccccc",
+    "cccccccccccccccccccccrcccctttttttrrrrrrllllllllllllllllllrrrrrrtttttttccccrccccccccccccccccccccc",
+    "cccccccccccccccccccccccccctttttttrrrrrrllllllllllllllllllrrrrrrtttttttcccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccrrrtttttttrrrrrrrllllllllllllllllrrrrrrrtttttttrrrccccccccccccccccccccccc",
+    "cccccccccccccccccccccrrrrrrrccrrrrrrrrrrllllllllllllllllrrrrrrrrrrccrrrrrrrccccccccccccccccccccc",
+    "cccccccccccccccccccccrrrrrrrccrrrrrrrrrrrllllllllllllllrrrrrrrrrrrccrrrrrrrccccccccccccccccccccc",
+    "ccccccccccccccccccccccrrrrrrcccrrrrrrrrrllllllllllllllllrrrrrrrrrcccrrrrrrcccccccccccccccccccccc",
+    "ccccccccccccccccccccccrrrrrrrccrrrrrrrrrllrrrllllllrrrllrrrrrrrrrccrrrrrrrcccccccccccccccccccccc",
+    "ccccccccccccccccccccccrrrrrrrccrrrrrrrrrlrrrrrrrrrrrrrrlrrrrrrrrrccrrrrrrrcccccccccccccccccccccc",
+    "cccccccccccccccccccccccrrrrrrccrrrrrrrrrlrrrrrrrrrrrrrrlrrrrrrrrrccrrrrrrccccccccccccccccccccccc",
+    "cccccccccccccccccccccccrrrrrrccrrrrrrrrllrrrrrrrrrrrrrrllrrrrrrrrccrrrrrrccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccrrrrrcccrrrrrrrllrrrrrrrrrrrrrrllrrrrrrrcccrrrrrcccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccrrrrrrccrrrrrrrlrrrrrrrrrrrrrrrrlrrrrrrrccrrrrrrcccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccrrrrrccrrrrrrrlrrrrrrrrrrrrrrrrlrrrrrrrccrrrrrccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccrrrrcccrrrrrllrrrrrrrrrrrrrrrrllrrrrrcccrrrrcccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccrrrrrccrrrrrllrrrrrrrrrrrrrrrrllrrrrrccrrrrrcccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccrrrrccrrrrrrlrrrrrrrrrrrrrrrrlrrrrrrccrrrrccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccccrrrcccrrrrrllrrrrrrrrrrrrrrllrrrrrcccrrrcccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccccccrrccrrrrrllrrrrrrrrrrrrrrllrrrrrccrrcccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccrccrrrrrllrrrrrrrrrrrrrrllrrrrrccrccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccrrrrrlrrrrrrrrrrrrrrlrrrrrccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccrrrrrllrrrrrrrrrrrrllrrrrrccccccccccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccccccccccccccrrrrllrrrrrrrrrrrrllrrrrcccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccrrrrrrrrrrrrrrrrrrccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccrrrrrrrrrrccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ],
+  "heights": [
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100011",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100011",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100011",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100011",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100011",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100011",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111112222222222222111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111112222222333332222222111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111112222233333333333333322222111111111111111111111111111111111111",
+    "1111111111111111111111111111111111222233333333333333333333322221111111111111111111111111111111111",
+    "1111111111111111111111111111111112223333333444444444443333333222111111111111111111111111111111111",
+    "1111111111111111111111111111111222333333444445555555444443333332221111111111111111111111111111111",
+    "1111111111111111111111111111112223333444444445666665444444443333222111111111111111111111111111111",
+    "1111111111111111111111111111122333334444444456666666544444444333332211111111111111111111111111111",
+    "1111111111111111111111111111223333444444455556666666555544444443333221111111111111111111111111111",
+    "1111111111111111111111111112233334444445555556666666555555444444333322111111111111111111111111111",
+    "1111111111111111111111111122333344444555555556666666555555554444433332211111111111111111111111111",
+    "1111111111111111111111111122333444445555555556666666555555555444443332211111111111111111111111111",
+    "1111111111111111111111111223334444455555556666666666666555555544444333221111111111111111111111111",
+    "1111111111111111111111112233344444555555666666666666666665555554444433322111111111111111111111111",
+    "1111111111111111111111112233344445555556666666666666666666555555444433322111111111111111111111111",
+    "1111111111111111111111122333444455555566666666666666666666655555544443332211111111111111111111111",
+    "1111111111111111111111122333444455555666666666666666666666665555544443332211111111111111111111111",
+    "1111111111111111111111122334444555556666666655555555566666666555554444332211111111111111111111111",
+    "1111111111111111111111223334444555556666665555555555555666666555554444333221111111111111111111111",
+    "1111111111111111111111223334444555566666655555555555555566666655554444333221111111111111111111111",
+    "1111111111111111111111223345555555566666555555555555555556666655555555433221111111111111111111111",
+    "1111111111111111111111223345555555566666555555555555555556666655555555433221111111111111111111111",
+    "1111111111111111111111223345555555666666555555555555555556666665555555433221111111111111111111111",
+    "1111111111111111111111223345555555666666555555555555555556666665555555433221111111111111111111111",
+    "1111111111111111111111223345555555666666555555555555555556666665555555433221111111111111111111111",
+    "1111111111111111111111223345555555566666555555555555555556666655555555433221111111111111111111111",
+    "1111111111111111111111223345555555566666555555555555555556666655555555433221111111111111111111111",
+    "1111111111111111111111223334444555566666655555555555555566666655554444333221111111111111111111111",
+    "1111111111111111111111223334444555556666665555555555555666666555554444333221111111111111111111111",
+    "1111111111111111111111122334444555556666666655555555566666666555554444332211111111111111111111111",
+    "1111111111111111111111122333444455555666666666666666666666665555544443332211111111111111111111111",
+    "1111111111111111111111122333444455555566666666666666666666655555544443332211111111111111111111111",
+    "1111111111111111111111112233344445555556666666666666666666555555444433322111111111111111111111111",
+    "1111111111111111111111112233344444555555666666666666666665555554444433322111111111111111111111111",
+    "1111111111111111111111111223334444455555556666666666666555555544444333221111111111111111111111111",
+    "1111111111111111111111111122333444445555555556666666555555555444443332211111111111111111111111111",
+    "1111111111111111111111111122333344444555555555555555555555554444433332211111111111111111111111111",
+    "1111111111111111111111111112233334444445555555555555555555444444333322111111111111111111111111111",
+    "1111111111111111111111111111223333444444455555555555555544444443333221111111111111111111111111111",
+    "1111111111111111111111111111122333334444444455555555544444444333332211111111111111111111111111111",
+    "1111111111111111111111111111112223333444444444444444444444443333222111111111111111111111111111111",
+    "1111111111111111111111111111111222333333444444444444444443333332221111111111111111111111111111111",
+    "1111111111111111111111111111111112223333333444444444443333333222111111111111111111111111111111111",
+    "1111111111111111111111111111111111222233333333333333333333322221111111111111111111111111111111111",
+    "1111111111111111111111111111111111112222233333333333333322222111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111112222222333332222222111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111112222222222222111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "ai": null,
+      "age": null,
+      "resources": {
+        "comida": 250,
+        "madera": 150,
+        "oro": 250
+      }
+    },
+    {
+      "id": 2,
+      "name": "Querberos",
+      "team": "rojo",
+      "race": "querberos",
+      "side": 2,
+      "ai": null,
+      "age": null
+    }
+  ],
+  "units": [
+    { "owner": 2, "kind": "acolito-despertado", "x": 9.5, "y": 40.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 86.5, "y": 40.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 10.5, "y": 40.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 85.5, "y": 40.5 },
+    { "owner": 2, "kind": "sangriento", "x": 9.5, "y": 41.5 },
+    { "owner": 2, "kind": "sangriento", "x": 86.5, "y": 41.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 27.5, "y": 36.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 28.5, "y": 36.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 29.5, "y": 36.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 64.5, "y": 36.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 65.5, "y": 36.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 66.5, "y": 36.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 46.5, "y": 21.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 47.5, "y": 21.5 },
+    { "owner": 2, "kind": "sangriento", "x": 48.5, "y": 21.5 },
+    { "owner": 2, "kind": "blodpum", "x": 49.5, "y": 21.5 },
+    { "owner": 1, "kind": "durotan", "x": 48.5, "y": 73.5 },
+    { "owner": 1, "kind": "soldado", "x": 43.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 44.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 45.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 46.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 47.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 48.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 49.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 50.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 51.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 52.5, "y": 70.5 },
+    { "owner": 1, "kind": "soldado", "x": 45.5, "y": 69.5 },
+    { "owner": 1, "kind": "soldado", "x": 46.5, "y": 69.5 },
+    { "owner": 1, "kind": "arquero", "x": 45.5, "y": 74.5 },
+    { "owner": 1, "kind": "arquero", "x": 46.5, "y": 74.5 },
+    { "owner": 1, "kind": "arquero", "x": 50.5, "y": 74.5 },
+    { "owner": 1, "kind": "arquero", "x": 51.5, "y": 74.5 },
+    { "owner": 1, "kind": "aldeano", "x": 45.5, "y": 86.5 },
+    { "owner": 1, "kind": "aldeano", "x": 46.5, "y": 86.5 },
+    { "owner": 1, "kind": "aldeano", "x": 47.5, "y": 86.5 },
+    { "owner": 1, "kind": "aldeano", "x": 48.5, "y": 86.5 },
+    { "owner": 1, "kind": "aldeano", "x": 49.5, "y": 86.5 },
+    { "owner": 1, "kind": "aldeano", "x": 50.5, "y": 86.5 }
+  ],
+  "buildings": [
+    { "owner": 2, "kind": "casa", "x": 11, "y": 1 },
+    { "owner": 2, "kind": "almacen", "x": 14, "y": 2 },
+    { "owner": 2, "kind": "almacen", "x": 73, "y": 1 },
+    { "owner": 2, "kind": "casa", "x": 76, "y": 2 },
+    { "owner": 2, "kind": "casa", "x": 80, "y": 1 },
+    { "owner": 2, "kind": "almacen", "x": 83, "y": 2 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 67, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 68, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 69, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 70, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 71, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 72, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 73, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 74, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 75, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 76, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 77, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 78, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 79, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 80, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 81, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 82, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 83, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 84, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 85, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 86, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 87, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 88, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 89, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 90, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 91, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 94, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 95, "y": 4 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 0 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 1 },
+    { "owner": 2, "kind": "puerta", "x": 66, "y": 2 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 3 },
+    { "owner": 2, "kind": "muralla", "x": 79, "y": 0 },
+    { "owner": 2, "kind": "muralla", "x": 79, "y": 1 },
+    { "owner": 2, "kind": "muralla", "x": 79, "y": 2 },
+    { "owner": 2, "kind": "muralla", "x": 79, "y": 3 },
+    { "owner": 2, "kind": "cuartel", "x": 5, "y": 36 },
+    { "owner": 2, "kind": "cuartel", "x": 88, "y": 36 },
+    { "owner": 2, "kind": "casa", "x": 11, "y": 34 },
+    { "owner": 2, "kind": "casa", "x": 83, "y": 34 },
+    { "owner": 2, "kind": "casa", "x": 4, "y": 44 },
+    { "owner": 2, "kind": "casa", "x": 90, "y": 44 },
+    { "owner": 2, "kind": "almacen", "x": 10, "y": 46 },
+    { "owner": 2, "kind": "almacen", "x": 84, "y": 46 },
+    { "owner": 1, "kind": "centro-urbano", "x": 47, "y": 76 },
+    { "owner": 1, "kind": "casa", "x": 41, "y": 72 },
+    { "owner": 1, "kind": "casa", "x": 55, "y": 72 },
+    { "owner": 1, "kind": "casa", "x": 41, "y": 82 },
+    { "owner": 1, "kind": "cuartel", "x": 54, "y": 81 },
+    { "owner": 1, "kind": "almacen", "x": 35, "y": 70 },
+    { "owner": 1, "kind": "almacen", "x": 60, "y": 70 }
+  ],
+  "nodes": [
+    { "kind": "mina-oro", "x": 7, "y": 1 },
+    { "kind": "mina-oro", "x": 69, "y": 1 },
+    { "kind": "mina-oro", "x": 87, "y": 1 },
+    { "kind": "mina-oro", "x": 30, "y": 78 },
+    { "kind": "mina-oro", "x": 64, "y": 78 },
+    { "kind": "mina-oro", "x": 47, "y": 90 },
+    { "kind": "arbusto-bayas", "x": 40, "y": 86 },
+    { "kind": "arbusto-bayas", "x": 41, "y": 87 },
+    { "kind": "arbusto-bayas", "x": 42, "y": 86 },
+    { "kind": "arbusto-bayas", "x": 53, "y": 86 },
+    { "kind": "arbusto-bayas", "x": 54, "y": 87 },
+    { "kind": "arbusto-bayas", "x": 55, "y": 86 },
+    { "kind": "arbol-seco", "x": 34, "y": 88 },
+    { "kind": "arbol-seco", "x": 30, "y": 89 },
+    { "kind": "arbol-seco", "x": 33, "y": 89 },
+    { "kind": "arbol-seco", "x": 34, "y": 89 },
+    { "kind": "arbol-seco", "x": 35, "y": 89 },
+    { "kind": "arbol-seco", "x": 36, "y": 89 },
+    { "kind": "arbol-seco", "x": 37, "y": 89 },
+    { "kind": "arbol-seco", "x": 29, "y": 90 },
+    { "kind": "arbol-seco", "x": 30, "y": 90 },
+    { "kind": "arbol-seco", "x": 32, "y": 90 },
+    { "kind": "arbol-seco", "x": 33, "y": 90 },
+    { "kind": "arbol-seco", "x": 34, "y": 90 },
+    { "kind": "arbol-seco", "x": 35, "y": 90 },
+    { "kind": "arbol-seco", "x": 36, "y": 90 },
+    { "kind": "arbol-seco", "x": 37, "y": 90 },
+    { "kind": "arbol-seco", "x": 39, "y": 90 },
+    { "kind": "arbol-seco", "x": 29, "y": 91 },
+    { "kind": "arbol-seco", "x": 30, "y": 91 },
+    { "kind": "arbol-seco", "x": 31, "y": 91 },
+    { "kind": "arbol-seco", "x": 32, "y": 91 },
+    { "kind": "arbol-seco", "x": 33, "y": 91 },
+    { "kind": "arbol-seco", "x": 34, "y": 91 },
+    { "kind": "arbol-seco", "x": 35, "y": 91 },
+    { "kind": "arbol-seco", "x": 37, "y": 91 },
+    { "kind": "arbol-seco", "x": 38, "y": 91 },
+    { "kind": "arbol-seco", "x": 32, "y": 92 },
+    { "kind": "arbol-seco", "x": 33, "y": 92 },
+    { "kind": "arbol-seco", "x": 34, "y": 92 },
+    { "kind": "arbol-seco", "x": 35, "y": 92 },
+    { "kind": "arbol-seco", "x": 36, "y": 92 },
+    { "kind": "arbol-seco", "x": 37, "y": 92 },
+    { "kind": "arbol-seco", "x": 39, "y": 92 },
+    { "kind": "arbol-seco", "x": 30, "y": 93 },
+    { "kind": "arbol-seco", "x": 31, "y": 93 },
+    { "kind": "arbol-seco", "x": 34, "y": 93 },
+    { "kind": "arbol-seco", "x": 35, "y": 93 },
+    { "kind": "arbol-seco", "x": 36, "y": 93 },
+    { "kind": "arbol-seco", "x": 37, "y": 93 },
+    { "kind": "arbol-seco", "x": 38, "y": 93 },
+    { "kind": "arbol-seco", "x": 62, "y": 88 },
+    { "kind": "arbol-seco", "x": 58, "y": 89 },
+    { "kind": "arbol-seco", "x": 60, "y": 89 },
+    { "kind": "arbol-seco", "x": 61, "y": 89 },
+    { "kind": "arbol-seco", "x": 62, "y": 89 },
+    { "kind": "arbol-seco", "x": 64, "y": 89 },
+    { "kind": "arbol-seco", "x": 58, "y": 90 },
+    { "kind": "arbol-seco", "x": 59, "y": 90 },
+    { "kind": "arbol-seco", "x": 60, "y": 90 },
+    { "kind": "arbol-seco", "x": 64, "y": 90 },
+    { "kind": "arbol-seco", "x": 67, "y": 90 },
+    { "kind": "arbol-seco", "x": 57, "y": 91 },
+    { "kind": "arbol-seco", "x": 58, "y": 91 },
+    { "kind": "arbol-seco", "x": 59, "y": 91 },
+    { "kind": "arbol-seco", "x": 60, "y": 91 },
+    { "kind": "arbol-seco", "x": 61, "y": 91 },
+    { "kind": "arbol-seco", "x": 62, "y": 91 },
+    { "kind": "arbol-seco", "x": 64, "y": 91 },
+    { "kind": "arbol-seco", "x": 66, "y": 91 },
+    { "kind": "arbol-seco", "x": 57, "y": 92 },
+    { "kind": "arbol-seco", "x": 58, "y": 92 },
+    { "kind": "arbol-seco", "x": 59, "y": 92 },
+    { "kind": "arbol-seco", "x": 60, "y": 92 },
+    { "kind": "arbol-seco", "x": 61, "y": 92 },
+    { "kind": "arbol-seco", "x": 64, "y": 92 },
+    { "kind": "arbol-seco", "x": 65, "y": 92 },
+    { "kind": "arbol-seco", "x": 66, "y": 92 },
+    { "kind": "arbol-seco", "x": 60, "y": 93 },
+    { "kind": "arbol-seco", "x": 62, "y": 93 },
+    { "kind": "arbol-seco", "x": 64, "y": 93 },
+    { "kind": "arbol-seco", "x": 66, "y": 93 }
+  ],
+  "regions": [
+    {
+      "id": "mirador-1",
+      "name": "Mirador 1",
+      "x": 26,
+      "y": 35,
+      "width": 7,
+      "height": 6
+    },
+    {
+      "id": "mirador-2",
+      "name": "Mirador 2",
+      "x": 45,
+      "y": 20,
+      "width": 6,
+      "height": 5
+    },
+    {
+      "id": "mirador-3",
+      "name": "Mirador 3",
+      "x": 63,
+      "y": 35,
+      "width": 7,
+      "height": 6
+    },
+    {
+      "id": "base",
+      "name": "Tu base",
+      "x": 30,
+      "y": 64,
+      "width": 36,
+      "height": 31
+    },
+    {
+      "id": "campamento-oeste",
+      "name": "Campamento oeste",
+      "x": 1,
+      "y": 31,
+      "width": 18,
+      "height": 21
+    },
+    {
+      "id": "campamento-este",
+      "name": "Campamento este",
+      "x": 77,
+      "y": 31,
+      "width": 18,
+      "height": 21
+    },
+    {
+      "id": "salida-oeste",
+      "name": "Salida del campamento oeste",
+      "x": 14,
+      "y": 39,
+      "width": 5,
+      "height": 5
+    },
+    {
+      "id": "salida-este",
+      "name": "Salida del campamento este",
+      "x": 77,
+      "y": 39,
+      "width": 5,
+      "height": 5
+    },
+    {
+      "id": "norte",
+      "name": "El norte",
+      "x": 42,
+      "y": 8,
+      "width": 12,
+      "height": 5
+    },
+    {
+      "id": "norte-oeste",
+      "name": "El noroeste",
+      "x": 2,
+      "y": 8,
+      "width": 12,
+      "height": 5
+    },
+    {
+      "id": "norte-este",
+      "name": "El noreste",
+      "x": 82,
+      "y": 8,
+      "width": 12,
+      "height": 5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "miradores",
+      "text": "Ten a la vez los tres miradores durante 3 minutos",
+      "type": "variable",
+      "name": "reloj",
+      "op": ">=",
+      "value": 180
+    },
+    {
+      "id": "campamentos",
+      "text": "Destruye los cuarteles de los dos campamentos querberos",
+      "type": "destroy",
+      "player": 2,
+      "kind": "cuartel",
+      "optional": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "durotan"
+    }
+  ],
+  "variables": {
+    "reloj": 0
+  },
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "entrada"
+        }
+      ]
+    },
+    {
+      "id": "objetivos",
+      "name": "Qué hay que hacer",
+      "event": {
+        "type": "time",
+        "seconds": 2,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "pierde-1",
+      "name": "Se pierde el mirador 1",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "mirador-1",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "variable",
+          "name": "reloj",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "message",
+          "text": "Se ha perdido el mirador 1: el tiempo vuelve a empezar."
+        },
+        {
+          "type": "setVariable",
+          "name": "reloj",
+          "op": "set",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "pierde-2",
+      "name": "Se pierde el mirador 2",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "mirador-2",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "variable",
+          "name": "reloj",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "message",
+          "text": "Se ha perdido el mirador 2: el tiempo vuelve a empezar."
+        },
+        {
+          "type": "setVariable",
+          "name": "reloj",
+          "op": "set",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "pierde-3",
+      "name": "Se pierde el mirador 3",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "mirador-3",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "variable",
+          "name": "reloj",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "message",
+          "text": "Se ha perdido el mirador 3: el tiempo vuelve a empezar."
+        },
+        {
+          "type": "setVariable",
+          "name": "reloj",
+          "op": "set",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "cuenta",
+      "name": "Cuenta el tiempo",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "mirador-1",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "mirador-1",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "mirador-2",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "mirador-2",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "mirador-3",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "mirador-3",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "reloj",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "tres",
+      "name": "Los tres son nuestros",
+      "once": false,
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 1
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "¡Los tres miradores son nuestros! Aguantadlos tres minutos."
+        }
+      ]
+    },
+    {
+      "id": "quedan-dos",
+      "name": "Quedan dos minutos",
+      "once": false,
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 60
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Quedan dos minutos."
+        }
+      ]
+    },
+    {
+      "id": "queda-uno",
+      "name": "Queda un minuto",
+      "once": false,
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 120
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Queda un minuto."
+        }
+      ]
+    },
+    {
+      "id": "diez",
+      "name": "Diez segundos",
+      "once": false,
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 170
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "¡Diez segundos!"
+        }
+      ]
+    },
+    {
+      "id": "oeste",
+      "name": "Sube el campamento oeste",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 90,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-oeste",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "mirador-1",
+          "op": "<",
+          "value": 4
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "mirador-1",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "este",
+      "name": "Sube el campamento este",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 90,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "mirador-3",
+          "op": "<",
+          "value": 4
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "mirador-3",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "endurecer",
+      "name": "Desde las 6:00, con blodpums",
+      "event": {
+        "type": "time",
+        "seconds": 360,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "enableTrigger",
+          "trigger": "oeste-blodpums",
+          "enabled": true
+        },
+        {
+          "type": "enableTrigger",
+          "trigger": "este-blodpums",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "oeste-blodpums",
+      "name": "Blodpums del oeste",
+      "enabled": false,
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 90,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-oeste",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "mirador-1",
+          "op": "<",
+          "value": 4
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "mirador-1",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "este-blodpums",
+      "name": "Blodpums del este",
+      "enabled": false,
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 90,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "mirador-3",
+          "op": "<",
+          "value": 4
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "mirador-3",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "aviso-blodpums",
+      "name": "Avisa de los blodpums",
+      "event": {
+        "type": "time",
+        "seconds": 451,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "blodpums"
+        }
+      ]
+    },
+    {
+      "id": "norte",
+      "name": "Suben del norte",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 150,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "mirador-2",
+          "op": "<",
+          "value": 4
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte",
+          "to": "mirador-2",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "contraataque-norte",
+      "name": "Contraataque al mirador alto",
+      "once": false,
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 30
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte",
+          "to": "mirador-2",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "aviso-norte",
+      "name": "Avisa del contraataque del norte",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 30
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "norte"
+        }
+      ]
+    },
+    {
+      "id": "contraataque-lados",
+      "name": "Contraataque por los lados",
+      "once": false,
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 100
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "norte-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "norte-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte-oeste",
+          "to": "mirador-1",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte-este",
+          "to": "mirador-3",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "aviso-lados",
+      "name": "Avisa del contraataque por los lados",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 100
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "lados"
+        }
+      ]
+    },
+    {
+      "id": "cae-oeste",
+      "name": "Cae el campamento oeste",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-oeste",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "message",
+          "text": "El campamento oeste ya no manda tropas."
+        }
+      ]
+    },
+    {
+      "id": "cae-este",
+      "name": "Cae el campamento este",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "message",
+          "text": "El campamento este ya no manda tropas."
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Final",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "final"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "durotan",
+      "name": "Durotan",
+      "portrait": {
+        "unit": "durotan",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "minero",
+      "name": "Minero",
+      "portrait": {
+        "unit": "aldeano",
+        "team": "azul"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "objetivos",
+      "name": "Los tres miradores",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "Tres miradores: el del oeste, el del este y el alto, detrás del cráter.",
+          "audio": "los-miradores-del-volcan-objetivos-01"
+        },
+        {
+          "character": "minero",
+          "text": "Con los tres a la vez se ve todo Surtur. Necesito tres minutos para el plano.",
+          "audio": "los-miradores-del-volcan-objetivos-02"
+        },
+        {
+          "character": "durotan",
+          "text": "Un grupo en cada uno, y que ninguno se quede vacío.",
+          "audio": "los-miradores-del-volcan-objetivos-03"
+        },
+        {
+          "character": "minero",
+          "text": "Al alto se sube por los de los lados, por el borde del cráter.",
+          "audio": "los-miradores-del-volcan-objetivos-04"
+        },
+        {
+          "character": "minero",
+          "text": "Y ojo con los campamentos: mientras tengan cuartel, seguirán subiendo.",
+          "audio": "los-miradores-del-volcan-objetivos-05"
+        }
+      ]
+    },
+    {
+      "id": "blodpums",
+      "name": "Blodpums",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Los campamentos mandan blodpums! Que los arqueros no se queden solos arriba.",
+          "audio": "los-miradores-del-volcan-blodpums-01"
+        }
+      ]
+    },
+    {
+      "id": "norte",
+      "name": "Del norte",
+      "lines": [
+        {
+          "character": "minero",
+          "text": "¡Del norte sube más gente! Van a por el mirador alto.",
+          "audio": "los-miradores-del-volcan-norte-01"
+        }
+      ]
+    },
+    {
+      "id": "lados",
+      "name": "Por los lados",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Ahora por los dos lados a la vez! Aguantad, que ya queda poco.",
+          "audio": "los-miradores-del-volcan-lados-01"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "entrada",
+      "name": "El volcán de Surtur",
+      "actors": [
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 48.5,
+          "y": 73.5,
+          "fromMap": true
+        },
+        {
+          "id": "minero",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 46.5,
+          "y": 73.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 2,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 48,
+          "y": 52,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 0.5,
+          "duration": 5,
+          "x": 48,
+          "y": 38,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 5,
+          "character": "narrador",
+          "text": "El camino de las minas sube por el volcán de Surtur, entre ríos de lava.",
+          "audio": "los-miradores-del-volcan-entrada-01"
+        },
+        {
+          "type": "camera",
+          "at": 6.4,
+          "duration": 3,
+          "x": 29.5,
+          "y": 38,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 6.6,
+          "duration": 4.8,
+          "character": "narrador",
+          "text": "En sus laderas hay tres miradores, y los Querberos vigilan desde ellos.",
+          "audio": "los-miradores-del-volcan-entrada-02"
+        },
+        {
+          "type": "camera",
+          "at": 9.6,
+          "duration": 2.4,
+          "x": 48,
+          "y": 22.5,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 12.2,
+          "duration": 2.4,
+          "x": 66.5,
+          "y": 38,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 15,
+          "duration": 3,
+          "x": 48.5,
+          "y": 73.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 15.2,
+          "actor": "durotan"
+        },
+        {
+          "type": "show",
+          "at": 15.2,
+          "actor": "minero"
+        },
+        {
+          "type": "line",
+          "at": 18.2,
+          "duration": 4.4,
+          "character": "minero",
+          "text": "Desde los tres a la vez se ve todo el camino. Si aguantamos arriba, dibujo el plano de las minas.",
+          "audio": "los-miradores-del-volcan-entrada-03"
+        },
+        {
+          "type": "line",
+          "at": 22.8,
+          "duration": 2.4,
+          "character": "durotan",
+          "text": "¿Cuánto tiempo?",
+          "audio": "los-miradores-del-volcan-entrada-04"
+        },
+        {
+          "type": "line",
+          "at": 25.4,
+          "duration": 4,
+          "character": "minero",
+          "text": "Tres minutos con los tres. Si perdemos uno, vuelta a empezar.",
+          "audio": "los-miradores-del-volcan-entrada-05"
+        },
+        {
+          "type": "line",
+          "at": 29.6,
+          "duration": 2.4,
+          "character": "durotan",
+          "text": "Pues a subir.",
+          "audio": "los-miradores-del-volcan-entrada-06"
+        },
+        {
+          "type": "fade",
+          "at": 32.2,
+          "duration": 1,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 33.2,
+          "duration": 1,
+          "to": 0
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Las tres minas",
+      "actors": [
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 47,
+          "y": 22.5
+        },
+        {
+          "id": "minero",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 49,
+          "y": 22.5
+        }
+      ],
+      "events": [
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 48,
+          "y": 22.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "durotan"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero"
+        },
+        {
+          "type": "line",
+          "at": 0.6,
+          "duration": 3,
+          "character": "minero",
+          "text": "Ya está. Desde aquí se ven las tres.",
+          "audio": "los-miradores-del-volcan-final-01"
+        },
+        {
+          "type": "camera",
+          "at": 3.8,
+          "duration": 3.5,
+          "x": 10,
+          "y": 4,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 4.2,
+          "duration": 4.4,
+          "character": "minero",
+          "text": "La de poniente está sola en su meseta, con poca guardia.",
+          "audio": "los-miradores-del-volcan-final-02"
+        },
+        {
+          "type": "camera",
+          "at": 8.8,
+          "duration": 4,
+          "x": 79,
+          "y": 4,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 9.2,
+          "duration": 4.2,
+          "character": "minero",
+          "text": "Las otras dos, juntas, en la fortaleza de VINAGRE.",
+          "audio": "los-miradores-del-volcan-final-03"
+        },
+        {
+          "type": "camera",
+          "at": 13.6,
+          "duration": 2.5,
+          "x": 67,
+          "y": 2.5,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 13.8,
+          "duration": 4.4,
+          "character": "minero",
+          "text": "Pero tiene puntos débiles. En el lado de poniente, una puerta pequeña.",
+          "audio": "los-miradores-del-volcan-final-04"
+        },
+        {
+          "type": "camera",
+          "at": 18.4,
+          "duration": 3,
+          "x": 93,
+          "y": 2.5,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 18.6,
+          "duration": 4.4,
+          "character": "minero",
+          "text": "Y a la otra mina se entra por el arroyo: el agua no cubre.",
+          "audio": "los-miradores-del-volcan-final-05"
+        },
+        {
+          "type": "camera",
+          "at": 23.2,
+          "duration": 3,
+          "x": 48,
+          "y": 22.5,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 23.6,
+          "duration": 3.6,
+          "character": "durotan",
+          "text": "Bien visto. Pero primero, la que está sola. Sin hacer ruido.",
+          "audio": "los-miradores-del-volcan-final-06"
+        },
+        {
+          "type": "fade",
+          "at": 27.4,
+          "duration": 1.5,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}
