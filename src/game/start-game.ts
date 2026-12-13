@@ -29,7 +29,7 @@ import { type RallyFlag, RallyFlags } from '../render/rally-flags';
 import { SelectionBox } from '../render/selection-box';
 import { CinematicActors } from '../render/cinematic-actors';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
-import { flatKinds } from '../render/shadows';
+import { flatKinds, makeShadowLayer } from '../render/shadows';
 import { StructuresView } from '../render/structures-view';
 import { hexToRgb, type TerrainLook, terrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
@@ -320,7 +320,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // Unidades, edificios y recursos en la misma capa, ordenados por profundidad; sus
   // sombras, en otra justo debajo (la de uno nunca tapa al de detrás).
   const objects = new Container({ sortableChildren: true });
-  const shadows = new Container();
+  const shadows = makeShadowLayer();
   const hpOf = Object.fromEntries(
     Object.values(CATALOG.units).flatMap((u) => (u.hp ? [[u.id, u.hp]] : [])),
   );

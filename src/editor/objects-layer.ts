@@ -5,7 +5,7 @@ import { TEAMS } from '../data/teams';
 import { type SpriteBounds, structureAt, type StructurePick, unitAt } from '../game/selection';
 import { depthOf, mapToWorld, TILE_HEIGHT, TILE_WIDTH } from '../render/iso';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
-import { flatKinds } from '../render/shadows';
+import { flatKinds, makeShadowLayer } from '../render/shadows';
 import { StructuresView } from '../render/structures-view';
 import { UnitsView } from '../render/units-view';
 import type { Rules } from '../sim/rules';
@@ -36,7 +36,7 @@ export interface Ghost {
 export class ObjectsLayer extends Container {
   private layer = new Container({ sortableChildren: true });
   /** Las sombras, debajo de todo lo del mapa. */
-  private shadows = new Container();
+  private shadows = makeShadowLayer();
   private units: UnitsView | null = null;
   private structures: StructuresView | null = null;
   private world: World | null = null;
@@ -60,7 +60,7 @@ export class ObjectsLayer extends Container {
   show(doc: MapFile): void {
     this.layer.destroy({ children: true });
     this.shadows.destroy({ children: true });
-    this.shadows = new Container();
+    this.shadows = makeShadowLayer();
     this.layer = new Container({ sortableChildren: true });
     this.addChildAt(this.layer, 0);
     this.addChildAt(this.shadows, 0);

@@ -10,6 +10,7 @@ import {
   shadeOf,
   type TerrainLook,
   terrainLook,
+  tileAlbedo,
   tileColor,
 } from './terrain-geometry';
 
@@ -252,5 +253,35 @@ describe('geometría del terreno', () => {
 
   it('hexToRgb convierte colores', () => {
     expect(hexToRgb('#ff8000')).toEqual([1, 128 / 255, 0]);
+  });
+
+  it('cada vértice del suelo lleva su punto en la rejilla y su sombreado; los detalles, cero', () => {
+    const data = buildTerrainChunk(flatMap(2, 2), LOOKS, 0, 0);
+    expect(data.ground.length).toBe(data.tile.length * 3);
+    // El primer vértice de cada casilla es su centro.
+    expect(data.ground[0]).toBeCloseTo(0.5);
+    expect(data.ground[1]).toBeCloseTo(0.5);
+    expect(data.ground[2]).toBeGreaterThan(0);
+    const detailed = buildTerrainChunk(flatMap(4, 4, 'm'), LOOKS, 0, 0);
+    const groundVertices = 4 * 4 * GROUND_VERTICES;
+    expect(detailed.tile.length).toBeGreaterThanOrEqual(groundVertices);
+    for (let v = groundVertices; v < detailed.tile.length; v++) {
+      expect(detailed.ground[v * 3 + 2]).toBe(0);
+    }
+  });
+
+  it('la textura de casillas lleva su color y opacidad solo en tierra firme', () => {
+    const albedo = tileAlbedo(flatMap(2, 1, 'p'), LOOKS);
+    expect(albedo.length).toBe(2 * 1 * 4);
+    const [r, g, b] = tileColor(LOOKS.p!, 0, 0);
+    expect(Array.from(albedo.slice(0, 4))).toEqual([
+      Math.round(r * 255),
+      Math.round(g * 255),
+      Math.round(b * 255),
+      0,
+    ]);
+    // Solo pone al día la región que se le pide.
+    const land = tileAlbedo(flatMap(2, 1), LOOKS, new Uint8Array(8), [1, 0, 1, 0]);
+    expect(Array.from(land.slice(0, 4))).toEqual([0, 0, 0, 0]);
   });
 });
