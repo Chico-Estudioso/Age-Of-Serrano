@@ -140,6 +140,7 @@ Hacer algo antes de que se acabe el tiempo.
 - **Derrota:** **Límite de tiempo** (por ejemplo, 20 minutos).
 - **Objetivo:** **Destruir un tipo** (el templo enemigo antes de que acabe el ritual) o **Llegar a una región**.
 - **Triggers de aviso:** Cuando **Al llegar a un tiempo** (minuto 15) → **Mensaje** ("¡Quedan 5 minutos!"); y otro al 19 con un **Diálogo** de urgencia.
+- **Para variarla:** que lo que hay que alcanzar se mueva. El **carro del tótem** (Catálogo → Unidades, de los Querberos) es un convoy que no ataca y se rompe como un edificio: con **Mandar unidades** (sin atacar) de región en región por un camino, con paradas, y el objetivo **Destruir un tipo** (el carro), hay que alcanzarlo antes de que llegue (así va el río de Ledal, la misión 13).
 
 ### Huida
 
