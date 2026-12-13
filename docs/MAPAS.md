@@ -35,7 +35,7 @@ Para todos los mapas:
 | M09 Las minas de Surtur | 7 | Campaña del juego (`durotan/las-minas-de-surtur`) | Hecho | |
 | M10 Loma del Yacimiento | 8 | Campaña del juego (`durotan/emboscada-en-el-yacimiento`) | Hecho | |
 | M11 La linde del Khan | 9 | Campaña del juego (`durotan/la-linde-del-khan`) | Hecho | |
-| M12 El bosque del Khan | 10 y 14 | | Sin empezar | |
+| M12 El bosque del Khan | 10 y 14 | Campaña del juego (`durotan/los-totems-de-rolca`, misión 10) | En curso | La misión 14 (las despensas), en otro mapa con el mismo bosque |
 | M13 Los claros de la manada | 11 | | Sin empezar | |
 | M14 La guarida de Elma | 12 | | Sin empezar | |
 | M15 El río de Ledal | 13 | | Sin empezar | |
@@ -161,6 +161,14 @@ Los tamaños van en casillas (ancho × alto).
 - Misión 10: tres claros con un tótem del culto en cada uno.
 - Misión 14: cinco despensas escondidas por el bosque, regiones **Despensa 1** a **Despensa 5**.
 - Cada misión usa su zona del mapa.
+- El bosque es el mismo en las dos misiones: sale de `tools/campaign-maps/bosque-del-khan.ts`, que cada misión pinta en su mapa y luego rellena con lo suyo. Caminos de tierra unen el campamento del sur con un cruce en el centro y, de ahí, con los tres claros del norte (oeste, norte y este); un arco une los claros entre sí y dos caminos largos bajan por los lados. Las cinco despensas son huecos al final de sendas estrechas (sin usar en la misión 10). Junto a lo abierto, dos árboles de fondo macizos; dentro, árboles sueltos: unos 4500 en total.
+- **Misión 10 hecha** («Los tótems de RolCa», en la campaña Durotan: `src/data/campaigns/durotan/los-totems-de-rolca.json`, sale de `tools/campaign-maps/los-totems-de-rolca.ts`), detrás del M11.
+- En cada claro, un tótem del culto (jugador 2, sin IA) con su guardia en corro: 10 en el del oeste, 12 en el del norte y 14 en el del este (acólitos, sangrientos, colmillares, canes con los ojos rojos y, en el este, blodpums). RolCa empieza en el del norte.
+- Gonzard empieza en la Nueva Era con centro urbano, tres casas, cuartel, almacén y dos granjas, Durotan, 10 aldeanos, 6 soldados, 2 lanceros y 4 arqueros. Dos minas de oro, bayas y caza en el campamento; más oro en el cruce y en dos claros.
+- Objetivo: romper los tres tótems. Se pierde si cae Durotan.
+- RolCa hace la ronda de claro en claro (norte, este, oeste) y monta guardia 20 segundos en cada uno; si entran tropas de Durotan en un claro con tótem, corre a defenderlo (y grita la primera vez). Si cae, a los 25 segundos un tótem lo levanta en otro claro con tótem (con aviso): no hay que matarlo, sino quitárselo de en medio para llegar al tótem.
+- Cada claro con tótem manda querberos al campamento cada dos minutos y medio (2 acólitos y un sangriento); desde el minuto 10, también un blodpum. Romper un tótem corta los de su claro. RolCa va despertando con cada tótem roto (diálogos) y al romper el último se une a Durotan (cinemática «RolCa vuelve en sí», en el cruce).
+- La dificultad se ajustó simulando la partida con un bot (la economía de la IA normal, Durotan en el campamento y la tropa atacando los claros de uno en uno): con 16 gana hacia el minuto 10, con 20 hacia el 12 y con 24 hacia el 17. Sin hacer nada se pierde hacia el minuto 9, y atacando al empezar con la tropa de salida y Durotan, en el primer claro.
 
 **M13 Los claros de la manada** (misión 11, control de zonas). 96 × 96. Bosque con tres claros grandes.
 - Tres claros, regiones **Claro 1**, **Claro 2** y **Claro 3**, a distancias parecidas de tu base.
