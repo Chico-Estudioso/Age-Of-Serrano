@@ -1,4 +1,4 @@
-import { Container, Geometry, Mesh, Shader } from 'pixi.js';
+import { BufferImageSource, Container, Geometry, Mesh, Shader } from 'pixi.js';
 import { VIGNETTE_INNER, VIGNETTE_OUTER, WARM } from './light';
 import type { MapState } from '../sim/terrain';
 import {
@@ -8,6 +8,7 @@ import {
   fogAtCorner,
   type TerrainGeometryData,
   type TerrainLook,
+  tileAlbedo,
 } from './terrain-geometry';
 
 /** Esquinas por lado de un trozo. */
@@ -19,6 +20,12 @@ const EXPLORED = FOG_BRIGHTNESS[1];
 const FOAM = 0.22;
 /** Cuánto sube y baja el brillo del agua (en fracción de su color). */
 const WATER_SHIMMER = 0.1;
+/** Texeles por lado de la textura de ruido (se repite). */
+const NOISE_SIZE = 64;
+/** Cuánto se tuerce, en casillas, el borde entre dos terrenos. */
+const EDGE_WARP = 0.55;
+/** Cuánto sube y baja el brillo de la tierra firme con su grano (en fracción de su color). */
+const GRAIN = 0.11;
 
 /**
  * El agua brilla con dos ondas lentas que se cruzan (de varias casillas de largo:
@@ -32,7 +39,12 @@ in vec3 aColor;
 in float aFog;
 in float aWater;
 in float aShore;
-out vec3 vColor;
+in vec3 aGround;
+out vec3 vBase;
+out vec3 vGround;
+out vec3 vLight;
+out float vFoam;
+out float vDim;
 uniform mat3 uProjectionMatrix;
 uniform mat3 uWorldTransformMatrix;
 uniform mat3 uTransformMatrix;
@@ -49,15 +61,52 @@ void main() {
   float shimmer = 1.0 + aWater * seen * ${WATER_SHIMMER.toFixed(3)} * 0.5 * wave;
   // Espuma en la orilla: un brillo blanco que va y viene.
   float foam = aShore * seen * ${FOAM.toFixed(3)} * (0.55 + 0.45 * sin(uTime * 1.6 + aPosition.x * 0.04 + aPosition.y * 0.07));
-  vColor = min(aColor * shimmer * vec3(${WARM.map((c) => c.toFixed(3)).join(', ')}) + vec3(foam), vec3(1.0)) * aFog
-    * (1.0 - uVignette * edge);
+  vBase = aColor;
+  vGround = aGround;
+  vLight = shimmer * vec3(${WARM.map((c) => c.toFixed(3)).join(', ')});
+  vFoam = foam;
+  vDim = aFog * (1.0 - uVignette * edge);
 }
 `;
 
+/**
+ * El suelo toma el color de cada píxel de la textura de casillas, no de los
+ * vértices: el punto se tuerce con ruido antes de buscar su casilla, así que el
+ * borde entre dos terrenos (la hierba y un camino) sale irregular, como pintado, y
+ * no en rombos. Encima, un grano fino en la tierra firme. Los detalles (matas,
+ * piedras…) llevan su color tal cual.
+ */
 const FRAGMENT = /* glsl */ `
-in vec3 vColor;
+in vec3 vBase;
+in vec3 vGround;
+in vec3 vLight;
+in float vFoam;
+in float vDim;
+uniform sampler2D uTiles;
+uniform sampler2D uNoise;
+uniform vec2 uMapSize;
+vec4 tileAt(vec2 c) {
+  return texture(uTiles, (clamp(c, vec2(0.0), uMapSize - 1.0) + 0.5) / uMapSize);
+}
+vec3 albedo(vec2 p) {
+  vec4 n1 = texture(uNoise, p / ${NOISE_SIZE.toFixed(1)});
+  vec4 n2 = texture(uNoise, p * 2.7 / ${NOISE_SIZE.toFixed(1)} + 0.31);
+  vec4 n3 = texture(uNoise, p * 0.41 / ${NOISE_SIZE.toFixed(1)} + 0.71);
+  vec2 warp = (n1.rg - 0.5) * 1.2 + (n2.ba - 0.5) * 0.6 + (n3.gr - 0.5) * 0.9;
+  vec2 q = p + warp * ${EDGE_WARP.toFixed(3)} - 0.5;
+  vec2 i0 = floor(q);
+  vec2 f = smoothstep(0.22, 0.78, q - i0);
+  vec4 c = mix(
+    mix(tileAt(i0), tileAt(i0 + vec2(1.0, 0.0)), f.x),
+    mix(tileAt(i0 + vec2(0.0, 1.0)), tileAt(i0 + vec2(1.0, 1.0)), f.x),
+    f.y);
+  float fine = texture(uNoise, p * 7.0 / ${NOISE_SIZE.toFixed(1)} + 0.17).g
+    + 0.6 * texture(uNoise, p * 17.0 / ${NOISE_SIZE.toFixed(1)} + 0.53).b - 0.8;
+  return c.rgb * (1.0 + fine * c.a * ${GRAIN.toFixed(3)});
+}
 void main() {
-  gl_FragColor = vec4(vColor, 1.0);
+  vec3 base = vGround.z > 0.0 ? albedo(vGround.xy) * vGround.z : vBase;
+  gl_FragColor = vec4(min(base * vLight + vec3(vFoam), vec3(1.0)) * vDim, 1.0);
 }
 `;
 
@@ -76,12 +125,10 @@ interface Chunk {
  */
 export class TerrainView extends Container {
   private readonly chunks: Chunk[] = [];
-  private readonly shader = Shader.from({
-    gl: { vertex: VERTEX, fragment: FRAGMENT },
-    resources: {
-      frame: { uTime: { value: 0, type: 'f32' }, uVignette: { value: 0, type: 'f32' } },
-    },
-  });
+  /** El color de cada casilla (`tileAlbedo`), que el shader lee píxel a píxel. */
+  private readonly albedo: Uint8Array<ArrayBuffer>;
+  private readonly tiles: BufferImageSource;
+  private readonly shader: Shader;
   /** La niebla en cada esquina del trozo que se está poniendo al día. */
   private readonly cornerFog = new Float32Array(CORNERS * CORNERS);
   private previous: Uint8Array | null = null;
@@ -91,6 +138,28 @@ export class TerrainView extends Container {
     private readonly looks: Readonly<Record<string, TerrainLook>>,
   ) {
     super();
+    this.albedo = tileAlbedo(map, looks);
+    this.tiles = new BufferImageSource({
+      resource: this.albedo,
+      width: map.width,
+      height: map.height,
+      format: 'rgba8unorm',
+      scaleMode: 'nearest',
+      addressMode: 'clamp-to-edge',
+      autoGenerateMipmaps: false,
+    });
+    this.shader = Shader.from({
+      gl: { vertex: VERTEX, fragment: FRAGMENT, preferredFragmentPrecision: 'highp' },
+      resources: {
+        frame: {
+          uTime: { value: 0, type: 'f32' },
+          uVignette: { value: 0, type: 'f32' },
+          uMapSize: { value: new Float32Array([map.width, map.height]), type: 'vec2<f32>' },
+        },
+        uTiles: this.tiles,
+        uNoise: noiseSource(),
+      },
+    });
     for (let j0 = 0; j0 < map.height; j0 += CHUNK_SIZE) {
       for (let i0 = 0; i0 < map.width; i0 += CHUNK_SIZE) {
         const data = buildTerrainChunk(map, looks, i0, j0);
@@ -157,6 +226,8 @@ export class TerrainView extends Container {
    */
   update(map: MapState, i0: number, j0: number, i1: number, j1: number): void {
     this.map = map;
+    tileAlbedo(map, this.looks, this.albedo, [i0, j0, i1, j1]);
+    this.tiles.update();
     for (const chunk of this.chunks) {
       // Una esquina cambiada toca también a las casillas de al lado (y su color, a sus esquinas).
       if (chunk.i0 > i1 + 2 || chunk.i0 + CHUNK_SIZE < i0 - 2) continue;
@@ -194,7 +265,37 @@ function geometryOf(data: TerrainGeometryData, fog: Float32Array): Geometry {
       aFog: { buffer: fog, format: 'float32' },
       aWater: { buffer: data.water, format: 'float32' },
       aShore: { buffer: data.shore, format: 'float32' },
+      aGround: { buffer: data.ground, format: 'float32x3' },
     },
     indexBuffer: data.indices,
   });
+}
+
+let noise: BufferImageSource | null = null;
+
+/**
+ * Ruido de valor que se repite: cada texel, cuatro números al azar (siempre los
+ * mismos), y el filtro lineal los suaviza entre texeles. Una para todos los mapas.
+ */
+function noiseSource(): BufferImageSource {
+  if (noise) return noise;
+  const data = new Uint8Array(NOISE_SIZE * NOISE_SIZE * 4);
+  let seed = 0x9e3779b9;
+  for (let k = 0; k < data.length; k++) {
+    // xorshift32: el mismo ruido en cada partida y en cada navegador.
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    data[k] = (seed >>> 24) & 255;
+  }
+  noise = new BufferImageSource({
+    resource: data,
+    width: NOISE_SIZE,
+    height: NOISE_SIZE,
+    format: 'rgba8unorm',
+    scaleMode: 'linear',
+    addressMode: 'repeat',
+    autoGenerateMipmaps: false,
+  });
+  return noise;
 }

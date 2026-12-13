@@ -1,4 +1,4 @@
-import { Container, Graphics, type Sprite, type Spritesheet } from 'pixi.js';
+import { Container, Graphics, type Spritesheet } from 'pixi.js';
 import { isVisibleTo } from '../sim/fog';
 import { isHidden } from '../sim/status';
 import { heightAt } from '../sim/terrain';
@@ -8,7 +8,7 @@ import { HealthBar } from './health-bar';
 import { depthOf, mapToWorld } from './iso';
 import { atlasMeta, LayeredSprite } from './layered-sprite';
 import { selectionPulse, WARM_TINT } from './light';
-import { makeShadow, placeShadow, SHADOW_ALPHA } from './shadows';
+import { SHADOW_ALPHA, UnitShadow } from './shadows';
 
 export interface UnitLooks {
   /** Atlas por id de sprite. */
@@ -54,7 +54,7 @@ const SHADOW_PER_TILE = 64;
 interface Tracked {
   node: Container;
   /** Su sombra, en la capa de las sombras (debajo de todo); null si no hay esa capa. */
-  shadow: Sprite | null;
+  shadow: UnitShadow | null;
   ring: Graphics;
   sprite: LayeredSprite;
   bar: HealthBar;
@@ -160,10 +160,10 @@ export class UnitsView {
         node.addChild(ring, sprite, bar, stripes);
         // Al principio, de medio lado (unas a cada lado): de frente, un animal es solo un palo.
         const facing: Direction = unit.id % 2 === 0 ? 'SO' : 'SE';
-        let shadow: Sprite | null = null;
+        let shadow: UnitShadow | null = null;
         if (this.shadows) {
           const radius = this.looks.radiusOf?.[unit.kind] ?? 0.3;
-          shadow = makeShadow(Math.min(48, Math.max(10, radius * SHADOW_PER_TILE)) * size);
+          shadow = new UnitShadow(Math.min(48, Math.max(10, radius * SHADOW_PER_TILE)) * size);
           this.shadows.addChild(shadow);
         }
         entry = { node, shadow, ring, sprite, bar, stripes, rank: 0, facing, owner: unit.owner };
@@ -199,7 +199,7 @@ export class UnitsView {
       if (entry.shadow) {
         entry.shadow.visible = entry.node.visible;
         entry.shadow.alpha = hidden ? SHADOW_ALPHA * 0.45 : SHADOW_ALPHA;
-        placeShadow(entry.shadow, p.x, p.y);
+        entry.shadow.position.set(Math.round(p.x), Math.round(p.y));
       }
       entry.ring.visible = selected?.has(unit.id) ?? false;
       if (entry.ring.visible) entry.ring.alpha = pulse;
@@ -238,6 +238,7 @@ export class UnitsView {
       } else {
         entry.sprite.play('reposo', entry.facing);
       }
+      entry.shadow?.follow(entry.sprite);
     }
 
     for (const [id, entry] of this.tracked) {

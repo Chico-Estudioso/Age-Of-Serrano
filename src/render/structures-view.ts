@@ -1,4 +1,4 @@
-import { Container, Graphics, type Sprite, type Spritesheet } from 'pixi.js';
+import { Container, Graphics, type Spritesheet } from 'pixi.js';
 import { buildingMaxHp } from '../sim/combat';
 import { workNeeded } from '../sim/construction';
 import { EXPLORED, HIDDEN, VISIBLE, visibilityAt } from '../sim/fog';
@@ -15,7 +15,7 @@ import { HealthBar } from './health-bar';
 import { depthOf, mapToWorld, TILE_WIDTH } from './iso';
 import { atlasMeta, LayeredSprite } from './layered-sprite';
 import { selectionPulse, WARM_TINT } from './light';
-import { makeShadow, placeShadow, SHADOW_ALPHA } from './shadows';
+import { CastShadow, makeBuildingShadow, SHADOW_ALPHA } from './shadows';
 import { FOG_BRIGHTNESS } from './terrain-geometry';
 
 export interface StructureLooks {
@@ -36,15 +36,11 @@ const SITE_COLOR = 0x7a5a3a;
 const FADE_MS = 600;
 /** Lo explorado que no se ve ahora, oscurecido como el terreno. */
 const FOGGED = Math.round(FOG_BRIGHTNESS[EXPLORED] * 255) * 0x010101;
-/** Radio de la sombra respecto a la mitad del ancho de sus casillas: un edificio y un recurso. */
-const SHADOW_SIZE = { building: 1.05, node: 0.8 };
-/** Lo lejos que cae la sombra de un edificio (es alto) respecto a la de un recurso. */
-const BUILDING_REACH = 2.2;
 
 interface Tracked {
   node: Container;
   /** Su sombra, en la capa de las sombras (debajo de todo); null si no echa o no hay esa capa. */
-  shadow: Sprite | null;
+  shadow: Container | null;
   ring: Graphics;
   sprite: LayeredSprite;
   bar: HealthBar;
@@ -138,7 +134,7 @@ export class StructuresView {
         entry.node.zIndex = walkable.has(kind) ? depthOf(f.x, f.y) : depthOf(center.x, center.y);
         this.layer.addChild(entry.node);
         if (entry.shadow) {
-          placeShadow(entry.shadow, p.x, p.y, rules.buildings?.[kind] ? BUILDING_REACH : 1);
+          entry.shadow.position.set(Math.round(p.x), Math.round(p.y));
           this.shadows?.addChild(entry.shadow);
         }
       }
@@ -198,11 +194,18 @@ export class StructuresView {
     bar.y = (atlasMeta(sheet).bounds?.y ?? -80) - 8;
     const node = new Container();
     node.addChild(ring, sprite, bar);
-    const size = building ? SHADOW_SIZE.building : SHADOW_SIZE.node;
-    const shadow =
-      this.shadows && !this.looks.flat?.has(kind)
-        ? makeShadow(((f.w + f.h) / 2) * (TILE_WIDTH / 2) * size)
-        : null;
+    // Un edificio echa la sombra de su planta, alargada según lo alto que es; un
+    // recurso (un árbol, una mina), la de su silueta.
+    let shadow: Container | null = null;
+    if (this.shadows && !this.looks.flat?.has(kind)) {
+      if (building) {
+        shadow = makeBuildingShadow(points, -(atlasMeta(sheet).bounds?.y ?? -TILE_WIDTH));
+      } else {
+        const cast = new CastShadow();
+        cast.copy(sprite);
+        shadow = cast;
+      }
+    }
     return { node, shadow, ring, sprite, bar, site: null };
   }
 
