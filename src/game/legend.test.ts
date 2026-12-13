@@ -65,6 +65,15 @@ describe('fichas de unidades, edificios y recursos', () => {
     expect(legendOf(CATALOG, 'no-existe')).toBeNull();
   });
 
+  it('un adorno dice que no da nada y si deja pasar', () => {
+    const crystals = legendOf(CATALOG, 'cristales');
+    expect(crystals).toMatchObject({
+      role: 'Adorno',
+      summary: 'No da nada ni se recoge: solo adorna el mapa y no deja pasar.',
+    });
+    expect(fact(crystals, 'Paso')).toBe('No se puede pasar');
+  });
+
   it('el asentamiento dice qué se construye encima, y el centro urbano, dónde', () => {
     const site = legendOf(CATALOG, 'asentamiento');
     expect(site).toMatchObject({

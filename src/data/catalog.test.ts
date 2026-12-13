@@ -224,6 +224,20 @@ describe('catálogo', () => {
       color: '#000000',
     };
     expect(() => buildCatalog({ nodes: [node] })).toThrow(/no existe: plata/);
+    expect(() => buildCatalog({ nodes: [{ ...node, decor: true }] })).toThrow(
+      /El adorno x no da recursos/,
+    );
+    expect(() =>
+      buildCatalog({
+        nodes: [{ ...node, resource: undefined, decor: true, settlement: true, blocking: false }],
+      }),
+    ).toThrow(/asentamiento y adorno a la vez/);
+  });
+
+  it('los cristales del Yacimiento son un adorno: no dan nada y no dejan pasar', () => {
+    expect(CATALOG.nodes.cristales).toMatchObject({ decor: true, size: [1, 1], blocking: true });
+    expect(CATALOG.nodes.cristales?.resource).toBeUndefined();
+    expect(rulesFrom(CATALOG).nodes?.cristales).toMatchObject({ resource: '', blocking: true });
   });
 
   it('rechaza el mismo id en una unidad y un edificio', () => {

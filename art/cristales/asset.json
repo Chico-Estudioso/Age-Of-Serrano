@@ -1,0 +1,17 @@
+{
+  "id": "cristales",
+  "name": "Cristales del Yacimiento",
+  "type": "prop",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/cristales.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "crystals"
+  },
+  "cell": [96, 128],
+  "anchor": [0.5, 0.77],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

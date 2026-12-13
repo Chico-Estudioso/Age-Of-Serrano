@@ -87,6 +87,7 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Banco de peces | `pez` | quieto |
 | Árbol | `arbol` | quieto (sin huesos) |
 | Árbol seco | `arbol-seco` | quieto (sin huesos) |
+| Cristales del Yacimiento | `cristales` | quieto (sin huesos) |
 | Mina de oro | `mina-oro` | quieto |
 | Arbusto de bayas | `arbusto-bayas` | quieto |
 | Carne (de un animal cazado) | `carne` | quieto |

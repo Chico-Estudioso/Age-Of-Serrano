@@ -21,6 +21,9 @@ export const CINEMATIC_IMAGE_EFFECTS = [
 ] as const;
 export type CinematicImageEffect = (typeof CINEMATIC_IMAGE_EFFECTS)[number];
 
+/** Lo grande que puede ser una explosión (1, la de un barco; 3, la de una fortaleza). */
+export const MAX_EXPLOSION_SIZE = 3;
+
 /** Lo más que dura una cinemática (s). */
 export const MAX_CINEMATIC_SECONDS = 300;
 
@@ -67,6 +70,11 @@ export type CinematicEvent =
   | { type: 'fade'; at: number; duration: number; to: number }
   /** Un efecto de sonido del juego. */
   | { type: 'sound'; at: number; sound: string }
+  /**
+   * Una explosión en un punto del mapa: una bola de fuego, humo, chispas y
+   * escombros, con su estruendo. `size` va de 0,5 a `MAX_EXPLOSION_SIZE`.
+   */
+  | { type: 'explosion'; at: number; x: number; y: number; size: number }
   /** Parar o volver a poner la música de la misión. */
   | { type: 'music'; at: number; play: boolean }
   /**

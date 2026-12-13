@@ -21,7 +21,7 @@ export const TRACKS: readonly { id: string; name: string; types: readonly Cinema
     { id: 'personajes', name: 'Personajes', types: ['show', 'hide', 'move', 'animate'] },
     { id: 'ilustraciones', name: 'Ilustraciones', types: ['image'] },
     { id: 'dialogo', name: 'Diálogo', types: ['line'] },
-    { id: 'pantalla', name: 'Pantalla', types: ['fade'] },
+    { id: 'pantalla', name: 'Pantalla', types: ['fade', 'explosion'] },
     { id: 'sonido', name: 'Sonido', types: ['sound'] },
     { id: 'musica', name: 'Música', types: ['track', 'musicVolume', 'music'] },
   ];
@@ -36,6 +36,7 @@ export const EVENT_NAMES: Readonly<Record<CinematicEventType, string>> = {
   line: 'Línea de diálogo',
   fade: 'Fundido',
   sound: 'Sonido',
+  explosion: 'Explosión',
   music: 'Música de la misión',
   track: 'Pista de música',
   musicVolume: 'Volumen de la música',
@@ -271,6 +272,8 @@ export function newCinematicEvent(
       return { type, at: time, duration: 1, to: 1 };
     case 'sound':
       return { type, at: time, sound: Object.keys(AUDIO.sounds)[0] ?? 'boton' };
+    case 'explosion':
+      return { type, at: time, x: middle.x, y: middle.y, size: 1 };
     case 'music':
       return { type, at: time, play: false };
     case 'track': {
@@ -355,6 +358,8 @@ export function eventLabel(doc: MapFile, e: MapCinematicEvent): string {
       return e.to >= 1 ? 'A negro' : e.to <= 0 ? 'Desde negro' : `Fundido al ${e.to * 100} %`;
     case 'sound':
       return `Sonido: ${e.sound}`;
+    case 'explosion':
+      return `Explosión en (${e.x}, ${e.y})${e.size === 1 ? '' : `, de tamaño ${e.size}`}`;
     case 'music':
       return e.play ? 'Vuelve la música' : 'Calla la música';
     case 'track':

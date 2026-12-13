@@ -70,6 +70,18 @@ describe('efectos', () => {
     expect(fx.count).toBeGreaterThanOrEqual(6);
   });
 
+  it('una explosión saca fuego, chispas, escombros y humo, más cuanto más grande, y se apaga sola', () => {
+    const small = new EffectsView(textures);
+    small.explode(100, 100);
+    const big = new EffectsView(textures);
+    big.explode(100, 100, 3);
+    expect(small.count).toBeGreaterThan(30);
+    expect(big.count).toBeGreaterThan(small.count * 2);
+    expect(big.count).toBeLessThanOrEqual(MAX_PARTICLES);
+    big.step(5000);
+    expect(big.count).toBe(0);
+  });
+
   it('nunca pasan del máximo', () => {
     const fx = new EffectsView(textures);
     for (let k = 0; k < 200; k++) fx.burst('debris', 0, 0, 10);

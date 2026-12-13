@@ -216,6 +216,18 @@ function buildingLegend(catalog: Catalog, kind: string, race: string | undefined
 
 function nodeLegend(catalog: Catalog, kind: string): Legend {
   const node = catalog.nodes[kind]!;
+  if (node.decor) {
+    return {
+      kind,
+      name: node.name,
+      role: 'Adorno',
+      summary: `No da nada ni se recoge: solo adorna el mapa${node.blocking ? ' y no deja pasar' : ''}.`,
+      facts: [
+        { label: 'Tamaño', value: `${node.size[0]} x ${node.size[1]} casillas` },
+        { label: 'Paso', value: node.blocking ? 'No se puede pasar' : 'Se puede pisar' },
+      ],
+    };
+  }
   if (node.settlement || !node.resource) {
     const where = Object.values(catalog.buildings).filter((b) => b.settlement);
     const age = ageName(catalog, where[0]?.age);

@@ -64,5 +64,14 @@
     "sprite": "asentamiento",
     "color": "#9a8a6a",
     "blocking": false
+  },
+  {
+    "id": "cristales",
+    "name": "Cristales del Yacimiento",
+    "decor": true,
+    "amount": 1,
+    "size": [1, 1],
+    "sprite": "cristales",
+    "color": "#8f7ee0"
   }
 ]
