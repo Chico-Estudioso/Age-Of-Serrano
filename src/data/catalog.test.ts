@@ -288,7 +288,7 @@ describe('catálogo', () => {
 
   it('el carro del tótem (M15) se rompe como un edificio, no ataca y no se entrena', () => {
     const cart = CATALOG.units['carro-del-totem']!;
-    expect(cart).toMatchObject({ race: 'querberos', hp: 600, classes: ['edificio'] });
+    expect(cart).toMatchObject({ race: 'querberos', hp: 1000, classes: ['edificio'] });
     expect(cart.attack).toBeUndefined();
     expect(cart.cost).toBeUndefined();
     expect(cart.armor?.perforacion).toBeGreaterThan(cart.armor?.corte ?? 1);

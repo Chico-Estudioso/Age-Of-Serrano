@@ -578,7 +578,7 @@
     "radius": 0.45,
     "sprite": "carro-del-totem",
     "commands": ["parar"],
-    "hp": 600,
+    "hp": 1000,
     "armor": {
       "corte": 0.4,
       "perforacion": 0.8,
