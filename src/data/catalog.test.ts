@@ -286,6 +286,20 @@ describe('catálogo', () => {
     expect(breakTotem('arquero')).toBeGreaterThan(2 * swords);
   });
 
+  it('el carro del tótem (M15) se rompe como un edificio, no ataca y no se entrena', () => {
+    const cart = CATALOG.units['carro-del-totem']!;
+    expect(cart).toMatchObject({ race: 'querberos', hp: 600, classes: ['edificio'] });
+    expect(cart.attack).toBeUndefined();
+    expect(cart.cost).toBeUndefined();
+    expect(cart.armor?.perforacion).toBeGreaterThan(cart.armor?.corte ?? 1);
+    // Más lento que los héroes y la infantería: se le alcanza a pie.
+    for (const kind of ['durotan', 'rolca', 'elma', 'soldado', 'arquero'])
+      expect(CATALOG.units[kind]!.speed, kind).toBeGreaterThan(cart.speed);
+    expect(
+      Object.values(CATALOG.buildings).some((b) => b.trains?.includes('carro-del-totem')),
+    ).toBe(false);
+  });
+
   it('rechaza el mismo id en una unidad y un edificio', () => {
     const building = { id: 'soldado', name: 'X', size: [1, 1], sight: 1, sprite: 'x' };
     expect(() =>

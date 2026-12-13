@@ -569,6 +569,24 @@
     }
   },
   {
+    "id": "carro-del-totem",
+    "name": "Carro del tótem",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 0.9,
+    "sight": 4,
+    "radius": 0.45,
+    "sprite": "carro-del-totem",
+    "commands": ["parar"],
+    "hp": 600,
+    "armor": {
+      "corte": 0.4,
+      "perforacion": 0.8,
+      "aplastamiento": 0.1
+    },
+    "classes": ["edificio"]
+  },
+  {
     "id": "barco-querberos",
     "name": "Barco Querberos",
     "race": "querberos",
