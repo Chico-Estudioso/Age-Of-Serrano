@@ -96,13 +96,15 @@ test.describe('misiones', () => {
       beside: true,
       noticeInside: true,
     });
+    // Se toca ya: cada línea pasa sola cuando da tiempo a leerla (esta, unos 7 s), y en un equipo
+    // lento girar la pantalla tarda tanto que el toque se saltaría la segunda.
+    await press(dialog);
+    await expect(dialog).toContainText('Construye un cuartel');
+    await expect(game).toHaveAttribute('data-dialogs', '2');
     const size = page.viewportSize()!;
     await page.setViewportSize({ width: size.height, height: size.width });
     expect(await topLayout(page)).toMatchObject({ dialogShown: true, below: true });
     await page.setViewportSize(size);
-    await press(dialog);
-    await expect(dialog).toContainText('Construye un cuartel');
-    await expect(game).toHaveAttribute('data-dialogs', '2');
 
     // El menú de la partida enseña los objetivos; se guarda para darle oro.
     await press(page.getByRole('button', { name: 'Menú' }));
