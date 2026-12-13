@@ -757,6 +757,7 @@ def carro_del_totem(root):
     # Un acólito encapuchado entre las varas, tirando del carro.
     puller = empty("acolito", (0, -0.62, 0), root)
     hips, legs, arms, _ = _cultist(puller, c, base=0.38)
+    _cult_vestments(hips, arms, c)
 
     def pose(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
