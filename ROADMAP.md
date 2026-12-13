@@ -209,7 +209,8 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Pieza del M12: el **tótem del culto**, un edificio low poly de los Querberos (un poste con una calavera de lobo de ojos rojos) que tiene vida y se rompe, pero no se construye
 - [x] Acto 2, M10 «Emboscada en el Yacimiento»: defensa por oleadas con el Carterista en una loma junto al mar, cercada por un anillo de roca con tres pasos; aguantar 15 minutos con oleadas cada vez más grandes (por un paso, por dos y por los tres); un campamento sin cuartel deja de mandar; al final los barcos explotan en el mar
 - [x] Acto 2, M11 «La linde del Khan»: Durotan acampa al lado de los Lohloboh, en la linde de un bosque que solo se cruza por dos sendas; en el minuto 8 se les ponen los ojos rojos y todo lo suyo pasa a los lobos de LaYahYah; hay que destruir su centro urbano mientras bajan querberos por las sendas; al ganar, los que quedan vuelven a ser aliados
-- [ ] Acto 2: M12 a M20 y la escena del salto de años
+- [x] Acto 2, M12 misión 10 «Los tótems de RolCa»: sabotaje en el bosque del Khan; romper los tres tótems del culto, uno en cada claro, mientras RolCa hace la ronda y corre a defender el claro donde entras (si cae, un tótem lo levanta en otro claro); cada claro con tótem manda querberos al campamento; al romper el último, RolCa vuelve en sí y se une a Durotan
+- [ ] Acto 2: M12 misión 14, M13 a M20 y la escena del salto de años
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
@@ -280,6 +281,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Explosiones en el iPad: varias seguidas en una cinemática (los barcos del M10) se ven bien y no tiran la fluidez
 - [ ] «Emboscada en el Yacimiento» en el iPad: con la última oleada (27 querberos por los tres pasos) y tu ejército la partida va fluida, y la cresta de roca y los pasos se distinguen bien en la pantalla del iPad
 - [ ] «La linde del Khan» en el iPad: con el bosque profundo (unos 2900 árboles) la partida va fluida, y al pasarse los Lohloboh a los lobos (cambian de color de golpe) se entiende qué ha pasado
+- [ ] «Los tótems de RolCa» en el iPad: con el bosque del Khan (unos 4500 árboles en 128 × 128) la partida va fluida al mover la cámara por todo el mapa, y los caminos y los claros se distinguen del bosque
 - [ ] «Las minas de Surtur» en el iPad: la partida va fluida con las murallas de la fortaleza, dos jugadores querberos y un mapa de 160 × 160, y la puerta pequeña y el arroyo se ven en la cinemática de entrada
 - [ ] «La mina aislada» en el iPad: las murallas y las puertas se distinguen en la meseta, se elige la puerta con el dedo para atacarla y los subtítulos de la cinemática del final se leen
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida

@@ -5,6 +5,7 @@ import { parseCampaign } from '../campaign-format';
 import { mapToWorldOptions, parseMap } from '../map-format';
 import { CAMPAIGNS } from '.';
 import { fillAudioNames, lineNumberIn, suggestedAudio } from '../../editor/dialog-doc';
+import { removeDestroyed } from '../../sim/combat';
 import { navGrid, zoneAt } from '../../sim/nav';
 import { SIM_TICKS_PER_SECOND } from '../../sim/constants';
 import { missionResult } from '../../sim/outcome';
@@ -19,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento y la linde del Khan', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan y los tótems de RolCa', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -32,6 +33,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'las-minas-de-surtur'],
       ['mision', 'emboscada-en-el-yacimiento'],
       ['mision', 'la-linde-del-khan'],
+      ['mision', 'los-totems-de-rolca'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -1391,6 +1393,213 @@ describe('campaña de Durotan', () => {
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'giro', 'final']);
       expect(owned(world, 4)).toEqual({ units: 0, buildings: 0 });
       expect(owned(world, 3).buildings).toBeGreaterThan(0);
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+
+  describe('Los tótems de RolCa (M12, acto 2, misión 10)', () => {
+    const map = parseMap(durotan.maps['los-totems-de-rolca']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const CLAROS = ['claro-1', 'claro-2', 'claro-3'];
+    const rolca = (world: World) => world.units.find((u) => u.kind === 'rolca');
+    const where = (world: World) => {
+      const r = rolca(world);
+      return r ? (CLAROS.find((c) => inRegion(region(c), r.x, r.y)) ?? 'camino') : 'nadie';
+    };
+    const totem = (world: World, claro: string) =>
+      world.buildings.find(
+        (b) => b.kind === 'totem-del-culto' && inRegion(region(claro), b.x + 1, b.y + 1),
+      );
+    const breakTotem = (world: World, claro: string) => {
+      totem(world, claro)!.damage = 1e9;
+      removeDestroyed(world, rules);
+    };
+    const knockDown = (world: World) => {
+      rolca(world)!.damage = 1e9;
+      removeDestroyed(world, rules);
+    };
+    /** Sin la guardia de los claros, para que RolCa vaya a lo suyo sin pelearse con nadie. */
+    const alone = () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      world.units = world.units.filter((u) => u.owner !== 2 || u.kind === 'rolca');
+      return world;
+    };
+
+    it('128 x 128: Gonzard acampa en el sur; el culto tiene un tótem y su guardia en cada claro del norte, y a RolCa', () => {
+      expect([map.width, map.height]).toEqual([128, 128]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['querberos', 2, null, 'nueva-era'],
+      ]);
+      for (const claro of CLAROS) {
+        const inside = (o: { x: number; y: number }) => inRegion(region(claro), o.x, o.y);
+        expect(
+          map.buildings.filter((b) => b.kind === 'totem-del-culto' && inside(b)),
+          claro,
+        ).toHaveLength(1);
+        expect(
+          map.units.filter((u) => u.owner === 2 && inside(u)).length,
+          claro,
+        ).toBeGreaterThanOrEqual(10);
+      }
+      expect(map.buildings.filter((b) => b.kind === 'totem-del-culto')).toHaveLength(3);
+      // La guardia crece de oeste a este.
+      const guards = CLAROS.map(
+        (c) =>
+          map.units.filter(
+            (u) => u.owner === 2 && u.kind !== 'rolca' && inRegion(region(c), u.x, u.y),
+          ).length,
+      );
+      expect(guards[0]).toBeLessThan(guards[2]!);
+      const r = map.units.filter((u) => u.kind === 'rolca');
+      expect(r).toHaveLength(1);
+      expect(r[0]!.owner).toBe(2);
+      expect(inRegion(region('claro-2'), r[0]!.x, r[0]!.y)).toBe(true);
+      for (const b of map.buildings.filter((b) => b.owner === 1))
+        expect(inRegion(region('campamento'), b.x, b.y), b.kind).toBe(true);
+      expect(map.units.filter((u) => u.kind === 'durotan' && u.owner === 1)).toHaveLength(1);
+      expect(map.objectives).toMatchObject([
+        { id: 'totems', type: 'destroy', player: 2, kind: 'totem-del-culto' },
+      ]);
+      expect(map.defeat).toEqual([{ type: 'lose', kind: 'durotan' }]);
+      // Bosque cerrado, pero con un tope de árboles (el render no recorta los que no se ven).
+      expect(map.nodes.length).toBeLessThanOrEqual(4600);
+    });
+
+    it('del campamento se llega por los caminos al cruce y a los tres claros; el resto es bosque', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land');
+      const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+      const hero = world.units.find((u) => u.kind === 'durotan')!;
+      const camp = zone(hero.x, hero.y);
+      expect(camp).toBeGreaterThan(0);
+      const cruce = region('cruce');
+      expect(zone(cruce.x + cruce.width / 2 - 2, cruce.y + cruce.height / 2)).toBe(camp);
+      for (const claro of CLAROS) {
+        const guard = world.units.find((u) => u.owner === 2 && inRegion(region(claro), u.x, u.y))!;
+        expect(zone(guard.x, guard.y), claro).toBe(camp);
+        const exit = region(`sale-${claro}`);
+        expect(zone(exit.x + exit.width / 2, exit.y + exit.height / 2), `sale-${claro}`).toBe(camp);
+      }
+      // El borde del mapa es bosque cerrado.
+      for (let k = 0; k < map.width; k++) {
+        expect(zone(k, 0), `${k},0`).toBeLessThanOrEqual(0);
+        expect(zone(0, k), `0,${k}`).toBeLessThanOrEqual(0);
+      }
+    });
+
+    it('RolCa hace la ronda: monta guardia en el claro del norte, luego en el del este y luego en el del oeste', () => {
+      const world = alone();
+      const seen: string[] = [];
+      for (let s = 0; s < 400; s += 5) {
+        run(world, 5);
+        const at = where(world);
+        if (at !== 'camino' && seen.at(-1) !== at) seen.push(at);
+      }
+      expect(seen.slice(0, 4)).toEqual(['claro-2', 'claro-3', 'claro-1', 'claro-2']);
+      expect(said(world)).toEqual(['objetivos', 'querberos']);
+    });
+
+    it('si entran tropas de Durotan en un claro con tótem, RolCa corre a defenderlo y grita', () => {
+      const world = alone();
+      run(world, 3);
+      expect(where(world)).toBe('claro-2');
+      const scout = world.units.find((u) => u.kind === 'soldado')!;
+      const c1 = region('claro-1');
+      scout.x = c1.x + 2.5;
+      scout.y = c1.y + c1.height / 2;
+      run(world, 1);
+      expect(world.script!.variables.ronda).toBe(1);
+      expect(said(world)).toContain('rolca');
+      // Y no se va mientras el soldado siga allí.
+      run(world, 100);
+      expect(rolca(world)).toBeDefined();
+    });
+
+    it('si cae RolCa, el tótem lo levanta a los 25 segundos en otro claro con tótem', () => {
+      const world = alone();
+      run(world, 3);
+      breakTotem(world, 'claro-2');
+      knockDown(world);
+      run(world, 2);
+      expect(rolca(world)).toBeUndefined();
+      expect(said(world)).toContain('tumbado');
+      run(world, 20);
+      expect(rolca(world)).toBeUndefined();
+      run(world, 6);
+      // El del norte ya no está: lo levanta el del oeste.
+      expect(where(world)).toBe('claro-1');
+      expect(rolca(world)!.owner).toBe(2);
+      expect(world.script!.variables.ronda).toBe(1);
+      expect(said(world)).toContain('levanta');
+      // Sin tótems no se levanta.
+      breakTotem(world, 'claro-1');
+      breakTotem(world, 'claro-3');
+      knockDown(world);
+      run(world, 40);
+      expect(rolca(world)?.owner).not.toBe(2);
+    });
+
+    it('cada claro con tótem manda querberos al campamento cada dos minutos y medio; con blodpums desde el minuto 10', () => {
+      const world = alone();
+      let since = world.nextId;
+      let now = 0;
+      const until = (seconds: number) => {
+        run(world, seconds - now);
+        now = seconds;
+        const fresh = world.units.filter(
+          (u) => u.owner === 2 && u.id >= since && u.kind !== 'rolca',
+        );
+        world.units = world.units.filter((u) => !fresh.includes(u));
+        since = world.nextId;
+        const kinds: Record<string, number> = {};
+        for (const u of fresh) kinds[u.kind] = (kinds[u.kind] ?? 0) + 1;
+        return { kinds, units: fresh };
+      };
+      expect(until(149).units).toHaveLength(0);
+      const first = until(151);
+      expect(first.kinds).toEqual({ 'acolito-despertado': 6, sangriento: 3 });
+      for (const claro of CLAROS) {
+        const exit = region(`sale-${claro}`);
+        const near = first.units.filter(
+          (u) => Math.hypot(u.x - (exit.x + exit.width / 2), u.y - (exit.y + exit.height / 2)) < 4,
+        );
+        expect(near, claro).toHaveLength(3);
+      }
+      // Sin el tótem del oeste, de allí ya no sale nadie.
+      breakTotem(world, 'claro-1');
+      expect(until(301).kinds).toEqual({ 'acolito-despertado': 4, sangriento: 2 });
+      until(599);
+      run(world, 2);
+      now += 2;
+      expect(world.script!.variables.tarde).toBe(1);
+      expect(said(world)).toContain('tarde');
+      expect(until(751).kinds).toEqual({ 'acolito-despertado': 4, sangriento: 2, blodpum: 2 });
+    });
+
+    it('cada tótem roto despierta un poco a RolCa; al romper los tres, victoria y se une a Durotan', () => {
+      const world = alone();
+      run(world, 3);
+      breakTotem(world, 'claro-1');
+      run(world, 2);
+      expect(world.script!.variables.rotos).toBe(1);
+      expect(said(world)).toContain('primero');
+      breakTotem(world, 'claro-3');
+      run(world, 2);
+      expect(said(world)).toContain('segundo');
+      expect(missionResult(world, rules)).toBeNull();
+      breakTotem(world, 'claro-2');
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['giro']);
+      expect(rolca(world)!.owner).toBe(1);
     });
 
     it('si cae Durotan, se pierde', () => {
