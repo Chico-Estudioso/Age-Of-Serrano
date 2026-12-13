@@ -91,6 +91,12 @@ export interface TerrainGeometryData {
   water: Float32Array;
   /** 1 en las esquinas de la orilla (entre agua y tierra), 0 en el resto: ahí rompe la espuma. */
   shore: Float32Array;
+  /**
+   * Del suelo, por vértice: dónde está en casillas (x, y) y la luz de su triángulo,
+   * para que el shader tome el color de cada píxel de la textura de casillas
+   * (`tileAlbedo`). En los detalles, la luz es 0: llevan su color tal cual.
+   */
+  ground: Float32Array;
   indices: Uint16Array;
 }
 
@@ -251,6 +257,32 @@ export function tileColor(look: TerrainLook, i: number, j: number): Rgb {
 
 const MISSING: TerrainLook = { color: [1, 0, 1], water: false };
 
+/**
+ * La textura de casillas que lee el shader del terreno: por casilla (fila a fila),
+ * su color (`tileColor`, 0-255) y, en el alfa, cuánto grano lleva (255 en tierra
+ * firme, 0 en los líquidos, que ya ondulan). Solo el rectángulo (i0, j0)-(i1, j1),
+ * ambas incluidas, si se da `into` (al editar el mapa).
+ */
+export function tileAlbedo(
+  map: MapState,
+  looks: Readonly<Record<string, TerrainLook>>,
+  into: Uint8Array<ArrayBuffer> = new Uint8Array(map.width * map.height * 4),
+  [i0, j0, i1, j1] = [0, 0, map.width - 1, map.height - 1],
+): Uint8Array<ArrayBuffer> {
+  for (let j = Math.max(0, j0); j <= Math.min(j1, map.height - 1); j++) {
+    for (let i = Math.max(0, i0); i <= Math.min(i1, map.width - 1); i++) {
+      const look = lookAt(map, looks, i, j);
+      const [r, g, b] = tileColor(look, i, j);
+      const k = (j * map.width + i) * 4;
+      into[k] = Math.round(r * 255);
+      into[k + 1] = Math.round(g * 255);
+      into[k + 2] = Math.round(b * 255);
+      into[k + 3] = look.water ? 0 : 255;
+    }
+  }
+  return into;
+}
+
 function lookAt(
   map: MapState,
   looks: Readonly<Record<string, TerrainLook>>,
@@ -369,6 +401,7 @@ class MeshBuilder {
   private tile: Uint8Array;
   private water: Float32Array;
   private shore: Float32Array;
+  private ground: Float32Array;
   private count = 0;
 
   constructor(capacity: number) {
@@ -379,6 +412,7 @@ class MeshBuilder {
     this.tile = new Uint8Array(size);
     this.water = new Float32Array(size);
     this.shore = new Float32Array(size);
+    this.ground = new Float32Array(size * 3);
   }
 
   /** Vértice en el punto del mapa (x, y) a altura h, con su color ya sombreado. */
@@ -394,6 +428,10 @@ class MeshBuilder {
   ): void {
     const p = mapToWorld(x, y, h);
     this.point(p.x, p.y, color, shade, fi, fj, tile, wet, shore);
+    const v = this.count - 1;
+    this.ground[v * 3] = x;
+    this.ground[v * 3 + 1] = y;
+    this.ground[v * 3 + 2] = shade;
   }
 
   /** Vértice en un punto de mundo ya calculado (para los detalles). */
@@ -420,6 +458,9 @@ class MeshBuilder {
     this.tile[v] = tile ? 1 : 0;
     this.water[v] = wet;
     this.shore[v] = shore;
+    this.ground[v * 3] = 0;
+    this.ground[v * 3 + 1] = 0;
+    this.ground[v * 3 + 2] = 0;
   }
 
   /** Estos vértices y, detrás, los de `other`, ya listos para la malla. */
@@ -446,6 +487,7 @@ class MeshBuilder {
       tile: join((l) => new Uint8Array(l), this.tile, other.tile, 1),
       water: join((l) => new Float32Array(l), this.water, other.water, 1),
       shore: join((l) => new Float32Array(l), this.shore, other.shore, 1),
+      ground: join((l) => new Float32Array(l), this.ground, other.ground, 3),
       indices,
     };
   }
@@ -467,6 +509,7 @@ class MeshBuilder {
     this.tile = bigger(this.tile, (l) => new Uint8Array(l), 1);
     this.water = bigger(this.water, (l) => new Float32Array(l), 1);
     this.shore = bigger(this.shore, (l) => new Float32Array(l), 1);
+    this.ground = bigger(this.ground, (l) => new Float32Array(l), 3);
   }
 }
 
