@@ -11,20 +11,14 @@
  * - y cinco rincones escondidos al final de una vereda (las despensas de la
  *   misión 14), al sur y a los lados.
  *
- * Lo que no es claro, camino ni rincón es bosque: una franja maciza de dos
- * árboles junto a lo abierto (y en el borde del mapa), que ya lo cierra todo, y
- * más adentro árboles sueltos, que se ven al asomarse pero no hacen falta para
- * cerrar el paso (así el bosque entero se queda en unos 4500 árboles).
+ * Lo que no es claro, camino ni rincón es bosque (forest.ts): el bosque entero se
+ * queda en unos 4500 árboles.
  */
-import { distanceToPath, type Point, Sketch } from './sketch.ts';
+import { type Clearing, isOpenIn, paintWoods, type Woods } from './forest.ts';
+import type { Point, Sketch } from './sketch.ts';
 
 export const W = 128;
 export const H = 128;
-
-export interface Clearing {
-  at: Point;
-  r: number;
-}
 
 /** Los claros: el campamento, el cruce y los tres de los tótems. */
 export const CLEARINGS = {
@@ -138,62 +132,25 @@ export const PANTRIES: readonly { at: Point; trail: readonly Point[] }[] = [
   },
 ];
 
-/** Lo ancha que es la franja maciza del bosque, y cuántos árboles hay más adentro. */
-const DEPTH = 2;
-const INSIDE = 0.1;
-const PATH_WIDTH = 1.4;
-const TRAIL_WIDTH = 0.8;
+/** Lo grande que es cada despensa al final de su vereda. */
 const POCKET = 2.6;
+
+/** El bosque como lo pinta forest.ts. */
+const WOODS: Woods = {
+  width: W,
+  height: H,
+  clearings: Object.values(CLEARINGS),
+  paths: PATHS,
+  trails: PANTRIES.map((p) => p.trail),
+  pockets: PANTRIES.map((p) => ({ at: p.at, r: POCKET })),
+};
 
 /** Si (x, y) es claro, camino o rincón: lo que no es bosque. */
 export function isOpen(x: number, y: number): boolean {
-  const cx = x + 0.5;
-  const cy = y + 0.5;
-  // Los bordes de los claros, irregulares (sin Math.sin: datos de un script, pero igual de fijos).
-  for (const { at, r } of Object.values(CLEARINGS)) {
-    const wobble = ((x * 7 + y * 13) % 5) / 5 - 0.4;
-    if (Math.hypot(cx - at[0], cy - at[1]) < r + wobble) return true;
-  }
-  for (const path of PATHS) if (distanceToPath(cx, cy, path) < PATH_WIDTH) return true;
-  for (const { at, trail } of PANTRIES) {
-    if (Math.hypot(cx - at[0], cy - at[1]) < POCKET) return true;
-    if (distanceToPath(cx, cy, trail) < TRAIL_WIDTH) return true;
-  }
-  return false;
+  return isOpenIn(WOODS, x, y);
 }
 
 /** Pinta el bosque: los caminos de tierra, los claros de hierba y los árboles. */
 export function paintForest(s: Sketch, random: () => number): void {
-  const open = Array.from({ length: H }, (_, y) =>
-    Array.from({ length: W }, (_, x) => isOpen(x, y)),
-  );
-  // Tierra en los caminos y las veredas; hierba en los claros.
-  s.paint((x, y) => {
-    if (!open[y]![x]) return null;
-    const cx = x + 0.5;
-    const cy = y + 0.5;
-    const onPath =
-      PATHS.some((p) => distanceToPath(cx, cy, p) < PATH_WIDTH) ||
-      PANTRIES.some(({ trail }) => distanceToPath(cx, cy, trail) < TRAIL_WIDTH);
-    return onPath ? 't' : 'h';
-  });
-  // Si hay algo abierto a DEPTH casillas o menos.
-  const near = (x: number, y: number) => {
-    for (let d = 1; d <= DEPTH; d++) {
-      for (let j = y - d; j <= y + d; j++) {
-        for (let i = x - d; i <= x + d; i++) {
-          if (i >= 0 && j >= 0 && i < W && j < H && open[j]![i]) return true;
-        }
-      }
-    }
-    return false;
-  };
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      if (open[y]![x]) continue;
-      // Macizo junto a lo abierto y en el borde del mapa; dentro, sueltos.
-      const edge = near(x, y) || x === 0 || y === 0 || x === W - 1 || y === H - 1;
-      if (edge || random() < INSIDE) s.node('arbol', x, y, { strict: false });
-    }
-  }
+  paintWoods(s, random, WOODS);
 }

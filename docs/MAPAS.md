@@ -36,7 +36,7 @@ Para todos los mapas:
 | M10 Loma del Yacimiento | 8 | Campaña del juego (`durotan/emboscada-en-el-yacimiento`) | Hecho | |
 | M11 La linde del Khan | 9 | Campaña del juego (`durotan/la-linde-del-khan`) | Hecho | |
 | M12 El bosque del Khan | 10 y 14 | Campaña del juego (`durotan/los-totems-de-rolca`, misión 10) | En curso | La misión 14 (las despensas), en otro mapa con el mismo bosque |
-| M13 Los claros de la manada | 11 | | Sin empezar | |
+| M13 Los claros de la manada | 11 | Campaña del juego (`durotan/los-claros-de-la-manada`) | En curso | |
 | M14 La guarida de Elma | 12 | | Sin empezar | |
 | M15 El río de Ledal | 13 | | Sin empezar | |
 | M16 Las Fauces del Lobo | 15 | | Sin empezar | |
@@ -173,6 +173,14 @@ Los tamaños van en casillas (ancho × alto).
 **M13 Los claros de la manada** (misión 11, control de zonas). 96 × 96. Bosque con tres claros grandes.
 - Tres claros, regiones **Claro 1**, **Claro 2** y **Claro 3**, a distancias parecidas de tu base.
 - Manadas de lobos alrededor.
+- **Hecha** («Los claros de la manada», en la campaña Durotan: `src/data/campaigns/durotan/los-claros-de-la-manada.json`, sale de `tools/campaign-maps/los-claros-de-la-manada.ts`), detrás del M12.
+- Bosque cerrado con el mismo pincel que el del M12 (`tools/campaign-maps/forest.ts`, que ahora comparten): el campamento al sur y los tres claros (oeste, norte y este) a una distancia parecida, unidos por caminos al campamento y entre sí. Detrás de cada claro, en el borde del mapa, una guarida con una senda hasta él. Regiones: **El claro del oeste**, **del norte** y **del este** (ids `claro-1` a `claro-3`), sus guaridas (`guarida-claro-1` a `3`) y **El campamento de Durotan**.
+- La gran manada (jugador 2, Lohloboh sin IA) está en la Etapa Serrana: sus lobos se curan solos si no les pegan en 5 segundos. En cada claro hay una manada en corro: 6 en los de los lados (canes y colmillares) y 9 en el del norte (también colmillos altos y un jinete del caos).
+- Gonzard empieza en la Nueva Era con centro urbano, tres casas, cuartel, almacén y dos granjas, Durotan, RolCa, 10 aldeanos, 10 soldados, 4 lanceros y 6 arqueros. Oro, bayas y caza en el campamento y una mina en cada claro.
+- Objetivo: tener dos de los tres claros a la vez durante 4 minutos. El tiempo corre mientras haya tropas tuyas en dos claros sin ningún lobo; se para mientras queda alguno, y si os echan de uno (con aviso) vuelve al último minuto entero que llevabais. Avisos al minuto 1, 2 y 3. Se pierde si cae Durotan.
+- Cada minuto sale una manada de la guarida de cada claro donde tengas tropas y va a por él: 3 canes y un colmillar; con un minuto aguantado, también 2 colmillos altos; con dos, un jinete del caos, y con tres, 2 canes más. Sin tropas en los claros no sale nadie.
+- Al ganar (cinemática «El rastro»), las manadas huyen al norte, RolCa encuentra huellas el doble de grandes que las de un lobo y asoma Elma entre los árboles: su guarida está entre las rocas, al norte (hacia el M14).
+- La dificultad se ajustó simulando la partida con un bot (la economía de la IA normal, Durotan en el campamento y la tropa limpiando dos claros y repartiéndose entre ellos al llegar a 20): gana hacia el minuto 8 en tres de los cuatro órdenes probados; en el otro se atasca en el último minuto. Con manadas cada 50 segundos no ganaba en ninguno.
 
 **M14 La guarida de Elma** (misión 12, solo héroes). 64 × 64. Una guarida entre rocas.
 - Un recorrido de caminos estrechos con sitios para emboscadas.

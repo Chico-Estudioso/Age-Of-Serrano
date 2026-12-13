@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan y los tótems de RolCa', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa y los claros de la manada', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -34,6 +34,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'emboscada-en-el-yacimiento'],
       ['mision', 'la-linde-del-khan'],
       ['mision', 'los-totems-de-rolca'],
+      ['mision', 'los-claros-de-la-manada'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -1600,6 +1601,232 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['giro']);
       expect(rolca(world)!.owner).toBe(1);
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+
+  describe('Los claros de la manada (M13, acto 2, misión 11)', () => {
+    const map = parseMap(durotan.maps['los-claros-de-la-manada']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const vars = (world: World) => world.script!.variables;
+    const CLAROS = ['claro-1', 'claro-2', 'claro-3'];
+    /** Sin lobos en los claros: las pruebas ponen y quitan tropas a mano. */
+    const empty = () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      world.units = world.units.filter((u) => u.owner !== 2);
+      return world;
+    };
+    /** Lleva `count` soldados del campamento al centro de un claro. */
+    const send = (world: World, claro: string, count = 2) => {
+      const { x, y } = centre(claro);
+      const free = world.units.filter(
+        (u) => u.kind === 'soldado' && !CLAROS.some((c) => inRegion(region(c), u.x, u.y)),
+      );
+      return free.slice(0, count).map((u, k) => {
+        u.x = x + k * 0.6;
+        u.y = y;
+        return u;
+      });
+    };
+    const home = (world: World, claro: string) => {
+      const { x, y } = centre('campamento');
+      for (const u of world.units)
+        if (u.owner === 1 && inRegion(region(claro), u.x, u.y)) {
+          u.x = x;
+          u.y = y;
+        }
+    };
+    /** Avanza segundo a segundo quitando las manadas que salgan. */
+    const calm = (world: World, seconds: number) => {
+      for (let k = 0; k < seconds; k++) {
+        run(world, 1);
+        world.units = world.units.filter((u) => u.owner !== 2);
+      }
+    };
+
+    it('96 x 96: Durotan y RolCa acampan en el sur; cada claro tiene su manada y detrás una guarida', () => {
+      expect([map.width, map.height]).toEqual([96, 96]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['lohloboh', 2, null, 'etapa-serrana'],
+      ]);
+      for (const claro of CLAROS) {
+        const wolves = map.units.filter((u) => u.owner === 2 && inRegion(region(claro), u.x, u.y));
+        expect(wolves.length, claro).toBeGreaterThanOrEqual(6);
+        expect(region(`guarida-${claro}`), claro).toBeDefined();
+      }
+      // El del norte, el que queda entre los otros dos, es el más fuerte.
+      const pack = (claro: string) =>
+        map.units.filter((u) => u.owner === 2 && inRegion(region(claro), u.x, u.y)).length;
+      expect(pack('claro-2')).toBeGreaterThan(pack('claro-1'));
+      expect(pack('claro-2')).toBeGreaterThan(pack('claro-3'));
+      for (const b of map.buildings.filter((b) => b.owner === 1))
+        expect(inRegion(region('campamento'), b.x, b.y), b.kind).toBe(true);
+      for (const hero of ['durotan', 'rolca'])
+        expect(
+          map.units.filter((u) => u.kind === hero && u.owner === 1),
+          hero,
+        ).toHaveLength(1);
+      expect(map.objectives).toMatchObject([
+        { id: 'claros', type: 'variable', name: 'aguante', op: '>=', value: 240 },
+      ]);
+      expect(map.defeat).toEqual([{ type: 'lose', kind: 'durotan' }]);
+      expect(map.nodes.length).toBeLessThanOrEqual(3000);
+    });
+
+    it('del campamento se llega por los caminos a los tres claros y a sus guaridas; el resto es bosque', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land');
+      const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+      const hero = world.units.find((u) => u.kind === 'durotan')!;
+      const camp = zone(hero.x, hero.y);
+      expect(camp).toBeGreaterThan(0);
+      for (const id of [...CLAROS, ...CLAROS.map((c) => `guarida-${c}`)]) {
+        const { x, y } = centre(id);
+        expect(zone(x, y), id).toBe(camp);
+      }
+      for (let k = 0; k < map.width; k++) {
+        expect(zone(k, map.height - 1), `${k},${map.height - 1}`).toBeLessThanOrEqual(0);
+        expect(zone(map.width - 1, k), `${map.width - 1},${k}`).toBeLessThanOrEqual(0);
+      }
+    });
+
+    it('el tiempo corre con tropas en dos claros sin lobos y se para mientras queda alguno', () => {
+      const world = empty();
+      run(world, 3);
+      expect(said(world)).toEqual(['objetivos']);
+      send(world, 'claro-1');
+      calm(world, 2);
+      expect(said(world)).toContain('dentro');
+      expect(vars(world).aguante).toBe(0);
+      send(world, 'claro-2');
+      calm(world, 10);
+      expect(vars(world).aguante).toBeGreaterThanOrEqual(9);
+      expect(said(world)).toContain('dos');
+      // Un lobo en un claro: el tiempo se para (no se pierde nada mientras sigáis dentro).
+      const now = vars(world).aguante!;
+      const { x, y } = centre('claro-1');
+      const wolf = spawnUnit(world, rules, { owner: 2, kind: 'can', x: x + 6, y: y + 6 });
+      wolf.damage = -1e6;
+      run(world, 3);
+      expect(vars(world).aguante).toBe(now);
+      expect(vars(world).presentes).toBe(2);
+      world.units = world.units.filter((u) => u !== wolf);
+      calm(world, 3);
+      expect(vars(world).aguante).toBeGreaterThan(now);
+    });
+
+    it('si os echan de un claro, el tiempo vuelve al último minuto entero que llevabais', () => {
+      const world = empty();
+      run(world, 3);
+      send(world, 'claro-1');
+      send(world, 'claro-3');
+      calm(world, 2);
+      // Con menos de 10 segundos no pasa nada.
+      home(world, 'claro-3');
+      calm(world, 2);
+      expect(said(world)).not.toContain('echados');
+      send(world, 'claro-3');
+      world.script!.variables.aguante = 58;
+      calm(world, 3);
+      expect(vars(world).marca).toBe(1);
+      const minute = world.script!.messages.filter((m) => m.text.startsWith('1 de 4 minutos'));
+      expect(minute).toHaveLength(1);
+      calm(world, 20);
+      expect(vars(world).aguante).toBeGreaterThanOrEqual(75);
+      home(world, 'claro-3');
+      calm(world, 2);
+      expect(vars(world).aguante).toBe(60);
+      expect(said(world)).toContain('echados');
+      // Al volver sigue desde ahí, sin repetir el aviso del minuto.
+      send(world, 'claro-3');
+      calm(world, 5);
+      expect(vars(world).aguante).toBeGreaterThan(60);
+      expect(
+        world.script!.messages.filter((m) => m.text.startsWith('1 de 4 minutos')),
+      ).toHaveLength(1);
+    });
+
+    it('cada minuto sale una manada de la guarida de cada claro con tropas, más grande cuanto más lleváis', () => {
+      const world = empty();
+      send(world, 'claro-1');
+      let since = world.nextId;
+      const fresh = () => {
+        const units = world.units.filter((u) => u.owner === 2 && u.id >= since);
+        world.units = world.units.filter((u) => !units.includes(u));
+        since = world.nextId;
+        const kinds: Record<string, number> = {};
+        for (const u of units) kinds[u.kind] = (kinds[u.kind] ?? 0) + 1;
+        return { kinds, units };
+      };
+      run(world, 59);
+      expect(fresh().units).toHaveLength(0);
+      run(world, 2);
+      const first = fresh();
+      expect(first.kinds).toEqual({ can: 3, colmillar: 1 });
+      const den = centre('guarida-claro-1');
+      for (const u of first.units) expect(Math.hypot(u.x - den.x, u.y - den.y)).toBeLessThan(5);
+      expect(vars(world).aullido).toBe(1);
+      expect(said(world)).toContain('manada');
+      // Tras un minuto aguantado, con colmillos altos; tras dos, también un jinete del caos.
+      world.script!.variables.aguante = 60;
+      world.script!.variables.marca = 1;
+      run(world, 60);
+      expect(fresh().kinds).toEqual({ can: 3, colmillar: 1, 'colmillo-alto': 2 });
+      world.script!.variables.aguante = 180;
+      world.script!.variables.marca = 3;
+      run(world, 60);
+      expect(fresh().kinds).toEqual({
+        can: 5,
+        colmillar: 1,
+        'colmillo-alto': 2,
+        'jinete-de-caos': 1,
+      });
+      // Sin tropas en el claro, de su guarida no sale nadie.
+      home(world, 'claro-1');
+      run(world, 60);
+      expect(fresh().units).toHaveLength(0);
+    });
+
+    it('la manada que sale va a por el claro', () => {
+      const world = empty();
+      send(world, 'claro-3');
+      run(world, 61);
+      const pack = world.units.filter((u) => u.owner === 2);
+      expect(pack.length).toBeGreaterThan(0);
+      const target = centre('claro-3');
+      const before = pack.map((u) => Math.hypot(u.x - target.x, u.y - target.y));
+      run(world, 8);
+      pack.forEach((u, k) =>
+        expect(Math.hypot(u.x - target.x, u.y - target.y), u.kind).toBeLessThan(before[k]! - 3),
+      );
+    });
+
+    it('a los 4 minutos con dos claros se gana y el rastro lleva a la guarida de Elma', () => {
+      const world = empty();
+      run(world, 3);
+      send(world, 'claro-1');
+      send(world, 'claro-2');
+      world.script!.variables.aguante = 230;
+      world.script!.variables.marca = 3;
+      calm(world, 5);
+      expect(missionResult(world, rules)).toBeNull();
+      calm(world, 8);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['rastro']);
+      const rastro = map.cinematics.find((c) => c.id === 'rastro')!;
+      expect(rastro.actors.map((a) => a.kind)).toContain('elma');
     });
 
     it('si cae Durotan, se pierde', () => {

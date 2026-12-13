@@ -15,6 +15,7 @@
     { "type": "mision", "map": "las-minas-de-surtur", "aldea": true },
     { "type": "mision", "map": "emboscada-en-el-yacimiento" },
     { "type": "mision", "map": "la-linde-del-khan" },
-    { "type": "mision", "map": "los-totems-de-rolca" }
+    { "type": "mision", "map": "los-totems-de-rolca" },
+    { "type": "mision", "map": "los-claros-de-la-manada" }
   ]
 }
