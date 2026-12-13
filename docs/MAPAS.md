@@ -38,7 +38,7 @@ Para todos los mapas:
 | M12 El bosque del Khan | 10 y 14 | Campaña del juego (`durotan/los-totems-de-rolca`, misión 10) | En curso | La misión 14 (las despensas), en otro mapa con el mismo bosque |
 | M13 Los claros de la manada | 11 | Campaña del juego (`durotan/los-claros-de-la-manada`) | En curso | |
 | M14 La guarida de Elma | 12 | Campaña del juego (`durotan/la-guarida-de-elma`) | En curso | |
-| M15 El río de Ledal | 13 | | Sin empezar | El carro del tótem (Catálogo → Unidades): el convoy que lleva a Ledal |
+| M15 El río de Ledal | 13 | Campaña del juego (`durotan/el-rio-de-ledal`) | En curso | |
 | M16 Las Fauces del Lobo | 15 | | Sin empezar | |
 | M17 Tierra extraña | 16 y 17 | | Sin empezar | |
 | M18 Los teletransportadores | 18 | | Sin empezar | El teletransportador sevix |
@@ -197,6 +197,14 @@ Los tamaños van en casillas (ancho × alto).
 **M15 El río de Ledal** (misión 13, contrarreloj). 128 × 64. Un río que cruza el bosque.
 - Un camino largo junto al río, por el que va el convoy que lleva a Ledal.
 - Vados para cortarle el paso.
+- **Hecha** («El río de Ledal», en la campaña Durotan: `src/data/campaigns/durotan/el-rio-de-ledal.json`, sale de `tools/campaign-maps/el-rio-de-ledal.ts`), detrás del M14.
+- Un río de oeste a este que solo se cruza por tres vados (**El vado del oeste**, **del centro** y **del este**). Por la orilla norte va el camino del convoy hasta **Las Fauces**, al este, entre dos paredes de roca. Durotan llega por el sur, sin base ni recursos: con RolCa, Elma, 5 soldados, 3 arqueros y 4 jinetes.
+- El convoy es el **carro del tótem** (con Ledal atada) y su escolta (5 acólitos, 4 sangrientos, 2 BlodPum y 2 portaplagas). Al empezar descansa en la primera de sus tres paradas (`parada-1` a `parada-3`), cada una con la guardia de su campamento. Sale de la primera a los 2:30, de la segunda a los 5:30 y de la última a las 11:30, y entra en las Fauces hacia el minuto 12. Por el camino, la escolta pelea con lo que se encuentre y el carro sigue rodando.
+- Cada vado sale al camino un poco al oeste de una parada. Si llegas por detrás (por el oeste, región `alerta-parada-1` o `alerta-parada-2`) a la primera o la segunda parada con el carro allí, el carro huye a la siguiente y la escolta se queda a cortarte el paso. Si llegas por delante, se queda. Al acercarte a una parada con el carro (región `cerca-parada-k`), la escolta y la guardia salen juntas a defenderla. En la última no huyen: lo defienden todos.
+- Los vados del centro y del este tienen guardia en la orilla norte; el del oeste, por detrás del convoy, no.
+- Objetivo: romper el carro del tótem. Se pierde si cae Durotan o al llegar el minuto 12 (avisos a los 9 y a los 11 minutos, y Elma avisa cuando el carro sale hacia las Fauces).
+- Al ganar, Ledal sale libre (y se une a Durotan) en la parada del tramo por donde iba el carro. Cinemática «Los gemelos»: Elma y Ledal se juntan y prometen acudir cuando Durotan aúlle, con el guiño de que son familia suya («Qué calva tan… familiar»).
+- La dificultad se ajustó simulando la partida con un bot por cada vado. Prudente (Durotan se retira por debajo de la mitad y no van a por el carro hasta que le quedan tres guardias o menos), gana por los tres vados entre el minuto 2 y medio y el 5. Mandando a los jinetes solos tras el carro, o sin retirar a Durotan, pierde la mayoría de las veces. Una persona tardará bastante más que el bot, así que el límite de 12 minutos aprieta.
 
 **M16 Las Fauces del Lobo** (misión 15, gran asedio). 192 × 192. Bosque y roca: la gran ciudad de los lobos.
 - Tres murallas, una dentro de otra, con sus puertas.

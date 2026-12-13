@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada y la guarida de Elma', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma y el río de Ledal', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -36,6 +36,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'los-totems-de-rolca'],
       ['mision', 'los-claros-de-la-manada'],
       ['mision', 'la-guarida-de-elma'],
+      ['mision', 'el-rio-de-ledal'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -2013,6 +2014,221 @@ describe('campaña de Durotan', () => {
       const libre = map.cinematics.find((c) => c.id === 'libre')!;
       const lines = libre.events.flatMap((e) => (e.type === 'line' ? [e.text] : []));
       expect(lines.some((t) => t.includes('Ledal'))).toBe(true);
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+
+  describe('El río de Ledal (M15, acto 2, misión 13)', () => {
+    const map = parseMap(durotan.maps['el-rio-de-ledal']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const cart = (world: World) => world.units.find((u) => u.kind === 'carro-del-totem');
+    const cartIn = (world: World, id: string) => {
+      const c = cart(world);
+      return !!c && inRegion(region(id), c.x, c.y);
+    };
+    const STOPS = ['parada-1', 'parada-2', 'parada-3'];
+    const FORDS = ['vado-oeste', 'vado-centro', 'vado-este'];
+    /** Durotan solo, en un punto; del culto, solo el carro. */
+    const alone = (x: number, y: number) => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      world.units = world.units.filter((u) => u.kind === 'durotan' || u.kind === 'carro-del-totem');
+      const hero = world.units.find((u) => u.kind === 'durotan')!;
+      hero.x = x;
+      hero.y = y;
+      return world;
+    };
+
+    it('128 x 64: Durotan con RolCa, Elma y una tropa pequeña, sin base; el convoy, en la primera parada', () => {
+      expect([map.width, map.height]).toEqual([128, 64]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['querberos', 2, null, 'nueva-era'],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1).map((u) => u.kind);
+      expect(mine.slice(0, 3)).toEqual(['durotan', 'rolca', 'elma']);
+      expect(mine.filter((k) => k === 'soldado')).toHaveLength(5);
+      expect(mine.filter((k) => k === 'arquero')).toHaveLength(3);
+      expect(mine.filter((k) => k === 'jinete')).toHaveLength(4);
+      expect(mine).not.toContain('ledal');
+      expect(map.buildings).toEqual([]);
+      const carts = map.units.filter((u) => u.kind === 'carro-del-totem');
+      expect(carts).toHaveLength(1);
+      expect(carts[0]!.owner).toBe(2);
+      expect(inRegion(region('parada-1'), carts[0]!.x, carts[0]!.y)).toBe(true);
+      // La escolta va con el carro; la guardia de cada campamento, fuera de la parada.
+      const inside = (id: string) =>
+        map.units.filter(
+          (u) => u.owner === 2 && u.kind !== 'carro-del-totem' && inRegion(region(id), u.x, u.y),
+        ).length;
+      expect(inside('parada-1')).toBe(13);
+      expect(inside('parada-2')).toBe(0);
+      expect(inside('parada-3')).toBe(0);
+      const near = (id: string) =>
+        map.units.filter((u) => u.owner === 2 && inRegion(region(id), u.x, u.y)).length;
+      expect(near('cerca-parada-1')).toBe(17);
+      expect(near('cerca-parada-2')).toBe(4);
+      expect(near('cerca-parada-3')).toBe(7);
+      expect(map.objectives).toMatchObject([
+        { id: 'carro', type: 'destroy', player: 2, kind: 'carro-del-totem' },
+      ]);
+      expect(map.defeat).toEqual([
+        { type: 'lose', kind: 'durotan' },
+        { type: 'timeLimit', minutes: 12 },
+      ]);
+    });
+
+    it('el río solo se cruza por los tres vados', () => {
+      const zones = (terrain: string[]) => {
+        const world = createWorld(mapToWorldOptions({ ...map, terrain }, 1), rules);
+        const grid = navGrid(world, rules, 'land');
+        return (id: string) => {
+          const { x, y } = centre(id);
+          return zoneAt(grid, Math.floor(x), Math.floor(y));
+        };
+      };
+      const open = zones(map.terrain);
+      const south = open('inicio');
+      expect(south).toBeGreaterThan(0);
+      for (const id of [...STOPS, ...FORDS, 'fauces']) expect(open(id), id).toBe(south);
+      // Sin los vados (su agua somera, hecha profunda), el sur queda aislado.
+      const fords = FORDS.map((id) => centre(id));
+      const closed = zones(
+        map.terrain.map((row, y) =>
+          [...row]
+            .map((c, x) =>
+              c === 's' &&
+              fords.some((f) => Math.abs(x + 0.5 - f.x) <= 3.5 && Math.abs(y + 0.5 - f.y) <= 6)
+                ? 'p'
+                : c,
+            )
+            .join(''),
+        ),
+      );
+      const isolated = closed('inicio');
+      for (const id of STOPS) expect(closed(id), id).not.toBe(isolated);
+    });
+
+    it('sin nadie cerca, el convoy sale de cada parada a su hora con su escolta y entra en las Fauces al minuto 12', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 149);
+      expect(cartIn(world, 'parada-1')).toBe(true);
+      run(world, 60);
+      expect(world.script!.messages.map((m) => m.text)).toContain(
+        'El convoy sale hacia la segunda parada.',
+      );
+      expect(cartIn(world, 'parada-2')).toBe(true);
+      const escort = world.units.filter(
+        (u) =>
+          u.owner === 2 &&
+          u.kind !== 'carro-del-totem' &&
+          inRegion(region('cerca-parada-2'), u.x, u.y),
+      );
+      expect(escort.length).toBeGreaterThanOrEqual(13 + 4);
+      run(world, 330 - 209 + 60);
+      expect(cartIn(world, 'parada-3')).toBe(true);
+      expect(missionResult(world, rules)).toBeNull();
+      run(world, 690 - 390 + 2);
+      expect(said(world)).toContain('prisa');
+      expect(world.script!.messages.map((m) => m.text)).toContain(
+        '¡Queda un minuto para que el convoy entre en las Fauces!',
+      );
+      run(world, 720 - 692 - 1);
+      expect(cartIn(world, 'fauces')).toBe(true);
+      expect(missionResult(world, rules)).toBeNull();
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('derrota');
+    }, 60_000);
+
+    it('si llegas por detrás a una parada, el carro huye a la siguiente; en la última se queda', () => {
+      const p1 = centre('parada-1');
+      const world = alone(p1.x - 10, p1.y);
+      expect(inRegion(region('alerta-parada-1'), p1.x - 10, p1.y)).toBe(true);
+      expect(inRegion(region('cerca-parada-1'), p1.x - 10, p1.y)).toBe(false);
+      run(world, 2);
+      expect(world.script!.variables.huidas).toBe(1);
+      expect(said(world)).toContain('huye');
+      run(world, 45);
+      expect(cartIn(world, 'parada-2')).toBe(true);
+      const p2 = centre('parada-2');
+      const hero = world.units.find((u) => u.kind === 'durotan')!;
+      hero.x = p2.x - 10;
+      hero.y = p2.y;
+      run(world, 2);
+      expect(world.script!.variables.huidas).toBe(2);
+      run(world, 50);
+      expect(cartIn(world, 'parada-3')).toBe(true);
+      const p3 = centre('parada-3');
+      hero.x = p3.x - 7;
+      hero.y = p3.y;
+      run(world, 10);
+      expect(cartIn(world, 'parada-3')).toBe(true);
+      expect(said(world)).toContain('ultima');
+      expect(world.script!.variables.huidas).toBe(2);
+    });
+
+    it('si llegas por delante, el carro se queda y la escolta y la guardia salen juntas a defenderlo', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const p1 = centre('parada-1');
+      const hero = world.units.find((u) => u.kind === 'durotan')!;
+      hero.x = p1.x + 7;
+      hero.y = p1.y + 5;
+      expect(inRegion(region('cerca-parada-1'), hero.x, hero.y)).toBe(true);
+      const guards = world.units.filter(
+        (u) =>
+          u.owner === 2 &&
+          inRegion(region('cerca-parada-1'), u.x, u.y) &&
+          !inRegion(region('parada-1'), u.x, u.y),
+      );
+      expect(guards).toHaveLength(3);
+      run(world, 2);
+      for (const g of guards) expect(g.task?.type, g.kind).toBe('attack');
+      expect(world.script!.variables.huidas).toBe(0);
+      expect(cartIn(world, 'parada-1')).toBe(true);
+    });
+
+    it('al romper el carro se gana: Ledal sale libre donde iba el carro y los gemelos se juntan', () => {
+      const world = alone(10, 55);
+      run(world, 2);
+      cart(world)!.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      const ledal = world.units.filter((u) => u.kind === 'ledal');
+      expect(ledal).toHaveLength(1);
+      expect(ledal[0]!.owner).toBe(1);
+      expect(inRegion(region('parada-1'), ledal[0]!.x, ledal[0]!.y)).toBe(true);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['gemelos']);
+      const gemelos = map.cinematics.find((c) => c.id === 'gemelos')!;
+      const lines = gemelos.events.flatMap((e) => (e.type === 'line' ? [e.text] : []));
+      // El guiño: son familia de Durotan, pero él no lo sabe.
+      expect(lines.some((t) => t.includes('familiar'))).toBe(true);
+      expect(lines.some((t) => t.includes('aúlla'))).toBe(true);
+    });
+
+    it('si el carro cae cerca de la última parada, Ledal sale allí', () => {
+      const world = alone(10, 55);
+      const p3 = centre('parada-3');
+      const c = cart(world)!;
+      c.x = p3.x;
+      c.y = p3.y;
+      run(world, 2);
+      expect(world.script!.variables.tramo).toBe(3);
+      c.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 2);
+      const ledal = world.units.find((u) => u.kind === 'ledal')!;
+      expect(inRegion(region('parada-3'), ledal.x, ledal.y)).toBe(true);
     });
 
     it('si cae Durotan, se pierde', () => {

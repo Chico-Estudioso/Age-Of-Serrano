@@ -17,6 +17,7 @@
     { "type": "mision", "map": "la-linde-del-khan" },
     { "type": "mision", "map": "los-totems-de-rolca" },
     { "type": "mision", "map": "los-claros-de-la-manada" },
-    { "type": "mision", "map": "la-guarida-de-elma" }
+    { "type": "mision", "map": "la-guarida-de-elma" },
+    { "type": "mision", "map": "el-rio-de-ledal" }
   ]
 }
