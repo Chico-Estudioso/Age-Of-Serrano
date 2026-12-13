@@ -17,6 +17,7 @@ Para todos los mapas:
 - En el M06, el bosque arde con el trigger **Quemar el bosque** (sus árboles desaparecen y arden un rato; con **Cambiar el terreno** queda ceniza). El **gran lanzallamas** es un edificio (Catálogo → Edificios) que aparece con **Poner un edificio**, y **Dar o quitar recursos** cobra lo reunido para hacerlo.
 - Surtur (M04 a M09) es volcánica: **Ceniza** (tecla 7), **Lava** (8), **Agua hirviendo** (9), **Roca** para los riscos y el **árbol seco** (Catálogo → Recursos). La lava y el agua hirviendo no se cruzan, ni a pie ni en barco.
 - El Yacimiento del 4 (M10, M17 a M19) es de **Arena** y **Roca**, con los **cristales del Yacimiento** de adorno (Catálogo → Recursos: no dan nada y no dejan pasar). Para que algo explote en una cinemática (los barcos del M10), el evento **Explosión** de la pista **Pantalla**.
+- Los bosques del Khan (M12 a M16) tienen el **tótem del culto** (Catálogo → Edificios): el de los Querberos que controla a los lobos. Se pone en el mapa como cualquier edificio, del jugador enemigo; tiene vida y se rompe (las flechas casi no le hacen nada), pero no se construye.
 - En Surtur la comida y la madera escasean pero no faltan: lo justo para cumplir el objetivo, cerca de la base o a la vista. El oro sí abunda.
 
 ## Estado
@@ -34,9 +35,9 @@ Para todos los mapas:
 | M09 Las minas de Surtur | 7 | Campaña del juego (`durotan/las-minas-de-surtur`) | Hecho | |
 | M10 Loma del Yacimiento | 8 | Campaña del juego (`durotan/emboscada-en-el-yacimiento`) | Hecho | |
 | M11 La linde del Khan | 9 | Campaña del juego (`durotan/la-linde-del-khan`) | Hecho | |
-| M12 El bosque del Khan | 10 y 14 | | Sin empezar | El tótem del culto |
+| M12 El bosque del Khan | 10 y 14 | | Sin empezar | |
 | M13 Los claros de la manada | 11 | | Sin empezar | |
-| M14 La guarida de Elma | 12 | | Sin empezar | El tótem del culto |
+| M14 La guarida de Elma | 12 | | Sin empezar | |
 | M15 El río de Ledal | 13 | | Sin empezar | |
 | M16 Las Fauces del Lobo | 15 | | Sin empezar | |
 | M17 Tierra extraña | 16 y 17 | | Sin empezar | |

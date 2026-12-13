@@ -79,6 +79,8 @@ def cylinder(name, radius, depth, location, mat, parent, segments=8, radius_top=
     )
     if axis == "Y":
         bmesh.ops.rotate(bm, verts=bm.verts, matrix=_rot_x(math.pi / 2))
+    elif axis == "X":
+        bmesh.ops.rotate(bm, verts=bm.verts, matrix=_rot_y(math.pi / 2))
     return _object(name, bm, mat, parent, location)
 
 
@@ -109,6 +111,12 @@ def _rot_x(angle):
     from mathutils import Matrix
 
     return Matrix.Rotation(angle, 3, "X")
+
+
+def _rot_y(angle):
+    from mathutils import Matrix
+
+    return Matrix.Rotation(angle, 3, "Y")
 
 
 def soldier(root):
@@ -1039,6 +1047,72 @@ def great_flamethrower(root):
     return _still
 
 
+def cult_totem(root):
+    """Tótem del culto querbero de 2 x 2: un poste tallado sobre un montón de piedras, con una calavera de lobo de ojos rojos arriba (los de los lobos controlados), huesos colgando de un travesaño y dos velas."""
+    stone = material("piedra_totem", srgb("#2e3442"))
+    stone_light = material("piedra_totem_clara", srgb("#4a5162"))
+    wood = material("madera_totem", srgb("#3b2416"))
+    wood_light = material("madera_totem_clara", srgb("#5c3a22"))
+    red = material("pintura_roja", srgb("#9b2c2c"))
+    red_dark = material("aros_rojos", srgb("#5a1a1e"))
+    bone = material("hueso", srgb("#f4f1e8"))
+    bone_dark = material("hueso_oscuro", srgb("#d4a86a"))
+    eyes = material("ojos_rojos", srgb("#d0503a"))
+    flame = material("llama_vela", srgb("#f0d870"))
+    cloth = material("tiras_equipo", (1, 1, 1), team=True)
+
+    # Un montón de piedras oscuras, con huesos tirados por encima.
+    for k, (r, x, y, z, mat) in enumerate(
+        (
+            (0.42, 0.0, 0.05, 0.1, stone),
+            (0.3, -0.38, -0.2, 0.07, stone_light),
+            (0.28, 0.36, -0.22, 0.07, stone),
+            (0.3, 0.3, 0.38, 0.07, stone_light),
+            (0.26, -0.34, 0.36, 0.06, stone),
+        )
+    ):
+        obj = ico(f"piedra_{k}", r, (x, y, z), mat, root)
+        obj.scale = (1.15, 1.0, 0.5)
+        obj.rotation_euler = (k * 0.5, k * 0.3, k * 0.9)
+    for k, (x, y, turn) in enumerate(((-0.45, -0.5, 0.3), (0.5, 0.05, -0.6), (-0.1, -0.62, 1.2))):
+        b = cylinder(f"hueso_suelo_{k}", 0.035, 0.36, (x, y, 0.14), bone, root, segments=5, axis="Y")
+        b.rotation_euler = (0, 0, turn)
+    # El poste tallado, con aros rojos y marcas pintadas delante.
+    cylinder("poste", 0.14, 1.6, (0, 0.05, 0.95), wood, root, segments=8)
+    for k, z in enumerate((0.45, 0.85, 1.25)):
+        cylinder(f"aro_{k}", 0.17, 0.09, (0, 0.05, z), red_dark, root, segments=8)
+    for k, z in enumerate((0.65, 1.05)):
+        box(f"marca_{k}", (0.16, 0.03, 0.12), (0, -0.09, z), red, root)
+        box(f"marca_ojo_{k}", (0.05, 0.03, 0.05), (0, -0.1, z + 0.1), bone, root)
+    # El travesaño, con huesos y tiras del color del equipo colgando.
+    box("travesano", (1.0, 0.1, 0.1), (0, 0.05, 1.5), wood_light, root)
+    for k, x in enumerate((-0.44, 0.44)):
+        box(f"tira_{k}", (0.12, 0.02, 0.42), (x, 0.0, 1.24), cloth, root)
+    for k, (x, length) in enumerate(((-0.24, 0.26), (0.24, 0.3), (0.0, 0.2))):
+        cylinder(f"cuerda_{k}", 0.012, 0.1, (x, -0.02, 1.4), wood_light, root, segments=4)
+        cylinder(f"hueso_colgado_{k}", 0.03, length, (x, -0.02, 1.35 - length / 2), bone_dark if k == 2 else bone, root, segments=5)
+    # Arriba, la calavera de lobo mirando hacia delante, con los ojos encendidos.
+    skull = ico("craneo", 1.0, (0, 0.06, 1.9), bone, root)
+    skull.scale = (0.24, 0.26, 0.2)
+    snout = ico("hocico", 1.0, (0, -0.2, 1.84), bone, root)
+    snout.scale = (0.12, 0.22, 0.1)
+    box("mandibula", (0.16, 0.24, 0.05), (0, -0.2, 1.74), bone_dark, root)
+    for k, x in enumerate((-0.09, 0.09)):
+        box(f"ojo_{k}", (0.08, 0.05, 0.06), (x, -0.13, 1.95), eyes, root)
+        cylinder(f"oreja_{k}", 0.07, 0.18, (x * 1.5, 0.1, 2.1), bone_dark, root, segments=4, radius_top=0.0)
+        cylinder(f"colmillo_{k}", 0.025, 0.1, (x * 0.6, -0.36, 1.74), bone, root, segments=4, radius_top=0.0)
+    # Dos velas delante, en las piedras.
+    for k, x in enumerate((-0.5, 0.5)):
+        cylinder(f"vela_{k}", 0.05, 0.2, (x, -0.42, 0.24), bone_dark, root, segments=6)
+        light = ico(f"llama_{k}", 1.0, (x, -0.42, 0.39), flame, root)
+        light.scale = (0.05, 0.05, 0.08)
+    # Hecho a la medida de una casilla: se agranda entero para que llene sus 2 x 2.
+    for obj in root.children:
+        obj.location = obj.location * 1.5
+        obj.scale = obj.scale * 1.5
+    return _still
+
+
 def settlement(root):
     """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
     stone = material("piedra_vieja", srgb("#8a8478"))
@@ -1108,6 +1182,7 @@ MODELS = {
     "barracks": barracks,
     "cursed_gates": cursed_gates,
     "great_flamethrower": great_flamethrower,
+    "cult_totem": cult_totem,
     "fishing_boat": fishing_boat,
     "war_galley": war_galley,
     "dock": dock,

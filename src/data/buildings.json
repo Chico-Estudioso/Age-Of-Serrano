@@ -236,5 +236,15 @@
     "sight": 5,
     "sprite": "gran-lanzallamas",
     "classes": ["edificio"]
+  },
+  {
+    "id": "totem-del-culto",
+    "name": "Tótem del culto",
+    "size": [2, 2],
+    "sight": 4,
+    "hp": 700,
+    "armor": { "corte": 0.4, "perforacion": 0.8, "aplastamiento": 0.1 },
+    "sprite": "totem-del-culto",
+    "classes": ["edificio"]
   }
 ]

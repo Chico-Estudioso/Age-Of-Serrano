@@ -93,6 +93,8 @@ Debajo del catálogo sale la **ficha** de lo elegido, con lo que dice el propio 
 
 Los **cristales del Yacimiento** (pestaña **Recursos**) son un adorno: no dan nada, no se recogen y no dejan pasar (como una roca pequeña).
 
+El **tótem del culto** (pestaña **Edificios**) es el de los Querberos que controla a los lobos: tiene vida y se rompe, pero no se construye en la partida (para los sabotajes; las flechas casi no le hacen nada).
+
 El **asentamiento abandonado** está en la pestaña **Recursos**: es el único sitio donde, en la partida, se construye un centro urbano (desde la Nueva Era). Se pisa, así que no corta caminos. Un centro urbano puesto en el mapa justo encima de uno lo ocupa desde el principio; si cae, el asentamiento vuelve.
 
 En **"Qué poner"**, debajo, se elige:

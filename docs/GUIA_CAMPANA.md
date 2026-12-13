@@ -116,6 +116,15 @@ Liberar a prisioneros que se unen al jugador.
 - **Para variarla:** tres prisiones en distintos sitios (un trigger y un objetivo secundario por cada una), o prisioneros de una tropa que aún no puedes entrenar.
 - **Con una puerta:** encierra la prisión con murallas y una puerta del enemigo, y que el trigger sea Cuando **Al llegar a un tiempo**, cada 1 segundo, Si: **Cuántas unidades hay** (puerta, en Prisión) = 0. Con **Cambiar de bando** (con edificios) las casas de dentro pasan a ser tuyas.
 
+### Sabotaje
+
+Romper unas cuantas cosas del enemigo repartidas por el mapa (así van los tótems de RolCa, la misión 10).
+
+- **Mapa:** lo que hay que romper son edificios del enemigo, cada uno con su región alrededor y unos guardias. El **tótem del culto** (Catálogo → Edificios) está hecho para esto: tiene vida y se rompe, pero no se construye, y las flechas casi no le hacen nada (hay que llegar hasta él).
+- **Objetivo:** **Destruir un tipo** (el tótem del culto del enemigo): se cumple cuando no le queda ninguno.
+- **Triggers:** uno por tótem, Cuando **Al llegar a un tiempo**, cada 1 segundo, con **Solo una vez**, Si: **Cuántas unidades hay** (tótem, en su región) = 0 → un **Diálogo** («Quedan dos»).
+- **Para variarla:** que al romperlos todos un héroe enemigo vuelva en sí y se una a ti (**Cambiar de bando** de ese tipo, del enemigo a ti), o que cada tótem que cae despierte a sus guardias (**Mandar unidades** atacando).
+
 ### Traición
 
 Un aliado que, a mitad de misión, se pasa al enemigo.

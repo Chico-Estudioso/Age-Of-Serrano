@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildCatalog, CATALOG, rulesFrom, trainedBy } from './catalog';
 import CATALOG_UNITS from './units.json';
+import { SIM_TICKS_PER_SECOND } from '../sim/constants';
+import { flatMap } from '../sim/terrain';
+import { createWorld, step } from '../sim/world';
 
 describe('catálogo', () => {
   it('carga las unidades del juego', () => {
@@ -238,6 +241,49 @@ describe('catálogo', () => {
     expect(CATALOG.nodes.cristales).toMatchObject({ decor: true, size: [1, 1], blocking: true });
     expect(CATALOG.nodes.cristales?.resource).toBeUndefined();
     expect(rulesFrom(CATALOG).nodes?.cristales).toMatchObject({ resource: '', blocking: true });
+  });
+
+  it('el tótem del culto (M12) tiene vida y se rompe, pero no se construye', () => {
+    const totem = CATALOG.buildings['totem-del-culto']!;
+    expect(totem).toMatchObject({ size: [2, 2], hp: 700, classes: ['edificio'] });
+    expect(totem.cost).toBeUndefined();
+    expect(totem.key).toBeUndefined();
+    // Las flechas casi no le hacen nada: hay que ir a romperlo cuerpo a cuerpo.
+    expect(totem.armor?.perforacion).toBeGreaterThan(totem.armor?.corte ?? 1);
+    expect(Object.values(CATALOG.units).some((u) => u.builds?.includes('totem-del-culto'))).toBe(
+      false,
+    );
+  });
+
+  it('seis soldados rompen un tótem del culto en menos de un minuto; seis arqueros tardan mucho más', () => {
+    const rules = rulesFrom(CATALOG);
+    const breakTotem = (kind: string) => {
+      const world = createWorld(
+        {
+          seed: 1,
+          map: flatMap(24, 24),
+          players: [
+            { id: 1, name: 'Jugador', team: 'azul' },
+            { id: 2, name: 'Culto', team: 'rojo' },
+          ],
+          units: [0, 1, 2, 3, 4, 5].map((k) => ({ owner: 1, kind, x: 6.5 + k, y: 6.5 })),
+          buildings: [{ owner: 2, kind: 'totem-del-culto', x: 8, y: 12 }],
+          fog: false,
+        },
+        rules,
+      );
+      const totem = world.buildings[0]!.id;
+      const units = world.units.map((u) => u.id);
+      step(world, rules, [{ type: 'attack', player: 1, units, target: totem }]);
+      for (let t = 1; t < 180 * SIM_TICKS_PER_SECOND; t++) {
+        step(world, rules);
+        if (world.buildings.length === 0) return t / SIM_TICKS_PER_SECOND;
+      }
+      return Infinity;
+    };
+    const swords = breakTotem('soldado');
+    expect(swords).toBeLessThan(60);
+    expect(breakTotem('arquero')).toBeGreaterThan(2 * swords);
   });
 
   it('rechaza el mismo id en una unidad y un edificio', () => {

@@ -92,6 +92,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'soldado',
       'thehitano',
       'titoh',
+      'totem-del-culto',
       'tritonman',
       'trofollo',
       'vinagre',
