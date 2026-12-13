@@ -72,6 +72,11 @@ export class LayeredSprite extends Container {
     if (color !== null) this.metal.tint = color;
   }
 
+  /** Los fotogramas que enseña ahora la base y la capa de equipo (no se pisan): su silueta. */
+  silhouette(): readonly [Texture, Texture] {
+    return [this.base.texture, this.team.texture];
+  }
+
   /** ¿Tiene el atlas esta animación? */
   has(anim: string): boolean {
     return anim in this.meta.fps;
