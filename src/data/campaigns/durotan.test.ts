@@ -19,7 +19,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur y la emboscada del Yacimiento', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento y la linde del Khan', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -31,6 +31,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'la-mina-aislada'],
       ['mision', 'las-minas-de-surtur'],
       ['mision', 'emboscada-en-el-yacimiento'],
+      ['mision', 'la-linde-del-khan'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -1232,6 +1233,171 @@ describe('campaña de Durotan', () => {
       run(world, 1);
       world.units = world.units.filter((u) => u.kind !== 'carterista');
       expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'carterista' });
+    });
+  });
+  describe('La linde del Khan (M11, acto 2, misión 9)', () => {
+    const map = parseMap(durotan.maps['la-linde-del-khan']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const owned = (world: World, owner: number) => ({
+      units: world.units.filter((u) => u.owner === owner).length,
+      buildings: world.buildings.filter((b) => b.owner === owner).length,
+    });
+    const BETRAYAL = 8 * 60;
+    /** El mapa sin IA para los Lohloboh (más rápido, cuando no hace falta que jueguen). */
+    const still = {
+      ...map,
+      players: map.players.map((p) => (p.ai ? { ...p, ai: null } : p)),
+    };
+
+    it('96 x 96: Gonzard acampa al lado de los Lohloboh (aliados, IA fácil); los lobos de LaYahYah empiezan sin nada', () => {
+      expect([map.width, map.height]).toEqual([96, 96]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['querberos', 2, null, 'nueva-era'],
+        ['lohloboh', 1, 'facil', 'nueva-era'],
+        ['lohloboh', 2, 'facil', 'nueva-era'],
+      ]);
+      // La IA fácil no entrena héroes: ningún Lohloboh con nombre se pasa al otro bando.
+      expect(map.units.filter((u) => u.owner === 4)).toHaveLength(0);
+      expect(map.buildings.filter((b) => b.owner === 4)).toHaveLength(0);
+      for (const b of map.buildings) {
+        const where = b.owner === 1 ? 'campamento' : 'campamento-lobo';
+        expect(inRegion(region(where), b.x, b.y), `${b.owner} ${b.kind}`).toBe(true);
+      }
+      const wolves = map.buildings.filter((b) => b.owner === 3).map((b) => b.kind);
+      expect(wolves.filter((k) => k === 'centro-urbano')).toHaveLength(1);
+      expect(map.units.filter((u) => u.kind === 'durotan' && u.owner === 1)).toHaveLength(1);
+      expect(
+        map.units.filter(
+          (u) => u.owner === 3 && rules.units[u.kind]?.attack && !rules.units[u.kind]?.gatherer,
+        ).length,
+      ).toBeGreaterThanOrEqual(15);
+      expect(map.objectives.map((o) => [o.id, o.type, o.optional, o.hidden])).toEqual([
+        ['soldados', 'units', true, false],
+        ['campamento', 'variable', false, true],
+      ]);
+      expect(map.defeat).toEqual([{ type: 'lose', kind: 'durotan' }]);
+    });
+
+    it('el bosque profundo solo se cruza por las dos sendas', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land');
+      const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+      const durotanUnit = world.units.find((u) => u.kind === 'durotan')!;
+      const camp = zone(durotanUnit.x, durotanUnit.y);
+      expect(camp).toBeGreaterThan(0);
+      // Desde lo alto de cada senda se llega al campamento.
+      for (const id of ['senda-oeste', 'senda-este']) {
+        const r = region(id);
+        const open = [];
+        for (let x = r.x; x < r.x + r.width; x++) if (zone(x, 2) > 0) open.push(zone(x, 2));
+        expect(open.length, id).toBeGreaterThan(0);
+        for (const z of open) expect(z, id).toBe(camp);
+      }
+      // Y por el resto del bosque no se pasa.
+      const sendas = ['senda-oeste', 'senda-este'].map(region);
+      for (let x = 0; x < map.width; x++) {
+        if (sendas.some((r) => inRegion(r, x + 0.5, 2.5))) continue;
+        expect(zone(x, 2), `${x},2`).toBeLessThanOrEqual(0);
+      }
+    });
+
+    it('hasta entonces, los Lohloboh crecen a su lado como aliados (IA fácil)', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const start = owned(world, 3);
+      run(world, 180);
+      // Levantan edificios y recogen comida.
+      expect(owned(world, 3).buildings).toBeGreaterThan(start.buildings);
+      expect(world.players.find((p) => p.id === 3)!.resources.comida).toBeGreaterThan(200);
+      // Y nadie se pelea.
+      expect(world.units.filter((u) => u.owner === 1 && u.damage > 0)).toHaveLength(0);
+      expect(world.units.filter((u) => u.owner === 3 && u.damage > 0)).toHaveLength(0);
+    });
+
+    it('a los 8 minutos se les ponen los ojos rojos: todo lo de los Lohloboh pasa a los lobos de LaYahYah', () => {
+      const world = createWorld(mapToWorldOptions(still, 1), rules);
+      run(world, 3);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada']);
+      expect(said(world)).toEqual(['objetivos']);
+      run(world, BETRAYAL - 3 - 1);
+      expect(said(world)).toEqual(['objetivos', 'voces', 'quietos']);
+      const before = [...world.units, ...world.buildings].filter((x) => x.owner === 3);
+      expect(owned(world, 3).buildings).toBeGreaterThanOrEqual(10);
+      expect(owned(world, 4)).toEqual({ units: 0, buildings: 0 });
+      run(world, 3);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'giro']);
+      expect(owned(world, 3)).toEqual({ units: 0, buildings: 0 });
+      // Los mismos: cada unidad y cada edificio.
+      for (const x of before) expect(x.owner, `${x.kind} ${x.id}`).toBe(4);
+      expect(owned(world, 4).units).toBe(world.units.filter((u) => before.includes(u)).length);
+      expect(world.script!.variables.traicion).toBe(1);
+      expect(said(world)).toContain('traicion');
+      // Ya se ve el objetivo; y con algo de recursos para seguir.
+      expect(world.mission!.objectives.find((o) => o.id === 'campamento')!.hidden).toBe(false);
+      expect(world.players.find((p) => p.id === 4)!.resources.comida).toBeGreaterThan(0);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('después bajan querberos por las dos sendas, mientras los lobos tengan su centro urbano', () => {
+      const world = createWorld(mapToWorldOptions(still, 1), rules);
+      run(world, BETRAYAL + 2);
+      // Sin las tropas de los lobos (para que no se pelee nadie): solo cuentan sus edificios.
+      world.units = world.units.filter((u) => u.owner !== 4);
+      let since = world.nextId;
+      let now = BETRAYAL + 2;
+      const until = (seconds: number) => {
+        run(world, seconds - now);
+        now = seconds;
+        const fresh = world.units.filter((u) => u.owner === 2 && u.id >= since);
+        world.units = world.units.filter((u) => !fresh.includes(u));
+        since = world.nextId;
+        const kinds: Record<string, number> = {};
+        for (const u of fresh) kinds[u.kind] = (kinds[u.kind] ?? 0) + 1;
+        return { kinds, units: fresh };
+      };
+      expect(until(BETRAYAL + 140).units).toHaveLength(0);
+      const first = until(BETRAYAL + 151);
+      expect(first.kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2 });
+      // Mitad por cada senda, en lo alto del bosque.
+      expect(first.units.filter((u) => u.x < 48)).toHaveLength(4);
+      for (const u of first.units) expect(u.y).toBeLessThan(8);
+      run(world, 2);
+      now += 2;
+      expect(said(world)).toContain('querberos');
+      expect(until(BETRAYAL + 305).kinds).toEqual({
+        'acolito-despertado': 8,
+        sangriento: 2,
+        blodpum: 2,
+      });
+      // Si cae su centro urbano, ya no baja nadie más.
+      world.buildings = world.buildings.filter(
+        (b) => !(b.owner === 4 && b.kind === 'centro-urbano'),
+      );
+      expect(until(BETRAYAL + 460).units).toHaveLength(0);
+    });
+
+    it('al caer el centro urbano de los lobos: victoria, y los que quedan vuelven a ser Lohloboh', () => {
+      const world = createWorld(mapToWorldOptions(still, 1), rules);
+      run(world, BETRAYAL + 2);
+      expect(missionResult(world, rules)).toBeNull();
+      world.buildings = world.buildings.filter(
+        (b) => !(b.owner === 4 && b.kind === 'centro-urbano'),
+      );
+      run(world, 3);
+      expect(world.script!.variables.libres).toBe(1);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      run(world, 1);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'giro', 'final']);
+      expect(owned(world, 4)).toEqual({ units: 0, buildings: 0 });
+      expect(owned(world, 3).buildings).toBeGreaterThan(0);
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
     });
   });
 });

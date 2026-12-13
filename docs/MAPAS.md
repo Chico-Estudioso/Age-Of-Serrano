@@ -33,7 +33,7 @@ Para todos los mapas:
 | M08 La mina aislada | 6 | Campaña del juego (`durotan/la-mina-aislada`) | Hecho | |
 | M09 Las minas de Surtur | 7 | Campaña del juego (`durotan/las-minas-de-surtur`) | Hecho | |
 | M10 Loma del Yacimiento | 8 | Campaña del juego (`durotan/emboscada-en-el-yacimiento`) | Hecho | |
-| M11 La linde del Khan | 9 | | Sin empezar | |
+| M11 La linde del Khan | 9 | Campaña del juego (`durotan/la-linde-del-khan`) | Hecho | |
 | M12 El bosque del Khan | 10 y 14 | | Sin empezar | El tótem del culto |
 | M13 Los claros de la manada | 11 | | Sin empezar | |
 | M14 La guarida de Elma | 12 | | Sin empezar | El tótem del culto |
@@ -148,6 +148,13 @@ Los tamaños van en casillas (ancho × alto).
 **M11 La linde del Khan** (misión 9, traición). 96 × 96. La linde de un bosque muy espeso.
 - El campamento de los Lohloboh junto al tuyo.
 - El bosque profundo detrás.
+- **Hecho**, con la misión entera («La linde del Khan»), en la campaña Durotan (`src/data/campaigns/durotan/la-linde-del-khan.json`, sale de `tools/campaign-maps/la-linde-del-khan.ts`), detrás del M10.
+- El tercio norte es bosque profundo (unos 2900 árboles, algo más alto que el llano), macizo salvo por dos sendas de tierra que bajan del borde del mapa; en la linde se va aclarando. Debajo, el campamento de los Lohloboh (jugador 3, verde, aliado, con la IA fácil: centro urbano, dos cuarteles, casas, granero y granjas; 3 jinetes de caos, 12 aldeanos, 6 canes, 3 colmillos altos y 5 colmillares) y, al sur, el de Gonzard.
+- Gonzard empieza en la Nueva Era con centro urbano, cuartel, tres casas, almacén y granja, Durotan, 11 aldeanos, 6 soldados, 2 lanceros y 4 arqueros. Cinco minas de oro, bayas, caza y bosquecillos sueltos.
+- Objetivos: entrenar 10 soldados (secundario, para entrar en el bosque). En el minuto 8 (cinemática «Los ojos rojos», con un aviso a los 7:20: «los lobos se han quedado muy quietos») todo lo de los Lohloboh pasa a «Los lobos de LaYahYah» (jugador 4, rojo, del bando querbero, con la IA fácil, que no entrena héroes), que hasta entonces no tiene nada, y aparece el objetivo principal: destruir su centro urbano (la variable `libres`). Se pierde si cae Durotan.
+- Mientras los lobos tengan su centro urbano, bajan querberos por las dos sendas camino del campamento: a las 10:30 (3 acólitos y un sangriento por senda), a las 13:00 (con un blodpum) y a las 15:30.
+- Al ganar, lo que queda de los lobos vuelve a ser de los Lohloboh y la cinemática final cuenta el control mental de LaYahYah. Cinemática de entrada: el informe, los bosques del Khan y el jefe de la linde, que baja a saludar a Durotan.
+- La dificultad se ajustó simulando la partida con un bot (la economía de la IA normal, la tropa defendiendo el campamento y atacando con 20): gana hacia el minuto 13 sin que Durotan reciba un golpe (esperando a juntar 30, hacia el 28). Sin hacer nada se pierde hacia el minuto 12.
 
 **M12 El bosque del Khan** (misiones 10, sabotaje, y 14, misión divertida). 128 × 128. Bosque con claros.
 - Misión 10: tres claros con un tótem del culto en cada uno.
