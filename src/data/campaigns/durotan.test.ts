@@ -19,7 +19,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas y los miradores', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores y la mina aislada', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -28,6 +28,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'el-puente-del-cachorrillo'],
       ['mision', 'el-gran-lanzallamas'],
       ['mision', 'los-miradores-del-volcan'],
+      ['mision', 'la-mina-aislada'],
     ]);
   });
 
@@ -716,6 +717,149 @@ describe('campaña de Durotan', () => {
       run(world, 15 * 60);
       for (const m of miradores) expect(count(world, 2, null, m), m).toBeLessThanOrEqual(8);
       expect(count(world, 2, null)).toBeLessThan(45);
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+
+  describe('La mina aislada (M08, acto 1, misión 6)', () => {
+    const map = parseMap(durotan.maps['la-mina-aislada']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const middle = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const count = (world: World, owner: number, kind: string | null, where?: string) =>
+      world.units.filter(
+        (u) =>
+          u.owner === owner &&
+          (kind === null || u.kind === kind) &&
+          (where === undefined || inRegion(region(where), u.x, u.y)),
+      ).length;
+    const gates = (world: World, where: string) =>
+      world.buildings.filter(
+        (b) => b.owner === 2 && b.kind === 'puerta' && inRegion(region(where), b.x, b.y),
+      );
+    /** Rompe las puertas de una región (como si las hubieran tirado a golpes). */
+    const breakGates = (world: World, where: string) => {
+      const gone = new Set(gates(world, where).map((b) => b.id));
+      world.buildings = world.buildings.filter((b) => !gone.has(b.id));
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const variable = (world: World, name: string) => world.script!.variables[name];
+
+    it('80 x 80: Durotan y 12 soldados sin base; la mina en lo alto, con muralla, dos puertas y el patio', () => {
+      expect([map.width, map.height]).toEqual([80, 80]);
+      expect(map.players.map((p) => [p.race, p.ai])).toEqual([
+        ['sergones', null],
+        ['querberos', null],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1);
+      expect(mine.map((u) => u.kind).sort()).toEqual([
+        'durotan',
+        ...Array<string>(12).fill('soldado'),
+      ]);
+      for (const u of mine) expect(inRegion(region('inicio'), u.x, u.y)).toBe(true);
+      expect(map.buildings.filter((b) => b.owner === 1)).toEqual([]);
+      // Una puerta en cada camino, la del corral y la del patio.
+      for (const where of ['puerta-sur', 'puerta-este', 'presos', 'puerta-patio']) {
+        expect(
+          map.buildings.filter(
+            (b) => b.owner === 2 && b.kind === 'puerta' && inRegion(region(where), b.x, b.y),
+          ),
+          where,
+        ).toHaveLength(1);
+      }
+      // El capataz es el único PortaPlagas, y está en el patio.
+      const boss = map.units.filter((u) => u.kind === 'portaplagas');
+      expect(boss).toHaveLength(1);
+      expect(inRegion(region('mina'), boss[0]!.x, boss[0]!.y)).toBe(true);
+      expect(map.objectives.map((o) => [o.id, o.type, o.optional])).toEqual([
+        ['brecha', 'variable', false],
+        ['capataz', 'destroy', false],
+        ['presos', 'variable', true],
+      ]);
+    });
+
+    it('a las dos puertas se sube por sus caminos; la fortaleza de VINAGRE, tras la lava, no se alcanza', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land');
+      const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+      const home = zone(middle('inicio').x, middle('inicio').y);
+      expect(home).toBeGreaterThan(0);
+      // Delante de cada puerta (por fuera de la muralla).
+      expect(zone(34.5, 41.5)).toBe(home);
+      expect(zone(51.5, 26.5)).toBe(home);
+      expect(zone(middle('llegada-este').x, middle('llegada-este').y)).toBe(home);
+      expect(zone(middle('detras').x, middle('detras').y)).toBe(home);
+      const fortress = world.nodes.filter((n) => n.kind === 'mina-oro' && n.x > 66);
+      expect(fortress).toHaveLength(2);
+      for (const n of fortress) expect(zone(n.x - 1.5, n.y + 0.5)).not.toBe(home);
+      // La meseta es de roca alrededor: entre los dos caminos no se sube.
+      expect(world.map.terrain[44]!.slice(40, 48)).toMatch(/^r+$/);
+    });
+
+    it('al caer una puerta llegan refuerzos de Gonzard y querberos de la fortaleza; al rato, más por detrás', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 30);
+      expect(variable(world, 'brecha')).toBe(0);
+      expect(count(world, 2, null, 'llegada-este')).toBe(0);
+      breakGates(world, 'puerta-este');
+      run(world, 2);
+      expect(variable(world, 'brecha')).toBe(1);
+      expect(said(world)).toEqual(['objetivos', 'brecha']);
+      expect(count(world, 1, 'soldado', 'refuerzos')).toBe(4);
+      expect(count(world, 1, 'arquero', 'refuerzos')).toBe(2);
+      expect(world.script!.messages.map((m) => m.text)).toEqual([
+        'Han llegado refuerzos de Gonzard: 4 soldados y 2 arqueros, abajo.',
+      ]);
+      expect(world.units.filter((u) => u.owner === 2 && u.x > 60 && u.y > 30)).toHaveLength(3);
+      // Romper la otra no trae más.
+      breakGates(world, 'puerta-sur');
+      run(world, 5);
+      expect(count(world, 1, 'arquero')).toBe(2);
+      // Al minuto y cuarto, por el camino del sur.
+      run(world, 70);
+      expect(said(world)).toEqual(['objetivos', 'brecha', 'detras']);
+      expect(count(world, 2, null, 'detras')).toBeGreaterThanOrEqual(1);
+    });
+
+    it('al romper la puerta del corral, los mineros presos salen y se unen a Durotan', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      expect(count(world, 1, 'aldeano')).toBe(0);
+      breakGates(world, 'presos');
+      run(world, 2);
+      expect(count(world, 1, 'aldeano', 'presos')).toBe(5);
+      const shed = world.buildings.find(
+        (b) => b.kind === 'casa' && inRegion(region('presos'), b.x, b.y),
+      )!;
+      expect(shed.owner).toBe(1);
+      expect(said(world)).toContain('presos');
+      run(world, 1);
+      expect(world.mission!.done).toContain('presos');
+    });
+
+    it('con la brecha y sin capataz: victoria y se ven las dos minas de VINAGRE', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      // Sin brecha no se gana aunque falte el capataz.
+      world.units = world.units.filter((u) => u.kind !== 'portaplagas');
+      run(world, 3);
+      expect(missionResult(world, rules)).toBeNull();
+      breakGates(world, 'puerta-sur');
+      // El capataz os ve al llegar a la puerta del patio.
+      const { x, y } = middle('puerta-patio');
+      spawnUnit(world, rules, { owner: 1, kind: 'soldado', x, y: y + 1 });
+      run(world, 3);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(said(world)).toEqual(['objetivos', 'brecha', 'capataz']);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
     });
 
     it('si cae Durotan, se pierde', () => {

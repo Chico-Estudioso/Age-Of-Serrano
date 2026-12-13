@@ -10,6 +10,7 @@
     { "type": "mision", "map": "la-aldea-tomada" },
     { "type": "mision", "map": "el-puente-del-cachorrillo" },
     { "type": "mision", "map": "el-gran-lanzallamas" },
-    { "type": "mision", "map": "los-miradores-del-volcan" }
+    { "type": "mision", "map": "los-miradores-del-volcan" },
+    { "type": "mision", "map": "la-mina-aislada" }
   ]
 }
