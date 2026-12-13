@@ -705,6 +705,78 @@ def portaplagas(root):
     return _rider_pose(legs, neck, tail, rider, arms, 0.8)
 
 
+def carro_del_totem(root):
+    """Carro del tótem (pieza del M15): un acólito tira de un carro de dos ruedas con un tótem del culto
+    encima, de los que llevan atada a la gemela de Elma. No ataca; las ruedas giran al andar."""
+    c = _cult_palette()
+    wood = material("madera_carro", srgb("#5c3a22"))
+    wood_dark = material("madera_carro_oscura", srgb("#3b2416"))
+    iron = material("hierro_carro", srgb("#2e3442"))
+    bone = material("hueso_carro", srgb("#f4f1e8"))
+    red = material("aros_rojos_carro", srgb("#5a1a1e"))
+    eyes = material("ojos_rojos_carro", srgb("#d0503a"))
+
+    cart = empty("carro", (0, 0.18, 0), root)
+    box("plataforma", (0.5, 0.62, 0.06), (0, 0, 0.32), wood, cart)
+    for side, x in (("izq", 0.24), ("der", -0.24)):
+        box(f"baranda_{side}", (0.03, 0.62, 0.1), (x, 0, 0.4), wood_dark, cart)
+        # Paños del color del equipo colgando por los lados.
+        box(f"pano_{side}", (0.012, 0.44, 0.16), (x * 1.1, 0, 0.27), c["robe"], cart)
+    box("trasera", (0.5, 0.03, 0.1), (0, 0.3, 0.4), wood_dark, cart)
+    wheels = []
+    for side, x in (("izq", 0.29), ("der", -0.29)):
+        wheel = empty(f"rueda_{side}", (x, 0.04, 0.2), cart)
+        cylinder(f"llanta_{side}", 0.2, 0.05, (0, 0, 0), iron, wheel, axis="X", segments=10)
+        cylinder(f"rueda_m_{side}", 0.17, 0.055, (0, 0, 0), wood, wheel, axis="X", segments=10)
+        cylinder(f"buje_{side}", 0.05, 0.07, (0, 0, 0), iron, wheel, axis="X", segments=6)
+        for k in range(2):
+            spoke = box(f"radio_{side}_{k}", (0.06, 0.03, 0.32), (0, 0, 0), wood_dark, wheel)
+            spoke.rotation_euler = (math.radians(90 * k), 0, 0)
+        wheels.append(wheel)
+    for side, x in (("izq", 0.13), ("der", -0.13)):
+        box(f"vara_{side}", (0.03, 0.45, 0.03), (x, -0.5, 0.33), wood_dark, cart)
+
+    # El tótem, encima: el poste con aros rojos y la calavera de lobo de ojos encendidos.
+    cylinder("poste", 0.06, 0.62, (0, 0.06, 0.66), wood_dark, cart, segments=6)
+    for k, z in enumerate((0.48, 0.68)):
+        cylinder(f"aro_{k}", 0.075, 0.04, (0, 0.06, z), red, cart, segments=6)
+    box("travesano", (0.34, 0.04, 0.04), (0, 0.06, 0.86), wood, cart)
+    for k, x in enumerate((-0.15, 0.15)):
+        box(f"tira_{k}", (0.05, 0.012, 0.16), (x, 0.04, 0.76), c["robe"], cart)
+    skull = ico("craneo", 1.0, (0, 0.05, 1.03), bone, cart)
+    skull.scale = (0.1, 0.11, 0.085)
+    snout = ico("hocico", 1.0, (0, -0.05, 1.0), bone, cart)
+    snout.scale = (0.05, 0.09, 0.045)
+    for k, x in enumerate((-0.04, 0.04)):
+        box(f"ojo_{k}", (0.035, 0.02, 0.025), (x, -0.02, 1.05), eyes, cart)
+        cylinder(f"oreja_{k}", 0.03, 0.08, (x * 1.5, 0.08, 1.11), bone, cart, segments=4, radius_top=0.0)
+    # Cadenas que bajan del travesaño, donde va atada la prisionera.
+    for k, x in enumerate((-0.1, 0.1)):
+        box(f"cadena_{k}", (0.014, 0.014, 0.42), (x, 0.0, 0.58), iron, cart)
+
+    # Un acólito encapuchado entre las varas, tirando del carro.
+    puller = empty("acolito", (0, -0.62, 0), root)
+    hips, legs, arms, _ = _cultist(puller, c, base=0.38)
+    _cult_vestments(hips, arms, c)
+
+    def pose(anim: str, frame: int, total: int) -> None:
+        phase = 2 * math.pi * frame / total
+        if anim == "andar":
+            _walk_at(hips, legs, arms, phase, 0.38)
+            for wheel in wheels:
+                wheel.rotation_euler = (-phase / 2, 0, 0)
+            cart.location.z = 0.008 * abs(math.sin(phase))
+        else:
+            _stand_at(hips, legs, arms, phase, 0.38)
+            for wheel in wheels:
+                wheel.rotation_euler = (0, 0, 0)
+            cart.location.z = 0.0
+        for arm in arms:
+            arm.rotation_euler = (math.radians(30), 0, 0)
+
+    return pose
+
+
 def barco_querberos(root):
     """Barco Querberos: casco negro con cuernos en la proa, una calavera y faroles rojos."""
     c = _cult_palette()
@@ -1024,6 +1096,7 @@ MODELS = {
     "barco_lohloboh": barco_lohloboh,
     "acolito_despertado": acolito_despertado,
     "sangriento": sangriento,
+    "carro_del_totem": carro_del_totem,
     "blodpum": blodpum,
     "portaplagas": portaplagas,
     "barco_querberos": barco_querberos,

@@ -38,7 +38,7 @@ Para todos los mapas:
 | M12 El bosque del Khan | 10 y 14 | Campaña del juego (`durotan/los-totems-de-rolca`, misión 10) | En curso | La misión 14 (las despensas), en otro mapa con el mismo bosque |
 | M13 Los claros de la manada | 11 | | Sin empezar | |
 | M14 La guarida de Elma | 12 | | Sin empezar | |
-| M15 El río de Ledal | 13 | | Sin empezar | |
+| M15 El río de Ledal | 13 | | Sin empezar | El carro del tótem (Catálogo → Unidades): el convoy que lleva a Ledal |
 | M16 Las Fauces del Lobo | 15 | | Sin empezar | |
 | M17 Tierra extraña | 16 y 17 | | Sin empezar | |
 | M18 Los teletransportadores | 18 | | Sin empezar | El teletransportador sevix |
