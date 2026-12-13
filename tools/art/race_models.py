@@ -347,6 +347,23 @@ def _werewolf(root, c, base=0.42):
     return hips, legs, arms, tail
 
 
+def _wolf_gear(hips, arms, c, bracers=True):
+    """Detalle de las tropas lobo: tahalí y brazales de cuero, collar de garras, broche del manto y
+    taparrabos con el borde oscuro (el color del equipo sigue en el manto y el taparrabos)."""
+    strap = box("tahali", (0.045, 0.225, 0.34), (0, 0, 0.16), c["leather"], hips)
+    strap.rotation_euler = (math.radians(10), math.radians(-35), 0)
+    box("borde_taparrabos", (0.135, 0.034, 0.03), (0, -0.112, -0.12), c["leather"], hips)
+    box("borde_taparrabos_atras", (0.135, 0.034, 0.03), (0, 0.112, -0.095), c["leather"], hips)
+    ico("broche_manto", 0.03, (0.1, -0.12, 0.3), c["claw"], hips)
+    for k, x in enumerate((-0.055, 0.0, 0.055)):
+        tooth = cylinder(f"garra_collar_{k}", 0.014, 0.04, (x, -0.135, 0.255), c["claw"], hips, segments=4,
+                         radius_top=0.0)
+        tooth.rotation_euler = (math.radians(180), 0, 0)
+    if bracers:
+        for k, arm in enumerate(arms):
+            box(f"brazal_{k}", (0.1, 0.11, 0.07), (0, 0, -0.2), c["leather"], arm)
+
+
 def _tail_wag(tail):
     def extra(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
@@ -361,6 +378,7 @@ def can(root):
     metal = material("metal", srgb("#a3a9b8"))
     wood = material("madera", srgb("#8a5a35"))
     hips, legs, arms, tail = _werewolf(root, c)
+    _wolf_gear(hips, arms, c, bracers=False)
     for k, arm in enumerate(arms):
         box(f"brazalete_{k}", (0.1, 0.11, 0.06), (0, 0, -0.18), metal, arm)
     box("mango", (0.03, 0.03, 0.32), (0, -0.05, -0.42), wood, arms[1])
@@ -381,6 +399,7 @@ def colmillo_alto(root):
     metal = material("metal", srgb("#a3a9b8"))
     bone = material("hueso", srgb("#d4a86a"))
     hips, legs, arms, tail = _werewolf(root, c)
+    _wolf_gear(hips, arms, c)
     box("hombrera", (0.13, 0.13, 0.06), (0, 0, 0.02), metal, arms[0])
     spear = empty("lanza", (0, -0.02, -0.28), arms[1])
     cylinder("asta", 0.016, 0.9, (0, 0, 0.04), bone, spear, segments=5)
@@ -396,6 +415,7 @@ def colmillar(root):
     feather = material("pluma_roja", srgb("#9b2c2c"))
     wood = material("madera", srgb("#8a5a35"))
     hips, legs, arms, tail = _werewolf(root, c)
+    _wolf_gear(hips, arms, c)
     box("aljaba", (0.08, 0.07, 0.26), (0.07, 0.12, 0.2), c["leather"], hips)
     for k, x in enumerate((0.05, 0.09)):
         box(f"flecha_aljaba_{k}", (0.016, 0.016, 0.07), (x, 0.12, 0.37), feather, hips)
@@ -435,6 +455,12 @@ def jinete_de_caos(root):
 
     rider, arms = _seated_rider(root, 0.64, c["fur"], c["fur"], c["fur_dark"])
     box("manto_jinete", (0.25, 0.16, 0.06), (0, 0, 0.27), c["team"], rider)
+    ico("broche_manto_jinete", 0.028, (0.08, -0.085, 0.27), c["claw"], rider)
+    box("faja_jinete", (0.215, 0.135, 0.05), (0, 0, 0.06), c["team"], rider)
+    strap = box("tahali_jinete", (0.04, 0.14, 0.27), (0, 0, 0.15), c["leather"], rider)
+    strap.rotation_euler = (0, math.radians(-35), 0)
+    for k, arm in enumerate(arms):
+        box(f"brazal_jinete_{k}", (0.072, 0.077, 0.06), (0, 0, -0.17), c["leather"], arm)
     _wolf_head(rider, c, (0, -0.03, 0.33), size=0.85)
     for arm in arms:
         ico(f"zarpa_{arm.name}", 0.04, (0, 0, -0.23), c["fur_dark"], arm)
@@ -538,12 +564,31 @@ def _cultist(root, c, hooded=True, base=0.40):
     return hips, legs, arms, head
 
 
+def _cult_vestments(hips, arms, c, hooded=True):
+    """Detalle de la túnica de las tropas del culto: bajo y puños oscuros, estola por delante con un
+    medallón, y el cordón dorado con las borlas colgando (el color del equipo sigue en la túnica)."""
+    cylinder("bajo", 0.164, 0.045, (0, 0, -0.18), c["hood"], hips, segments=8, radius_top=0.158)
+    stole = box("estola_faldon", (0.07, 0.02, 0.23), (0, -0.152, -0.085), c["hood"], hips)
+    stole.rotation_euler = (math.radians(-8.3), 0, 0)
+    for k, x in enumerate((-0.06, 0.06)):
+        cylinder(f"borla_{k}", 0.011, 0.11, (x, -0.142, -0.02), c["rope"], hips, segments=4)
+        ico(f"nudo_borla_{k}", 0.02, (x, -0.146, -0.08), c["rope"], hips)
+    if not hooded:
+        return
+    top = box("estola", (0.07, 0.02, 0.26), (0, -0.147, 0.17), c["hood"], hips)
+    top.rotation_euler = (math.radians(4.4), 0, 0)
+    ico("medallon", 0.028, (0, -0.162, 0.22), c["rope"], hips)
+    for k, arm in enumerate(arms):
+        cylinder(f"puno_{k}", 0.053, 0.045, (0, 0, -0.222), c["hood"], arm, segments=6)
+
+
 def acolito_despertado(root):
     """Acólito Despertado (infantería): cultista encapuchado con una hoz y una rodela con pinchos."""
     c = _cult_palette()
     metal = material("metal", srgb("#a3a9b8"))
     wood = material("mango_negro", srgb("#3b2416"))
     hips, legs, arms, _ = _cultist(root, c)
+    _cult_vestments(hips, arms, c)
     cylinder("rodela", 0.1, 0.03, (0.03, -0.07, -0.16), c["hood"], arms[0], axis="Y", segments=6)
     cylinder("pincho_rodela", 0.03, 0.08, (0.03, -0.11, -0.16), metal, arms[0], axis="Y", segments=4, radius_top=0.0)
     box("mango_hoz", (0.025, 0.025, 0.24), (0, -0.04, -0.38), wood, arms[1])
@@ -566,6 +611,7 @@ def sangriento(root):
     metal = material("metal", srgb("#a3a9b8"))
     wood = material("asta_negra", srgb("#3b2416"))
     hips, legs, arms, _ = _cultist(root, c, hooded=False)
+    _cult_vestments(hips, arms, c, hooded=False)
     for k, arm in enumerate(arms):
         box(f"hombrera_{k}", (0.11, 0.12, 0.05), (0, 0, 0.02), metal, arm)
         cylinder(f"pincho_hombrera_{k}", 0.02, 0.06, (0, 0, 0.07), metal, arm, segments=4, radius_top=0.0)
@@ -585,6 +631,7 @@ def blodpum(root):
     glass = material("frasco", srgb("#9b2c2c"))
     cork = material("tapon", srgb("#b07d4a"))
     hips, legs, arms, _ = _cultist(root, c)
+    _cult_vestments(hips, arms, c)
     for k, x in enumerate((-0.09, 0.0, 0.09)):
         ico(f"frasco_cinto_{k}", 0.035, (x, -0.13, 0.0), glass, hips)
     flask = empty("frasco", (0, -0.02, -0.29), arms[1])
@@ -636,6 +683,11 @@ def portaplagas(root):
     _tilted(box("cola_m", (0.04, 0.05, 0.3), (0, 0.06, -0.12), fire, tail), x=25)
 
     rider, arms = _seated_rider(root, 0.8, c["robe"], c["under"], c["under"])
+    box("estola_jinete", (0.06, 0.016, 0.25), (0, -0.072, 0.15), c["hood"], rider)
+    ico("medallon_jinete", 0.026, (0, -0.085, 0.2), c["rope"], rider)
+    box("cordon_jinete", (0.215, 0.135, 0.03), (0, 0, 0.06), c["rope"], rider)
+    for k, arm in enumerate(arms):
+        box(f"puno_jinete_{k}", (0.072, 0.077, 0.045), (0, 0, -0.19), c["hood"], arm)
     head_r = empty("cabeza_jinete", (0, 0, 0.33), rider)
     ico("cara_jinete", 0.072, (0, 0, 0.02), c["skin"], head_r)
     hood_r = ico("capucha_jinete", 1.0, (0, 0.02, 0.045), c["hood"], head_r)
@@ -742,6 +794,18 @@ def _alien(root, c, base=0.40):
     return hips, legs, arms, head
 
 
+def _alien_suit(hips, legs, arms, c):
+    """Detalle del traje de las tropas Sevix: cuello y guantes negros, rodilleras del equipo y un
+    núcleo de energía en el peto (el color del equipo sigue en el peto, el espaldar y las hombreras)."""
+    cylinder("cuello_traje", 0.065, 0.035, (0, 0, 0.29), c["boots"], hips, segments=8)
+    ico("nucleo", 0.03, (0, -0.125, 0.2), c["energy"], hips)
+    box("franja_peto", (0.2, 0.045, 0.025), (0, -0.1, 0.12), c["boots"], hips)
+    for k, leg in enumerate(legs):
+        box(f"rodillera_{k}", (0.075, 0.03, 0.06), (0, -0.045, -0.17), c["team"], leg)
+    for k, arm in enumerate(arms):
+        cylinder(f"guante_{k}", 0.04, 0.04, (0, 0, -0.235), c["boots"], arm, segments=6)
+
+
 def _antenna_bob(head):
     def extra(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
@@ -755,6 +819,7 @@ def sixseven(root):
     c = _alien_palette()
     metal = material("metal", srgb("#a3a9b8"))
     hips, legs, arms, head = _alien(root, c)
+    _alien_suit(hips, legs, arms, c)
     cylinder("escudo", 0.12, 0.03, (0.03, -0.07, -0.15), metal, arms[0], axis="Y", segments=6)
     cylinder("nucleo_escudo", 0.05, 0.035, (0.03, -0.09, -0.15), c["energy"], arms[0], axis="Y", segments=6)
     box("empunadura", (0.03, 0.03, 0.08), (0, -0.03, -0.3), metal, arms[1])
@@ -770,6 +835,7 @@ def punta_asteroidal(root):
     rock = material("asteroide", srgb("#5e4a6e"))
     glow = material("grietas", srgb("#f0d870"))
     hips, legs, arms, head = _alien(root, c)
+    _alien_suit(hips, legs, arms, c)
     spear = empty("lanza", (0, -0.02, -0.26), arms[1])
     cylinder("asta", 0.014, 0.8, (0, 0, 0.0), metal, spear, segments=5)
     cylinder("punta", 0.03, 0.12, (0, 0, 0.54), metal, spear, segments=4, radius_top=0.0)
@@ -785,6 +851,7 @@ def orbital(root):
     c = _alien_palette()
     gun_mat = material("pistola_rayos", srgb("#2c4f7c"))
     hips, legs, arms, head = _alien(root, c)
+    _alien_suit(hips, legs, arms, c)
     gun = empty("pistola", (0, 0, -0.27), arms[1])
     box("culata", (0.04, 0.05, 0.08), (0, 0.0, 0.0), gun_mat, gun)
     cylinder("canon", 0.025, 0.14, (0, -0.02, -0.1), gun_mat, gun, segments=6)
@@ -825,6 +892,8 @@ def ocno(root):
         cylinder(f"pierna_jinete_{side}", 0.035, 0.12, (x, 0, 0.06), c["suit"], rider, segments=6)
     cylinder("torso_jinete", 0.08, 0.24, (0, 0, 0.24), c["suit"], rider, segments=8, radius_top=0.12)
     box("peto_jinete", (0.18, 0.04, 0.13), (0, -0.09, 0.27), c["team"], rider)
+    ico("nucleo_jinete", 0.026, (0, -0.115, 0.28), c["energy"], rider)
+    cylinder("cuello_jinete", 0.06, 0.03, (0, 0, 0.375), c["boots"], rider, segments=8)
     head = _alien_head(rider, c, (0, 0, 0.4), size=0.9)
     arms = []
     for side, x in (("izq", 0.14), ("der", -0.14)):
@@ -903,6 +972,9 @@ def pistolero(root):
     fire = material("fogonazo", srgb("#f0d870"))
     smoke_mat = material("humo", srgb("#d5d9e0"))
     belt = material("cinto", srgb("#3b2416"))
+    facing = material("vueltas", srgb("#1b1f2a"))
+    linen = material("camisa", srgb("#f4f1e8"))
+    gold = material("botones", srgb("#c9a032"))
 
     hips = empty("cadera", (0, 0, 0.40), root)
     legs = []
@@ -915,6 +987,14 @@ def pistolero(root):
     # Faldones de la casaca, por detrás y a los lados.
     box("faldon", (0.26, 0.04, 0.2), (0, 0.075, -0.07), coat, hips)
     box("cinto", (0.26, 0.17, 0.04), (0, 0, 0.02), belt, hips)
+    # Casaca con vueltas oscuras, botones dorados y chorrera de camisa; faldones ribeteados.
+    for side, x in (("izq", 0.055), ("der", -0.055)):
+        box(f"vuelta_{side}", (0.05, 0.012, 0.25), (x, -0.084, 0.16), facing, hips)
+    for k, z in enumerate((0.1, 0.16, 0.22)):
+        ico(f"boton_{k}", 0.014, (0.03, -0.088, z), gold, hips)
+    box("chorrera", (0.07, 0.02, 0.08), (0, -0.087, 0.27), linen, hips)
+    box("bajo_faldon", (0.265, 0.045, 0.035), (0, 0.075, -0.155), facing, hips)
+    ico("hebilla", 0.022, (0, -0.088, 0.02), gold, hips)
     box("bandolera", (0.03, 0.17, 0.3), (0, 0, 0.15), belt, hips).rotation_euler = (0, math.radians(-30), 0)
     ico("cabeza", 0.085, (0, 0, 0.39), skin, hips)
     cylinder("ala", 0.17, 0.02, (0, 0, 0.46), hat, hips, segments=10)
@@ -924,6 +1004,7 @@ def pistolero(root):
     for side, x in (("izq", 0.16), ("der", -0.16)):
         pivot = empty(f"brazo_{side}", (x, 0, 0.27), hips)
         box(f"manga_{side}", (0.075, 0.08, 0.26), (0, 0, 0), coat, pivot, offset=(0, 0, -0.12))
+        box(f"puno_{side}", (0.082, 0.087, 0.06), (0, 0, -0.22), facing, pivot)
         ico(f"mano_{side}", 0.04, (0, 0, -0.27), skin, pivot)
         arms.append(pivot)
     # Pistola en la derecha: el cañón sigue al brazo (abajo al andar, al frente al disparar).

@@ -148,7 +148,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       project.elements.pop();
     });
     expect(checkModel(copy.asset, copy.art).join('\n')).toMatch(
-      /aldeano\.gltf: no coincide con aldeano\.bbmodel \(17 piezas frente a 16\)\. ¿Has vuelto a exportar/,
+      /aldeano\.gltf: no coincide con aldeano\.bbmodel \(24 piezas frente a 23\)\. ¿Has vuelto a exportar/,
     );
   });
 
