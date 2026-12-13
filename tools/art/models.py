@@ -120,39 +120,24 @@ def _rot_y(angle):
 
 
 def soldier(root):
-    """Soldado de infantería con espada y escudo (unos 0,86 de alto)."""
+    """Soldado de infantería con espada y escudo (unos 0,86 de alto).
+
+    Cota de malla (del metal de sus mejoras) con un tabardo del equipo encima
+    (`_footman`), casco con nasal y el escudo pintado del equipo.
+    """
     skin = material("piel", srgb("#f0c8a0"))
     tunic = material("tunica_equipo", (1, 1, 1), team=True)
     trousers = material("calzas", srgb("#5c3a22"))
     metal = material("metal", srgb("#a3a9b8"))
+    mail = material("malla", srgb("#737a8c"))
     wood = material("madera", srgb("#8a5a35"))
     boots = material("botas", srgb("#3b2416"))
+    gold = material("oro", srgb("#c9a032"))
 
-    hips = empty("cadera", (0, 0, 0.40), root)
-    legs = []
-    for side, x in (("izq", -0.065), ("der", 0.065)):
-        pivot = empty(f"pierna_{side}", (x, 0, 0.40), root)
-        box(f"muslo_{side}", (0.09, 0.1, 0.30), (0, 0, 0), trousers, pivot, offset=(0, 0, -0.15))
-        box(f"bota_{side}", (0.1, 0.13, 0.1), (0, -0.01, -0.35), boots, pivot)
-        legs.append(pivot)
-
-    box("torso", (0.26, 0.16, 0.30), (0, 0, 0.15), tunic, hips)
-    box("cinturon", (0.27, 0.17, 0.04), (0, 0, 0.02), trousers, hips)
-    ico("cabeza", 0.085, (0, 0, 0.39), skin, hips)
-    cylinder("casco", 0.095, 0.08, (0, 0, 0.45), metal, hips, segments=8, radius_top=0.05)
-
-    arms = []
-    # Mira hacia -Y, así que su izquierda queda en +X.
-    for side, x in (("izq", 0.165), ("der", -0.165)):
-        pivot = empty(f"brazo_{side}", (x, 0, 0.27), hips)
-        box(f"manga_{side}", (0.075, 0.08, 0.26), (0, 0, 0), tunic, pivot, offset=(0, 0, -0.12))
-        ico(f"mano_{side}", 0.04, (0, 0, -0.27), skin, pivot)
-        arms.append(pivot)
-
-    cylinder("escudo", 0.13, 0.03, (0.03, -0.07, -0.15), wood, arms[0], axis="Y", segments=8)
-    cylinder("umbo", 0.04, 0.035, (0.03, -0.09, -0.15), metal, arms[0], axis="Y", segments=6)
+    hips, legs, arms = _footman(root, tunic, trousers, skin, boots, metal, body=mail, nasal=True)
+    _painted_shield(arms[0], 0.13, wood, tunic, metal)
     box("hoja", (0.025, 0.025, 0.26), (0, -0.03, -0.38), metal, arms[1], offset=(0, -0.08, 0))
-    box("guarda", (0.09, 0.03, 0.025), (0, -0.03, -0.26), wood, arms[1], offset=(0, -0.08, 0))
+    box("guarda", (0.09, 0.03, 0.025), (0, -0.03, -0.26), gold, arms[1], offset=(0, -0.08, 0))
 
     def pose(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
@@ -186,29 +171,61 @@ def soldier(root):
     return pose
 
 
-def _footman(root, tunic, trousers, skin, boots, helmet, crest=None):
-    """Cuerpo de infantería (como el soldado): devuelve la cadera, las piernas y los brazos (izq, der)."""
+def _footman(root, tunic, trousers, skin, boots, helmet, crest=None, body=None, nasal=False, cross=True):
+    """Cuerpo de infantería: devuelve la cadera, las piernas y los brazos (izq, der).
+
+    Debajo, `body` (la cota de malla, un jubón…) en el torso y la parte de arriba de
+    las mangas; encima, un tabardo del color del equipo delante y detrás, con un
+    ribete dorado abajo y, con `cross`, una cruz en el pecho. Brazales de cuero,
+    cinturón con hebilla y botas con vuelta. Con `nasal`, el casco lleva aro y nasal.
+    """
+    body = body or tunic
+    leather = material("cuero", srgb("#8a5a35"))
+    belt = material("cinturon", srgb("#3b2416"))
+    gold = material("oro", srgb("#c9a032"))
     hips = empty("cadera", (0, 0, 0.40), root)
     legs = []
     for side, x in (("izq", -0.065), ("der", 0.065)):
         pivot = empty(f"pierna_{side}", (x, 0, 0.40), root)
         box(f"muslo_{side}", (0.09, 0.1, 0.30), (0, 0, 0), trousers, pivot, offset=(0, 0, -0.15))
-        box(f"bota_{side}", (0.1, 0.13, 0.1), (0, -0.01, -0.35), boots, pivot)
+        box(f"bota_{side}", (0.1, 0.13, 0.13), (0, -0.01, -0.335), boots, pivot)
+        box(f"vuelta_{side}", (0.11, 0.14, 0.03), (0, -0.005, -0.27), leather, pivot)
         legs.append(pivot)
-    box("torso", (0.26, 0.16, 0.30), (0, 0, 0.15), tunic, hips)
-    box("cinturon", (0.27, 0.17, 0.04), (0, 0, 0.02), trousers, hips)
+    box("torso", (0.26, 0.16, 0.30), (0, 0, 0.15), body, hips)
+    box("faldon", (0.27, 0.17, 0.09), (0, 0, -0.035), body, hips)
+    # Tabardo: un paño delante y otro detrás, unidos por los hombros.
+    for name, y in (("delante", -0.085), ("detras", 0.085)):
+        box(f"tabardo_{name}", (0.2, 0.02, 0.39), (0, y, 0.105), tunic, hips)
+        box(f"ribete_{name}", (0.205, 0.025, 0.035), (0, y * 1.02, -0.075), gold, hips)
+    box("tabardo_hombros", (0.2, 0.19, 0.02), (0, 0, 0.305), tunic, hips)
+    if cross:
+        box("cruz_v", (0.035, 0.024, 0.11), (0, -0.089, 0.165), gold, hips)
+        box("cruz_h", (0.09, 0.024, 0.03), (0, -0.089, 0.185), gold, hips)
+    box("cinturon", (0.28, 0.2, 0.04), (0, 0, 0.02), belt, hips)
+    box("hebilla", (0.05, 0.02, 0.045), (0, -0.105, 0.02), gold, hips)
     ico("cabeza", 0.085, (0, 0, 0.39), skin, hips)
     cylinder("casco", 0.095, 0.08, (0, 0, 0.45), helmet, hips, segments=8, radius_top=0.05)
+    if nasal:
+        cylinder("aro_casco", 0.1, 0.022, (0, 0, 0.415), helmet, hips, segments=8)
+        box("nasal", (0.022, 0.02, 0.075), (0, -0.095, 0.385), helmet, hips)
     if crest:
         box("cresta", (0.025, 0.16, 0.05), (0, 0.01, 0.51), crest, hips)
     arms = []
     # Mira hacia -Y, así que su izquierda queda en +X.
     for side, x in (("izq", 0.165), ("der", -0.165)):
         pivot = empty(f"brazo_{side}", (x, 0, 0.27), hips)
-        box(f"manga_{side}", (0.075, 0.08, 0.26), (0, 0, 0), tunic, pivot, offset=(0, 0, -0.12))
+        box(f"manga_{side}", (0.08, 0.085, 0.13), (0, 0, 0), body, pivot, offset=(0, 0, -0.06))
+        box(f"brazal_{side}", (0.085, 0.09, 0.13), (0, 0, 0), leather, pivot, offset=(0, 0, -0.185))
         ico(f"mano_{side}", 0.04, (0, 0, -0.27), skin, pivot)
         arms.append(pivot)
     return hips, legs, arms
+
+
+def _painted_shield(arm, radius, wood, paint, metal):
+    """Escudo redondo en el brazo izquierdo: borde de madera, cara del color del equipo y umbo."""
+    cylinder("escudo", radius, 0.03, (0.03, -0.07, -0.15), wood, arm, axis="Y", segments=8)
+    cylinder("cara_escudo", radius * 0.8, 0.035, (0.03, -0.075, -0.15), paint, arm, axis="Y", segments=8)
+    cylinder("umbo", radius * 0.3, 0.035, (0.03, -0.095, -0.15), metal, arm, axis="Y", segments=6)
 
 
 def _walk(hips, legs, arms, phase, arm_swing=(0.4, 0.8)):
@@ -227,7 +244,10 @@ def _stand(hips, legs, arms, phase):
 
 
 def spearman(root):
-    """Lancero: lanza larga, escudo redondo y casco con cresta (contra la caballería)."""
+    """Lancero: lanza larga, escudo pintado y casco con cresta (contra la caballería).
+
+    Viste como el soldado: cota de malla y tabardo del equipo.
+    """
     skin = material("piel", srgb("#f0c8a0"))
     tunic = material("tunica_equipo", (1, 1, 1), team=True)
     trousers = material("calzas", srgb("#5c3a22"))
@@ -236,9 +256,9 @@ def spearman(root):
     boots = material("botas", srgb("#3b2416"))
     crest = material("cresta", srgb("#9b2c2c"))
 
-    hips, legs, arms = _footman(root, tunic, trousers, skin, boots, metal, crest)
-    cylinder("escudo", 0.12, 0.03, (0.03, -0.07, -0.15), wood, arms[0], axis="Y", segments=8)
-    cylinder("umbo", 0.035, 0.035, (0.03, -0.09, -0.15), metal, arms[0], axis="Y", segments=6)
+    mail = material("malla", srgb("#737a8c"))
+    hips, legs, arms = _footman(root, tunic, trousers, skin, boots, metal, crest, body=mail, nasal=True)
+    _painted_shield(arms[0], 0.12, wood, tunic, metal)
     # La lanza cuelga de la mano derecha; su hueso la pone de pie o apuntando al frente.
     spear = empty("lanza", (0, -0.02, -0.27), arms[1])
     cylinder("asta", 0.014, 0.85, (0, 0, 0.02), wood, spear, segments=5)
@@ -268,7 +288,10 @@ def spearman(root):
 
 
 def archer(root):
-    """Arquero: capucha, arco en la mano izquierda y aljaba a la espalda (contra la infantería)."""
+    """Arquero: capucha, arco en la mano izquierda y aljaba a la espalda (contra la infantería).
+
+    Jubón de cuero claro y tabardo del equipo, sin cruz.
+    """
     skin = material("piel", srgb("#f0c8a0"))
     tunic = material("tunica_equipo", (1, 1, 1), team=True)
     trousers = material("calzas", srgb("#5c3a22"))
@@ -277,7 +300,8 @@ def archer(root):
     boots = material("botas", srgb("#3b2416"))
     feather = material("pluma", srgb("#f4f1e8"))
 
-    hips, legs, arms = _footman(root, tunic, trousers, skin, boots, hood)
+    jerkin = material("jubon", srgb("#b07d4a"))
+    hips, legs, arms = _footman(root, tunic, trousers, skin, boots, hood, body=jerkin, cross=False)
     box("aljaba", (0.07, 0.06, 0.26), (0.06, 0.1, 0.2), wood, hips)
     for k, x in enumerate((0.04, 0.08)):
         box(f"flecha_aljaba_{k}", (0.015, 0.015, 0.06), (x, 0.1, 0.36), feather, hips)
@@ -327,6 +351,10 @@ def horseman(root):
     metal = material("metal", srgb("#a3a9b8"))
     leather = material("cuero", srgb("#8a5a35"))
     boots = material("botas", srgb("#3b2416"))
+    trousers = material("calzas", srgb("#5c3a22"))
+    mail = material("malla", srgb("#737a8c"))
+    belt = material("cinturon", srgb("#3b2416"))
+    gold = material("oro", srgb("#c9a032"))
 
     # Caballo: cuerpo redondo y patas recias, la cruz a la altura del pecho de un hombre.
     body = ico("cuerpo", 1.0, (0, 0.02, 0.6), coat, root)
@@ -354,21 +382,31 @@ def horseman(root):
     box("manta", (0.32, 0.26, 0.1), (0, 0.02, 0.71), tunic, root)
 
     # Jinete sentado: piernas a los lados del caballo y el torso encima.
+    # Cota de malla con un tabardo del equipo encima (como el soldado), calzas y botas.
     rider = empty("jinete", (0, 0.02, 0.8), root)
     for side, x in (("izq", -0.14), ("der", 0.14)):
-        box(f"pierna_jinete_{side}", (0.06, 0.15, 0.07), (x, -0.05, 0.0), tunic, rider)
+        box(f"pierna_jinete_{side}", (0.06, 0.15, 0.07), (x, -0.05, 0.0), trousers, rider)
         box(f"bota_jinete_{side}", (0.06, 0.07, 0.13), (x * 1.05, -0.1, -0.1), boots, rider)
-    box("torso_jinete", (0.21, 0.13, 0.25), (0, 0, 0.15), tunic, rider)
+    box("torso_jinete", (0.21, 0.13, 0.25), (0, 0, 0.15), mail, rider)
+    for name, y in (("delante", -0.07), ("detras", 0.07)):
+        box(f"tabardo_{name}", (0.16, 0.02, 0.3), (0, y, 0.12), tunic, rider)
+        box(f"ribete_{name}", (0.165, 0.025, 0.03), (0, y * 1.03, -0.015), gold, rider)
+    box("tabardo_hombros", (0.16, 0.16, 0.02), (0, 0, 0.27), tunic, rider)
+    box("cinturon_jinete", (0.22, 0.15, 0.035), (0, 0, 0.06), belt, rider)
+    box("hebilla", (0.04, 0.02, 0.04), (0, -0.085, 0.06), gold, rider)
     ico("cabeza_jinete", 0.075, (0, 0, 0.35), skin, rider)
     cylinder("casco_jinete", 0.083, 0.07, (0, 0, 0.41), metal, rider, segments=8, radius_top=0.042)
+    cylinder("aro_casco", 0.088, 0.02, (0, 0, 0.38), metal, rider, segments=8)
+    box("nasal", (0.02, 0.02, 0.065), (0, -0.083, 0.355), metal, rider)
     arms = []
     for side, x in (("izq", 0.14), ("der", -0.14)):
         pivot = empty(f"brazo_{side}", (x, 0, 0.25), rider)
-        box(f"manga_{side}", (0.065, 0.07, 0.22), (0, 0, 0), tunic, pivot, offset=(0, 0, -0.1))
+        box(f"manga_{side}", (0.07, 0.075, 0.11), (0, 0, 0), mail, pivot, offset=(0, 0, -0.05))
+        box(f"brazal_{side}", (0.072, 0.078, 0.11), (0, 0, 0), leather, pivot, offset=(0, 0, -0.16))
         ico(f"mano_{side}", 0.034, (0, 0, -0.23), skin, pivot)
         arms.append(pivot)
     box("hoja", (0.02, 0.02, 0.24), (0, -0.03, -0.33), metal, arms[1], offset=(0, -0.07, 0))
-    box("guarda", (0.075, 0.03, 0.02), (0, -0.03, -0.23), leather, arms[1], offset=(0, -0.07, 0))
+    box("guarda", (0.075, 0.03, 0.02), (0, -0.03, -0.23), gold, arms[1], offset=(0, -0.07, 0))
 
     def pose(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
@@ -402,13 +440,22 @@ def horseman(root):
 
 
 def villager(root):
-    """Aldeano con sombrero de paja y túnica del color del equipo (unos 0,84 de alto)."""
+    """Aldeano con sombrero de paja (unos 0,84 de alto).
+
+    Túnica del color del equipo con el bajo oscuro, sobre una camisa de lino que
+    asoma por el cuello y las mangas; cinto de cuerda con una bolsa, calzas, botas
+    y una cinta en el sombrero.
+    """
     skin = material("piel", srgb("#f0c8a0"))
     tunic = material("tunica_equipo", (1, 1, 1), team=True)
-    trousers = material("calzas_aldeano", srgb("#8a5a35"))
-    belt = material("cinto", srgb("#3b2416"))
+    linen = material("lino", srgb("#f4f1e8"))
+    trousers = material("calzas_aldeano", srgb("#5c3a22"))
+    hem = material("bajo", srgb("#3b2416"))
+    rope = material("cuerda", srgb("#b07d4a"))
+    pouch = material("bolsa", srgb("#8a5a35"))
     hair = material("pelo", srgb("#5c3a22"))
     straw = material("paja", srgb("#d4a86a"))
+    band = material("cinta", srgb("#9b2c2c"))
     boots = material("botas", srgb("#3b2416"))
     wood = material("madera", srgb("#8a5a35"))
     metal = material("metal", srgb("#a3a9b8"))
@@ -418,21 +465,27 @@ def villager(root):
     for side, x in (("izq", -0.055), ("der", 0.055)):
         pivot = empty(f"pierna_{side}", (x, 0, 0.36), root)
         cylinder(f"pierna_{side}_m", 0.045, 0.3, (0, 0, -0.15), trousers, pivot, segments=6, radius_top=0.05)
-        box(f"pie_{side}", (0.08, 0.12, 0.06), (0, -0.02, -0.32), boots, pivot)
+        box(f"pie_{side}", (0.08, 0.12, 0.08), (0, -0.02, -0.31), boots, pivot)
         legs.append(pivot)
     cylinder("faldon", 0.15, 0.16, (0, 0, 0.0), tunic, hips, segments=7, radius_top=0.12)
+    cylinder("bajo", 0.153, 0.03, (0, 0, -0.068), hem, hips, segments=7)
     cylinder("torso", 0.115, 0.24, (0, 0, 0.19), tunic, hips, segments=7, radius_top=0.135)
-    cylinder("cinto", 0.125, 0.035, (0, 0, 0.08), belt, hips, segments=7)
+    cylinder("cuello", 0.075, 0.035, (0, 0, 0.315), linen, hips, segments=7)
+    box("escote", (0.05, 0.03, 0.07), (0, -0.115, 0.27), linen, hips)
+    cylinder("cinto", 0.127, 0.03, (0, 0, 0.08), rope, hips, segments=7)
+    box("bolsa", (0.05, 0.06, 0.07), (0.13, -0.02, 0.03), pouch, hips)
     head = empty("cabeza", (0, 0, 0.33), hips)
     ico("cara", 0.08, (0, 0, 0.06), skin, head)
     ico("pelo", 0.083, (0, 0.012, 0.075), hair, head)
     cylinder("ala", 0.16, 0.025, (0, 0, 0.12), straw, head, segments=8)
     cylinder("copa", 0.08, 0.07, (0, 0, 0.16), straw, head, segments=8, radius_top=0.05)
+    cylinder("cinta_sombrero", 0.078, 0.022, (0, 0, 0.145), band, head, segments=8)
     arms = []
     # Mira hacia -Y, así que su izquierda queda en +X.
     for side, x in (("izq", 0.15), ("der", -0.15)):
         pivot = empty(f"brazo_{side}", (x, 0, 0.27), hips)
-        cylinder(f"manga_{side}", 0.04, 0.24, (0, 0, -0.12), tunic, pivot, segments=6, radius_top=0.045)
+        cylinder(f"hombro_{side}", 0.047, 0.08, (0, 0, -0.03), tunic, pivot, segments=6)
+        cylinder(f"manga_{side}", 0.04, 0.17, (0, 0, -0.155), linen, pivot, segments=6, radius_top=0.042)
         ico(f"mano_{side}", 0.038, (0, 0, -0.26), skin, pivot)
         arms.append(pivot)
     # Azada en la mano derecha: solo se ve trabajando (en las demás animaciones, a escala 0).
