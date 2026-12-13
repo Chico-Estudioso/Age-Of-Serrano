@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa y las Fauces del Lobo', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo y la escena de los hijos de Durotan', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -39,6 +39,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'el-rio-de-ledal'],
       ['mision', 'el-festin-de-rolca'],
       ['mision', 'las-fauces-del-lobo'],
+      ['escena', 'los-hijos-de-durotan'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -2618,6 +2619,38 @@ describe('campaña de Durotan', () => {
       removeDestroyed(world, rules);
       run(world, 1);
       expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', end: 'lose' });
+    });
+  });
+  describe('Los hijos de Durotan (escena del salto de años, entre la misión 15 y la 16)', () => {
+    const map = parseMap(durotan.maps['los-hijos-de-durotan']);
+
+    it('es una escena de la campaña, justo después de las Fauces del Lobo', () => {
+      const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
+      const k = campaign.nodes.findIndex((n) => n.map === 'los-hijos-de-durotan');
+      expect(campaign.nodes[k]).toEqual({ type: 'escena', map: 'los-hijos-de-durotan' });
+      expect(campaign.nodes[k - 1]!.map).toBe('las-fauces-del-lobo');
+    });
+
+    it('su cinemática: la paz, los hijos de Durotan y el Carterista con la noticia de los Sevix', () => {
+      expect(map.cinematics).toHaveLength(1);
+      const [scene] = map.cinematics;
+      expect(scene!.actors.map((a) => a.kind)).toEqual([
+        'durotan',
+        'milo',
+        'gominolo',
+        'trofollo',
+        'carterista',
+      ]);
+      const lines = scene!.events.filter((e) => e.type === 'line');
+      const said = lines.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
+      for (const word of ['Gominolo', 'Trofollo', 'Yacimiento del 4', 'Sevix']) {
+        expect(said).toContain(word);
+      }
+      // Ninguna línea se pisa con la siguiente.
+      for (let k = 1; k < lines.length; k++) {
+        const prev = lines[k - 1]!;
+        expect(lines[k]!.at).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+      }
     });
   });
 });

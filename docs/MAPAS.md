@@ -232,6 +232,11 @@ Los tamaños van en casillas (ancho × alto).
 
 ### Acto 2: Los hijos de Durotan
 
+**Escena «Los hijos de Durotan»** (el salto de años, entre la misión 15 y la 16). 48 × 36. No se juega: se ve su cinemática. **Hecha** (`src/data/campaigns/durotan/los-hijos-de-durotan.json`, sale de `tools/campaign-maps/los-hijos-de-durotan.ts`), detrás del M16.
+- La aldea de Durotan en un claro del bosque, con su centro urbano, casas, cuartel, granero y granjas.
+- La cinemática, con el motor del juego (un minuto): la paz tras echar a los Querberos; Gominolo y Trofollo, ya mayores, entrenan en la plaza con Durotan y Milo; llega el Carterista por el camino del sur con la noticia: los Querberos siguen en el Yacimiento del 4 y los ayudan los Sevix; los hijos piden ir con una avanzadilla y Durotan los deja.
+- Si un día hay ilustraciones para el salto de años, se puede cambiar por una cinemática **como un libro** en el editor, sin tocar la campaña.
+
 **M17 Tierra extraña** (misiones 16, exploración, y 17, defensa). 128 × 128. El Yacimiento del 4: arena, roca y cristales raros.
 - Misión 16: un asentamiento libre para fundar y cuatro lugares raros que descubrir.
 - Misión 17: el campamento y la avanzada sevix.
