@@ -19,7 +19,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores y la mina aislada', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada y las minas de Surtur', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -29,6 +29,11 @@ describe('campaña de Durotan', () => {
       ['mision', 'el-gran-lanzallamas'],
       ['mision', 'los-miradores-del-volcan'],
       ['mision', 'la-mina-aislada'],
+      ['mision', 'las-minas-de-surtur'],
+    ]);
+    // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
+    expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
+      'las-minas-de-surtur',
     ]);
   });
 
@@ -859,6 +864,151 @@ describe('campaña de Durotan', () => {
       run(world, 3);
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
       expect(said(world)).toEqual(['objetivos', 'brecha', 'capataz']);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+  describe('Las minas de Surtur (M09, acto 1, misión 7)', () => {
+    const map = parseMap(durotan.maps['las-minas-de-surtur']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const count = (world: World, owner: number, kind: string | null, where?: string) =>
+      world.units.filter(
+        (u) =>
+          u.owner === owner &&
+          (kind === null || u.kind === kind) &&
+          (where === undefined || inRegion(region(where), u.x, u.y)),
+      ).length;
+    /** Quita el centro urbano de VINAGRE de una mina (como si lo hubieran quemado). */
+    const burnTown = (world: World, where: string) => {
+      world.buildings = world.buildings.filter(
+        (b) => !(b.kind === 'centro-urbano' && b.owner === 2 && inRegion(region(where), b.x, b.y)),
+      );
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+
+    it('160 x 160: Gonzard con su campamento en la Nueva Era contra VINAGRE (IA normal) y su guarnición', () => {
+      expect([map.width, map.height]).toEqual([160, 160]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['querberos', 2, 'normal', 'nueva-era'],
+        ['querberos', 2, null, 'nueva-era'],
+      ]);
+      // El campamento: centro urbano, cuartel y casas, con Durotan, aldeanos y tropa.
+      const camp = map.buildings.filter((b) => b.owner === 1);
+      expect(camp.map((b) => b.kind)).toContain('centro-urbano');
+      expect(camp.map((b) => b.kind)).toContain('cuartel');
+      for (const b of camp) expect(inRegion(region('campamento'), b.x, b.y)).toBe(true);
+      expect(map.units.filter((u) => u.owner === 1 && u.kind === 'durotan')).toHaveLength(1);
+      // Un centro urbano de VINAGRE en cada mina; VINAGRE, en la del oeste.
+      for (const where of ['mina-oeste', 'mina-este']) {
+        const towns = map.buildings.filter(
+          (b) => b.owner === 2 && b.kind === 'centro-urbano' && inRegion(region(where), b.x, b.y),
+        );
+        expect(towns, where).toHaveLength(1);
+      }
+      const vinagre = map.units.filter((u) => u.kind === 'vinagre');
+      expect(vinagre).toHaveLength(1);
+      expect(inRegion(region('mina-oeste'), vinagre[0]!.x, vinagre[0]!.y)).toBe(true);
+      // Las murallas y las puertas son de la guarnición (sin IA: no se mueve de su sitio).
+      expect(
+        new Set(
+          map.buildings.filter((b) => ['muralla', 'puerta'].includes(b.kind)).map((b) => b.owner),
+        ),
+      ).toEqual(new Set([3]));
+      expect(map.objectives.map((o) => [o.id, o.type, o.optional])).toEqual([
+        ['oeste', 'variable', false],
+        ['este', 'variable', false],
+        ['vinagre', 'destroy', true],
+      ]);
+      // Mucho oro y poca madera.
+      const amount = (resource: string) =>
+        map.nodes
+          .filter((n) => CATALOG.nodes[n.kind]?.resource === resource)
+          .reduce((sum, n) => sum + (n.amount ?? CATALOG.nodes[n.kind]!.amount), 0);
+      expect(amount('oro')).toBeGreaterThan(2 * amount('madera'));
+    });
+
+    it('los puntos débiles del M07: la puerta pequeña de poniente, poco guardada, y el arroyo sin muralla', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      // Con las puertas de la guarnición cerradas para Gonzard.
+      const grid = navGrid(world, rules, 'land', 1);
+      const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+      const durotanUnit = world.units.find((u) => u.kind === 'durotan')!;
+      const camp = zone(durotanUnit.x, durotanUnit.y);
+      expect(camp).toBeGreaterThan(0);
+      const west = world.buildings.find(
+        (b) => b.kind === 'centro-urbano' && b.owner === 2 && b.x < 79,
+      )!;
+      const east = world.buildings.find(
+        (b) => b.kind === 'centro-urbano' && b.owner === 2 && b.x > 79,
+      )!;
+      // A la mina del oeste no se entra sin romper una puerta; la pequeña está en poniente.
+      expect(zone(west.x + 1.5, west.y + 4.5)).not.toBe(camp);
+      const small = world.buildings.filter(
+        (b) => b.kind === 'puerta' && inRegion(region('puerta-pequena'), b.x, b.y),
+      );
+      expect(small).toHaveLength(1);
+      expect(small[0]!.x).toBe(
+        Math.min(...world.buildings.filter((b) => b.kind === 'muralla').map((b) => b.x)),
+      );
+      expect(count(world, 3, null, 'puerta-pequena')).toBeLessThanOrEqual(2);
+      expect(count(world, 3, null, 'puerta-oeste')).toBeGreaterThanOrEqual(6);
+      // A la del este se llega andando por el arroyo, sin romper nada.
+      expect(zone(east.x + 1.5, east.y + 4.5)).toBe(camp);
+      expect(count(world, 3, null, 'arroyo')).toBeLessThanOrEqual(1);
+      expect(count(world, 3, null, 'puerta-este')).toBeGreaterThanOrEqual(6);
+      // Entre las dos minas hay un muro: desde la del este no se pasa a la del oeste.
+      expect(zone(west.x + 1.5, west.y + 4.5)).not.toBe(zone(east.x + 1.5, east.y + 4.5));
+    });
+
+    it('VINAGRE juega: junta aldeanos y tropa en sus minas', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const villagers = count(world, 2, 'aldeano');
+      run(world, 180);
+      expect(count(world, 2, 'aldeano')).toBeGreaterThan(villagers);
+      expect(
+        world.units.filter(
+          (u) => u.owner === 2 && rules.units[u.kind]?.attack && !rules.units[u.kind]?.gatherer,
+        ).length,
+      ).toBeGreaterThan(1);
+      // La guarnición sigue en su sitio.
+      expect(count(world, 3, null, 'puerta-oeste')).toBeGreaterThanOrEqual(6);
+    });
+
+    it('al caer una mina, salen de la otra a recuperarla', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 5);
+      expect(count(world, 2, 'portaplagas', 'sale-este')).toBe(0);
+      burnTown(world, 'mina-oeste');
+      run(world, 2);
+      expect(world.script!.variables.oeste).toBe(1);
+      expect(world.script!.variables.este).toBe(0);
+      expect(said(world)).toEqual(['objetivos', 'oeste']);
+      // Desde la del este, camino de la del oeste.
+      expect(count(world, 2, 'portaplagas', 'mina-este')).toBe(1);
+      expect(count(world, 2, 'blodpum', 'mina-este')).toBeGreaterThanOrEqual(2);
+      const out = world.units.filter((u) => u.owner === 2 && u.kind === 'portaplagas')[0]!;
+      expect(out.target).not.toBeNull();
+    });
+
+    it('sin los dos centros urbanos: victoria, y Durotan funda su aldea', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      burnTown(world, 'mina-este');
+      run(world, 3);
+      expect(missionResult(world, rules)).toBeNull();
+      expect(world.mission!.done).toContain('este');
+      burnTown(world, 'mina-oeste');
+      run(world, 3);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      // La segunda en caer ya no trae a nadie de la otra.
+      expect(said(world)).toEqual(['objetivos', 'este', 'oeste']);
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
     });
 
