@@ -61,6 +61,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'cabra',
       'can',
       'carne',
+      'carro-del-totem',
       'carterista',
       'chicopercebe',
       'ciervo',
