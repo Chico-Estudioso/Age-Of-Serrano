@@ -19,7 +19,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada y las minas de Surtur', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur y la emboscada del Yacimiento', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -30,6 +30,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'los-miradores-del-volcan'],
       ['mision', 'la-mina-aislada'],
       ['mision', 'las-minas-de-surtur'],
+      ['mision', 'emboscada-en-el-yacimiento'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -1017,6 +1018,220 @@ describe('campaña de Durotan', () => {
       run(world, 1);
       world.units = world.units.filter((u) => u.kind !== 'durotan');
       expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+
+  describe('Emboscada en el Yacimiento (M10, acto 2, misión 8)', () => {
+    const map = parseMap(durotan.maps['emboscada-en-el-yacimiento']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const SIDES = ['norte', 'este', 'sur'] as const;
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    /** Lo que ha salido desde `since`, por tipo; y lo quita (para que no se pelee). */
+    const takeWave = (world: World, since: number) => {
+      const fresh = world.units.filter((u) => u.owner === 2 && u.id >= since);
+      world.units = world.units.filter((u) => !fresh.includes(u));
+      const out: Record<string, number> = {};
+      for (const u of fresh) out[u.kind] = (out[u.kind] ?? 0) + 1;
+      return { total: fresh.length, kinds: out, units: fresh };
+    };
+    const dropBarracks = (world: World, side: string) => {
+      world.buildings = world.buildings.filter(
+        (b) =>
+          !(
+            b.owner === 2 &&
+            b.kind === 'cuartel' &&
+            inRegion(region(`campamento-${side}`), b.x, b.y)
+          ),
+      );
+    };
+
+    it('80 x 80: el Carterista en su loma, en la Nueva Era, y un campamento querbero sin IA delante de cada paso', () => {
+      expect([map.width, map.height]).toEqual([80, 80]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['querberos', 2, null, 'nueva-era'],
+      ]);
+      // La base, arriba en la loma; el muelle, en la orilla.
+      const base = map.buildings.filter((b) => b.owner === 1);
+      expect(base.map((b) => b.kind)).toEqual(
+        expect.arrayContaining(['centro-urbano', 'cuartel', 'almacen', 'muelle']),
+      );
+      for (const b of base) {
+        const where = b.kind === 'muelle' ? 'muelle' : 'loma';
+        expect(inRegion(region(where), b.x, b.y), `${b.kind} ${b.x},${b.y}`).toBe(true);
+      }
+      const carterista = map.units.filter((u) => u.kind === 'carterista');
+      expect(carterista).toHaveLength(1);
+      expect(inRegion(region('loma'), carterista[0]!.x, carterista[0]!.y)).toBe(true);
+      // Oro y comida en la loma; peces en el mar.
+      const inside = (kind: string) =>
+        map.nodes.filter((n) => n.kind === kind && inRegion(region('loma'), n.x, n.y)).length;
+      expect(inside('mina-oro')).toBe(2);
+      expect(inside('arbusto-bayas')).toBeGreaterThan(0);
+      expect(map.nodes.filter((n) => n.kind === 'pez').length).toBeGreaterThan(0);
+      // Los cristales del Yacimiento, de adorno.
+      expect(map.nodes.filter((n) => n.kind === 'cristales').length).toBeGreaterThanOrEqual(20);
+      // Un cuartel querbero con su guardia en cada campamento.
+      for (const side of SIDES) {
+        const camp = region(`campamento-${side}`);
+        expect(
+          map.buildings.filter(
+            (b) => b.owner === 2 && b.kind === 'cuartel' && inRegion(camp, b.x, b.y),
+          ),
+          side,
+        ).toHaveLength(1);
+        expect(map.units.filter((u) => u.owner === 2 && inRegion(camp, u.x, u.y)).length).toBe(6);
+      }
+      expect(map.objectives.map((o) => [o.id, o.type, o.optional])).toEqual([
+        ['aguantar', 'survive', false],
+        ['campamentos', 'destroy', true],
+      ]);
+      expect(map.defeat).toEqual([{ type: 'lose', kind: 'carterista' }]);
+    });
+
+    it('a la loma solo se sube por los tres pasos (ni rodeando por la orilla)', () => {
+      const zones = (terrain: string[]) => {
+        const world = createWorld(mapToWorldOptions({ ...map, terrain }, 1), rules);
+        const grid = navGrid(world, rules, 'land');
+        const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+        const carterista = world.units.find((u) => u.kind === 'carterista')!;
+        return {
+          hill: zone(carterista.x, carterista.y),
+          camps: SIDES.map((side) => {
+            const r = region(`sale-${side}`);
+            return zone(r.x + r.width / 2, r.y + r.height / 2);
+          }),
+        };
+      };
+      /** El mapa con esos pasos tapados de roca. */
+      const closed = (...passes: string[]) =>
+        map.terrain.map((row, y) =>
+          [...row]
+            .map((c, x) =>
+              passes.some((p) => inRegion(region(`paso-${p}`), x + 0.5, y + 0.5)) ? 'r' : c,
+            )
+            .join(''),
+        );
+      const open = zones(map.terrain);
+      expect(open.hill).toBeGreaterThan(0);
+      for (const camp of open.camps) expect(camp).toBe(open.hill);
+      // Con los tres pasos cerrados, desde fuera no se llega.
+      const shut = zones(closed(...SIDES));
+      expect(shut.hill).toBeGreaterThan(0);
+      for (const camp of shut.camps) expect(camp).not.toBe(shut.hill);
+      // Con uno solo abierto, todos llegan por él.
+      const north = zones(closed('este', 'sur'));
+      for (const camp of north.camps) expect(camp).toBe(north.hill);
+    });
+
+    it('las oleadas suben por un paso, luego por dos y al final por los tres, cada vez más grandes', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada']);
+      expect(said(world)).toEqual(['objetivos']);
+      let since = world.nextId;
+      let now = 3;
+      const until = (seconds: number) => {
+        run(world, seconds - now);
+        now = seconds;
+        const wave = takeWave(world, since);
+        since = world.nextId;
+        return wave;
+      };
+      // 1:30, por el norte: tres acólitos.
+      const first = until(91);
+      expect(first.kinds).toEqual({ 'acolito-despertado': 3 });
+      for (const u of first.units) expect(u.y).toBeLessThan(10);
+      // 3:00 por el este y 4:30 por el sur.
+      const second = until(181);
+      expect(second.kinds).toEqual({ 'acolito-despertado': 4 });
+      for (const u of second.units) expect(u.x).toBeGreaterThan(70);
+      const third = until(271);
+      expect(third.kinds).toEqual({ 'acolito-despertado': 4, sangriento: 1 });
+      for (const u of third.units) expect(u.y).toBeGreaterThan(70);
+      // Desde las 6:00, por dos pasos y con blodpums.
+      expect(until(361).kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2, blodpum: 2 });
+      expect(until(451).total).toBe(12);
+      expect(until(541).total).toBe(14);
+      // Desde las 10:30, por los tres y con portaplagas.
+      expect(until(631).kinds).toEqual({
+        'acolito-despertado': 9,
+        sangriento: 3,
+        blodpum: 3,
+        portaplagas: 3,
+      });
+      expect(until(721).total).toBe(21);
+      expect(until(811).total).toBe(27);
+      // Y ya no sale nadie más.
+      expect(until(14 * 60 + 50).total).toBe(0);
+      expect(said(world)).toEqual([
+        'objetivos',
+        'primera',
+        'blodpums',
+        'portaplagas',
+        'tres',
+        'ultima',
+      ]);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('un campamento sin su cuartel ya no manda a nadie por su paso', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      dropBarracks(world, 'norte');
+      run(world, 2);
+      expect(said(world)).toEqual(['objetivos', 'campamento']);
+      let since = world.nextId;
+      let now = 5;
+      const until = (seconds: number) => {
+        run(world, seconds - now);
+        now = seconds;
+        const wave = takeWave(world, since);
+        since = world.nextId;
+        return wave;
+      };
+      // Ni la primera (por el norte) ni la mitad norte de la cuarta; el este y el sur, sí.
+      expect(until(91).total).toBe(0);
+      expect(until(181).total).toBe(4);
+      expect(until(271).total).toBe(5);
+      const fourth = until(361);
+      expect(fourth.total).toBe(5);
+      for (const u of fourth.units) expect(u.x).toBeGreaterThan(70);
+      // Cada campamento que cae avisa una vez; sin los tres, el secundario está hecho.
+      dropBarracks(world, 'este');
+      dropBarracks(world, 'sur');
+      run(world, 3);
+      expect(said(world).filter((d) => d === 'campamento')).toHaveLength(3);
+      expect(world.mission!.done).toContain('campamentos');
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('a los 15 minutos llegan los barcos: victoria, y en el final los barcos explotan en el mar', () => {
+      const quiet = { ...map, triggers: map.triggers.filter((t) => !t.id.startsWith('oleada-')) };
+      const world = createWorld(mapToWorldOptions(quiet, 1), rules);
+      run(world, 15 * 60 - 2);
+      expect(missionResult(world, rules)).toBeNull();
+      run(world, 3);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
+      // Cada barco desaparece justo al explotar, mar adentro.
+      const final = map.cinematics.find((c) => c.id === 'final')!;
+      const blasts = final.events.filter((e) => e.type === 'explosion');
+      expect(blasts).toHaveLength(3);
+      for (const blast of blasts) {
+        expect(map.terrain[Math.floor(blast.y)]![Math.floor(blast.x)]).toBe('p');
+        const gone = final.events.find(
+          (e) => e.type === 'hide' && e.at > blast.at && e.at - blast.at < 0.5,
+        );
+        expect(gone).toBeDefined();
+      }
+    });
+
+    it('si cae el Carterista, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'carterista');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'carterista' });
     });
   });
 });

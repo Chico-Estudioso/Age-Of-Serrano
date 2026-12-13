@@ -32,7 +32,7 @@ Para todos los mapas:
 | M07 Los miradores del volcán | 5 | Campaña del juego (`durotan/los-miradores-del-volcan`) | Hecho | |
 | M08 La mina aislada | 6 | Campaña del juego (`durotan/la-mina-aislada`) | Hecho | |
 | M09 Las minas de Surtur | 7 | Campaña del juego (`durotan/las-minas-de-surtur`) | Hecho | |
-| M10 Loma del Yacimiento | 8 | | Sin empezar | |
+| M10 Loma del Yacimiento | 8 | Campaña del juego (`durotan/emboscada-en-el-yacimiento`) | Hecho | |
 | M11 La linde del Khan | 9 | | Sin empezar | |
 | M12 El bosque del Khan | 10 y 14 | | Sin empezar | El tótem del culto |
 | M13 Los claros de la manada | 11 | | Sin empezar | |
@@ -137,6 +137,13 @@ Los tamaños van en casillas (ancho × alto).
 - Una loma con recursos donde se defiende el Carterista.
 - Tres entradas por donde llegan las oleadas.
 - La costa al fondo, con los barcos para huir.
+- **Hecho**, con la misión entera («Emboscada en el Yacimiento»), en la campaña Durotan (`src/data/campaigns/durotan/emboscada-en-el-yacimiento.json`, sale de `tools/campaign-maps/emboscada-en-el-yacimiento.ts`), detrás del M09.
+- La loma está en alto, contra el mar del oeste, dentro de un anillo de roca (una cresta gris que llega hasta el agua, para que no se rodee por la orilla) con tres pasos de 4 a 6 casillas: el del norte, el del este y el del sur. Delante de cada paso hay un campamento querbero (jugador 2, sin IA) con un cuartel y 6 de guardia.
+- El Carterista empieza en la Nueva Era con centro urbano, tres casas, cuartel, almacén, granja y un muelle en la orilla, 8 aldeanos, 6 soldados, 2 lanceros y 5 arqueros (400 de comida, 500 de madera y 300 de oro). En la loma hay dos minas de oro, bayas y tres bosquecillos; en el mar, peces. Los cristales del Yacimiento adornan dentro y fuera.
+- Objetivos: aguantar 15 minutos (los barcos); destruir los tres cuarteles es secundario. Se pierde si cae el Carterista.
+- Las oleadas salen de los campamentos y van a la loma: a la 1:30 por el norte (3 acólitos), a las 3:00 por el este y a las 4:30 por el sur; desde las 6:00 por dos pasos y con blodpums; desde las 10:30 por los tres a la vez y con portaplagas; la última, a las 13:30, son 27. Un campamento sin su cuartel ya no manda a nadie por su paso (con aviso).
+- Cinemática de entrada (el Yacimiento, los tres campamentos y el Carterista: «Rodeados no: emboscados») y de final: llegan tres galeras al muelle, el Carterista sube y, mar adentro, cada barco explota (evento **Explosión**). «Ninguno llegó a Gonzard».
+- La dificultad se ajustó simulando la partida con un bot (la economía de la IA normal y la tropa yendo a por el que se acerca a la loma): se gana sin que el Carterista reciba un golpe. Sin hacer nada cae hacia el minuto 8, y con toda la tropa amontonada en el centro de la loma, en la última oleada. La IA normal entera (que ataca los campamentos) gana; la fácil, no.
 
 **M11 La linde del Khan** (misión 9, traición). 96 × 96. La linde de un bosque muy espeso.
 - El campamento de los Lohloboh junto al tuyo.

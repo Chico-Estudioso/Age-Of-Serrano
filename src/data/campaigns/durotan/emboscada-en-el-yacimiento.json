@@ -1,0 +1,2126 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "Emboscada en el Yacimiento",
+  "description": "Acto 2, misión 8. En el Gran Yacimiento del 4, los Querberos tienen al Carterista acorralado en una loma junto al mar. Hay que aguantar 15 minutos, hasta que lleguen los barcos de Gonzard, mientras las oleadas suben por los tres pasos.",
+  "author": "Age of Serrano",
+  "width": 80,
+  "height": 80,
+  "terrain": [
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppppssrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppppssrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppppssrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppppssrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaa",
+    "pppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaa",
+    "pppppppppppppssaaaaaaaaaaarraaaarraaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaa",
+    "pppppppppppppssaaaaaarrrrrraaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaa",
+    "pppppppppppppssaaarrrrrrrrraaaaaarrrrrrrrraaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaa",
+    "ppppppppppppssaarrrrrrrrrrraaaaaarrrrrrrrrrraaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaa",
+    "ppppppppppppssrrrrrrrrrrrrraaaaaarrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppppsrrrrrrrrrrrraaaaaaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppprrrrrrrrraaaaaaaaaaaaaaaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppprrrrrrrraaaaaaaaaaaaaaaaaaaaaarrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppprrrrrraaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppprrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppprrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppprrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppprraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppprraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppprsaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaarraaaaaaaaaaaaaaaaa",
+    "pppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaarrrraaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraarrrraaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaarraaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaraaaraaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaraaaraaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaarraaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaarrrraaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaarrrraaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaarrrraaaaaaaaaaaaaa",
+    "ppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaarrrraaaaaaaaaaaaaa",
+    "ppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaarraaaaaaaaaaaaaaa",
+    "ppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppprsaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppprraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppprrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppprrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppprrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppprrrrrrrrraaaaaaaaaaaaaaaaaaaaaarrrrrrrrraaaaaaaaaaaaaaaaarrrrrraaaaaaa",
+    "pppppppppssrrrrrrrrrraaaaaaaaaaaaaaaaaarrrrrrrrrraaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "pppppppppssaarrrrrrrrrrrraaaaaaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "pppppppppssaaarrrrrrrrrrrrraaaaaarrrrrrrrrrrrraaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "pppppppppssaaaaarrrrrrrrrrraaaaaarrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "pppppppppssaaaaaaarrrrrrrrraaaaaarrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaa",
+    "pppppppppssaaaaaaaaaarrrrrraaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppssaaaaaaaaaaaaaaarraaaarraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "pppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "ppppppppppppssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "heights": [
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000001111000000011110000000000000000000000000000000000000000000",
+    "000000000000000000001112221000000012221110000000000000000000000000000000000000000",
+    "000000000000000000112223332111111123332221100000000000000000000000000000000000000",
+    "000000000000000011223333332111111123333332211000000000000000000000000000000000000",
+    "000000000000000122333332222111111122223333322110000000000000000000000000000000000",
+    "000000000000001233333221111111111111112233333221100000000000000000000000000000000",
+    "000000000000012333222111111111111111111122233332210000000000000000000000000000000",
+    "000000000000123332111111111111111111111111123333321000000000000000000000000000000",
+    "000000000000123221111111111111111111111111112233332100000000000000000000000000000",
+    "000000000000122111111111111111111111111111111123333210000000000000000000000000000",
+    "000000000001221111111111111111111111111111111112333321000000000000000000000000000",
+    "000000000001211111111111111111111111111111111111233332100000000000000000000000000",
+    "000000000001111111111111111111111111111111111111123332100000000000000000000000000",
+    "000000000000111111111111111111111111111111111111112333210000000000000000000000000",
+    "000000000000111111111111111111111111111111111111111233321000000000000000000000000",
+    "000000000000111111111111111111111111111111111111111123321000000000000000000000000",
+    "000000000000001111111111111111111111111111111111111123332100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111112332100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111112333210000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111233210000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111233210000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111233321000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111123321000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111123321000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111122211000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111111100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111111100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111111100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111111100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111111100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111111100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111111100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111122211000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111123321000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111123321000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111233321000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111233210000000000000000000000",
+    "000000000000001111111111111111111111111111111111111111233210000000000000000000000",
+    "000000000000001111111111111111111111111111111111111112333210000000000000000000000",
+    "000000000000001111111111111111111111111111111111111112332100000000000000000000000",
+    "000000000000001111111111111111111111111111111111111123332100000000000000000000000",
+    "000000000000000111111111111111111111111111111111111123321000000000000000000000000",
+    "000000000000000111111111111111111111111111111111111233321000000000000000000000000",
+    "000000000000000111111111111111111111111111111111112333210000000000000000000000000",
+    "000000000000000111111111111111111111111111111111123332100000000000000000000000000",
+    "000000000000001111111111111111111111111111111111233332100000000000000000000000000",
+    "000000000000111111111111111111111111111111111112333321000000000000000000000000000",
+    "000000000000122111111111111111111111111111111123333210000000000000000000000000000",
+    "000000000001233221111111111111111111111111112233332100000000000000000000000000000",
+    "000000000001233332111111111111111111111111123333321000000000000000000000000000000",
+    "000000000000123333222111111111111111111122233332210000000000000000000000000000000",
+    "000000000000112233333221111111111111112233333221100000000000000000000000000000000",
+    "000000000000001122333332222111111122223333322110000000000000000000000000000000000",
+    "000000000000000011223333332111111123333332211000000000000000000000000000000000000",
+    "000000000000000000112223332111111123332221100000000000000000000000000000000000000",
+    "000000000000000000001112221000000012221110000000000000000000000000000000000000000",
+    "000000000000000000000001111000000011110000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "resources": {
+        "comida": 400,
+        "madera": 500,
+        "oro": 300
+      },
+      "ai": null,
+      "age": "nueva-era"
+    },
+    {
+      "id": 2,
+      "name": "Querberos",
+      "team": "rojo",
+      "race": "querberos",
+      "side": 2,
+      "ai": null,
+      "age": "nueva-era"
+    }
+  ],
+  "units": [
+    { "owner": 2, "kind": "acolito-despertado", "x": 35.5, "y": 7.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 36.5, "y": 7.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 37.5, "y": 7.5 },
+    { "owner": 2, "kind": "sangriento", "x": 35.5, "y": 8.5 },
+    { "owner": 2, "kind": "sangriento", "x": 36.5, "y": 8.5 },
+    { "owner": 2, "kind": "blodpum", "x": 37.5, "y": 8.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 71.5, "y": 42.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 72.5, "y": 42.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 73.5, "y": 42.5 },
+    { "owner": 2, "kind": "sangriento", "x": 71.5, "y": 43.5 },
+    { "owner": 2, "kind": "sangriento", "x": 72.5, "y": 43.5 },
+    { "owner": 2, "kind": "blodpum", "x": 73.5, "y": 43.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 35.5, "y": 73.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 36.5, "y": 73.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 37.5, "y": 73.5 },
+    { "owner": 2, "kind": "sangriento", "x": 35.5, "y": 74.5 },
+    { "owner": 2, "kind": "sangriento", "x": 36.5, "y": 74.5 },
+    { "owner": 2, "kind": "blodpum", "x": 37.5, "y": 74.5 },
+    { "owner": 1, "kind": "carterista", "x": 28.5, "y": 42.5 },
+    { "owner": 1, "kind": "aldeano", "x": 24.5, "y": 42.5 },
+    { "owner": 1, "kind": "aldeano", "x": 25.5, "y": 42.5 },
+    { "owner": 1, "kind": "aldeano", "x": 26.5, "y": 42.5 },
+    { "owner": 1, "kind": "aldeano", "x": 27.5, "y": 42.5 },
+    { "owner": 1, "kind": "aldeano", "x": 24.5, "y": 43.5 },
+    { "owner": 1, "kind": "aldeano", "x": 25.5, "y": 43.5 },
+    { "owner": 1, "kind": "aldeano", "x": 26.5, "y": 43.5 },
+    { "owner": 1, "kind": "aldeano", "x": 27.5, "y": 43.5 },
+    { "owner": 1, "kind": "soldado", "x": 31.5, "y": 40.5 },
+    { "owner": 1, "kind": "soldado", "x": 32.5, "y": 40.5 },
+    { "owner": 1, "kind": "soldado", "x": 33.5, "y": 40.5 },
+    { "owner": 1, "kind": "soldado", "x": 34.5, "y": 40.5 },
+    { "owner": 1, "kind": "soldado", "x": 35.5, "y": 40.5 },
+    { "owner": 1, "kind": "soldado", "x": 36.5, "y": 40.5 },
+    { "owner": 1, "kind": "lancero", "x": 31.5, "y": 41.5 },
+    { "owner": 1, "kind": "lancero", "x": 32.5, "y": 41.5 },
+    { "owner": 1, "kind": "arquero", "x": 33.5, "y": 41.5 },
+    { "owner": 1, "kind": "arquero", "x": 34.5, "y": 41.5 },
+    { "owner": 1, "kind": "arquero", "x": 35.5, "y": 41.5 },
+    { "owner": 1, "kind": "arquero", "x": 36.5, "y": 41.5 },
+    { "owner": 1, "kind": "arquero", "x": 37.5, "y": 41.5 }
+  ],
+  "buildings": [
+    { "owner": 2, "kind": "cuartel", "x": 37, "y": 2 },
+    { "owner": 2, "kind": "cuartel", "x": 74, "y": 44 },
+    { "owner": 2, "kind": "cuartel", "x": 37, "y": 75 },
+    { "owner": 1, "kind": "centro-urbano", "x": 25, "y": 38 },
+    { "owner": 1, "kind": "casa", "x": 20, "y": 33 },
+    { "owner": 1, "kind": "casa", "x": 20, "y": 45 },
+    { "owner": 1, "kind": "casa", "x": 30, "y": 32 },
+    { "owner": 1, "kind": "cuartel", "x": 34, "y": 44 },
+    { "owner": 1, "kind": "almacen", "x": 36, "y": 30 },
+    { "owner": 1, "kind": "granja", "x": 29, "y": 46 },
+    { "owner": 1, "kind": "muelle", "x": 10, "y": 40 }
+  ],
+  "nodes": [
+    { "kind": "mina-oro", "x": 40, "y": 31, "amount": 2500 },
+    { "kind": "mina-oro", "x": 38, "y": 52, "amount": 2000 },
+    { "kind": "arbusto-bayas", "x": 41, "y": 38 },
+    { "kind": "arbusto-bayas", "x": 42, "y": 39 },
+    { "kind": "arbusto-bayas", "x": 42, "y": 41 },
+    { "kind": "arbusto-bayas", "x": 41, "y": 42 },
+    { "kind": "arbusto-bayas", "x": 43, "y": 40 },
+    { "kind": "arbusto-bayas", "x": 40, "y": 40 },
+    { "kind": "pez", "x": 5, "y": 34 },
+    { "kind": "pez", "x": 4, "y": 44 },
+    { "kind": "pez", "x": 7, "y": 48 },
+    { "kind": "pez", "x": 3, "y": 30 },
+    { "kind": "pez", "x": 6, "y": 52 },
+    { "kind": "arbol", "x": 19, "y": 23 },
+    { "kind": "arbol", "x": 20, "y": 23 },
+    { "kind": "arbol", "x": 15, "y": 24 },
+    { "kind": "arbol", "x": 16, "y": 24 },
+    { "kind": "arbol", "x": 17, "y": 24 },
+    { "kind": "arbol", "x": 20, "y": 24 },
+    { "kind": "arbol", "x": 21, "y": 24 },
+    { "kind": "arbol", "x": 14, "y": 25 },
+    { "kind": "arbol", "x": 15, "y": 25 },
+    { "kind": "arbol", "x": 17, "y": 25 },
+    { "kind": "arbol", "x": 20, "y": 25 },
+    { "kind": "arbol", "x": 21, "y": 25 },
+    { "kind": "arbol", "x": 15, "y": 26 },
+    { "kind": "arbol", "x": 16, "y": 26 },
+    { "kind": "arbol", "x": 17, "y": 26 },
+    { "kind": "arbol", "x": 18, "y": 26 },
+    { "kind": "arbol", "x": 19, "y": 26 },
+    { "kind": "arbol", "x": 20, "y": 26 },
+    { "kind": "arbol", "x": 21, "y": 26 },
+    { "kind": "arbol", "x": 16, "y": 27 },
+    { "kind": "arbol", "x": 17, "y": 27 },
+    { "kind": "arbol", "x": 18, "y": 27 },
+    { "kind": "arbol", "x": 19, "y": 27 },
+    { "kind": "arbol", "x": 20, "y": 27 },
+    { "kind": "arbol", "x": 18, "y": 28 },
+    { "kind": "arbol", "x": 19, "y": 52 },
+    { "kind": "arbol", "x": 18, "y": 53 },
+    { "kind": "arbol", "x": 19, "y": 53 },
+    { "kind": "arbol", "x": 16, "y": 54 },
+    { "kind": "arbol", "x": 17, "y": 54 },
+    { "kind": "arbol", "x": 19, "y": 54 },
+    { "kind": "arbol", "x": 22, "y": 54 },
+    { "kind": "arbol", "x": 17, "y": 55 },
+    { "kind": "arbol", "x": 18, "y": 55 },
+    { "kind": "arbol", "x": 19, "y": 55 },
+    { "kind": "arbol", "x": 20, "y": 55 },
+    { "kind": "arbol", "x": 21, "y": 55 },
+    { "kind": "arbol", "x": 16, "y": 56 },
+    { "kind": "arbol", "x": 17, "y": 56 },
+    { "kind": "arbol", "x": 19, "y": 56 },
+    { "kind": "arbol", "x": 20, "y": 56 },
+    { "kind": "arbol", "x": 21, "y": 56 },
+    { "kind": "arbol", "x": 22, "y": 56 },
+    { "kind": "arbol", "x": 18, "y": 57 },
+    { "kind": "arbol", "x": 19, "y": 57 },
+    { "kind": "arbol", "x": 20, "y": 57 },
+    { "kind": "arbol", "x": 29, "y": 51 },
+    { "kind": "arbol", "x": 30, "y": 51 },
+    { "kind": "arbol", "x": 31, "y": 51 },
+    { "kind": "arbol", "x": 28, "y": 52 },
+    { "kind": "arbol", "x": 29, "y": 52 },
+    { "kind": "arbol", "x": 30, "y": 52 },
+    { "kind": "arbol", "x": 31, "y": 52 },
+    { "kind": "arbol", "x": 30, "y": 53 },
+    { "kind": "arbol", "x": 31, "y": 53 },
+    { "kind": "arbol", "x": 32, "y": 53 },
+    { "kind": "cristales", "x": 45, "y": 27 },
+    { "kind": "cristales", "x": 46, "y": 28 },
+    { "kind": "cristales", "x": 44, "y": 48 },
+    { "kind": "cristales", "x": 45, "y": 49 },
+    { "kind": "cristales", "x": 24, "y": 28 },
+    { "kind": "cristales", "x": 48, "y": 40 },
+    { "kind": "cristales", "x": 14, "y": 47 },
+    { "kind": "cristales", "x": 52, "y": 18 },
+    { "kind": "cristales", "x": 53, "y": 19 },
+    { "kind": "cristales", "x": 60, "y": 34 },
+    { "kind": "cristales", "x": 61, "y": 47 },
+    { "kind": "cristales", "x": 62, "y": 46 },
+    { "kind": "cristales", "x": 50, "y": 63 },
+    { "kind": "cristales", "x": 44, "y": 68 },
+    { "kind": "cristales", "x": 20, "y": 70 },
+    { "kind": "cristales", "x": 21, "y": 71 },
+    { "kind": "cristales", "x": 18, "y": 12 },
+    { "kind": "cristales", "x": 24, "y": 10 },
+    { "kind": "cristales", "x": 58, "y": 6 },
+    { "kind": "cristales", "x": 70, "y": 24 },
+    { "kind": "cristales", "x": 71, "y": 25 },
+    { "kind": "cristales", "x": 76, "y": 56 },
+    { "kind": "cristales", "x": 56, "y": 74 },
+    { "kind": "cristales", "x": 66, "y": 70 }
+  ],
+  "regions": [
+    {
+      "id": "loma",
+      "name": "La loma",
+      "x": 14,
+      "y": 22,
+      "width": 37,
+      "height": 37
+    },
+    {
+      "id": "paso-norte",
+      "name": "El paso del norte",
+      "x": 26,
+      "y": 12,
+      "width": 9,
+      "height": 9
+    },
+    {
+      "id": "paso-este",
+      "name": "El paso del este",
+      "x": 51,
+      "y": 36,
+      "width": 9,
+      "height": 9
+    },
+    {
+      "id": "paso-sur",
+      "name": "El paso del sur",
+      "x": 26,
+      "y": 60,
+      "width": 9,
+      "height": 9
+    },
+    {
+      "id": "sale-norte",
+      "name": "Salen del campamento del norte",
+      "x": 26,
+      "y": 1,
+      "width": 8,
+      "height": 4
+    },
+    {
+      "id": "campamento-norte",
+      "name": "El campamento del norte",
+      "x": 33,
+      "y": 0,
+      "width": 11,
+      "height": 9
+    },
+    {
+      "id": "sale-este",
+      "name": "Salen del campamento del este",
+      "x": 73,
+      "y": 33,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "id": "campamento-este",
+      "name": "El campamento del este",
+      "x": 70,
+      "y": 40,
+      "width": 10,
+      "height": 11
+    },
+    {
+      "id": "sale-sur",
+      "name": "Salen del campamento del sur",
+      "x": 26,
+      "y": 75,
+      "width": 8,
+      "height": 4
+    },
+    {
+      "id": "campamento-sur",
+      "name": "El campamento del sur",
+      "x": 33,
+      "y": 71,
+      "width": 11,
+      "height": 9
+    },
+    {
+      "id": "muelle",
+      "name": "El muelle",
+      "x": 8,
+      "y": 38,
+      "width": 7,
+      "height": 7
+    }
+  ],
+  "objectives": [
+    {
+      "id": "aguantar",
+      "text": "Aguanta en la loma hasta que lleguen los barcos",
+      "type": "survive",
+      "minutes": 15
+    },
+    {
+      "id": "campamentos",
+      "text": "Destruye los cuarteles de los campamentos querberos",
+      "type": "destroy",
+      "player": 2,
+      "kind": "cuartel",
+      "optional": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "carterista"
+    }
+  ],
+  "variables": {},
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "entrada"
+        }
+      ]
+    },
+    {
+      "id": "objetivos",
+      "name": "Aguantar en la loma",
+      "event": {
+        "type": "time",
+        "seconds": 2,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "oleada-1-norte",
+      "name": "Oleada 1 (paso del norte)",
+      "event": {
+        "type": "time",
+        "seconds": 90,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-norte",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "primera",
+      "name": "La primera oleada",
+      "event": {
+        "type": "time",
+        "seconds": 92,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "primera"
+        }
+      ]
+    },
+    {
+      "id": "oleada-2-este",
+      "name": "Oleada 2 (paso del este)",
+      "event": {
+        "type": "time",
+        "seconds": 180,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "sale-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-este",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-3-sur",
+      "name": "Oleada 3 (paso del sur)",
+      "event": {
+        "type": "time",
+        "seconds": 270,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-sur",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-sur",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-4-norte",
+      "name": "Oleada 4 (paso del norte)",
+      "event": {
+        "type": "time",
+        "seconds": 360,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-norte",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-4-este",
+      "name": "Oleada 4 (paso del este)",
+      "event": {
+        "type": "time",
+        "seconds": 360,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-este",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "blodpums",
+      "name": "Llegan los blodpums",
+      "event": {
+        "type": "time",
+        "seconds": 362,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "blodpums"
+        }
+      ]
+    },
+    {
+      "id": "oleada-5-este",
+      "name": "Oleada 5 (paso del este)",
+      "event": {
+        "type": "time",
+        "seconds": 450,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-este",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-5-sur",
+      "name": "Oleada 5 (paso del sur)",
+      "event": {
+        "type": "time",
+        "seconds": 450,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-sur",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-sur",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-6-norte",
+      "name": "Oleada 6 (paso del norte)",
+      "event": {
+        "type": "time",
+        "seconds": 540,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-norte",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-6-sur",
+      "name": "Oleada 6 (paso del sur)",
+      "event": {
+        "type": "time",
+        "seconds": 540,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-sur",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-sur",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-7-norte",
+      "name": "Oleada 7 (paso del norte)",
+      "event": {
+        "type": "time",
+        "seconds": 630,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-norte",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-7-este",
+      "name": "Oleada 7 (paso del este)",
+      "event": {
+        "type": "time",
+        "seconds": 630,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-este",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-7-sur",
+      "name": "Oleada 7 (paso del sur)",
+      "event": {
+        "type": "time",
+        "seconds": 630,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-sur",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-sur",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "portaplagas",
+      "name": "Llegan los portaplagas",
+      "event": {
+        "type": "time",
+        "seconds": 632,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "portaplagas"
+        }
+      ]
+    },
+    {
+      "id": "tres",
+      "name": "Por los tres pasos",
+      "event": {
+        "type": "time",
+        "seconds": 640,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "tres"
+        }
+      ]
+    },
+    {
+      "id": "oleada-8-norte",
+      "name": "Oleada 8 (paso del norte)",
+      "event": {
+        "type": "time",
+        "seconds": 720,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-norte",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-8-este",
+      "name": "Oleada 8 (paso del este)",
+      "event": {
+        "type": "time",
+        "seconds": 720,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-este",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-8-sur",
+      "name": "Oleada 8 (paso del sur)",
+      "event": {
+        "type": "time",
+        "seconds": 720,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-sur",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-sur",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-9-norte",
+      "name": "Oleada 9 (paso del norte)",
+      "event": {
+        "type": "time",
+        "seconds": 810,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-norte",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-9-este",
+      "name": "Oleada 9 (paso del este)",
+      "event": {
+        "type": "time",
+        "seconds": 810,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-este",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-9-sur",
+      "name": "Oleada 9 (paso del sur)",
+      "event": {
+        "type": "time",
+        "seconds": 810,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-sur",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-sur",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "ultima",
+      "name": "La última oleada",
+      "event": {
+        "type": "time",
+        "seconds": 812,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "ultima"
+        }
+      ]
+    },
+    {
+      "id": "cae-campamento-norte",
+      "name": "Cae el campamento del norte",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-norte",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "campamento"
+        }
+      ]
+    },
+    {
+      "id": "cae-campamento-este",
+      "name": "Cae el campamento del este",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "campamento"
+        }
+      ]
+    },
+    {
+      "id": "cae-campamento-sur",
+      "name": "Cae el campamento del sur",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-sur",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "campamento"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Final",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "final"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "carterista",
+      "name": "Carterista",
+      "portrait": {
+        "unit": "carterista",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "vigia",
+      "name": "Vigía",
+      "portrait": {
+        "unit": "soldado",
+        "team": "azul"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "objetivos",
+      "name": "Aguantar en la loma",
+      "lines": [
+        {
+          "character": "carterista",
+          "text": "Los barcos de Gonzard llegan en quince minutos. Hasta entonces, nadie se mueve de la loma.",
+          "audio": "emboscada-en-el-yacimiento-objetivos-01"
+        },
+        {
+          "character": "vigia",
+          "text": "A la loma solo se sube por tres pasos: el del norte, el del este y el del sur.",
+          "audio": "emboscada-en-el-yacimiento-objetivos-02"
+        },
+        {
+          "character": "carterista",
+          "text": "Pues cerradlos. Muralla y puerta en cada paso, y la tropa detrás.",
+          "audio": "emboscada-en-el-yacimiento-objetivos-03"
+        },
+        {
+          "character": "vigia",
+          "text": "Oro hay en la loma, madera junto a la orilla y peces en el mar.",
+          "audio": "emboscada-en-el-yacimiento-objetivos-04"
+        }
+      ]
+    },
+    {
+      "id": "primera",
+      "name": "La primera oleada",
+      "lines": [
+        {
+          "character": "vigia",
+          "text": "¡Por el paso del norte! ¡Ya vienen!",
+          "audio": "emboscada-en-el-yacimiento-primera-01"
+        }
+      ]
+    },
+    {
+      "id": "blodpums",
+      "name": "Llegan los blodpums",
+      "lines": [
+        {
+          "character": "vigia",
+          "text": "¡Blodpums! Disparan desde lejos y hacen daño a la infantería.",
+          "audio": "emboscada-en-el-yacimiento-blodpums-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Los jinetes llegan a ellos antes de que vuelvan a cargar.",
+          "audio": "emboscada-en-el-yacimiento-blodpums-02"
+        }
+      ]
+    },
+    {
+      "id": "portaplagas",
+      "name": "Llegan los portaplagas",
+      "lines": [
+        {
+          "character": "vigia",
+          "text": "¡Y ahora portaplagas! ¡Lanceros, delante!",
+          "audio": "emboscada-en-el-yacimiento-portaplagas-01"
+        }
+      ]
+    },
+    {
+      "id": "tres",
+      "name": "Por los tres pasos",
+      "lines": [
+        {
+          "character": "vigia",
+          "text": "¡Por los tres pasos a la vez! ¡Que nadie se quede sin defender!",
+          "audio": "emboscada-en-el-yacimiento-tres-01"
+        }
+      ]
+    },
+    {
+      "id": "ultima",
+      "name": "La última oleada",
+      "lines": [
+        {
+          "character": "carterista",
+          "text": "¡La última, muchachos! ¡Ya se ven las velas de los barcos!",
+          "audio": "emboscada-en-el-yacimiento-ultima-01"
+        }
+      ]
+    },
+    {
+      "id": "campamento",
+      "name": "Cae un campamento",
+      "lines": [
+        {
+          "character": "vigia",
+          "text": "¡Ese campamento ya no manda a nadie por su paso!",
+          "audio": "emboscada-en-el-yacimiento-campamento-01"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "entrada",
+      "name": "Acorralado",
+      "actors": [
+        {
+          "id": "carterista",
+          "kind": "carterista",
+          "team": "azul",
+          "x": 28.5,
+          "y": 42.5,
+          "fromMap": true
+        },
+        {
+          "id": "vigia",
+          "kind": "soldado",
+          "team": "azul",
+          "x": 30.5,
+          "y": 43.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 2,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 40,
+          "y": 40,
+          "zoom": 0.5
+        },
+        {
+          "type": "line",
+          "at": 0.8,
+          "duration": 5,
+          "character": "narrador",
+          "text": "Al este de Gonzard está el Gran Yacimiento del 4: arena, roca y unos cristales que nadie sabe de dónde salen.",
+          "audio": "emboscada-en-el-yacimiento-entrada-01"
+        },
+        {
+          "type": "line",
+          "at": 6.2,
+          "duration": 5,
+          "character": "narrador",
+          "text": "El Carterista llegó hace meses y tomó varios puntos. Pero los Querberos le han ido comiendo terreno.",
+          "audio": "emboscada-en-el-yacimiento-entrada-02"
+        },
+        {
+          "type": "camera",
+          "at": 11,
+          "duration": 3,
+          "x": 33,
+          "y": 10,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 11.4,
+          "duration": 3.4,
+          "character": "vigia",
+          "text": "Hay querberos delante de los tres pasos: el del norte…",
+          "audio": "emboscada-en-el-yacimiento-entrada-03"
+        },
+        {
+          "type": "camera",
+          "at": 14.8,
+          "duration": 3,
+          "x": 64,
+          "y": 41,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 15.2,
+          "duration": 2.6,
+          "character": "vigia",
+          "text": "…el del este…",
+          "audio": "emboscada-en-el-yacimiento-entrada-04"
+        },
+        {
+          "type": "camera",
+          "at": 18,
+          "duration": 3,
+          "x": 33,
+          "y": 70,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 18.4,
+          "duration": 3.2,
+          "character": "vigia",
+          "text": "…y el del sur. Nos tienen rodeados.",
+          "audio": "emboscada-en-el-yacimiento-entrada-05"
+        },
+        {
+          "type": "camera",
+          "at": 21.8,
+          "duration": 3.4,
+          "x": 28.5,
+          "y": 42.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 22,
+          "actor": "carterista"
+        },
+        {
+          "type": "show",
+          "at": 22,
+          "actor": "vigia"
+        },
+        {
+          "type": "line",
+          "at": 25.4,
+          "duration": 3.6,
+          "character": "carterista",
+          "text": "Rodeados no: emboscados, que no es lo mismo.",
+          "audio": "emboscada-en-el-yacimiento-entrada-06"
+        },
+        {
+          "type": "line",
+          "at": 29.2,
+          "duration": 4.4,
+          "character": "carterista",
+          "text": "Los barcos vienen a por nosotros. Solo hay que aguantar hasta que lleguen.",
+          "audio": "emboscada-en-el-yacimiento-entrada-07"
+        },
+        {
+          "type": "fade",
+          "at": 34,
+          "duration": 1,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 35,
+          "duration": 1,
+          "to": 0
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Los barcos",
+      "actors": [
+        {
+          "id": "carterista",
+          "kind": "carterista",
+          "team": "azul",
+          "x": 16.5,
+          "y": 40.5
+        },
+        {
+          "id": "soldado-1",
+          "kind": "soldado",
+          "team": "azul",
+          "x": 17.5,
+          "y": 39.5
+        },
+        {
+          "id": "soldado-2",
+          "kind": "soldado",
+          "team": "azul",
+          "x": 17.5,
+          "y": 41.5
+        },
+        {
+          "id": "barco-1",
+          "kind": "galera",
+          "team": "azul",
+          "x": 0.8,
+          "y": 34.5
+        },
+        {
+          "id": "barco-2",
+          "kind": "galera",
+          "team": "azul",
+          "x": 0.8,
+          "y": 41
+        },
+        {
+          "id": "barco-3",
+          "kind": "galera",
+          "team": "azul",
+          "x": 0.8,
+          "y": 47.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.5,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 10,
+          "y": 40.5,
+          "zoom": 1
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "carterista"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "soldado-1"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "soldado-2"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-1"
+        },
+        {
+          "type": "move",
+          "at": 0.5,
+          "duration": 4.5,
+          "actor": "barco-1",
+          "x": 8.5,
+          "y": 38
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-2"
+        },
+        {
+          "type": "move",
+          "at": 0.5,
+          "duration": 4.5,
+          "actor": "barco-2",
+          "x": 7.5,
+          "y": 41
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-3"
+        },
+        {
+          "type": "move",
+          "at": 0.5,
+          "duration": 4.5,
+          "actor": "barco-3",
+          "x": 8.5,
+          "y": 44
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 4,
+          "character": "narrador",
+          "text": "Al caer la tarde llegaron los barcos de Gonzard.",
+          "audio": "emboscada-en-el-yacimiento-final-01"
+        },
+        {
+          "type": "line",
+          "at": 5.2,
+          "duration": 2.8,
+          "character": "carterista",
+          "text": "¡Arriba todos! Nos vamos a casa.",
+          "audio": "emboscada-en-el-yacimiento-final-02"
+        },
+        {
+          "type": "move",
+          "at": 5.6,
+          "duration": 2.2,
+          "actor": "carterista",
+          "x": 12.5,
+          "y": 40.5
+        },
+        {
+          "type": "move",
+          "at": 5.8,
+          "duration": 2.2,
+          "actor": "soldado-1",
+          "x": 12.5,
+          "y": 39.5
+        },
+        {
+          "type": "move",
+          "at": 5.8,
+          "duration": 2.2,
+          "actor": "soldado-2",
+          "x": 12.5,
+          "y": 41.5
+        },
+        {
+          "type": "hide",
+          "at": 8,
+          "actor": "carterista"
+        },
+        {
+          "type": "hide",
+          "at": 8.1,
+          "actor": "soldado-1"
+        },
+        {
+          "type": "hide",
+          "at": 8.1,
+          "actor": "soldado-2"
+        },
+        {
+          "type": "camera",
+          "at": 8.4,
+          "duration": 3,
+          "x": 6,
+          "y": 41,
+          "zoom": 1
+        },
+        {
+          "type": "move",
+          "at": 8.6,
+          "duration": 3.5999999999999996,
+          "actor": "barco-1",
+          "x": 3.5,
+          "y": 37
+        },
+        {
+          "type": "explosion",
+          "at": 12.2,
+          "x": 3.5,
+          "y": 37,
+          "size": 2
+        },
+        {
+          "type": "hide",
+          "at": 12.319999999999999,
+          "actor": "barco-1"
+        },
+        {
+          "type": "move",
+          "at": 8.6,
+          "duration": 2.8000000000000007,
+          "actor": "barco-2",
+          "x": 2.5,
+          "y": 41
+        },
+        {
+          "type": "explosion",
+          "at": 11.4,
+          "x": 2.5,
+          "y": 41,
+          "size": 2
+        },
+        {
+          "type": "hide",
+          "at": 11.52,
+          "actor": "barco-2"
+        },
+        {
+          "type": "move",
+          "at": 8.6,
+          "duration": 4.4,
+          "actor": "barco-3",
+          "x": 3.5,
+          "y": 45
+        },
+        {
+          "type": "explosion",
+          "at": 13,
+          "x": 3.5,
+          "y": 45,
+          "size": 2
+        },
+        {
+          "type": "hide",
+          "at": 13.12,
+          "actor": "barco-3"
+        },
+        {
+          "type": "line",
+          "at": 14.4,
+          "duration": 3,
+          "character": "narrador",
+          "text": "Ninguno llegó a Gonzard.",
+          "audio": "emboscada-en-el-yacimiento-final-03"
+        },
+        {
+          "type": "line",
+          "at": 17.8,
+          "duration": 4,
+          "character": "narrador",
+          "text": "Nadie sabe qué pasó aquel día en el mar.",
+          "audio": "emboscada-en-el-yacimiento-final-04"
+        },
+        {
+          "type": "fade",
+          "at": 22.4,
+          "duration": 1.5,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}
