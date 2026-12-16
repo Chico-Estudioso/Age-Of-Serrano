@@ -49,6 +49,7 @@ import { CampaignMenu } from './ui/campaign-menu';
 import { SkirmishMenu } from './ui/skirmish-menu';
 import { setupUpdatePrompt } from './ui/update-prompt';
 import { MAPS } from './data/maps';
+import { fullscreenTip } from './ui/fullscreen';
 
 function byId<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -332,6 +333,9 @@ const editorButtons: [HTMLButtonElement, EditorKind][] = [
   [byId<HTMLButtonElement>('campaign-editor-open'), 'campana'],
 ];
 const desktop = window.matchMedia('(pointer: fine)').matches;
+// En el ordenador, el consejo de jugar a pantalla completa (con su tecla y un botón),
+// después de los modos de juego: así se ve aunque salgan todos los botones del autor.
+if (desktop) byId('admin-open').before(fullscreenTip());
 const showEditorButtons = (): void => {
   for (const [button] of editorButtons) button.hidden = !desktop || !mayEdit();
 };

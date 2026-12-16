@@ -158,4 +158,65 @@ test.describe('cámara con ratón y teclado', () => {
     await page.keyboard.up('ArrowRight');
     expect((await camera(page)).x).toBeGreaterThan(before.x);
   });
+
+  test('con el ratón en el borde, la cámara se mueve aunque esté encima de la interfaz', async ({
+    page,
+  }) => {
+    await startGame(page);
+    const bar = (await page.locator('.hud-resources').boundingBox())!;
+    // Dentro del margen del borde de arriba (12 px), y encima de la barra de recursos.
+    const x = bar.x + bar.width / 2;
+    const y = Math.ceil(bar.y) + 2;
+    expect(y).toBeLessThan(12);
+    const over = await page.evaluate(
+      ([px, py]) => document.elementFromPoint(px!, py!)?.closest('.hud') !== null,
+      [x, y],
+    );
+    expect(over).toBe(true);
+    await page.mouse.move(x, y);
+    const before = await camera(page);
+    await expect.poll(async () => (await camera(page)).y).toBeLessThan(before.y);
+    // Al volver al centro, se para.
+    await page.mouse.move(600, 400);
+    await page.waitForTimeout(150);
+    const stopped = await camera(page);
+    await page.waitForTimeout(300);
+    expect((await camera(page)).y).toBe(stopped.y);
+  });
+
+  test('la portada recomienda la pantalla completa, con su tecla y un botón', async ({ page }) => {
+    await page.goto('/?mapa=prueba');
+    const tip = page.locator('#fullscreen-tip');
+    await expect(tip).toBeVisible();
+    await expect(tip).toContainText('Se juega mejor a pantalla completa');
+    await tip.getByRole('button', { name: '⛶ Pantalla completa (F11)' }).click();
+    // A pantalla completa, el consejo sobra.
+    await expect(tip).toBeHidden();
+    expect(await page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+    await page.evaluate(() => document.exitFullscreen());
+    await expect(tip).toBeVisible();
+  });
+
+  test('el menú de pausa pone y quita la pantalla completa', async ({ page }) => {
+    await startGame(page);
+    await page.getByRole('button', { name: 'Menú' }).click();
+    const toggle = page.getByRole('button', { name: '⛶ Pantalla completa (F11)' });
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    const exit = page.getByRole('button', { name: 'Salir de pantalla completa' });
+    await expect(exit).toBeVisible();
+    await exit.click();
+    await expect(toggle).toBeVisible();
+    expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
+  });
+});
+
+test.describe('pantalla completa en el iPad', () => {
+  test.skip(() => !test.info().project.use.isMobile, 'Solo en el perfil de iPad');
+
+  test('en el iPad no se recomienda la pantalla completa', async ({ page }) => {
+    await page.goto('/?mapa=prueba');
+    await expect(page.getByRole('button', { name: 'Toca para empezar' })).toBeVisible();
+    await expect(page.locator('#fullscreen-tip')).toHaveCount(0);
+  });
 });
