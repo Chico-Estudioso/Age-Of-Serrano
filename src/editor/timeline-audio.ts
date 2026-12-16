@@ -215,7 +215,7 @@ export function lengthForVoice(seconds: number): number {
   return Math.min(MAX_RAMP, Math.ceil(seconds * 10 - 1e-6) / 10);
 }
 
-/** Si la voz dura más que la línea (en la partida se corta al acabar la línea). */
+/** Si la voz dura más que la línea (en la partida, la cinemática la espera; en la línea de tiempo se oye cortada). */
 export function voiceIsCut(lineDuration: number, seconds: number): boolean {
   return seconds > lineDuration + 0.05;
 }
@@ -228,7 +228,7 @@ export interface VoiceCue {
   when: number;
   /** Desde qué segundo del audio (si se empieza a mitad de la línea). */
   offset: number;
-  /** Cuándo se corta, contando desde que se pulsa: al acabar la línea, como en la partida. */
+  /** Cuándo se corta, contando desde que se pulsa: al acabar la línea (la línea de tiempo no se estira, como la partida). */
   until: number;
 }
 

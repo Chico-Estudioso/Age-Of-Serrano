@@ -2,10 +2,10 @@ import { deflateSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
 import { pickObject } from './helpers';
 
-/** Un WAV mono de medio segundo con un pitido. */
-function beepWav(): Buffer {
+/** Un WAV mono con un pitido (de medio segundo, si no se dice otra cosa). */
+function beepWav(seconds = 0.5): Buffer {
   const rate = 22_050;
-  const frames = rate / 2;
+  const frames = Math.round(rate * seconds);
   const wav = Buffer.alloc(44 + frames * 2);
   wav.write('RIFF', 0);
   wav.writeUInt32LE(36 + frames * 2, 4);
@@ -254,6 +254,41 @@ test.describe('cinemáticas', () => {
     await expect(game).toHaveAttribute('data-offstage', '0');
   });
 
+  test('una voz más larga que su línea no se corta: la cinemática la espera', async ({ page }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    await page.getByRole('button', { name: 'Jugadores y misión' }).click();
+    const panel = page.getByRole('complementary', { name: 'Jugadores y misión' });
+    await panel.locator('summary', { hasText: 'Cinemáticas' }).click();
+    await panel.getByRole('button', { name: '🎬 Con lo que se ve' }).click();
+    const timeline = page.getByRole('region', { name: 'Línea de tiempo' });
+    await expect(timeline.locator('.editor-block')).toHaveCount(3);
+    await panel.getByRole('button', { name: 'Lanzarla al empezar' }).click();
+    // Una línea de medio segundo con una voz de tres.
+    await timeline.getByLabel('Añadir a Diálogo').selectOption({ label: 'Línea de diálogo' });
+    await timeline.locator('[data-key="evento-3-texto"]').fill('Esto lo digo despacio.');
+    await timeline.locator('[data-key="evento-3-texto"]').press('Tab');
+    await timeline.locator('[data-key="evento-3-dura"]').fill('0.5');
+    await timeline.locator('[data-key="evento-3-dura"]').press('Enter');
+    await timeline
+      .getByLabel('Subir la voz de la línea del segundo 0')
+      .setInputFiles({ name: 'voz.wav', mimeType: 'audio/wav', buffer: beepWav(3) });
+    await expect(timeline.locator('[data-key="evento-3-largo"]')).toContainText('más despacio');
+
+    await page.getByRole('button', { name: 'Probar el mapa' }).click();
+    await page.getByRole('button', { name: 'Toca para probar el mapa' }).click();
+    const cinematic = page.getByRole('dialog', { name: 'Cinemática' });
+    const subtitle = cinematic.getByText('Esto lo digo despacio.');
+    await expect(subtitle).toBeVisible();
+    // Pasado el medio segundo de la línea, sigue: la voz aún no ha acabado.
+    await page.waitForTimeout(1500);
+    await expect(subtitle).toBeVisible();
+    // Y al acabar la voz, la línea se va.
+    await expect(subtitle).toBeHidden({ timeout: 10_000 });
+  });
+
   test('la línea de tiempo con sonido: la voz con su forma de onda, la curva de la música, acercar y reproducir', async ({
     page,
   }) => {
@@ -275,11 +310,11 @@ test.describe('cinemáticas', () => {
     await expect(line).toHaveAttribute('data-voice', '0.50');
     await expect(line.locator('canvas.editor-wave')).toHaveCount(1);
     await expect(timeline.locator('[data-key="evento-3-largo"]')).toHaveText('La voz dura 0,5 s.');
-    // Más corta que la voz: se marca que se corta, y un botón la deja como la voz.
+    // Más corta que la voz: se marca (en la partida la cinemática la espera), y un botón la deja como la voz.
     await timeline.locator('[data-key="evento-3-dura"]').fill('0.2');
     await timeline.locator('[data-key="evento-3-dura"]').press('Enter');
     await expect(line).toHaveClass(/editor-block-cut/);
-    await expect(timeline.locator('[data-key="evento-3-largo"]')).toContainText('se corta');
+    await expect(timeline.locator('[data-key="evento-3-largo"]')).toContainText('más despacio');
     await timeline.getByRole('button', { name: 'Que dure lo que la voz (0,5 s)' }).click();
     await expect(timeline.locator('[data-key="evento-3-dura"]')).toHaveValue('0.5');
     await expect(line).not.toHaveClass(/editor-block-cut/);

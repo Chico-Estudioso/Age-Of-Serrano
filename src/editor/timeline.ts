@@ -515,7 +515,7 @@ export class Timeline {
     this.thumbs.delete(path);
   }
 
-  /** La forma de onda de la voz de una línea en su bloque (y si se corta, se marca); false si aún no hay. */
+  /** La forma de onda de la voz de una línea en su bloque (y si es más larga que la línea, se marca); false si aún no hay. */
   private voiceWave(block: HTMLElement, audio: string, duration: number, height: number): boolean {
     const path = voiceUrl(audio)!;
     const buffer = this.audio.peek(path);
@@ -528,7 +528,7 @@ export class Timeline {
     block.append(waveCanvas(buffer, buffer.duration * this.scale, height));
     if (voiceIsCut(duration, buffer.duration)) {
       block.classList.add('editor-block-cut');
-      block.title += ` · La voz dura ${seconds(buffer.duration)} s: se corta al acabar la línea`;
+      block.title += ` · La voz dura ${seconds(buffer.duration)} s: en la partida, la cinemática la espera`;
     }
     return true;
   }
@@ -863,14 +863,14 @@ export class Timeline {
         const voices = element('div', 'editor-line');
         voices.append(record, upload, listen);
         box.append(voices);
-        // Lo que dura la voz: en la partida se corta al acabar la línea.
+        // Lo que dura la voz: si es más larga que la línea, en la partida la cinemática va más despacio hasta que acaba.
         const buffer = e.audio ? this.audio.peek(voiceUrl(e.audio)!) : null;
         if (buffer) {
           const info = element('p', 'editor-note');
           info.dataset.key = `${key}-largo`;
           const cut = voiceIsCut(e.duration, buffer.duration);
           info.textContent = cut
-            ? `La voz dura ${seconds(buffer.duration)} s y la línea ${seconds(e.duration)} s: se corta.`
+            ? `La voz dura ${seconds(buffer.duration)} s y la línea ${seconds(e.duration)} s: en la partida, la cinemática irá más despacio hasta que acabe.`
             : `La voz dura ${seconds(buffer.duration)} s.`;
           info.classList.toggle('editor-warning', cut);
           box.append(info);
