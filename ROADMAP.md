@@ -231,6 +231,34 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Acto 2, M20 misión 20 «El observatorio»: subida a la cima del monte del norte del Yacimiento, de terraza en terraza por una rampa en cada risco, con guardia sevix en cada terraza y Sevix que bajan de la cima cada minuto y medio hasta que llegan a la cuarta; se gana con Gominolo y Trofollo arriba, junto al observatorio, que toman (cambia su bandera); al final, la señal, Durotan parte con un ejército y «Próximamente: Acto 3»
 - [ ] Acto 3 (falta su guion: el del autor acaba en la misión 20)
 
+## Fase 13: Profundidad de contenido y misiones más largas (antes de la 1.0)
+Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnologías) y las misiones importantes más largas, de 15 a 60 minutos según su importancia, con más dificultad si hace falta. El diseño está en `docs/CONTENIDO_NUEVO.md`. Una PR por casilla.
+
+- [x] Plan: el diseño de lo nuevo, los tiempos objetivo de cada misión y la lista de tropas de raza para el autor
+- [ ] Torre de vigilancia: los edificios que disparan (en la simulación), la torre con su modelo y su ayuda
+- [ ] Establo y campo de tiro: la caballería y las tropas a distancia salen del cuartel; los edificios con su modelo; la IA los construye; las misiones con base hecha los tienen donde haga falta
+- [ ] Herrería y sus tecnologías: el equipo de bronce, plata y oro pasa del cuartel a la herrería; ataque y armadura a distancia y armadura de la caballería
+- [ ] Mercado: comprar y vender recursos con precios que cambian
+- [ ] Taller de asedio, ariete y catapulta (solo ataca edificios; alcance mínimo y daño en área)
+- [ ] Fortaleza: dispara varias flechas; sus tecnologías
+- [ ] Tecnologías de economía, de edificios y de élite
+- [ ] Tecnologías de cada raza (dos por raza)
+- [ ] La IA usa todo lo nuevo, según su dificultad, y el equilibrio IA contra IA
+- [ ] Templo y las tropas de cada raza (sanador, criatura y tropa de élite): espera los nombres y el aspecto del autor
+- [ ] Misiones más largas: M03 El Puente del Cachorrillo (15–20 min)
+- [ ] Misiones más largas: M06 El gran lanzallamas (20–30 min)
+- [ ] Misiones más largas: M07 Los miradores del volcán (20–30 min)
+- [ ] Misiones más largas: M09 Las minas de Surtur (45–60 min)
+- [ ] Misiones más largas: M10 Emboscada en el Yacimiento (20–25 min)
+- [ ] Misiones más largas: M11 La linde del Khan (30–40 min)
+- [ ] Misiones más largas: M12 Los tótems de RolCa (30–40 min)
+- [ ] Misiones más largas: M13 Los claros de la manada (20–30 min)
+- [ ] Misiones más largas: M16 Las Fauces del Lobo (50–60 min)
+- [ ] Misiones más largas: M17 Los escudos (20–30 min)
+- [ ] Misiones más largas: M19 La colonia (40–60 min)
+- [ ] Misiones más largas: M20 El observatorio (20–30 min)
+- [ ] Manual y ayudas al día con todo lo nuevo
+
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
 - [x] Documentación de usuario en español: `docs/MANUAL.md` (empezar e instalar en el iPad, de qué va, controles, la pantalla, economía, edades y mejoras, ejército, razas, héroes, mascotas, guardar y llevar partidas, ajustes y qué hacer si algo no va), con los números sacados de los datos

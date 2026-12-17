@@ -1,0 +1,96 @@
+# Contenido nuevo y misiones más largas (Fase 13)
+
+Pedido del autor el 2026-12-17: «antes de acabar y rematar, más profundidad de contenido (unidades, edificios etc etc), las misiones que llevamos necesitamos que sean más largas, según su importancia, las más normales no hace falta alargarlas pero las demás estaría bien que fueran de entre 15-60 min dependiendo de su importancia, si para ello también hay que aumentar la dificultad adelante».
+
+Antes había 4 tropas por raza (más su especial de la aldea), 9 edificios que se construyen y 8 tecnologías. Este documento dice qué se añade. Los números son el punto de partida: se ajustan con las simulaciones IA contra IA, como en la Fase 12.
+
+## 1. Edificios nuevos
+
+Para todas las razas, cada uno con su modelo low poly y la bandera del equipo.
+
+| Edificio | Edad | Tamaño | Qué hace |
+|---|---|---|---|
+| **Establo** | Nueva Era | 3 x 3 | Entrena la caballería (el jinete de cada raza). El cuartel se queda con la infantería. |
+| **Campo de tiro** | Nueva Era | 3 x 3 | Entrena la tropa a distancia de cada raza. |
+| **Herrería** | Nueva Era | 3 x 3 | Investiga las mejoras de ataque y armadura (apartado 3). |
+| **Torre de vigilancia** | Nueva Era | 2 x 2 | Dispara a los enemigos cercanos y ve lejos. Se mejora con tecnologías. |
+| **Mercado** | Nueva Era | 3 x 3 | Compra y vende comida, madera y oro. Cada compra sube el precio y cada venta lo baja. |
+| **Taller de asedio** | Etapa Serrana | 3 x 3 | Entrena el ariete y la catapulta. |
+| **Templo** | Etapa Serrana | 3 x 3 | Entrena el sanador y la criatura de cada raza (apartado 2). El Sacrificio de los Querberos se hace a su lado. |
+| **Fortaleza** | Futuro Arcano | 4 x 4 | Dispara varias flechas, tiene mucha vida y entrena la tropa de élite de cada raza. |
+
+En las misiones de la campaña con la base ya hecha se añaden el establo o el campo de tiro donde haga falta, para que se pueda entrenar lo mismo que antes.
+
+## 2. Tropas nuevas
+
+**Asedio** (todas las razas, en el taller de asedio):
+- **Ariete:** lento, aguanta mucho las flechas y solo ataca edificios, con mucho daño.
+- **Catapulta:** dispara lejos y en área, con mucho daño contra edificios. No puede disparar a lo que tiene muy cerca.
+
+**De cada raza** (12 en total). Los nombres y el aspecto los decide el autor (lista del apartado 6).
+- **Sanador** (templo, Nueva Era): cura solo a los suyos heridos que tiene cerca. No ataca.
+- **Criatura** (templo, Etapa Serrana): una tropa grande y fuerte, cara, con algo propio de su raza.
+- **Tropa de élite** (fortaleza, Futuro Arcano): la mejor tropa de la raza.
+
+## 3. Tecnologías
+
+De 8 a unas 38.
+
+- **Herrería:**
+  - Cuerpo a cuerpo, ataque y armadura: el equipo de bronce, plata y oro de ahora, que pasa del cuartel a la herrería.
+  - A distancia, ataque: tres niveles, uno por edad.
+  - A distancia, armadura: tres niveles.
+  - Caballería, armadura: dos niveles.
+- **Economía:**
+  - Madera y oro: un tercer nivel de cada (y un segundo del oro).
+  - Granjas: dos niveles más.
+  - Caza y bayas: uno.
+  - Aldeanos, carga: un segundo nivel de la carretilla.
+- **Edificios:** mampostería (más vida en todos los edificios), torres reforzadas (las torres pegan más y aguantan más) y murallas de piedra.
+- **Élite:** una por papel (infantería, lanceros, a distancia y caballería). Más vida y ataque para esas tropas de todas las razas.
+- **De cada raza:** dos cada una, sobre su característica. Por ejemplo, escudos más grandes para los Sevix, o más oro por alma para los Querberos.
+
+## 4. La IA
+
+Aprende a construir los edificios nuevos, a entrenar las tropas nuevas (también asedio contra las bases) y a investigar las tecnologías, según su dificultad: la fácil se queda en lo básico y la difícil lo usa todo.
+
+## 5. Misiones más largas
+
+Tiempos para una persona que juega la misión por primera vez, en normal. Las normales se quedan como están: la granja, la aldea tomada, la mina aislada, la guarida de Elma, el río de Ledal, el festín, la tierra extraña y los teletransportadores.
+
+| Misión | Ahora | Objetivo |
+|---|---|---|
+| M03 El Puente del Cachorrillo | 10–12 min | 15–20 min |
+| M06 El gran lanzallamas | 15–20 | 20–30 |
+| M07 Los miradores del volcán | 12–18 | 20–30 |
+| M09 Las minas de Surtur (final del acto 1) | 25–35 | 45–60 |
+| M10 Emboscada en el Yacimiento | 16–17 | 20–25 |
+| M11 La linde del Khan | 20–30 | 30–40 |
+| M12 Los tótems de RolCa | 18–28 | 30–40 |
+| M13 Los claros de la manada | 12–18 | 20–30 |
+| M16 Las Fauces del Lobo (la gran batalla) | 35–50 | 50–60 |
+| M17 Los escudos | 15–20 | 20–30 |
+| M19 La colonia | 25–40 | 40–60 |
+| M20 El observatorio (final del acto 2) | 10–15 | 20–30 |
+
+Se alargan con:
+- mapas más grandes;
+- enemigos que construyen y reconstruyen, y varias bases;
+- objetivos en cadena;
+- el contenido nuevo (torres, asedio, fortalezas);
+- más dificultad donde haga falta.
+
+Con el bot, el tiempo objetivo de una persona es más o menos el doble del que tarda él. El juego entero pasaría de unas 5–8 horas a unas 8–11, sin contar el acto 3.
+
+## 6. Lista para el autor: las tropas de cada raza
+
+Para cada una hace falta el **nombre** y **cómo es** (para el modelo). Si se quiere, también **algo especial** que haga. Si no, se propone algo con la característica de la raza.
+
+| Raza | Sanador | Criatura del templo | Tropa de élite |
+|---|---|---|---|
+| Sergones (humanos) | | | |
+| Lohloboh (hombres lobo) | | | |
+| Querberos (cultistas del infierno) | | | |
+| Sevix (los del Yacimiento) | | | |
+
+Mientras no estén, se hace todo lo demás. La fortaleza sale antes (dispara y tiene sus tecnologías) y su tropa de élite llega después. El templo llega con sus tropas.
