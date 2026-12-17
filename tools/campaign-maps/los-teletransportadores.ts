@@ -560,10 +560,14 @@ const triggers = [
       actions: [...spawn(2, troops, `salida-${gate}`), charge(2, `salida-${gate}`, 'campamento')],
     })),
   ),
-  // Mientras la atacan, por la puerta siguen llegando Sevix a defenderla.
+  // Al llegar a la puerta, por ella llegan dos Sevix a defenderla. Una sola vez por
+  // puerta: se mira cada 20 segundos hasta que hay alguien tuyo. La dificultad se
+  // ajustó así; saliendo cada 20 segundos mientras la atacan, el bot perdía a
+  // Gominolo en seis de siete partidas.
   ...GATE_IDS.map((gate) => ({
     id: `defienden-${gate}`,
     name: `Llegan por ${GATES[gate].name.toLowerCase()} a defenderla`,
+    once: true,
     event: at(DEFEND_EVERY, true),
     conditions: [
       gateIn(gate),

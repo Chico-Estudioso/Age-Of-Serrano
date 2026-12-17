@@ -1834,6 +1834,7 @@
     {
       "id": "defienden-oeste",
       "name": "Llegan por la puerta de la meseta a defenderla",
+      "once": true,
       "event": {
         "type": "time",
         "seconds": 20,
@@ -1878,6 +1879,7 @@
     {
       "id": "defienden-norte",
       "name": "Llegan por la puerta de la arena de cristal a defenderla",
+      "once": true,
       "event": {
         "type": "time",
         "seconds": 20,
@@ -1922,6 +1924,7 @@
     {
       "id": "defienden-este",
       "name": "Llegan por la puerta de la hondonada a defenderla",
+      "once": true,
       "event": {
         "type": "time",
         "seconds": 20,
