@@ -25,6 +25,7 @@
     { "type": "mision", "map": "tierra-extrana" },
     { "type": "mision", "map": "los-escudos" },
     { "type": "mision", "map": "los-teletransportadores" },
-    { "type": "mision", "map": "la-colonia" }
+    { "type": "mision", "map": "la-colonia" },
+    { "type": "mision", "map": "el-observatorio" }
   ]
 }
