@@ -17,6 +17,7 @@ Para todos los mapas:
 - En el M06, el bosque arde con el trigger **Quemar el bosque** (sus árboles desaparecen y arden un rato; con **Cambiar el terreno** queda ceniza). El **gran lanzallamas** es un edificio (Catálogo → Edificios) que aparece con **Poner un edificio**, y **Dar o quitar recursos** cobra lo reunido para hacerlo.
 - Surtur (M04 a M09) es volcánica: **Ceniza** (tecla 7), **Lava** (8), **Agua hirviendo** (9), **Roca** para los riscos y el **árbol seco** (Catálogo → Recursos). La lava y el agua hirviendo no se cruzan, ni a pie ni en barco.
 - El Yacimiento del 4 (M10, M17 a M19) es de **Arena** y **Roca**, con los **cristales del Yacimiento** de adorno (Catálogo → Recursos: no dan nada y no dejan pasar). Para que algo explote en una cinemática (los barcos del M10), el evento **Explosión** de la pista **Pantalla**.
+- El **observatorio** del M20 es un edificio (Catálogo → Edificios): una torre vieja de 3 x 3 con cúpula y telescopio, que no se construye ni se puede atacar. Lleva la bandera del equipo de su dueño: con **Cambiar de bando** se ve que lo toma otro.
 - Los Sevix llegan por el **teletransportador** (Catálogo → Edificios, M18): una puerta de energía de 3 x 3 que se pone del jugador sevix. Tiene vida (1500) y se rompe (las flechas casi no le hacen nada), pero no se construye.
 - Los bosques del Khan (M12 a M16) tienen el **tótem del culto** (Catálogo → Edificios): el de los Querberos que controla a los lobos. Se pone en el mapa como cualquier edificio, del jugador enemigo; tiene vida y se rompe (las flechas casi no le hacen nada), pero no se construye.
 - En Surtur la comida y la madera escasean pero no faltan: lo justo para cumplir el objetivo, cerca de la base o a la vista. El oro sí abunda.
@@ -44,7 +45,7 @@ Para todos los mapas:
 | M17 Tierra extraña | 16 y 17 | Campaña del juego (`durotan/tierra-extrana` y `durotan/los-escudos`) | Hecho | Dos mapas con el mismo Yacimiento |
 | M18 Los teletransportadores | 18 | Campaña del juego (`durotan/los-teletransportadores`) | Hecho | |
 | M19 La colonia | 19 | Campaña del juego (`durotan/la-colonia`) | Hecho | |
-| M20 El observatorio | 20 | | Sin empezar | El observatorio |
+| M20 El observatorio | 20 | | Sin empezar | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 

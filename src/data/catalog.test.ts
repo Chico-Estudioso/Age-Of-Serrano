@@ -311,6 +311,19 @@ describe('catálogo', () => {
     expect(breakBuilding('arquero', 'teletransportador', 12)).toBeGreaterThan(2 * twelve);
   });
 
+  it('el observatorio (M20) no se construye ni se puede atacar, y ve lejos', () => {
+    const tower = CATALOG.buildings.observatorio!;
+    expect(tower).toMatchObject({ size: [3, 3], classes: ['edificio'], sprite: 'observatorio' });
+    expect(tower.hp).toBeUndefined();
+    expect(tower.cost).toBeUndefined();
+    expect(tower.key).toBeUndefined();
+    expect(tower.sight).toBeGreaterThan(CATALOG.buildings.teletransportador!.sight);
+    expect(Object.values(CATALOG.units).some((u) => u.builds?.includes('observatorio'))).toBe(
+      false,
+    );
+    expect(breakBuilding('soldado', 'observatorio', 12)).toBe(Infinity);
+  });
+
   it('el carro del tótem (M15) se rompe como un edificio, no ataca y no se entrena', () => {
     const cart = CATALOG.units['carro-del-totem']!;
     expect(cart).toMatchObject({ race: 'querberos', hp: 1000, classes: ['edificio'] });

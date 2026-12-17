@@ -87,6 +87,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'muelle',
       'muralla',
       'nero',
+      'observatorio',
       'ocno',
       'optimus-teeth',
       'orbital',

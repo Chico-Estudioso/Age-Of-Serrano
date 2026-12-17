@@ -86,6 +86,7 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Gran lanzallamas | `gran-lanzallamas` | quieto (un edificio low poly) |
 | Tótem del culto | `totem-del-culto` | quieto (un edificio low poly) |
 | Teletransportador | `teletransportador` | quieto (un edificio low poly) |
+| Observatorio | `observatorio` | quieto (un edificio low poly) |
 | Carro del tótem | `carro-del-totem` | andar (giran las ruedas) y reposo |
 | Banco de peces | `pez` | quieto |
 | Árbol | `arbol` | quieto (sin huesos) |
