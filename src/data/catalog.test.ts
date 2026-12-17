@@ -255,35 +255,60 @@ describe('catálogo', () => {
     );
   });
 
-  it('seis soldados rompen un tótem del culto en menos de un minuto; seis arqueros tardan mucho más', () => {
+  /** Cuántos segundos tardan `n` tropas de un tipo en romper un edificio (Infinity si no pueden en 3 minutos). */
+  const breakBuilding = (kind: string, building: string, n = 6) => {
     const rules = rulesFrom(CATALOG);
-    const breakTotem = (kind: string) => {
-      const world = createWorld(
-        {
-          seed: 1,
-          map: flatMap(24, 24),
-          players: [
-            { id: 1, name: 'Jugador', team: 'azul' },
-            { id: 2, name: 'Culto', team: 'rojo' },
-          ],
-          units: [0, 1, 2, 3, 4, 5].map((k) => ({ owner: 1, kind, x: 6.5 + k, y: 6.5 })),
-          buildings: [{ owner: 2, kind: 'totem-del-culto', x: 8, y: 12 }],
-          fog: false,
-        },
-        rules,
-      );
-      const totem = world.buildings[0]!.id;
-      const units = world.units.map((u) => u.id);
-      step(world, rules, [{ type: 'attack', player: 1, units, target: totem }]);
-      for (let t = 1; t < 180 * SIM_TICKS_PER_SECOND; t++) {
-        step(world, rules);
-        if (world.buildings.length === 0) return t / SIM_TICKS_PER_SECOND;
-      }
-      return Infinity;
-    };
-    const swords = breakTotem('soldado');
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(24, 24),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul' },
+          { id: 2, name: 'Enemigo', team: 'rojo' },
+        ],
+        units: Array.from({ length: n }, (_, k) => ({
+          owner: 1,
+          kind,
+          x: 6.5 + (k % 6),
+          y: 6.5 + Math.floor(k / 6),
+        })),
+        buildings: [{ owner: 2, kind: building, x: 8, y: 13 }],
+        fog: false,
+      },
+      rules,
+    );
+    const target = world.buildings[0]!.id;
+    const units = world.units.map((u) => u.id);
+    step(world, rules, [{ type: 'attack', player: 1, units, target }]);
+    for (let t = 1; t < 180 * SIM_TICKS_PER_SECOND; t++) {
+      step(world, rules);
+      if (world.buildings.length === 0) return t / SIM_TICKS_PER_SECOND;
+    }
+    return Infinity;
+  };
+
+  it('seis soldados rompen un tótem del culto en menos de un minuto; seis arqueros tardan mucho más', () => {
+    const swords = breakBuilding('soldado', 'totem-del-culto');
     expect(swords).toBeLessThan(60);
-    expect(breakTotem('arquero')).toBeGreaterThan(2 * swords);
+    expect(breakBuilding('arquero', 'totem-del-culto')).toBeGreaterThan(2 * swords);
+  });
+
+  it('el teletransportador sevix (M18) tiene vida y se rompe, pero no se construye', () => {
+    const gate = CATALOG.buildings.teletransportador!;
+    expect(gate).toMatchObject({ size: [3, 3], hp: 1500, classes: ['edificio'] });
+    expect(gate.cost).toBeUndefined();
+    expect(gate.key).toBeUndefined();
+    expect(gate.armor?.perforacion).toBeGreaterThan(gate.armor?.corte ?? 1);
+    expect(Object.values(CATALOG.units).some((u) => u.builds?.includes('teletransportador'))).toBe(
+      false,
+    );
+  });
+
+  it('doce soldados rompen un teletransportador en menos de un minuto; seis tardan casi el doble y doce arqueros, mucho más', () => {
+    const twelve = breakBuilding('soldado', 'teletransportador', 12);
+    expect(twelve).toBeLessThan(60);
+    expect(breakBuilding('soldado', 'teletransportador')).toBeGreaterThan(1.6 * twelve);
+    expect(breakBuilding('arquero', 'teletransportador', 12)).toBeGreaterThan(2 * twelve);
   });
 
   it('el carro del tótem (M15) se rompe como un edificio, no ataca y no se entrena', () => {

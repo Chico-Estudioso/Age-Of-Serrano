@@ -1166,6 +1166,56 @@ def cult_totem(root):
     return _still
 
 
+def teleporter(root):
+    """Teletransportador sevix de 3 x 3: una plataforma de seis lados con un anillo de pie, el portal de energía azul dentro, dos postes con luces amarillas y placas del equipo, y conductos por el suelo."""
+    hull = material("casco_sevix", srgb("#2e3442"))
+    metal = material("metal", srgb("#a3a9b8"))
+    suit = material("anillo_morado", srgb("#5e4a6e"))
+    suit_light = material("anillo_morado_claro", srgb("#7a6390"))
+    energy = material("energia", srgb("#8cc0e8"))
+    energy_light = material("energia_clara", srgb("#cfe6f8"))
+    core = material("nucleo_portal", srgb("#f4f1e8"))
+    light = material("luces", srgb("#f0d870"))
+    team = material("placas_equipo", (1, 1, 1), team=True)
+
+    # La plataforma: seis lados de casco oscuro, un aro de metal encima y el borde del equipo.
+    cylinder("plataforma", 1.42, 0.16, (0, 0, 0.08), hull, root, segments=6)
+    cylinder("borde_equipo", 1.44, 0.05, (0, 0, 0.1), team, root, segments=6)
+    cylinder("aro_metal", 1.2, 0.05, (0, 0, 0.18), metal, root, segments=6)
+    cylinder("suelo_portal", 1.05, 0.03, (0, 0, 0.21), hull, root, segments=6)
+    box("escalon", (1.2, 0.36, 0.1), (0, -1.2, 0.05), metal, root)
+    # El anillo, de pie y mirando hacia delante: doce piezas moradas con remaches de metal.
+    ring_z, ring_r = 1.25, 0.92
+    pieces = 12
+    for k in range(pieces):
+        a = 2 * math.pi * k / pieces
+        x, z = ring_r * math.cos(a), ring_z + ring_r * math.sin(a)
+        piece = box(f"anillo_{k}", (0.5, 0.24, 0.2), (x, 0.1, z), suit if k % 2 else suit_light, root)
+        piece.rotation_euler = (0, -a + math.pi / 2, 0)
+        if k % 3 == 0:
+            rivet = box(f"remache_{k}", (0.18, 0.28, 0.12), (x * 1.06, 0.1, ring_z + (z - ring_z) * 1.06), metal, root)
+            rivet.rotation_euler = (0, -a + math.pi / 2, 0)
+    # La base del anillo, que lo sujeta a la plataforma.
+    box("pie_anillo", (0.8, 0.4, 0.2), (0, 0.1, 0.32), metal, root)
+    # El portal: un disco de energía, más claro hacia el centro, con el núcleo blanco.
+    cylinder("portal", 0.8, 0.05, (0, 0.1, ring_z), energy, root, segments=12, axis="Y")
+    cylinder("portal_claro", 0.52, 0.06, (0, 0.08, ring_z), energy_light, root, segments=12, axis="Y")
+    cylinder("portal_centro", 0.22, 0.07, (0, 0.06, ring_z), core, root, segments=10, axis="Y")
+    # Dos postes a los lados del anillo, con placas del equipo y una luz amarilla arriba.
+    for k, x in enumerate((-1.2, 1.2)):
+        cylinder(f"poste_{k}", 0.1, 1.5, (x, 0.1, 0.95), metal, root, segments=6, radius_top=0.06)
+        box(f"placa_{k}", (0.06, 0.22, 0.4), (x, -0.02, 0.85), team, root)
+        ico(f"luz_{k}", 0.1, (x, 0.1, 1.75), light, root)
+        # El conducto de energía, del poste al pie del anillo.
+        x0, x1 = x * 0.92, math.copysign(0.4, x)
+        box(f"conducto_{k}", (abs(x0 - x1), 0.08, 0.04), ((x0 + x1) / 2, -0.12, 0.23), energy, root)
+    # Luces pequeñas en el borde de la plataforma, delante.
+    for k in range(5):
+        x = -0.8 + 0.4 * k
+        ico(f"luz_borde_{k}", 0.05, (x, -1.08, 0.2), light, root)
+    return _still
+
+
 def settlement(root):
     """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
     stone = material("piedra_vieja", srgb("#8a8478"))
@@ -1236,6 +1286,7 @@ MODELS = {
     "cursed_gates": cursed_gates,
     "great_flamethrower": great_flamethrower,
     "cult_totem": cult_totem,
+    "teleporter": teleporter,
     "fishing_boat": fishing_boat,
     "war_galley": war_galley,
     "dock": dock,

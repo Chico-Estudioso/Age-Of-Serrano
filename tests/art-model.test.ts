@@ -102,6 +102,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'silvidos-del-campanario',
       'sixseven',
       'soldado',
+      'teletransportador',
       'thehitano',
       'titoh',
       'totem-del-culto',

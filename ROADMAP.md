@@ -224,6 +224,7 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Acto 2, escena «Los hijos de Durotan» (el salto de años, entre la misión 15 y la 16): una cinemática con el motor del juego en la aldea de Durotan; pasan los años, Gominolo y Trofollo entrenan, y el Carterista trae la noticia de los Sevix
 - [x] Acto 2, M17 misión 16 «Tierra extraña»: exploración en el Yacimiento del 4 con Gominolo y Trofollo; fundar el asentamiento abandonado (secundario) y descubrir cuatro lugares raros de uno en uno (el cráter, las piedras que zumban, la arena de cristal y el pozo), cada uno con querberos que hay que echar y que tiene que ver uno de los dos hermanos; al descubrir dos de ellos llega una partida querbera al asentamiento; al final, el primer Sevix
 - [x] Acto 2, M17 misión 17 «Los escudos»: defensa del campamento en el Yacimiento del 4; una oleada sevix por minuto desde la avanzada del cráter mientras quede uno de sus dos cuarteles, con escudos que se recargan; en el minuto 6, sus héroes Yeti y Perla; aguantar 12 minutos, hasta los refuerzos de Gonzard, y destruir la avanzada; al final, la flota sevix
+- [x] Pieza del M18: el **teletransportador**, un edificio low poly de los Sevix (un anillo de pie con un portal de energía sobre una plataforma de seis lados) que tiene vida y se rompe, pero no se construye
 - [ ] Acto 2: M18 a M20
 
 ## Fase 10: Endurecimiento para 1.0
