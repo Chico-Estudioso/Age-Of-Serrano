@@ -35,10 +35,10 @@ Para todos los mapas:
 | M09 Las minas de Surtur | 7 | Campaña del juego (`durotan/las-minas-de-surtur`) | Hecho | |
 | M10 Loma del Yacimiento | 8 | Campaña del juego (`durotan/emboscada-en-el-yacimiento`) | Hecho | |
 | M11 La linde del Khan | 9 | Campaña del juego (`durotan/la-linde-del-khan`) | Hecho | |
-| M12 El bosque del Khan | 10 y 14 | Campaña del juego (`durotan/los-totems-de-rolca`, misión 10) | En curso | La misión 14 (las despensas), en otro mapa con el mismo bosque |
-| M13 Los claros de la manada | 11 | Campaña del juego (`durotan/los-claros-de-la-manada`) | En curso | |
-| M14 La guarida de Elma | 12 | Campaña del juego (`durotan/la-guarida-de-elma`) | En curso | |
-| M15 El río de Ledal | 13 | Campaña del juego (`durotan/el-rio-de-ledal`) | En curso | |
+| M12 El bosque del Khan | 10 y 14 | Campaña del juego (`durotan/los-totems-de-rolca`, misión 10, y `durotan/el-festin-de-rolca`, misión 14) | Hecho | |
+| M13 Los claros de la manada | 11 | Campaña del juego (`durotan/los-claros-de-la-manada`) | Hecho | |
+| M14 La guarida de Elma | 12 | Campaña del juego (`durotan/la-guarida-de-elma`) | Hecho | |
+| M15 El río de Ledal | 13 | Campaña del juego (`durotan/el-rio-de-ledal`) | Hecho | |
 | M16 Las Fauces del Lobo | 15 | | Sin empezar | |
 | M17 Tierra extraña | 16 y 17 | | Sin empezar | |
 | M18 Los teletransportadores | 18 | | Sin empezar | El teletransportador sevix |
@@ -169,6 +169,17 @@ Los tamaños van en casillas (ancho × alto).
 - RolCa hace la ronda de claro en claro (norte, este, oeste) y monta guardia 20 segundos en cada uno; si entran tropas de Durotan en un claro con tótem, corre a defenderlo (y grita la primera vez). Si cae, a los 25 segundos un tótem lo levanta en otro claro con tótem (con aviso): no hay que matarlo, sino quitárselo de en medio para llegar al tótem.
 - Cada claro con tótem manda querberos al campamento cada dos minutos y medio (2 acólitos y un sangriento); desde el minuto 10, también un blodpum. Romper un tótem corta los de su claro. RolCa va despertando con cada tótem roto (diálogos) y al romper el último se une a Durotan (cinemática «RolCa vuelve en sí», en el cruce).
 - La dificultad se ajustó simulando la partida con un bot (la economía de la IA normal, Durotan en el campamento y la tropa atacando los claros de uno en uno): con 16 gana hacia el minuto 10, con 20 hacia el 12 y con 24 hacia el 17. Sin hacer nada se pierde hacia el minuto 9, y atacando al empezar con la tropa de salida y Durotan, en el primer claro.
+- **Misión 14 hecha** («El festín de RolCa», en la campaña Durotan: `src/data/campaigns/durotan/el-festin-de-rolca.json`, sale de `tools/campaign-maps/el-festin-de-rolca.ts`), detrás del M15. Es otro mapa con el mismo bosque.
+- A RolCa le ruge la tripa: hay que llevarlo a sus cinco despensas. Cada una cuenta solo cuando llega RolCa (no vale otra unidad) y da recursos; al llegar, algo baja por su vereda desde el camino.
+  - **Despensa 1** (el roble, al suroeste): 400 de comida; cuatro canes.
+  - **Despensa 2** (las piedras, al sur): una trampa, solo 150 de comida; tres canes y un colmillar.
+  - **Despensa 3** (el tronco hueco, al sureste): 300 de madera y 150 de oro; cuatro canes y un colmillar.
+  - **Despensa 4** (la cueva, al este): una trampa del culto, 200 de oro; tres acólitos, un sangriento y un BlodPum.
+  - **Despensa 5** (la gran despensa, al oeste, al final del camino largo): 500 de comida y 300 de oro; cinco canes, un colmillo alto y dos colmillares.
+- Gonzard empieza en la Nueva Era con centro urbano, dos casas, cuartel, almacén y una granja, Durotan, RolCa, 6 aldeanos, 4 soldados, 2 lanceros y 3 arqueros, con 200 de comida, 300 de madera y 100 de oro. Una mina de oro, bayas y caza en el campamento. En los tres claros del norte están las guaridas de la gran manada (jugador 2, sin IA).
+- La gran manada baja por el cruce a los 2 minutos y medio y luego cada minuto y medio, cada vez más grande (de 3 canes a 5 canes, 2 colmillos altos, 2 colmillares y un jinete del caos). Sigue el rastro de RolCa: va a la última despensa que ha vaciado o, si aún no hay ninguna, al campamento.
+- Objetivo: las cinco despensas. Se pierde si cae RolCa o Durotan, o al llegar el minuto 10 (avisos a los 5 y a los 9 minutos). Al ganar, cinemática «El festín» en el campamento: pizza de pizza y, ya con fuerzas, RolCa dice que el culto tiene a Titoh en las Fauces del Lobo.
+- La dificultad se ajustó simulando la partida con un bot por cada orden de despensas, con toda la tropa y con los dos héroes solos: empezando por el sur gana hacia el minuto 6 y medio o 7 y cuarto; empezando por el este, hacia el 6; empezando por el oeste (la despensa más lejos), pierde hacia el minuto 3, porque la vereda del oeste queda lejos del campamento y la primera cacería les pilla allí.
 
 **M13 Los claros de la manada** (misión 11, control de zonas). 96 × 96. Bosque con tres claros grandes.
 - Tres claros, regiones **Claro 1**, **Claro 2** y **Claro 3**, a distancias parecidas de tu base.
