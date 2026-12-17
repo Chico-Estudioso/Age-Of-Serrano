@@ -42,7 +42,7 @@ Para todos los mapas:
 | M15 El río de Ledal | 13 | Campaña del juego (`durotan/el-rio-de-ledal`) | Hecho | |
 | M16 Las Fauces del Lobo | 15 | Campaña del juego (`durotan/las-fauces-del-lobo`) | Hecho | |
 | M17 Tierra extraña | 16 y 17 | Campaña del juego (`durotan/tierra-extrana` y `durotan/los-escudos`) | Hecho | Dos mapas con el mismo Yacimiento |
-| M18 Los teletransportadores | 18 | | Sin empezar | |
+| M18 Los teletransportadores | 18 | Campaña del juego (`durotan/los-teletransportadores`) | Hecho | |
 | M19 La colonia | 19 | | Sin empezar | |
 | M20 El observatorio | 20 | | Sin empezar | El observatorio |
 
@@ -265,6 +265,14 @@ Los tamaños van en casillas (ancho × alto).
 
 **M18 Los teletransportadores** (misión 18, contrarreloj). 96 × 96. El Yacimiento.
 - Tres teletransportadores sevix separados y defendidos.
+- **Hecha** («Los teletransportadores», en la campaña Durotan: `src/data/campaigns/durotan/los-teletransportadores.json`, sale de `tools/campaign-maps/los-teletransportadores.ts`), detrás de la misión 17. La mañana después de «Los escudos»: Perla dijo que su flota llegaba en quince minutos por tres puertas.
+- Un desierto de arena con rocas sueltas. El **campamento**, al sur: centro urbano, cuatro casas, cuartel y almacén; Gominolo, Trofollo, 8 aldeanos, 7 soldados, 4 lanceros, 6 arqueros y 4 jinetes, y 500 de comida, 400 de madera y 400 de oro, con oro, bayas y árboles secos. Un rastro de tierra va del campamento a cada puerta.
+- Las tres puertas, cada una con un **teletransportador** (jugador 2, Sevix sin IA) y su guardia en corro: **la de la meseta**, al oeste (un cerco de roca más alto, con la entrada hacia el campamento; 5 sixseven, una punta asteroidal y 2 orbitales); **la de la arena de cristal**, al norte, entre cristales (Perla, 6 sixseven, 2 orbitales y 3 ocnos); y **la de la hondonada**, al este (un hoyo con un anillo de roca y dos bocas, al oeste y al norte; Yeti, 5 sixseven, 2 puntas asteroidales y 2 orbitales). Regiones `puerta-oeste`, `puerta-norte` y `puerta-este`, y delante de cada una, `salida-<puerta>`.
+- **La cresta**, una pared de roca de oeste a este, deja la arena de cristal detrás: se cruza por **el desfiladero** del centro (el camino corto) o rodeándola por un extremo.
+- Objetivo: destruir los tres teletransportadores antes del minuto 15, cuando llega la flota (avisos a falta de 10, 5, 2 y 1 minutos). Se pierde si cae Gominolo o Trofollo, o al llegar el minuto 15.
+- Mientras una puerta siga en pie, cada minuto y medio saca una oleada hacia el campamento, cada vez más grande (de 2 sixseven a 10 tropas con ocnos). Mientras la atacan, cada 20 segundos llegan por ella dos sixseven a defenderla. Al caer una, la flota empuja por las que quedan: a cada una llegan dos sixseven más y, al caer la segunda, a la última, un ocno, 2 sixseven y un orbital. Al llegar a la del norte habla Perla, y a la del este, Yeti.
+- Al ganar (cinemática «La flota llega tarde»), en la arena de cristal estalla lo que queda de la puerta; la flota sevix llega a su hora, pero ya no hay ninguna puerta abierta, y un sixseven huye gritando «¡A la colonia!» (hacia el M19).
+- La dificultad se ajustó con un bot (el ejército de puerta en puerta, todos al mismo enemigo y, en cada puerta, a por el teletransportador; los aldeanos recogen, hacen casas y entrenan en el cuartel, y lo nuevo defiende el campamento hasta juntar 8; Trofollo le da vida a Gominolo y, herido, vuelve a curarse). Con la economía gana empezando por el oeste o por el este (oeste, norte y este hacia el minuto 6 y medio; este, norte y oeste hacia el 6; oeste, este y norte hacia el 7 y medio). Empezando por la del norte, por el desfiladero, cae Gominolo en la última, hacia el minuto 11. Con los héroes a pecho descubierto también gana por el oeste (hacia el minuto 6 y medio), pero sin entrenar tropas cae Gominolo hacia el minuto 6, y pegando cada uno a lo suyo, hacia el 5 y medio. En una partida de verdad se tarda más que el bot: el reloj aprieta.
 
 **M19 La colonia** (misión 19, construir y conquistar). 160 × 160. El Yacimiento.
 - Una gran base sevix.

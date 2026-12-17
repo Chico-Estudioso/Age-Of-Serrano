@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña y los escudos', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña, los escudos y los teletransportadores', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -42,6 +42,7 @@ describe('campaña de Durotan', () => {
       ['escena', 'los-hijos-de-durotan'],
       ['mision', 'tierra-extrana'],
       ['mision', 'los-escudos'],
+      ['mision', 'los-teletransportadores'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -3051,6 +3052,264 @@ describe('campaña de Durotan', () => {
           end: 'lose',
         });
       }
+    });
+  });
+  describe('Los teletransportadores (M18, acto 2, misión 18)', () => {
+    const map = parseMap(durotan.maps['los-teletransportadores']);
+    const GATES = ['oeste', 'norte', 'este'] as const;
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const unit = (world: World, owner: number, kind: string) =>
+      world.units.find((u) => u.owner === owner && u.kind === kind);
+    const fresh = (world: World, owner: number, since: number) =>
+      world.units.filter((u) => u.owner === owner && u.id >= since);
+    const gate = (world: World, g: (typeof GATES)[number]) =>
+      world.buildings.find(
+        (b) =>
+          b.owner === 2 &&
+          b.kind === 'teletransportador' &&
+          inRegion(region(`puerta-${g}`), b.x + 1.5, b.y + 1.5),
+      );
+    const breakGate = (world: World, g: (typeof GATES)[number]) => {
+      gate(world, g)!.damage = 1e9;
+      removeDestroyed(world, rules);
+    };
+    /** Quita a los Sevix de salida (sus guardias), para ver solo lo que llega luego. */
+    const clearGuards = (world: World) => {
+      world.units = world.units.filter((u) => u.owner !== 2);
+    };
+    /** Salta hasta un segundo antes de `seconds` y deja pasar dos. */
+    const reach = (world: World, seconds: number) => {
+      world.tick = (seconds - 1) * SIM_TICKS_PER_SECOND;
+      run(world, 2);
+    };
+
+    it('96 x 96: el campamento al sur y las tres puertas sevix, cada una con su guardia', () => {
+      expect([map.width, map.height]).toEqual([96, 96]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['sevix', 2, null, 'nueva-era'],
+      ]);
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const camp = region('campamento');
+      const mine = world.buildings.filter((b) => b.owner === 1);
+      for (const kind of ['centro-urbano', 'cuartel', 'casa', 'almacen'])
+        expect(mine.map((b) => b.kind)).toContain(kind);
+      for (const b of mine) expect(inRegion(camp, b.x, b.y), b.kind).toBe(true);
+      for (const kind of ['gominolo', 'trofollo']) {
+        const hero = unit(world, 1, kind)!;
+        expect(inRegion(camp, hero.x, hero.y)).toBe(true);
+      }
+      // Tres teletransportadores, uno en cada puerta, y una guardia en cada una.
+      expect(world.buildings.filter((b) => b.kind === 'teletransportador')).toHaveLength(3);
+      for (const g of GATES) {
+        expect(gate(world, g), g).toBeDefined();
+        const guard = world.units.filter(
+          (u) => u.owner === 2 && inRegion(region(`puerta-${g}`), u.x, u.y),
+        );
+        expect(guard.length, g).toBeGreaterThanOrEqual(8);
+      }
+      expect(world.units.filter((u) => u.owner === 2)).toHaveLength(
+        world.units.filter(
+          (u) => u.owner === 2 && GATES.some((g) => inRegion(region(`puerta-${g}`), u.x, u.y)),
+        ).length,
+      );
+      expect(map.objectives.map((o) => [o.id, o.type])).toEqual([['puertas', 'destroy']]);
+      expect(map.objectives[0]).toMatchObject({ player: 2, kind: 'teletransportador' });
+      expect(map.defeat).toEqual([
+        { type: 'lose', kind: 'gominolo' },
+        { type: 'lose', kind: 'trofollo' },
+        { type: 'timeLimit', minutes: 15 },
+      ]);
+    });
+
+    it('Perla guarda la puerta del norte y Yeti la del este, y hablan cuando llegas', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const perla = unit(world, 2, 'perla')!;
+      const yeti = unit(world, 2, 'yeti')!;
+      expect(inRegion(region('puerta-norte'), perla.x, perla.y)).toBe(true);
+      expect(inRegion(region('puerta-este'), yeti.x, yeti.y)).toBe(true);
+      run(world, 3);
+      for (const [g, who] of [
+        ['norte', 'perla'],
+        ['este', 'yeti'],
+      ] as const) {
+        const { x, y } = centre(`puerta-${g}`);
+        Object.assign(unit(world, 1, 'jinete')!, {
+          x: x - 5,
+          y: y + 4,
+          target: null,
+          path: [],
+          task: null,
+        });
+        run(world, 2);
+        expect(said(world), g).toContain(who);
+      }
+    });
+
+    it('del campamento se llega a pie a las tres puertas; a la del norte, por el desfiladero o rodeando la cresta', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land', 1);
+      const zone = (x: number, y: number) =>
+        [0, 1, -1, 2, -2].map((d) => zoneAt(grid, x, y + d)).find((z) => z > 0);
+      const home = zone(centre('campamento').x, centre('campamento').y);
+      expect(home).toBeGreaterThan(0);
+      for (const id of GATES.flatMap((g) => [`puerta-${g}`, `salida-${g}`])) {
+        const { x, y } = centre(id);
+        expect(zone(x, y), id).toBe(home);
+      }
+      // La cresta corta el paso de oeste a este, menos por el desfiladero del centro.
+      const ridgeRow = (x: number) =>
+        [26, 27, 28, 29, 30, 31, 32, 33, 34, 35].some((y) => zoneAt(grid, x + 0.5, y + 0.5) <= 0);
+      for (const x of [32, 40, 56, 64]) expect(ridgeRow(x), `x = ${x}`).toBe(true);
+      const pass = [26, 27, 28, 29, 30, 31, 32, 33, 34, 35].every(
+        (y) => zoneAt(grid, 48.5, y + 0.5) === home,
+      );
+      expect(pass).toBe(true);
+    });
+
+    it('mientras una puerta siga en pie, saca una oleada cada minuto y medio hacia el campamento, cada vez más grande', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      expect(played(world)).toEqual(['puertas']);
+      expect(said(world)).toEqual(['objetivos']);
+      clearGuards(world);
+      const home = centre('campamento');
+      const away = (u: { x: number; y: number }) => Math.hypot(u.x - home.x, u.y - home.y);
+      const sizes: number[] = [];
+      for (const k of [1, 2, 3, 4, 5]) {
+        const since = world.nextId;
+        reach(world, 90 * k);
+        const wave = fresh(world, 2, since);
+        for (const g of GATES) {
+          const out = wave.filter((u) => inRegion(region(`salida-${g}`), u.x, u.y));
+          expect(out.length, `${g}, oleada ${k}`).toBeGreaterThan(0);
+        }
+        sizes.push(wave.length);
+        const before = wave.map(away);
+        run(world, 10);
+        for (const [n, u] of wave.entries()) {
+          expect(away(u), `${k}: ${u.kind}`).toBeLessThan(before[n]!);
+        }
+        clearGuards(world);
+      }
+      expect(sizes[0]).toBe(6);
+      for (let k = 1; k < sizes.length; k++) expect(sizes[k]).toBeGreaterThanOrEqual(sizes[k - 1]!);
+    });
+
+    it('sin su teletransportador, de una puerta ya no sale nadie', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      breakGate(world, 'oeste');
+      clearGuards(world);
+      run(world, 2);
+      const since = world.nextId;
+      reach(world, 90);
+      const wave = fresh(world, 2, since);
+      expect(wave.filter((u) => inRegion(region('salida-oeste'), u.x, u.y))).toHaveLength(0);
+      expect(wave.filter((u) => inRegion(region('salida-norte'), u.x, u.y)).length).toBeGreaterThan(
+        0,
+      );
+    });
+
+    it('mientras la atacan, por la puerta llegan dos Sevix cada 20 segundos a defenderla', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      clearGuards(world);
+      const since = world.nextId;
+      reach(world, 20);
+      expect(fresh(world, 2, since)).toHaveLength(0);
+      const { x, y } = centre('puerta-oeste');
+      Object.assign(unit(world, 1, 'jinete')!, {
+        x: x + 3,
+        y: y + 3,
+        target: null,
+        path: [],
+        task: null,
+      });
+      reach(world, 40);
+      const help = fresh(world, 2, since);
+      expect(help.map((u) => u.kind)).toEqual(['sixseven', 'sixseven']);
+      for (const u of help) expect(inRegion(region('puerta-oeste'), u.x, u.y)).toBe(true);
+    });
+
+    it('al caer una puerta, la flota empuja por las que quedan: llegan más a defenderlas', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      clearGuards(world);
+      let since = world.nextId;
+      breakGate(world, 'oeste');
+      run(world, 2);
+      expect(world.script!.variables.rotas).toBe(1);
+      expect(said(world)).toContain('quedan-dos');
+      let push = fresh(world, 2, since);
+      expect(push.filter((u) => inRegion(region('puerta-oeste'), u.x, u.y))).toHaveLength(0);
+      const first = push.filter((u) => inRegion(region('puerta-norte'), u.x, u.y)).length;
+      expect(first).toBeGreaterThan(0);
+      expect(push.filter((u) => inRegion(region('puerta-este'), u.x, u.y))).toHaveLength(first);
+      clearGuards(world);
+      since = world.nextId;
+      breakGate(world, 'norte');
+      run(world, 2);
+      expect(world.script!.variables.rotas).toBe(2);
+      expect(said(world)).toContain('queda-una');
+      push = fresh(world, 2, since);
+      expect(push.every((u) => inRegion(region('puerta-este'), u.x, u.y))).toBe(true);
+      expect(push.length).toBeGreaterThan(first);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('avisa de lo que falta para que llegue la flota', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      for (const minute of [5, 10, 13, 14]) reach(world, minute * 60);
+      expect(world.script!.messages.map((m) => m.text)).toEqual([
+        'Quedan 10 minutos para que llegue la flota sevix.',
+        'Quedan 5 minutos para que llegue la flota sevix.',
+        'Quedan 2 minutos para que llegue la flota sevix.',
+        '¡Queda un minuto para que llegue la flota sevix!',
+      ]);
+    });
+
+    it('se gana al romper las tres; la flota llega tarde y un Sevix huye hacia su colonia', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      for (const g of GATES) breakGate(world, g);
+      run(world, 2);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria' });
+      expect(played(world)).toEqual(['puertas', 'tarde']);
+      const scene = map.cinematics.find((c) => c.id === 'tarde')!;
+      const text = scene.events.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
+      for (const word of ['flota', 'colonia']) expect(text).toContain(word);
+      for (const c of map.cinematics) {
+        const own = c.events.filter((e) => e.type === 'line');
+        for (let k = 1; k < own.length; k++) {
+          const prev = own[k - 1]!;
+          expect(own[k]!.at, c.id).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+        }
+      }
+    });
+
+    it('se pierde si cae Gominolo o Trofollo, o al llegar el minuto 15', () => {
+      for (const kind of ['gominolo', 'trofollo']) {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 1);
+        unit(world, 1, kind)!.damage = 1e9;
+        removeDestroyed(world, rules);
+        run(world, 1);
+        expect(missionResult(world, rules), kind).toMatchObject({
+          outcome: 'derrota',
+          end: 'lose',
+        });
+      }
+      const late = createWorld(mapToWorldOptions(map, 1), rules);
+      late.tick = 15 * 60 * SIM_TICKS_PER_SECOND;
+      expect(missionResult(late, rules)).toMatchObject({ outcome: 'derrota', end: 'timeLimit' });
     });
   });
 });

@@ -1,0 +1,2805 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "Los teletransportadores",
+  "description": "Acto 2, misión 18. La flota sevix llega en 15 minutos por tres puertas: Gominolo y Trofollo tienen que romperlas antes.",
+  "author": "Age of Serrano",
+  "width": 96,
+  "height": 96,
+  "terrain": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaa",
+    "aaaaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaarrrrrrrrrraaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccccaaaaaarrrraaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccaaaaaarrrrrraaaaaaaaaaarrrraaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaacccccccccccccccccccccccccaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaacccccccccccccccccccccaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaacccccccccccccccccccaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaacccccccccccccaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaarattarraaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrrrrrattarrrrrrrrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrrrrrrrattarrrrrrrrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrrrrrrrattarrrrrrrrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrrrrrrrattarrrrrrrrrrraaaaaarrrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaarrrrrraaattaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaarrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaarrrrtttttrrrraaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaarrrtttttttttrrraaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaraaaaaraaaaaaaaaa",
+    "aaaaaarrrtttttttttttrrraaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaarrrraaaaaaaa",
+    "aaaaarrrtttttttttttttrrraaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrcccccrrrraaaaaaa",
+    "aaaaarrtttttttttttttttrraaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaarrrcccccccccrrraaaaaa",
+    "aaaaarrtttttttttttttttrraaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaarrrcccccccccccrrraaaaa",
+    "aaaaarrtttttttttttttttrraaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaarrrraaaaaaaaarrrcccccccccccccrrraaaa",
+    "aaaaarrtttttttttttttttrraaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaarrrrrraaaaaaaarrcccccccccccccccrraaaa",
+    "aaaaarrtttttttttttttttrraaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaarrrrrraaaaaaaaarcccccccccccccccrraaaa",
+    "aaaaarrrtttttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaarrrraaaaaaaaaaacccccccccccccccrraaaa",
+    "aaaaaarrrttttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaatacccccccccccccccrraaaa",
+    "aaaaaaarrrtttttttttattaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaattacccccccccccccccrraaaa",
+    "aaaaaaaarrrrtttttrraattaaaaaaaaaaarrrraaaaaaaaattaaaaaaaaaaaaaaaaaaaaaattaarcccccccccccccrrraaaa",
+    "aaaaaaaaarrrrrrrrrraaattaaaaaaaaarrrrrraaaaaaaattaaaaaaaaaaaaaaaaaaaaattaarrrcccccccccccrrraaaaa",
+    "aaaaaaaaaaarrrrrrraaaaattaaaaaaaarrrrrraaaaaaaattaaaaaaaaaaaaaaaaaaatttaaaarrrcccccccccrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaarrrraaaaaaaaattaaaaaaaaaaaaaaaaaatttaaaaaarrrrcccccrrrraaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaattaaaaaaaarrrrrrrrrrraaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaattaaaaaaaaaaarrrrrrraaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaataaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaattaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaattaaaaaaaaaaaaaataaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaattaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaattaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaarrrraaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaaattaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaa",
+    "aaaaarrrrrraaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaattaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaa",
+    "aaaaarrrrrraaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaaattaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaaattaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaaattaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaaattaaaaaaaaataaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaaattaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaattaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaaattaaaaaaataaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaa",
+    "aaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaaattaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaa",
+    "aaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaaattaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaa",
+    "aaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaaattaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattaaattaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattttttttattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattttttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaarraaaaaaaaaaattttttttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaattttttttttttttttttaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaattttttttttttttttttaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaattttttttttttttttttttaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaattttttttttttttttttttaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaattttttttttttttttttttaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaattttttttttttttttttttaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaarraaaaaaaaaattttttttttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattttttttttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattttttttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattttttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaattttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "heights": [
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111112222221111111111111111111111111111111111111111111111111122222211111111111111111111111",
+    "1111111111222222222111111111111111111111111111111111111111111111112222222222111111111111111111111",
+    "1111111112333322222221111111111111111111111111111111111111111111122222222222211111111111111111111",
+    "1111111123333333222222111111111111111111111111111111111111111111222222222222221111112222111111111",
+    "1111111233333333322222211111111111111111111111111111111111111112222222222222222111223333221111111",
+    "1111112333333333322222211111111111111111111111111111111111111112222222222222222211233333321111111",
+    "1111122333333333322222221111111111111111111111111111111111111122222222222222222212333333332111111",
+    "1111122333333333322222221111111111111111111111111111111111111222222222222222222223333333332111111",
+    "1111222233333333222222222111111111111111111111111111111111111222222222222222222223333333332111111",
+    "1111222222333322222222222111111111111111111111111111111111111222222222222222222223333333332111111",
+    "1111222222222222222222222211111111111111111111111111111111112222222222222222222222333333321111111",
+    "1112222222222222222222222211111111111111111111111111111111112222222233332222222222323333221111111",
+    "1112222222222222222222222211111111111111111111111111111111112222222333333222222222212222111111111",
+    "1112222222222222222222223322111111111111111111111111111111112222222333333222222222211111111111111",
+    "1112222222222222222222233333211111111111111111111111111111112222222333333222222222211111111111111",
+    "1112222222222222222222233333211111111111111111111111111111112222222333333222222222111111111111111",
+    "1111222222222222222222233333211111111111111111111111111111112222222233332222222222111111111111111",
+    "1111222222222222222222233333211111111111111111111111111111112222222222222222222222111111111111111",
+    "1111222222222222222222223222111111111111111111111111111111111222222222222222222222111111111111111",
+    "1111122222222222222222222111111111111111111111111111111111111222222222222222222221111111111111111",
+    "1111122222222222222222221111111111111111111111111111111111111122222222222222222221111111111111111",
+    "1111112222222222222222221111111111111111111111111111111111111122222222222222222211111111111111111",
+    "1111112222222222222222211111111111111111111111111111111111111112222222222222222211111111111111111",
+    "1111111222222222222222111111111111111111111111111111111111111111222222222222222111111111111111111",
+    "1111111122222222222221111111111111111111111111111111111111112222332222222222221111111111111111111",
+    "1111111112222222222211111111111222222111111112111122111111223333443333222222211111111111111111111",
+    "1111111111122222222111111112222333333222222222111123222222334444444444332221111111111111111111111",
+    "1111111111111222111111111223333444444333333332111123333333444333333444432111111111111111111111111",
+    "1111111111111111111111111234443333333344444432111123444444433222222333321111111111111111111111111",
+    "1111111111111111111111111233332222222233333322111122333333322111111222221111111111111111111111111",
+    "1111111111111111111111111222221111111122222211111111222222211111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111122222221111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111112232333332211111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111123221233333321111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111232122333333332111111111111111111111111111111111111111111111111111111111211111211111111111",
+    "1111112333233333333333211111111111111111111111111111111111111111111111111111122221112222111111111",
+    "1111123233333333333333321111111111111111111111111111111111111111111111111111232111111112211111111",
+    "1111122123333333333333321111111111111111111111111111111111111111111111111112321000000001221111111",
+    "1111122123333333333333321111111111111111111111111111111111111111111111111123210000000000122111111",
+    "1111123233333333333333321111111111111111111111111111111111112222111111111232100000000000012211111",
+    "1111123233333333333333321111111111111111111111111111111111123333211111111221000000000000001211111",
+    "1111122123333333333333221111111111111111111111111111111111123333211111111121000000000000001211111",
+    "1111123233333333333332111111111111111111111111111111111111112222111111111111000000000000001211111",
+    "1111112333333333333332111111111111111111111111111111111111111111111111111111000000000000001211111",
+    "1111111233333333333221111111111111111111111111111111111111111111111111111111000000000000001211111",
+    "1111111123333333332111111111111111222211111111111111111111111111111111111111000000000000001211111",
+    "1111111112233333332111111111111112333321111111111111111111111111111111111122100000000000012111111",
+    "1111111111122222221111111111111112333321111111111111111111111111111111111112210000000000121111111",
+    "1111111111111111111111111111111111222211111111111111111111111111111111111111221000000001211111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111122111111112111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111222222211111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111112222111111111111111111111111111111111111111111111111111111111111111111111111111122221111111",
+    "1111123333211111111111111111111111111111111111111111111111111111111111111111111111111233332111111",
+    "1111123333211111111111111111111111111111111111111111111111111111111111111111111111111233332111111",
+    "1111233333321111111111111111111111111111111111111111111111111111111111111111111111112333333211111",
+    "1111233333321111111111111111111111111111111111111111111111111111111111111111111111112333333211111",
+    "1111233333321111111111111111111111111111111111111111111111111111111111111111111111112333333211111",
+    "1111233333321111111111111111111111111111111111111111111111111111111111111111111111112333333211111",
+    "1111233333321111111111111111111111111111111111111111111111111111111111111111111111112333333211111",
+    "1111233333321111111111111111111111111111111111111111111111111111111111111111111111112333333211111",
+    "1111123333212222211111111111111111111111111111111111111111111111111122222211111111111233332111111",
+    "1111123333322222222111111111111111111111111111111111111111111111111222222222111111111233332111111",
+    "1111112233222222222221111111111111111111111111111111111111111111122222222222211111111122221111111",
+    "1111111122222222222222111111111111111111111111111111111111111111222222222222221111111111111111111",
+    "1111111222222222222222111111111111111111111111111111111111111112222222222222222111111111111111111",
+    "1111112222222222222222211111111111111111111111111111111111111112222222222222222211111111111111111",
+    "1111122222222222222222221111111111111111111111111111111111111122222222222222222211111111111111111",
+    "1111122222222222222222221112211111111111111111111111111111111222222222222222222221111111111111111",
+    "1111222222222222222222222123321111111111111111111111111111111222222233332222222221111111111111111",
+    "1111222222222222222222222233332111111111111111111111111111111222222333333222222222111111111111111",
+    "1111222222222222222222222333332111111111111111111111111111112222223333333322222222111111111111111",
+    "1112222222222222222222222333332111111111111111111111111111112222223333333322222222111111111111111",
+    "1112222222222222222222222333332111111111111111111111111111112222222333333222222222211111111111111",
+    "1112222222222222222222222223321111111111111111111111111111112222222233332222222222211111111111111",
+    "1112222222222222222222222212211111111111111111111111111111112222222222222222222222211111111111111",
+    "1112222222222222222222222211111111111111111111111111111111112222222222222222222222111111111111111",
+    "1111222222222222222222222211111111111111111111111111111111112222222222222222222222111111111111111",
+    "1111222222222222222222222211111111111111111111111111111111112222222222222222222222111111111111111",
+    "1111222222222222222222222111111111111111111111111111111111111222222222222222222222111111111111111",
+    "1111222222222222222222222111111111111111111111111111111111111222222222222222222221111111111111111",
+    "1111122222222222222222221111111111111111111111111111111111111122222222222222222221111111111111111",
+    "1111112222222222222222221111111111111111111111111111111111111122222222222222222211111111111111111",
+    "1111112222222222222222211111111111111111111111111111111111111112222222222222222211111111111111111",
+    "1111111222222222222222111111111111111111111111111111111111111111222222222222222111111111111111111"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "resources": {
+        "comida": 500,
+        "madera": 400,
+        "oro": 400
+      },
+      "ai": null,
+      "age": "nueva-era"
+    },
+    {
+      "id": 2,
+      "name": "Los Sevix",
+      "team": "morado",
+      "race": "sevix",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "nueva-era"
+    }
+  ],
+  "units": [
+    { "owner": 1, "kind": "gominolo", "x": 49.5, "y": 78.5 },
+    { "owner": 1, "kind": "trofollo", "x": 50.5, "y": 78.5 },
+    { "owner": 1, "kind": "aldeano", "x": 39.5, "y": 79.5 },
+    { "owner": 1, "kind": "aldeano", "x": 39.5, "y": 80.5 },
+    { "owner": 1, "kind": "aldeano", "x": 39.5, "y": 81.5 },
+    { "owner": 1, "kind": "aldeano", "x": 57.5, "y": 86.5 },
+    { "owner": 1, "kind": "aldeano", "x": 57.5, "y": 87.5 },
+    { "owner": 1, "kind": "aldeano", "x": 57.5, "y": 88.5 },
+    { "owner": 1, "kind": "aldeano", "x": 38.5, "y": 90.5 },
+    { "owner": 1, "kind": "aldeano", "x": 40.5, "y": 90.5 },
+    { "owner": 1, "kind": "soldado", "x": 44.5, "y": 76.5 },
+    { "owner": 1, "kind": "soldado", "x": 45.5, "y": 76.5 },
+    { "owner": 1, "kind": "soldado", "x": 46.5, "y": 76.5 },
+    { "owner": 1, "kind": "soldado", "x": 47.5, "y": 76.5 },
+    { "owner": 1, "kind": "soldado", "x": 48.5, "y": 76.5 },
+    { "owner": 1, "kind": "soldado", "x": 49.5, "y": 76.5 },
+    { "owner": 1, "kind": "soldado", "x": 50.5, "y": 76.5 },
+    { "owner": 1, "kind": "lancero", "x": 44.5, "y": 77.5 },
+    { "owner": 1, "kind": "lancero", "x": 45.5, "y": 77.5 },
+    { "owner": 1, "kind": "lancero", "x": 46.5, "y": 77.5 },
+    { "owner": 1, "kind": "lancero", "x": 47.5, "y": 77.5 },
+    { "owner": 1, "kind": "arquero", "x": 44.5, "y": 75.5 },
+    { "owner": 1, "kind": "arquero", "x": 45.5, "y": 75.5 },
+    { "owner": 1, "kind": "arquero", "x": 46.5, "y": 75.5 },
+    { "owner": 1, "kind": "arquero", "x": 47.5, "y": 75.5 },
+    { "owner": 1, "kind": "arquero", "x": 48.5, "y": 75.5 },
+    { "owner": 1, "kind": "arquero", "x": 49.5, "y": 75.5 },
+    { "owner": 1, "kind": "jinete", "x": 53.5, "y": 76.5 },
+    { "owner": 1, "kind": "jinete", "x": 54.5, "y": 76.5 },
+    { "owner": 1, "kind": "jinete", "x": 55.5, "y": 76.5 },
+    { "owner": 1, "kind": "jinete", "x": 56.5, "y": 76.5 },
+    { "owner": 2, "kind": "sixseven", "x": 18.000031777210964, "y": 45.97978970077287 },
+    { "owner": 2, "kind": "sixseven", "x": 15.928526871887765, "y": 48.021265536180785 },
+    { "owner": 2, "kind": "sixseven", "x": 13.020210299227129, "y": 48.000031777210964 },
+    { "owner": 2, "kind": "sixseven", "x": 10.978734463819215, "y": 45.92852687188777 },
+    { "owner": 2, "kind": "sixseven", "x": 10.999968222789036, "y": 43.02021029922713 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 13.071473128112235, "y": 40.978734463819215 },
+    { "owner": 2, "kind": "orbital", "x": 15.979789700772873, "y": 40.999968222789036 },
+    { "owner": 2, "kind": "orbital", "x": 18.021265536180785, "y": 43.07147312811223 },
+    { "owner": 2, "kind": "perla", "x": 52.184243976011544, "y": 15.057673369234601 },
+    { "owner": 2, "kind": "sixseven", "x": 50.91181219234848, "y": 16.691106696561434 },
+    { "owner": 2, "kind": "sixseven", "x": 48.99313727945011, "y": 17.46948556158308 },
+    { "owner": 2, "kind": "sixseven", "x": 46.9423266307654, "y": 17.18424397601154 },
+    { "owner": 2, "kind": "sixseven", "x": 45.308893303438566, "y": 15.91181219234848 },
+    { "owner": 2, "kind": "sixseven", "x": 44.530514438416915, "y": 13.993137279450107 },
+    { "owner": 2, "kind": "sixseven", "x": 44.815756023988456, "y": 11.942326630765399 },
+    { "owner": 2, "kind": "orbital", "x": 46.08818780765152, "y": 10.308893303438566 },
+    { "owner": 2, "kind": "orbital", "x": 48.00686272054989, "y": 9.530514438416919 },
+    { "owner": 2, "kind": "ocno", "x": 50.0576733692346, "y": 9.81575602398846 },
+    { "owner": 2, "kind": "ocno", "x": 51.691106696561434, "y": 11.088187807651522 },
+    { "owner": 2, "kind": "ocno", "x": 52.46948556158308, "y": 13.006862720549892 },
+    { "owner": 2, "kind": "yeti", "x": 86.00003177721096, "y": 48.97978970077287 },
+    { "owner": 2, "kind": "sixseven", "x": 84.46178662600744, "y": 50.75444207722589 },
+    { "owner": 2, "kind": "sixseven", "x": 82.17420566234404, "y": 51.28600819459643 },
+    { "owner": 2, "kind": "sixseven", "x": 80.01106706232297, "y": 50.37144786331676 },
+    { "owner": 2, "kind": "sixseven", "x": 78.79861624877539, "y": 48.360092045173346 },
+    { "owner": 2, "kind": "sixseven", "x": 78.99996822278904, "y": 46.02021029922713 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 80.53821337399256, "y": 44.24555792277411 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 82.82579433765596, "y": 43.71399180540357 },
+    { "owner": 2, "kind": "orbital", "x": 84.98893293767703, "y": 44.62855213668324 },
+    { "owner": 2, "kind": "orbital", "x": 86.20138375122461, "y": 46.639907954826654 }
+  ],
+  "buildings": [
+    { "owner": 1, "kind": "centro-urbano", "x": 46, "y": 83 },
+    { "owner": 1, "kind": "casa", "x": 41, "y": 80 },
+    { "owner": 1, "kind": "casa", "x": 41, "y": 84 },
+    { "owner": 1, "kind": "casa", "x": 52, "y": 80 },
+    { "owner": 1, "kind": "casa", "x": 55, "y": 83 },
+    { "owner": 1, "kind": "cuartel", "x": 51, "y": 87 },
+    { "owner": 1, "kind": "almacen", "x": 42, "y": 89 },
+    { "owner": 2, "kind": "teletransportador", "x": 13, "y": 43 },
+    { "owner": 2, "kind": "teletransportador", "x": 47, "y": 12 },
+    { "owner": 2, "kind": "teletransportador", "x": 81, "y": 46 }
+  ],
+  "nodes": [
+    { "kind": "mina-oro", "x": 36, "y": 80, "amount": 2500 },
+    { "kind": "arbusto-bayas", "x": 58, "y": 88 },
+    { "kind": "arbusto-bayas", "x": 59, "y": 89 },
+    { "kind": "arbusto-bayas", "x": 60, "y": 88 },
+    { "kind": "arbusto-bayas", "x": 59, "y": 87 },
+    { "kind": "arbusto-bayas", "x": 61, "y": 89 },
+    { "kind": "arbol-seco", "x": 35, "y": 90 },
+    { "kind": "arbol-seco", "x": 37, "y": 90 },
+    { "kind": "arbol-seco", "x": 39, "y": 90 },
+    { "kind": "arbol-seco", "x": 32, "y": 91 },
+    { "kind": "arbol-seco", "x": 33, "y": 91 },
+    { "kind": "arbol-seco", "x": 34, "y": 91 },
+    { "kind": "arbol-seco", "x": 35, "y": 91 },
+    { "kind": "arbol-seco", "x": 36, "y": 91 },
+    { "kind": "arbol-seco", "x": 37, "y": 91 },
+    { "kind": "arbol-seco", "x": 39, "y": 91 },
+    { "kind": "arbol-seco", "x": 33, "y": 92 },
+    { "kind": "arbol-seco", "x": 34, "y": 92 },
+    { "kind": "arbol-seco", "x": 36, "y": 92 },
+    { "kind": "arbol-seco", "x": 38, "y": 92 },
+    { "kind": "arbol-seco", "x": 40, "y": 92 },
+    { "kind": "arbol-seco", "x": 41, "y": 92 },
+    { "kind": "arbol-seco", "x": 33, "y": 93 },
+    { "kind": "arbol-seco", "x": 34, "y": 93 },
+    { "kind": "arbol-seco", "x": 35, "y": 93 },
+    { "kind": "arbol-seco", "x": 37, "y": 93 },
+    { "kind": "arbol-seco", "x": 34, "y": 94 },
+    { "kind": "arbol-seco", "x": 36, "y": 94 },
+    { "kind": "arbol-seco", "x": 37, "y": 94 },
+    { "kind": "arbol-seco", "x": 38, "y": 94 },
+    { "kind": "arbol-seco", "x": 63, "y": 77 },
+    { "kind": "arbol-seco", "x": 62, "y": 78 },
+    { "kind": "arbol-seco", "x": 65, "y": 78 },
+    { "kind": "arbol-seco", "x": 66, "y": 78 },
+    { "kind": "arbol-seco", "x": 62, "y": 79 },
+    { "kind": "arbol-seco", "x": 63, "y": 79 },
+    { "kind": "arbol-seco", "x": 65, "y": 79 },
+    { "kind": "arbol-seco", "x": 66, "y": 79 },
+    { "kind": "arbol-seco", "x": 62, "y": 80 },
+    { "kind": "arbol-seco", "x": 63, "y": 80 },
+    { "kind": "arbol-seco", "x": 65, "y": 80 },
+    { "kind": "arbol-seco", "x": 63, "y": 81 },
+    { "kind": "arbol-seco", "x": 65, "y": 82 },
+    { "kind": "arbol-seco", "x": 66, "y": 82 },
+    { "kind": "arbol-seco", "x": 63, "y": 83 },
+    { "kind": "cristales", "x": 55, "y": 9 },
+    { "kind": "cristales", "x": 42, "y": 17 },
+    { "kind": "cristales", "x": 55, "y": 17 },
+    { "kind": "cristales", "x": 42, "y": 14 },
+    { "kind": "cristales", "x": 50, "y": 8 },
+    { "kind": "cristales", "x": 52, "y": 20 },
+    { "kind": "cristales", "x": 35, "y": 14 },
+    { "kind": "cristales", "x": 54, "y": 19 },
+    { "kind": "cristales", "x": 48, "y": 6 },
+    { "kind": "cristales", "x": 51, "y": 7 },
+    { "kind": "cristales", "x": 39, "y": 9 },
+    { "kind": "cristales", "x": 39, "y": 14 },
+    { "kind": "cristales", "x": 49, "y": 7 },
+    { "kind": "cristales", "x": 52, "y": 18 },
+    { "kind": "cristales", "x": 42, "y": 11 },
+    { "kind": "cristales", "x": 41, "y": 15 },
+    { "kind": "cristales", "x": 53, "y": 6 },
+    { "kind": "cristales", "x": 88, "y": 49 },
+    { "kind": "cristales", "x": 85, "y": 52 },
+    { "kind": "cristales", "x": 81, "y": 52 },
+    { "kind": "cristales", "x": 78, "y": 50 },
+    { "kind": "cristales", "x": 77, "y": 46 },
+    { "kind": "cristales", "x": 80, "y": 43 },
+    { "kind": "cristales", "x": 84, "y": 43 },
+    { "kind": "cristales", "x": 87, "y": 45 },
+    { "kind": "cristales", "x": 83, "y": 95 },
+    { "kind": "cristales", "x": 78, "y": 55 },
+    { "kind": "cristales", "x": 55, "y": 57 },
+    { "kind": "cristales", "x": 20, "y": 76 },
+    { "kind": "cristales", "x": 32, "y": 3 },
+    { "kind": "cristales", "x": 43, "y": 48 },
+    { "kind": "cristales", "x": 83, "y": 34 },
+    { "kind": "cristales", "x": 5, "y": 16 },
+    { "kind": "cristales", "x": 91, "y": 93 },
+    { "kind": "cristales", "x": 32, "y": 6 },
+    { "kind": "cristales", "x": 43, "y": 26 },
+    { "kind": "cristales", "x": 5, "y": 57 },
+    { "kind": "cristales", "x": 18, "y": 2 },
+    { "kind": "cristales", "x": 14, "y": 71 },
+    { "kind": "cristales", "x": 93, "y": 3 },
+    { "kind": "cristales", "x": 91, "y": 29 },
+    { "kind": "cristales", "x": 46, "y": 4 },
+    { "kind": "cristales", "x": 64, "y": 47 },
+    { "kind": "cristales", "x": 95, "y": 53 },
+    { "kind": "cristales", "x": 94, "y": 30 },
+    { "kind": "cristales", "x": 74, "y": 88 },
+    { "kind": "cristales", "x": 86, "y": 93 },
+    { "kind": "cristales", "x": 40, "y": 6 },
+    { "kind": "cristales", "x": 34, "y": 18 },
+    { "kind": "cristales", "x": 24, "y": 90 },
+    { "kind": "cristales", "x": 75, "y": 61 },
+    { "kind": "cristales", "x": 73, "y": 78 },
+    { "kind": "cristales", "x": 16, "y": 22 },
+    { "kind": "cristales", "x": 95, "y": 23 }
+  ],
+  "regions": [
+    {
+      "id": "campamento",
+      "name": "El campamento",
+      "x": 36,
+      "y": 74,
+      "width": 27,
+      "height": 22
+    },
+    {
+      "id": "puerta-oeste",
+      "name": "La puerta de la meseta",
+      "x": 8,
+      "y": 39,
+      "width": 14,
+      "height": 12
+    },
+    {
+      "id": "puerta-norte",
+      "name": "La puerta de la arena de cristal",
+      "x": 42,
+      "y": 8,
+      "width": 14,
+      "height": 12
+    },
+    {
+      "id": "puerta-este",
+      "name": "La puerta de la hondonada",
+      "x": 76,
+      "y": 42,
+      "width": 14,
+      "height": 12
+    },
+    {
+      "id": "salida-oeste",
+      "name": "Salida de la meseta",
+      "x": 16,
+      "y": 46,
+      "width": 5,
+      "height": 5
+    },
+    {
+      "id": "salida-norte",
+      "name": "Salida de la arena de cristal",
+      "x": 46,
+      "y": 18,
+      "width": 5,
+      "height": 5
+    },
+    {
+      "id": "salida-este",
+      "name": "Salida de la hondonada",
+      "x": 74,
+      "y": 47,
+      "width": 5,
+      "height": 5
+    }
+  ],
+  "objectives": [
+    {
+      "id": "puertas",
+      "text": "Destruye los tres teletransportadores sevix antes del minuto 15, cuando llega su flota",
+      "type": "destroy",
+      "player": 2,
+      "kind": "teletransportador"
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "gominolo"
+    },
+    {
+      "type": "lose",
+      "kind": "trofollo"
+    },
+    {
+      "type": "timeLimit",
+      "minutes": 15
+    }
+  ],
+  "variables": {
+    "rotas": 0
+  },
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "puertas"
+        }
+      ]
+    },
+    {
+      "id": "objetivos",
+      "name": "Las tres puertas",
+      "event": {
+        "type": "time",
+        "seconds": 2,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "oleada-oeste-1",
+      "name": "Oleada 1 de la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 90,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-oeste-2",
+      "name": "Oleada 2 de la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 180,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-oeste-3",
+      "name": "Oleada 3 de la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 270,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-oeste-4",
+      "name": "Oleada 4 de la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 360,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-oeste-5",
+      "name": "Oleada 5 de la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 450,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-oeste-6",
+      "name": "Oleada 6 de la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 540,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-oeste-7",
+      "name": "Oleada 7 de la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 630,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-oeste-8",
+      "name": "Oleada 8 de la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 720,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-oeste-9",
+      "name": "Oleada 9 de la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 810,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-oeste",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-norte-1",
+      "name": "Oleada 1 de la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 90,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-norte",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-norte-2",
+      "name": "Oleada 2 de la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 180,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-norte",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-norte-3",
+      "name": "Oleada 3 de la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 270,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-norte",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-norte-4",
+      "name": "Oleada 4 de la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 360,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-norte",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-norte-5",
+      "name": "Oleada 5 de la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 450,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-norte",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-norte-6",
+      "name": "Oleada 6 de la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 540,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-norte",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-norte-7",
+      "name": "Oleada 7 de la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 630,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-norte",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-norte-8",
+      "name": "Oleada 8 de la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 720,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-norte",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-norte-9",
+      "name": "Oleada 9 de la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 810,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-norte",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-este-1",
+      "name": "Oleada 1 de la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 90,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-este-2",
+      "name": "Oleada 2 de la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 180,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-este-3",
+      "name": "Oleada 3 de la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 270,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-este-4",
+      "name": "Oleada 4 de la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 360,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-este-5",
+      "name": "Oleada 5 de la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 450,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-este-6",
+      "name": "Oleada 6 de la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 540,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-este-7",
+      "name": "Oleada 7 de la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 630,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-este-8",
+      "name": "Oleada 8 de la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 720,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-este-9",
+      "name": "Oleada 9 de la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 810,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "defienden-oeste",
+      "name": "Llegan por la puerta de la meseta a defenderla",
+      "event": {
+        "type": "time",
+        "seconds": 20,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "puerta-oeste",
+          "to": "puerta-oeste",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "defienden-norte",
+      "name": "Llegan por la puerta de la arena de cristal a defenderla",
+      "event": {
+        "type": "time",
+        "seconds": 20,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "puerta-norte",
+          "to": "puerta-norte",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "defienden-este",
+      "name": "Llegan por la puerta de la hondonada a defenderla",
+      "event": {
+        "type": "time",
+        "seconds": 20,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "puerta-este",
+          "to": "puerta-este",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "cae-oeste",
+      "name": "Cae la puerta de la meseta",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "rotas",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "cae-norte",
+      "name": "Cae la puerta de la arena de cristal",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "rotas",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "cae-este",
+      "name": "Cae la puerta de la hondonada",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "rotas",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "quedan-dos",
+      "name": "Quedan dos",
+      "event": {
+        "type": "variable",
+        "name": "rotas",
+        "op": "=",
+        "value": 1
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "quedan-dos"
+        }
+      ]
+    },
+    {
+      "id": "queda-una",
+      "name": "Queda una",
+      "event": {
+        "type": "variable",
+        "name": "rotas",
+        "op": "=",
+        "value": 2
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "queda-una"
+        }
+      ]
+    },
+    {
+      "id": "empuja-1-oeste",
+      "name": "La flota empuja por la puerta de la meseta (quedan dos)",
+      "event": {
+        "type": "variable",
+        "name": "rotas",
+        "op": "=",
+        "value": 1
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-oeste"
+        }
+      ]
+    },
+    {
+      "id": "empuja-1-norte",
+      "name": "La flota empuja por la puerta de la arena de cristal (quedan dos)",
+      "event": {
+        "type": "variable",
+        "name": "rotas",
+        "op": "=",
+        "value": 1
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-norte"
+        }
+      ]
+    },
+    {
+      "id": "empuja-1-este",
+      "name": "La flota empuja por la puerta de la hondonada (quedan dos)",
+      "event": {
+        "type": "variable",
+        "name": "rotas",
+        "op": "=",
+        "value": 1
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-este"
+        }
+      ]
+    },
+    {
+      "id": "empuja-2-oeste",
+      "name": "La flota empuja por la puerta de la meseta (queda una)",
+      "event": {
+        "type": "variable",
+        "name": "rotas",
+        "op": "=",
+        "value": 2
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "puerta-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "puerta-oeste"
+        }
+      ]
+    },
+    {
+      "id": "empuja-2-norte",
+      "name": "La flota empuja por la puerta de la arena de cristal (queda una)",
+      "event": {
+        "type": "variable",
+        "name": "rotas",
+        "op": "=",
+        "value": 2
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "puerta-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "puerta-norte"
+        }
+      ]
+    },
+    {
+      "id": "empuja-2-este",
+      "name": "La flota empuja por la puerta de la hondonada (queda una)",
+      "event": {
+        "type": "variable",
+        "name": "rotas",
+        "op": "=",
+        "value": 2
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "puerta-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "puerta-este"
+        }
+      ]
+    },
+    {
+      "id": "perla",
+      "name": "Perla",
+      "event": {
+        "type": "enterRegion",
+        "region": "puerta-norte",
+        "player": 1,
+        "kind": null
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "perla",
+          "region": "puerta-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "perla"
+        }
+      ]
+    },
+    {
+      "id": "yeti",
+      "name": "Yeti",
+      "event": {
+        "type": "enterRegion",
+        "region": "puerta-este",
+        "player": 1,
+        "kind": null
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "yeti",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "yeti"
+        }
+      ]
+    },
+    {
+      "id": "quedan-10",
+      "name": "Quedan 10 minutos",
+      "event": {
+        "type": "time",
+        "seconds": 300,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Quedan 10 minutos para que llegue la flota sevix."
+        }
+      ]
+    },
+    {
+      "id": "quedan-5",
+      "name": "Quedan 5 minutos",
+      "event": {
+        "type": "time",
+        "seconds": 600,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Quedan 5 minutos para que llegue la flota sevix."
+        }
+      ]
+    },
+    {
+      "id": "quedan-2",
+      "name": "Quedan 2 minutos",
+      "event": {
+        "type": "time",
+        "seconds": 780,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Quedan 2 minutos para que llegue la flota sevix."
+        }
+      ]
+    },
+    {
+      "id": "quedan-1",
+      "name": "Quedan 1 minutos",
+      "event": {
+        "type": "time",
+        "seconds": 840,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "¡Queda un minuto para que llegue la flota sevix!"
+        }
+      ]
+    },
+    {
+      "id": "tarde",
+      "name": "La flota llega tarde",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "tarde"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "gominolo",
+      "name": "Gominolo",
+      "portrait": {
+        "unit": "gominolo",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "trofollo",
+      "name": "Trofollo",
+      "portrait": {
+        "unit": "trofollo",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "yeti",
+      "name": "Yeti",
+      "portrait": {
+        "unit": "yeti",
+        "team": "morado"
+      }
+    },
+    {
+      "id": "perla",
+      "name": "Perla",
+      "portrait": {
+        "unit": "perla",
+        "team": "morado"
+      }
+    },
+    {
+      "id": "sevix",
+      "name": "Sixseven",
+      "portrait": {
+        "unit": "sixseven",
+        "team": "morado"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "objetivos",
+      "name": "Las tres puertas",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "Las flechas no les hacen nada: hay que llegar hasta las puertas y romperlas a golpes.",
+          "audio": "los-teletransportadores-objetivos-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Y mientras sigan abiertas, por ellas saldrán más Sevix hacia el campamento. Que el cuartel no pare.",
+          "audio": "los-teletransportadores-objetivos-02"
+        },
+        {
+          "character": "trofollo",
+          "text": "A la del norte se llega por el desfiladero, en medio de la cresta, o rodeándola por un lado.",
+          "audio": "los-teletransportadores-objetivos-03"
+        }
+      ]
+    },
+    {
+      "id": "quedan-dos",
+      "name": "Quedan dos",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "¡Una menos! Quedan dos.",
+          "audio": "los-teletransportadores-quedan-dos-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Mira las otras: ahora la flota empuja por ellas, y llegan más a defenderlas.",
+          "audio": "los-teletransportadores-quedan-dos-02"
+        }
+      ]
+    },
+    {
+      "id": "queda-una",
+      "name": "Queda una",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "¡Solo queda una!",
+          "audio": "los-teletransportadores-queda-una-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Toda la flota empuja por esa. ¡Todos a por ella!",
+          "audio": "los-teletransportadores-queda-una-02"
+        }
+      ]
+    },
+    {
+      "id": "perla",
+      "name": "Perla",
+      "lines": [
+        {
+          "character": "perla",
+          "text": "¿Otra vez vosotros? Llegáis tarde: la flota ya está cruzando.",
+          "audio": "los-teletransportadores-perla-01"
+        }
+      ]
+    },
+    {
+      "id": "yeti",
+      "name": "Yeti",
+      "lines": [
+        {
+          "character": "yeti",
+          "text": "¡Grraaah! ¡Puerta de Yeti! ¡Fuera!",
+          "audio": "los-teletransportadores-yeti-01"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "puertas",
+      "name": "Las tres puertas",
+      "actors": [
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 49.5,
+          "y": 78.5,
+          "fromMap": true
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 50.5,
+          "y": 78.5,
+          "fromMap": true
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 2,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 50,
+          "y": 78.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "trofollo"
+        },
+        {
+          "type": "line",
+          "at": 0.8,
+          "duration": 4.4,
+          "character": "narrador",
+          "text": "Al amanecer, los exploradores de Gonzard encuentran las tres puertas de los Sevix.",
+          "audio": "los-teletransportadores-puertas-01"
+        },
+        {
+          "type": "camera",
+          "at": 5.2,
+          "duration": 3,
+          "x": 14.5,
+          "y": 44.5,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 5.6,
+          "duration": 3.6,
+          "character": "gominolo",
+          "text": "Una, en la meseta del oeste...",
+          "audio": "los-teletransportadores-puertas-02"
+        },
+        {
+          "type": "camera",
+          "at": 9.2,
+          "duration": 3,
+          "x": 48.5,
+          "y": 13.5,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 9.6,
+          "duration": 4,
+          "character": "trofollo",
+          "text": "...otra en la arena de cristal, detrás de la cresta...",
+          "audio": "los-teletransportadores-puertas-03"
+        },
+        {
+          "type": "camera",
+          "at": 13.6,
+          "duration": 3,
+          "x": 82.5,
+          "y": 47.5,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 14,
+          "duration": 3.6,
+          "character": "gominolo",
+          "text": "...y la tercera en la hondonada del este.",
+          "audio": "los-teletransportadores-puertas-04"
+        },
+        {
+          "type": "camera",
+          "at": 17.6,
+          "duration": 3,
+          "x": 50,
+          "y": 78.5,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 18,
+          "duration": 4.6,
+          "character": "trofollo",
+          "text": "Quince minutos, dijo Perla. Hay que cerrarlas antes de que llegue su flota.",
+          "audio": "los-teletransportadores-puertas-05"
+        },
+        {
+          "type": "fade",
+          "at": 22.8,
+          "duration": 1.2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "tarde",
+      "name": "La flota llega tarde",
+      "actors": [
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 47,
+          "y": 18
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 49.5,
+          "y": 18.5
+        },
+        {
+          "id": "sevix",
+          "kind": "sixseven",
+          "team": "morado",
+          "x": 51.5,
+          "y": 14.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.5,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 48.5,
+          "y": 16,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "trofollo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "sevix"
+        },
+        {
+          "type": "explosion",
+          "at": 0.8,
+          "x": 48.5,
+          "y": 13.5,
+          "size": 2
+        },
+        {
+          "type": "line",
+          "at": 1.4,
+          "duration": 5,
+          "character": "narrador",
+          "text": "Al otro lado, la flota sevix llega a su hora. Pero ya no queda ninguna puerta abierta.",
+          "audio": "los-teletransportadores-tarde-01"
+        },
+        {
+          "type": "line",
+          "at": 6.6,
+          "duration": 3.2,
+          "character": "sevix",
+          "text": "¡Las puertas! ¡Sin puertas no pasa la flota!",
+          "audio": "los-teletransportadores-tarde-02"
+        },
+        {
+          "type": "line",
+          "at": 10,
+          "duration": 2.6,
+          "character": "sevix",
+          "text": "¡A la colonia! ¡A la colonia!",
+          "audio": "los-teletransportadores-tarde-03"
+        },
+        {
+          "type": "move",
+          "at": 10.2,
+          "duration": 3,
+          "actor": "sevix",
+          "x": 62.5,
+          "y": 11.5
+        },
+        {
+          "type": "hide",
+          "at": 13.2,
+          "actor": "sevix"
+        },
+        {
+          "type": "line",
+          "at": 13,
+          "duration": 3,
+          "character": "trofollo",
+          "text": "¿La colonia? ¿Tienen una colonia aquí?",
+          "audio": "los-teletransportadores-tarde-04"
+        },
+        {
+          "type": "line",
+          "at": 16.2,
+          "duration": 4.4,
+          "character": "gominolo",
+          "text": "Pues si de ahí salen, ahí hay que ir. Que padre lo sepa: esto no ha acabado.",
+          "audio": "los-teletransportadores-tarde-05"
+        },
+        {
+          "type": "fade",
+          "at": 21,
+          "duration": 1.5,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}
