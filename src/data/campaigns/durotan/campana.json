@@ -20,6 +20,7 @@
     { "type": "mision", "map": "la-guarida-de-elma" },
     { "type": "mision", "map": "el-rio-de-ledal" },
     { "type": "mision", "map": "el-festin-de-rolca" },
-    { "type": "mision", "map": "las-fauces-del-lobo" }
+    { "type": "mision", "map": "las-fauces-del-lobo" },
+    { "type": "escena", "map": "los-hijos-de-durotan" }
   ]
 }
