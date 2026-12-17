@@ -220,6 +220,29 @@
     "classes": ["edificio"]
   },
   {
+    "id": "herreria",
+    "name": "Herrería",
+    "key": "R",
+    "military": true,
+    "size": [3, 3],
+    "sight": 4,
+    "population": 0,
+    "dropSite": [],
+    "trains": [],
+    "cost": {
+      "madera": 150
+    },
+    "buildTime": 40,
+    "age": "nueva-era",
+    "sprite": "herreria",
+    "hp": 1200,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
+  },
+  {
     "id": "torre",
     "name": "Torre de vigilancia",
     "key": "A",

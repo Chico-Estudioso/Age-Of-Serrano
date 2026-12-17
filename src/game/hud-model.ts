@@ -8,6 +8,7 @@ import {
   type CommandKey,
   kindName,
   type TechEffectType,
+  techLines,
   type UnitType,
 } from '../data/catalog';
 import { abilityWait } from '../sim/abilities';
@@ -518,8 +519,9 @@ const FIRST_TECH_SLOT = 4;
 /**
  * Botonera de un edificio propio: arriba (desde la Q), un botón por unidad que
  * entrena y, en la R, el de avanzar a la siguiente edad si se avanza en él;
- * abajo (desde la A), uno por tecnología, siempre en el mismo hueco (las ya
- * investigadas dejan el suyo vacío); en la V, el punto de reunión.
+ * abajo (desde la A), uno por línea de tecnologías (las que se piden una a otra,
+ * como el equipo de bronce, plata y oro), siempre en el mismo hueco, con la
+ * siguiente que falta (con todas investigadas, vacío); en la V, el punto de reunión.
  */
 function buildingSlots(
   world: World,
@@ -539,9 +541,7 @@ function buildingSlots(
   // Los héroes tienen su página: en la fila de arriba, un botón que la abre.
   const trains = all.filter((k) => !rules.units[k]?.hero);
   const heroSlot = heroes.length > 0 ? trains.length : -1;
-  const techs = building
-    ? Object.values(catalog.techs).filter((t) => t.building === building.kind)
-    : [];
+  const lines = building ? techLines(Object.values(catalog.techs), building.kind) : [];
   return COMMAND_KEYS.map((key, slot) => {
     if (slot === heroSlot) {
       return {
@@ -567,8 +567,9 @@ function buildingSlots(
       if (age) return { key, ...age };
     }
     if (slot >= FIRST_TECH_SLOT) {
-      const tech = techs[slot - FIRST_TECH_SLOT];
-      if (!tech || hasTech(world, viewer, tech.id)) return null;
+      // Cada línea, en su hueco: la siguiente que falta (investigadas todas, vacío).
+      const tech = lines[slot - FIRST_TECH_SLOT]?.find((t) => !hasTech(world, viewer, t.id));
+      if (!tech) return null;
       // Con lo que cambia su raza (los Sergones, más baratas y rápidas).
       const price = researchCost(world, rules, viewer, tech.id);
       const cost = costText(price, catalog);

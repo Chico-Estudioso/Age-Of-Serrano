@@ -294,7 +294,8 @@
     { "owner": 1, "kind": "campo-de-tiro", "x": 49, "y": 80 },
     { "owner": 1, "kind": "almacen", "x": 43, "y": 84 },
     { "owner": 1, "kind": "granja", "x": 47, "y": 84 },
-    { "owner": 1, "kind": "granja", "x": 50, "y": 84 }
+    { "owner": 1, "kind": "granja", "x": 50, "y": 84 },
+    { "owner": 1, "kind": "herreria", "x": 42, "y": 76 }
   ],
   "nodes": [
     { "kind": "arbol", "x": 0, "y": 0 },

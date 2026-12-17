@@ -677,8 +677,10 @@
     { "owner": 1, "kind": "almacen", "x": 12, "y": 124 },
     { "owner": 2, "kind": "establo", "x": 123, "y": 28 },
     { "owner": 2, "kind": "campo-de-tiro", "x": 127, "y": 28 },
+    { "owner": 2, "kind": "herreria", "x": 122, "y": 32 },
     { "owner": 1, "kind": "establo", "x": 34, "y": 134 },
-    { "owner": 1, "kind": "campo-de-tiro", "x": 26, "y": 138 }
+    { "owner": 1, "kind": "campo-de-tiro", "x": 26, "y": 138 },
+    { "owner": 1, "kind": "herreria", "x": 30, "y": 140 }
   ],
   "nodes": [
     { "kind": "mina-oro", "x": 101, "y": 11, "amount": 3000 },

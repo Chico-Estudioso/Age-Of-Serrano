@@ -864,6 +864,7 @@ s.buildingNear(2, 'campo-de-tiro', 105, 50);
 // Al final, cuando ya está todo colocado, para que no choquen con nada.
 s.buildingNear(1, 'establo', 100, 160);
 s.buildingNear(1, 'campo-de-tiro', 100, 160);
+s.buildingNear(1, 'herreria', 100, 160);
 
 writeMap(
   'src/data/campaigns/durotan/las-fauces-del-lobo.json',

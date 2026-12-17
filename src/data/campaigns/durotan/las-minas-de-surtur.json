@@ -622,6 +622,7 @@
     { "owner": 2, "kind": "cuartel", "x": 66, "y": 31 },
     { "owner": 2, "kind": "establo", "x": 62, "y": 27 },
     { "owner": 2, "kind": "campo-de-tiro", "x": 66, "y": 27 },
+    { "owner": 2, "kind": "herreria", "x": 70, "y": 27 },
     { "owner": 2, "kind": "casa", "x": 49, "y": 18 },
     { "owner": 2, "kind": "casa", "x": 50, "y": 31 },
     { "owner": 2, "kind": "casa", "x": 68, "y": 19 },
@@ -638,6 +639,7 @@
     { "owner": 1, "kind": "cuartel", "x": 37, "y": 126 },
     { "owner": 1, "kind": "establo", "x": 34, "y": 122 },
     { "owner": 1, "kind": "campo-de-tiro", "x": 38, "y": 122 },
+    { "owner": 1, "kind": "herreria", "x": 33, "y": 126 },
     { "owner": 1, "kind": "almacen", "x": 21, "y": 108 }
   ],
   "nodes": [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCatalog, CATALOG, rulesFrom, trainedBy } from './catalog';
+import { buildCatalog, CATALOG, rulesFrom, techLines, TechTypeSchema, trainedBy } from './catalog';
 import CATALOG_UNITS from './units.json';
 import { SIM_TICKS_PER_SECOND } from '../sim/constants';
 import { flatMap } from '../sim/terrain';
@@ -148,7 +148,7 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles, campos de tiro, establos, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles, campos de tiro, establos, herrerías, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
@@ -158,6 +158,7 @@ describe('catálogo', () => {
       'cuartel',
       'campo-de-tiro',
       'establo',
+      'herreria',
       'torre',
       'muralla',
       'puerta',
@@ -609,6 +610,7 @@ describe('catálogo', () => {
       cuartel: 'Q',
       'campo-de-tiro': 'W',
       establo: 'E',
+      herreria: 'R',
       torre: 'A',
       muralla: 'Z',
       puerta: 'X',
@@ -616,7 +618,15 @@ describe('catálogo', () => {
     });
     // Los militares van en su página, que se abre en la F; allí la V es volver.
     const military = CATALOG.units.aldeano!.builds.filter((id) => CATALOG.buildings[id]!.military);
-    expect(military).toEqual(['cuartel', 'campo-de-tiro', 'establo', 'torre', 'muralla', 'puerta']);
+    expect(military).toEqual([
+      'cuartel',
+      'campo-de-tiro',
+      'establo',
+      'herreria',
+      'torre',
+      'muralla',
+      'puerta',
+    ]);
     const changed = (id: string, change: object) =>
       Object.values(CATALOG.buildings).map((b) => (b.id === id ? { ...b, ...change } : b));
     expect(() => buildCatalog({ buildings: changed('torre', { key: 'V' }) })).toThrow(
@@ -790,7 +800,7 @@ describe('catálogo', () => {
     ).toThrow();
   });
 
-  it('rechaza requisitos en círculo y más tecnologías de las que caben en la botonera', () => {
+  it('rechaza requisitos en círculo y más líneas de tecnologías de las que caben en la botonera', () => {
     const tech = (id: string, requires: string[] = []) => ({
       id,
       name: id,
@@ -803,7 +813,16 @@ describe('catálogo', () => {
       /en círculo: a → b → a/,
     );
     const many = Array.from({ length: 8 }, (_, k) => tech(`t${k}`));
-    expect(() => buildCatalog({ techs: many })).toThrow(/investiga 8 tecnologías; caben 7/);
+    expect(() => buildCatalog({ techs: many })).toThrow(/tiene 8 líneas de tecnologías; caben 7/);
+    // Las que se piden una a otra van en la misma línea (un solo hueco): caben.
+    const chain = Array.from({ length: 8 }, (_, k) => tech(`t${k}`, k > 0 ? [`t${k - 1}`] : []));
+    expect(() => buildCatalog({ techs: chain })).not.toThrow();
+    expect(
+      techLines(
+        chain.map((t) => TechTypeSchema.parse(t)),
+        'almacen',
+      ),
+    ).toHaveLength(1);
   });
 
   it('las edades: se empieza en la primera y avanzar a las demás es una tecnología', () => {

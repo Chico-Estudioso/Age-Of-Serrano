@@ -646,10 +646,12 @@ const triggers = [
 // a distancia). Al final, cuando ya está todo colocado, para que no choquen con nada.
 s.buildingNear(2, 'establo', 126, 32);
 s.buildingNear(2, 'campo-de-tiro', 126, 32);
+s.buildingNear(2, 'herreria', 126, 32);
 // Los jinetes y la tropa a distancia, en su establo y su campo de tiro junto al cuartel.
 // Al final, cuando ya está todo colocado, para que no choquen con nada.
 s.buildingNear(1, 'establo', 30, 136);
 s.buildingNear(1, 'campo-de-tiro', 30, 136);
+s.buildingNear(1, 'herreria', 30, 136);
 
 writeMap(
   'src/data/campaigns/durotan/la-colonia.json',

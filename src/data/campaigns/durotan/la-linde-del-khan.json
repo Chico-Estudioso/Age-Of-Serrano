@@ -328,7 +328,8 @@
     { "owner": 1, "kind": "establo", "x": 53, "y": 65 },
     { "owner": 1, "kind": "campo-de-tiro", "x": 54, "y": 69 },
     { "owner": 1, "kind": "almacen", "x": 40, "y": 72 },
-    { "owner": 1, "kind": "granja", "x": 44, "y": 71 }
+    { "owner": 1, "kind": "granja", "x": 44, "y": 71 },
+    { "owner": 1, "kind": "herreria", "x": 47, "y": 73 }
   ],
   "nodes": [
     { "kind": "mina-oro", "x": 33, "y": 74, "amount": 2000 },

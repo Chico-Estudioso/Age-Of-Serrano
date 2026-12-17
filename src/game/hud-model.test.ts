@@ -96,18 +96,38 @@ describe('modelo del HUD', () => {
     });
   });
 
-  it('el cuartel investiga el equipo: lo que mejora y para qué unidades', () => {
+  it('la herrería investiga una línea por hueco: equipo, munición, peto y barda', () => {
     const w = world();
-    placeBuilding(w, rules, { owner: 1, kind: 'cuartel', x: 0, y: 0 });
-    const barracks = w.buildings.at(-1)!.id;
+    placeBuilding(w, rules, { owner: 1, kind: 'herreria', x: 0, y: 0 });
+    const smithy = w.buildings.at(-1)!.id;
     w.players[0]!.techs.push('nueva-era');
-    const model = hudModel(w, CATALOG, rules, 1, [barracks], onlyStop);
+    const model = hudModel(w, CATALOG, rules, 1, [smithy], onlyStop);
+    expect(model.commands.map((c) => c?.id ?? '·').join(',')).toBe(
+      '·,·,·,·,investigar:equipo-bronce,investigar:municion-bronce,investigar:peto-cuero,investigar:barda-cuero,·,·,·,·',
+    );
     // A mitad de coste y de tiempo, por el Oficio de los Sergones.
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       name: 'Equipo de bronce',
       help: 'investigar (25 oro y 50 comida, 20 s): ataque +10 %, armadura +5 % y equipo de bronce (soldado, lancero y jinete)',
     });
+    expect(model.commands[5]).toMatchObject({
+      key: 'S',
+      name: 'Munición de bronce',
+      help: 'investigar (25 oro y 50 comida, 20 s): ataque de pistolero +10 %',
+    });
+    expect(model.commands[6]).toMatchObject({
+      key: 'D',
+      name: 'Peto de cuero',
+      help: 'investigar (50 comida, 20 s): armadura de pistolero +5 %',
+    });
+    // La barda de la caballería, desde la Etapa Serrana.
+    expect(model.commands[7]).toMatchObject({ key: 'F', name: 'Barda de cuero', enabled: false });
+    // Investigado el de bronce, en su hueco sale el de plata.
+    w.players[0]!.techs.push('equipo-bronce', 'etapa-serrana');
+    const after = hudModel(w, CATALOG, rules, 1, [smithy], onlyStop).commands;
+    expect(after[4]).toMatchObject({ id: 'investigar:equipo-plata', enabled: true });
+    expect(after[7]).toMatchObject({ id: 'investigar:barda-cuero', enabled: true });
   });
 
   it('un héroe enseña sus pasivas y, si lo está, que está aturdido', () => {
@@ -237,8 +257,10 @@ describe('modelo del HUD', () => {
     const barracks = w.buildings.at(-1)!.id;
     const model = hudModel(w, CATALOG, rules, 1, [barracks], onlyStop);
     expect(model.commands.slice(0, 2).map((c) => c?.name)).toEqual(['Can', 'Colmillo Alto']);
-    // El equipo dice sus tropas, no las de las demás razas.
-    expect(model.commands[4]?.help).toContain('(can, colmillo alto y jinete de caos)');
+    // El equipo de la herrería dice sus tropas, no las de las demás razas.
+    placeBuilding(w, rules, { owner: 1, kind: 'herreria', x: 6, y: 0 });
+    const smithy = hudModel(w, CATALOG, rules, 1, [w.buildings.at(-1)!.id], onlyStop);
+    expect(smithy.commands[4]?.help).toContain('(can, colmillo alto y jinete de caos)');
   });
 
   it('herido: la vida que le queda, redondeada hacia arriba; atacando, a quién', () => {
@@ -335,7 +357,7 @@ describe('modelo del HUD', () => {
     // En el Pasado Profundo, aún no se puede: el botón dice desde qué edad.
     const early = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
     expect(early.commands.map((c) => c?.id ?? '·').join(',')).toBe(
-      '·,·,·,·,investigar:hacha-doble,investigar:sierra-arco,investigar:pico-minero,·,·,·,·,·',
+      '·,·,·,·,investigar:hacha-doble,investigar:pico-minero,·,·,·,·,·,·',
     );
     expect(early.commands[4]).toMatchObject({
       enabled: false,
@@ -350,16 +372,22 @@ describe('modelo del HUD', () => {
       detail: '25 madera y 50 comida',
       enabled: true,
     });
-    expect(model.commands[5]).toMatchObject({
-      key: 'S',
+    // La Sierra de arco pide el Hacha: va en su mismo hueco, detrás (una línea por hueco).
+    expect(model.commands[5]).toMatchObject({ key: 'S', id: 'investigar:pico-minero' });
+    w.players[0]!.techs.push('hacha-doble');
+    expect(hudModel(w, CATALOG, rules, 1, [store], onlyStop).commands[4]).toMatchObject({
+      key: 'A',
+      id: 'investigar:sierra-arco',
       enabled: false,
-      help: 'investigar (50 madera y 75 comida, 17,5 s): recoger madera +15 %; antes hace falta Hacha de doble filo; disponible desde la edad Etapa Serrana',
+      help: 'investigar (50 madera y 75 comida, 17,5 s): recoger madera +15 %; disponible desde la edad Etapa Serrana',
     });
-    // Investigada, su botón desaparece (las demás no se mueven) y la siguiente ya se puede.
-    w.players[0]!.techs.push('hacha-doble', 'etapa-serrana');
+    // Con la edad, ya se puede; las demás líneas no se mueven, y acabada la línea, su hueco queda vacío.
+    w.players[0]!.techs.push('etapa-serrana');
     const after = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
-    expect(after.commands[4]).toBeNull();
-    expect(after.commands[5]).toMatchObject({ id: 'investigar:sierra-arco', enabled: true });
+    expect(after.commands[4]).toMatchObject({ id: 'investigar:sierra-arco', enabled: true });
+    expect(after.commands[5]).toMatchObject({ id: 'investigar:pico-minero' });
+    w.players[0]!.techs.push('sierra-arco');
+    expect(hudModel(w, CATALOG, rules, 1, [store], onlyStop).commands[4]).toBeNull();
   });
 
   it('el centro urbano entrena arriba e investiga abajo; la cola enseña el icono de la tecnología', () => {
@@ -399,7 +427,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Campo de tiro, Establo, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
+      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Carretilla, Equipo de bronce, Munición de bronce y Peto de cuero',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -418,7 +446,7 @@ describe('modelo del HUD', () => {
     expect(later.age).toBe('Nueva Era');
     expect(later.commands[3]).toMatchObject({
       id: 'investigar:etapa-serrana',
-      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Sierra de arco y Equipo de plata',
+      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Sierra de arco, Equipo de plata, Munición de plata, Peto de malla y Barda de cuero',
       enabled: false,
     });
     w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');
@@ -578,7 +606,7 @@ describe('modelo del HUD', () => {
     expect(commands[7]).toMatchObject({
       key: 'F',
       name: 'Militares',
-      help: 'construir edificios militares: cuartel, campo de tiro, establo, torre de vigilancia, muralla y puerta de muralla',
+      help: 'construir edificios militares: cuartel, campo de tiro, establo, herrería, torre de vigilancia, muralla y puerta de muralla',
       enabled: true,
     });
     w.players[0]!.resources.madera = 50;
@@ -587,7 +615,7 @@ describe('modelo del HUD', () => {
     expect(poor[1]?.enabled).toBe(false);
   });
 
-  it('la página «Militares» de los aldeanos: cuartel, campo de tiro, establo, torre y murallas en su tecla, y volver', () => {
+  it('la página «Militares» de los aldeanos: cuartel, campo de tiro, establo, herrería, torre y murallas en su tecla, y volver', () => {
     const w = world();
     spawnUnit(w, rules, { owner: 1, kind: 'aldeano', x: 1.5, y: 3.5 });
     const page = (techs: string[] = []) => {
@@ -599,7 +627,7 @@ describe('modelo del HUD', () => {
       'construir:cuartel',
       'construir:campo-de-tiro',
       'construir:establo',
-      '·',
+      'construir:herreria',
       'construir:torre',
       '·',
       '·',
@@ -609,11 +637,12 @@ describe('modelo del HUD', () => {
       '·',
       'volver',
     ]);
-    // El campo de tiro, el establo y la torre piden la Nueva Era.
+    // El campo de tiro, el establo, la herrería y la torre piden la Nueva Era.
     expect(commands[1]).toMatchObject({ key: 'W', name: 'Campo de tiro', detail: '175 madera' });
     expect(commands[2]).toMatchObject({ key: 'E', name: 'Establo', detail: '175 madera' });
+    expect(commands[3]).toMatchObject({ key: 'R', name: 'Herrería', detail: '150 madera' });
     expect(commands[4]).toMatchObject({ key: 'A', name: 'Torre de vigilancia', enabled: false });
-    for (const k of [1, 2, 4]) {
+    for (const k of [1, 2, 3, 4]) {
       expect(commands[k]?.enabled).toBe(false);
       expect(commands[k]?.help).toContain('disponible desde la edad Nueva Era');
       expect(page(['nueva-era'])[k]?.enabled).toBe(true);

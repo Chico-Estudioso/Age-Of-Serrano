@@ -180,6 +180,9 @@ for (const claro of CLAROS) {
   s.node('mina-oro', x + 5, y + 4, { amount: 1500 });
 }
 
+// La herrería, junto al cuartel, después de todo lo que va en sitio fijo.
+s.buildingNear(1, 'herreria', CX + 5, CY + 1, 14);
+
 const heights = s.heights(() => 0);
 
 // --- Misión ---------------------------------------------------------------

@@ -1506,6 +1506,113 @@ def archery_range(root):
     return _still
 
 
+def smithy(root):
+    """Herrería de 3 x 3: un taller de piedra abierto por delante con tejado a dos aguas, la fragua con sus brasas y una chimenea alta, el yunque sobre un tocón, la piedra de afilar, el barril de templar, un armero con espadas y lanzas, un montón de carbón y la bandera del equipo."""
+    stone = material("piedra", srgb("#737a8c"))
+    stone_dark = material("piedra_oscura", srgb("#4a4f5c"))
+    floor = material("losas", srgb("#8f8a80"))
+    dark = material("hueco", srgb("#2e2418"))
+    beam = material("vigas", srgb("#5c3a22"))
+    plank = material("tablas", srgb("#b07d4a"))
+    roof = material("tejado", srgb("#9b2c2c"))
+    roof_dark = material("tejado_oscuro", srgb("#5a1a1e"))
+    ember = material("brasas", srgb("#ff7a1a"))
+    glow = material("brasas_vivas", srgb("#ffd34a"))
+    iron = material("hierro", srgb("#3b3f48"))
+    steel = material("acero", srgb("#c4ccd6"))
+    coal = material("carbon", srgb("#1e1e22"))
+    water = material("agua", srgb("#3f7fbf"))
+    flag = material("bandera_equipo", (1, 1, 1), team=True)
+
+    # El patio de losas, que cabe en sus 3 x 3 casillas con margen.
+    box("suelo_patio", (2.7, 2.7, 0.05), (0, 0, 0.025), floor, root)
+    # El taller al fondo (en pantalla, arriba): pared trasera y laterales de piedra, el suelo y el
+    # fondo oscuros (para que se vea lo de dentro) y dos pilares de madera delante que aguantan el tejado.
+    box("zocalo", (2.5, 1.1, 0.12), (0, 0.7, 0.09), stone_dark, root)
+    box("suelo_taller", (2.3, 0.9, 0.02), (0, 0.75, 0.16), dark, root)
+    box("fondo_taller", (2.3, 0.06, 0.75), (0, 1.13, 0.52), dark, root)
+    box("pared_fondo", (2.4, 0.12, 0.95), (0, 1.2, 0.6), stone, root)
+    for k, x in enumerate((-1.18, 1.18)):
+        box(f"pared_lado_{k}", (0.12, 1.0, 0.85), (x, 0.72, 0.55), stone, root)
+    for k, x in enumerate((-0.45, 0.45)):
+        box(f"pilar_{k}", (0.1, 0.1, 0.8), (x, 0.24, 0.55), beam, root)
+    box("viga_frente", (2.46, 0.12, 0.1), (0, 0.24, 0.98), beam, root)
+    # Tejado a dos aguas, con la cumbrera de izquierda a derecha.
+    poly(
+        "tejado_delante",
+        [(-1.32, 0.1, 1.0), (1.32, 0.1, 1.0), (1.32, 0.72, 1.36), (-1.32, 0.72, 1.36)],
+        [[0, 1, 2, 3]],
+        roof,
+        root,
+    )
+    poly(
+        "tejado_detras",
+        [(-1.32, 0.72, 1.36), (1.32, 0.72, 1.36), (1.32, 1.3, 1.0), (-1.32, 1.3, 1.0)],
+        [[0, 1, 2, 3]],
+        roof_dark,
+        root,
+    )
+    box("alero", (2.66, 0.06, 0.08), (0, 0.1, 0.98), roof_dark, root)
+    for k, x in enumerate((-1.32, 1.32)):
+        poly(f"hastial_{k}", [(x, 0.1, 1.0), (x, 0.72, 1.36), (x, 1.3, 1.0)], [[0, 1, 2]], stone, root)
+    # La fragua, dentro a la derecha: el hogar de piedra con las brasas y la campana.
+    box("hogar", (0.7, 0.6, 0.4), (0.62, 0.7, 0.25), stone_dark, root)
+    box("brasas", (0.5, 0.4, 0.04), (0.62, 0.68, 0.47), ember, root)
+    box("brasas_vivas", (0.26, 0.22, 0.03), (0.6, 0.64, 0.5), glow, root)
+    poly(
+        "campana",
+        [(0.3, 0.6, 0.85), (0.94, 0.6, 0.85), (0.94, 1.12, 0.85), (0.3, 1.12, 0.85), (0.5, 0.82, 1.1), (0.74, 0.82, 1.1), (0.74, 1.04, 1.1), (0.5, 1.04, 1.1)],
+        [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]],
+        stone,
+        root,
+    )
+    # La chimenea alta, que sale por el tejado.
+    box("chimenea", (0.26, 0.24, 1.0), (0.62, 0.94, 1.55), stone, root)
+    box("boca_chimenea", (0.3, 0.28, 0.06), (0.62, 0.94, 2.06), stone_dark, root)
+    # El fuelle, junto al hogar.
+    poly("fuelle", [(0.12, 0.62, 0.3), (0.26, 0.7, 0.3), (0.26, 0.94, 0.3), (0.12, 1.0, 0.3)], [[0, 1, 2, 3]], plank, root)
+    # El yunque sobre su tocón, en el patio delante del taller.
+    cylinder("toco", 0.16, 0.3, (0.1, -0.2, 0.2), beam, root, segments=8)
+    box("yunque_pie", (0.12, 0.1, 0.12), (0.1, -0.2, 0.41), iron, root)
+    box("yunque", (0.34, 0.14, 0.09), (0.12, -0.2, 0.51), iron, root)
+    poly("pico_yunque", [(0.29, -0.27, 0.47), (0.29, -0.13, 0.47), (0.29, -0.2, 0.555), (0.42, -0.2, 0.51)], [[0, 1, 3], [1, 2, 3], [2, 0, 3]], iron, root)
+    # La espada al rojo encima del yunque y el martillo apoyado.
+    box("hoja_al_rojo", (0.26, 0.04, 0.015), (0.08, -0.2, 0.565), ember, root)
+    hammer = cylinder("mango_martillo", 0.014, 0.28, (-0.12, -0.24, 0.2), beam, root, segments=4)
+    hammer.rotation_euler = (0, math.radians(30), 0)
+    box("cabeza_martillo", (0.06, 0.08, 0.05), (-0.18, -0.24, 0.32), iron, root)
+    # La piedra de afilar, a la izquierda: una rueda en su bastidor.
+    for j, y in enumerate((-0.48, -0.28)):
+        box(f"bastidor_{j}", (0.05, 0.04, 0.32), (-0.72, y, 0.2), beam, root)
+    cylinder("piedra_afilar", 0.17, 0.08, (-0.72, -0.38, 0.32), stone, root, segments=10, axis="Y")
+    box("manivela", (0.03, 0.12, 0.03), (-0.72, -0.56, 0.32), iron, root)
+    # El barril de templar con su agua, a la derecha.
+    cylinder("barril", 0.16, 0.32, (0.9, -0.3, 0.2), plank, root, segments=8)
+    for j, z in enumerate((0.1, 0.3)):
+        cylinder(f"aro_barril_{j}", 0.165, 0.025, (0.9, -0.3, z), iron, root, segments=8)
+    cylinder("agua_barril", 0.14, 0.02, (0.9, -0.3, 0.36), water, root, segments=8)
+    # El armero de la izquierda, dentro del taller: espadas y lanzas apoyadas en un travesaño.
+    box("armero", (0.75, 0.05, 0.06), (-0.68, 0.36, 0.58), beam, root)
+    for k, x in enumerate((-0.96, -0.82, -0.68)):
+        box(f"espada_{k}", (0.03, 0.015, 0.42), (x, 0.4, 0.33), steel, root)
+        box(f"guarda_{k}", (0.09, 0.02, 0.02), (x, 0.4, 0.55), iron, root)
+    for k, x in enumerate((-0.5, -0.38)):
+        cylinder(f"asta_lanza_{k}", 0.012, 0.75, (x, 0.42, 0.45), beam, root, segments=4)
+        poly(f"punta_lanza_{k}", [(x - 0.03, 0.42, 0.82), (x + 0.03, 0.42, 0.82), (x, 0.42, 0.95)], [[0, 1, 2]], steel, root)
+    # Un escudo redondo colgado en la pared del fondo.
+    cylinder("escudo_pared", 0.17, 0.03, (-0.3, 1.12, 0.6), iron, root, segments=10, axis="Y")
+    cylinder("umbo", 0.05, 0.03, (-0.3, 1.09, 0.6), steel, root, segments=6, axis="Y")
+    # El montón de carbón y unos lingotes delante a la derecha.
+    ico("carbon_0", 1.0, (0.72, -0.95, 0.08), coal, root).scale = (0.22, 0.16, 0.1)
+    ico("carbon_1", 1.0, (0.98, -0.9, 0.07), coal, root).scale = (0.14, 0.12, 0.07)
+    for k, (x, z) in enumerate(((-0.25, 0.08), (-0.1, 0.08), (-0.18, 0.13))):
+        box(f"lingote_{k}", (0.12, 0.06, 0.05), (x, -0.9, z), iron, root)
+    # La bandera del equipo, en la esquina del taller.
+    cylinder("mastil_bandera", 0.03, 1.4, (-1.22, 1.22, 1.1), beam, root, segments=5)
+    box("bandera", (0.03, 0.42, 0.26), (-1.22, 1.0, 1.66), flag, root)
+    return _still
+
+
 def settlement(root):
     """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
     stone = material("piedra_vieja", srgb("#8a8478"))
@@ -1581,6 +1688,7 @@ MODELS = {
     "watch_tower": watch_tower,
     "stable": stable,
     "archery_range": archery_range,
+    "smithy": smithy,
     "fishing_boat": fishing_boat,
     "war_galley": war_galley,
     "dock": dock,

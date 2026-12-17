@@ -366,6 +366,7 @@
     { "owner": 1, "kind": "cuartel", "x": 69, "y": 107 },
     { "owner": 1, "kind": "establo", "x": 66, "y": 103 },
     { "owner": 1, "kind": "campo-de-tiro", "x": 73, "y": 103 },
+    { "owner": 1, "kind": "herreria", "x": 73, "y": 107 },
     { "owner": 1, "kind": "almacen", "x": 59, "y": 113 },
     { "owner": 1, "kind": "granja", "x": 63, "y": 112 },
     { "owner": 1, "kind": "granja", "x": 66, "y": 112 }

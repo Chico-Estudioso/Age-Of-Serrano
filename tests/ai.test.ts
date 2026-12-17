@@ -105,8 +105,9 @@ describe('IA: héroes y habilidades', () => {
 
   it('en normal investiga tecnologías (no solo las edades); en fácil, no', () => {
     const techs = (difficulty: Difficulty) => {
+      // Las de la herrería, después de levantarla y de avanzar a la Etapa Serrana.
       const world = game(prueba, { 2: difficulty });
-      play(world, 12 * MINUTE);
+      play(world, 16 * MINUTE);
       const ages = new Set(CATALOG.ages.map((a) => a.id));
       return world.players[1]!.techs.filter((t) => !ages.has(t));
     };
@@ -202,11 +203,15 @@ describe('IA: héroes y habilidades', () => {
     expect(trainedAgainst(null)).toEqual(['soldado', 'jinete', 'pistolero']);
   });
 
-  /** Los edificios que entrenan tropa que manda construir la IA (Sergones, con recursos). */
+  /**
+   * Los edificios militares que manda construir la IA (Sergones, con recursos y
+   * `villagers` aldeanos): los que entrenan tropa y la herrería.
+   */
   function trainersBuilt(
     buildings: string[],
     techs: string[] = ['nueva-era'],
     difficulty: Difficulty = 'normal',
+    villagers = 8,
   ): string[] {
     const world = createWorld(
       {
@@ -224,9 +229,13 @@ describe('IA: héroes y habilidades', () => {
             resources: { comida: 2000, madera: 2000, oro: 2000 },
           },
         ],
-        units: Array.from({ length: 8 }, (_, k) => ai('aldeano', 4.5 + k, 12.5)),
+        units: Array.from({ length: villagers }, (_, k) =>
+          ai('aldeano', 4.5 + (k % 10), 12.5 + Math.floor(k / 10)),
+        ),
         buildings: [
           { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+          { owner: 2, kind: 'casa', x: 30, y: 4 },
+          { owner: 2, kind: 'casa', x: 33, y: 4 },
           ...buildings.map((kind, k) => ({ owner: 2, kind, x: 4 + 4 * k, y: 20 })),
         ],
         fog: false,
@@ -235,7 +244,7 @@ describe('IA: héroes y habilidades', () => {
     );
     const period = difficulty === 'dificil' ? 20 : difficulty === 'normal' ? 30 : 60;
     world.tick = (period - (world.players[1]!.aiPhase! % period)) % period;
-    const trainers = ['cuartel', 'campo-de-tiro', 'establo'];
+    const trainers = ['cuartel', 'campo-de-tiro', 'establo', 'herreria'];
     return aiCommands(world, rules).flatMap((c) =>
       c.type === 'build' && trainers.includes(c.kind) ? [c.kind] : [],
     );
@@ -254,6 +263,21 @@ describe('IA: héroes y habilidades', () => {
     expect(trainersBuilt(['cuartel'], ['nueva-era'], 'dificil')).toEqual(['campo-de-tiro']);
     expect(trainersBuilt(all, ['nueva-era'], 'dificil')).toEqual(['cuartel']);
     expect(trainersBuilt([...all, 'cuartel', 'cuartel'], ['nueva-era'], 'dificil')).toEqual([]);
+  });
+
+  it('con sus aldeanos de la edad y un cuartel, levanta una herrería para investigar; en fácil, no', () => {
+    // Normal investiga con 14 aldeanos.
+    expect(trainersBuilt(['cuartel'], ['nueva-era'], 'normal', 13)).toEqual(['campo-de-tiro']);
+    expect(trainersBuilt(['cuartel'], ['nueva-era'], 'normal', 14)).toEqual([
+      'campo-de-tiro',
+      'herreria',
+    ]);
+    expect(trainersBuilt(['cuartel', 'herreria'], ['nueva-era'], 'normal', 14)).toEqual([
+      'campo-de-tiro',
+    ]);
+    // Sin la Nueva Era aún no se puede, y la fácil no investiga.
+    expect(trainersBuilt(['cuartel'], [], 'normal', 14)).toEqual([]);
+    expect(trainersBuilt(['cuartel'], ['nueva-era'], 'facil', 14)).toEqual(['campo-de-tiro']);
   });
 
   it('usa las habilidades contra los enemigos de cerca, y no si no hay', () => {

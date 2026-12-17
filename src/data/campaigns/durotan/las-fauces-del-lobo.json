@@ -823,7 +823,8 @@
     { "owner": 2, "kind": "establo", "x": 101, "y": 49 },
     { "owner": 2, "kind": "campo-de-tiro", "x": 106, "y": 54 },
     { "owner": 1, "kind": "establo", "x": 100, "y": 156 },
-    { "owner": 1, "kind": "campo-de-tiro", "x": 104, "y": 156 }
+    { "owner": 1, "kind": "campo-de-tiro", "x": 104, "y": 156 },
+    { "owner": 1, "kind": "herreria", "x": 96, "y": 160 }
   ],
   "nodes": [
     { "kind": "arbol", "x": 68, "y": 118 },
