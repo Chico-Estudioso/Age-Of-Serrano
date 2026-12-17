@@ -170,6 +170,29 @@ export class Sketch {
     this.buildings.push({ owner, kind, x, y });
   }
 
+  /**
+   * Un edificio en el sitio libre más cercano a (x, y), con una casilla por la que
+   * se anda alrededor y sin unidades debajo: busca en anillos cada vez más anchos.
+   * Para añadir edificios a una base (el establo junto al cuartel) sin buscar el sitio a mano.
+   */
+  buildingNear(owner: number, kind: string, x: number, y: number, range = 10): Point {
+    const [w, h] = this.size(kind);
+    const covers = (i: number, j: number) =>
+      this.units.some((u) => u.x >= i - 1 && u.x < i + w + 1 && u.y >= j - 1 && u.y < j + h + 1);
+    for (let r = 0; r <= range; r++) {
+      for (let j = y - r; j <= y + r; j++) {
+        for (let i = x - r; i <= x + r; i++) {
+          if (Math.max(Math.abs(i - x), Math.abs(j - y)) !== r) continue;
+          if (!this.free(i, j, w, h, BUILDABLE)) continue;
+          if (!this.free(i - 1, j - 1, w + 2, h + 2, WALKABLE) || covers(i, j)) continue;
+          this.building(owner, kind, i, j);
+          return [i, j];
+        }
+      }
+    }
+    throw new Error(`No cabe ${kind} cerca de ${x},${y}`);
+  }
+
   /** Un muelle: en el agua y pegado a la orilla (como en el juego). */
   dock(owner: number, x: number, y: number): void {
     const [w, h] = this.size('muelle');

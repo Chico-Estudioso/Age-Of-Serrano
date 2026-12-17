@@ -526,6 +526,11 @@ const triggers = [
   },
 ];
 
+// Los jinetes y la tropa a distancia, en su establo y su campo de tiro junto al cuartel.
+// Al final, cuando ya está todo colocado, para que no choquen con nada.
+s.buildingNear(1, 'establo', 34, 44);
+s.buildingNear(1, 'campo-de-tiro', 34, 44);
+
 writeMap(
   'src/data/campaigns/durotan/emboscada-en-el-yacimiento.json',
   s.map({

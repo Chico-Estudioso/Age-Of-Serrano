@@ -148,7 +148,7 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles, campos de tiro, establos, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
@@ -156,6 +156,8 @@ describe('catálogo', () => {
       'granja',
       'muelle',
       'cuartel',
+      'campo-de-tiro',
+      'establo',
       'torre',
       'muralla',
       'puerta',
@@ -557,7 +559,7 @@ describe('catálogo', () => {
     ]);
   });
 
-  it('cuatro razas, cada una con sus cinco tropas en el cuartel y el muelle', () => {
+  it('cuatro razas, cada una con su infantería en el cuartel, su tropa a distancia en el campo de tiro, su jinete en el establo y sus barcos en el muelle', () => {
     expect(CATALOG.races.map((r) => r.name)).toEqual([
       'Sergones',
       'Lohloboh',
@@ -568,20 +570,17 @@ describe('catálogo', () => {
       trainedBy(CATALOG.buildings[building]!, Object.values(CATALOG.units), race).map(
         (id) => CATALOG.units[id]!.name,
       );
-    expect(names('cuartel', 'sergones')).toEqual(['Soldado', 'Lancero', 'Pistolero', 'Jinete']);
-    expect(names('cuartel', 'lohloboh')).toEqual([
-      'Can',
-      'Colmillo Alto',
-      'Colmillar',
-      'Jinete de Caos',
-    ]);
-    expect(names('cuartel', 'querberos')).toEqual([
-      'Acólito Despertado',
-      'Sangriento',
-      'BlodPum',
-      'PortaPlagas',
-    ]);
-    expect(names('cuartel', 'sevix')).toEqual(['SixSeven', 'Punta Asteroidal', 'Orbital', 'OCNO']);
+    expect(names('cuartel', 'sergones')).toEqual(['Soldado', 'Lancero']);
+    expect(names('cuartel', 'lohloboh')).toEqual(['Can', 'Colmillo Alto']);
+    expect(names('cuartel', 'querberos')).toEqual(['Acólito Despertado', 'Sangriento']);
+    expect(names('cuartel', 'sevix')).toEqual(['SixSeven', 'Punta Asteroidal']);
+    const each = (building: string) => CATALOG.races.flatMap((r) => names(building, r.id));
+    expect(each('establo')).toEqual(['Jinete', 'Jinete de Caos', 'PortaPlagas', 'OCNO']);
+    expect(each('campo-de-tiro')).toEqual(['Pistolero', 'Colmillar', 'BlodPum', 'Orbital']);
+    // Las dos, desde la Nueva Era, como sus tropas.
+    for (const id of ['campo-de-tiro', 'establo']) {
+      expect(CATALOG.buildings[id]).toMatchObject({ military: true, age: 'nueva-era' });
+    }
     expect(names('muelle', 'sevix')).toEqual(['Barco pesquero', 'Barco Sevix']);
     expect(names('centro-urbano', 'querberos')).toEqual([
       'Aldeano',
@@ -608,6 +607,8 @@ describe('catálogo', () => {
       granja: 'R',
       muelle: 'D',
       cuartel: 'Q',
+      'campo-de-tiro': 'W',
+      establo: 'E',
       torre: 'A',
       muralla: 'Z',
       puerta: 'X',
@@ -615,7 +616,7 @@ describe('catálogo', () => {
     });
     // Los militares van en su página, que se abre en la F; allí la V es volver.
     const military = CATALOG.units.aldeano!.builds.filter((id) => CATALOG.buildings[id]!.military);
-    expect(military).toEqual(['cuartel', 'torre', 'muralla', 'puerta']);
+    expect(military).toEqual(['cuartel', 'campo-de-tiro', 'establo', 'torre', 'muralla', 'puerta']);
     const changed = (id: string, change: object) =>
       Object.values(CATALOG.buildings).map((b) => (b.id === id ? { ...b, ...change } : b));
     expect(() => buildCatalog({ buildings: changed('torre', { key: 'V' }) })).toThrow(

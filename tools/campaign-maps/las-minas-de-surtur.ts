@@ -81,6 +81,10 @@ for (let y = WEST[1] + 1; y < WEST[3]; y++) {
 const WEST_TOWN: Point = [57, 24];
 s.building(2, 'centro-urbano', WEST_TOWN[0], WEST_TOWN[1]);
 s.building(2, 'cuartel', 66, 31);
+// Su establo y su campo de tiro, junto al cuartel (la IA entrena en ellos jinetes y
+// tropa a distancia).
+s.buildingNear(2, 'establo', 66, 31);
+s.buildingNear(2, 'campo-de-tiro', 66, 31);
 s.building(2, 'casa', 49, 18);
 s.building(2, 'casa', 50, 31);
 s.building(2, 'casa', 68, 19);
@@ -152,6 +156,9 @@ s.building(1, 'casa', 24, 115);
 s.building(1, 'casa', 36, 114);
 s.building(1, 'casa', 23, 126);
 s.building(1, 'cuartel', 37, 126);
+// Los jinetes y la tropa a distancia, en su establo y su campo de tiro, junto al cuartel.
+s.buildingNear(1, 'establo', 37, 126);
+s.buildingNear(1, 'campo-de-tiro', 37, 126);
 s.building(1, 'almacen', 21, 108);
 s.node('mina-oro', 17, 109, { amount: 2000 });
 s.node('mina-oro', 44, 134, { amount: 2000 });

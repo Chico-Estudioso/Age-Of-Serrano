@@ -150,6 +150,9 @@ s.building(1, 'casa', 41, 84);
 s.building(1, 'casa', 52, 80);
 s.building(1, 'casa', 55, 83);
 s.building(1, 'cuartel', 51, 87);
+// Los jinetes y la tropa a distancia, en su establo y su campo de tiro, junto al cuartel.
+s.buildingNear(1, 'establo', 51, 87);
+s.buildingNear(1, 'campo-de-tiro', 51, 87);
 s.building(1, 'almacen', 42, 89);
 s.node('mina-oro', 36, 80, { amount: 2500 });
 for (const [x, y] of [

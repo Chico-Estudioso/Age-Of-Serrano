@@ -356,7 +356,9 @@
     { "owner": 2, "kind": "cuartel", "x": 50, "y": 81 },
     { "owner": 2, "kind": "casa", "x": 50, "y": 76 },
     { "owner": 2, "kind": "casa", "x": 44, "y": 82 },
-    { "owner": 2, "kind": "casa", "x": 47, "y": 79 }
+    { "owner": 2, "kind": "casa", "x": 47, "y": 79 },
+    { "owner": 1, "kind": "establo", "x": 21, "y": 110 },
+    { "owner": 1, "kind": "campo-de-tiro", "x": 25, "y": 111 }
   ],
   "nodes": [
     { "kind": "mina-oro", "x": 30, "y": 93, "amount": 2500 },
