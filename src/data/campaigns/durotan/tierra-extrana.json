@@ -1,0 +1,1626 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "Tierra extraña",
+  "description": "Acto 2, misión 16. Gominolo y Trofollo llegan con una avanzadilla al Yacimiento del 4: un asentamiento abandonado para fundar y cuatro lugares raros que descubrir.",
+  "author": "Age of Serrano",
+  "width": 128,
+  "height": 128,
+  "terrain": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaa",
+    "aaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaacccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccccccccaaaaaaaaaccccccaaaaccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccaaaaaaaacccccccccccccaaaaaaaaaccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaattttaaaaaaaaaaccccaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaccccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaattttrtttaaaaaaccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaattrtttttrtaaacccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaattttttttttacccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaatrtttttttttrcaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaattttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaattttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaattttttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaartttttttttraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaattttttttttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaatrtttttraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaattttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaarrrrrrrrrraaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaarrrrrrrrrrrraaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaarrrrrrrrrrrrrraaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaarrrrrrrrrrrrrraaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaarrrrrrrrrrrrrraaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaarrrrrraaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaarrrrrrrrrrrrrraaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacrrrrrrrrrraaaaaaaaaaaaaaaaarrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaarrrrrrrrrrrraaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaarrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaarrrrrrrrrraaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaarrrrrraaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaarrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaacrrrrrraaaaaaaaaaaaaaaaaaaaaarrrrrrrrraaaaaaaaaaarrrrrraaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrraaaaaaaarrrrrrrrrraaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrraaaaaarrrrrrrrrrrraaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrraaaaaarrrrrrrrrrrraaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrraaaaarrrrrrrrrrrraaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaarrrrrrrrrrrraaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaarrrrrrrrrraaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaarrrrrraaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaarrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaarrrraaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaarrrrrraaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaarraaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaaarrrrrraaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaccaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaccccccaaaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaacaaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaccccccccccaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaccccccccccccaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaaarraaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaccccccccccccaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccaaaaaaaaaaaarrrrrrrraaaaaa",
+    "aaaarrrraaaaaaaaaaaaaaaaaarrrraaaaaaaaaaacccccttttcccccaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaarrraaaaaarrraaaaaarrrrrrrraaaaaa",
+    "aaarrrrrraaaaaaaaaaaaaaaaaarraaaaaaaaaaaaccccttttttccccaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaarrrrraaaaarrrrrraaaaaaa",
+    "aaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccttttttccccaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaarrrrrrttttttttrrrrrraaarrrrrraaaaaaa",
+    "aaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaacccccttttcccccaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaarrrrrttttttttttttrrrrraaarrrraaaaaaaa",
+    "aaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaarrrrttttttttttttttttrrrraaaaaaaaaaaaaa",
+    "aaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaarrrrttttttttttttttttttrrrraaaaaaaaaaaaa",
+    "aaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaarrrttttttttttttttttttttrrraaaaaaaaaaaaa",
+    "aaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaarrrttttttttttttttttttttttrrraaaaaaaaaaaa",
+    "aaaaarraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaarrrttttttttttttttttttttttrrraaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaattttttttttttttttttttttttrrraaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaattttttttttttttttttttttttrrraaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaattttttttttttttttttttttttrrraaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaattttttttttttttttttttttttrrraaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaattttttttttttttttttttttttrrraaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaarrrrrrrraaaaaaaaaaaaaaaaaaattttttttttttttttttttttttrrraaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaarrrrrrrraaaaaaaaaaaaaaaaaarrrttttttttttttttttttttttrrraaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraarrrrrrrrraaaaaaaaaaaaaaaaaarrrttttttttttttttttttttttrrraaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaarrrttttttttttttttttttttrrraaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaarrrrttttttttttttttttttrrrraaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaarrrrttttttttttttttttrrrraaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaarrrrrttttttttttttrrrrraaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaarrrrrrttttttttrrrrrraaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaaataaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrarrrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaahhhhhhaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaahhhhhhhhaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaahhhhhhhhhhaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aahhhhhsshhhhhaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aahhhhsssshhhhaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aahhhhsssshhhhaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aahhhhhsshhhhhaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaahhhhhhhhhhaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrrraaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaahhhhhhhhaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaahhhhhhaaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaarrrrrrrrrrrraaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaaarrrrrraaaaaaaaaaaaaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaarrrrrrrraaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaatttaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aaaaaaaaaaaaaaaattaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaarrrraaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "heights": [
+    "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "111111111111111222221111111111111111111111111111111111111111111111111111111111111111222222111111111111111111111111111111111111111",
+    "111111111111122222222221111111111111111111111111111111111111111111111111111111111122222222221111111111111111111111111111111111111",
+    "111111222212222222222222111111111111111111111122222222111111111111111111111111112222222222222211111111111111111111111111111111111",
+    "111122333323222222222222221111111111111111112233333333221111111111111111111111122222222222222221111111111111111111111111111111111",
+    "111123333333222222222222222111111111111111123333333333332111111111111111111111222222222222222222111111111111111111111111111111111",
+    "111233333333322222222222222211111111111111123333333333332111111111111111111112222222222222222222211111111111111111111111111111111",
+    "111233333333322222222222222211111111111111112233333333221111111111111111111122222222222222222222221111111111111111111111111111111",
+    "111233333333322222222222222221111111111111111122222222111111111111111111111222222222222222222222221111111111111111112222111111111",
+    "111233333333322222222222222222111111111111111111111111111111111111111111111222222222222222222222222111111111111111123333211111111",
+    "111123333333222222222222222222211111111111111111111111111111111111111111112222222222222222222222222211111111111111233333321111111",
+    "111123333333222222222222222222211111111111111111111111111111111111111111112222222222222222222222222211111111111111233333321111111",
+    "111122333322222222222222222222211111111111111111111111111111111111111111122222222222222222222222222221111111111111233333321111111",
+    "111122222222222222222222222222221111111111111111111111111111111111111111122222222222222222222222222221111111111112333333332111111",
+    "111222222222222222222222222222221111111111111111111111111111111111111111222222222222222222222222222221111111111112333333332111111",
+    "111222222222222222222222222222221111111111111111111111111111111111111111222222222222222222222222222222111111111112333333332111111",
+    "111222222222222222222222222222222111111111111111111111111111111111111111222222222222222222222222222222111111111112333333332111111",
+    "111222222222222222222222222222222111111111111111111111111111111111111111222222222222222222222222222222111111111112333333332111111",
+    "111222222222222222222222222222222111111111111111111111111111111111111111222222222222222222222222222222111111111112333333332111111",
+    "111222222222222222222222222222222111111111111111111111111111111111111111222222222222222222222222222222111111111111233333321111111",
+    "111222222222222222222222222222222111111111111111111111111111111111111111222222222222222222222222222222111111111111233333321111111",
+    "111222222222222222222222222222222111111111111111111111111111111111111111222222222222222222222222222222111111111111233333321111111",
+    "111222222222222222222222222222221111111111111111111111111111111111111111222222222222222222222222222222111111111111123333211111111",
+    "111222222222222222222222322222221111111111111111111111111111111111111111122222222222222222222222222221111111111111112222111111111",
+    "111122222222222222222322222322221111111111111111111111111111111111111111122222222222222222222222222221111111111111111111111111111",
+    "111122222222222222222222222222211111111111111111111111111111111111111111122222222222222222222222222221111111111111111111111111111",
+    "111112222222222222232222222223211111111111111111111111111111111111111111112222222222222222222222222211111111111111111111111111111",
+    "111112222222222222222222222222111111111111111111111111111111111111111111112222222222222222222222222211111111111111111111111111111",
+    "111111222222222222222222222222111111111111111111111111111111111111111111111222222222222222222222222111111111111111111111111111111",
+    "111111222222222222222222222221111111111111111111111111111111111111111111111122222222222222222222221111111111111111111111111111111",
+    "111111122222222222232222222212111111111111111111111111111111111111111111111122222222222222222222211111111111111111111111111111111",
+    "111111112222222222222222222211111111111111111111111111111111111111111111111112222222222222222222211111111111111111111111111111111",
+    "111111111222222222222322222211111111111111111111111111111111111111111111111111222222222222222222111111111111111111111111111111111",
+    "111111111122222222222222211111111111111111111111111111111111111111111111111111122222222222222221111111111111111111111111111111111",
+    "111111111112222222222222111111111111111111111111111111111111111111111111111111111222222222222111111111111111111111111111111111111",
+    "111111111111122222222221111111111111111111111111111111111111222211111111111111111122222222221111111111111111111111111111111111111",
+    "111111111111111122221111111111111111111111111111111111111112333321111111111111111111122221111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111123333332111111111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111123333332111111111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111112333321111111111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111223211111111111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111112321111111111111111111111111111111111111111111122222211111111111111",
+    "111111111111111111111111111111111111111111111111111111111111123432111111111111111111111111111111111111111112233333322111111111111",
+    "111111111111111111111111111111111111111111111111111111111111234443211111111111111111111111111111111111111123333333333211111111111",
+    "111111111111111111111111111111111111111111111111111111111111234443211111111111111111111111111111111111111233333333333321111111111",
+    "111111111111111111111111111111111111111111111111111111111111234443211111111111111111111111111111111111111233333333333321111111111",
+    "111111111111111111111111111111111111111111111111111111111111234444321111111111111111111111111111111111111233333333333321111111111",
+    "111111111111111111111111111111111112222221111111111111111111234444321111111111111111111111111111111111111233333333333321111111111",
+    "111111111111111111111111111111111223333332211111111111111111234444432111111111111111111111111111111111111123333333333211111111111",
+    "111111111111111111111111111111112333333333321111111111111111123444443211111111111111111111111111111111111112233333322111111111111",
+    "111111111111111111111111111111112333333333321111111111111111112344443211111111111111111111111111111111111111122222211111111111111",
+    "111111111111111111111111111111111223333332211111111111111111112344444321111111111111111111111111111111111111111111111111111111111",
+    "111111112222111111111111111111111112222221111111111111111111111234444432111111111112222221111111111111111111111111111111111111111",
+    "111111123333211111111111111111111111111111111111111111111111111123444443211111111223333332211111111111111111111111111111111111111",
+    "111111233333321111111111111111111111111111111111111111111111111112344444321111112333333333321111111111111111111111111111111111111",
+    "111111233333321111111111111111111111111111111111111111111111111112344444321111112333333333321111111111111111111111111111111111111",
+    "111111233333321111111111111111111111111111111111111111111111111111234444432111112333333333321111111111111111111111111111111111111",
+    "111112333333332111111111111111111111111111111111111111111111111111123444432111112333333333321111111111111111111111111111111111111",
+    "111112333333332111111111111111111111111111111111111111111111111111123444432111111223333332211111111111111111111111111111111111111",
+    "111112333333332111111111111111111111111111111111111111111111111111112344432111111112222221111111111111111111111111111111111111111",
+    "111112333333332111111111111111111111111111111111111111111111111111112344432111111111111111111111111111111111111111111111111111111",
+    "111112333333332111111111111111111111111111111111111111111111111111112344432111111111111111111111111111111111111111111111111111111",
+    "111112333333332111111111111111111111111111111111111111111111111111112344432111111111111111111111111111111111111111111111111111111",
+    "111111233333321111111111111111111111111111111111111111111111111111112344432111111111111111111111111111111111111111111111111111111",
+    "111111233333321111111111111111111111111111111111111111111111111111112344321111111111111111111111111111111111111111111111111111111",
+    "111111233333321111111111111111111111111111111111111111111111111111112344321111111111111111111111111111111111111111111111111111111",
+    "111111123333211111111111111111111111111111111111111111111111111111112343211111111111111111111111111111111111111111111111111111111",
+    "111111112222111111111111111111111111111111111111111111111111111111112332111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111112332111111111111111111111111111111111111111111112222111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111123321111111111111111111111111111111111111111111123333211111111",
+    "111111111111111111111111111221111111111111111111111111111111111111123321111111111111111111111111111111111111111111123333211111111",
+    "111111111111111111111111112332111111111111111111111111111111111111123321111111111111111111111111111111111111111111233333321111111",
+    "111111111111111111111111123333211111111111111111111111111111111111123211111111111111111111111111111111111111111111233333321111111",
+    "111111111111111111111111123333211111111111111111111111111111111111123211111111111111111111111111111111111111111111233333321111111",
+    "111111111111111111111111123333211111111111111000000011111111111111123211111111111111111111111111111111111111111111233333321111111",
+    "111112211111111111111111123333211111111111110000000001111111111111123211111111111111111111111111111111111111111111233333321111111",
+    "111123321111111111111111112332111111111111100000000000111111111111123211111111111111111111111111222111111222111111233333321111111",
+    "111233332111111111111111111221111111111111100000000000111111111111123321111111111111111111111122332111111233221111123333211111111",
+    "111233332111111111111111111111111111111111100000000000111111111111123321111111111111111111112233221111111122332211123333211111111",
+    "111233332111111111111111111111111111111111100000000000111111111111123321111111111111111111123322111111111111223321112222111111111",
+    "111233332111111111111111111111111111111111100000000000111111111111123321111111111111111111233211110000000001112332111111111111111",
+    "111233332111111111111111111111111111111111110000000001111111111111123432111111111111111112332111000000000000011233211111111111111",
+    "111233332111111111111111111111111111111111111000000011111111111111123432111111111111111112321100000000000000000123211111111111111",
+    "111123321111112222222111111111111111111111111111111111111111111111123432111111111112222223211100000000000000000112321111111111111",
+    "111112211111222222222221111111111111111111111111111111111111111111123432111111111222222233321000000000000000000012321111111111111",
+    "111111111112222222222222211111111111111111111111111111111111111111234432111111112222222222210000000000000000000001232111111111111",
+    "111111111122222222222222221111111111111111111111111111111111111111234432111111122222222222210000000000000000000001232111111111111",
+    "111111111222222222222222222111111111111111111111111111111111111112344432111111222222222222210000000000000000000001232111111111111",
+    "111111112222222222222222222211111111111111111111111111111111111123444321111112222222222222210000000000000000000001232111111111111",
+    "111111122222222222222222222221111111111111111111111111111111111123444321111122222222222222210000000000000000000001232111111111111",
+    "111111222222222222222222222221111111111111111111111111222211111234444321111222222222222222210000000000000000000001232111111111111",
+    "111112222222222222222222222222111111111111111111111112333321112344443211111222222222222233210000000000000000000001221111111111111",
+    "111112222222222222222222222222211111111111111111111112333321123444443211112222222222222233321000000000000000000012321111111111111",
+    "111122222222222222222222222222211111111111111111111123333332234444432111122222222222222223332100000000000000000123211111111111111",
+    "111122222222222222222222222222221111111111111111111123333333344444432111122222222222222223332100000000000000000123211111111111111",
+    "111122222222222222222222222222221111111111111111111123333333444444321111122222222222222222333211000000000000011232111111111111111",
+    "111222222222222222222222222222221111111111111111111123333333444444321111222222222222222222233322110000000001122321111111111111111",
+    "111222222222222222222222222222222111111111111111111123333334444444321111222222222222222222223333221111111112232211111111111111111",
+    "111222222222222222222222222222222111111111111111111123333334444444321111222222222222222222222233332222222223221111111111111111111",
+    "111222222222222222222222222222222111111111111111111112333334444444321111222222222222222222222222333333222222111111111111111111111",
+    "111222222222222222222222222222222111111111111111111112333323444444321111222222222222222222222222222222111111111111111111111111111",
+    "111222222222222222222222222222222111111111111111111111222212344444321111222222222222222222222222222222111111111111111111111111111",
+    "111222222222222222222222222222222111111111111111111111111111234444321111222222222222222222222222222222111111111111111111111111111",
+    "111222222222222222222222222222222111111111111111111111111111123444432111222222222222222222222222222222111111111111111111111111111",
+    "111222222222222222222222222222221111111111111111111111111111112344432111222222222222222222222222222221111111111111111111111111111",
+    "111122222222222222222222222222221111111111111111111111111111112344443211122222222222222222222222222221111111111111111111111111111",
+    "111122222222222222222222222222221111111111111111111111111111111234443211122222222222222222222222222221111111111111111111111111111",
+    "111122211122222222222222222222211111111111111111111111111111111123444321122222222222222222222222222211111111111111111111111111111",
+    "111112100012222222222222222222211111111111111111111111111111111112344321112222222222222222222222222211111111111111111111111111111",
+    "111111000001222222222222222222111111111111111111111111111111111111234432112222222222222222222222222111111111111111111111111111111",
+    "111111000001222222222222222222111111111111111111111111111111111111123432111222222222222222222222222111111111111111111111111111111",
+    "111111000001222222222222222221111111111111111111111111111111111111112332111122222222222222222222221111111111111111111111111111111",
+    "111111100012222222222222222211111111111111111111111111111111111111112343211112222222222222222222332222221111111111111111111111111",
+    "111111111122222222222222222111111111111111111111111111111111111111111233211112222222222222222233333333332211111111111111111111111",
+    "111111111222222222222222221111111111111111111111111111111111111111111233211111222222222222222333333333333321111111111111111111111",
+    "111111111122222222222222211111111111112222111111111111111111111111111233211111112222222222223333333333333332111111111111111111111",
+    "111111111111222222222222111111111111123333211111111111111111111111111233211111111222222222222333333333333332111111111111111111111",
+    "111111111111112222222211111111111111233333321111111111111111111111111232111111111112222222211233333333333321111111111111111111111",
+    "111111111111111111111111111111111111233333321111111111111111111111111232111111111111111111111122333333332211111111111111111111111",
+    "111111111111111111111111111111111111123333211111111111111111111111111232111111111111111111111111222222221111111111111111111111111",
+    "111111111111111111111111111111111111112222111111111111111111111111111232111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111112321111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111112321111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111112321111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111123321111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111123321111111111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111123321111111111111111111111111111111111111111111111111111111111"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "resources": {
+        "comida": 300,
+        "madera": 450,
+        "oro": 300
+      },
+      "ai": null,
+      "age": "nueva-era"
+    },
+    {
+      "id": 2,
+      "name": "Querberos",
+      "team": "rojo",
+      "race": "querberos",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "nueva-era"
+    }
+  ],
+  "units": [
+    { "owner": 1, "kind": "gominolo", "x": 19.5, "y": 113.5 },
+    { "owner": 1, "kind": "trofollo", "x": 21.5, "y": 113.5 },
+    { "owner": 1, "kind": "aldeano", "x": 16.5, "y": 116.5 },
+    { "owner": 1, "kind": "aldeano", "x": 17.5, "y": 116.5 },
+    { "owner": 1, "kind": "aldeano", "x": 18.5, "y": 116.5 },
+    { "owner": 1, "kind": "aldeano", "x": 16.5, "y": 117.5 },
+    { "owner": 1, "kind": "aldeano", "x": 17.5, "y": 117.5 },
+    { "owner": 1, "kind": "aldeano", "x": 18.5, "y": 117.5 },
+    { "owner": 1, "kind": "soldado", "x": 20.5, "y": 115.5 },
+    { "owner": 1, "kind": "soldado", "x": 21.5, "y": 115.5 },
+    { "owner": 1, "kind": "soldado", "x": 22.5, "y": 115.5 },
+    { "owner": 1, "kind": "soldado", "x": 23.5, "y": 115.5 },
+    { "owner": 1, "kind": "soldado", "x": 24.5, "y": 115.5 },
+    { "owner": 1, "kind": "arquero", "x": 20.5, "y": 116.5 },
+    { "owner": 1, "kind": "arquero", "x": 21.5, "y": 116.5 },
+    { "owner": 1, "kind": "arquero", "x": 22.5, "y": 116.5 },
+    { "owner": 1, "kind": "arquero", "x": 23.5, "y": 116.5 },
+    { "owner": 1, "kind": "jinete", "x": 23.5, "y": 112.5 },
+    { "owner": 1, "kind": "jinete", "x": 24.5, "y": 112.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 46.5, "y": 79.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 50.5, "y": 81.5 },
+    { "owner": 2, "kind": "sangriento", "x": 48.5, "y": 77.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 22.5, "y": 29.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 26.5, "y": 31.5 },
+    { "owner": 2, "kind": "blodpum", "x": 24.5, "y": 27.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 75.5, "y": 18.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 79.5, "y": 19.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 84.5, "y": 20.5 },
+    { "owner": 2, "kind": "sangriento", "x": 77.5, "y": 22.5 },
+    { "owner": 2, "kind": "sangriento", "x": 82.5, "y": 22.5 },
+    { "owner": 2, "kind": "blodpum", "x": 80.5, "y": 16.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 95.5, "y": 83.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 99.5, "y": 83.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 103.5, "y": 83.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 107.5, "y": 83.5 },
+    { "owner": 2, "kind": "sangriento", "x": 94.5, "y": 94.5 },
+    { "owner": 2, "kind": "sangriento", "x": 101.5, "y": 94.5 },
+    { "owner": 2, "kind": "sangriento", "x": 108.5, "y": 94.5 },
+    { "owner": 2, "kind": "blodpum", "x": 100.5, "y": 81.5 },
+    { "owner": 2, "kind": "blodpum", "x": 103.5, "y": 81.5 },
+    { "owner": 2, "kind": "portaplagas", "x": 110.5, "y": 89.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 30.5, "y": 21.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 31.5, "y": 21.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 32.5, "y": 21.5 },
+    { "owner": 2, "kind": "sangriento", "x": 30.5, "y": 22.5 },
+    { "owner": 2, "kind": "sangriento", "x": 31.5, "y": 22.5 },
+    { "owner": 2, "kind": "blodpum", "x": 34.5, "y": 22.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 88.5, "y": 12.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 89.5, "y": 12.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 90.5, "y": 12.5 },
+    { "owner": 2, "kind": "sangriento", "x": 88.5, "y": 13.5 },
+    { "owner": 2, "kind": "sangriento", "x": 89.5, "y": 13.5 },
+    { "owner": 2, "kind": "blodpum", "x": 91.5, "y": 13.5 },
+    { "owner": 2, "kind": "blodpum", "x": 92.5, "y": 13.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 106.5, "y": 68.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 107.5, "y": 68.5 },
+    { "owner": 2, "kind": "sangriento", "x": 109.5, "y": 68.5 }
+  ],
+  "buildings": [
+    { "owner": 2, "kind": "cuartel", "x": 33, "y": 14 },
+    { "owner": 2, "kind": "casa", "x": 37, "y": 15 },
+    { "owner": 2, "kind": "cuartel", "x": 92, "y": 8 },
+    { "owner": 2, "kind": "casa", "x": 89, "y": 9 },
+    { "owner": 2, "kind": "casa", "x": 96, "y": 8 },
+    { "owner": 2, "kind": "cuartel", "x": 108, "y": 64 }
+  ],
+  "nodes": [
+    { "kind": "asentamiento", "x": 21, "y": 100 },
+    { "kind": "mina-oro", "x": 30, "y": 94, "amount": 2000 },
+    { "kind": "mina-oro", "x": 12, "y": 98, "amount": 1500 },
+    { "kind": "arbusto-bayas", "x": 28, "y": 105 },
+    { "kind": "arbusto-bayas", "x": 29, "y": 106 },
+    { "kind": "arbusto-bayas", "x": 30, "y": 105 },
+    { "kind": "arbusto-bayas", "x": 29, "y": 104 },
+    { "kind": "arbusto-bayas", "x": 31, "y": 106 },
+    { "kind": "arbol", "x": 5, "y": 108 },
+    { "kind": "arbol", "x": 7, "y": 108 },
+    { "kind": "arbol", "x": 8, "y": 108 },
+    { "kind": "arbol", "x": 10, "y": 108 },
+    { "kind": "arbol", "x": 4, "y": 109 },
+    { "kind": "arbol", "x": 7, "y": 109 },
+    { "kind": "arbol", "x": 8, "y": 109 },
+    { "kind": "arbol", "x": 9, "y": 109 },
+    { "kind": "arbol", "x": 12, "y": 109 },
+    { "kind": "arbol", "x": 12, "y": 110 },
+    { "kind": "arbol", "x": 13, "y": 110 },
+    { "kind": "arbol", "x": 4, "y": 111 },
+    { "kind": "arbol", "x": 12, "y": 111 },
+    { "kind": "arbol", "x": 13, "y": 111 },
+    { "kind": "arbol", "x": 3, "y": 112 },
+    { "kind": "arbol", "x": 5, "y": 112 },
+    { "kind": "arbol", "x": 10, "y": 112 },
+    { "kind": "arbol", "x": 12, "y": 112 },
+    { "kind": "arbol", "x": 4, "y": 113 },
+    { "kind": "arbol", "x": 6, "y": 113 },
+    { "kind": "arbol", "x": 11, "y": 113 },
+    { "kind": "arbol", "x": 12, "y": 113 },
+    { "kind": "arbol", "x": 13, "y": 113 },
+    { "kind": "arbol", "x": 6, "y": 114 },
+    { "kind": "arbol", "x": 11, "y": 114 },
+    { "kind": "arbol", "x": 5, "y": 115 },
+    { "kind": "arbol", "x": 6, "y": 115 },
+    { "kind": "arbol", "x": 8, "y": 115 },
+    { "kind": "arbol", "x": 9, "y": 115 },
+    { "kind": "arbol", "x": 10, "y": 116 },
+    { "kind": "arbol-seco", "x": 32, "y": 112 },
+    { "kind": "arbol-seco", "x": 34, "y": 112 },
+    { "kind": "arbol-seco", "x": 36, "y": 112 },
+    { "kind": "arbol-seco", "x": 31, "y": 113 },
+    { "kind": "arbol-seco", "x": 32, "y": 113 },
+    { "kind": "arbol-seco", "x": 33, "y": 113 },
+    { "kind": "arbol-seco", "x": 34, "y": 113 },
+    { "kind": "arbol-seco", "x": 35, "y": 113 },
+    { "kind": "arbol-seco", "x": 36, "y": 113 },
+    { "kind": "arbol-seco", "x": 37, "y": 113 },
+    { "kind": "arbol-seco", "x": 31, "y": 114 },
+    { "kind": "arbol-seco", "x": 34, "y": 114 },
+    { "kind": "arbol-seco", "x": 36, "y": 114 },
+    { "kind": "arbol-seco", "x": 37, "y": 114 },
+    { "kind": "arbol-seco", "x": 31, "y": 115 },
+    { "kind": "arbol-seco", "x": 32, "y": 115 },
+    { "kind": "arbol-seco", "x": 33, "y": 115 },
+    { "kind": "arbol-seco", "x": 35, "y": 115 },
+    { "kind": "arbol-seco", "x": 36, "y": 115 },
+    { "kind": "arbol-seco", "x": 37, "y": 115 },
+    { "kind": "arbol-seco", "x": 33, "y": 116 },
+    { "kind": "arbol-seco", "x": 35, "y": 116 },
+    { "kind": "arbol-seco", "x": 5, "y": 89 },
+    { "kind": "arbol-seco", "x": 3, "y": 90 },
+    { "kind": "arbol-seco", "x": 4, "y": 90 },
+    { "kind": "arbol-seco", "x": 5, "y": 90 },
+    { "kind": "arbol-seco", "x": 6, "y": 90 },
+    { "kind": "arbol-seco", "x": 7, "y": 90 },
+    { "kind": "arbol-seco", "x": 3, "y": 91 },
+    { "kind": "arbol-seco", "x": 4, "y": 91 },
+    { "kind": "arbol-seco", "x": 5, "y": 91 },
+    { "kind": "arbol-seco", "x": 6, "y": 91 },
+    { "kind": "arbol-seco", "x": 7, "y": 91 },
+    { "kind": "arbol-seco", "x": 2, "y": 92 },
+    { "kind": "arbol-seco", "x": 3, "y": 92 },
+    { "kind": "arbol-seco", "x": 4, "y": 92 },
+    { "kind": "arbol-seco", "x": 5, "y": 92 },
+    { "kind": "arbol-seco", "x": 6, "y": 92 },
+    { "kind": "arbol-seco", "x": 7, "y": 92 },
+    { "kind": "arbol-seco", "x": 8, "y": 92 },
+    { "kind": "arbol-seco", "x": 5, "y": 93 },
+    { "kind": "arbol-seco", "x": 7, "y": 93 },
+    { "kind": "arbol-seco", "x": 4, "y": 94 },
+    { "kind": "arbol-seco", "x": 6, "y": 94 },
+    { "kind": "arbol-seco", "x": 7, "y": 94 },
+    { "kind": "arbol-seco", "x": 5, "y": 95 },
+    { "kind": "arbol-seco", "x": 6, "y": 95 },
+    { "kind": "arbol-seco", "x": 5, "y": 96 },
+    { "kind": "arbol-seco", "x": 40, "y": 102 },
+    { "kind": "arbol-seco", "x": 41, "y": 102 },
+    { "kind": "arbol-seco", "x": 42, "y": 102 },
+    { "kind": "arbol-seco", "x": 38, "y": 103 },
+    { "kind": "arbol-seco", "x": 39, "y": 103 },
+    { "kind": "arbol-seco", "x": 40, "y": 103 },
+    { "kind": "arbol-seco", "x": 41, "y": 103 },
+    { "kind": "arbol-seco", "x": 42, "y": 103 },
+    { "kind": "arbol-seco", "x": 37, "y": 104 },
+    { "kind": "arbol-seco", "x": 39, "y": 104 },
+    { "kind": "arbol-seco", "x": 40, "y": 104 },
+    { "kind": "arbol-seco", "x": 39, "y": 105 },
+    { "kind": "arbol-seco", "x": 40, "y": 105 },
+    { "kind": "arbol-seco", "x": 41, "y": 105 },
+    { "kind": "arbol-seco", "x": 38, "y": 106 },
+    { "kind": "arbol-seco", "x": 40, "y": 106 },
+    { "kind": "arbol-seco", "x": 41, "y": 106 },
+    { "kind": "arbol-seco", "x": 42, "y": 106 },
+    { "kind": "cristales", "x": 55, "y": 80 },
+    { "kind": "cristales", "x": 55, "y": 83 },
+    { "kind": "cristales", "x": 53, "y": 85 },
+    { "kind": "cristales", "x": 50, "y": 86 },
+    { "kind": "cristales", "x": 46, "y": 86 },
+    { "kind": "cristales", "x": 43, "y": 85 },
+    { "kind": "cristales", "x": 41, "y": 83 },
+    { "kind": "cristales", "x": 41, "y": 80 },
+    { "kind": "cristales", "x": 41, "y": 77 },
+    { "kind": "cristales", "x": 43, "y": 75 },
+    { "kind": "cristales", "x": 46, "y": 74 },
+    { "kind": "cristales", "x": 50, "y": 74 },
+    { "kind": "cristales", "x": 53, "y": 75 },
+    { "kind": "cristales", "x": 55, "y": 77 },
+    { "kind": "cristales", "x": 107, "y": 90 },
+    { "kind": "cristales", "x": 106, "y": 93 },
+    { "kind": "cristales", "x": 102, "y": 95 },
+    { "kind": "cristales", "x": 98, "y": 93 },
+    { "kind": "cristales", "x": 97, "y": 90 },
+    { "kind": "cristales", "x": 98, "y": 87 },
+    { "kind": "cristales", "x": 102, "y": 86 },
+    { "kind": "cristales", "x": 106, "y": 87 },
+    { "kind": "cristales", "x": 24, "y": 30 },
+    { "kind": "cristales", "x": 25, "y": 30 },
+    { "kind": "cristales", "x": 86, "y": 24 },
+    { "kind": "cristales", "x": 74, "y": 17 },
+    { "kind": "cristales", "x": 72, "y": 19 },
+    { "kind": "cristales", "x": 84, "y": 23 },
+    { "kind": "cristales", "x": 83, "y": 20 },
+    { "kind": "cristales", "x": 79, "y": 22 },
+    { "kind": "cristales", "x": 74, "y": 23 },
+    { "kind": "cristales", "x": 80, "y": 20 },
+    { "kind": "cristales", "x": 75, "y": 24 },
+    { "kind": "cristales", "x": 75, "y": 23 },
+    { "kind": "cristales", "x": 89, "y": 19 },
+    { "kind": "cristales", "x": 79, "y": 20 },
+    { "kind": "cristales", "x": 82, "y": 16 },
+    { "kind": "cristales", "x": 73, "y": 21 },
+    { "kind": "cristales", "x": 72, "y": 17 },
+    { "kind": "cristales", "x": 73, "y": 17 },
+    { "kind": "cristales", "x": 80, "y": 23 },
+    { "kind": "cristales", "x": 101, "y": 52 },
+    { "kind": "cristales", "x": 50, "y": 125 },
+    { "kind": "cristales", "x": 73, "y": 78 },
+    { "kind": "cristales", "x": 42, "y": 9 },
+    { "kind": "cristales", "x": 83, "y": 92 },
+    { "kind": "cristales", "x": 3, "y": 89 },
+    { "kind": "cristales", "x": 109, "y": 120 },
+    { "kind": "cristales", "x": 27, "y": 0 },
+    { "kind": "cristales", "x": 20, "y": 1 },
+    { "kind": "cristales", "x": 37, "y": 125 },
+    { "kind": "cristales", "x": 49, "y": 67 },
+    { "kind": "cristales", "x": 0, "y": 14 },
+    { "kind": "cristales", "x": 100, "y": 104 },
+    { "kind": "cristales", "x": 70, "y": 42 },
+    { "kind": "cristales", "x": 39, "y": 88 },
+    { "kind": "cristales", "x": 113, "y": 29 },
+    { "kind": "cristales", "x": 78, "y": 85 },
+    { "kind": "cristales", "x": 21, "y": 19 },
+    { "kind": "cristales", "x": 28, "y": 55 },
+    { "kind": "cristales", "x": 123, "y": 50 },
+    { "kind": "cristales", "x": 89, "y": 50 },
+    { "kind": "cristales", "x": 122, "y": 103 },
+    { "kind": "cristales", "x": 22, "y": 14 },
+    { "kind": "cristales", "x": 46, "y": 17 },
+    { "kind": "cristales", "x": 58, "y": 79 },
+    { "kind": "cristales", "x": 48, "y": 112 },
+    { "kind": "cristales", "x": 126, "y": 113 },
+    { "kind": "cristales", "x": 23, "y": 56 },
+    { "kind": "cristales", "x": 123, "y": 102 },
+    { "kind": "cristales", "x": 70, "y": 95 },
+    { "kind": "cristales", "x": 66, "y": 64 },
+    { "kind": "cristales", "x": 2, "y": 12 },
+    { "kind": "cristales", "x": 117, "y": 116 },
+    { "kind": "cristales", "x": 10, "y": 86 },
+    { "kind": "cristales", "x": 123, "y": 51 },
+    { "kind": "cristales", "x": 21, "y": 11 },
+    { "kind": "cristales", "x": 79, "y": 83 },
+    { "kind": "cristales", "x": 50, "y": 102 },
+    { "kind": "cristales", "x": 78, "y": 126 },
+    { "kind": "cristales", "x": 44, "y": 127 },
+    { "kind": "cristales", "x": 94, "y": 127 },
+    { "kind": "cristales", "x": 8, "y": 88 },
+    { "kind": "cristales", "x": 123, "y": 67 },
+    { "kind": "cristales", "x": 12, "y": 87 },
+    { "kind": "cristales", "x": 54, "y": 113 },
+    { "kind": "cristales", "x": 43, "y": 44 },
+    { "kind": "cristales", "x": 107, "y": 65 },
+    { "kind": "cristales", "x": 58, "y": 113 },
+    { "kind": "cristales", "x": 81, "y": 97 },
+    { "kind": "cristales", "x": 110, "y": 8 },
+    { "kind": "cristales", "x": 51, "y": 18 },
+    { "kind": "cristales", "x": 42, "y": 11 },
+    { "kind": "cristales", "x": 42, "y": 45 },
+    { "kind": "cristales", "x": 4, "y": 77 },
+    { "kind": "cristales", "x": 44, "y": 90 },
+    { "kind": "cristales", "x": 14, "y": 88 }
+  ],
+  "regions": [
+    {
+      "id": "asentamiento",
+      "name": "El asentamiento",
+      "x": 12,
+      "y": 90,
+      "width": 25,
+      "height": 21
+    },
+    {
+      "id": "crater",
+      "name": "El cráter",
+      "x": 41,
+      "y": 74,
+      "width": 15,
+      "height": 13
+    },
+    {
+      "id": "piedras",
+      "name": "Las piedras que zumban",
+      "x": 18,
+      "y": 24,
+      "width": 13,
+      "height": 13
+    },
+    {
+      "id": "cristal",
+      "name": "La arena de cristal",
+      "x": 70,
+      "y": 14,
+      "width": 21,
+      "height": 13
+    },
+    {
+      "id": "pozo",
+      "name": "El pozo del Yacimiento",
+      "x": 92,
+      "y": 82,
+      "width": 21,
+      "height": 17
+    },
+    {
+      "id": "oeste",
+      "name": "El desierto del oeste",
+      "x": 1,
+      "y": 71,
+      "width": 8,
+      "height": 5
+    },
+    {
+      "id": "sur",
+      "name": "El desierto del sur",
+      "x": 46,
+      "y": 120,
+      "width": 13,
+      "height": 7
+    }
+  ],
+  "objectives": [
+    {
+      "id": "fundar",
+      "text": "Funda el asentamiento: levanta encima un centro urbano",
+      "type": "build",
+      "kind": "centro-urbano",
+      "count": 1,
+      "optional": true
+    },
+    {
+      "id": "lugar-1",
+      "text": "Echa a los querberos del cráter, al este del asentamiento, y llega con Gominolo o Trofollo",
+      "type": "variable",
+      "name": "lugares",
+      "op": ">=",
+      "value": 1
+    },
+    {
+      "id": "lugar-2",
+      "text": "Sigue las huellas al norte: echa a los querberos de las piedras y llega con uno de los dos",
+      "type": "variable",
+      "name": "lugares",
+      "op": ">=",
+      "value": 2,
+      "hidden": true
+    },
+    {
+      "id": "lugar-3",
+      "text": "Sigue el rastro al este: echa a los querberos de la arena de cristal y llega con uno de los dos",
+      "type": "variable",
+      "name": "lugares",
+      "op": ">=",
+      "value": 3,
+      "hidden": true
+    },
+    {
+      "id": "lugar-4",
+      "text": "Baja al pozo del Yacimiento, detrás de la Sierra: échalos y llega con uno de los dos",
+      "type": "variable",
+      "name": "lugares",
+      "op": ">=",
+      "value": 4,
+      "hidden": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "gominolo"
+    },
+    {
+      "type": "lose",
+      "kind": "trofollo"
+    }
+  ],
+  "variables": {
+    "lugares": 0
+  },
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "llegada"
+        }
+      ]
+    },
+    {
+      "id": "objetivos",
+      "name": "Tierra extraña",
+      "event": {
+        "type": "time",
+        "seconds": 2,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "fundado",
+      "name": "Fundan el asentamiento",
+      "event": {
+        "type": "buildingBuilt",
+        "player": 1,
+        "kind": "centro-urbano"
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "fundado"
+        }
+      ]
+    },
+    {
+      "id": "lugar-1-gominolo",
+      "name": "Descubren el lugar 1 (Gominolo)",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "lugares",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "gominolo",
+          "region": "crater",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "crater",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "lugares",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "lugar-1"
+        },
+        {
+          "type": "showObjective",
+          "objective": "lugar-2"
+        }
+      ]
+    },
+    {
+      "id": "lugar-1-trofollo",
+      "name": "Descubren el lugar 1 (Trofollo)",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "lugares",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "trofollo",
+          "region": "crater",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "crater",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "lugares",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "lugar-1"
+        },
+        {
+          "type": "showObjective",
+          "objective": "lugar-2"
+        }
+      ]
+    },
+    {
+      "id": "lugar-2-gominolo",
+      "name": "Descubren el lugar 2 (Gominolo)",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "lugares",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "gominolo",
+          "region": "piedras",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "piedras",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "lugares",
+          "op": "set",
+          "value": 2
+        },
+        {
+          "type": "dialog",
+          "dialog": "lugar-2"
+        },
+        {
+          "type": "showObjective",
+          "objective": "lugar-3"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "oeste",
+          "to": "asentamiento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "lugar-2-trofollo",
+      "name": "Descubren el lugar 2 (Trofollo)",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "lugares",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "trofollo",
+          "region": "piedras",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "piedras",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "lugares",
+          "op": "set",
+          "value": 2
+        },
+        {
+          "type": "dialog",
+          "dialog": "lugar-2"
+        },
+        {
+          "type": "showObjective",
+          "objective": "lugar-3"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "oeste",
+          "to": "asentamiento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "lugar-3-gominolo",
+      "name": "Descubren el lugar 3 (Gominolo)",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "lugares",
+          "op": "=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "gominolo",
+          "region": "cristal",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "cristal",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "lugares",
+          "op": "set",
+          "value": 3
+        },
+        {
+          "type": "dialog",
+          "dialog": "lugar-3"
+        },
+        {
+          "type": "showObjective",
+          "objective": "lugar-4"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sur",
+          "to": "asentamiento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "lugar-3-trofollo",
+      "name": "Descubren el lugar 3 (Trofollo)",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "lugares",
+          "op": "=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "trofollo",
+          "region": "cristal",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "cristal",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "lugares",
+          "op": "set",
+          "value": 3
+        },
+        {
+          "type": "dialog",
+          "dialog": "lugar-3"
+        },
+        {
+          "type": "showObjective",
+          "objective": "lugar-4"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sur",
+          "to": "asentamiento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "lugar-4-gominolo",
+      "name": "Descubren el lugar 4 (Gominolo)",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "lugares",
+          "op": "=",
+          "value": 3
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "gominolo",
+          "region": "pozo",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "pozo",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "lugares",
+          "op": "set",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "lugar-4-trofollo",
+      "name": "Descubren el lugar 4 (Trofollo)",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "lugares",
+          "op": "=",
+          "value": 3
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "trofollo",
+          "region": "pozo",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "pozo",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "lugares",
+          "op": "set",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "id": "primer-sevix",
+      "name": "El primer Sevix",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "primer-sevix"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "gominolo",
+      "name": "Gominolo",
+      "portrait": {
+        "unit": "gominolo",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "trofollo",
+      "name": "Trofollo",
+      "portrait": {
+        "unit": "trofollo",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "sevix",
+      "name": "¿?",
+      "portrait": {
+        "unit": "sixseven",
+        "team": "morado"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "objetivos",
+      "name": "Tierra extraña",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "El Yacimiento del 4. Padre quiere saber qué ayuda aquí a los Querberos, y nos ha mandado a mirar.",
+          "audio": "tierra-extrana-objetivos-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "El Carterista dijo que lo raro empieza en un cráter, al este del asentamiento.",
+          "audio": "tierra-extrana-objetivos-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Antes, fundamos: con un centro urbano en el asentamiento tendremos dónde volver.",
+          "audio": "tierra-extrana-objetivos-03"
+        },
+        {
+          "character": "trofollo",
+          "text": "Y lo raro lo miramos nosotros dos, con calma. Con los querberos encima no hay quien mire nada.",
+          "audio": "tierra-extrana-objetivos-04"
+        }
+      ]
+    },
+    {
+      "id": "fundado",
+      "name": "Ya tenemos casa",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "¡Ya tenemos casa en el Yacimiento! Ahora, a mirar.",
+          "audio": "tierra-extrana-fundado-01"
+        }
+      ]
+    },
+    {
+      "id": "lugar-1",
+      "name": "El cráter",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "Un cráter. Como si algo hubiera caído del cielo.",
+          "audio": "tierra-extrana-lugar-1-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Y salen huellas de él: de tres dedos, y hundidas como si pesaran mucho. Van hacia el norte, por la ceniza.",
+          "audio": "tierra-extrana-lugar-1-02"
+        }
+      ]
+    },
+    {
+      "id": "lugar-2",
+      "name": "Las piedras que zumban",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "Piedras en corro, y zumban. Escucha: como un enjambre.",
+          "audio": "tierra-extrana-lugar-2-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Los querberos las vigilaban. ¡Y nos han visto: va una partida suya al asentamiento, por el oeste!",
+          "audio": "tierra-extrana-lugar-2-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Que la paren allí. Nosotros, a lo nuestro: el rastro de ceniza sigue hacia el este.",
+          "audio": "tierra-extrana-lugar-2-03"
+        }
+      ]
+    },
+    {
+      "id": "lugar-3",
+      "name": "La arena de cristal",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "La arena se ha hecho cristal. ¿Qué quema así?",
+          "audio": "tierra-extrana-lugar-3-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Los querberos cavan aquí: buscan algo. Y el rastro baja hacia el sur, detrás de la Sierra.",
+          "audio": "tierra-extrana-lugar-3-02"
+        },
+        {
+          "character": "trofollo",
+          "text": "Al pozo del Yacimiento. Ahí es donde cavó LaYahYah.",
+          "audio": "tierra-extrana-lugar-3-03"
+        },
+        {
+          "character": "gominolo",
+          "text": "Y otra partida va a por el asentamiento, esta vez por el sur. Que se preparen.",
+          "audio": "tierra-extrana-lugar-3-04"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "llegada",
+      "name": "La avanzadilla",
+      "actors": [
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 19.5,
+          "y": 113.5,
+          "fromMap": true
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 21.5,
+          "y": 113.5,
+          "fromMap": true
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 2,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 48,
+          "y": 80,
+          "zoom": 0.5
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "trofollo"
+        },
+        {
+          "type": "line",
+          "at": 0.8,
+          "duration": 5,
+          "character": "narrador",
+          "text": "El Yacimiento del 4: arena, roca y unos cristales que brillan solos, de noche y de día.",
+          "audio": "tierra-extrana-llegada-01"
+        },
+        {
+          "type": "camera",
+          "at": 3,
+          "duration": 5,
+          "x": 20.5,
+          "y": 112.5,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 6,
+          "duration": 4.6,
+          "character": "narrador",
+          "text": "Hasta aquí llega la avanzadilla de Gonzard, con los hijos de Durotan.",
+          "audio": "tierra-extrana-llegada-02"
+        },
+        {
+          "type": "line",
+          "at": 11,
+          "duration": 3.6,
+          "character": "trofollo",
+          "text": "Qué calor. Y qué silencio: aquí no hay ni pájaros.",
+          "audio": "tierra-extrana-llegada-03"
+        },
+        {
+          "type": "line",
+          "at": 14.8,
+          "duration": 4.4,
+          "character": "gominolo",
+          "text": "Ni pájaros ni nadie. Por eso dice padre que es buen sitio para mirar sin que nos vean.",
+          "audio": "tierra-extrana-llegada-04"
+        },
+        {
+          "type": "camera",
+          "at": 19.4,
+          "duration": 2.5,
+          "x": 22.5,
+          "y": 101.5,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 20.2,
+          "duration": 3.6,
+          "character": "gominolo",
+          "text": "Ahí está el asentamiento del que habló el Carterista.",
+          "audio": "tierra-extrana-llegada-05"
+        },
+        {
+          "type": "fade",
+          "at": 24.2,
+          "duration": 1.5,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "primer-sevix",
+      "name": "El primer Sevix",
+      "actors": [
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 100,
+          "y": 94.5
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 103,
+          "y": 95
+        },
+        {
+          "id": "sevix",
+          "kind": "sixseven",
+          "team": "morado",
+          "x": 102,
+          "y": 90
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.5,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 102,
+          "y": 92.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "trofollo"
+        },
+        {
+          "type": "line",
+          "at": 0.8,
+          "duration": 4,
+          "character": "narrador",
+          "text": "En el fondo del pozo, entre los cristales, algo se mueve.",
+          "audio": "tierra-extrana-primer-sevix-01"
+        },
+        {
+          "type": "sound",
+          "at": 4.6,
+          "sound": "edad"
+        },
+        {
+          "type": "show",
+          "at": 4.8,
+          "actor": "sevix"
+        },
+        {
+          "type": "line",
+          "at": 5.4,
+          "duration": 3.2,
+          "character": "trofollo",
+          "text": "Gominolo… ¿eso es un querbero?",
+          "audio": "tierra-extrana-primer-sevix-02"
+        },
+        {
+          "type": "line",
+          "at": 8.8,
+          "duration": 4,
+          "character": "gominolo",
+          "text": "No. Eso no es de aquí. Ni de ningún sitio que yo conozca.",
+          "audio": "tierra-extrana-primer-sevix-03"
+        },
+        {
+          "type": "move",
+          "at": 12.6,
+          "duration": 1.6,
+          "actor": "sevix",
+          "x": 102,
+          "y": 91.5
+        },
+        {
+          "type": "line",
+          "at": 13,
+          "duration": 2.6,
+          "character": "sevix",
+          "text": "Six… seven.",
+          "audio": "tierra-extrana-primer-sevix-04"
+        },
+        {
+          "type": "animate",
+          "at": 15.6,
+          "duration": 1.2,
+          "actor": "sevix",
+          "anim": "atacar"
+        },
+        {
+          "type": "sound",
+          "at": 16.8,
+          "sound": "edad"
+        },
+        {
+          "type": "hide",
+          "at": 17,
+          "actor": "sevix"
+        },
+        {
+          "type": "line",
+          "at": 17.4,
+          "duration": 3.6,
+          "character": "trofollo",
+          "text": "¡Se ha esfumado! Como si nunca hubiera estado aquí.",
+          "audio": "tierra-extrana-primer-sevix-05"
+        },
+        {
+          "type": "line",
+          "at": 21.2,
+          "duration": 4,
+          "character": "gominolo",
+          "text": "Los Sevix. Lo que le contó el Carterista a padre era verdad.",
+          "audio": "tierra-extrana-primer-sevix-06"
+        },
+        {
+          "type": "line",
+          "at": 25.4,
+          "duration": 4,
+          "character": "gominolo",
+          "text": "Vuelve al asentamiento, Trofollo. Si hay uno, habrá más.",
+          "audio": "tierra-extrana-primer-sevix-07"
+        },
+        {
+          "type": "fade",
+          "at": 29.6,
+          "duration": 1.5,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}

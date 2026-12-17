@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo y la escena de los hijos de Durotan', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan y la tierra extraña', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -40,6 +40,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'el-festin-de-rolca'],
       ['mision', 'las-fauces-del-lobo'],
       ['escena', 'los-hijos-de-durotan'],
+      ['mision', 'tierra-extrana'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -2650,6 +2651,222 @@ describe('campaña de Durotan', () => {
       for (let k = 1; k < lines.length; k++) {
         const prev = lines[k - 1]!;
         expect(lines[k]!.at).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+      }
+    });
+  });
+
+  describe('Tierra extraña (M17, acto 2, misión 16)', () => {
+    const map = parseMap(durotan.maps['tierra-extrana']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const shown = (world: World) =>
+      world.mission!.objectives.filter((o) => !o.hidden).map((o) => o.id);
+    const unit = (world: World, owner: number, kind: string) =>
+      world.units.find((u) => u.owner === owner && u.kind === kind);
+    const fresh = (world: World, owner: number, since: number) =>
+      world.units.filter((u) => u.owner === owner && u.id >= since);
+    /** Lleva a uno de los suyos al centro de una región (a una casilla libre, sin que ande). */
+    const bring = (world: World, kind: string, id: string) => {
+      const { x, y } = centre(id);
+      const grid = navGrid(world, rules, 'land', 1);
+      const dy = [0, 1, -1, 2, -2, 3, -3].find((d) => zoneAt(grid, x, y + d) > 0)!;
+      Object.assign(unit(world, 1, kind)!, { x, y: y + dy, target: null, path: [], task: null });
+    };
+    /** Acaba con los querberos que hay dentro de una región. */
+    const clear = (world: World, id: string) => {
+      for (const u of world.units)
+        if (u.owner === 2 && inRegion(region(id), u.x, u.y)) u.damage = 1e9;
+      removeDestroyed(world, rules);
+    };
+    const settlement = map.nodes.find((n) => n.kind === 'asentamiento')!;
+
+    it('128 x 128: Gominolo y Trofollo con una avanzadilla en la Nueva Era, sin base; el asentamiento al lado', () => {
+      expect([map.width, map.height]).toEqual([128, 128]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['querberos', 2, null, 'nueva-era'],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1).map((u) => u.kind);
+      expect(mine).toContain('gominolo');
+      expect(mine).toContain('trofollo');
+      expect(mine).not.toContain('durotan');
+      expect(mine.filter((k) => k === 'aldeano')).toHaveLength(6);
+      expect(map.buildings.filter((b) => b.owner === 1)).toHaveLength(0);
+      // Con lo que traen les llega para el centro urbano.
+      const cost = rules.buildings!['centro-urbano']!.cost ?? {};
+      const start = map.players[0]!.resources!;
+      for (const [res, amount] of Object.entries(cost))
+        expect(start[res]).toBeGreaterThanOrEqual(amount);
+      expect(inRegion(region('asentamiento'), settlement.x + 1.5, settlement.y + 1.5)).toBe(true);
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      expect(shown(world)).toEqual(['fundar', 'lugar-1']);
+      expect(map.objectives.find((o) => o.id === 'fundar')!.optional).toBe(true);
+      expect(map.defeat).toEqual([
+        { type: 'lose', kind: 'gominolo' },
+        { type: 'lose', kind: 'trofollo' },
+      ]);
+    });
+
+    it('desde la avanzadilla se llega a pie al asentamiento y a los cuatro lugares', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land', 1);
+      const start = unit(world, 1, 'gominolo')!;
+      const home = zoneAt(grid, start.x, start.y);
+      expect(home).toBeGreaterThan(0);
+      // En cada lugar, la casilla de en medio (o una al lado, si hay cristales).
+      for (const id of ['asentamiento', 'crater', 'piedras', 'cristal', 'pozo']) {
+        const { x, y } = centre(id);
+        const spots = [0, 1, -1, 2, -2].map((d) => zoneAt(grid, x, y + d));
+        expect(
+          spots.find((z) => z > 0),
+          id,
+        ).toBe(home);
+      }
+      // La Sierra parte el sur: del asentamiento al pozo no se va en línea recta.
+      for (const row of map.terrain.slice(50)) expect(row.slice(58, 80)).toContain('r');
+    });
+
+    it('se puede fundar el asentamiento: los aldeanos levantan encima un centro urbano', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      const villagers = world.units.filter((u) => u.owner === 1 && u.kind === 'aldeano');
+      for (const [k, v] of villagers.entries())
+        Object.assign(v, { x: settlement.x + k * 0.6, y: settlement.y + 4.5, path: [] });
+      run(world, 2);
+      step(world, rules, [
+        {
+          type: 'build',
+          player: 1,
+          units: villagers.map((v) => v.id),
+          kind: 'centro-urbano',
+          x: settlement.x,
+          y: settlement.y,
+        },
+      ]);
+      const town = world.buildings.find((b) => b.owner === 1 && b.kind === 'centro-urbano');
+      expect(town).toMatchObject({ x: settlement.x, y: settlement.y, built: false });
+      for (let t = 0; t < 120 && !town!.built; t += 5) run(world, 5);
+      expect(town!.built).toBe(true);
+      run(world, 1);
+      expect(said(world)).toContain('fundado');
+      expect(world.mission!.done).toContain('fundar');
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('cada lugar descubre el siguiente: tiene que verlo Gominolo o Trofollo, sin querberos dentro', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      expect(played(world)).toEqual(['llegada']);
+      expect(said(world)).toEqual(['objetivos']);
+      // Al pozo antes de tiempo: no pasa nada.
+      clear(world, 'pozo');
+      bring(world, 'gominolo', 'pozo');
+      run(world, 2);
+      expect(world.script!.variables.lugares).toBe(0);
+      // Al cráter, con los querberos dentro o sin ninguno de los dos hermanos: tampoco.
+      bring(world, 'gominolo', 'crater');
+      run(world, 2);
+      expect(world.script!.variables.lugares).toBe(0);
+      bring(world, 'gominolo', 'asentamiento');
+      clear(world, 'crater');
+      bring(world, 'jinete', 'crater');
+      run(world, 2);
+      expect(world.script!.variables.lugares).toBe(0);
+
+      bring(world, 'gominolo', 'crater');
+      run(world, 2);
+      expect(world.script!.variables.lugares).toBe(1);
+      expect(said(world)).toContain('lugar-1');
+      expect(shown(world)).toEqual(['fundar', 'lugar-1', 'lugar-2']);
+
+      let since = world.nextId;
+      clear(world, 'piedras');
+      bring(world, 'trofollo', 'piedras');
+      run(world, 2);
+      expect(world.script!.variables.lugares).toBe(2);
+      expect(said(world)).toContain('lugar-2');
+      expect(shown(world)).toContain('lugar-3');
+      const raid = fresh(world, 2, since);
+      expect(raid.map((u) => u.kind).sort()).toEqual([
+        'acolito-despertado',
+        'acolito-despertado',
+        'acolito-despertado',
+        'sangriento',
+        'sangriento',
+      ]);
+      // Llega por el oeste y va a por el asentamiento.
+      const home = centre('asentamiento');
+      const away = (u: { x: number; y: number }) => Math.hypot(u.x - home.x, u.y - home.y);
+      for (const u of raid) expect(inRegion(region('oeste'), u.x, u.y)).toBe(true);
+      const before = raid.map(away);
+      run(world, 10);
+      for (const [k, u] of raid.entries()) expect(away(u)).toBeLessThan(before[k]! - 5);
+
+      since = world.nextId;
+      clear(world, 'cristal');
+      bring(world, 'gominolo', 'cristal');
+      run(world, 2);
+      expect(world.script!.variables.lugares).toBe(3);
+      expect(said(world)).toContain('lugar-3');
+      expect(shown(world)).toContain('lugar-4');
+      const second = fresh(world, 2, since);
+      for (const u of second) expect(inRegion(region('sur'), u.x, u.y)).toBe(true);
+      expect(second.map((u) => u.kind).sort()).toEqual([
+        'acolito-despertado',
+        'acolito-despertado',
+        'acolito-despertado',
+        'blodpum',
+        'blodpum',
+        'sangriento',
+        'sangriento',
+      ]);
+      expect(missionResult(world, rules)).toBeNull();
+
+      clear(world, 'pozo');
+      bring(world, 'trofollo', 'pozo');
+      run(world, 2);
+      expect(world.script!.variables.lugares).toBe(4);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria' });
+      expect(played(world)).toEqual(['llegada', 'primer-sevix']);
+    });
+
+    it('en cada lugar cavan querberos', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      for (const id of ['crater', 'piedras', 'cristal', 'pozo']) {
+        const there = world.units.filter((u) => u.owner === 2 && inRegion(region(id), u.x, u.y));
+        expect(there.length, id).toBeGreaterThanOrEqual(3);
+      }
+    });
+
+    it('el primer Sevix aparece en el pozo y se esfuma', () => {
+      const scene = map.cinematics.find((c) => c.id === 'primer-sevix')!;
+      const sevix = scene.actors.find((a) => a.kind === 'sixseven')!;
+      expect(inRegion(region('pozo'), sevix.x, sevix.y)).toBe(true);
+      const own = scene.events.filter((e) => 'actor' in e && e.actor === sevix.id);
+      expect(own.map((e) => e.type)).toEqual(['show', 'move', 'animate', 'hide']);
+      const lines = scene.events.filter((e) => e.type === 'line');
+      for (let k = 1; k < lines.length; k++) {
+        const prev = lines[k - 1]!;
+        expect(lines[k]!.at).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+      }
+    });
+
+    it('se pierde si cae Gominolo o Trofollo', () => {
+      for (const kind of ['gominolo', 'trofollo']) {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 1);
+        unit(world, 1, kind)!.damage = 1e9;
+        removeDestroyed(world, rules);
+        run(world, 1);
+        expect(missionResult(world, rules), kind).toMatchObject({
+          outcome: 'derrota',
+          end: 'lose',
+        });
       }
     });
   });

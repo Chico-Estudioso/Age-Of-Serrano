@@ -40,7 +40,7 @@ Para todos los mapas:
 | M14 La guarida de Elma | 12 | Campaña del juego (`durotan/la-guarida-de-elma`) | Hecho | |
 | M15 El río de Ledal | 13 | Campaña del juego (`durotan/el-rio-de-ledal`) | Hecho | |
 | M16 Las Fauces del Lobo | 15 | Campaña del juego (`durotan/las-fauces-del-lobo`) | Hecho | |
-| M17 Tierra extraña | 16 y 17 | | Sin empezar | |
+| M17 Tierra extraña | 16 y 17 | Campaña del juego (`durotan/tierra-extrana`, misión 16) | En curso | La misión 17 (los escudos), en otro mapa con el mismo Yacimiento |
 | M18 Los teletransportadores | 18 | | Sin empezar | El teletransportador sevix |
 | M19 La colonia | 19 | | Sin empezar | |
 | M20 El observatorio | 20 | | Sin empezar | El observatorio |
@@ -241,6 +241,16 @@ Los tamaños van en casillas (ancho × alto).
 - Misión 16: un asentamiento libre para fundar y cuatro lugares raros que descubrir.
 - Misión 17: el campamento y la avanzada sevix.
 - Cada misión usa su zona del mapa.
+- El terreno lo pintan las dos misiones con `tools/campaign-maps/yacimiento-del-4.ts`: un desierto de arena con rocas sueltas y **la Sierra**, una pared de roca que baja del centro al borde sur y parte el sur en dos (el oeste y el este solo se juntan por el norte). Al suroeste, el **asentamiento abandonado** con un oasis (hierba y una charca), oro, bayas y árboles secos, y el camino por el que llega la avanzadilla. Los **cuatro lugares raros**, en vuelta: **el cráter** (ceniza con tierra en el fondo y un corro de cristales, al este del asentamiento), **las piedras que zumban** (un corro de pilares de roca, al noroeste), **la arena de cristal** (una mancha de ceniza llena de cristales, al norte) y **el pozo del Yacimiento** (un hoyo con un anillo de roca y dos bocas, al este, detrás de la Sierra). Los une un rastro de ceniza. El cráter y el pozo están más bajos que el desierto, y la roca, más alta.
+
+**Misión 16 «Tierra extraña»** (exploración). **Hecha** (`src/data/campaigns/durotan/tierra-extrana.json`, sale de `tools/campaign-maps/tierra-extrana.ts`), detrás de la escena del salto de años.
+- Gominolo y Trofollo llegan por el camino del sur con una avanzadilla (6 aldeanos, 5 soldados, 4 arqueros y 2 jinetes) en la Nueva Era, sin base: traen 300 de comida, 450 de madera y 300 de oro, lo justo para fundar y algo más.
+- Objetivos: fundar el asentamiento (un centro urbano encima; secundario) y descubrir los cuatro lugares, de uno en uno; cada uno enseña el siguiente y su diálogo dice hacia dónde sigue el rastro. Un lugar cuenta cuando lo ve **Gominolo o Trofollo** y ya no queda **ningún querbero** dentro (un jinete solo no vale).
+- Los querberos (sin IA) cavan en cada lugar: 3 en el cráter y en las piedras, 6 en la arena de cristal y 8 en el pozo. Tienen además dos campamentos con guardia al norte (junto a las piedras y junto a la arena de cristal) y uno junto al pozo.
+- Al descubrir las piedras, una partida querbera (3 acólitos y 2 sangrientos) llega por el oeste a por el asentamiento; al descubrir la arena de cristal, otra (3 acólitos, 2 sangrientos y 2 blodpums), por el sur.
+- Se pierde si cae Gominolo o Trofollo.
+- Al descubrir el pozo, cinemática «El primer Sevix»: en el fondo, entre los cristales, aparece un sixseven, dice su nombre y se esfuma. Lleva a la misión 17.
+- La dificultad se ajustó con un bot (el ejército de lugar en lugar, todos al mismo enemigo; los aldeanos fundan, recogen y hacen casas y un cuartel): gana hacia el minuto 7 u 8, con los dos hermanos enteros y la mitad del ejército; la segunda partida querbera arrasa el asentamiento si nadie lo defiende. Sin fundar también se gana (hacia el minuto 7). Con un jinete solo en cada lugar, como estaba al principio, se ganaba en 4 minutos sin pelear: por eso tiene que llegar uno de los dos hermanos y sin querberos dentro.
 
 **M18 Los teletransportadores** (misión 18, contrarreloj). 96 × 96. El Yacimiento.
 - Tres teletransportadores sevix separados y defendidos.
