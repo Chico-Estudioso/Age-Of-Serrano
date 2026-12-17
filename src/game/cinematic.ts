@@ -144,6 +144,41 @@ export const CINEMATIC_TRACK_END = 1;
 export const DUCK_IN = 0.4;
 export const DUCK_OUT = 0.8;
 
+/** Cómo va la voz de la línea que suena: lo que lleva y lo que dura (null si aún no se sabe), en segundos. */
+export interface VoiceProgress {
+  elapsed: number;
+  duration: number | null;
+}
+
+/** Lo que se queda antes del final de una línea mientras su voz sigue sonando (s). */
+export const LINE_HOLD = 0.001;
+
+/**
+ * El instante de la cinemática `dt` segundos (de verdad) después de `t`, con
+ * la voz de `line` sonando. Si la voz dura más de lo que le queda a la línea,
+ * todo va más despacio a la vez (la cámara, los actores, la música), lo justo
+ * para que la línea acabe con la voz; si aún no se sabe cuánto dura, va a su
+ * paso. En los dos casos, no pasa del final de la línea hasta que la voz acaba:
+ * una voz grabada nunca se corta. Sin voz (o ya acabada), avanza `dt`.
+ */
+export function advanceWithVoice(
+  t: number,
+  dt: number,
+  line: LineEvent | null,
+  voice: VoiceProgress | null,
+): number {
+  if (!line || !voice) return t + dt;
+  const end = line.at + line.duration;
+  if (t >= end) return t + dt;
+  let rate = 1;
+  if (voice.duration !== null) {
+    const voiceLeft = voice.duration - voice.elapsed;
+    const lineLeft = end - t;
+    if (voiceLeft > lineLeft) rate = lineLeft / voiceLeft;
+  }
+  return Math.min(t + dt * rate, end - LINE_HOLD);
+}
+
 /** Cuánto se está hablando en `t`: 1 durante una línea, y sube y baja antes y después. */
 export function voiceWeight(lines: readonly LineEvent[], t: number): number {
   let w = 0;

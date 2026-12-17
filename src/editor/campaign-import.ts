@@ -1,8 +1,18 @@
-import { type MapFile, readMap } from '../data/map-format';
+import { MapError, type MapFile, readMap } from '../data/map-format';
 import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
 import { addDraft, type CampaignDraft, updateDraft } from './campaign-doc';
 import { lineNumberIn } from './dialog-doc';
 import { applyTexts, lineTexts } from './library';
+import {
+  type MergeConflict,
+  type MergePlan,
+  mergeMaps,
+  type PieceHashes,
+  pieceHashes,
+  planMerge,
+  resolvedChoices,
+  type Side,
+} from './map-merge';
 import { type MapStore, newMapId } from './map-store';
 import type { ZipEntry } from './zip';
 
@@ -21,16 +31,25 @@ export async function saveCampaignPackage(
     now: () => number;
     random: () => number;
   },
-): Promise<{ drafts: CampaignDraft[]; draft: CampaignDraft; withoutMedia: boolean }> {
+): Promise<{
+  drafts: CampaignDraft[];
+  draft: CampaignDraft;
+  withoutMedia: boolean;
+  /** Las huellas de las partes de cada mapa guardado, por su id (`pieceHashes`). */
+  bases: Record<string, PieceHashes>;
+}> {
   const campaign = pack.campaign as Partial<CampaignDraft> & {
     nodes: { type?: string; map: string; aldea?: boolean }[];
   };
   const missions: string[] = [];
   const village: string[] = [];
   const scenes: string[] = [];
+  const bases: Record<string, PieceHashes> = {};
   for (const node of campaign.nodes) {
     const id = newMapId(deps.now(), deps.random());
-    await deps.maps.put(id, readMap(pack.maps[node.map]), deps.now());
+    const map = readMap(pack.maps[node.map]);
+    await deps.maps.put(id, map, deps.now());
+    bases[id] = pieceHashes(map);
     missions.push(id);
     if (node.aldea) village.push(id);
     if (node.type === 'escena') scenes.push(id);
@@ -48,15 +67,33 @@ export async function saveCampaignPackage(
     author: String(campaign.author ?? ''),
   }).map((d) => (d.id === added.draft.id ? { ...d, missions, village, scenes } : d));
   const draft = drafts.find((d) => d.id === added.draft.id)!;
-  return { drafts, draft, withoutMedia: pack.media.length > 0 && !deps.media };
+  return { drafts, draft, withoutMedia: pack.media.length > 0 && !deps.media, bases };
 }
+
+/** Un mapa de la puesta al día con partes que hay que elegir (`planMerge`). */
+export interface RefreshConflicts {
+  /** Su id en el editor y su nombre. */
+  mapId: string;
+  name: string;
+  conflicts: MergeConflict[];
+}
+
+/** Lo que eliges en cada mapa (por su id): con qué versión de cada parte te quedas. */
+export type RefreshChoices = Record<string, Record<string, Side>>;
 
 /**
  * Pone al día una campaña que ya tienes con la versión nueva de su paquete (la
  * del juego, que va creciendo). Cada mapa tuyo que se llama como uno del
- * paquete se cambia por el nuevo con el mismo id (así no se repite en Niveles),
- * los que faltan se añaden, y el orden, las escenas y la aldea pasan a ser los
- * del paquete. Los pasos que añadiste tú se quedan al final, como estaban.
+ * paquete se junta con el nuevo y se queda con el mismo id (así no se repite
+ * en Niveles), los que faltan se añaden, y el orden, las escenas y la aldea
+ * pasan a ser los del paquete. Los pasos que añadiste tú se quedan al final,
+ * como estaban.
+ *
+ * Los mapas se juntan parte por parte (`planMerge`), con las huellas de la
+ * última vez (`bases`, por id): lo que solo cambió el juego entra, lo que solo
+ * cambiaste tú se queda y, lo que cambiasteis los dos (o todo lo distinto, si
+ * no hay huellas), lo elige `resolve`; sin `resolve`, va lo del juego. Si
+ * `resolve` devuelve null, no se cambia nada y devuelve null.
  *
  * Las voces grabadas no se pierden: van por el nombre de audio de cada línea, y
  * si una línea nueva no lo trae pero la de antes (el mismo diálogo y la misma
@@ -73,8 +110,20 @@ export async function refreshCampaignPackage(
     drafts: readonly CampaignDraft[];
     now: () => number;
     random: () => number;
+    /** Las huellas de la última vez, por id del mapa (las de `source.maps`). */
+    bases?: Readonly<Record<string, PieceHashes>>;
+    resolve?: (maps: RefreshConflicts[]) => Promise<RefreshChoices | null>;
   },
-): Promise<{ drafts: CampaignDraft[]; draft: CampaignDraft; updated: number; added: number }> {
+): Promise<{
+  drafts: CampaignDraft[];
+  draft: CampaignDraft;
+  /** Mapas tuyos que han cambiado, y nuevos. */
+  updated: number;
+  added: number;
+  /** Cambios tuyos que se quedan (solos o porque los has elegido). */
+  kept: number;
+  bases: Record<string, PieceHashes>;
+} | null> {
   const old = deps.drafts.find((d) => d.id === draftId);
   if (!old) throw new Error(`No existe la campaña ${draftId}`);
   const campaign = pack.campaign as Partial<CampaignDraft> & {
@@ -93,9 +142,9 @@ export async function refreshCampaignPackage(
   const missions: string[] = [];
   const village: string[] = [];
   const scenes: string[] = [];
-  let updated = 0;
-  let added = 0;
   const texts = { ...old.texts };
+  // Primero se mira todo (sin guardar nada), por si hay que elegir.
+  const steps: { id: string; before?: MapFile; theirs: MapFile; plan?: MergePlan }[] = [];
   for (const node of campaign.nodes) {
     const fresh = readMap(pack.maps[node.map]);
     const before = mine.find((m) => !used.has(m.id) && m.map.name === fresh.name);
@@ -105,12 +154,57 @@ export async function refreshCampaignPackage(
     for (const [audio, text] of lineTexts(voiced)) {
       if (texts[audio] === text) delete texts[audio];
     }
-    await deps.maps.put(id, applyTexts(voiced, texts), deps.now());
-    if (before) updated++;
-    else added++;
+    const theirs = applyTexts(voiced, texts);
+    steps.push(
+      before
+        ? { id, before: before.map, theirs, plan: planMerge(before.map, theirs, deps.bases?.[id]) }
+        : { id, theirs },
+    );
     missions.push(id);
     if (node.aldea) village.push(id);
     if (node.type === 'escena') scenes.push(id);
+  }
+  const conflicts = steps.flatMap((step): RefreshConflicts[] =>
+    step.plan && step.plan.conflicts.length > 0
+      ? [{ mapId: step.id, name: step.before!.name, conflicts: step.plan.conflicts }]
+      : [],
+  );
+  let chosen: RefreshChoices = {};
+  if (conflicts.length > 0 && deps.resolve) {
+    const answer = await deps.resolve(conflicts);
+    if (!answer) return null;
+    chosen = answer;
+  }
+  // Se junta y se comprueba cada mapa antes de guardar ninguno.
+  let updated = 0;
+  let added = 0;
+  let kept = 0;
+  const results: { id: string; map: MapFile }[] = [];
+  for (const step of steps) {
+    if (!step.before || !step.plan) {
+      results.push({ id: step.id, map: step.theirs });
+      added++;
+      continue;
+    }
+    const choices = resolvedChoices(step.plan, chosen[step.id] ?? {});
+    kept += Object.values(choices).filter((side) => side === 'mine').length;
+    let map: MapFile;
+    try {
+      map = readMap(mergeMaps(step.before, step.theirs, choices));
+    } catch (error) {
+      const detail = error instanceof MapError ? `: ${error.problems.join('; ')}` : '';
+      throw new Error(
+        `Al juntar «${step.before.name}» queda un mapa que no vale${detail}. Elige otra cosa en sus partes.`,
+        { cause: error },
+      );
+    }
+    results.push({ id: step.id, map });
+    if (JSON.stringify(pieceHashes(map)) !== JSON.stringify(pieceHashes(step.before))) updated++;
+  }
+  const bases: Record<string, PieceHashes> = {};
+  for (const r of results) {
+    await deps.maps.put(r.id, r.map, deps.now());
+    bases[r.id] = pieceHashes(r.map);
   }
   // Lo que añadiste tú, detrás y con sus marcas.
   for (const id of old.missions) {
@@ -137,7 +231,7 @@ export async function refreshCampaignPackage(
     return next;
   });
   const draft = drafts.find((d) => d.id === draftId)!;
-  return { drafts, draft, updated, added };
+  return { drafts, draft, updated, added, kept, bases };
 }
 
 /** El mapa nuevo con los nombres de audio del de antes en las líneas que no traen el suyo. */

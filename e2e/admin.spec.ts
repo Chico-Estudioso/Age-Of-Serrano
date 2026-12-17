@@ -461,15 +461,115 @@ test.describe('panel de administrador', () => {
       );
       await expect(text).toHaveValue('Bienvenida, Durotan, a la campaña de ejemplo.');
 
-      // Al poner la campaña al día con la del juego, tu texto se queda.
+      // Al volver a traer la campaña del juego, tu texto se queda.
       await section(page, 'Campañas').click();
-      await page
-        .getByRole('button', { name: 'Poner al día mi copia de «Campaña de ejemplo»' })
-        .click();
-      await expect(page.getByRole('status')).toContainText('Las voces y tus textos siguen ahí.');
+      await page.getByLabel('Más acciones de «Campaña de ejemplo» del juego').click();
+      await page.getByRole('button', { name: 'Volver a traerla del juego' }).click();
+      await expect(page.getByRole('status')).toContainText('las voces y tus textos siguen ahí.');
       await section(page, 'Audio').click();
       await page.getByLabel('De qué mapa').selectOption({ label: 'La llegada' });
       await expect(text).toHaveValue('Bienvenida, Durotan, a la campaña de ejemplo.');
+    });
+
+    test('poner al día junta tus cambios con los del juego y pregunta lo que cambiasteis los dos', async ({
+      page,
+    }) => {
+      await page.goto('/?admin=campanas');
+      await page.getByText('Campañas del juego').click();
+      await page
+        .getByRole('button', { name: 'Copiar «Campaña de ejemplo» a mis campañas' })
+        .click();
+      await expect(page.getByRole('status')).toContainText('Copiada a tus campañas');
+
+      // En «La llegada» cambias la descripción (solo tú) y el trigger «bienvenida»;
+      // como si el juego también hubiera cambiado ese trigger desde tu copia, se
+      // toca su huella. Y el juego trae una versión nueva.
+      const firstMap = await page.evaluate(async () => {
+        const key = 'age-of-serrano/editor-campanas';
+        const drafts = JSON.parse(localStorage.getItem(key)!) as {
+          missions: string[];
+          source: { version: string; maps: Record<string, Record<string, string>> };
+        }[];
+        const draft = drafts[0]!;
+        const id = draft.missions[0]!;
+        draft.source.version = 'antigua';
+        draft.source.maps[id]!['trigger:bienvenida'] = '00000000';
+        localStorage.setItem(key, JSON.stringify(drafts));
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const req = indexedDB.open('age-of-serrano-mapas');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        const row = await new Promise<{ id: string; json: string }>((resolve) => {
+          const req = db.transaction('mapas').objectStore('mapas').get(id);
+          req.onsuccess = () => resolve(req.result as { id: string; json: string });
+        });
+        const map = JSON.parse(row.json) as {
+          description: string;
+          triggers: { id: string; name: string }[];
+        };
+        map.description = 'Mi descripción';
+        map.triggers.find((t) => t.id === 'bienvenida')!.name = 'La bienvenida mía';
+        await new Promise<void>((resolve) => {
+          const tx = db.transaction('mapas', 'readwrite');
+          tx.objectStore('mapas').put({ id, json: JSON.stringify(map) });
+          tx.oncomplete = () => resolve();
+        });
+        return id;
+      });
+      await page.reload();
+      await page.getByText('Campañas del juego').click();
+      await page
+        .getByRole('button', { name: 'Poner al día mi copia de «Campaña de ejemplo»' })
+        .click();
+
+      // Solo pregunta por el trigger: la descripción la cambiaste solo tú.
+      const dialog = page.getByRole('dialog', { name: 'Poner al día «Campaña de ejemplo»' });
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toContainText('Estas partes las habéis cambiado los dos');
+      const pieces = dialog.locator('fieldset');
+      await expect(pieces).toHaveCount(1);
+      const piece = dialog.getByRole('group', { name: 'Trigger «Bienvenida»' });
+      await expect(piece).toContainText('Cambia: nombre.');
+      await expect(piece).toContainText('«La bienvenida mía»: 0 condiciones y 1 acción');
+      // Empieza con lo del juego elegido; te quedas con lo tuyo.
+      await expect(piece.getByRole('radio', { name: /^Lo del juego/ })).toBeChecked();
+      await piece.getByRole('radio', { name: /^Lo tuyo/ }).check();
+      await dialog.getByRole('button', { name: 'Poner al día' }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(page.getByRole('status')).toHaveText(
+        'Puesta al día: «Campaña de ejemplo» (0 mapas cambiados y 0 nuevos; se quedan 2 cambios tuyos). Ya está al día con la del juego; las voces y tus textos siguen ahí.',
+      );
+      await expect(page.getByLabel('Tu copia de «Campaña de ejemplo» está al día')).toBeVisible();
+
+      const stored = await page.evaluate(async (id) => {
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const req = indexedDB.open('age-of-serrano-mapas');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        const row = await new Promise<{ json: string }>((resolve) => {
+          const req = db.transaction('mapas').objectStore('mapas').get(id);
+          req.onsuccess = () => resolve(req.result as { json: string });
+        });
+        const map = JSON.parse(row.json) as {
+          description: string;
+          triggers: { id: string; name: string }[];
+        };
+        return { description: map.description, name: map.triggers[0]!.name };
+      }, firstMap);
+      expect(stored).toEqual({ description: 'Mi descripción', name: 'La bienvenida mía' });
+
+      // «Volver a traerla del juego» lo compara todo: salen las dos y se puede volver a lo del juego.
+      await page.getByLabel('Más acciones de «Campaña de ejemplo» del juego').click();
+      await page.getByRole('button', { name: 'Volver a traerla del juego' }).click();
+      await expect(dialog).toContainText('Estas son las partes en que tu copia es distinta');
+      await expect(dialog.locator('fieldset')).toHaveCount(2);
+      await expect(dialog).toContainText('Cambia: descripción.');
+      await dialog.getByRole('button', { name: 'Cancelar' }).click();
+      await expect(page.getByRole('status')).toHaveText(
+        '«Campaña de ejemplo» sigue como estaba: no se ha puesto al día.',
+      );
     });
 
     test('las campañas se montan en el panel: copiar, ordenar, escenas, añadir y jugar', async ({
@@ -493,13 +593,34 @@ test.describe('panel de administrador', () => {
       await expect(campaigns).toContainText('Se puede jugar');
       await expect(campaigns).toContainText('Voces: 0 de');
 
-      // Copiarla otra vez la pone al día en su sitio, sin repetir sus mapas.
-      await page
-        .getByRole('button', { name: 'Poner al día mi copia de «Campaña de ejemplo»' })
-        .click();
+      // Recién copiada, está al día: abajo no ofrece ponerla al día.
+      const upToDate = page.getByLabel('Tu copia de «Campaña de ejemplo» está al día');
+      const refresh = page.getByRole('button', {
+        name: 'Poner al día mi copia de «Campaña de ejemplo»',
+      });
+      await expect(upToDate).toBeVisible();
+      await expect(refresh).toHaveCount(0);
+
+      // Si el juego cambia la campaña (aquí, como si la copia fuera de una versión
+      // anterior), vuelve el botón; al ponerla al día, en su sitio y sin repetir
+      // sus mapas, vuelve a estar al día.
+      await page.evaluate(() => {
+        const key = 'age-of-serrano/editor-campanas';
+        const drafts = JSON.parse(localStorage.getItem(key)!) as { source?: { version: string } }[];
+        for (const d of drafts) if (d.source) d.source.version = 'antigua';
+        localStorage.setItem(key, JSON.stringify(drafts));
+      });
+      await page.reload();
+      await page.getByText('Campañas del juego').click();
+      await expect(
+        page.getByText('El juego trae cambios desde tu última puesta al día.'),
+      ).toBeVisible();
+      await refresh.click();
       await expect(page.getByRole('status')).toHaveText(
-        'Puesta al día: «Campaña de ejemplo» (3 mapas cambiados y 0 nuevos). Las voces y tus textos siguen ahí.',
+        'Puesta al día: «Campaña de ejemplo» (0 mapas cambiados y 0 nuevos). Ya está al día con la del juego; las voces y tus textos siguen ahí.',
       );
+      await expect(upToDate).toBeVisible();
+      await expect(refresh).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Jugar «Campaña de ejemplo»' })).toHaveCount(1);
       await expect(steps.getByRole('listitem')).toHaveCount(3);
 

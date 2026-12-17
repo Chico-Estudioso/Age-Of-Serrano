@@ -2,13 +2,29 @@ import type { Camera } from '../render/camera';
 import type { ActorLook } from '../render/cinematic-actors';
 import type { Cinematic } from '../sim/cinematics';
 import {
+  advanceWithVoice,
   cinematicCues,
   cinematicFrame,
   EXPLOSION_SOUND,
   type ImageFrame,
   imageTransform,
   type LineEvent,
+  type VoiceProgress,
 } from './cinematic';
+
+/**
+ * Lo que se espera a una voz que no avanza (no carga, el navegador no la deja
+ * sonar…) antes de seguir sin ella (ms), para que la cinemática no se quede
+ * parada.
+ */
+export const VOICE_STALL_MS = 4000;
+
+/** La voz de la línea que suena y lo que lleva sin avanzar. */
+interface Voice {
+  audio: HTMLAudioElement;
+  lastTime: number;
+  stuckMs: number;
+}
 
 /** Lo que la cinemática mueve y suena en la partida. */
 export interface CinematicStage {
@@ -53,7 +69,8 @@ export class CinematicPlayer {
   private held = false;
   /** Ha puesto música propia. */
   private ownMusic = false;
-  private voiceAudio: HTMLAudioElement | null = null;
+  /** La voz que suena (null si la línea no tiene, o ya ha acabado). */
+  private voice: Voice | null = null;
   /** Dónde estaba la cámara antes (se deja igual al acabar). */
   private before: { x: number; y: number; zoom: number } | null = null;
   private readonly overlay: HTMLElement;
@@ -145,13 +162,36 @@ export class CinematicPlayer {
     if (!this.current) this.next();
   }
 
-  /** Avanza `deltaMs` y dibuja ese instante. */
+  /**
+   * Avanza `deltaMs` y dibuja ese instante. Mientras suena la voz de una línea,
+   * la cinemática la espera: va más despacio si la voz dura más que la línea.
+   */
   update(deltaMs: number): void {
     const c = this.current;
     if (!c) return;
     const from = this.t;
-    this.t += deltaMs / 1000;
+    this.t = advanceWithVoice(this.t, deltaMs / 1000, this.line, this.voiceProgress(deltaMs));
     this.apply(c, from);
+  }
+
+  /** Cómo va la voz que suena, o null si no hay (o se ha atascado y se sigue sin ella). */
+  private voiceProgress(deltaMs: number): VoiceProgress | null {
+    const voice = this.voice;
+    if (!voice) return null;
+    const { audio } = voice;
+    if (audio.ended) {
+      this.voice = null;
+      return null;
+    }
+    if (audio.currentTime === voice.lastTime) voice.stuckMs += deltaMs;
+    else voice.stuckMs = 0;
+    voice.lastTime = audio.currentTime;
+    if (voice.stuckMs > VOICE_STALL_MS) {
+      this.voice = null;
+      return null;
+    }
+    const known = Number.isFinite(audio.duration) && audio.duration > 0;
+    return { elapsed: audio.currentTime, duration: known ? audio.duration : null };
   }
 
   /** Salta la que se está viendo (sus sonidos y su voz se cortan). */
@@ -248,17 +288,25 @@ export class CinematicPlayer {
     this.portrait.hidden = who.portrait === null;
     if (who.portrait) this.portrait.src = who.portrait;
     const url = this.stage.voice(line.audio);
-    if (!url) return;
-    // Si no está el archivo, se queda en subtítulo.
+    const volume = Math.min(1, Math.max(0, this.stage.volume()));
+    // Con las voces sin volumen, solo el subtítulo (y la cinemática no espera a nadie).
+    if (!url || volume === 0) return;
     const audio = new Audio(url);
-    audio.volume = Math.min(1, Math.max(0, this.stage.volume()));
-    audio.play().catch(() => {});
-    this.voiceAudio = audio;
+    audio.volume = volume;
+    const voice: Voice = { audio, lastTime: 0, stuckMs: 0 };
+    // Si no está el archivo o no se deja oír, se queda en subtítulo y sigue a su paso.
+    const lost = () => {
+      if (this.voice === voice) this.voice = null;
+    };
+    audio.addEventListener('ended', lost);
+    audio.addEventListener('error', lost);
+    audio.play().catch(lost);
+    this.voice = voice;
   }
 
   private stopVoice(): void {
-    this.voiceAudio?.pause();
-    this.voiceAudio = null;
+    this.voice?.audio.pause();
+    this.voice = null;
   }
 
   private finish(): void {

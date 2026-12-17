@@ -1,5 +1,6 @@
 import { CAMPAIGN_FORMAT, CAMPAIGN_VERSION, parseCampaign } from '../data/campaign-format';
 import { MapError, type MapFile } from '../data/map-format';
+import type { PieceHashes } from './map-merge';
 import { fileSlug } from './map-store';
 
 /**
@@ -23,6 +24,23 @@ export interface CampaignDraft {
    * la línea: al poner la campaña al día con la del juego se vuelven a poner.
    */
   texts?: Record<string, string>;
+  /**
+   * Si es la copia de una campaña del juego: cuál y su huella al copiarla o
+   * ponerla al día la última vez, para saber si el juego trae algo nuevo.
+   */
+  source?: CampaignSource;
+}
+
+/** De qué campaña del juego es la copia (su id) y con qué versión (`campaignVersion`). */
+export interface CampaignSource {
+  campaign: string;
+  version: string;
+  /**
+   * Las huellas de cada parte de cada mapa (por su id del editor) tal y como
+   * quedaron la última vez: al ponerla al día dicen qué cambiaste tú y qué el
+   * juego, para juntar solo lo que no choca (`planMerge`).
+   */
+  maps?: Record<string, PieceHashes>;
 }
 
 /** Dónde guarda el editor las campañas (localStorage: son pocas y pequeñas). */
@@ -59,9 +77,67 @@ export function parseDrafts(text: string | null): CampaignDraft[] {
           ? d.scenes.filter((m): m is string => typeof m === 'string')
           : [],
         ...parseTexts(d.texts),
+        ...parseSource(d.source),
       },
     ];
   });
+}
+
+/** La campaña del juego de la que es copia, si se entiende; si no, nada. */
+function parseSource(value: unknown): Pick<CampaignDraft, 'source'> {
+  if (typeof value !== 'object' || value === null) return {};
+  const s = value as Partial<CampaignSource>;
+  if (typeof s.campaign !== 'string' || typeof s.version !== 'string') return {};
+  const source: CampaignSource = { campaign: s.campaign, version: s.version };
+  const maps = parseHashes(s.maps);
+  if (maps) source.maps = maps;
+  return { source };
+}
+
+/** Las huellas de los mapas que se entienden (id → parte → huella), o nada. */
+function parseHashes(value: unknown): Record<string, PieceHashes> | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  const maps: Record<string, PieceHashes> = {};
+  for (const [id, pieces] of Object.entries(value)) {
+    if (typeof pieces !== 'object' || pieces === null || Array.isArray(pieces)) continue;
+    maps[id] = Object.fromEntries(
+      Object.entries(pieces).filter(
+        (pair): pair is [string, string] => typeof pair[1] === 'string',
+      ),
+    );
+  }
+  return Object.keys(maps).length > 0 ? maps : undefined;
+}
+
+const versions = new WeakMap<object, string>();
+
+/**
+ * La huella de una campaña del juego (la campaña y todos sus mapas): cambia
+ * en cuanto cambia cualquier cosa de ella, y es la misma en cada carga del
+ * juego. Se calcula una vez por campaña.
+ */
+export function campaignVersion(data: {
+  campaign: unknown;
+  maps: Readonly<Record<string, unknown>>;
+}): string {
+  const known = versions.get(data);
+  if (known) return known;
+  // FNV-1a de 32 bits, sobre el JSON de la campaña y de cada mapa por orden de id.
+  let hash = 0x811c9dc5;
+  const feed = (text: string) => {
+    for (let k = 0; k < text.length; k++) {
+      hash ^= text.charCodeAt(k);
+      hash = Math.imul(hash, 0x01000193);
+    }
+  };
+  feed(JSON.stringify(data.campaign));
+  for (const id of Object.keys(data.maps).sort()) {
+    feed(id);
+    feed(JSON.stringify(data.maps[id]));
+  }
+  const version = (hash >>> 0).toString(16).padStart(8, '0');
+  versions.set(data, version);
+  return version;
 }
 
 /** Los textos cambiados que se entienden (nombre de audio → texto), o nada. */
