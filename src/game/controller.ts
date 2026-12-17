@@ -23,6 +23,7 @@ import {
   CANCEL_COMMAND,
   type CommandPage,
   HEROES_COMMAND,
+  MILITARY_COMMAND,
   PLACE_COMMAND,
   type PlacingState,
   RALLY_COMMAND,
@@ -180,6 +181,7 @@ export class Controller {
       commandId === RALLY_COMMAND ||
       commandId.startsWith(ABILITY_PREFIX) ||
       commandId === HEROES_COMMAND ||
+      commandId === MILITARY_COMMAND ||
       commandId === BACK_COMMAND ||
       commandId.startsWith(TRAIN_PREFIX) ||
       commandId.startsWith(RESEARCH_PREFIX) ||
@@ -203,6 +205,11 @@ export class Controller {
       );
       this.page = 'heroes';
       this.pageOf = building?.id ?? 0;
+    } else if (commandId === MILITARY_COMMAND) {
+      // Mientras siga elegido el primer aldeano propio de los elegidos.
+      const builder = this.selectedBuilders()[0] ?? 0;
+      this.page = builder ? 'military' : null;
+      this.pageOf = builder;
     } else if (commandId === BACK_COMMAND) this.page = null;
     else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
     else if (commandId.startsWith(RESEARCH_PREFIX)) {

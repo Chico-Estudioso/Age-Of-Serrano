@@ -404,7 +404,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
+      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -566,9 +566,10 @@ describe('modelo del HUD', () => {
       '·',
       'parar',
       'construir:muelle',
-      'construir:cuartel',
-      'construir:muralla',
-      'construir:puerta',
+      // Los militares, en su página.
+      'militares',
+      '·',
+      '·',
       '·',
       // El centro urbano, en la V (pide la Nueva Era y un asentamiento).
       'construir:centro-urbano',
@@ -579,15 +580,50 @@ describe('modelo del HUD', () => {
       detail: '25 madera',
       enabled: true,
     });
+    expect(commands[7]).toMatchObject({
+      key: 'F',
+      name: 'Militares',
+      help: 'construir edificios militares: cuartel, torre de vigilancia, muralla y puerta de muralla',
+      enabled: true,
+    });
     w.players[0]!.resources.madera = 50;
     const poor = hudModel(w, CATALOG, rules, 1, [7], onlyStop).commands;
     expect(poor[0]?.enabled).toBe(true);
     expect(poor[1]?.enabled).toBe(false);
+  });
+
+  it('la página «Militares» de los aldeanos: cuartel, torre y murallas en su tecla, y volver', () => {
+    const w = world();
+    spawnUnit(w, rules, { owner: 1, kind: 'aldeano', x: 1.5, y: 3.5 });
+    const page = (techs: string[] = []) => {
+      w.players[0]!.techs = techs;
+      return hudModel(w, CATALOG, rules, 1, [7], onlyStop, null, null, 'military').commands;
+    };
+    const commands = page();
+    expect(commands.map((c) => c?.id ?? '·')).toEqual([
+      'construir:cuartel',
+      '·',
+      '·',
+      '·',
+      'construir:torre',
+      '·',
+      '·',
+      '·',
+      'construir:muralla',
+      'construir:puerta',
+      '·',
+      'volver',
+    ]);
+    // La torre pide la Nueva Era.
+    expect(commands[4]).toMatchObject({ key: 'A', name: 'Torre de vigilancia', enabled: false });
+    expect(commands[4]?.help).toContain('disponible desde la edad Nueva Era');
+    expect(page(['nueva-era'])[4]?.enabled).toBe(true);
     // Los Sergones, desde la Etapa Serrana (Constructores), pagan la mitad por las murallas.
     expect(commands[8]).toMatchObject({ id: 'construir:muralla', detail: '4 madera' });
-    w.players[0]!.techs.push('nueva-era', 'etapa-serrana');
-    const builders = hudModel(w, CATALOG, rules, 1, [7], onlyStop).commands;
-    expect(builders[8]).toMatchObject({ id: 'construir:muralla', detail: '2 madera' });
+    expect(page(['nueva-era', 'etapa-serrana'])[8]).toMatchObject({ detail: '2 madera' });
+    // Con solo soldados elegidos no hay página militar: la botonera es la normal.
+    const soldiers = hudModel(w, CATALOG, rules, 1, [1], onlyStop, null, null, 'military');
+    expect(soldiers.commands.some((c) => c?.id === 'atacar-mover')).toBe(true);
   });
 
   it('con soldados y aldeanos a la vez, los edificios siguen en su tecla de siempre', () => {
@@ -596,10 +632,10 @@ describe('modelo del HUD', () => {
     const alone = hudModel(w, CATALOG, rules, 1, [villager.id], onlyStop).commands;
     const mixed = hudModel(w, CATALOG, rules, 1, [1, villager.id], onlyStop).commands;
     const keyOf = (commands: typeof alone, id: string) => commands.find((c) => c?.id === id)?.key;
-    for (const kind of ['casa', 'muelle', 'cuartel', 'muralla', 'puerta']) {
+    for (const kind of ['casa', 'almacen', 'muelle', 'centro-urbano']) {
       expect(keyOf(mixed, `construir:${kind}`)).toBe(keyOf(alone, `construir:${kind}`));
     }
-    expect(keyOf(mixed, 'construir:muralla')).toBe('Z');
+    expect(keyOf(mixed, 'militares')).toBe('F');
     // Y las órdenes de las tropas, en las suyas.
     expect(keyOf(mixed, 'atacar-mover')).toBe('A');
     expect(keyOf(mixed, 'parar')).toBe('S');

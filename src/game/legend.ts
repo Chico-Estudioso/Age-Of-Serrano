@@ -181,6 +181,7 @@ function buildingLegend(catalog: Catalog, kind: string, race: string | undefined
   if (building.farm) {
     parts.push(`da ${lower(resourceName(catalog, building.farm.resource))} sin fin a un granjero`);
   }
+  if (building.attack) parts.push('dispara a las tropas enemigas que se acercan');
   if (building.dock) parts.push('va en la orilla');
   if (building.gate) parts.push('deja pasar a las tropas de su dueño');
   else if (building.line) parts.push('cierra el paso');
@@ -197,6 +198,15 @@ function buildingLegend(catalog: Catalog, kind: string, race: string | undefined
     });
   }
   if (building.hp) facts.push({ label: 'Vida', value: decimal.format(building.hp) });
+  if (building.attack) {
+    const { damage, range, reload } = building.attack;
+    const what = Object.entries(damage).map(
+      ([id, amount]) =>
+        `${decimal.format(amount)} de ${lower(catalog.combat.damageTypes.find((t) => t.id === id)?.name ?? id)}`,
+    );
+    facts.push({ label: 'Dispara', value: `${andList(what)} cada ${decimal.format(reload)} s` });
+    facts.push({ label: 'Alcance', value: `${decimal.format(range)} casillas` });
+  }
   facts.push({ label: 'Tamaño', value: `${building.size[0]} x ${building.size[1]} casillas` });
   facts.push({
     label: 'Acepta',

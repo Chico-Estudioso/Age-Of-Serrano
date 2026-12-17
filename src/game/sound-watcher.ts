@@ -32,6 +32,8 @@ interface BuildingSeen {
   damage: number;
   x: number;
   y: number;
+  /** Recarga del disparo (la torre), o -1 si no tiene a nadie a tiro. */
+  cooldown: number;
 }
 
 /**
@@ -59,6 +61,7 @@ export class SoundWatcher {
     for (const b of world.buildings) {
       const seen = this.buildings.get(b.id);
       const mine = b.owner === this.viewer;
+      const cooldown = b.shot && b.shot.target !== 0 ? b.shot.cooldown : -1;
       if (!seen) {
         // Los edificios no se mueven: su centro se calcula una vez.
         const c = footprintCenter(buildingFootprint(rules, b));
@@ -69,15 +72,21 @@ export class SoundWatcher {
           damage: b.damage,
           x: c.x,
           y: c.y,
+          cooldown,
         });
         if (!first && mine && !b.built) cues.push({ sound: this.triggers.placed });
         continue;
       }
       if (mine && b.built && !seen.built) cues.push({ sound: this.triggers.built });
       if (mine && b.damage > seen.damage) attacked ??= { x: seen.x, y: seen.y };
+      // La torre acaba de disparar: suena como una tropa a distancia.
+      if (cooldown >= 0 && seen.cooldown >= 0 && cooldown > seen.cooldown) {
+        cues.push({ sound: this.triggers.attack.ranged, at: { x: seen.x, y: seen.y } });
+      }
       seen.frame = frame;
       seen.built = b.built;
       seen.damage = b.damage;
+      seen.cooldown = cooldown;
     }
 
     for (const u of world.units) {

@@ -87,6 +87,7 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Tótem del culto | `totem-del-culto` | quieto (un edificio low poly) |
 | Teletransportador | `teletransportador` | quieto (un edificio low poly) |
 | Observatorio | `observatorio` | quieto (un edificio low poly) |
+| Torre de vigilancia | `torre` | quieto (un edificio low poly) |
 | Carro del tótem | `carro-del-totem` | andar (giran las ruedas) y reposo |
 | Banco de peces | `pez` | quieto |
 | Árbol | `arbol` | quieto (sin huesos) |
@@ -164,25 +165,25 @@ El juego usa el `.gltf`. Si guardas uno y te olvidas del otro, al empaquetar sal
 
 ## Camino 2: un modelo low poly nuevo
 
-Por ejemplo, una torre de 2 x 2 casillas.
+Por ejemplo, un pozo de 2 x 2 casillas.
 
-1. Crea su carpeta con el nombre en minúsculas y sin espacios (`art/torre/`) y, dentro, `modelo/`.
-2. Copia la plantilla `docs/artistas/plantilla-low-poly.bbmodel` a esa carpeta con el nombre `torre.bbmodel` y ábrela en Blockbench. Trae:
+1. Crea su carpeta con el nombre en minúsculas y sin espacios (`art/pozo/`) y, dentro, `modelo/`.
+2. Copia la plantilla `docs/artistas/plantilla-low-poly.bbmodel` a esa carpeta con el nombre `pozo.bbmodel` y ábrela en Blockbench. Trae:
    - los 32 colores de la paleta como texturas (cada una se llama como su código de color) y `equipo.png`, el magenta del jugador. Cámbiales el nombre si quieres (por ejemplo `piedra.png`) y borra las que no uses;
    - una base gris de 2 x 2 casillas (128 x 128 píxeles), en el suelo y en el centro: úsala de cimiento o bórrala.
 3. Construye con *Añadir Malla* y da color arrastrando texturas. Reglas:
    - 1 casilla = 64 píxeles; la base en el suelo y centrada;
    - el frente (la puerta) mirando al **norte** de Blockbench: hacia la Z negativa, al contrario que la flecha azul (como la cara del aldeano). En el juego se ven el frente, el lado izquierdo y el tejado;
    - lo que lleve el color del jugador (banderas), con `equipo.png`.
-4. Guarda (`art/torre/modelo/torre.bbmodel`) y exporta el glTF (`art/torre/modelo/torre.gltf`), como en el [paso 5](#paso-5-guardar-y-exportar-siempre-las-dos-cosas).
-5. Crea `art/torre/asset.json`. Para un edificio de 2 x 2:
+4. Guarda (`art/pozo/modelo/pozo.bbmodel`) y exporta el glTF (`art/pozo/modelo/pozo.gltf`), como en el [paso 5](#paso-5-guardar-y-exportar-siempre-las-dos-cosas).
+5. Crea `art/pozo/asset.json`. Para un edificio de 2 x 2:
 
    ```json
    {
-     "id": "torre",
-     "name": "Torre",
+     "id": "pozo",
+     "name": "Pozo",
      "type": "building",
-     "source": { "kind": "gltf", "file": "modelo/torre.gltf", "scale": 0.25, "rotation": 180 },
+     "source": { "kind": "gltf", "file": "modelo/pozo.gltf", "scale": 0.25, "rotation": 180 },
      "cell": [192, 192],
      "anchor": [0.5, 0.75],
      "directions": ["S"],

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildingMaxHp, damageAgainst, MAX_ARMOR, SITE_HP } from './combat';
+import { SIM_TICKS_PER_SECOND } from './constants';
 import type { Rules } from './rules';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
 import { addEffect } from './status';
@@ -82,6 +83,18 @@ const RULES: Rules = {
       armor: { corte: 0.5 },
       classes: ['edificio'],
     },
+    atalaya: {
+      id: 'atalaya',
+      size: [2, 2],
+      sight: 6,
+      population: 0,
+      dropSite: [],
+      buildTime: 10,
+      hp: 200,
+      armor: { corte: 0.5 },
+      classes: ['edificio'],
+      attack: { damage: { perforacion: 10 }, range: 4, reload: 1 },
+    },
   },
   nodes: { carne: { id: 'carne', resource: 'comida', amount: 100, size: [1, 1], blocking: false } },
   techs: {
@@ -157,6 +170,7 @@ describe('daño', () => {
       work: 0,
       rally: null,
       damage: 0,
+      shot: null,
     };
     expect(buildingMaxHp(RULES, site)).toBeCloseTo(100 * SITE_HP);
     site.work = 100; // la mitad de 10 s
@@ -317,6 +331,7 @@ describe('combate', () => {
       work: 0,
       rally: null,
       damage: 0,
+      shot: null,
     };
     const world = newWorld([{ owner: 1, kind: 'espada', x: 6.5, y: 6.5 }], [tower]);
     world.obstacleRevision++;
@@ -425,6 +440,131 @@ function untilHit(world: World, id: number, hits: number): void {
     last = now;
   }
 }
+
+describe('edificios que disparan', () => {
+  /** Una atalaya del jugador 2 en (10, 10)-(12, 12): alcanza 4 casillas desde su borde. */
+  const atalaya = (changes: Partial<World['buildings'][number]> = {}) => ({
+    id: 50,
+    owner: 2,
+    kind: 'atalaya',
+    x: 10,
+    y: 10,
+    queue: [],
+    progress: 0,
+    built: true,
+    work: 0,
+    rally: null,
+    damage: 0,
+    shot: null,
+    ...changes,
+  });
+
+  it('acabada, dispara cada recarga a la tropa enemiga más cercana a su alcance', () => {
+    // El aldeano 1, a 2,25 de su borde; el 2, a 4,25: fuera de alcance.
+    const world = newWorld(
+      [
+        { owner: 1, kind: 'aldeano', x: 14.5, y: 11 },
+        { owner: 1, kind: 'aldeano', x: 16.5, y: 11 },
+      ],
+      [atalaya()],
+    );
+    const shots: number[] = [];
+    for (let t = 0; t < 120 && unit(world, 1); t++) {
+      const before = unit(world, 1)!.damage;
+      run(world, 1);
+      if (unit(world, 1) && unit(world, 1)!.damage > before) shots.push(world.tick);
+    }
+    // 10 por disparo: el aldeano (25 de vida) cae al tercero; uno por segundo.
+    expect(unit(world, 1)).toBeUndefined();
+    expect(shots).toHaveLength(2);
+    expect(shots[1]! - shots[0]!).toBe(SIM_TICKS_PER_SECOND);
+    expect(unit(world, 2)!.damage).toBe(0);
+    run(world, 2 * SIM_TICKS_PER_SECOND);
+    expect(unit(world, 2)!.damage).toBe(0);
+    expect(world.buildings[0]!.shot).toBeNull();
+  });
+
+  it('no dispara a los suyos, a los animales, a las escondidas ni siendo cimientos', () => {
+    const world = newWorld(
+      [
+        { owner: 2, kind: 'espada', x: 13.5, y: 11 },
+        { owner: 0, kind: 'ciervo', x: 11, y: 13.5 },
+        { owner: 1, kind: 'aldeano', x: 8.5, y: 11 },
+      ],
+      [atalaya()],
+    );
+    addEffect(unit(world, 3)!, 'hidden', 30);
+    run(world, 3 * SIM_TICKS_PER_SECOND);
+    expect(world.units.every((u) => u.damage === 0)).toBe(true);
+    expect(world.buildings[0]!.shot).toBeNull();
+
+    const site = newWorld(
+      [{ owner: 1, kind: 'aldeano', x: 13.5, y: 11 }],
+      [atalaya({ built: false })],
+    );
+    run(site, 3 * SIM_TICKS_PER_SECOND);
+    expect(unit(site, 1)!.damage).toBe(0);
+  });
+
+  it('deja de disparar a quien se va de su alcance', () => {
+    const world = newWorld([{ owner: 1, kind: 'jinete', x: 14.5, y: 11 }], [atalaya()]);
+    run(world, 2 * SIM_TICKS_PER_SECOND);
+    expect(world.buildings[0]!.shot).toMatchObject({ target: 1 });
+    run(world, 1, [{ type: 'move', player: 1, units: [1], x: 28.5, y: 11 }]);
+    run(world, 5 * SIM_TICKS_PER_SECOND);
+    const hurt = unit(world, 1)!.damage;
+    expect(hurt).toBeGreaterThan(0);
+    expect(world.buildings[0]!.shot).toBeNull();
+    run(world, 3 * SIM_TICKS_PER_SECOND);
+    expect(unit(world, 1)!.damage).toBe(hurt);
+  });
+
+  it('la tropa parada a la que dispara va a por ella; tres espadas la tiran y una sola, no', () => {
+    const world = newWorld([{ owner: 1, kind: 'espada', x: 14.5, y: 11 }], [atalaya()]);
+    run(world, 2 * SIM_TICKS_PER_SECOND);
+    expect(unit(world, 1)!.task).toMatchObject({ type: 'attack', target: 50 });
+    // La espada aguanta 5 disparos de 10; le da 10 por golpe (x 2 contra
+    // edificios, menos la mitad) a una atalaya de 200.
+    run(world, 30 * SIM_TICKS_PER_SECOND);
+    expect(unit(world, 1)).toBeUndefined();
+    expect(world.buildings[0]!.damage).toBeGreaterThan(0);
+
+    const three = newWorld(
+      [14.5, 15, 15.5].map((x) => ({ owner: 1, kind: 'espada', x, y: 11 })),
+      [atalaya()],
+    );
+    run(three, 1, [{ type: 'attack', player: 1, units: [1, 2, 3], target: 50 }]);
+    run(three, 30 * SIM_TICKS_PER_SECOND);
+    expect(three.buildings).toHaveLength(0);
+    expect(three.units.length).toBeGreaterThan(0);
+  });
+
+  it('dispara a lo que ataca desde lejos, que le contesta', () => {
+    const world = newWorld([{ owner: 1, kind: 'arco', x: 15, y: 11 }], [atalaya()]);
+    run(world, 2 * SIM_TICKS_PER_SECOND);
+    expect(unit(world, 1)!.damage).toBeGreaterThan(0);
+    expect(unit(world, 1)!.task).toMatchObject({ type: 'attack', target: 50 });
+  });
+
+  it('a medio disparar, sigue igual tras guardar y cargar', () => {
+    const make = () =>
+      newWorld(
+        [
+          { owner: 1, kind: 'espada', x: 14.5, y: 11 },
+          { owner: 1, kind: 'aldeano', x: 11, y: 14.5 },
+        ],
+        [atalaya()],
+      );
+    const straight = make();
+    run(straight, 70);
+    const saved = make();
+    run(saved, 33);
+    const loaded = restoreWorld(serializeWorld(saved));
+    run(loaded, 37);
+    expect(hashWorld(loaded)).toBe(hashWorld(straight));
+    expect(straight.buildings[0]!.shot).not.toBeNull();
+  });
+});
 
 describe('mecánicas pasivas', () => {
   it('cada 3 golpes, uno especial: el doble de daño, lo empuja y lo deja aturdido', () => {

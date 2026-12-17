@@ -363,6 +363,31 @@ describe('guardar y cargar el estado', () => {
     expect(restoreWorld(plain).script).toBeNull();
   });
 
+  it('una partida de la versión 25 se carga con ningún edificio disparando', () => {
+    const old: Record<string, unknown> = { ...serializeWorld(newWorld()).world };
+    old.buildings = [
+      {
+        id: 50,
+        owner: 1,
+        kind: 'casa',
+        x: 5,
+        y: 5,
+        queue: [],
+        progress: 0,
+        built: true,
+        work: 0,
+        rally: null,
+        damage: 0,
+      },
+    ];
+    const v25 = {
+      format: 'age-of-serrano/partida',
+      version: 25,
+      world: old,
+    } as unknown as WorldSnapshot;
+    expect(restoreWorld(v25).buildings[0]!.shot).toBeNull();
+  });
+
   it('una partida de la versión 15 se carga con los triggers sin cinemáticas', () => {
     const old: Record<string, unknown> = { ...serializeWorld(newWorld()).world };
     old.script = {

@@ -174,6 +174,7 @@ describe('producción con cola', () => {
       work: 0,
       rally: null,
       damage: 0,
+      shot: null,
     });
     world.obstacleRevision++;
     run(world, 20 * 5);

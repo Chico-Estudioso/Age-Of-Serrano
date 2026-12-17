@@ -1269,6 +1269,67 @@ def observatory(root):
     return _still
 
 
+def watch_tower(root):
+    """Torre de vigilancia de 2 x 2: un fuste cuadrado de piedra con esquinas más claras, saeteras y la puerta, un adarve de madera con almenas sobre jabalcones, un tejado a cuatro aguas sobre cuatro postes y la bandera del equipo arriba."""
+    stone = material("piedra_torre", srgb("#a3a9b8"))
+    stone_dark = material("piedra_oscura", srgb("#737a8c"))
+    stone_light = material("piedra_clara", srgb("#d5d9e0"))
+    dark = material("hueco", srgb("#1b1f2a"))
+    wood = material("madera_torre", srgb("#5c3a22"))
+    plank = material("tablas", srgb("#b07d4a"))
+    roof = material("tejado", srgb("#9b2c2c"))
+    roof_dark = material("tejado_oscuro", srgb("#5a1a1e"))
+    flame = material("llama_brasero", srgb("#f0d870"))
+    team = material("bandera_equipo", (1, 1, 1), team=True)
+
+    # El zócalo y el fuste, algo más estrecho arriba, con las esquinas de piedra clara.
+    box("zocalo", (1.7, 1.7, 0.22), (0, 0, 0.11), stone_dark, root)
+    shaft = cylinder("fuste", 0.6 * math.sqrt(2), 1.95, (0, 0, 1.19), stone, root, segments=4, radius_top=0.52 * math.sqrt(2))
+    shaft.rotation_euler = (0, 0, math.radians(45))
+    for k, z in enumerate((0.45, 0.95, 1.45, 1.9)):
+        half = 0.6 - (z - 0.22) * 0.04
+        for j, (x, y) in enumerate(((-half, -half), (half, -half), (-half, half), (half, half))):
+            box(f"esquina_{k}_{j}", (0.2, 0.2, 0.22), (x, y, z), stone_light, root)
+    box("franja", (1.12, 1.12, 0.08), (0, 0, 1.2), stone_dark, root)
+    # La puerta con su dintel y las saeteras delante y a los lados.
+    box("puerta", (0.34, 0.08, 0.52), (0, -0.59, 0.48), dark, root)
+    box("dintel", (0.48, 0.1, 0.1), (0, -0.6, 0.78), stone_light, root)
+    for k, (x, y, z, w, d) in enumerate(
+        (
+            (0, -0.56, 1.55, 0.08, 0.06),
+            (-0.56, 0, 1.0, 0.06, 0.08),
+            (0.56, 0, 1.0, 0.06, 0.08),
+            (-0.54, 0, 1.7, 0.06, 0.08),
+            (0.54, 0, 1.7, 0.06, 0.08),
+        )
+    ):
+        box(f"saetera_{k}", (w, d, 0.26), (x, y, z), dark, root)
+    # El adarve de madera, que vuela sobre el fuste con jabalcones, y las almenas.
+    box("adarve", (1.5, 1.5, 0.12), (0, 0, 2.2), plank, root)
+    for k, (x, y) in enumerate(((0, -0.56), (0, 0.56), (-0.56, 0), (0.56, 0))):
+        brace = box(f"jabalcon_{k}", (0.08, 0.08, 0.36), (x * 1.12, y * 1.12, 2.0), wood, root)
+        brace.rotation_euler = (math.radians(35) * (1 if y < 0 else -1 if y > 0 else 0), math.radians(35) * (-1 if x < 0 else 1 if x > 0 else 0), 0)
+    for k, t in enumerate((-0.6, -0.2, 0.2, 0.6)):
+        box(f"almena_frente_{k}", (0.18, 0.1, 0.2), (t, -0.7, 2.36), stone_light, root)
+        box(f"almena_fondo_{k}", (0.18, 0.1, 0.2), (t, 0.7, 2.36), stone, root)
+        box(f"almena_izq_{k}", (0.1, 0.18, 0.2), (-0.7, t, 2.36), stone, root)
+        box(f"almena_der_{k}", (0.1, 0.18, 0.2), (0.7, t, 2.36), stone_light, root)
+    # Cuatro postes y el tejado a cuatro aguas, con un brasero encendido debajo.
+    for k, (x, y) in enumerate(((-0.6, -0.6), (0.6, -0.6), (-0.6, 0.6), (0.6, 0.6))):
+        box(f"poste_{k}", (0.09, 0.09, 0.6), (x, y, 2.56), wood, root)
+    eaves = cylinder("alero", 0.88 * math.sqrt(2), 0.08, (0, 0, 2.9), roof_dark, root, segments=4)
+    eaves.rotation_euler = (0, 0, math.radians(45))
+    top = cylinder("tejado", 0.85 * math.sqrt(2), 1.0, (0, 0, 3.44), roof, root, segments=4, radius_top=0.0)
+    top.rotation_euler = (0, 0, math.radians(45))
+    cylinder("brasero", 0.14, 0.12, (0.3, -0.3, 2.32), stone_dark, root, segments=6, radius_top=0.18)
+    light = ico("llama", 1.0, (0.3, -0.3, 2.45), flame, root)
+    light.scale = (0.1, 0.1, 0.12)
+    # La bandera del equipo en lo alto.
+    cylinder("mastil", 0.035, 0.6, (0, 0, 4.15), wood, root, segments=5)
+    box("bandera", (0.04, 0.44, 0.26), (0, 0.24, 4.3), team, root)
+    return _still
+
+
 def settlement(root):
     """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
     stone = material("piedra_vieja", srgb("#8a8478"))
@@ -1341,6 +1402,7 @@ MODELS = {
     "cult_totem": cult_totem,
     "teleporter": teleporter,
     "observatory": observatory,
+    "watch_tower": watch_tower,
     "fishing_boat": fishing_boat,
     "war_galley": war_galley,
     "dock": dock,

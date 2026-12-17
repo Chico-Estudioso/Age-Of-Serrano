@@ -148,7 +148,7 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
@@ -156,6 +156,7 @@ describe('catálogo', () => {
       'granja',
       'muelle',
       'cuartel',
+      'torre',
       'muralla',
       'puerta',
       'centro-urbano',
@@ -186,8 +187,8 @@ describe('catálogo', () => {
       sprite: 'x',
     };
     expect(() =>
-      buildCatalog({ units: [{ ...builder, builds: ['torre'] }], buildings: [] }),
-    ).toThrow(/construye un edificio que no existe: torre/);
+      buildCatalog({ units: [{ ...builder, builds: ['catedral'] }], buildings: [] }),
+    ).toThrow(/construye un edificio que no existe: catedral/);
     expect(() =>
       buildCatalog({
         units: [{ ...builder, builds: ['y'] }],
@@ -324,6 +325,74 @@ describe('catálogo', () => {
     expect(breakBuilding('soldado', 'observatorio', 12)).toBe(Infinity);
   });
 
+  /** `n` tropas atacan una torre de vigilancia: cuánto tardan en tirarla (Infinity si no pueden) y cuántas quedan. */
+  const assaultTower = (kind: string, n: number) => {
+    const rules = rulesFrom(CATALOG);
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(30, 30),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul' },
+          { id: 2, name: 'Enemigo', team: 'rojo' },
+        ],
+        units: Array.from({ length: n }, (_, k) => ({
+          owner: 1,
+          kind,
+          x: 4.5 + (k % 6),
+          y: 4.5 + Math.floor(k / 6),
+        })),
+        buildings: [{ owner: 2, kind: 'torre', x: 14, y: 18 }],
+        fog: false,
+      },
+      rules,
+    );
+    const target = world.buildings[0]!.id;
+    step(world, rules, [
+      { type: 'attack', player: 1, units: world.units.map((u) => u.id), target },
+    ]);
+    for (let t = 1; t < 180 * SIM_TICKS_PER_SECOND; t++) {
+      step(world, rules);
+      if (world.buildings.length === 0)
+        return { seconds: t / SIM_TICKS_PER_SECOND, left: world.units.length };
+      if (world.units.length === 0) break;
+    }
+    return { seconds: Infinity, left: world.units.length };
+  };
+
+  it('la torre de vigilancia la construye el aldeano desde la Nueva Era y alcanza más que los arqueros', () => {
+    const tower = CATALOG.buildings.torre!;
+    expect(tower).toMatchObject({ size: [2, 2], age: 'nueva-era', classes: ['edificio'] });
+    expect(CATALOG.units.aldeano!.builds).toContain('torre');
+    expect(tower.attack!.range).toBeGreaterThan(CATALOG.units.arquero!.attack!.range);
+    expect(tower.sight).toBeGreaterThan(tower.attack!.range);
+    expect(rulesFrom(CATALOG).buildings?.torre?.attack).toEqual(tower.attack);
+  });
+
+  it('seis soldados tiran una torre perdiendo alguno; seis arqueros no pueden con ella', () => {
+    const swords = assaultTower('soldado', 6);
+    expect(swords.seconds).toBeLessThan(90);
+    expect(swords.left).toBeLessThan(6);
+    expect(swords.left).toBeGreaterThan(1);
+    expect(assaultTower('arquero', 6)).toMatchObject({ seconds: Infinity, left: 0 });
+  });
+
+  it('un edificio que dispara tiene vida y alcance, y no tiene golpe especial, área ni robo de vida', () => {
+    const tower = CATALOG.buildings.torre!;
+    const others = Object.values(CATALOG.buildings).filter((b) => b.id !== 'torre');
+    const withTower = (changes: object) => ({ buildings: [...others, { ...tower, ...changes }] });
+    expect(() => buildCatalog(withTower({ hp: undefined }))).toThrow(
+      'El edificio torre ataca pero no tiene vida (hp)',
+    );
+    const attack = tower.attack!;
+    expect(() =>
+      buildCatalog(withTower({ attack: { ...attack, splash: { radius: 1, fraction: 0.5 } } })),
+    ).toThrow('El edificio torre dispara, pero sin golpe especial, área ni robo de vida');
+    expect(() => buildCatalog(withTower({ attack: { ...attack, range: 1 } }))).toThrow(
+      'El edificio torre dispara: su alcance es de 2 casillas o más',
+    );
+  });
+
   it('el carro del tótem (M15) se rompe como un edificio, no ataca y no se entrena', () => {
     const cart = CATALOG.units['carro-del-totem']!;
     expect(cart).toMatchObject({ race: 'querberos', hp: 1000, classes: ['edificio'] });
@@ -387,7 +456,7 @@ describe('catálogo', () => {
     };
     const bad = (change: object) => () => buildCatalog({ techs: [{ ...tech, ...change }] });
     expect(bad({})).not.toThrow();
-    expect(bad({ building: 'torre' })).toThrow(/edificio que no existe: torre/);
+    expect(bad({ building: 'catedral' })).toThrow(/edificio que no existe: catedral/);
     expect(bad({ cost: { piedra: 5 } })).toThrow(/recursos que no existen: piedra/);
     expect(bad({ requires: ['nada'] })).toThrow(/tecnologías que no existen: nada/);
     expect(bad({ icon: 'estrella' })).toThrow(/icono que no existe: estrella/);
@@ -538,11 +607,26 @@ describe('catálogo', () => {
       granero: 'E',
       granja: 'R',
       muelle: 'D',
-      cuartel: 'F',
+      cuartel: 'Q',
+      torre: 'A',
       muralla: 'Z',
       puerta: 'X',
       'centro-urbano': 'V',
     });
+    // Los militares van en su página, que se abre en la F; allí la V es volver.
+    const military = CATALOG.units.aldeano!.builds.filter((id) => CATALOG.buildings[id]!.military);
+    expect(military).toEqual(['cuartel', 'torre', 'muralla', 'puerta']);
+    const changed = (id: string, change: object) =>
+      Object.values(CATALOG.buildings).map((b) => (b.id === id ? { ...b, ...change } : b));
+    expect(() => buildCatalog({ buildings: changed('torre', { key: 'V' }) })).toThrow(
+      /torre va en la tecla V, que en la página Militares es la de volver/,
+    );
+    expect(() => buildCatalog({ buildings: changed('torre', { key: 'Q' }) })).toThrow(
+      /construir cuartel y construir torre en la misma tecla de la página Militares \(Q\)/,
+    );
+    expect(() => buildCatalog({ buildings: changed('casa', { key: 'F' }) })).toThrow(
+      /construir casa y la página Militares en la misma tecla \(F\)/,
+    );
     const buildings = (change: object) =>
       Object.values(CATALOG.buildings).map((b) => (b.id === 'casa' ? { ...b, ...change } : b));
     // Un edificio que se construye necesita tecla, y no la de una orden (A, atacar y mover).
@@ -769,7 +853,7 @@ describe('catálogo', () => {
     expect(ages(first, second)).not.toThrow();
     expect(ages({ ...first, researchTime: 5 }, second)).toThrow(/es la de partida/);
     expect(ages(first, { ...second, building: undefined })).toThrow(/necesita el edificio/);
-    expect(ages(first, { ...second, building: 'torre' })).toThrow(/edificio que no existe/);
+    expect(ages(first, { ...second, building: 'catedral' })).toThrow(/edificio que no existe/);
     expect(ages(first, { ...second, cost: { piedra: 1 } })).toThrow(/recursos que no existen/);
     expect(ages(first, { ...second, id: 'aldeano' })).toThrow(/Ids repetidos.*aldeano/);
     expect(() =>

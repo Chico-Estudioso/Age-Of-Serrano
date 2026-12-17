@@ -1,6 +1,7 @@
 import { Graphics } from 'pixi.js';
 import { isRanged } from '../sim/combat';
 import type { Rules } from '../sim/rules';
+import { buildingFootprint, footprintCenter } from '../sim/structures';
 import type { World } from '../sim/world';
 import { mapToWorld } from './iso';
 
@@ -10,6 +11,8 @@ const SPEED = 14;
 const ARC = 6;
 /** De dónde sale y adónde llega la flecha: a media altura de quien dispara y del objetivo. */
 const LIFT = 30;
+/** Las de las torres salen de arriba, de las almenas. */
+const TOWER_LIFT = 110;
 const LENGTH = 10;
 const COLOR = 0x3b2416;
 
@@ -24,12 +27,13 @@ interface Flight {
 }
 
 /**
- * Flechas de los que atacan a distancia. La simulación hace el daño al instante;
- * esto solo dibuja la flecha volando desde quien dispara hasta su objetivo cada
- * vez que dispara (cuando su recarga vuelve a empezar).
+ * Flechas de los que atacan a distancia y de las torres. La simulación hace el
+ * daño al instante; esto solo dibuja la flecha volando desde quien dispara hasta
+ * su objetivo cada vez que dispara (cuando su recarga vuelve a empezar).
  */
 export class Projectiles extends Graphics {
   private readonly cooldowns = new Map<number, number>();
+  private readonly towers = new Map<number, number>();
   private flights: Flight[] = [];
 
   update(
@@ -64,6 +68,29 @@ export class Projectiles extends Graphics {
       });
     }
     for (const id of this.cooldowns.keys()) if (!seen.has(id)) this.cooldowns.delete(id);
+    const shooting = new Set<number>();
+    for (const b of world.buildings) {
+      const shot = b.shot;
+      if (!shot || shot.target === 0) continue;
+      shooting.add(b.id);
+      const before = this.towers.get(b.id);
+      this.towers.set(b.id, shot.cooldown);
+      if (before === undefined || shot.cooldown <= before) continue;
+      const c = footprintCenter(buildingFootprint(rules, b));
+      if (!visible(c.x, c.y) && !visible(shot.x, shot.y)) continue;
+      const a = mapToWorld(c.x, c.y, heightAt(c.x, c.y));
+      const t = mapToWorld(shot.x, shot.y, heightAt(shot.x, shot.y));
+      const tiles = Math.hypot(shot.x - c.x, shot.y - c.y);
+      this.flights.push({
+        x0: a.x,
+        y0: a.y - TOWER_LIFT,
+        x1: t.x,
+        y1: t.y - LIFT,
+        t: 0,
+        duration: Math.max(120, (tiles / SPEED) * 1000),
+      });
+    }
+    for (const id of this.towers.keys()) if (!shooting.has(id)) this.towers.delete(id);
 
     this.clear();
     this.flights = this.flights.filter((f) => (f.t += deltaMs) < f.duration);

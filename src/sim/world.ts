@@ -247,6 +247,19 @@ export interface Building {
   rally: RallyPoint | null;
   /** Daño recibido: se destruye cuando llega a su vida (menos si son cimientos). */
   damage: number;
+  /** El que dispara (la torre), mientras tiene a alguien a tiro; si no, null. */
+  shot: BuildingShot | null;
+}
+
+/** A quién dispara un edificio y cuánto le falta para el siguiente disparo. */
+export interface BuildingShot {
+  /** Id de la unidad a la que dispara. */
+  target: number;
+  /** Dónde está (casillas), para dibujar la flecha. */
+  x: number;
+  y: number;
+  /** Ticks hasta el siguiente disparo. */
+  cooldown: number;
 }
 
 /** Punto de reunión: un sitio del mapa y, si se marcó sobre un recurso, su nodo (si no, 0). */

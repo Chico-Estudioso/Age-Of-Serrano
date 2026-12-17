@@ -201,6 +201,7 @@ export function placeBuilding(
     work: 0,
     rally: null,
     damage: 0,
+    shot: null,
   };
   world.buildings.push(building);
   mark(grid, world.map.width, world.map.height, f, building.id);

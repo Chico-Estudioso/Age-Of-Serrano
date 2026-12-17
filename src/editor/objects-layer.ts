@@ -254,6 +254,7 @@ export function previewWorld(doc: MapFile, rules: Rules): World {
       work: 0,
       rally: null,
       damage: 0,
+      shot: null,
     });
   });
   doc.nodes.forEach((n, index) => {

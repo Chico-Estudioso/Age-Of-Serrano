@@ -312,6 +312,7 @@ Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con 
 | `granero` | Granero | 2 x 2 | se deja comida |
 | `granja` | Granja | 2 x 2 | comida sin fin para un aldeano; se pisa |
 | `muelle` | Muelle (en el agua, junto a la orilla) | 2 x 2 | entrena barcos pesqueros; solo los barcos dejan comida en él |
+| `torre` | Torre de vigilancia: acabada, dispara a las tropas enemigas a 6 casillas de su borde (8 de perforación cada 2 s); 750 de vida, las flechas casi no le hacen nada | 2 x 2 | nada |
 | `puertas-malditas` | Puertas malditas de los Querberos: no se construyen ni se pueden atacar; se ponen en el mapa o con la acción `building` | 3 x 3 | nada |
 | `gran-lanzallamas` | Gran lanzallamas de Gonzard (un carro con un depósito de cobre y una boca de dragón): como las puertas malditas, no se construye ni se puede atacar; aparece con la acción `building` | 3 x 3 | nada |
 | `totem-del-culto` | Tótem del culto querbero (un poste con una calavera de lobo de ojos rojos): tiene vida (700) y se rompe, pero no se construye; las flechas casi no le hacen nada | 2 x 2 | nada |

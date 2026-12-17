@@ -97,6 +97,8 @@ El **tótem del culto** (pestaña **Edificios**) es el de los Querberos que cont
 
 El **teletransportador** (pestaña **Edificios**) es la puerta por la que llegan los Sevix: igual que el tótem, tiene vida (más: 1500) y se rompe, pero no se construye, y las flechas casi no le hacen nada.
 
+La **torre de vigilancia** (pestaña **Edificios**) dispara sola a las tropas enemigas que se le acercan (a 6 casillas de su borde): sirve para defender un paso o el campamento de un rival. Puesta en el mapa ya está acabada y dispara desde el principio.
+
 El **observatorio** (pestaña **Edificios**) es una torre vieja de piedra con una cúpula de cobre y un telescopio, y un mástil con la bandera del equipo: como las puertas malditas, no se construye ni se puede atacar, y ve lejos. Con **Cambiar de bando** pasa a otro jugador y la bandera cambia de color (así se manda la señal en el M20).
 
 El **carro del tótem** (pestaña **Unidades**) es un tótem en un carro del que tira un acólito: una unidad de los Querberos que anda despacio, no ataca y se rompe como un edificio (1000 de vida; las flechas casi no le hacen nada). No se entrena: se pone en el mapa y se mueve con triggers (para los convoyes que hay que alcanzar).

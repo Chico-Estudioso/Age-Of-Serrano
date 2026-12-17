@@ -1,0 +1,17 @@
+{
+  "id": "torre",
+  "name": "Torre de vigilancia",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/torre.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "watch_tower"
+  },
+  "cell": [192, 352],
+  "anchor": [0.5, 0.864],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

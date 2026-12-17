@@ -294,7 +294,7 @@ describe('misiones (formato de mapa v2)', () => {
       objective({ type: 'destroy', player: 2, kind: 'cuartel' }),
       /no empieza con ningún "cuartel"/,
     ],
-    ['construir algo que no existe', objective({ type: 'build', kind: 'torre' }), /"torre"/],
+    ['construir algo que no existe', objective({ type: 'build', kind: 'catedral' }), /"catedral"/],
     [
       'entrenar una tropa que no existe',
       objective({ type: 'units', kind: 'dragon', count: 2 }),

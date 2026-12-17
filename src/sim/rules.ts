@@ -197,6 +197,8 @@ export interface BuildingRules {
   gate?: boolean;
   /** Solo encima de un asentamiento abandonado (el centro urbano); al caer, deja uno. */
   settlement?: boolean;
+  /** Dispara (la torre) a las tropas enemigas a su alcance, acabado. */
+  attack?: AttackRules;
 }
 
 export interface FarmRules {

@@ -4,12 +4,17 @@ import { copyAction, copyCinematic, type ScriptState } from './triggers';
 import { NEVER_HURT, type UnitTask, type World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 25;
+export const SNAPSHOT_VERSION = 26;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v26: edificios que disparan (la torre). Ninguno disparaba.
+  25: (world) => ({
+    ...world,
+    buildings: (world.buildings as Doc[]).map((b) => ({ ...b, shot: null })),
+  }),
   // v25: música de las misiones. En las partidas de antes sonaba siempre la del juego.
   24: (world) => ({ ...world, music: { choice: { kind: 'synth' }, fade: 0, tick: 0 } }),
   // v24: los grupos van a la velocidad del más lento. Las de antes iban cada una a la suya.

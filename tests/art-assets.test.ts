@@ -95,6 +95,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'teletransportador',
       'thehitano',
       'titoh',
+      'torre',
       'totem-del-culto',
       'tritonman',
       'trofollo',

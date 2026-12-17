@@ -106,6 +106,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'teletransportador',
       'thehitano',
       'titoh',
+      'torre',
       'totem-del-culto',
       'tritonman',
       'trofollo',

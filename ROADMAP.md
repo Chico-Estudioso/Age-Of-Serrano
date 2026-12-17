@@ -236,7 +236,7 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnologías) y las misiones importantes más largas, de 15 a 60 minutos según su importancia, con más dificultad si hace falta. El diseño está en `docs/CONTENIDO_NUEVO.md`. Una PR por casilla.
 
 - [x] Plan: el diseño de lo nuevo, los tiempos objetivo de cada misión y la lista de tropas de raza para el autor
-- [ ] Torre de vigilancia: los edificios que disparan (en la simulación), la torre con su modelo y su ayuda
+- [x] Torre de vigilancia: los edificios que disparan (en la simulación), la torre con su modelo y su ayuda; los edificios militares del aldeano, en su propia página de la botonera
 - [ ] Establo y campo de tiro: la caballería y las tropas a distancia salen del cuartel; los edificios con su modelo; la IA los construye; las misiones con base hecha los tienen donde haga falta
 - [ ] Herrería y sus tecnologías: el equipo de bronce, plata y oro pasa del cuartel a la herrería; ataque y armadura a distancia y armadura de la caballería
 - [ ] Mercado: comprar y vender recursos con precios que cambian
