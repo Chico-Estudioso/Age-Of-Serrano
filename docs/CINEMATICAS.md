@@ -86,7 +86,7 @@ Lo que pide cada evento:
 
 Una cinemática dura como mucho 300 segundos (5 minutos), con hasta 200 eventos; cada evento, hasta 60 segundos.
 
-La música también se ajusta a ojo: debajo de sus bloques está su **curva de volumen**, con un punto por cada pista y cada tramo que se arrastra (de lado, lo que tarda; de arriba abajo, el volumen), y con doble clic se pone uno nuevo. Lo verde de debajo es lo que suena de verdad, con lo que baja con las voces. Las líneas con voz enseñan su **forma de onda** y se marcan en rojo si la voz es más larga que la línea (en la partida se cortaría). Detalles en [EDITOR.md](EDITOR.md#línea-de-tiempo).
+La música también se ajusta a ojo: debajo de sus bloques está su **curva de volumen**, con un punto por cada pista y cada tramo que se arrastra (de lado, lo que tarda; de arriba abajo, el volumen), y con doble clic se pone uno nuevo. Lo verde de debajo es lo que suena de verdad, con lo que baja con las voces. Las líneas con voz enseñan su **forma de onda** y se marcan en rojo si la voz es más larga que la línea: en la partida no se corta, porque la cinemática va más despacio en esa línea hasta que la voz acaba (todo a la vez: la cámara, los actores y la música). Para que se vea a su ritmo, **Que dure lo que la voz**. Detalles en [EDITOR.md](EDITOR.md#línea-de-tiempo).
 
 ## Ejemplo completo: "Llegada" (unos 14 segundos)
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type Cinematic, cinematicImages, cinematicTracks } from '../sim/cinematics';
 import { AUDIO } from '../data/audio';
 import {
+  advanceWithVoice,
   cinematicCues,
   cinematicFrame,
   EXPLOSION_SOUND,
@@ -268,5 +269,46 @@ describe('ilustraciones de las cinemáticas', () => {
       const { scale, x } = imageTransform('derecha', p);
       expect(Math.abs(x)).toBeLessThanOrEqual((scale - 1) / 2 + 1e-9);
     }
+  });
+});
+
+describe('las líneas con voz grabada', () => {
+  const line = {
+    type: 'line' as const,
+    at: 1,
+    duration: 2,
+    character: 'narrador',
+    text: 'Llega.',
+    audio: 'a-01',
+  };
+
+  it('sin voz, o con una que cabe en la línea, la cinemática va a su paso', () => {
+    expect(advanceWithVoice(1.5, 0.1, line, null)).toBeCloseTo(1.6);
+    expect(advanceWithVoice(1.5, 0.1, null, { elapsed: 0, duration: 9 })).toBeCloseTo(1.6);
+    expect(advanceWithVoice(1.5, 0.1, line, { elapsed: 0.5, duration: 1.5 })).toBeCloseTo(1.6);
+  });
+
+  it('si la voz dura más que la línea, todo va más despacio y la línea acaba con la voz', () => {
+    // La línea dura 2 s y la voz 3: dos tercios de la velocidad.
+    expect(advanceWithVoice(1, 0.3, line, { elapsed: 0, duration: 3 })).toBeCloseTo(1.2);
+    // Paso a paso, en 3 s de verdad llega al final de la línea, ni antes ni después.
+    let t = 1;
+    let heard = 0;
+    for (; heard < 3 - 1e-9; heard += 0.05) {
+      t = advanceWithVoice(t, 0.05, line, { elapsed: heard, duration: 3 });
+      expect(t).toBeLessThan(3);
+    }
+    expect(t).toBeGreaterThan(2.99);
+    // Y, acabada la voz, sigue a su paso.
+    expect(advanceWithVoice(t, 0.5, line, null)).toBeCloseTo(t + 0.5);
+  });
+
+  it('mientras suene la voz no pasa del final de la línea, aunque aún no se sepa cuánto dura', () => {
+    const end = line.at + line.duration;
+    expect(advanceWithVoice(2.9, 1, line, { elapsed: 1.9, duration: null })).toBeLessThan(end);
+    expect(advanceWithVoice(2.9, 1, line, { elapsed: 2.95, duration: 3 })).toBeLessThan(end);
+    // La línea sigue siendo la que suena (y no la siguiente, ni el final).
+    const t = advanceWithVoice(2.9, 1, line, { elapsed: 1.9, duration: null });
+    expect(cinematicFrame(LLEGADA, t).line?.text).toBe('Llega.');
   });
 });

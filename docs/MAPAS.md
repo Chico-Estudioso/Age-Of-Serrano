@@ -35,12 +35,12 @@ Para todos los mapas:
 | M09 Las minas de Surtur | 7 | Campaña del juego (`durotan/las-minas-de-surtur`) | Hecho | |
 | M10 Loma del Yacimiento | 8 | Campaña del juego (`durotan/emboscada-en-el-yacimiento`) | Hecho | |
 | M11 La linde del Khan | 9 | Campaña del juego (`durotan/la-linde-del-khan`) | Hecho | |
-| M12 El bosque del Khan | 10 y 14 | Campaña del juego (`durotan/los-totems-de-rolca`, misión 10) | En curso | La misión 14 (las despensas), en otro mapa con el mismo bosque |
-| M13 Los claros de la manada | 11 | Campaña del juego (`durotan/los-claros-de-la-manada`) | En curso | |
-| M14 La guarida de Elma | 12 | | Sin empezar | |
-| M15 El río de Ledal | 13 | | Sin empezar | El carro del tótem (Catálogo → Unidades): el convoy que lleva a Ledal |
-| M16 Las Fauces del Lobo | 15 | | Sin empezar | |
-| M17 Tierra extraña | 16 y 17 | | Sin empezar | |
+| M12 El bosque del Khan | 10 y 14 | Campaña del juego (`durotan/los-totems-de-rolca`, misión 10, y `durotan/el-festin-de-rolca`, misión 14) | Hecho | |
+| M13 Los claros de la manada | 11 | Campaña del juego (`durotan/los-claros-de-la-manada`) | Hecho | |
+| M14 La guarida de Elma | 12 | Campaña del juego (`durotan/la-guarida-de-elma`) | Hecho | |
+| M15 El río de Ledal | 13 | Campaña del juego (`durotan/el-rio-de-ledal`) | Hecho | |
+| M16 Las Fauces del Lobo | 15 | Campaña del juego (`durotan/las-fauces-del-lobo`) | Hecho | |
+| M17 Tierra extraña | 16 y 17 | Campaña del juego (`durotan/tierra-extrana` y `durotan/los-escudos`) | Hecho | Dos mapas con el mismo Yacimiento |
 | M18 Los teletransportadores | 18 | | Sin empezar | El teletransportador sevix |
 | M19 La colonia | 19 | | Sin empezar | |
 | M20 El observatorio | 20 | | Sin empezar | El observatorio |
@@ -169,6 +169,17 @@ Los tamaños van en casillas (ancho × alto).
 - RolCa hace la ronda de claro en claro (norte, este, oeste) y monta guardia 20 segundos en cada uno; si entran tropas de Durotan en un claro con tótem, corre a defenderlo (y grita la primera vez). Si cae, a los 25 segundos un tótem lo levanta en otro claro con tótem (con aviso): no hay que matarlo, sino quitárselo de en medio para llegar al tótem.
 - Cada claro con tótem manda querberos al campamento cada dos minutos y medio (2 acólitos y un sangriento); desde el minuto 10, también un blodpum. Romper un tótem corta los de su claro. RolCa va despertando con cada tótem roto (diálogos) y al romper el último se une a Durotan (cinemática «RolCa vuelve en sí», en el cruce).
 - La dificultad se ajustó simulando la partida con un bot (la economía de la IA normal, Durotan en el campamento y la tropa atacando los claros de uno en uno): con 16 gana hacia el minuto 10, con 20 hacia el 12 y con 24 hacia el 17. Sin hacer nada se pierde hacia el minuto 9, y atacando al empezar con la tropa de salida y Durotan, en el primer claro.
+- **Misión 14 hecha** («El festín de RolCa», en la campaña Durotan: `src/data/campaigns/durotan/el-festin-de-rolca.json`, sale de `tools/campaign-maps/el-festin-de-rolca.ts`), detrás del M15. Es otro mapa con el mismo bosque.
+- A RolCa le ruge la tripa: hay que llevarlo a sus cinco despensas. Cada una cuenta solo cuando llega RolCa (no vale otra unidad) y da recursos; al llegar, algo baja por su vereda desde el camino.
+  - **Despensa 1** (el roble, al suroeste): 400 de comida; cuatro canes.
+  - **Despensa 2** (las piedras, al sur): una trampa, solo 150 de comida; tres canes y un colmillar.
+  - **Despensa 3** (el tronco hueco, al sureste): 300 de madera y 150 de oro; cuatro canes y un colmillar.
+  - **Despensa 4** (la cueva, al este): una trampa del culto, 200 de oro; tres acólitos, un sangriento y un BlodPum.
+  - **Despensa 5** (la gran despensa, al oeste, al final del camino largo): 500 de comida y 300 de oro; cinco canes, un colmillo alto y dos colmillares.
+- Gonzard empieza en la Nueva Era con centro urbano, dos casas, cuartel, almacén y una granja, Durotan, RolCa, 6 aldeanos, 4 soldados, 2 lanceros y 3 arqueros, con 200 de comida, 300 de madera y 100 de oro. Una mina de oro, bayas y caza en el campamento. En los tres claros del norte están las guaridas de la gran manada (jugador 2, sin IA).
+- La gran manada baja por el cruce a los 2 minutos y medio y luego cada minuto y medio, cada vez más grande (de 3 canes a 5 canes, 2 colmillos altos, 2 colmillares y un jinete del caos). Sigue el rastro de RolCa: va a la última despensa que ha vaciado o, si aún no hay ninguna, al campamento.
+- Objetivo: las cinco despensas. Se pierde si cae RolCa o Durotan, o al llegar el minuto 10 (avisos a los 5 y a los 9 minutos). Al ganar, cinemática «El festín» en el campamento: pizza de pizza y, ya con fuerzas, RolCa dice que el culto tiene a Titoh en las Fauces del Lobo.
+- La dificultad se ajustó simulando la partida con un bot por cada orden de despensas, con toda la tropa y con los dos héroes solos: empezando por el sur gana hacia el minuto 6 y medio o 7 y cuarto; empezando por el este, hacia el 6; empezando por el oeste (la despensa más lejos), pierde hacia el minuto 3, porque la vereda del oeste queda lejos del campamento y la primera cacería les pilla allí.
 
 **M13 Los claros de la manada** (misión 11, control de zonas). 96 × 96. Bosque con tres claros grandes.
 - Tres claros, regiones **Claro 1**, **Claro 2** y **Claro 3**, a distancias parecidas de tu base.
@@ -185,22 +196,71 @@ Los tamaños van en casillas (ancho × alto).
 **M14 La guarida de Elma** (misión 12, solo héroes). 64 × 64. Una guarida entre rocas.
 - Un recorrido de caminos estrechos con sitios para emboscadas.
 - El tótem que controla a Elma, al fondo.
+- **Hecha** («La guarida de Elma», en la campaña Durotan: `src/data/campaigns/durotan/la-guarida-de-elma.json`, sale de `tools/campaign-maps/la-guarida-de-elma.ts`), detrás del M13.
+- Todo roca menos un cañón estrecho que sube haciendo eses desde el bosque del sur hasta la guarida, al norte, con cuatro salas por medio: **La boca de la guarida**, **El paso de los huesos**, **La cornisa** y **La antesala** (ids `sala-1` a `sala-4`). Al lado del camino, **El escondrijo de los huesos** (un hueco con un paso de una casilla) y **La repisa** (en alto, con su rampa desde la cornisa). Entre la antesala y la guarida, **La bajada**, por donde bajan los lobos. El cañón sube de altura hacia la guarida.
+- Solo Durotan y RolCa (y Milo, que va con Durotan), sin base ni recursos. La gran manada (jugador 2, Lohloboh sin IA) está en la Etapa Serrana: sus lobos se curan solos si no les pegan.
+- En cada sala espera algo: en la boca, dos lobos de guardia; en el paso de los huesos, al entrar, salen tres lobos del escondrijo que queda atrás; en la cornisa, dos lobos y dos colmillares en la repisa; en la antesala, la guardia de Elma (2 colmillos altos, un lobo y un colmillar) y, cuando le queda uno en pie, Elma aúlla y bajan dos lobos más de la guarida.
+- En la guarida, el tótem del culto con Elma (ojos rojos) delante, dos acólitos y un BlodPum. Desde que entráis, cada 20 segundos el tótem llama a la manada y bajan dos lobos. Si cae Elma, a los 20 segundos el tótem lo levanta (como a RolCa en el M12): hay que romper el tótem.
+- Objetivo: romper el tótem. Se pierde si cae Durotan. Lo único que cura es la pizza de RolCa (lo dice al empezar).
+- Al ganar (cinemática «Elma vuelve en sí»), a Elma se le va el rojo de los ojos, se une a Durotan y pide que liberen a Ledal, su gemela, a la que el culto se lleva río abajo hacia las Fauces (hacia el M15).
+- La dificultad se ajustó simulando la partida con un bot (los dos héroes juntos, pizza al más herido): descansando hasta curarse entre sala y sala y pegando todos al mismo enemigo, gana hacia el minuto 7; sin descansar, cae Durotan en la guarida hacia el minuto 5, y pegando cada uno a lo suyo cae antes de romper el tótem.
 
 **M15 El río de Ledal** (misión 13, contrarreloj). 128 × 64. Un río que cruza el bosque.
 - Un camino largo junto al río, por el que va el convoy que lleva a Ledal.
 - Vados para cortarle el paso.
+- **Hecha** («El río de Ledal», en la campaña Durotan: `src/data/campaigns/durotan/el-rio-de-ledal.json`, sale de `tools/campaign-maps/el-rio-de-ledal.ts`), detrás del M14.
+- Un río de oeste a este que solo se cruza por tres vados (**El vado del oeste**, **del centro** y **del este**). Por la orilla norte va el camino del convoy hasta **Las Fauces**, al este, entre dos paredes de roca. Durotan llega por el sur, sin base ni recursos: con RolCa, Elma, 5 soldados, 3 arqueros y 4 jinetes.
+- El convoy es el **carro del tótem** (con Ledal atada) y su escolta (5 acólitos, 4 sangrientos, 2 BlodPum y 2 portaplagas). Al empezar descansa en la primera de sus tres paradas (`parada-1` a `parada-3`), cada una con la guardia de su campamento. Sale de la primera a los 2:30, de la segunda a los 5:30 y de la última a las 11:30, y entra en las Fauces hacia el minuto 12. Por el camino, la escolta pelea con lo que se encuentre y el carro sigue rodando.
+- Cada vado sale al camino un poco al oeste de una parada. Si llegas por detrás (por el oeste, región `alerta-parada-1` o `alerta-parada-2`) a la primera o la segunda parada con el carro allí, el carro huye a la siguiente y la escolta se queda a cortarte el paso. Si llegas por delante, se queda. Al acercarte a una parada con el carro (región `cerca-parada-k`), la escolta y la guardia salen juntas a defenderla. En la última no huyen: lo defienden todos.
+- Los vados del centro y del este tienen guardia en la orilla norte; el del oeste, por detrás del convoy, no.
+- Objetivo: romper el carro del tótem. Se pierde si cae Durotan o al llegar el minuto 12 (avisos a los 9 y a los 11 minutos, y Elma avisa cuando el carro sale hacia las Fauces).
+- Al ganar, Ledal sale libre (y se une a Durotan) en la parada del tramo por donde iba el carro. Cinemática «Los gemelos»: Elma y Ledal se juntan y prometen acudir cuando Durotan aúlle, con el guiño de que son familia suya («Qué calva tan… familiar»).
+- La dificultad se ajustó simulando la partida con un bot por cada vado. Prudente (Durotan se retira por debajo de la mitad y no van a por el carro hasta que le quedan tres guardias o menos), gana por los tres vados entre el minuto 2 y medio y el 5. Mandando a los jinetes solos tras el carro, o sin retirar a Durotan, pierde la mayoría de las veces. Una persona tardará bastante más que el bot, así que el límite de 12 minutos aprieta.
 
 **M16 Las Fauces del Lobo** (misión 15, gran asedio). 192 × 192. Bosque y roca: la gran ciudad de los lobos.
 - Tres murallas, una dentro de otra, con sus puertas.
 - La capital en el centro.
 - Tu base fuera de la primera muralla.
+- **Hecha** («Las Fauces del Lobo», en la campaña Durotan: `src/data/campaigns/durotan/las-fauces-del-lobo.json`, sale de `tools/campaign-maps/las-fauces-del-lobo.ts`), detrás de la misión 14.
+- La ciudad está al fondo de un valle entre dos paredes de roca que se cierran hacia el norte, como unas fauces. Las dos primeras murallas cruzan el valle de pared a pared (**La primera muralla**, con tres puertas, y **La segunda muralla**, con dos); la tercera es la de **La capital**, un recinto con una sola puerta al sur (**La puerta de la capital**). Entre las murallas están las madrigueras y la ciudad de los lobos, con oro y bosquecillos. Fuera del valle, bosque espeso, con dos claros de oro a los lados a los que se llega por una senda desde el campamento.
+- Gonzard empieza en la Etapa Serrana, al sur, con centro urbano, cuatro casas, dos cuarteles, almacén, granero y tres granjas; Durotan, RolCa, Elma y Ledal, 14 aldeanos, 8 soldados, 4 lanceros, 6 arqueros y 4 jinetes, y 500 de comida, 500 de madera y 400 de oro. Tres minas de oro, bayas y caza en el campamento.
+- Los lobos de Titoh (jugador 3, sin IA, en la Nueva Era: no se regeneran) guardan las dos primeras murallas, las madrigueras y su ciudad. Los querberos de LaYahYah (jugador 2, IA fácil) tienen la capital, con su guarnición detrás de la puerta. Titoh está al fondo de la capital, con los ojos rojos. LaYahYah no está en el mapa: sale en las cinemáticas.
+- Objetivos, uno detrás de otro: romper una puerta de la primera muralla, una de la segunda y la de la capital, y llevar a RolCa, Elma y Ledal hasta Titoh. Al caer la primera muralla, bajan lobos de la ciudad a recuperarla; al caer la segunda, salen querberos de la capital. Mientras Titoh no vuelva en sí, cada cuatro minutos baja una manada desde la muralla que aguante.
+- Cuando los tres están dentro de la capital, le aúllan a Titoh (cinemática «El aullido»): vuelve en sí y se pasa a Durotan con sus lobos, su ciudad y sus murallas. Queda destruir el centro urbano querbero de la capital. Al ganar, LaYahYah huye por detrás de la capital (cinemática «La huida») y Titoh promete que la manada acudirá cuando la llamen.
+- Si cae RolCa, Elma o Ledal, los lobos se lo llevan y vuelve al campamento al minuto. Se pierde si cae Durotan. No hay límite de tiempo.
+- La dificultad se ajustó simulando la partida con un bot: el campamento con la economía de la IA y la tropa con los tres lobos yendo de puerta en puerta en cuanto junta 16 a 30 militares, volviendo a defender el campamento si entran enemigos, y Durotan junto al centro urbano. Con la economía de la IA normal y 16 militares gana hacia el minuto 23 (la primera muralla cae hacia el 2, la segunda hacia el 9 y la capital hacia el 20); con la de la IA difícil, hacia el 24 con 24 y hacia el 33 con 30. Sin atacar, se aguanta.
 
 ### Acto 2: Los hijos de Durotan
+
+**Escena «Los hijos de Durotan»** (el salto de años, entre la misión 15 y la 16). 48 × 36. No se juega: se ve su cinemática. **Hecha** (`src/data/campaigns/durotan/los-hijos-de-durotan.json`, sale de `tools/campaign-maps/los-hijos-de-durotan.ts`), detrás del M16.
+- La aldea de Durotan en un claro del bosque, con su centro urbano, casas, cuartel, granero y granjas.
+- La cinemática, con el motor del juego (un minuto): la paz tras echar a los Querberos; Gominolo y Trofollo, ya mayores, entrenan en la plaza con Durotan y Milo; llega el Carterista por el camino del sur con la noticia: los Querberos siguen en el Yacimiento del 4 y los ayudan los Sevix; los hijos piden ir con una avanzadilla y Durotan los deja.
+- Si un día hay ilustraciones para el salto de años, se puede cambiar por una cinemática **como un libro** en el editor, sin tocar la campaña.
 
 **M17 Tierra extraña** (misiones 16, exploración, y 17, defensa). 128 × 128. El Yacimiento del 4: arena, roca y cristales raros.
 - Misión 16: un asentamiento libre para fundar y cuatro lugares raros que descubrir.
 - Misión 17: el campamento y la avanzada sevix.
 - Cada misión usa su zona del mapa.
+- El terreno lo pintan las dos misiones con `tools/campaign-maps/yacimiento-del-4.ts`: un desierto de arena con rocas sueltas y **la Sierra**, una pared de roca que baja del centro al borde sur y parte el sur en dos (el oeste y el este solo se juntan por el norte). Al suroeste, el **asentamiento abandonado** con un oasis (hierba y una charca), oro, bayas y árboles secos, y el camino por el que llega la avanzadilla. Los **cuatro lugares raros**, en vuelta: **el cráter** (ceniza con tierra en el fondo y un corro de cristales, al este del asentamiento), **las piedras que zumban** (un corro de pilares de roca, al noroeste), **la arena de cristal** (una mancha de ceniza llena de cristales, al norte) y **el pozo del Yacimiento** (un hoyo con un anillo de roca y dos bocas, al este, detrás de la Sierra). Los une un rastro de ceniza. El cráter y el pozo están más bajos que el desierto, y la roca, más alta.
+
+**Misión 16 «Tierra extraña»** (exploración). **Hecha** (`src/data/campaigns/durotan/tierra-extrana.json`, sale de `tools/campaign-maps/tierra-extrana.ts`), detrás de la escena del salto de años.
+- Gominolo y Trofollo llegan por el camino del sur con una avanzadilla (6 aldeanos, 5 soldados, 4 arqueros y 2 jinetes) en la Nueva Era, sin base: traen 300 de comida, 450 de madera y 300 de oro, lo justo para fundar y algo más.
+- Objetivos: fundar el asentamiento (un centro urbano encima; secundario) y descubrir los cuatro lugares, de uno en uno; cada uno enseña el siguiente y su diálogo dice hacia dónde sigue el rastro. Un lugar cuenta cuando lo ve **Gominolo o Trofollo** y ya no queda **ningún querbero** dentro (un jinete solo no vale).
+- Los querberos (sin IA) cavan en cada lugar: 3 en el cráter y en las piedras, 6 en la arena de cristal y 8 en el pozo. Tienen además dos campamentos con guardia al norte (junto a las piedras y junto a la arena de cristal) y uno junto al pozo.
+- Al descubrir las piedras, una partida querbera (3 acólitos y 2 sangrientos) llega por el oeste a por el asentamiento; al descubrir la arena de cristal, otra (3 acólitos, 2 sangrientos y 2 blodpums), por el sur.
+- Se pierde si cae Gominolo o Trofollo.
+- Al descubrir el pozo, cinemática «El primer Sevix»: en el fondo, entre los cristales, aparece un sixseven, dice su nombre y se esfuma. Lleva a la misión 17.
+- La dificultad se ajustó con un bot (el ejército de lugar en lugar, todos al mismo enemigo; los aldeanos fundan, recogen y hacen casas y un cuartel): gana hacia el minuto 7 u 8, con los dos hermanos enteros y la mitad del ejército; la segunda partida querbera arrasa el asentamiento si nadie lo defiende. Sin fundar también se gana (hacia el minuto 7). Con un jinete solo en cada lugar, como estaba al principio, se ganaba en 4 minutos sin pelear: por eso tiene que llegar uno de los dos hermanos y sin querberos dentro.
+
+**Misión 17 «Los escudos»** (defensa). **Hecha** (`src/data/campaigns/durotan/los-escudos.json`, sale de `tools/campaign-maps/los-escudos.ts`), detrás de la misión 16. El mismo Yacimiento, esa noche.
+- El campamento de Gominolo y Trofollo ya está montado en el asentamiento: centro urbano, cuatro casas, cuartel, almacén, granero y dos granjas; 12 aldeanos, 6 soldados, 4 lanceros, 6 arqueros y 3 jinetes, y 500 de comida, 500 de madera y 400 de oro.
+- Los Sevix (sin IA) tienen su avanzada en el cráter, al lado del campamento: dos cuarteles, tres casas y una guardia de 8 (sixseven, punta-asteroidal y orbitales).
+- Del minuto 1 al 11, cada minuto sale una oleada del pie del cráter hacia el campamento, cada vez más grande (de 3 sixseven a 13 tropas con ocnos), **mientras quede uno de los dos cuarteles**. Llegan en unos segundos.
+- Sus **escudos** son el rasgo de la raza (un 12 % de la vida que se recarga si no les pegan en 10 segundos): el diálogo del principio lo explica, «todos a por el mismo y sin darle respiro».
+- En el minuto 6, el giro (cinemática «Los héroes sevix»): con la oleada llegan sus héroes, **Yeti y Perla**.
+- Objetivos: aguantar 12 minutos y destruir los dos cuarteles de la avanzada. A los 12 minutos llegan los refuerzos de Gonzard por el camino del sur (6 soldados, 4 arqueros y 2 jinetes). Se pierde si cae Gominolo o Trofollo.
+- Al ganar, cinemática «La flota»: Yeti y Perla anuncian que viene su flota por tres puertas, y se van. Lleva al M18.
+- La dificultad se ajustó con un bot (el ejército defiende el campamento y en el minuto 12 va al cráter con los refuerzos; los aldeanos recogen, hacen casas y entrenan en el cuartel; Gominolo dispara desde detrás de la línea y Trofollo se retira por debajo de la mitad de vida): con la economía gana hacia el minuto 14 o 15, todos al mismo o cada uno al suyo, con Trofollo tocado en el asalto. Sin entrenar tropas pierde a uno de los hermanos hacia el minuto 9 o 10, y con los héroes a pecho descubierto, hacia el 11.
 
 **M18 Los teletransportadores** (misión 18, contrarreloj). 96 × 96. El Yacimiento.
 - Tres teletransportadores sevix separados y defendidos.
