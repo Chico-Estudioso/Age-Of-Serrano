@@ -143,6 +143,29 @@
     "classes": ["edificio"]
   },
   {
+    "id": "mercado",
+    "name": "Mercado",
+    "key": "Z",
+    "size": [3, 3],
+    "sight": 4,
+    "population": 0,
+    "dropSite": [],
+    "trains": [],
+    "cost": {
+      "madera": 175
+    },
+    "buildTime": 50,
+    "age": "nueva-era",
+    "market": true,
+    "sprite": "mercado",
+    "hp": 1200,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
+  },
+  {
     "id": "cuartel",
     "name": "Cuartel",
     "key": "Q",

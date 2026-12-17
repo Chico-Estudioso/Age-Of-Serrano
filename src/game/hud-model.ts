@@ -17,6 +17,7 @@ import { legendOf } from './legend';
 import { canMove } from '../sim/status';
 import { buildingMaxHp, MAX_ARMOR, unitMaxHp } from '../sim/combat';
 import { veteranRank } from '../sim/veterancy';
+import { buyPrice, sellPrice, tradeCost, tradeProblem } from '../sim/market';
 import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
 import {
@@ -119,6 +120,12 @@ export interface QueueItemView {
 export const TRAIN_PREFIX = 'entrenar:';
 /** Prefijo de las órdenes de investigar de la botonera de un edificio: `investigar:<tecnología>`. */
 export const RESEARCH_PREFIX = 'investigar:';
+/**
+ * Prefijos de las órdenes del mercado: `comprar:<recurso>` y `vender:<recurso>`
+ * (un lote de cada vez).
+ */
+export const BUY_PREFIX = 'comprar:';
+export const SELL_PREFIX = 'vender:';
 /** Prefijo de las órdenes de construir de la botonera de un aldeano: `construir:<edificio>`. */
 export const BUILD_PREFIX = 'construir:';
 /** Mientras se elige dónde construir: poner los cimientos donde está el fantasma, o no construir. */
@@ -562,6 +569,8 @@ function buildingSlots(
       };
     }
     if (!building) return null;
+    const trade = tradeButton(world, rules, viewer, building, catalog, slot);
+    if (trade) return { key, ...trade };
     if (slot === AGE_SLOT) {
       const age = ageButton(world, rules, viewer, building, catalog);
       if (age) return { key, ...age };
@@ -603,6 +612,41 @@ function buildingSlots(
       enabled: trainProblem(world, rules, viewer, building, kind) === null,
     };
   });
+}
+
+/**
+ * Botón del mercado en ese hueco: en la fila de arriba, primero comprar cada
+ * recurso (desde la Q) y luego venderlos, en el orden de `economy.market.goods`.
+ */
+function tradeButton(
+  world: World,
+  rules: Rules,
+  viewer: number,
+  building: World['buildings'][number],
+  catalog: Catalog,
+  slot: number,
+): Omit<CommandView, 'key'> | null {
+  const market = rules.economy?.market;
+  if (!market || !rules.buildings?.[building.kind]?.market) return null;
+  const goods = market.goods;
+  if (slot >= Math.min(2 * goods.length, FIRST_TECH_SLOT)) return null;
+  const sell = slot >= goods.length;
+  const good = goods[sell ? slot - goods.length : slot]!;
+  const name = catalog.resources.find((r) => r.id === good)?.name ?? good;
+  const currency = catalog.resources.find((r) => r.id === market.currency)?.name ?? market.currency;
+  const price = sell ? sellPrice(world, rules, good) : buyPrice(world, rules, good);
+  const pay = tradeCost(world, market, rules, good, sell);
+  const help = sell
+    ? `vender ${market.lot} de ${name.toLowerCase()} por ${price} de ${currency.toLowerCase()} (cada venta la abarata)`
+    : `comprar ${market.lot} de ${name.toLowerCase()} por ${price} de ${currency.toLowerCase()} (cada compra la encarece)`;
+  return {
+    id: `${sell ? SELL_PREFIX : BUY_PREFIX}${good}`,
+    name: `${sell ? 'Vender' : 'Comprar'} ${name.toLowerCase()}`,
+    help,
+    detail: costText(pay, catalog),
+    costs: costViews(pay, catalog),
+    enabled: tradeProblem(world, rules, viewer, building, good, sell) === null,
+  };
 }
 
 /** Página de los héroes de un edificio: uno por botón desde la Q y, en la V, volver. */
@@ -762,6 +806,17 @@ function andList(items: readonly string[]): string {
 
 /** "50 comida", "60 comida y 20 oro"… */
 /** Lo que cuesta, recurso a recurso en el orden de la barra de recursos. */
+/** Los precios del mercado, un renglón por recurso: lo que cuesta comprar y lo que da vender. */
+function marketStats(world: World, rules: Rules, catalog: Catalog): StatView[] {
+  const market = rules.economy?.market;
+  if (!market) return [];
+  const currency = catalog.resources.find((r) => r.id === market.currency)?.name ?? market.currency;
+  return market.goods.map((good) => ({
+    label: `${market.lot} de ${(catalog.resources.find((r) => r.id === good)?.name ?? good).toLowerCase()}`,
+    value: `compra ${buyPrice(world, rules, good)}, venta ${sellPrice(world, rules, good)} ${currency.toLowerCase()}`,
+  }));
+}
+
 function costViews(cost: Readonly<Record<string, number>>, catalog: Catalog): CostView[] {
   return catalog.resources
     .filter((r) => (cost[r.id] ?? 0) > 0)
@@ -812,6 +867,7 @@ function selectionView(
       );
       stats.push({ label: 'Granjero', value: farmer ? 'Trabajando' : 'Nadie' });
     }
+    if (type?.market) stats.push(...marketStats(world, rules, catalog));
     if (type?.dropSite.length) {
       const names = type.dropSite.map(
         (id) => catalog.resources.find((r) => r.id === id)?.name ?? id,

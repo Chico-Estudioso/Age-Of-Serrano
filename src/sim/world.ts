@@ -22,6 +22,7 @@ import {
   updateProduction,
 } from './production';
 import { orderGather, orderHunt, updateGathering } from './gathering';
+import { trade, updateMarket } from './market';
 import { cancelPath, detectStalls, moveUnits, orderMove, planPaths, stopUnit } from './movement';
 import { type RngState, seedRng } from './rng';
 import type { Rules, TechEffect } from './rules';
@@ -302,6 +303,11 @@ export interface World {
   script: ScriptState | null;
   /** Qué música suena: la del mapa o la que ha puesto un trigger. */
   music: MusicState;
+  /**
+   * Precios del mercado que se han movido, por id de recurso (los que no están
+   * siguen en el de partida). Son los mismos para todos los jugadores.
+   */
+  market: Record<string, number>;
 }
 
 /**
@@ -329,6 +335,8 @@ export type Command =
   | { type: 'train'; player: number; building: number; unit: string }
   /** Investigar una tecnología en un edificio propio (va a su cola, como las unidades). */
   | { type: 'research'; player: number; building: number; tech: string }
+  /** Comprar (o vender, con `sell`) un lote de un recurso en un mercado propio. */
+  | { type: 'trade'; player: number; building: number; resource: string; sell: boolean }
   /** Quitar algo de la cola (unidad o tecnología) y devolver lo que costó. */
   | { type: 'cancelTrain'; player: number; building: number; index: number }
   /** Poner los cimientos de un edificio (casilla de su esquina superior) y construirlo. */
@@ -425,6 +433,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
       : null,
     script: options.script ? createScript(options.script) : null,
     music: { choice: copyMusicChoice(options.music ?? SYNTH_MUSIC), fade: 0, tick: 0 },
+    market: {},
   };
   if (options.fog !== false) world.fog = createFog(world);
   // Primero lo que ocupa casillas: las unidades no pueden empezar encima.
@@ -464,6 +473,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   updateGathering(world, rules);
   updateConstruction(world, rules);
   updateProduction(world, rules);
+  updateMarket(world, rules);
   updateMission(world, rules);
   updateTriggers(world, rules);
   updateFog(world, rules);
@@ -479,6 +489,10 @@ function applyCommands(world: World, rules: Rules, commands: readonly Command[])
     }
     if (command.type === 'research') {
       queueResearch(world, rules, command.player, command.building, command.tech);
+      continue;
+    }
+    if (command.type === 'trade') {
+      trade(world, rules, command.player, command.building, command.resource, command.sell);
       continue;
     }
     if (command.type === 'cancelTrain') {

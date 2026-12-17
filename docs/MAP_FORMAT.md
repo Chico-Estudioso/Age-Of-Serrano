@@ -312,6 +312,7 @@ Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con 
 | `granero` | Granero | 2 x 2 | se deja comida |
 | `granja` | Granja | 2 x 2 | comida sin fin para un aldeano; se pisa |
 | `muelle` | Muelle (en el agua, junto a la orilla) | 2 x 2 | entrena barcos pesqueros; solo los barcos dejan comida en él |
+| `mercado` | Mercado | 3 x 3 | compra y vende comida y madera por oro (los precios, en `src/data/economy.json`) |
 | `cuartel` | Cuartel | 3 x 3 | entrena la infantería |
 | `campo-de-tiro` | Campo de tiro | 3 x 3 | entrena la tropa a distancia (Pistolero, Colmillar, BlodPum, Orbital) |
 | `establo` | Establo | 3 x 3 | entrena la caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO) |

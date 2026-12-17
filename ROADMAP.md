@@ -239,7 +239,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Torre de vigilancia: los edificios que disparan (en la simulación), la torre con su modelo y su ayuda; los edificios militares del aldeano, en su propia página de la botonera
 - [x] Establo y campo de tiro: la caballería y las tropas a distancia salen del cuartel; los edificios con su modelo; la IA los construye; las misiones con base hecha los tienen donde haga falta
 - [x] Herrería y sus tecnologías: el equipo de bronce, plata y oro pasa del cuartel a la herrería; ataque y armadura a distancia y armadura de la caballería
-- [ ] Mercado: comprar y vender recursos con precios que cambian
+- [x] Mercado: comprar y vender recursos con precios que cambian
 - [ ] Taller de asedio, ariete y catapulta (solo ataca edificios; alcance mínimo y daño en área)
 - [ ] Fortaleza: dispara varias flechas; sus tecnologías
 - [ ] Tecnologías de economía, de edificios y de élite

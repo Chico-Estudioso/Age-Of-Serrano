@@ -182,6 +182,13 @@ function buildingLegend(catalog: Catalog, kind: string, race: string | undefined
     parts.push(`da ${lower(resourceName(catalog, building.farm.resource))} sin fin a un granjero`);
   }
   if (building.attack) parts.push('dispara a las tropas enemigas que se acercan');
+  const market = building.market ? catalog.economy.market : undefined;
+  if (market) {
+    const goods = market.goods.map((id) => lower(resourceName(catalog, id)));
+    parts.push(
+      `compra y vende ${andList(goods)} por ${lower(resourceName(catalog, market.currency))}`,
+    );
+  }
   if (building.dock) parts.push('va en la orilla');
   if (building.gate) parts.push('deja pasar a las tropas de su dueño');
   else if (building.line) parts.push('cierra el paso');
@@ -220,6 +227,12 @@ function buildingLegend(catalog: Catalog, kind: string, race: string | undefined
   }
   if (techs.length > 0)
     facts.push({ label: 'Investiga', value: andList(techs.map((t) => t.name)) });
+  if (market) {
+    facts.push({
+      label: 'Comercio',
+      value: `De ${market.lot} en ${market.lot}; cada compra sube el precio y cada venta lo baja, para todos`,
+    });
+  }
   if (building.population > 0) facts.push({ label: 'Población', value: `+${building.population}` });
   return { kind, name: building.name, role: 'Edificio', summary, facts };
 }

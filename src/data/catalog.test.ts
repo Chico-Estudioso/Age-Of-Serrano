@@ -148,13 +148,14 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, cuarteles, campos de tiro, establos, herrerías, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, mercados, cuarteles, campos de tiro, establos, herrerías, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
       'granero',
       'granja',
       'muelle',
+      'mercado',
       'cuartel',
       'campo-de-tiro',
       'establo',
@@ -607,6 +608,7 @@ describe('catálogo', () => {
       granero: 'E',
       granja: 'R',
       muelle: 'D',
+      mercado: 'Z',
       cuartel: 'Q',
       'campo-de-tiro': 'W',
       establo: 'E',

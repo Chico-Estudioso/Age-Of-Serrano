@@ -20,6 +20,7 @@ import {
   ABILITY_PREFIX,
   BACK_COMMAND,
   BUILD_PREFIX,
+  BUY_PREFIX,
   CANCEL_COMMAND,
   type CommandPage,
   HEROES_COMMAND,
@@ -29,6 +30,7 @@ import {
   RALLY_COMMAND,
   type TargetingState,
   RESEARCH_PREFIX,
+  SELL_PREFIX,
   TRAIN_PREFIX,
 } from './hud-model';
 import {
@@ -185,6 +187,8 @@ export class Controller {
       commandId === BACK_COMMAND ||
       commandId.startsWith(TRAIN_PREFIX) ||
       commandId.startsWith(RESEARCH_PREFIX) ||
+      commandId.startsWith(BUY_PREFIX) ||
+      commandId.startsWith(SELL_PREFIX) ||
       commandId.startsWith(BUILD_PREFIX)
     );
   }
@@ -214,6 +218,10 @@ export class Controller {
     else if (commandId.startsWith(TRAIN_PREFIX)) this.train(commandId.slice(TRAIN_PREFIX.length));
     else if (commandId.startsWith(RESEARCH_PREFIX)) {
       this.research(commandId.slice(RESEARCH_PREFIX.length));
+    } else if (commandId.startsWith(BUY_PREFIX)) {
+      this.trade(commandId.slice(BUY_PREFIX.length), false);
+    } else if (commandId.startsWith(SELL_PREFIX)) {
+      this.trade(commandId.slice(SELL_PREFIX.length), true);
     } else if (commandId.startsWith(BUILD_PREFIX)) {
       this.startPlacing(commandId.slice(BUILD_PREFIX.length));
     }
@@ -636,6 +644,26 @@ export class Controller {
     if (candidates.length === 0) return;
     const building = candidates.reduce((a, b) => (b.queue.length < a.queue.length ? b : a));
     this.session.queue({ type: 'research', player: this.viewer, building: building.id, tech });
+  }
+
+  /** Compra (o vende) un lote de un recurso en el mercado propio elegido. */
+  trade(resource: string, sell: boolean): void {
+    const { world, rules } = this.session;
+    const market = world.buildings.find(
+      (b) =>
+        b.owner === this.viewer &&
+        this.selection.has(b.id) &&
+        b.built &&
+        rules.buildings?.[b.kind]?.market,
+    );
+    if (!market) return;
+    this.session.queue({
+      type: 'trade',
+      player: this.viewer,
+      building: market.id,
+      resource,
+      sell,
+    });
   }
 
   /** Quita una unidad o una tecnología de la cola del edificio elegido (el primero, si hay varios). */

@@ -130,6 +130,50 @@ describe('modelo del HUD', () => {
     expect(after[7]).toMatchObject({ id: 'investigar:barda-cuero', enabled: true });
   });
 
+  it('el mercado compra y vende comida y madera, con sus precios en el panel', () => {
+    const w = world();
+    placeBuilding(w, rules, { owner: 1, kind: 'mercado', x: 0, y: 0 });
+    const market = w.buildings.at(-1)!.id;
+    w.players[0]!.resources = { oro: 200, comida: 50, madera: 300 };
+    const model = hudModel(w, CATALOG, rules, 1, [market], onlyStop);
+    expect(model.commands.map((c) => c?.id ?? '·').join(',')).toBe(
+      'comprar:comida,comprar:madera,vender:comida,vender:madera,·,·,·,·,·,·,·,·',
+    );
+    expect(model.commands[0]).toMatchObject({
+      key: 'Q',
+      name: 'Comprar comida',
+      help: 'comprar 100 de comida por 130 de oro (cada compra la encarece)',
+      detail: '130 oro',
+      enabled: true,
+    });
+    // Sin 100 de comida no se vende.
+    expect(model.commands[2]).toMatchObject({
+      key: 'E',
+      name: 'Vender comida',
+      help: 'vender 100 de comida por 70 de oro (cada venta la abarata)',
+      detail: '100 comida',
+      enabled: false,
+    });
+    expect(model.commands[3]).toMatchObject({ key: 'R', name: 'Vender madera', enabled: true });
+    expect(model.selection).toMatchObject({
+      type: 'single',
+      name: 'Mercado',
+      stats: expect.arrayContaining([
+        { label: '100 de comida', value: 'compra 130, venta 70 oro' },
+        { label: '100 de madera', value: 'compra 130, venta 70 oro' },
+      ]) as unknown,
+    });
+    // Con la comida más cara, el botón y el panel lo dicen.
+    w.market.comida = 120;
+    const after = hudModel(w, CATALOG, rules, 1, [market], onlyStop);
+    expect(after.commands[0]).toMatchObject({ detail: '156 oro' });
+    expect(after.selection).toMatchObject({
+      stats: expect.arrayContaining([
+        { label: '100 de comida', value: 'compra 156, venta 84 oro' },
+      ]) as unknown,
+    });
+  });
+
   it('un héroe enseña sus pasivas y, si lo está, que está aturdido', () => {
     const soldier = CATALOG.units.soldado!;
     const hero = {
@@ -427,7 +471,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Carretilla, Equipo de bronce, Munición de bronce y Peto de cuero',
+      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Carretilla, Equipo de bronce, Munición de bronce y Peto de cuero',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -591,7 +635,7 @@ describe('modelo del HUD', () => {
       'construir:muelle',
       // Los militares, en su página.
       'militares',
-      '·',
+      'construir:mercado',
       '·',
       '·',
       // El centro urbano, en la V (pide la Nueva Era y un asentamiento).
@@ -765,7 +809,8 @@ describe('modelo del HUD', () => {
     const builds = (commands: typeof after) =>
       commands.filter((c) => c?.id.startsWith('construir:')).map((c) => c!.id);
     expect(builds(after)).toEqual(builds(before));
-    expect(after.slice(0, 10)).toEqual(before.slice(0, 10));
+    const ids = (commands: typeof after) => commands.slice(0, 10).map((c) => c?.id);
+    expect(ids(after)).toEqual(ids(before));
   });
 
   it('con tipos distintos junta sus órdenes', () => {

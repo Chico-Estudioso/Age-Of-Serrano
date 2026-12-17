@@ -244,7 +244,7 @@ describe('IA: héroes y habilidades', () => {
     );
     const period = difficulty === 'dificil' ? 20 : difficulty === 'normal' ? 30 : 60;
     world.tick = (period - (world.players[1]!.aiPhase! % period)) % period;
-    const trainers = ['cuartel', 'campo-de-tiro', 'establo', 'herreria'];
+    const trainers = ['cuartel', 'campo-de-tiro', 'establo', 'herreria', 'mercado'];
     return aiCommands(world, rules).flatMap((c) =>
       c.type === 'build' && trainers.includes(c.kind) ? [c.kind] : [],
     );
@@ -272,12 +272,94 @@ describe('IA: héroes y habilidades', () => {
       'campo-de-tiro',
       'herreria',
     ]);
+    // Con la herrería, el mercado.
     expect(trainersBuilt(['cuartel', 'herreria'], ['nueva-era'], 'normal', 14)).toEqual([
+      'campo-de-tiro',
+      'mercado',
+    ]);
+    expect(trainersBuilt(['cuartel', 'herreria', 'mercado'], ['nueva-era'], 'normal', 14)).toEqual([
       'campo-de-tiro',
     ]);
     // Sin la Nueva Era aún no se puede, y la fácil no investiga.
     expect(trainersBuilt(['cuartel'], [], 'normal', 14)).toEqual([]);
     expect(trainersBuilt(['cuartel'], ['nueva-era'], 'facil', 14)).toEqual(['campo-de-tiro']);
+  });
+
+  /**
+   * Lo que cambia la IA (Lohloboh, en la Nueva Era, con 16 aldeanos: ahorra para la
+   * Etapa Serrana, 800 de comida y 200 de oro) en su mercado con esos recursos.
+   */
+  function trades(
+    resources: Record<string, number>,
+    difficulty: Difficulty = 'normal',
+    market: Record<string, number> = {},
+    techs = ['nueva-era'],
+  ): string[] {
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(40, 40),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+          {
+            id: 2,
+            name: 'IA',
+            team: 'rojo',
+            race: 'lohloboh',
+            ai: difficulty,
+            techs,
+            resources,
+          },
+        ],
+        units: [
+          ...Array.from({ length: 16 }, (_, k) =>
+            ai('aldeano', 4.5 + (k % 10), 12.5 + Math.floor(k / 10)),
+          ),
+          // Su héroe, para que no ahorre para él.
+          ai('titoh', 20.5, 12.5),
+        ],
+        buildings: [
+          { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+          ...['casa', 'casa', 'casa', 'cuartel', 'campo-de-tiro', 'establo', 'herreria'].map(
+            (kind, k) => ({ owner: 2, kind, x: 4 + 4 * (k % 8), y: 20 + 4 * Math.floor(k / 8) }),
+          ),
+          { owner: 2, kind: 'mercado', x: 30, y: 30 },
+        ],
+        fog: false,
+      },
+      rules,
+    );
+    world.market = market;
+    const period = difficulty === 'dificil' ? 20 : difficulty === 'normal' ? 30 : 60;
+    world.tick = (period - (world.players[1]!.aiPhase! % period)) % period;
+    return aiCommands(world, rules).flatMap((c) =>
+      c.type === 'trade' ? [`${c.sell ? 'vende' : 'compra'} ${c.resource}`] : [],
+    );
+  }
+
+  it('usa el mercado para lo que le falta: vende lo que le sobra o compra con el oro', () => {
+    // Le falta oro para la edad y le sobra madera: la vende.
+    expect(trades({ comida: 900, madera: 1000, oro: 0 })).toEqual(['vende madera']);
+    // Le falta comida y le sobra oro: la compra.
+    expect(trades({ comida: 0, madera: 0, oro: 1000 })).toEqual(['compra comida']);
+    // Sin lo bastante de sobra, o a mal precio, no cambia.
+    expect(trades({ comida: 900, madera: 300, oro: 0 })).toEqual([]);
+    expect(trades({ comida: 0, madera: 0, oro: 600 })).toEqual([]);
+    expect(trades({ comida: 900, madera: 1000, oro: 0 }, 'normal', { madera: 50 })).toEqual([]);
+    expect(trades({ comida: 0, madera: 0, oro: 1000 }, 'normal', { comida: 160 })).toEqual([]);
+    // Con todo lo que necesita, nada; y la fácil no usa el mercado.
+    expect(trades({ comida: 2000, madera: 2000, oro: 2000 })).toEqual([]);
+    // En su última edad no ahorra: cambia si se queda sin algo y le sobra mucho de otra cosa.
+    const last = ['nueva-era', 'etapa-serrana'];
+    expect(trades({ comida: 800, madera: 2000, oro: 100 }, 'normal', {}, last)).toEqual([
+      'vende madera',
+    ]);
+    expect(trades({ comida: 800, madera: 1500, oro: 100 }, 'normal', {}, last)).toEqual([]);
+    expect(trades({ comida: 100, madera: 800, oro: 2000 }, 'normal', {}, last)).toEqual([
+      'compra comida',
+    ]);
+    expect(trades({ comida: 300, madera: 800, oro: 2000 }, 'normal', {}, last)).toEqual([]);
+    expect(trades({ comida: 900, madera: 1000, oro: 0 }, 'facil')).toEqual([]);
   });
 
   it('usa las habilidades contra los enemigos de cerca, y no si no hay', () => {
@@ -342,7 +424,7 @@ describe('IA: héroes y habilidades', () => {
 describe('IA: asentamientos abandonados', () => {
   /**
    * La IA (jugador 1, en su última edad salvo que diga `techs`, con 2000 de cada
-   * recurso salvo que diga `food`, y 16 aldeanos sin nada que recoger) en el minuto
+   * recurso salvo que digan `food` y `gold`, y 16 aldeanos sin nada que recoger) en el minuto
    * 12, con un asentamiento en `site`; el rival, al otro lado. Con niebla: el
    * asentamiento no se ve al principio. Devuelve dónde tiene centros urbanos tras
    * unos minutos.
@@ -350,7 +432,7 @@ describe('IA: asentamientos abandonados', () => {
   function towns(
     difficulty: Difficulty,
     site: { x: number; y: number },
-    { techs = ['nueva-era', 'etapa-serrana'], food = 2000 } = {},
+    { techs = ['nueva-era', 'etapa-serrana'], food = 2000, gold = 2000 } = {},
   ): number[][] {
     const world = createWorld(
       {
@@ -363,7 +445,7 @@ describe('IA: asentamientos abandonados', () => {
             team: 'azul',
             ai: difficulty,
             techs,
-            resources: { comida: food, madera: 2000, oro: 2000 },
+            resources: { comida: food, madera: 2000, oro: gold },
           },
           { id: 2, name: 'Rival', team: 'rojo' },
         ],
@@ -397,8 +479,11 @@ describe('IA: asentamientos abandonados', () => {
 
   it('en fácil no; antes de su última edad, tampoco; y nunca cerca del enemigo', () => {
     expect(towns('facil', { x: 26, y: 4 })).toEqual([[4, 4]]);
-    // Sin comida no puede pasar a la Etapa Serrana, aunque le sobra para el centro urbano.
-    expect(towns('normal', { x: 26, y: 4 }, { techs: ['nueva-era'], food: 0 })).toEqual([[4, 4]]);
+    // Sin comida (ni oro de sobra para comprarla en el mercado) no puede pasar a la Etapa
+    // Serrana, aunque le llega para el centro urbano.
+    expect(towns('normal', { x: 26, y: 4 }, { techs: ['nueva-era'], food: 0, gold: 400 })).toEqual([
+      [4, 4],
+    ]);
     expect(towns('dificil', { x: 44, y: 30 })).toEqual([[4, 4]]);
   });
 });
