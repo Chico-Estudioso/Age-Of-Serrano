@@ -73,21 +73,22 @@ def _blade(name, parent, metal, guard, length=0.28, width=0.03):
 # --- Sergones -------------------------------------------------------------------------------
 
 def durotan(root):
-    """Durotan, el protagonista: coraza, capa del equipo, barba, espadón y botas fuertes (la patada)."""
+    """Durotan, el protagonista: calvo y con barba, coraza, capa del equipo, espadón y botas fuertes (la patada)."""
     _grow(root, HERO)
     skin = material("piel", srgb("#f0c8a0"))
     team = material("capa_equipo", (1, 1, 1), team=True)
     steel = material("coraza", srgb("#a3a9b8"))
     trousers = material("calzas", srgb("#5c3a22"))
     boots = material("botas_hierro", srgb("#4a5162"))
-    hair = material("pelo_negro", srgb("#1b1f2a"))
+    beard = material("barba_negra", srgb("#1b1f2a"))
     leather = material("cuero", srgb("#8a5a35"))
     gold = material("oro", srgb("#c9a032"))
-    hips, legs, arms, head = _human(root, skin, steel, trousers, boots, hair)
+    # Calvo: la cabeza, sin pelo; solo la barba.
+    hips, legs, arms, head = _human(root, skin, steel, trousers, boots)
     box("faldar", (0.28, 0.18, 0.1), (0, 0, -0.02), team, hips)
     box("cinturon", (0.27, 0.17, 0.04), (0, 0, 0.03), leather, hips)
     ico("hebilla", 0.025, (0, -0.09, 0.03), gold, hips)
-    box("barba", (0.1, 0.05, 0.07), (0, -0.07, -0.05), hair, head)
+    box("barba", (0.1, 0.05, 0.07), (0, -0.07, -0.05), beard, head)
     for k, arm in enumerate(arms):
         box(f"hombrera_{k}", (0.12, 0.12, 0.06), (0, 0, 0.02), steel, arm)
     _cape(hips, team)
