@@ -1,5 +1,6 @@
 import { CAMPAIGN_FORMAT, CAMPAIGN_VERSION, parseCampaign } from '../data/campaign-format';
 import { MapError, type MapFile } from '../data/map-format';
+import type { PieceHashes } from './map-merge';
 import { fileSlug } from './map-store';
 
 /**
@@ -34,6 +35,12 @@ export interface CampaignDraft {
 export interface CampaignSource {
   campaign: string;
   version: string;
+  /**
+   * Las huellas de cada parte de cada mapa (por su id del editor) tal y como
+   * quedaron la última vez: al ponerla al día dicen qué cambiaste tú y qué el
+   * juego, para juntar solo lo que no choca (`planMerge`).
+   */
+  maps?: Record<string, PieceHashes>;
 }
 
 /** Dónde guarda el editor las campañas (localStorage: son pocas y pequeñas). */
@@ -80,9 +87,26 @@ export function parseDrafts(text: string | null): CampaignDraft[] {
 function parseSource(value: unknown): Pick<CampaignDraft, 'source'> {
   if (typeof value !== 'object' || value === null) return {};
   const s = value as Partial<CampaignSource>;
-  return typeof s.campaign === 'string' && typeof s.version === 'string'
-    ? { source: { campaign: s.campaign, version: s.version } }
-    : {};
+  if (typeof s.campaign !== 'string' || typeof s.version !== 'string') return {};
+  const source: CampaignSource = { campaign: s.campaign, version: s.version };
+  const maps = parseHashes(s.maps);
+  if (maps) source.maps = maps;
+  return { source };
+}
+
+/** Las huellas de los mapas que se entienden (id → parte → huella), o nada. */
+function parseHashes(value: unknown): Record<string, PieceHashes> | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  const maps: Record<string, PieceHashes> = {};
+  for (const [id, pieces] of Object.entries(value)) {
+    if (typeof pieces !== 'object' || pieces === null || Array.isArray(pieces)) continue;
+    maps[id] = Object.fromEntries(
+      Object.entries(pieces).filter(
+        (pair): pair is [string, string] => typeof pair[1] === 'string',
+      ),
+    );
+  }
+  return Object.keys(maps).length > 0 ? maps : undefined;
 }
 
 const versions = new WeakMap<object, string>();

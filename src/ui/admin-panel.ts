@@ -71,6 +71,8 @@ import { recordButton } from '../editor/voice-recorder';
 import { lineTextBox } from '../editor/voice-studio';
 import { type MediaAccess, saveVoice, uploadButton } from '../editor/voice-tools';
 import { isZip, readZip } from '../editor/zip';
+import type { PieceHashes } from '../editor/map-merge';
+import { chooseChanges } from './merge-dialog';
 
 /**
  * El panel de administrador (`?admin`, docs/PANEL_ADMIN.md): un sitio para
@@ -1145,7 +1147,7 @@ export class AdminPanel {
         const done = el('span', 'admin-up-to-date', '✓ Al día');
         done.setAttribute('aria-label', `Tu copia de «${name}» está al día`);
         const more = this.menu(`Más acciones de «${name}» del juego`, [
-          ['Volver a traerla del juego', () => void this.copyGameCampaign(id, name, data)],
+          ['Volver a traerla del juego', () => void this.copyGameCampaign(id, name, data, true)],
         ]);
         list.append(
           this.item(name, [detail, 'Tu copia está al día con la del juego.'], [done, more]),
@@ -1241,13 +1243,32 @@ export class AdminPanel {
     );
   }
 
-  /** Apunta en tu copia de qué campaña del juego es y con qué versión (está al día con ella). */
-  private markSource(drafts: CampaignDraft[], draftId: string, id: string, data: CampaignData) {
-    const source = { campaign: id, version: campaignVersion(data) };
+  /**
+   * Apunta en tu copia de qué campaña del juego es, con qué versión (está al día
+   * con ella) y las huellas de cada mapa, para juntar bien la próxima vez.
+   */
+  private markSource(
+    drafts: CampaignDraft[],
+    draftId: string,
+    id: string,
+    data: CampaignData,
+    maps: Record<string, PieceHashes>,
+  ) {
+    const source = { campaign: id, version: campaignVersion(data), maps };
     return drafts.map((d) => (d.id === draftId ? { ...d, source } : d));
   }
 
-  private async copyGameCampaign(id: string, name: string, data: CampaignData): Promise<void> {
+  /**
+   * Copia una campaña del juego a las tuyas o, si ya la tienes, la pone al día.
+   * Con `everything`, compara todo con la del juego (sin las huellas de la
+   * última vez): así se puede volver a lo del juego en lo que quieras.
+   */
+  private async copyGameCampaign(
+    id: string,
+    name: string,
+    data: CampaignData,
+    everything = false,
+  ): Promise<void> {
     if (!this.store) {
       this.say('Este navegador no deja guardar mapas: no se puede copiar.', true);
       return;
@@ -1255,28 +1276,52 @@ export class AdminPanel {
     // Si ya la tienes, se pone al día en su sitio: el juego la va ampliando.
     const mine = this.copyOf(id, name);
     if (mine) {
-      if (
-        !confirm(
-          `Ya tienes la campaña «${name}». ¿Ponerla al día con la del juego? Sus mapas pasan a ser los del juego (lo que hayas cambiado en el editor se pierde); los pasos que añadiste tú, las voces que hayas grabado y los textos que cambiaste en Audio se quedan.`,
-        )
-      ) {
+      // Se junta parte por parte: lo que solo cambió uno, solo; lo que cambiasteis
+      // los dos, se elige (como los conflictos de una pull request).
+      const bases = !everything && mine.source?.campaign === id ? mine.source.maps : undefined;
+      let fresh;
+      try {
+        fresh = await refreshCampaignPackage(
+          { campaign: data.campaign, maps: data.maps, media: [] },
+          mine.id,
+          {
+            maps: this.store,
+            media: this.mediaStore,
+            drafts: this.options.drafts.load(),
+            now: () => this.now(),
+            random: this.options.random ?? Math.random,
+            ...(bases ? { bases } : {}),
+            resolve: (maps) =>
+              chooseChanges(
+                maps.map((m) => ({ id: m.mapId, name: m.name, conflicts: m.conflicts })),
+                {
+                  title: `Poner al día «${name}»`,
+                  intro: bases
+                    ? 'Estas partes las habéis cambiado los dos, tú y el juego. Elige con cuál te quedas en cada una; lo demás se junta solo.'
+                    : everything
+                      ? 'Estas son las partes en que tu copia es distinta de la del juego. Elige con cuál te quedas en cada una.'
+                      : 'Tu copia es de antes de que se pudiera juntar, así que no se sabe qué cambiaste tú y qué el juego: estas son las partes distintas. Elige con cuál te quedas en cada una.',
+                  mine: 'Lo tuyo',
+                  theirs: 'Lo del juego',
+                  confirm: 'Poner al día',
+                },
+              ),
+          },
+        );
+      } catch (error) {
+        this.say(`No se ha podido poner al día: ${message(error)}`, true);
         return;
       }
-      const fresh = await refreshCampaignPackage(
-        { campaign: data.campaign, maps: data.maps, media: [] },
-        mine.id,
-        {
-          maps: this.store,
-          media: this.mediaStore,
-          drafts: this.options.drafts.load(),
-          now: () => this.now(),
-          random: this.options.random ?? Math.random,
-        },
-      );
-      this.options.drafts.save(this.markSource(fresh.drafts, mine.id, id, data));
+      if (!fresh) {
+        this.say(`«${name}» sigue como estaba: no se ha puesto al día.`);
+        return;
+      }
+      this.options.drafts.save(this.markSource(fresh.drafts, mine.id, id, data, fresh.bases));
       await this.refresh();
+      const kept =
+        fresh.kept > 0 ? `; se quedan ${count(fresh.kept, 'cambio tuyo', 'cambios tuyos')}` : '';
       this.say(
-        `Puesta al día: «${name}» (${count(fresh.updated, 'mapa cambiado', 'mapas cambiados')} y ${count(fresh.added, 'nuevo', 'nuevos')}). Ya está al día con la del juego; las voces y tus textos siguen ahí.`,
+        `Puesta al día: «${name}» (${count(fresh.updated, 'mapa cambiado', 'mapas cambiados')} y ${count(fresh.added, 'nuevo', 'nuevos')}${kept}). Ya está al día con la del juego; las voces y tus textos siguen ahí.`,
       );
       return;
     }
@@ -1290,7 +1335,7 @@ export class AdminPanel {
         random: this.options.random ?? Math.random,
       },
     );
-    this.options.drafts.save(this.markSource(saved.drafts, saved.draft.id, id, data));
+    this.options.drafts.save(this.markSource(saved.drafts, saved.draft.id, id, data, saved.bases));
     await this.refresh();
     this.say(
       `Copiada a tus campañas: «${saved.draft.name}» (${count(saved.draft.missions.length, 'paso', 'pasos')}). Sus mapas están en Niveles.`,

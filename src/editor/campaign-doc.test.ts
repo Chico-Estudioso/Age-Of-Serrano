@@ -81,6 +81,20 @@ describe('campañas del editor', () => {
     expect(d!.source).toBeUndefined();
   });
 
+  it('y las huellas de las partes de cada mapa, sin lo que no se entiende', () => {
+    const source = {
+      campaign: 'durotan',
+      version: 'abc',
+      maps: { m1: { terreno: '0a1b2c3d', 'trigger:a': 5 }, m2: 'mal', m3: ['x'] },
+    };
+    const [c] = parseDrafts(JSON.stringify([{ id: 'c', name: 'C', missions: [], source }]));
+    expect(c!.source).toEqual({
+      campaign: 'durotan',
+      version: 'abc',
+      maps: { m1: { terreno: '0a1b2c3d' } },
+    });
+  });
+
   it('la huella de una campaña del juego es la misma si nada cambia, y otra si cambia un mapa', () => {
     const data = { campaign: { name: 'C', nodes: [{ map: 'a' }] }, maps: { a: { name: 'A' } } };
     const same = { campaign: { name: 'C', nodes: [{ map: 'a' }] }, maps: { a: { name: 'A' } } };
