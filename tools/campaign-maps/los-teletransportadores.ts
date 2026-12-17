@@ -476,12 +476,6 @@ const gateIn = (gate: Gate, op = '>=', value = 1) => ({
   op,
   value,
 });
-const variable = (name: string, op: string, value: number) => ({
-  type: 'variable',
-  name,
-  op,
-  value,
-});
 const message = (text: string) => ({ type: 'message', text });
 
 /** Lo que saca cada puerta en cada oleada, una cada minuto y medio desde el 1:30. */
