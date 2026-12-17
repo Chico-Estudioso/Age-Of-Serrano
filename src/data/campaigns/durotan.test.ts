@@ -3219,7 +3219,7 @@ describe('campaña de Durotan', () => {
       );
     });
 
-    it('mientras la atacan, por la puerta llegan dos Sevix cada 20 segundos a defenderla', () => {
+    it('al llegar a una puerta, por ella llegan dos Sevix a defenderla (una sola vez)', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 3);
       clearGuards(world);
@@ -3238,6 +3238,19 @@ describe('campaña de Durotan', () => {
       const help = fresh(world, 2, since);
       expect(help.map((u) => u.kind)).toEqual(['sixseven', 'sixseven']);
       for (const u of help) expect(inRegion(region('puerta-oeste'), u.x, u.y)).toBe(true);
+      // No vuelven a los 20 segundos, aunque siga habiendo alguien tuyo en la puerta.
+      world.units = world.units.filter((u) => !help.includes(u));
+      const again = world.nextId;
+      Object.assign(unit(world, 1, 'jinete')!, {
+        x: x + 3,
+        y: y + 3,
+        damage: 0,
+        target: null,
+        path: [],
+        task: null,
+      });
+      reach(world, 60);
+      expect(fresh(world, 2, again)).toHaveLength(0);
     });
 
     it('al caer una puerta, la flota empuja por las que quedan: llegan más a defenderlas', () => {
