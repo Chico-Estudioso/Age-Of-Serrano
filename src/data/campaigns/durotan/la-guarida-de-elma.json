@@ -1,0 +1,1165 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "La guarida de Elma",
+  "description": "Acto 2, misión 12. El rastro lleva a una guarida entre rocas. Durotan y RolCa suben solos por el cañón, sala a sala, hasta el tótem que controla a Elma.",
+  "author": "Age of Serrano",
+  "width": 64,
+  "height": 64,
+  "terrain": [
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrtttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrtttttttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrtttttttttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrtttttttttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrttttttttttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrtttttttttttttttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrttttttttttttttttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrtttttttttttttttttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrtttttttttrrrttttttttrrrtrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrtttttrrrrrrtttttttttttttrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttttttttrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttttttrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttttrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttttttrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttttttttrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttttttrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtrrrttttttrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttttttrrtrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttttttttttrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttrrtttttrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttrrrrtttrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttrrrrrrtrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttttrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrtttrrrrrrrrrrtttttttttrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrtttttrrrrrrrttttttttttrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrtttttttttttttttttttttttrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrttttttttttttttttrrrrtrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrtttttttttttttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrttttttttrrrrttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrtttttrtttrrrrrtrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrtttttrrrrrrrrrrtrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrtttttrrrrrrrrrrtttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrttttrrrrrrrrrrtttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrttttrrrrrrrrrrrrtttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrttttrrrrrrrrrrrrrtrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrttttrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrttttrrrrhhhhhhhhhhhhrrrrrrrrrrrrrrrrrrrhhhhhhhhhhhhhrr",
+    "hhrrrrrrrrttttrhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
+  ],
+  "heights": [
+    "55555555555555555555555555555555555555555555555555555555555555555",
+    "55555555555555555555555555555555555555555555555555555555555555555",
+    "55555555555555555555555555555555555555555555555555555555555555555",
+    "55555555555555555555555555555555555555555555555555555555555555555",
+    "55555555555555544444555555555555555555555555555555555555555555555",
+    "55555555555554433333445555555555555555555555555555555555555555555",
+    "55555555555543333333334555555555555555555555555555555555555555555",
+    "55555555555433333333333455555555555555555555555555555555555555555",
+    "55555555555433333333333455555555555555555555555555555555555555555",
+    "55555555555433333333333344444555555555555555555555555555555555555",
+    "55555555555433333333333333333455555555555555555555555555555555555",
+    "55555555555433333333333333333345555555555555555555555555555555555",
+    "55555555555433333333333333333334455545555555555555555555555555555",
+    "55555555555543333333334443333333344434455555555555555555555555555",
+    "55555555555554433333445554333333333333345555555555555555555555555",
+    "55555555555555544444555555444433333333334555555555555555555555555",
+    "55555555555555555555555555555544333333334555555555555555555555555",
+    "55555555555555555555555555555554333333333455555555555555555555555",
+    "55555555555555555555555555555555433333333445555555555555555555555",
+    "55555555555555555555555555555555433333333334445555555555555555555",
+    "55555555555555555555555555555555543333333333334555555555555555555",
+    "55555555555555555555555555555555554323432222223455555555555555555",
+    "55555555555555555555555555555555555434543322223455555555555555555",
+    "55555555555555555555555555555555555545554432223455555555555555555",
+    "55555555555555555555555555555555555555555432222345555555555555555",
+    "55555555555555555555555555555555555555555543222334555555555555555",
+    "55555555555555555555555555555555555555555543222223455555555555555",
+    "55555555555555555555555555555555555555555554322222345545555555555",
+    "55555555555555555555555555555555555555555543222222234434555555555",
+    "55555555555555555555555555555555555555555543222222223323455555555",
+    "55555555555555555555555555555555555555555543222222222333455555555",
+    "55555555555555555555555555555555555555555554322222332333345555555",
+    "55555555555555555555555555555555555555555543222223443333455555555",
+    "55555555555555555555555555555555555555555543222234554434555555555",
+    "55555555555555555555555555555555555555555443222345555545555555555",
+    "55555555555555555555555555555555555555544332222345555555555555555",
+    "55555555555555555555555555555555555554433221111234555555555555555",
+    "55555555555555555555555555555555555543322111111234555555555555555",
+    "55555555555555555555544455555555554432211111112345555555555555555",
+    "55555555555555555555433345555555443321111111223455555555555555555",
+    "55555555555555555554322234444444332211111112334555555555555555555",
+    "55555555555555555543211123333333221111111112345555555555555555555",
+    "55555555555555555432111112222222111111111123455555555555555555555",
+    "55555555555555554321111111111111111111111123455555555555555555555",
+    "55555555555555544321111111111111111222212234555555555555555555555",
+    "55555555555555433211111111111111122333323345555555555555555555555",
+    "55555555555554322111111112222112233444434455555555555555555555555",
+    "55555555555543211111211123332123344555545555555555555555555555555",
+    "55555555555432111112322234432123455555555555555555555555555555555",
+    "55555555554321111123433344321112345555555555555555555555555555555",
+    "55555555543211111234544443211111234555555555555555555555555555555",
+    "55555555432100001234555543210001234555555555555555555555555555555",
+    "55555555432100001234444444321012345555555555555554444444444444555",
+    "44555554321000012333333333332123445555555555554443333333333333444",
+    "33444444321000012322222222222233334444444444443332222222222222333",
+    "22333333210000122211111111111122223333333333332221111111111111222",
+    "11222222210000111100000000000011112222222222221110000000000000111",
+    "00111111110000100000000000000000001111111111110000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "nueva-era"
+    },
+    {
+      "id": 2,
+      "name": "La gran manada",
+      "team": "rojo",
+      "race": "lohloboh",
+      "side": 2,
+      "ai": null,
+      "age": "etapa-serrana"
+    }
+  ],
+  "units": [
+    { "owner": 1, "kind": "durotan", "x": 12.5, "y": 57.5 },
+    { "owner": 1, "kind": "rolca", "x": 13.5, "y": 58.5 },
+    { "owner": 2, "kind": "can", "x": 21.5, "y": 43.5 },
+    { "owner": 2, "kind": "can", "x": 23.5, "y": 44.5 },
+    { "owner": 2, "kind": "can", "x": 46.5, "y": 28.5 },
+    { "owner": 2, "kind": "can", "x": 48.5, "y": 29.5 },
+    { "owner": 2, "kind": "colmillar", "x": 53.5, "y": 30.5 },
+    { "owner": 2, "kind": "colmillar", "x": 55.5, "y": 31.5 },
+    { "owner": 2, "kind": "colmillo-alto", "x": 34.5, "y": 16.5 },
+    { "owner": 2, "kind": "colmillo-alto", "x": 37.5, "y": 16.5 },
+    { "owner": 2, "kind": "can", "x": 36.5, "y": 18.5 },
+    { "owner": 2, "kind": "colmillar", "x": 36.5, "y": 14.5 },
+    { "owner": 2, "kind": "elma", "x": 17.5, "y": 11.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 14.5, "y": 10.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 20.5, "y": 10.5 },
+    { "owner": 2, "kind": "blodpum", "x": 20.5, "y": 7.5 }
+  ],
+  "buildings": [{ "owner": 2, "kind": "totem-del-culto", "x": 16, "y": 8 }],
+  "nodes": [
+    { "kind": "arbol-seco", "x": 36, "y": 43 },
+    { "kind": "arbol-seco", "x": 42, "y": 39 },
+    { "kind": "arbol-seco", "x": 33, "y": 19 },
+    { "kind": "carne", "x": 30, "y": 51 },
+    { "kind": "carne", "x": 28, "y": 49 },
+    { "kind": "carne", "x": 41, "y": 42 },
+    { "kind": "arbol", "x": 19, "y": 56 },
+    { "kind": "arbol", "x": 20, "y": 56 },
+    { "kind": "arbol", "x": 21, "y": 56 },
+    { "kind": "arbol", "x": 24, "y": 56 },
+    { "kind": "arbol", "x": 26, "y": 56 },
+    { "kind": "arbol", "x": 29, "y": 56 },
+    { "kind": "arbol", "x": 49, "y": 56 },
+    { "kind": "arbol", "x": 51, "y": 56 },
+    { "kind": "arbol", "x": 52, "y": 56 },
+    { "kind": "arbol", "x": 54, "y": 56 },
+    { "kind": "arbol", "x": 57, "y": 56 },
+    { "kind": "arbol", "x": 60, "y": 56 },
+    { "kind": "arbol", "x": 0, "y": 57 },
+    { "kind": "arbol", "x": 1, "y": 57 },
+    { "kind": "arbol", "x": 17, "y": 57 },
+    { "kind": "arbol", "x": 19, "y": 57 },
+    { "kind": "arbol", "x": 24, "y": 57 },
+    { "kind": "arbol", "x": 27, "y": 57 },
+    { "kind": "arbol", "x": 29, "y": 57 },
+    { "kind": "arbol", "x": 30, "y": 57 },
+    { "kind": "arbol", "x": 31, "y": 57 },
+    { "kind": "arbol", "x": 47, "y": 57 },
+    { "kind": "arbol", "x": 48, "y": 57 },
+    { "kind": "arbol", "x": 49, "y": 57 },
+    { "kind": "arbol", "x": 54, "y": 57 },
+    { "kind": "arbol", "x": 56, "y": 57 },
+    { "kind": "arbol", "x": 57, "y": 57 },
+    { "kind": "arbol", "x": 58, "y": 57 },
+    { "kind": "arbol", "x": 1, "y": 58 },
+    { "kind": "arbol", "x": 2, "y": 58 },
+    { "kind": "arbol", "x": 3, "y": 58 },
+    { "kind": "arbol", "x": 7, "y": 58 },
+    { "kind": "arbol", "x": 16, "y": 58 },
+    { "kind": "arbol", "x": 17, "y": 58 },
+    { "kind": "arbol", "x": 18, "y": 58 },
+    { "kind": "arbol", "x": 21, "y": 58 },
+    { "kind": "arbol", "x": 23, "y": 58 },
+    { "kind": "arbol", "x": 27, "y": 58 },
+    { "kind": "arbol", "x": 31, "y": 58 },
+    { "kind": "arbol", "x": 34, "y": 58 },
+    { "kind": "arbol", "x": 35, "y": 58 },
+    { "kind": "arbol", "x": 36, "y": 58 },
+    { "kind": "arbol", "x": 41, "y": 58 },
+    { "kind": "arbol", "x": 44, "y": 58 },
+    { "kind": "arbol", "x": 50, "y": 58 },
+    { "kind": "arbol", "x": 54, "y": 58 },
+    { "kind": "arbol", "x": 56, "y": 58 },
+    { "kind": "arbol", "x": 57, "y": 58 },
+    { "kind": "arbol", "x": 60, "y": 58 },
+    { "kind": "arbol", "x": 61, "y": 58 },
+    { "kind": "arbol", "x": 1, "y": 59 },
+    { "kind": "arbol", "x": 2, "y": 59 },
+    { "kind": "arbol", "x": 5, "y": 59 },
+    { "kind": "arbol", "x": 19, "y": 59 },
+    { "kind": "arbol", "x": 24, "y": 59 },
+    { "kind": "arbol", "x": 26, "y": 59 },
+    { "kind": "arbol", "x": 29, "y": 59 },
+    { "kind": "arbol", "x": 30, "y": 59 },
+    { "kind": "arbol", "x": 35, "y": 59 },
+    { "kind": "arbol", "x": 36, "y": 59 },
+    { "kind": "arbol", "x": 37, "y": 59 },
+    { "kind": "arbol", "x": 38, "y": 59 },
+    { "kind": "arbol", "x": 40, "y": 59 },
+    { "kind": "arbol", "x": 47, "y": 59 },
+    { "kind": "arbol", "x": 48, "y": 59 },
+    { "kind": "arbol", "x": 49, "y": 59 },
+    { "kind": "arbol", "x": 50, "y": 59 },
+    { "kind": "arbol", "x": 51, "y": 59 },
+    { "kind": "arbol", "x": 52, "y": 59 },
+    { "kind": "arbol", "x": 58, "y": 59 },
+    { "kind": "arbol", "x": 59, "y": 59 },
+    { "kind": "arbol", "x": 60, "y": 59 },
+    { "kind": "arbol", "x": 61, "y": 59 },
+    { "kind": "arbol", "x": 62, "y": 59 },
+    { "kind": "arbol", "x": 2, "y": 60 },
+    { "kind": "arbol", "x": 4, "y": 60 },
+    { "kind": "arbol", "x": 5, "y": 60 },
+    { "kind": "arbol", "x": 7, "y": 60 },
+    { "kind": "arbol", "x": 16, "y": 60 },
+    { "kind": "arbol", "x": 18, "y": 60 },
+    { "kind": "arbol", "x": 23, "y": 60 },
+    { "kind": "arbol", "x": 24, "y": 60 },
+    { "kind": "arbol", "x": 28, "y": 60 },
+    { "kind": "arbol", "x": 29, "y": 60 },
+    { "kind": "arbol", "x": 33, "y": 60 },
+    { "kind": "arbol", "x": 35, "y": 60 },
+    { "kind": "arbol", "x": 36, "y": 60 },
+    { "kind": "arbol", "x": 39, "y": 60 },
+    { "kind": "arbol", "x": 40, "y": 60 },
+    { "kind": "arbol", "x": 41, "y": 60 },
+    { "kind": "arbol", "x": 46, "y": 60 },
+    { "kind": "arbol", "x": 48, "y": 60 },
+    { "kind": "arbol", "x": 49, "y": 60 },
+    { "kind": "arbol", "x": 50, "y": 60 },
+    { "kind": "arbol", "x": 52, "y": 60 },
+    { "kind": "arbol", "x": 53, "y": 60 },
+    { "kind": "arbol", "x": 54, "y": 60 },
+    { "kind": "arbol", "x": 57, "y": 60 },
+    { "kind": "arbol", "x": 58, "y": 60 },
+    { "kind": "arbol", "x": 59, "y": 60 },
+    { "kind": "arbol", "x": 60, "y": 60 },
+    { "kind": "arbol", "x": 62, "y": 60 },
+    { "kind": "arbol", "x": 0, "y": 61 },
+    { "kind": "arbol", "x": 1, "y": 61 },
+    { "kind": "arbol", "x": 3, "y": 61 },
+    { "kind": "arbol", "x": 4, "y": 61 },
+    { "kind": "arbol", "x": 16, "y": 61 },
+    { "kind": "arbol", "x": 17, "y": 61 },
+    { "kind": "arbol", "x": 20, "y": 61 },
+    { "kind": "arbol", "x": 24, "y": 61 },
+    { "kind": "arbol", "x": 27, "y": 61 },
+    { "kind": "arbol", "x": 30, "y": 61 },
+    { "kind": "arbol", "x": 31, "y": 61 },
+    { "kind": "arbol", "x": 32, "y": 61 },
+    { "kind": "arbol", "x": 33, "y": 61 },
+    { "kind": "arbol", "x": 34, "y": 61 },
+    { "kind": "arbol", "x": 38, "y": 61 },
+    { "kind": "arbol", "x": 40, "y": 61 },
+    { "kind": "arbol", "x": 42, "y": 61 },
+    { "kind": "arbol", "x": 44, "y": 61 },
+    { "kind": "arbol", "x": 48, "y": 61 },
+    { "kind": "arbol", "x": 49, "y": 61 },
+    { "kind": "arbol", "x": 50, "y": 61 },
+    { "kind": "arbol", "x": 52, "y": 61 },
+    { "kind": "arbol", "x": 56, "y": 61 },
+    { "kind": "arbol", "x": 61, "y": 61 },
+    { "kind": "arbol", "x": 62, "y": 61 },
+    { "kind": "arbol", "x": 63, "y": 61 },
+    { "kind": "arbol", "x": 2, "y": 62 },
+    { "kind": "arbol", "x": 3, "y": 62 },
+    { "kind": "arbol", "x": 15, "y": 62 },
+    { "kind": "arbol", "x": 17, "y": 62 },
+    { "kind": "arbol", "x": 18, "y": 62 },
+    { "kind": "arbol", "x": 22, "y": 62 },
+    { "kind": "arbol", "x": 23, "y": 62 },
+    { "kind": "arbol", "x": 24, "y": 62 },
+    { "kind": "arbol", "x": 26, "y": 62 },
+    { "kind": "arbol", "x": 28, "y": 62 },
+    { "kind": "arbol", "x": 34, "y": 62 },
+    { "kind": "arbol", "x": 36, "y": 62 },
+    { "kind": "arbol", "x": 37, "y": 62 },
+    { "kind": "arbol", "x": 39, "y": 62 },
+    { "kind": "arbol", "x": 42, "y": 62 },
+    { "kind": "arbol", "x": 43, "y": 62 },
+    { "kind": "arbol", "x": 49, "y": 62 },
+    { "kind": "arbol", "x": 50, "y": 62 },
+    { "kind": "arbol", "x": 58, "y": 62 },
+    { "kind": "arbol", "x": 59, "y": 62 },
+    { "kind": "arbol", "x": 61, "y": 62 },
+    { "kind": "arbol", "x": 63, "y": 62 },
+    { "kind": "arbol", "x": 0, "y": 63 },
+    { "kind": "arbol", "x": 1, "y": 63 },
+    { "kind": "arbol", "x": 3, "y": 63 },
+    { "kind": "arbol", "x": 13, "y": 63 },
+    { "kind": "arbol", "x": 15, "y": 63 },
+    { "kind": "arbol", "x": 16, "y": 63 },
+    { "kind": "arbol", "x": 20, "y": 63 },
+    { "kind": "arbol", "x": 23, "y": 63 },
+    { "kind": "arbol", "x": 25, "y": 63 },
+    { "kind": "arbol", "x": 28, "y": 63 },
+    { "kind": "arbol", "x": 30, "y": 63 },
+    { "kind": "arbol", "x": 33, "y": 63 },
+    { "kind": "arbol", "x": 35, "y": 63 },
+    { "kind": "arbol", "x": 36, "y": 63 },
+    { "kind": "arbol", "x": 39, "y": 63 },
+    { "kind": "arbol", "x": 41, "y": 63 },
+    { "kind": "arbol", "x": 43, "y": 63 },
+    { "kind": "arbol", "x": 51, "y": 63 },
+    { "kind": "arbol", "x": 52, "y": 63 },
+    { "kind": "arbol", "x": 55, "y": 63 },
+    { "kind": "arbol", "x": 57, "y": 63 },
+    { "kind": "arbol", "x": 59, "y": 63 },
+    { "kind": "arbol", "x": 60, "y": 63 }
+  ],
+  "regions": [
+    {
+      "id": "entrada",
+      "name": "La entrada del cañón",
+      "x": 8,
+      "y": 52,
+      "width": 8,
+      "height": 8
+    },
+    {
+      "id": "sala-1",
+      "name": "La boca de la guarida",
+      "x": 17,
+      "y": 39,
+      "width": 10,
+      "height": 10
+    },
+    {
+      "id": "sala-2",
+      "name": "El paso de los huesos",
+      "x": 34,
+      "y": 36,
+      "width": 10,
+      "height": 10
+    },
+    {
+      "id": "sala-3",
+      "name": "La cornisa",
+      "x": 42,
+      "y": 24,
+      "width": 10,
+      "height": 10
+    },
+    {
+      "id": "sala-4",
+      "name": "La antesala",
+      "x": 31,
+      "y": 12,
+      "width": 10,
+      "height": 10
+    },
+    {
+      "id": "escondrijo",
+      "name": "El escondrijo de los huesos",
+      "x": 27,
+      "y": 48,
+      "width": 4,
+      "height": 4
+    },
+    {
+      "id": "repisa",
+      "name": "La repisa",
+      "x": 52,
+      "y": 29,
+      "width": 4,
+      "height": 4
+    },
+    {
+      "id": "bajada",
+      "name": "La bajada de la guarida",
+      "x": 24,
+      "y": 9,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "id": "guarida",
+      "name": "La guarida de Elma",
+      "x": 11,
+      "y": 3,
+      "width": 12,
+      "height": 12
+    }
+  ],
+  "objectives": [
+    {
+      "id": "totem",
+      "text": "Rompe el tótem que controla a Elma, al fondo de la guarida",
+      "type": "destroy",
+      "player": 2,
+      "kind": "totem-del-culto"
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "durotan"
+    }
+  ],
+  "variables": {
+    "espera": 0,
+    "levantado": 0,
+    "dentro": 0,
+    "reloj": 0,
+    "llamadas": 0
+  },
+  "triggers": [
+    {
+      "id": "objetivos",
+      "name": "La guarida",
+      "event": {
+        "type": "time",
+        "seconds": 2,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "boca",
+      "name": "La boca de la guarida",
+      "event": {
+        "type": "enterRegion",
+        "region": "sala-1",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "boca"
+        }
+      ]
+    },
+    {
+      "id": "huesos",
+      "name": "El paso de los huesos",
+      "event": {
+        "type": "enterRegion",
+        "region": "sala-2",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "huesos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "can",
+          "count": 3,
+          "region": "escondrijo"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": "can",
+          "from": "escondrijo",
+          "to": "sala-2",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "cornisa",
+      "name": "La cornisa",
+      "event": {
+        "type": "enterRegion",
+        "region": "sala-3",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "cornisa"
+        }
+      ]
+    },
+    {
+      "id": "antesala",
+      "name": "Elma aúlla",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "sala-4",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "sala-4",
+          "op": "<=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "antesala"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "can",
+          "count": 2,
+          "region": "bajada"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": "can",
+          "from": "bajada",
+          "to": "sala-4",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "guarida",
+      "name": "La guarida de Elma",
+      "event": {
+        "type": "enterRegion",
+        "region": "guarida",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "guarida"
+        },
+        {
+          "type": "setVariable",
+          "name": "dentro",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "reloj",
+      "name": "El tótem cuenta",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "dentro",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "reloj",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "llama",
+      "name": "El tótem llama a la manada",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "reloj",
+          "op": ">=",
+          "value": 20
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "can",
+          "count": 2,
+          "region": "bajada"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": "can",
+          "from": "bajada",
+          "to": "guarida",
+          "attack": true
+        },
+        {
+          "type": "setVariable",
+          "name": "reloj",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "setVariable",
+          "name": "llamadas",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "llamada",
+      "name": "El tótem llama a la manada (aviso)",
+      "event": {
+        "type": "variable",
+        "name": "llamadas",
+        "op": "=",
+        "value": 1
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "llamada"
+        }
+      ]
+    },
+    {
+      "id": "tumbado",
+      "name": "Elma, tumbado",
+      "event": {
+        "type": "unitDies",
+        "player": 2,
+        "kind": "elma"
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "tumbado"
+        }
+      ]
+    },
+    {
+      "id": "espera",
+      "name": "Elma, en el suelo",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "elma",
+          "region": null,
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "espera",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "levanta-elma",
+      "name": "El tótem levanta a Elma",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "espera",
+          "op": ">=",
+          "value": 20
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "elma",
+          "count": 1,
+          "region": "guarida"
+        },
+        {
+          "type": "setVariable",
+          "name": "espera",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "setVariable",
+          "name": "levantado",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "levanta",
+      "name": "Elma se levanta (aviso)",
+      "event": {
+        "type": "variable",
+        "name": "levantado",
+        "op": "=",
+        "value": 1
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "levanta"
+        }
+      ]
+    },
+    {
+      "id": "libre",
+      "name": "Elma vuelve en sí",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "elma",
+          "region": null,
+          "to": 1,
+          "buildings": false
+        },
+        {
+          "type": "cinematic",
+          "cinematic": "libre"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "durotan",
+      "name": "Durotan",
+      "portrait": {
+        "unit": "durotan",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "rolca",
+      "name": "RolCa",
+      "portrait": {
+        "unit": "rolca",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "elma",
+      "name": "Elma",
+      "portrait": {
+        "unit": "elma",
+        "team": "rojo"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "objetivos",
+      "name": "La guarida",
+      "lines": [
+        {
+          "character": "rolca",
+          "text": "Las huellas suben por ese cañón. Ahí arriba está la guarida de Elma.",
+          "audio": "la-guarida-de-elma-objetivos-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Pues subimos. Tú y yo solos: la tropa no cabe por ahí.",
+          "audio": "la-guarida-de-elma-objetivos-02"
+        },
+        {
+          "character": "rolca",
+          "text": "Si alguien sale herido, le doy pizza. Pero no me pidas mucha: aquí no hay horno.",
+          "audio": "la-guarida-de-elma-objetivos-03"
+        }
+      ]
+    },
+    {
+      "id": "boca",
+      "name": "La boca de la guarida",
+      "lines": [
+        {
+          "character": "rolca",
+          "text": "Dos lobos de guardia. Si no les pegáis, se curan enseguida: de uno en uno y sin parar.",
+          "audio": "la-guarida-de-elma-boca-01"
+        }
+      ]
+    },
+    {
+      "id": "huesos",
+      "name": "El paso de los huesos",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "Cuánto hueso… ¿Esto era tu despensa?",
+          "audio": "la-guarida-de-elma-huesos-01"
+        },
+        {
+          "character": "rolca",
+          "text": "¡Cuidado! Salen del escondrijo de atrás.",
+          "audio": "la-guarida-de-elma-huesos-02"
+        }
+      ]
+    },
+    {
+      "id": "cornisa",
+      "name": "La cornisa",
+      "lines": [
+        {
+          "character": "rolca",
+          "text": "Arriba, en la repisa, hay colmillares. Se sube por la rampa del fondo.",
+          "audio": "la-guarida-de-elma-cornisa-01"
+        }
+      ]
+    },
+    {
+      "id": "antesala",
+      "name": "Elma aúlla",
+      "lines": [
+        {
+          "character": "elma",
+          "text": "¡Auuuuuh!",
+          "audio": "la-guarida-de-elma-antesala-01"
+        },
+        {
+          "character": "rolca",
+          "text": "Es Elma. Está llamando a la manada: bajan más lobos de la guarida.",
+          "audio": "la-guarida-de-elma-antesala-02"
+        }
+      ]
+    },
+    {
+      "id": "guarida",
+      "name": "La guarida de Elma",
+      "lines": [
+        {
+          "character": "elma",
+          "text": "Nadie entra en la guarida. Nadie toca el tótem.",
+          "audio": "la-guarida-de-elma-guarida-01"
+        },
+        {
+          "character": "rolca",
+          "text": "Elma, soy yo, RolCa. ¿No me conoces?",
+          "audio": "la-guarida-de-elma-guarida-02"
+        },
+        {
+          "character": "durotan",
+          "text": "Tiene los ojos rojos, como tú en el bosque. Hay que romper ese tótem.",
+          "audio": "la-guarida-de-elma-guarida-03"
+        }
+      ]
+    },
+    {
+      "id": "llamada",
+      "name": "El tótem llama a la manada",
+      "lines": [
+        {
+          "character": "rolca",
+          "text": "El tótem llama a la manada: mientras sigamos aquí dentro, bajarán lobos. ¡Rápido!",
+          "audio": "la-guarida-de-elma-llamada-01"
+        }
+      ]
+    },
+    {
+      "id": "tumbado",
+      "name": "Elma, tumbado",
+      "lines": [
+        {
+          "character": "rolca",
+          "text": "¡No le hagáis daño! Bueno… mientras el tótem siga en pie, lo volverá a levantar.",
+          "audio": "la-guarida-de-elma-tumbado-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Entonces, al tótem mientras está en el suelo.",
+          "audio": "la-guarida-de-elma-tumbado-02"
+        }
+      ]
+    },
+    {
+      "id": "levanta",
+      "name": "Elma se levanta",
+      "lines": [
+        {
+          "character": "rolca",
+          "text": "Ya está otra vez en pie. ¡El tótem, Durotan, el tótem!",
+          "audio": "la-guarida-de-elma-levanta-01"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "libre",
+      "name": "Elma vuelve en sí",
+      "actors": [
+        {
+          "id": "elma-rojo",
+          "kind": "elma",
+          "team": "rojo",
+          "x": 17.5,
+          "y": 11
+        },
+        {
+          "id": "elma",
+          "kind": "elma",
+          "team": "azul",
+          "x": 17.5,
+          "y": 11
+        },
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 16,
+          "y": 14
+        },
+        {
+          "id": "rolca",
+          "kind": "rolca",
+          "team": "azul",
+          "x": 19,
+          "y": 14
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.5,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 17.5,
+          "y": 12.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "elma-rojo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "durotan"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "rolca"
+        },
+        {
+          "type": "line",
+          "at": 0.8,
+          "duration": 4,
+          "character": "narrador",
+          "text": "Al caer el tótem, Elma se quedó quieto, como si alguien le hubiera soltado de golpe.",
+          "audio": "la-guarida-de-elma-libre-01"
+        },
+        {
+          "type": "fade",
+          "at": 4.8,
+          "duration": 0.3,
+          "to": 0.85
+        },
+        {
+          "type": "hide",
+          "at": 5.1,
+          "actor": "elma-rojo"
+        },
+        {
+          "type": "show",
+          "at": 5.1,
+          "actor": "elma"
+        },
+        {
+          "type": "fade",
+          "at": 5.2,
+          "duration": 0.8,
+          "to": 0
+        },
+        {
+          "type": "line",
+          "at": 6.2,
+          "duration": 3.4,
+          "character": "elma",
+          "text": "¿RolCa? ¿Qué haces tú aquí? ¿Y quién es ese calvo?",
+          "audio": "la-guarida-de-elma-libre-02"
+        },
+        {
+          "type": "line",
+          "at": 9.8,
+          "duration": 3.2,
+          "character": "rolca",
+          "text": "Durotan. Nos ha sacado a los dos de los tótems.",
+          "audio": "la-guarida-de-elma-libre-03"
+        },
+        {
+          "type": "line",
+          "at": 13.2,
+          "duration": 4.4,
+          "character": "elma",
+          "text": "¡Ledal! Se la llevan río abajo, hacia las Fauces. Mi hermana, mi gemela…",
+          "audio": "la-guarida-de-elma-libre-04"
+        },
+        {
+          "type": "animate",
+          "at": 17.8,
+          "duration": 1.6,
+          "actor": "elma",
+          "anim": "atacar"
+        },
+        {
+          "type": "line",
+          "at": 17.8,
+          "duration": 3.8,
+          "character": "elma",
+          "text": "Liberad a mi gemela y os sigo adonde haga falta.",
+          "audio": "la-guarida-de-elma-libre-05"
+        },
+        {
+          "type": "line",
+          "at": 21.8,
+          "duration": 3,
+          "character": "durotan",
+          "text": "Pues al río. Vamos los tres.",
+          "audio": "la-guarida-de-elma-libre-06"
+        },
+        {
+          "type": "fade",
+          "at": 25.2,
+          "duration": 1.5,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}
