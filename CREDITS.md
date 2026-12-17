@@ -15,6 +15,7 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Edificios de cajas (centro urbano, casa, almacén, granero, granja) | `tools/art/templates.py`, skins en `art/<id>/modelo/skin.png` | Sprites de los edificios |
 | Paleta "Serrano 32" | `tools/art/palette.json` | Todos los sprites |
 | Modelos low poly (aldeano, soldado, lancero, arquero, jinete, ciervo, cabra, árbol, árbol seco, cristales del Yacimiento, mina, bayas, carne, barco pesquero, galera, muelle, cuartel, puertas malditas, gran lanzallamas, tótem del culto, teletransportador, observatorio, torre de vigilancia, campo de tiro, establo, herrería, mercado, peces y asentamiento abandonado) | `tools/art/models.py`, editables en `art/<id>/modelo/` | Sprites de unidades, animales y recursos |
+| Taller de asedio, ariete y catapulta | `tools/art/siege_models.py`, editables en `art/<id>/modelo/` | Sprites del asedio |
 | Tropas de los Lohloboh, los Querberos (con el carro del tótem) y los Sevix, y el Pistolero | `tools/art/race_models.py`, editables en `art/<id>/modelo/` | Sprites de sus tropas y barcos |
 | Los 16 héroes y Milo | `tools/art/hero_models.py`, editables en `art/<id>/modelo/` | Sprites de los héroes |
 | Muralla y puerta | `tools/art/wall_models.py`, editables en `art/<id>/modelo/` | Sprites de las murallas |

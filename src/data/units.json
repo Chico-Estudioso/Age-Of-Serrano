@@ -161,7 +161,8 @@
       "range": 0.3,
       "reload": 1.6,
       "bonus": {
-        "arqueria": 2
+        "arqueria": 2,
+        "asedio": 2
       }
     }
   },
@@ -185,6 +186,7 @@
       "campo-de-tiro",
       "establo",
       "herreria",
+      "taller-de-asedio",
       "torre",
       "muralla",
       "puerta",
@@ -268,6 +270,78 @@
       "reload": 2,
       "bonus": {
         "barco": 1.5
+      }
+    }
+  },
+  {
+    "id": "ariete",
+    "name": "Ariete",
+    "domain": "land",
+    "speed": 0.7,
+    "sight": 4,
+    "radius": 0.45,
+    "sprite": "ariete",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 160,
+      "oro": 75
+    },
+    "trainTime": 30,
+    "age": "etapa-serrana",
+    "hp": 200,
+    "armor": {
+      "corte": 0.2,
+      "perforacion": 0.9,
+      "aplastamiento": 0
+    },
+    "classes": ["asedio"],
+    "attack": {
+      "damage": {
+        "aplastamiento": 30
+      },
+      "range": 0.3,
+      "reload": 3,
+      "bonus": {
+        "edificio": 4
+      },
+      "buildingsOnly": true
+    }
+  },
+  {
+    "id": "catapulta",
+    "name": "Catapulta",
+    "domain": "land",
+    "speed": 0.7,
+    "sight": 8,
+    "radius": 0.4,
+    "sprite": "catapulta",
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 200,
+      "oro": 150
+    },
+    "trainTime": 35,
+    "age": "etapa-serrana",
+    "hp": 120,
+    "armor": {
+      "corte": 0.1,
+      "perforacion": 0.5,
+      "aplastamiento": 0
+    },
+    "classes": ["asedio"],
+    "attack": {
+      "damage": {
+        "aplastamiento": 25
+      },
+      "range": 7,
+      "minRange": 2.5,
+      "reload": 5,
+      "bonus": {
+        "edificio": 3
+      },
+      "splash": {
+        "radius": 1.2,
+        "fraction": 0.5
       }
     }
   },
@@ -401,7 +475,8 @@
       "range": 0.3,
       "reload": 1.6,
       "bonus": {
-        "arqueria": 2
+        "arqueria": 2,
+        "asedio": 2
       }
     }
   },
@@ -569,7 +644,8 @@
       "range": 0.3,
       "reload": 1.6,
       "bonus": {
-        "arqueria": 2
+        "arqueria": 2,
+        "asedio": 2
       }
     }
   },
@@ -755,7 +831,8 @@
       "range": 0.3,
       "reload": 1.6,
       "bonus": {
-        "arqueria": 2
+        "arqueria": 2,
+        "asedio": 2
       }
     }
   },

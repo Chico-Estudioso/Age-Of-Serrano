@@ -53,6 +53,8 @@ interface Settings {
   barracks: number;
   /** Militares que tiene como mucho. */
   armyCap: number;
+  /** Armas de asedio que tiene como mucho (de esos militares); sin ellas, ni taller. */
+  siege: number;
   /** Héroes que entrena como mucho: uno por cada edad a la que ha avanzado, hasta este. */
   heroes: number;
   /** ¿Investiga tecnologías (cuando ya tiene sus aldeanos de la edad)? */
@@ -76,6 +78,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     ageVillagers: 10,
     barracks: 1,
     armyCap: 10,
+    siege: 0,
     heroes: 0,
     techs: false,
     counters: false,
@@ -91,6 +94,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     ageVillagers: 14,
     barracks: 1,
     armyCap: 24,
+    siege: 2,
     heroes: 1,
     techs: true,
     counters: true,
@@ -106,6 +110,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     ageVillagers: 16,
     barracks: 3,
     armyCap: 40,
+    siege: 4,
     heroes: 2,
     techs: true,
     counters: true,
@@ -254,12 +259,30 @@ function researchOnly(rules: Rules, building: string): boolean {
  */
 function armyTrainer(rules: Rules, building: string, race: string): boolean {
   return (rules.buildings?.[building]?.trains ?? []).some(
-    (u) =>
-      isMilitary(rules, u) &&
-      !rules.units[u]?.hero &&
-      rules.units[u]?.domain === 'land' &&
-      raceTrains(rules, race, u),
+    (u) => landTroop(rules, u, race) && !isSiege(rules, u),
   );
+}
+
+/** El que entrena armas de asedio (el taller): va después de los demás, como la herrería. */
+function siegeTrainer(rules: Rules, building: string, race: string): boolean {
+  return (rules.buildings?.[building]?.trains ?? []).some(
+    (u) => landTroop(rules, u, race) && isSiege(rules, u),
+  );
+}
+
+function landTroop(rules: Rules, unit: string, race: string): boolean {
+  return (
+    isMilitary(rules, unit) &&
+    !rules.units[unit]?.hero &&
+    rules.units[unit]?.domain === 'land' &&
+    raceTrains(rules, race, unit)
+  );
+}
+
+/** Armas de asedio: las que solo atacan edificios o no pueden disparar de cerca. */
+function isSiege(rules: Rules, unit: string): boolean {
+  const attack = rules.units[unit]?.attack;
+  return attack !== undefined && (attack.buildingsOnly === true || attack.minRange !== undefined);
 }
 
 function isIdle(unit: Unit): boolean {
@@ -280,9 +303,11 @@ function defend(plan: Plan): void {
     }
   }
   if (!threat) return;
+  // Los que solo atacan edificios (el ariete) no sirven contra tropa.
   const army = plan.units.filter(
     (u) =>
       isMilitary(plan.rules, u.kind) &&
+      !plan.rules.units[u.kind]?.attack?.buildingsOnly &&
       u.task?.type !== 'attack' &&
       distance(u.x, u.y, home.x, home.y) < HOME_RADIUS * 1.5,
   );
@@ -461,9 +486,10 @@ function build(plan: Plan): void {
     if (next) placeOrSave(plan, next.kind, 2);
   }
 
-  // Los que solo investigan (la herrería) y, después, el mercado: uno de cada desde
-  // su edad, si investiga tecnologías (normal y difícil), cuando ya tiene los aldeanos
-  // con los que investiga y donde entrenar. Si ya ahorra para uno de los de antes, espera.
+  // Los que solo investigan (la herrería) y, después, el mercado y el taller de asedio:
+  // uno de cada desde su edad, si investiga tecnologías (normal y difícil), cuando ya
+  // tiene los aldeanos con los que investiga y donde entrenar. Si ya ahorra para uno
+  // de los de antes, espera.
   if (
     settings.techs &&
     plan.reserve === saved &&
@@ -475,7 +501,10 @@ function build(plan: Plan): void {
       !plan.buildings.some((b) => b.kind === k);
     const next =
       buildable.find((k) => researchOnly(rules, k) && missing(k)) ??
-      buildable.find((k) => kinds[k]?.market && missing(k));
+      buildable.find((k) => kinds[k]?.market && missing(k)) ??
+      buildable.find(
+        (k) => settings.siege > 0 && siegeTrainer(rules, k, player.race) && missing(k),
+      );
     if (next) placeOrSave(plan, next, 2);
   }
 }
@@ -807,7 +836,11 @@ function trainArmy(plan: Plan): void {
   if (plan.villagers.length < 6) return;
   const enemies = settings.counters ? visibleEnemyArmy(plan) : [];
   let army = plan.units.filter((u) => isMilitary(rules, u.kind)).length;
-  for (const b of plan.buildings) army += b.queue.filter((k) => isMilitary(rules, k)).length;
+  let siege = plan.units.filter((u) => isSiege(rules, u.kind)).length;
+  for (const b of plan.buildings) {
+    army += b.queue.filter((k) => isMilitary(rules, k)).length;
+    siege += b.queue.filter((k) => isSiege(rules, k)).length;
+  }
   const choices: { building: Building; kind: string; want: number }[] = [];
   for (const b of plan.buildings) {
     if (!b.built || b === plan.center || b.queue.length >= Math.min(2, MAX_QUEUE)) continue;
@@ -815,6 +848,7 @@ function trainArmy(plan: Plan): void {
       (k) =>
         isMilitary(rules, k) &&
         rules.units[k]?.domain === 'land' &&
+        (!isSiege(rules, k) || siege < settings.siege) &&
         reachedAge(world, rules, player.id, rules.units[k]?.age) &&
         affordable(plan, rules.units[k]?.cost),
     );
@@ -827,8 +861,10 @@ function trainArmy(plan: Plan): void {
   }
   for (const { building, kind } of choices.sort((a, b) => a.want - b.want)) {
     if (army >= settings.armyCap || trainProblem(world, rules, player.id, building, kind)) continue;
+    if (isSiege(rules, kind) && siege >= settings.siege) continue;
     plan.out.push({ type: 'train', player: player.id, building: building.id, unit: kind });
     army++;
+    if (isSiege(rules, kind)) siege++;
   }
 }
 

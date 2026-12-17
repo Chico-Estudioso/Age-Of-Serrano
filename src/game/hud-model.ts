@@ -1053,6 +1053,10 @@ function combatStats(
       .join(' y ');
     stats.push({ label: 'Ataque', value: damage });
     if (attack.range >= 2) stats.push({ label: 'Alcance', value: decimal.format(attack.range) });
+    if (attack.minRange !== undefined) {
+      stats.push({ label: 'Alcance mínimo', value: decimal.format(attack.minRange) });
+    }
+    if (attack.buildingsOnly) stats.push({ label: 'Objetivos', value: 'Solo edificios' });
     // Lo que hace ×1,5 o más va en "Fuerte contra"; un bonus menor, aparte.
     const strong = Object.entries(attack.bonus ?? {})
       .filter(([, times]) => times >= STRONG_BONUS)

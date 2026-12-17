@@ -244,7 +244,14 @@ describe('IA: héroes y habilidades', () => {
     );
     const period = difficulty === 'dificil' ? 20 : difficulty === 'normal' ? 30 : 60;
     world.tick = (period - (world.players[1]!.aiPhase! % period)) % period;
-    const trainers = ['cuartel', 'campo-de-tiro', 'establo', 'herreria', 'mercado'];
+    const trainers = [
+      'cuartel',
+      'campo-de-tiro',
+      'establo',
+      'herreria',
+      'mercado',
+      'taller-de-asedio',
+    ];
     return aiCommands(world, rules).flatMap((c) =>
       c.type === 'build' && trainers.includes(c.kind) ? [c.kind] : [],
     );
@@ -283,6 +290,77 @@ describe('IA: héroes y habilidades', () => {
     // Sin la Nueva Era aún no se puede, y la fácil no investiga.
     expect(trainersBuilt(['cuartel'], [], 'normal', 14)).toEqual([]);
     expect(trainersBuilt(['cuartel'], ['nueva-era'], 'facil', 14)).toEqual(['campo-de-tiro']);
+  });
+
+  it('en la Etapa Serrana, después de la herrería y el mercado, levanta un taller de asedio', () => {
+    const serrana = ['nueva-era', 'etapa-serrana'];
+    const before = ['cuartel', 'campo-de-tiro', 'establo', 'herreria', 'mercado'];
+    expect(trainersBuilt(before, serrana, 'normal', 14)).toEqual(['taller-de-asedio']);
+    expect(trainersBuilt([...before, 'taller-de-asedio'], serrana, 'normal', 14)).toEqual([]);
+    // Antes no: ni sin la edad ni sin la herrería (que va primero).
+    expect(trainersBuilt(before, ['nueva-era'], 'normal', 14)).toEqual([]);
+    expect(trainersBuilt(['cuartel', 'campo-de-tiro', 'establo'], serrana, 'normal', 14)).toEqual([
+      'herreria',
+    ]);
+  });
+
+  /** Lo que entrena la IA (Sergones, en la Etapa Serrana, con recursos) en su taller de asedio. */
+  function siegeTrained(difficulty: Difficulty, siege: string[]): string[] {
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(30, 30),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+          {
+            id: 2,
+            name: 'IA',
+            team: 'rojo',
+            race: 'sergones',
+            ai: difficulty,
+            techs: ['nueva-era', 'etapa-serrana'],
+            resources: { comida: 5000, madera: 5000, oro: 5000 },
+          },
+        ],
+        units: [
+          ...Array.from({ length: 8 }, (_, k) => ai('aldeano', 4.5 + k, 12.5)),
+          ...siege.map((kind, k) => ai(kind, 4.5 + k, 16.5)),
+        ],
+        buildings: [
+          { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+          { owner: 2, kind: 'taller-de-asedio', x: 12, y: 4 },
+        ],
+        fog: false,
+      },
+      rules,
+    );
+    const period = difficulty === 'dificil' ? 20 : difficulty === 'normal' ? 30 : 60;
+    world.tick = (period - (world.players[1]!.aiPhase! % period)) % period;
+    return aiCommands(world, rules).flatMap((c) =>
+      c.type === 'train' && c.unit !== 'aldeano' ? [c.unit] : [],
+    );
+  }
+
+  it('entrena armas de asedio hasta su tope: dos en normal, cuatro en difícil', () => {
+    expect(siegeTrained('normal', [])).toHaveLength(1);
+    expect(siegeTrained('normal', ['ariete'])).toHaveLength(1);
+    expect(siegeTrained('normal', ['ariete', 'catapulta'])).toEqual([]);
+    expect(siegeTrained('dificil', ['ariete', 'catapulta'])).toHaveLength(1);
+    expect(siegeTrained('dificil', ['ariete', 'catapulta', 'ariete', 'catapulta'])).toEqual([]);
+  });
+
+  it('el ariete no sale a defender contra la tropa; los demás, sí', () => {
+    const world = fight('sergones', [
+      ai('ariete', 5.5),
+      ai('soldado', 6.5),
+      { owner: 2, kind: 'aldeano', x: 4.5, y: 4.5 },
+      enemy(9.5),
+    ]);
+    thinkTick(world);
+    const moves = aiCommands(world, rules).filter((c) => c.type === 'attackMove');
+    const sent = moves.flatMap((c) => (c.type === 'attackMove' ? c.units : []));
+    expect(sent).toContain(world.units[1]!.id);
+    expect(sent).not.toContain(world.units[0]!.id);
   });
 
   /**

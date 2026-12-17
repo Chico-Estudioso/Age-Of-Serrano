@@ -96,6 +96,10 @@ export interface AttackRules {
   damage: Readonly<Record<string, number>>;
   /** Alcance en casillas, de borde a borde; cuerpo a cuerpo es casi 0. */
   range: number;
+  /** No alcanza lo que tiene más cerca que esto (la catapulta), de borde a borde. */
+  minRange?: number;
+  /** Solo ataca edificios (el ariete): ni busca ni golpea tropas. */
+  buildingsOnly?: boolean;
   /** Segundos entre golpe y golpe. */
   reload: number;
   /** Multiplicador del daño contra objetivos de esas clases (vale el mayor). */

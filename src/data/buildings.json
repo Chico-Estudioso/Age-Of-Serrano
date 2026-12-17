@@ -266,6 +266,29 @@
     "classes": ["edificio"]
   },
   {
+    "id": "taller-de-asedio",
+    "name": "Taller de asedio",
+    "key": "S",
+    "military": true,
+    "size": [3, 3],
+    "sight": 4,
+    "population": 0,
+    "dropSite": [],
+    "trains": ["ariete", "catapulta"],
+    "cost": {
+      "madera": 200
+    },
+    "buildTime": 50,
+    "age": "etapa-serrana",
+    "sprite": "taller-de-asedio",
+    "hp": 1500,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
+  },
+  {
     "id": "torre",
     "name": "Torre de vigilancia",
     "key": "A",

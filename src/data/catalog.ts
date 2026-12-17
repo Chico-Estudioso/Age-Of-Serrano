@@ -26,6 +26,10 @@ const AttackSchema = z
       .refine((d) => Object.keys(d).length > 0, 'el ataque necesita algún daño'),
     /** Casillas de borde a borde; cuerpo a cuerpo, casi 0. */
     range: z.number().min(0).max(20),
+    /** No alcanza lo que tiene más cerca que esto (la catapulta), de borde a borde. */
+    minRange: z.number().positive().max(10).optional(),
+    /** Solo ataca edificios (el ariete): ni busca ni golpea tropas. */
+    buildingsOnly: z.boolean().optional(),
     /** Segundos entre golpe y golpe. */
     reload: z.number().positive().max(30),
     /** Multiplicador contra cada clase (los contadores). */
@@ -969,6 +973,9 @@ function checkCombat(combat: Combat, units: UnitType[], buildings: BuildingType[
     if (thing.attack && !thing.hp) {
       throw new Error(`${thing.what} ataca pero no tiene vida (hp)`);
     }
+    if (thing.attack?.minRange !== undefined && thing.attack.minRange >= thing.attack.range) {
+      throw new Error(`${thing.what} tiene el alcance mínimo igual o mayor que el alcance`);
+    }
   }
   for (const b of buildings) {
     const attack = b.attack;
@@ -977,6 +984,11 @@ function checkCombat(combat: Combat, units: UnitType[], buildings: BuildingType[
     }
     if (attack && attack.range < 2) {
       throw new Error(`El edificio ${b.id} dispara: su alcance es de 2 casillas o más`);
+    }
+    if (attack?.buildingsOnly || attack?.minRange !== undefined) {
+      throw new Error(
+        `El edificio ${b.id} dispara a la tropa a su alcance: sin alcance mínimo ni solo a edificios`,
+      );
     }
   }
 }

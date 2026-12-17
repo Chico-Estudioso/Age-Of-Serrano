@@ -1802,9 +1802,11 @@ MODELS = {
 import hero_models  # noqa: E402
 import pet_models  # noqa: E402
 import race_models  # noqa: E402
+import siege_models  # noqa: E402
 import wall_models  # noqa: E402
 
 MODELS.update(race_models.MODELS)
 MODELS.update(hero_models.MODELS)
 MODELS.update(wall_models.MODELS)
 MODELS.update(pet_models.MODELS)
+MODELS.update(siege_models.MODELS)

@@ -115,8 +115,11 @@ export function orderAttack(
   }
   const others: Unit[] = [];
   for (const unit of units) {
-    if (rules.units[unit.kind]?.attack) startAttack(world, rules, unit, targetId, null);
-    else others.push(unit);
+    const attack = rules.units[unit.kind]?.attack;
+    // El ariete no ataca tropas: mandado contra una, solo va hasta ella.
+    if (attack && !(unitTarget && attack.buildingsOnly)) {
+      startAttack(world, rules, unit, targetId, null);
+    } else others.push(unit);
   }
   if (others.length > 0) {
     for (const unit of others) unit.task = null;
@@ -295,13 +298,18 @@ function fight(ctx: Context, unit: Unit, task: AttackTask, attack: AttackRules):
     return;
   }
   const target = liveTarget(ctx, task.target);
-  if (!target) {
+  // El ariete no golpea tropas (venga de donde venga la orden).
+  if (!target || (attack.buildingsOnly && !('queue' in target))) {
     nextTarget(ctx, unit, task);
     return;
   }
   const center = centerOf(rules, target);
   task.x = center.x;
   task.y = center.y;
+  if (tooClose(rules, unit, target, attack)) {
+    backOff(ctx, unit, task, target, attack);
+    return;
+  }
   if (task.phase === 'toTarget') {
     if (inRange(rules, unit, target, attack, 0)) {
       cancelPath(world, unit);
@@ -363,7 +371,8 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
   const type = rules.units[target.kind];
   // Se defiende si puede alcanzarlo: cuerpo a cuerpo no se llega a un barco desde tierra.
   const reachable = isRanged(rules, target.kind) || type?.domain === rules.units[unit.kind]?.domain;
-  if (type?.attack && !type.gatherer && !target.task && !target.target && reachable) {
+  const fights = type?.attack && !type.attack.buildingsOnly && !type.gatherer;
+  if (fights && !target.task && !target.target && reachable) {
     startAttack(world, rules, target, unit.id, null);
   }
 }
@@ -551,14 +560,18 @@ function startAttack(
 function nearestEnemy(ctx: Context, unit: Unit, radius: number, buildings: boolean): number {
   const { world, rules } = ctx;
   const type = rules.units[unit.kind];
-  const ranged = (type?.attack?.range ?? 0) >= RANGED;
+  const attack = type?.attack;
+  const ranged = (attack?.range ?? 0) >= RANGED;
+  // El ariete solo busca edificios; la catapulta, lo que no tiene demasiado cerca.
+  const onlyBuildings = Boolean(attack?.buildingsOnly);
   let best = 0;
   let bestD = radius * radius;
-  for (const other of world.units) {
+  for (const other of onlyBuildings ? [] : world.units) {
     if (!isEnemy(ctx, unit.owner, other.owner)) continue;
     const otherType = rules.units[other.kind];
     if (!otherType?.hp || isDeadUnit(rules, other) || isHidden(other)) continue;
     if (!ranged && otherType.domain !== type?.domain) continue;
+    if (attack && tooClose(rules, unit, other, attack)) continue;
     const dx = other.x - unit.x;
     const dy = other.y - unit.y;
     const d = dx * dx + dy * dy;
@@ -567,11 +580,12 @@ function nearestEnemy(ctx: Context, unit: Unit, radius: number, buildings: boole
       best = other.id;
     }
   }
-  if (best !== 0 || !buildings) return best;
+  if (best !== 0 || !(buildings || onlyBuildings)) return best;
   let bestB = radius;
   for (const b of world.buildings) {
     if (!isEnemy(ctx, unit.owner, b.owner) || !rules.buildings?.[b.kind]?.hp) continue;
     if (b.damage >= buildingMaxHp(rules, b, world)) continue;
+    if (attack && tooClose(rules, unit, b, attack)) continue;
     const d = distanceToFootprint(unit, buildingFootprint(rules, b));
     if (d < bestB || (d === bestB && best === 0)) {
       bestB = d;
@@ -579,6 +593,59 @@ function nearestEnemy(ctx: Context, unit: Unit, radius: number, buildings: boole
     }
   }
   return best;
+}
+
+/** Distancia de borde a borde: entre dos unidades, o de una unidad al borde de un edificio. */
+function gap(rules: Rules, unit: Unit, target: Unit | Building): number {
+  const radius = rules.units[unit.kind]?.radius ?? 0;
+  if ('queue' in target) {
+    return distanceToFootprint(unit, buildingFootprint(rules, target)) - radius;
+  }
+  const other = rules.units[target.kind]?.radius ?? 0;
+  return distance(unit.x, unit.y, target.x, target.y) - radius - other;
+}
+
+/** ¿Lo tiene más cerca de su alcance mínimo (la catapulta no tira a lo que tiene encima)? */
+function tooClose(rules: Rules, unit: Unit, target: Unit | Building, attack: AttackRules): boolean {
+  return attack.minRange !== undefined && gap(rules, unit, target) < attack.minRange;
+}
+
+/**
+ * Lo tiene demasiado cerca: si a la vista hay otro enemigo al que sí puede tirar,
+ * cambia a él; si no, se aparta hasta poder tirarle (una casilla más allá de su
+ * alcance mínimo, alejándose en línea recta).
+ */
+function backOff(
+  ctx: Context,
+  unit: Unit,
+  task: AttackTask,
+  target: Unit | Building,
+  attack: AttackRules,
+): void {
+  const { world, rules } = ctx;
+  const other = nearestEnemy(ctx, unit, rules.units[unit.kind]?.sight ?? 0, task.resume !== null);
+  if (other && other !== task.target) {
+    chase(ctx, unit, task, other);
+    return;
+  }
+  task.phase = 'toTarget';
+  if (unit.target) return;
+  const center = centerOf(rules, target);
+  let dx = unit.x - center.x;
+  let dy = unit.y - center.y;
+  const length = Math.sqrt(dx * dx + dy * dy);
+  if (length < 1e-6) {
+    dx = 0;
+    dy = 1;
+  } else {
+    dx /= length;
+    dy /= length;
+  }
+  const step = (attack.minRange ?? 0) - gap(rules, unit, target) + 1;
+  goToward(world, rules, unit, {
+    x: clampToMap(unit.x + dx * step, world.map.width),
+    y: clampToMap(unit.y + dy * step, world.map.height),
+  });
 }
 
 /** ¿Llega a golpear? Contra unidades, de borde a borde; contra edificios, como al trabajar en ellos. */
