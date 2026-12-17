@@ -53,6 +53,7 @@ Repaso de tests, rendimiento, guardado y licencias antes de cerrar la 1.0.
 
 **Tests y CI.**
 - Desde el 1 de noviembre CI vuelve a tener minutos y se ejecuta entero (unos 25 minutos, sobre todo los e2e, en un solo proceso).
+- En CI los e2e van en un solo proceso (`workers: 1` en `playwright.config.ts`). Al hacerse público el repositorio, las máquinas pasaron de 2 a 4 núcleos y Playwright abrió 2 procesos: con WebGL por software se frenaban entre sí y fallaban tres pruebas con tiempos de partida (entrenar un aldeano, el punto de reunión en la mina y el doble toque de un grupo).
 - Desde el 17 de diciembre gasta menos. Las comprobaciones (`ci.yml`: lint, tipos, tests, build y tamaño, unos 2 minutos) van en todas las PR. Los e2e (`e2e.yml`, lo caro) van aparte y solo cuando la PR toca algo que puede cambiar el juego (`src`, `e2e`, `public`, `art`, `tools`, la configuración del build…); a mano, con «Run workflow», siempre. El despliegue no repite lint, tipos ni tests (ya pasaron en la PR) y no se lanza si lo fusionado solo cambia documentación.
 - Tres e2e fallaban siempre en CI desde la #97 y se arreglaron en la #103:
   - la muralla en WebKit buscaba su botón antes de que la botonera fuera la de los aldeanos;

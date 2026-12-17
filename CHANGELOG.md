@@ -248,3 +248,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Arreglado: la ficha del M18 «Los teletransportadores» decía que los Sevix que defienden cada puerta llegan cada 20 segundos mientras la atacas, pero llegan una sola vez, al llegar tú; la dificultad se ajustó así. El trigger lo dice ya explícitamente, la ficha lo cuenta bien y un test comprueba que no vuelven.
 - Plan de la Fase 13 (`docs/CONTENIDO_NUEVO.md`): edificios, tropas y tecnologías nuevas para dar más profundidad, y las misiones importantes más largas (de 15 a 60 minutos según su importancia).
 - CI más barato: los e2e van en su propio flujo (`e2e.yml`) y solo se lanzan si la PR toca el juego; el despliegue ya no repite lint, tipos ni tests, y no se lanza si lo fusionado solo cambia documentación.
+- Arreglado: en CI los e2e vuelven a ir en un solo proceso; con el repositorio público las máquinas tienen más núcleos, Playwright abría dos y fallaban tres pruebas con tiempos de partida.

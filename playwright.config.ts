@@ -21,6 +21,10 @@ export default defineConfig({
   // editor y una partida pasaban de 30 s en las lentas. Las esperas de cada comprobación
   // siguen siendo las mismas, así que un fallo de verdad falla igual de rápido.
   timeout: process.env.CI ? 60_000 : 30_000,
+  // Un solo proceso en CI: con el repositorio público las máquinas tienen 4 núcleos y
+  // Playwright abría 2 a la vez; con WebGL por software se frenan entre sí y las pruebas
+  // que esperan un tiempo de partida (entrenar, el doble toque de un grupo) no llegaban.
+  workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: 'http://localhost:4173',
