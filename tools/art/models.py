@@ -1216,6 +1216,59 @@ def teleporter(root):
     return _still
 
 
+def observatory(root):
+    """Observatorio viejo de 3 x 3: una torre redonda de piedra sobre una plataforma con escalones, una cúpula de cobre verdoso con su rendija y el telescopio asomando, y un mástil con la bandera del equipo (la señal)."""
+    stone = material("piedra_observatorio", srgb("#a3a9b8"))
+    stone_dark = material("piedra_oscura", srgb("#737a8c"))
+    stone_light = material("piedra_clara", srgb("#d5d9e0"))
+    copper = material("cobre_verdoso", srgb("#4a7f3a"))
+    copper_light = material("cobre_claro", srgb("#6fae4f"))
+    brass = material("laton", srgb("#c9a032"))
+    dark = material("hueco", srgb("#1b1f2a"))
+    wood = material("madera_mastil", srgb("#5c3a22"))
+    team = material("bandera_equipo", (1, 1, 1), team=True)
+
+    # La plataforma de piedra, con los escalones delante y losas sueltas.
+    box("plataforma", (2.8, 2.8, 0.22), (0, 0, 0.11), stone_dark, root)
+    box("losas", (2.6, 2.6, 0.04), (0, 0, 0.24), stone, root)
+    for k, (w, y, z) in enumerate(((1.3, -1.55, 0.06), (1.1, -1.42, 0.16))):
+        box(f"escalon_{k}", (w, 0.26, 0.12), (0, y, z), stone_light, root)
+    # La torre: redonda, con dos franjas de piedra más oscura.
+    cylinder("torre", 0.95, 1.9, (0, 0.15, 1.21), stone, root, segments=12, radius_top=0.88)
+    cylinder("zocalo", 1.02, 0.24, (0, 0.15, 0.38), stone_dark, root, segments=12)
+    cylinder("franja", 0.93, 0.1, (0, 0.15, 1.3), stone_dark, root, segments=12)
+    cylinder("cornisa", 1.0, 0.14, (0, 0.15, 2.2), stone_light, root, segments=12)
+    # La puerta, con su arco, y dos ventanas estrechas.
+    box("puerta", (0.42, 0.1, 0.62), (0, -0.82, 0.62), dark, root)
+    box("arco", (0.58, 0.12, 0.12), (0, -0.82, 0.98), stone_light, root)
+    for k, (x, z) in enumerate(((-0.5, 1.55), (0.5, 1.55), (0, 1.85))):
+        box(f"ventana_{k}", (0.12, 0.1, 0.3), (x, -0.78 + abs(x) * 0.25, z), dark, root)
+    # La cúpula: tres anillos de cobre que se cierran, con una rendija y el telescopio.
+    cylinder("cupula_1", 0.9, 0.3, (0, 0.15, 2.42), copper, root, segments=12, radius_top=0.78)
+    cylinder("cupula_2", 0.78, 0.28, (0, 0.15, 2.71), copper_light, root, segments=12, radius_top=0.55)
+    cylinder("cupula_3", 0.55, 0.22, (0, 0.15, 2.96), copper, root, segments=12, radius_top=0.2)
+    box("rendija", (0.22, 0.5, 0.62), (0.18, -0.42, 2.7), dark, root)
+    tube = cylinder("telescopio", 0.1, 1.0, (0.3, -0.62, 2.95), brass, root, segments=8, radius_top=0.08, axis="Y")
+    tube.rotation_euler = (math.radians(35), 0, math.radians(-15))
+    ico("lente", 0.09, (0.42, -1.0, 3.22), brass, root)
+    # El mástil con la bandera del equipo: la señal, a un lado de la cúpula.
+    cylinder("mastil", 0.05, 1.3, (-0.62, 0.5, 2.85), wood, root, segments=6)
+    box("bandera", (0.06, 0.62, 0.36), (-0.62, 0.16, 3.3), team, root)
+    ico("pomo", 0.07, (-0.62, 0.5, 3.52), brass, root)
+    # Piedras caídas y escombros: es viejo.
+    for k, (x, y, sx, sy, sz, rot) in enumerate(
+        (
+            (1.05, -0.9, 0.34, 0.24, 0.2, 20),
+            (-1.1, -0.7, 0.28, 0.3, 0.18, -35),
+            (1.15, 0.85, 0.4, 0.22, 0.16, 50),
+            (-0.95, 1.05, 0.22, 0.22, 0.14, 10),
+        )
+    ):
+        rock = box(f"piedra_caida_{k}", (sx, sy, sz), (x, y, 0.24 + sz / 2), stone_light if k % 2 else stone, root)
+        rock.rotation_euler = (0, 0, math.radians(rot))
+    return _still
+
+
 def settlement(root):
     """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
     stone = material("piedra_vieja", srgb("#8a8478"))
@@ -1287,6 +1340,7 @@ MODELS = {
     "great_flamethrower": great_flamethrower,
     "cult_totem": cult_totem,
     "teleporter": teleporter,
+    "observatory": observatory,
     "fishing_boat": fishing_boat,
     "war_galley": war_galley,
     "dock": dock,

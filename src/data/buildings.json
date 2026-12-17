@@ -256,5 +256,13 @@
     "armor": { "corte": 0.5, "perforacion": 0.8, "aplastamiento": 0.2 },
     "sprite": "teletransportador",
     "classes": ["edificio"]
+  },
+  {
+    "id": "observatorio",
+    "name": "Observatorio",
+    "size": [3, 3],
+    "sight": 9,
+    "sprite": "observatorio",
+    "classes": ["edificio"]
   }
 ]

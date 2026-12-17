@@ -76,6 +76,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'muelle',
       'muralla',
       'nero',
+      'observatorio',
       'ocno',
       'optimus-teeth',
       'orbital',

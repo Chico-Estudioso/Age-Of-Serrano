@@ -1,0 +1,17 @@
+{
+  "id": "observatorio",
+  "name": "Observatorio",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/observatorio.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "observatory"
+  },
+  "cell": [288, 360],
+  "anchor": [0.5, 0.775],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}
