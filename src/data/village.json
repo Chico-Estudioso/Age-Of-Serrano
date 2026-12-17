@@ -1,7 +1,7 @@
 {
   "size": 32,
   "storage": 1200,
-  "fullGameMissions": 12,
+  "fullGameMissions": 26,
   "start": {
     "resources": { "comida": 150, "madera": 200, "oro": 80 },
     "buildings": [{ "kind": "casa-heroe", "x": 14, "y": 14 }]
@@ -171,6 +171,6 @@
       "name": "AceiteQuePalma",
       "replaces": "acolito-despertado"
     },
-    { "respect": 170, "unit": "milobetico", "name": "MiloBético", "replaces": "ocno" }
+    { "respect": 400, "unit": "milobetico", "name": "MiloBético", "replaces": "ocno" }
   ]
 }
