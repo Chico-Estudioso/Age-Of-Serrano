@@ -77,6 +77,7 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Granero | 100 | Dejar comida; mejora de las granjas |
 | Granja | 60 | Comida que no se acaba |
 | Muelle | 100 | En la orilla: barcos pesqueros y de guerra |
+| Mercado | 175 | Comprar y vender comida y madera por oro. Desde la Nueva Era |
 | Cuartel | 150 | Infantería (el soldado y el lancero de cada raza) |
 | Campo de tiro | 175 | Tropa a distancia (Pistolero, Colmillar, BlodPum, Orbital). Desde la Nueva Era |
 | Establo | 175 | Caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO). Desde la Nueva Era |
@@ -85,6 +86,8 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Muralla y puerta | 4 y 12 cada tramo | Se ponen en fila, de un punto a otro (hasta 30 tramos); la puerta solo deja pasar a los tuyos |
 
 Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la herrería, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
+
+**El mercado** (tecla Z, desde la Nueva Era): con él elegido, arriba en la botonera se **compra** comida (Q) o madera (W) y se **vende** comida (E) o madera (R), de 100 en 100 y pagando o cobrando en oro. Al principio comprar 100 cuesta 130 de oro y vender 100 da 70: el mercado se queda con su parte. **Cada compra sube el precio** de lo comprado y **cada venta lo baja**, y los precios son los mismos para todos los jugadores; con el tiempo vuelven poco a poco al de partida. El panel del mercado dice los precios de ahora. Sirve cuando te sobra algo y te falta otra cosa, por ejemplo cuando se acaban las minas de oro. La IA normal y la difícil también lo usan.
 
 **Asentamientos abandonados:** son ruinas repartidas por el mapa (2, 4 o 6 según su tamaño, a la misma distancia de cada jugador). Solo en ellas se puede levantar otro centro urbano (tecla V), desde la Nueva Era. Al acercar el fantasma, se pega solo al asentamiento. Ningún otro edificio se puede poner encima. Si un centro urbano cae, también el del principio, el sitio vuelve a quedar libre para quien llegue antes. Un segundo centro urbano también entrena aldeanos, sirve para dejar recursos lejos de casa y te salva si cae el primero. La IA normal y la difícil también se expanden cuando llegan a su última edad.
 

@@ -4,6 +4,7 @@ import { buildProblem } from './construction';
 import { canAfford, populationCap, populationUsed } from './economy';
 import { farmTaken } from './gathering';
 import { isDefeated } from './outcome';
+import { buyPrice, sellPrice, tradeProblem } from './market';
 import { MAX_QUEUE, raceTrains, researchProblem, trainable, trainProblem } from './production';
 import { distance, distanceToFootprint } from './reach';
 import { isVisibleTo } from './fog';
@@ -219,6 +220,7 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
   expand(plan);
   build(plan);
   research(plan);
+  trade(plan);
   trainArmy(plan);
   gather(plan);
   return plan.out;
@@ -459,22 +461,22 @@ function build(plan: Plan): void {
     if (next) placeOrSave(plan, next.kind, 2);
   }
 
-  // Los que solo investigan (la herrería), uno de cada desde su edad, si investiga
-  // tecnologías: cuando ya tiene los aldeanos con los que investiga y donde entrenar.
-  // Si ya ahorra para uno de los de antes, espera.
+  // Los que solo investigan (la herrería) y, después, el mercado: uno de cada desde
+  // su edad, si investiga tecnologías (normal y difícil), cuando ya tiene los aldeanos
+  // con los que investiga y donde entrenar. Si ya ahorra para uno de los de antes, espera.
   if (
     settings.techs &&
     plan.reserve === saved &&
     plan.villagers.length >= settings.ageVillagers &&
     trainers.some((k) => plan.buildings.some((b) => b.kind === k))
   ) {
-    const lab = buildable.find(
-      (k) =>
-        researchOnly(rules, k) &&
-        reachedAge(world, rules, player.id, kinds[k]?.age) &&
-        !plan.buildings.some((b) => b.kind === k),
-    );
-    if (lab) placeOrSave(plan, lab, 2);
+    const missing = (k: string) =>
+      reachedAge(world, rules, player.id, kinds[k]?.age) &&
+      !plan.buildings.some((b) => b.kind === k);
+    const next =
+      buildable.find((k) => researchOnly(rules, k) && missing(k)) ??
+      buildable.find((k) => kinds[k]?.market && missing(k));
+    if (next) placeOrSave(plan, next, 2);
   }
 }
 
@@ -708,6 +710,54 @@ function research(plan: Plan): void {
     );
     if (tech) plan.out.push({ type: 'research', player: player.id, building: b.id, tech: tech.id });
   }
+}
+
+/** Lo que deja de un recurso al cambiarlo en el mercado, además de lo que guarda. */
+const TRADE_KEEP = 300;
+/** Sin ahorrar para nada, cambia solo si casi no le queda algo y le sobra mucho de otra cosa. */
+const SCARCE = 200;
+const PLENTY = 1500;
+/** No vende un lote por menos de esto ni lo compra por más (en la moneda). */
+const CHEAPEST_SALE = 40;
+const DEAREST_BUY = 200;
+
+/**
+ * El mercado (en normal y difícil), un lote por turno y no a cualquier precio. Si le
+ * falta algo para lo que ahorra (la edad, un edificio), lo cambia por lo que le sobra;
+ * si no ahorra, solo cuando casi no le queda algo y tiene mucho de otra cosa (en las
+ * partidas largas, cuando se acaba el oro). Sin oro, vende lo que más le sobra; sin
+ * otra cosa, la compra con el oro.
+ */
+function trade(plan: Plan): void {
+  const { world, rules, player, settings } = plan;
+  const market = rules.economy?.market;
+  if (!settings.techs || !market) return;
+  const building = plan.buildings.find((b) => b.built && rules.buildings?.[b.kind]?.market);
+  if (!building) return;
+  const stock = (resource: string) => player.resources[resource] ?? 0;
+  const spare = (resource: string) => stock(resource) - (plan.reserve[resource] ?? 0);
+  const saving = [market.currency, ...market.goods].some((r) => spare(r) < 0);
+  const needs = (resource: string) => (saving ? spare(resource) < 0 : stock(resource) < SCARCE);
+  const keep = saving ? TRADE_KEEP : PLENTY;
+  const order = (resource: string, sell: boolean) => {
+    if (tradeProblem(world, rules, player.id, building, resource, sell) !== null) return;
+    plan.out.push({ type: 'trade', player: player.id, building: building.id, resource, sell });
+  };
+  if (needs(market.currency)) {
+    const good = [...market.goods].sort((a, b) => spare(b) - spare(a))[0];
+    if (
+      good &&
+      spare(good) >= market.lot + keep &&
+      sellPrice(world, rules, good) >= CHEAPEST_SALE
+    ) {
+      order(good, true);
+    }
+    return;
+  }
+  const good = market.goods.filter(needs).sort((a, b) => stock(a) - stock(b))[0];
+  if (!good) return;
+  const price = buyPrice(world, rules, good);
+  if (price <= DEAREST_BUY && spare(market.currency) >= price + keep) order(good, false);
 }
 
 /** Desde cuánto bonus una tropa gana a una clase (como en la tabla de contadores). */

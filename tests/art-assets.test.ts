@@ -74,6 +74,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'lancero',
       'layahyah',
       'ledal',
+      'mercado',
       'milo',
       'mina-oro',
       'muelle',

@@ -429,6 +429,26 @@ describe('Controller', () => {
       expect(session.world.players[0]!.resources.comida).toBe(food);
     });
 
+    it('los botones del mercado compran y venden un lote en el mercado elegido', () => {
+      const { controller, session } = withStructures();
+      const { world, rules } = session;
+      placeBuilding(world, rules, { owner: 1, kind: 'mercado', x: 14, y: 12 });
+      const market = world.buildings.at(-1)!.id;
+      world.players[0]!.resources = { oro: 200, comida: 0, madera: 300 };
+      controller.selection.set([market]);
+      expect(controller.supports('comprar:comida')).toBe(true);
+      expect(controller.supports('vender:madera')).toBe(true);
+      controller.command('comprar:comida');
+      controller.command('vender:madera');
+      session.advance(50);
+      expect(world.players[0]!.resources).toEqual({ oro: 140, comida: 100, madera: 200 });
+      // Sin el mercado elegido, nada.
+      controller.selection.set([6]);
+      controller.command('comprar:comida');
+      session.advance(50);
+      expect(world.players[0]!.resources.oro).toBe(140);
+    });
+
     it('construir con el ratón: el fantasma sigue al ratón y el clic pone los cimientos', () => {
       const { controller, session, camera } = withStructures();
       controller.selection.set([7]);

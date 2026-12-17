@@ -146,6 +146,28 @@ export interface EconomyRules {
   basePopulationCap: number;
   /** Población máxima absoluta. */
   maxPopulation: number;
+  /** El mercado; sin él, no se compra ni se vende. */
+  market?: MarketRules;
+}
+
+/** Precios del mercado (src/sim/market.ts). */
+export interface MarketRules {
+  /** Con qué se paga y qué se cobra (id de recurso). */
+  currency: string;
+  /** Lo que se compra y se vende (ids de recurso). */
+  goods: readonly string[];
+  /** Cuánto se compra o se vende de una vez. */
+  lot: number;
+  /** Precio de un lote al empezar, en la moneda (sin la comisión). */
+  basePrice: number;
+  minPrice: number;
+  maxPrice: number;
+  /** Cuánto sube el precio con cada compra y baja con cada venta. */
+  step: number;
+  /** Lo que se queda el mercado (0 a 1): comprar cuesta el precio más esto y vender da el precio menos esto. */
+  commission: number;
+  /** Cada cuántos segundos vuelve cada precio un punto hacia el de partida. */
+  recoverSeconds: number;
 }
 
 export interface TerrainRules {
@@ -185,6 +207,8 @@ export interface BuildingRules {
    * lo dejan en él los barcos, y los barcos solo dejan en muelles.
    */
   dock?: boolean;
+  /** Mercado: en él se compra y se vende (con las reglas de `economy.market`). */
+  market?: boolean;
   /** Vida (acabado); sin ella no se le puede atacar. Los cimientos tienen menos. */
   hp?: number;
   /** Lo que para de cada tipo de daño (0 a 1), por id de tipo de daño. */

@@ -1,5 +1,16 @@
 {
   "startingResources": { "oro": 100, "madera": 200, "comida": 200 },
   "basePopulationCap": 0,
-  "maxPopulation": 200
+  "maxPopulation": 200,
+  "market": {
+    "currency": "oro",
+    "goods": ["comida", "madera"],
+    "lot": 100,
+    "basePrice": 100,
+    "minPrice": 25,
+    "maxPrice": 300,
+    "step": 5,
+    "commission": 0.3,
+    "recoverSeconds": 10
+  }
 }

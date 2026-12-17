@@ -238,6 +238,30 @@ export const EconomySchema = z.object({
   basePopulationCap: z.number().int().min(0),
   /** Población máxima absoluta. */
   maxPopulation: z.number().int().positive(),
+  /** El mercado: qué se compra y se vende, con qué y a qué precios. */
+  market: z
+    .object({
+      /** Con qué se paga y qué se cobra (id de recurso). */
+      currency: z.string().min(1),
+      /** Lo que se compra y se vende (ids de recurso). */
+      goods: z.array(z.string().min(1)).min(1),
+      /** Cuánto se compra o se vende de una vez. */
+      lot: z.number().int().positive(),
+      /** Precio de un lote al empezar, en la moneda (sin la comisión). */
+      basePrice: z.number().int().positive(),
+      minPrice: z.number().int().positive(),
+      maxPrice: z.number().int().positive(),
+      /** Cuánto sube el precio con cada compra y baja con cada venta. */
+      step: z.number().int().positive(),
+      /** Lo que se queda el mercado: comprar cuesta el precio más esto y vender da el precio menos esto. */
+      commission: z.number().min(0).max(0.9),
+      /** Cada cuántos segundos vuelve cada precio un punto hacia el de partida. */
+      recoverSeconds: z.number().positive(),
+    })
+    .refine((m) => m.minPrice <= m.basePrice && m.basePrice <= m.maxPrice, {
+      message: 'el precio de partida del mercado tiene que estar entre el mínimo y el máximo',
+    })
+    .optional(),
 });
 
 /** Casillas que ocupa: ancho (eje x) y alto (eje y). */
@@ -277,6 +301,8 @@ export const BuildingTypeSchema = z.object({
   age: z.string().min(1).optional(),
   /** Muelle: va en el agua junto a la orilla; lo que admite solo lo dejan los barcos. */
   dock: z.boolean().default(false),
+  /** Mercado: en él se compra y se vende (economy.json dice qué y a qué precio). */
+  market: z.boolean().default(false),
   /** Se pone en fila, tramo a tramo (la muralla), y quien acaba uno sigue con el de al lado. */
   line: z.boolean().default(false),
   /** Puerta: las unidades de su dueño pasan por ella; las demás, no. */
@@ -700,13 +726,26 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
     }
   }
   const economyData = EconomySchema.parse(data.economy ?? rawEconomy);
-  const unknownResources = Object.keys(economyData.startingResources).filter(
-    (id) => !isResource(id),
-  );
+  const market = economyData.market;
+  const unknownResources = [
+    ...Object.keys(economyData.startingResources),
+    ...(market ? [market.currency, ...market.goods] : []),
+  ].filter((id) => !isResource(id));
   if (unknownResources.length > 0) {
     throw new Error(`economy.json usa recursos que no existen: ${unknownResources.join(', ')}`);
   }
+  if (market?.goods.includes(market.currency)) {
+    throw new Error(
+      `El mercado no puede comprar ni vender ${market.currency}, que es con lo que paga`,
+    );
+  }
   const buildingList = BuildingListSchema.parse(data.buildings ?? rawBuildings);
+  const marketBuilding = buildingList.find((b) => b.market);
+  if (marketBuilding && !market) {
+    throw new Error(
+      `El edificio ${marketBuilding.id} es un mercado, pero economy.json no tiene precios`,
+    );
+  }
   for (const building of buildingList) {
     for (const id of building.trains) {
       const unit = unitList.find((u) => u.id === id);
@@ -1210,6 +1249,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(b.farm ? { farm: b.farm } : {}),
           ...(b.age ? { age: b.age } : {}),
           ...(b.dock ? { dock: true } : {}),
+          ...(b.market ? { market: true } : {}),
           ...(b.line ? { line: true } : {}),
           ...(b.gate ? { gate: true } : {}),
           ...(b.settlement ? { settlement: true } : {}),

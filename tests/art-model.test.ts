@@ -85,6 +85,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'lancero',
       'layahyah',
       'ledal',
+      'mercado',
       'milo',
       'mina-oro',
       'muelle',

@@ -21,6 +21,15 @@ describe('fichas de unidades, edificios y recursos', () => {
     expect(fact(house, 'Coste')).toBe('25 madera');
   });
 
+  it('el mercado dice qué compra y vende, y cómo cambian los precios', () => {
+    const market = legendOf(CATALOG, 'mercado');
+    expect(market?.summary).toBe('Compra y vende comida y madera por oro.');
+    expect(fact(market, 'Comercio')).toBe(
+      'De 100 en 100; cada compra sube el precio y cada venta lo baja, para todos',
+    );
+    expect(fact(market, 'Edad')).toBe('Nueva Era');
+  });
+
   it('con una raza, el cuartel entrena solo lo de esa raza', () => {
     const all = fact(legendOf(CATALOG, 'cuartel'), 'Entrena');
     const sergones = fact(legendOf(CATALOG, 'cuartel', 'sergones'), 'Entrena');

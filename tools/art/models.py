@@ -1613,6 +1613,96 @@ def smithy(root):
     return _still
 
 
+def _awning(name, x0, x1, y0, y1, z_back, z_front, stripes, mats, parent):
+    """Toldo inclinado de rayas, de x0 a x1: alto atrás (y1) y bajo delante (y0)."""
+    width = (x1 - x0) / stripes
+    for k in range(stripes):
+        a, b = x0 + k * width, x0 + (k + 1) * width
+        poly(
+            f"{name}_{k}",
+            [(a, y0, z_front), (b, y0, z_front), (b, y1, z_back), (a, y1, z_back)],
+            [[0, 1, 2, 3]],
+            mats[k % len(mats)],
+            parent,
+        )
+
+
+def market(root):
+    """Mercado de 3 x 3: una plaza empedrada con tres puestos de madera y toldos de rayas (uno con el color del equipo), cajas de fruta y de pan, sacos de grano, troncos apilados, un cofre de oro con su balanza, toneles y la bandera del equipo."""
+    paving = material("empedrado", srgb("#a39a88"))
+    paving_dark = material("empedrado_oscuro", srgb("#7d7566"))
+    beam = material("vigas", srgb("#5c3a22"))
+    plank = material("tablas", srgb("#b07d4a"))
+    cloth = material("toldo_blanco", srgb("#f2efe6"))
+    cloth_red = material("toldo_rojo", srgb("#c0392b"))
+    cloth_green = material("toldo_verde", srgb("#3f8f4a"))
+    team = material("toldo_equipo", (1, 1, 1), team=True)
+    apple = material("manzanas", srgb("#d64535"))
+    orange = material("naranjas", srgb("#f0a030"))
+    bread = material("pan", srgb("#c98a3e"))
+    sack = material("sacos", srgb("#d9c49a"))
+    log = material("troncos", srgb("#8a5a35"))
+    log_end = material("corte_tronco", srgb("#e0b878"))
+    gold = material("oro", srgb("#e8c34a"))
+    iron = material("hierro", srgb("#3b3f48"))
+    flag = material("bandera_equipo", (1, 1, 1), team=True)
+
+    # La plaza empedrada, con un borde más oscuro.
+    box("suelo_plaza", (2.7, 2.7, 0.05), (0, 0, 0.025), paving_dark, root)
+    box("plaza", (2.5, 2.5, 0.02), (0, 0, 0.06), paving, root)
+
+    def stall(name, x, y, mats, goods):
+        """Un puesto: mostrador, cuatro postes, el toldo de rayas y lo que vende encima."""
+        for k, (dx, dy) in enumerate(((-0.38, -0.22), (0.38, -0.22), (-0.38, 0.28), (0.38, 0.28))):
+            box(f"{name}_poste_{k}", (0.06, 0.06, 0.78), (x + dx, y + dy, 0.45), beam, root)
+        box(f"{name}_mostrador", (0.82, 0.36, 0.3), (x, y - 0.06, 0.22), plank, root)
+        box(f"{name}_tablero", (0.88, 0.42, 0.04), (x, y - 0.06, 0.39), beam, root)
+        _awning(f"{name}_toldo", x - 0.48, x + 0.48, y - 0.36, y + 0.34, 0.95, 0.78, 4, mats, root)
+        goods(x, y - 0.06, 0.41)
+
+    def fruit(x, y, z):
+        for k in range(6):
+            mat = apple if k % 2 == 0 else orange
+            ico(f"fruta_{x:.1f}_{k}", 0.055, (x - 0.25 + (k % 3) * 0.12, y - 0.07 + (k // 3) * 0.13, z + 0.05), mat, root)
+        box(f"cesta_{x:.1f}", (0.22, 0.2, 0.08), (x + 0.24, y, z + 0.04), plank, root)
+        for k in range(3):
+            ico(f"fruta_cesta_{x:.1f}_{k}", 0.05, (x + 0.18 + k * 0.06, y, z + 0.1), apple, root)
+
+    def loaves(x, y, z):
+        for k in range(4):
+            loaf = ico(f"pan_{k}", 1.0, (x - 0.27 + k * 0.18, y, z + 0.05), bread, root)
+            loaf.scale = (0.075, 0.12, 0.05)
+
+    def coins(x, y, z):
+        box("cofre", (0.26, 0.18, 0.14), (x - 0.2, y, z + 0.07), plank, root)
+        box("cofre_oro", (0.22, 0.14, 0.03), (x - 0.2, y, z + 0.15), gold, root)
+        # La balanza: un pie, la cruz y dos platillos.
+        box("balanza_pie", (0.03, 0.03, 0.26), (x + 0.18, y, z + 0.13), iron, root)
+        box("balanza_cruz", (0.3, 0.02, 0.02), (x + 0.18, y, z + 0.26), iron, root)
+        for j, dx in enumerate((-0.13, 0.13)):
+            cylinder(f"platillo_{j}", 0.06, 0.015, (x + 0.18 + dx, y, z + 0.17), gold, root, segments=8)
+
+    # Los tres puestos: el del fondo con el toldo del equipo y el oro; a los lados, la fruta y el pan.
+    stall("puesto_fondo", 0.15, 0.7, [team, cloth], coins)
+    stall("puesto_izq", -0.75, -0.2, [cloth_red, cloth], fruit)
+    stall("puesto_der", 0.85, -0.35, [cloth_green, cloth], loaves)
+    # Sacos de grano y troncos apilados en la plaza, para vender.
+    for k, (x, y) in enumerate(((-1.05, 0.75), (-0.8, 0.95), (-1.05, 1.05))):
+        ico(f"saco_{k}", 1.0, (x, y, 0.16), sack, root).scale = (0.13, 0.11, 0.15)
+    for k, (y, z) in enumerate(((-1.0, 0.13), (-0.86, 0.13), (-0.93, 0.25))):
+        cylinder(f"tronco_{k}", 0.065, 0.6, (-0.1, y, z), log, root, segments=6, axis="X")
+        for j, dx in enumerate((-0.301, 0.301)):
+            cylinder(f"corte_{k}_{j}", 0.06, 0.005, (-0.1 + dx, y, z), log_end, root, segments=6, axis="X")
+    # Toneles junto al puesto de la derecha.
+    for k, (x, y) in enumerate(((1.15, 0.35), (1.15, 0.65))):
+        cylinder(f"tonel_{k}", 0.13, 0.3, (x, y, 0.2), plank, root, segments=8)
+        cylinder(f"aro_tonel_{k}", 0.135, 0.025, (x, y, 0.28), iron, root, segments=8)
+    # La bandera del equipo, en la esquina del fondo.
+    cylinder("mastil_bandera", 0.03, 1.4, (1.2, 1.2, 0.75), beam, root, segments=5)
+    box("bandera", (0.03, 0.42, 0.26), (1.2, 0.98, 1.32), flag, root)
+    return _still
+
+
 def settlement(root):
     """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
     stone = material("piedra_vieja", srgb("#8a8478"))
@@ -1689,6 +1779,7 @@ MODELS = {
     "stable": stable,
     "archery_range": archery_range,
     "smithy": smithy,
+    "market": market,
     "fishing_boat": fishing_boat,
     "war_galley": war_galley,
     "dock": dock,
