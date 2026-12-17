@@ -37,7 +37,7 @@ Para todos los mapas:
 | M11 La linde del Khan | 9 | Campaña del juego (`durotan/la-linde-del-khan`) | Hecho | |
 | M12 El bosque del Khan | 10 y 14 | Campaña del juego (`durotan/los-totems-de-rolca`, misión 10) | En curso | La misión 14 (las despensas), en otro mapa con el mismo bosque |
 | M13 Los claros de la manada | 11 | Campaña del juego (`durotan/los-claros-de-la-manada`) | En curso | |
-| M14 La guarida de Elma | 12 | | Sin empezar | |
+| M14 La guarida de Elma | 12 | Campaña del juego (`durotan/la-guarida-de-elma`) | En curso | |
 | M15 El río de Ledal | 13 | | Sin empezar | El carro del tótem (Catálogo → Unidades): el convoy que lleva a Ledal |
 | M16 Las Fauces del Lobo | 15 | | Sin empezar | |
 | M17 Tierra extraña | 16 y 17 | | Sin empezar | |
@@ -185,6 +185,14 @@ Los tamaños van en casillas (ancho × alto).
 **M14 La guarida de Elma** (misión 12, solo héroes). 64 × 64. Una guarida entre rocas.
 - Un recorrido de caminos estrechos con sitios para emboscadas.
 - El tótem que controla a Elma, al fondo.
+- **Hecha** («La guarida de Elma», en la campaña Durotan: `src/data/campaigns/durotan/la-guarida-de-elma.json`, sale de `tools/campaign-maps/la-guarida-de-elma.ts`), detrás del M13.
+- Todo roca menos un cañón estrecho que sube haciendo eses desde el bosque del sur hasta la guarida, al norte, con cuatro salas por medio: **La boca de la guarida**, **El paso de los huesos**, **La cornisa** y **La antesala** (ids `sala-1` a `sala-4`). Al lado del camino, **El escondrijo de los huesos** (un hueco con un paso de una casilla) y **La repisa** (en alto, con su rampa desde la cornisa). Entre la antesala y la guarida, **La bajada**, por donde bajan los lobos. El cañón sube de altura hacia la guarida.
+- Solo Durotan y RolCa (y Milo, que va con Durotan), sin base ni recursos. La gran manada (jugador 2, Lohloboh sin IA) está en la Etapa Serrana: sus lobos se curan solos si no les pegan.
+- En cada sala espera algo: en la boca, dos lobos de guardia; en el paso de los huesos, al entrar, salen tres lobos del escondrijo que queda atrás; en la cornisa, dos lobos y dos colmillares en la repisa; en la antesala, la guardia de Elma (2 colmillos altos, un lobo y un colmillar) y, cuando le queda uno en pie, Elma aúlla y bajan dos lobos más de la guarida.
+- En la guarida, el tótem del culto con Elma (ojos rojos) delante, dos acólitos y un BlodPum. Desde que entráis, cada 20 segundos el tótem llama a la manada y bajan dos lobos. Si cae Elma, a los 20 segundos el tótem lo levanta (como a RolCa en el M12): hay que romper el tótem.
+- Objetivo: romper el tótem. Se pierde si cae Durotan. Lo único que cura es la pizza de RolCa (lo dice al empezar).
+- Al ganar (cinemática «Elma vuelve en sí»), a Elma se le va el rojo de los ojos, se une a Durotan y pide que liberen a Ledal, su gemela, a la que el culto se lleva río abajo hacia las Fauces (hacia el M15).
+- La dificultad se ajustó simulando la partida con un bot (los dos héroes juntos, pizza al más herido): descansando hasta curarse entre sala y sala y pegando todos al mismo enemigo, gana hacia el minuto 7; sin descansar, cae Durotan en la guarida hacia el minuto 5, y pegando cada uno a lo suyo cae antes de romper el tótem.
 
 **M15 El río de Ledal** (misión 13, contrarreloj). 128 × 64. Un río que cruza el bosque.
 - Un camino largo junto al río, por el que va el convoy que lleva a Ledal.

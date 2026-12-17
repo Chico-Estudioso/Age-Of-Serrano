@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa y los claros de la manada', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada y la guarida de Elma', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -35,6 +35,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'la-linde-del-khan'],
       ['mision', 'los-totems-de-rolca'],
       ['mision', 'los-claros-de-la-manada'],
+      ['mision', 'la-guarida-de-elma'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -1827,6 +1828,191 @@ describe('campaña de Durotan', () => {
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['rastro']);
       const rastro = map.cinematics.find((c) => c.id === 'rastro')!;
       expect(rastro.actors.map((a) => a.kind)).toContain('elma');
+    });
+
+    it('si cae Durotan, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.units = world.units.filter((u) => u.kind !== 'durotan');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+    });
+  });
+
+  describe('La guarida de Elma (M14, acto 2, misión 12)', () => {
+    const map = parseMap(durotan.maps['la-guarida-de-elma']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    /** El centro de una región; en la guarida, delante del tótem (que ocupa el centro). */
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 + (id === 'guarida' ? 3.5 : 0) };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const SALAS = ['sala-1', 'sala-2', 'sala-3', 'sala-4'];
+    const elma = (world: World) => world.units.find((u) => u.kind === 'elma');
+    const totem = (world: World) => world.buildings.find((b) => b.kind === 'totem-del-culto');
+    /** Solo los héroes, Elma y el tótem: las pruebas mueven a Durotan a mano. */
+    const alone = () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      world.units = world.units.filter((u) => u.owner !== 2 || u.kind === 'elma');
+      return world;
+    };
+    const go = (world: World, id: string) => {
+      const { x, y } = centre(id);
+      for (const u of world.units.filter((u) => u.owner === 1)) {
+        u.x = x;
+        u.y = y;
+      }
+    };
+    const fresh = (world: World, since: number) =>
+      world.units.filter((u) => u.owner === 2 && u.id >= since && u.kind !== 'elma');
+
+    it('64 x 64: solo Durotan y RolCa, sin base; en la guarida, el tótem con Elma y su guardia', () => {
+      expect([map.width, map.height]).toEqual([64, 64]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'nueva-era'],
+        ['lohloboh', 2, null, 'etapa-serrana'],
+      ]);
+      expect(map.units.filter((u) => u.owner === 1).map((u) => u.kind)).toEqual([
+        'durotan',
+        'rolca',
+      ]);
+      expect(map.buildings.filter((b) => b.owner === 1)).toEqual([]);
+      const den = map.buildings.filter((b) => b.kind === 'totem-del-culto');
+      expect(den).toHaveLength(1);
+      expect(inRegion(region('guarida'), den[0]!.x + 1, den[0]!.y + 1)).toBe(true);
+      const e = map.units.filter((u) => u.kind === 'elma');
+      expect(e).toHaveLength(1);
+      expect(e[0]!.owner).toBe(2);
+      expect(inRegion(region('guarida'), e[0]!.x, e[0]!.y)).toBe(true);
+      // Guardia en la boca, la cornisa (y su repisa) y la antesala; el paso de los huesos, vacío.
+      const inside = (id: string) =>
+        map.units.filter((u) => u.owner === 2 && inRegion(region(id), u.x, u.y)).length;
+      expect(inside('sala-1')).toBe(2);
+      expect(inside('sala-2')).toBe(0);
+      expect(inside('sala-3') + inside('repisa')).toBe(4);
+      expect(inside('sala-4')).toBe(4);
+      expect(map.objectives).toMatchObject([
+        { id: 'totem', type: 'destroy', player: 2, kind: 'totem-del-culto' },
+      ]);
+      expect(map.defeat).toEqual([{ type: 'lose', kind: 'durotan' }]);
+    });
+
+    it('un solo camino sube de la entrada a la guarida por las cuatro salas; lo demás es roca', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land');
+      const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+      const hero = world.units.find((u) => u.kind === 'durotan')!;
+      const start = zone(hero.x, hero.y);
+      expect(start).toBeGreaterThan(0);
+      for (const id of [...SALAS, 'escondrijo', 'repisa', 'bajada', 'guarida']) {
+        const { x, y } = centre(id);
+        expect(zone(x, y), id).toBe(start);
+      }
+      for (const [x, y] of [
+        [0, 0],
+        [63, 0],
+        [63, 40],
+        [5, 30],
+      ] as const)
+        expect(zone(x, y), `${x},${y}`).toBeLessThanOrEqual(0);
+    });
+
+    it('al llegar al paso de los huesos salen tres lobos del escondrijo; en la antesala, sin guardia, bajan dos de la guarida', () => {
+      const world = alone();
+      run(world, 3);
+      expect(said(world)).toEqual(['objetivos']);
+      go(world, 'sala-1');
+      run(world, 1);
+      expect(said(world)).toContain('boca');
+      let since = world.nextId;
+      go(world, 'sala-2');
+      run(world, 1);
+      const ambush = fresh(world, since);
+      expect(ambush.map((u) => u.kind)).toEqual(['can', 'can', 'can']);
+      const hideout = centre('escondrijo');
+      for (const u of ambush) expect(Math.hypot(u.x - hideout.x, u.y - hideout.y)).toBeLessThan(3);
+      expect(said(world)).toContain('huesos');
+      run(world, 6);
+      const target = centre('sala-2');
+      for (const u of ambush) expect(Math.hypot(u.x - target.x, u.y - target.y)).toBeLessThan(7);
+      go(world, 'sala-3');
+      run(world, 1);
+      expect(said(world)).toContain('cornisa');
+      since = world.nextId;
+      go(world, 'sala-4');
+      run(world, 1);
+      expect(fresh(world, since).map((u) => u.kind)).toEqual(['can', 'can']);
+      expect(said(world)).toContain('antesala');
+    });
+
+    it('en la antesala, Elma aúlla y bajan los dos lobos cuando a su guardia le queda uno en pie', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      go(world, 'sala-4');
+      run(world, 1);
+      expect(said(world)).not.toContain('antesala');
+      const guard = world.units.filter(
+        (u) => u.owner === 2 && inRegion(region('sala-4'), u.x, u.y),
+      );
+      expect(guard).toHaveLength(4);
+      for (const u of guard.slice(0, 3)) u.damage = 1e9;
+      removeDestroyed(world, rules);
+      const since = world.nextId;
+      run(world, 2);
+      expect(said(world)).toContain('antesala');
+      expect(fresh(world, since).map((u) => u.kind)).toEqual(['can', 'can']);
+    });
+
+    it('desde que entran en la guarida, el tótem llama a dos lobos cada 20 segundos', () => {
+      const world = alone();
+      run(world, 1);
+      go(world, 'guarida');
+      run(world, 1);
+      expect(said(world)).toContain('guarida');
+      expect(world.script!.variables.dentro).toBe(1);
+      const since = world.nextId;
+      run(world, 18);
+      expect(fresh(world, since)).toEqual([]);
+      run(world, 2);
+      const called = fresh(world, since);
+      expect(called.map((u) => u.kind)).toEqual(['can', 'can']);
+      const exit = centre('bajada');
+      for (const u of called) expect(Math.hypot(u.x - exit.x, u.y - exit.y)).toBeLessThan(4);
+      expect(said(world)).toContain('llamada');
+      // (Los primeros ya han caído a manos de los héroes: se cuentan las llamadas.)
+      run(world, 20);
+      expect(world.script!.variables.llamadas).toBe(2);
+    });
+
+    it('si cae Elma, el tótem lo levanta a los 20 segundos', () => {
+      const world = alone();
+      run(world, 3);
+      elma(world)!.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 2);
+      expect(elma(world)).toBeUndefined();
+      expect(said(world)).toContain('tumbado');
+      run(world, 16);
+      expect(elma(world)).toBeUndefined();
+      run(world, 4);
+      const back = elma(world)!;
+      expect(back.owner).toBe(2);
+      expect(inRegion(region('guarida'), back.x, back.y)).toBe(true);
+      expect(said(world)).toContain('levanta');
+    });
+
+    it('al romper el tótem se gana: Elma vuelve en sí, se une a Durotan y pide que liberen a Ledal', () => {
+      const world = alone();
+      run(world, 3);
+      totem(world)!.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['libre']);
+      expect(elma(world)!.owner).toBe(1);
+      const libre = map.cinematics.find((c) => c.id === 'libre')!;
+      const lines = libre.events.flatMap((e) => (e.type === 'line' ? [e.text] : []));
+      expect(lines.some((t) => t.includes('Ledal'))).toBe(true);
     });
 
     it('si cae Durotan, se pierde', () => {
