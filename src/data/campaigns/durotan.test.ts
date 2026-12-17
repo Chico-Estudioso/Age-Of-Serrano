@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal y el festín de RolCa', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa y las Fauces del Lobo', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -38,6 +38,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'la-guarida-de-elma'],
       ['mision', 'el-rio-de-ledal'],
       ['mision', 'el-festin-de-rolca'],
+      ['mision', 'las-fauces-del-lobo'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -2396,6 +2397,227 @@ describe('campaña de Durotan', () => {
       const late = createWorld(mapToWorldOptions(map, 1), rules);
       late.tick = 10 * 60 * SIM_TICKS_PER_SECOND;
       expect(missionResult(late, rules)).toMatchObject({ outcome: 'derrota', end: 'timeLimit' });
+    });
+  });
+  describe('Las Fauces del Lobo (M16, acto 2, misión 15)', () => {
+    const map = parseMap(durotan.maps['las-fauces-del-lobo']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const shown = (world: World) =>
+      world.mission!.objectives.filter((o) => !o.hidden).map((o) => o.id);
+    const unit = (world: World, owner: number, kind: string) =>
+      world.units.find((u) => u.owner === owner && u.kind === kind);
+    const put = (world: World, kind: string, x: number, y: number) =>
+      Object.assign(unit(world, 1, kind)!, { x, y, target: null, path: [] });
+    const gatesIn = (world: World, owner: number, id: string) =>
+      world.buildings.filter(
+        (b) =>
+          b.owner === owner && b.kind === 'puerta' && inRegion(region(id), b.x + 0.5, b.y + 0.5),
+      );
+    const breakGate = (world: World, owner: number, id: string) => {
+      gatesIn(world, owner, id)[0]!.damage = 1e9;
+      removeDestroyed(world, rules);
+    };
+    const fresh = (world: World, owner: number, since: number) =>
+      world.units.filter((u) => u.owner === owner && u.id >= since);
+    const near = (u: { x: number; y: number }, id: string, r: number) => {
+      const c = centre(id);
+      return Math.hypot(u.x - c.x, u.y - c.y) < r;
+    };
+
+    it('192 x 192: Durotan, RolCa, Elma y Ledal con su campamento en la Etapa Serrana; tres murallas', () => {
+      expect([map.width, map.height]).toEqual([192, 192]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'etapa-serrana'],
+        ['querberos', 2, 'facil', 'etapa-serrana'],
+        ['lohloboh', 2, null, 'nueva-era'],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1).map((u) => u.kind);
+      for (const hero of ['durotan', 'rolca', 'elma', 'ledal']) expect(mine).toContain(hero);
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      expect(gatesIn(world, 3, 'muralla-1')).toHaveLength(3);
+      expect(gatesIn(world, 3, 'muralla-2')).toHaveLength(2);
+      expect(gatesIn(world, 2, 'puerta-capital')).toHaveLength(1);
+      const titoh = unit(world, 3, 'titoh')!;
+      expect(inRegion(region('capital'), titoh.x, titoh.y)).toBe(true);
+      const town = world.buildings.find((b) => b.owner === 2 && b.kind === 'centro-urbano')!;
+      expect(inRegion(region('capital'), town.x, town.y)).toBe(true);
+      expect(shown(world)).toEqual(['muralla-1']);
+      expect(map.objectives.map((o) => o.id)).toEqual([
+        'muralla-1',
+        'muralla-2',
+        'capital',
+        'titoh',
+        'guarnicion',
+      ]);
+      expect(map.defeat).toEqual([{ type: 'lose', kind: 'durotan' }]);
+    });
+
+    it('las murallas cierran el valle: solo se pasa rompiendo una puerta de cada una', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const zone = (id: string) => {
+        const { x, y } = centre(id);
+        return zoneAt(navGrid(world, rules, 'land', 1), x, y);
+      };
+      const camp = zone('campamento');
+      expect(camp).toBeGreaterThan(0);
+      // Los dos claros de oro de fuera de las fauces sí se alcanzan desde el campamento.
+      for (const [x, y] of [
+        [24, 114],
+        [168, 114],
+      ] as const) {
+        expect(zoneAt(navGrid(world, rules, 'land', 1), x, y)).toBe(camp);
+      }
+      expect(zone('madrigueras')).not.toBe(zone('campamento'));
+      breakGate(world, 3, 'muralla-1');
+      expect(zone('madrigueras')).toBe(zone('campamento'));
+      expect(zone('ciudad')).not.toBe(zone('campamento'));
+      breakGate(world, 3, 'muralla-2');
+      expect(zone('ciudad')).toBe(zone('campamento'));
+      expect(zone('capital')).not.toBe(zone('campamento'));
+      breakGate(world, 2, 'puerta-capital');
+      expect(zone('capital')).toBe(zone('campamento'));
+    });
+
+    it('cada muralla abre el objetivo de la siguiente, y al caer salen de la siguiente a recuperarla', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      expect(played(world)).toEqual(['entrada']);
+      expect(said(world)).toEqual(['objetivos']);
+
+      let since = world.nextId;
+      breakGate(world, 3, 'muralla-1');
+      run(world, 2);
+      expect(world.script!.variables.muralla1).toBe(1);
+      expect(said(world)).toContain('muralla-1');
+      expect(shown(world)).toEqual(['muralla-1', 'muralla-2']);
+      expect(world.mission!.done).toContain('muralla-1');
+      const wolves = fresh(world, 3, since);
+      expect(wolves).toHaveLength(8);
+      for (const u of wolves) expect(near(u, 'ciudad', 10)).toBe(true);
+      run(world, 15);
+      for (const u of fresh(world, 3, since)) expect(near(u, 'ciudad', 10)).toBe(false);
+
+      since = world.nextId;
+      breakGate(world, 3, 'muralla-2');
+      run(world, 2);
+      expect(said(world)).toContain('muralla-2');
+      expect(shown(world)).toEqual(['muralla-1', 'muralla-2', 'capital']);
+      const cult = fresh(world, 2, since).filter((u) => u.kind !== 'aldeano');
+      expect(cult.map((u) => u.kind).sort()).toEqual([
+        'acolito-despertado',
+        'acolito-despertado',
+        'acolito-despertado',
+        'blodpum',
+        'blodpum',
+        'portaplagas',
+        'sangriento',
+        'sangriento',
+      ]);
+
+      breakGate(world, 2, 'puerta-capital');
+      run(world, 2);
+      expect(said(world)).toContain('capital');
+      expect(shown(world)).toEqual(['muralla-1', 'muralla-2', 'capital', 'titoh']);
+    });
+
+    it('con los tres dentro de la capital le aúllan a Titoh: vuelve en sí con sus lobos y su ciudad', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      const { x, y } = centre('capital');
+      put(world, 'rolca', x - 1, y + 6);
+      put(world, 'elma', x, y + 6);
+      run(world, 2);
+      expect(world.script!.variables.titoh).toBe(0);
+      put(world, 'ledal', x + 1, y + 6);
+      run(world, 2);
+      expect(world.script!.variables.titoh).toBe(1);
+      expect(played(world)).toEqual(['entrada', 'aullido']);
+      expect(said(world)).toContain('titoh');
+      expect(unit(world, 1, 'titoh')).toBeDefined();
+      expect(world.units.filter((u) => u.owner === 3)).toHaveLength(0);
+      expect(world.buildings.filter((b) => b.owner === 3)).toHaveLength(0);
+      // Las murallas de los lobos ya son de Durotan; la de la capital sigue siendo querbera.
+      expect(gatesIn(world, 1, 'muralla-1')).toHaveLength(3);
+      expect(gatesIn(world, 2, 'puerta-capital')).toHaveLength(1);
+      expect(shown(world)).toContain('guarnicion');
+    });
+
+    it('si cae RolCa, Elma o Ledal, los lobos se lo llevan y vuelve al campamento al minuto', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      for (const kind of ['rolca', 'elma']) unit(world, 1, kind)!.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 30);
+      expect(unit(world, 1, 'rolca')).toBeUndefined();
+      expect(unit(world, 1, 'elma')).toBeUndefined();
+      expect(missionResult(world, rules)).toBeNull();
+      run(world, 33);
+      for (const kind of ['rolca', 'elma']) {
+        const back = unit(world, 1, kind)!;
+        expect(back, kind).toBeDefined();
+        expect(back.damage).toBe(0);
+        expect(near(back, 'campamento', 20)).toBe(true);
+      }
+      expect(world.script!.variables['herido-rolca']).toBe(0);
+      // Y si vuelve a caer, vuelve otra vez.
+      unit(world, 1, 'rolca')!.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 63);
+      expect(unit(world, 1, 'rolca')).toBeDefined();
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('cada cuatro minutos baja una manada desde la muralla que aguante', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.tick = 239 * SIM_TICKS_PER_SECOND;
+      let since = world.nextId;
+      run(world, 2);
+      const raid = fresh(world, 3, since);
+      expect(raid.map((u) => u.kind)).toEqual(['can', 'can', 'can', 'colmillar', 'jinete-de-caos']);
+      for (const u of raid) expect(near(u, 'madrigueras', 8)).toBe(true);
+      breakGate(world, 3, 'muralla-1');
+      run(world, 2);
+      world.tick = 479 * SIM_TICKS_PER_SECOND;
+      since = world.nextId;
+      run(world, 3);
+      const next = fresh(world, 3, since).filter((u) => u.kind === 'jinete-de-caos');
+      expect(next).toHaveLength(1);
+      expect(near(next[0]!, 'ciudad', 8)).toBe(true);
+    });
+
+    it('se gana al destruir el centro urbano querbero después del aullido; LaYahYah huye', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      breakGate(world, 3, 'muralla-1');
+      breakGate(world, 3, 'muralla-2');
+      breakGate(world, 2, 'puerta-capital');
+      run(world, 2);
+      const { x, y } = centre('capital');
+      for (const [k, kind] of ['rolca', 'elma', 'ledal'].entries())
+        put(world, kind, x - 1 + k, y + 6);
+      run(world, 2);
+      expect(missionResult(world, rules)).toBeNull();
+      world.buildings.find((b) => b.owner === 2 && b.kind === 'centro-urbano')!.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 2);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria' });
+      expect(played(world)).toEqual(['entrada', 'aullido', 'huida']);
+    });
+
+    it('se pierde si cae Durotan', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      unit(world, 1, 'durotan')!.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 1);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', end: 'lose' });
     });
   });
 });

@@ -215,7 +215,8 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Acto 2, M14 misión 12 «La guarida de Elma»: solo Durotan y RolCa suben por un cañón entre rocas con cuatro salas y sus emboscadas hasta el tótem que controla a Elma; Elma se levanta a los 20 segundos mientras el tótem siga en pie, y desde que entráis el tótem llama a dos lobos cada 20 segundos; al romperlo, Elma vuelve en sí, se une a Durotan y pide que liberen a Ledal
 - [x] Acto 2, M15 misión 13 «El río de Ledal»: contrarreloj junto a un río que solo se cruza por tres vados; el convoy del culto lleva a Ledal atada en el carro del tótem de parada en parada hasta las Fauces; si llegas por detrás a una parada, el carro huye y la escolta se queda; si llegas por delante, lo defienden con la guardia; hay que romper el carro antes del minuto 12; al ganar, Ledal se une a Durotan y los gemelos prometen acudir cuando los llame
 - [x] Acto 2, M12 misión 14 «El festín de RolCa»: misión divertida en el bosque del Khan; llevar a RolCa a sus cinco despensas escondidas, que solo se abren con él (dos son trampas, una del culto), mientras la gran manada baja por el cruce cada minuto y medio siguiendo su rastro; 10 minutos; al ganar, el festín y el rumbo a las Fauces del Lobo
-- [ ] Acto 2: M16 a M20 y la escena del salto de años
+- [x] Acto 2, M16 misión 15 «Las Fauces del Lobo»: gran asedio a la ciudad de los lobos, al fondo de un valle entre paredes de roca; romper una puerta de cada una de las tres murallas (la última, la de la capital de LaYahYah), y al caer cada una salen de la siguiente a recuperarla; dentro de la capital, RolCa, Elma y Ledal le aúllan a Titoh, que vuelve en sí y se pasa a Durotan con sus lobos; queda destruir el centro urbano querbero; al ganar, LaYahYah huye
+- [ ] Acto 2: M17 a M20 y la escena del salto de años
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
@@ -243,6 +244,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
 - [ ] Aldea en la nube (con Firestore ya activado): cambiar la aldea en el iPad y verla igual en el ordenador; sin conexión, cambiarla en el iPad y que suba al volver la conexión
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
+- [ ] Rendimiento en «Las Fauces del Lobo» (M16, 192 x 192, unos 8800 árboles, 270 piezas de muralla y más de 100 unidades): jugarla hasta la segunda muralla y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] Audio tras el primer toque
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
