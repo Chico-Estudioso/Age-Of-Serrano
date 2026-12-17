@@ -246,5 +246,15 @@
     "armor": { "corte": 0.4, "perforacion": 0.8, "aplastamiento": 0.1 },
     "sprite": "totem-del-culto",
     "classes": ["edificio"]
+  },
+  {
+    "id": "teletransportador",
+    "name": "Teletransportador",
+    "size": [3, 3],
+    "sight": 6,
+    "hp": 1500,
+    "armor": { "corte": 0.5, "perforacion": 0.8, "aplastamiento": 0.2 },
+    "sprite": "teletransportador",
+    "classes": ["edificio"]
   }
 ]

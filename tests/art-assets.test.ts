@@ -91,6 +91,7 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'silvidos-del-campanario',
       'sixseven',
       'soldado',
+      'teletransportador',
       'thehitano',
       'titoh',
       'totem-del-culto',

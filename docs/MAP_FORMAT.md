@@ -315,6 +315,7 @@ Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con 
 | `puertas-malditas` | Puertas malditas de los Querberos: no se construyen ni se pueden atacar; se ponen en el mapa o con la acción `building` | 3 x 3 | nada |
 | `gran-lanzallamas` | Gran lanzallamas de Gonzard (un carro con un depósito de cobre y una boca de dragón): como las puertas malditas, no se construye ni se puede atacar; aparece con la acción `building` | 3 x 3 | nada |
 | `totem-del-culto` | Tótem del culto querbero (un poste con una calavera de lobo de ojos rojos): tiene vida (700) y se rompe, pero no se construye; las flechas casi no le hacen nada | 2 x 2 | nada |
+| `teletransportador` | Teletransportador sevix (un anillo de pie con un portal de energía, sobre una plataforma de seis lados): tiene vida (1500) y se rompe, pero no se construye; las flechas casi no le hacen nada | 3 x 3 | nada |
 | `arbol` | Árbol | 1 x 1 | 100 de madera |
 | `arbol-seco` | Árbol seco (el de Surtur) | 1 x 1 | 100 de madera |
 | `mina-oro` | Mina de oro | 2 x 2 | 1500 de oro |
