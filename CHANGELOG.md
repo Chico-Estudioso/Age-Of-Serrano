@@ -249,3 +249,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Plan de la Fase 13 (`docs/CONTENIDO_NUEVO.md`): edificios, tropas y tecnologías nuevas para dar más profundidad, y las misiones importantes más largas (de 15 a 60 minutos según su importancia).
 - CI más barato: los e2e van en su propio flujo (`e2e.yml`) y solo se lanzan si la PR toca el juego; el despliegue ya no repite lint, tipos ni tests, y no se lanza si lo fusionado solo cambia documentación.
 - Arreglado: en CI los e2e vuelven a ir en un solo proceso; con el repositorio público las máquinas tienen más núcleos, Playwright abría dos y fallaban tres pruebas con tiempos de partida.
+- Arreglado: las pruebas tienen 30 s de margen (antes 5); las de misiones enteras tardan hasta 4 s y en CI, con más hilos a la vez, alguna se pasaba.
