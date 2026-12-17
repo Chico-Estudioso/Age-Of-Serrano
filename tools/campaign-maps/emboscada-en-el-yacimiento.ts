@@ -530,6 +530,7 @@ const triggers = [
 // Al final, cuando ya está todo colocado, para que no choquen con nada.
 s.buildingNear(1, 'establo', 34, 44);
 s.buildingNear(1, 'campo-de-tiro', 34, 44);
+s.buildingNear(1, 'herreria', 34, 44);
 
 writeMap(
   'src/data/campaigns/durotan/emboscada-en-el-yacimiento.json',

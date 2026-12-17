@@ -169,6 +169,9 @@ s.row(3, 'colmillar', 40.5, 53.5, 5);
 
 // --- Relieve: llano, con el bosque algo más alto ---------------------------
 
+// La herrería, junto al cuartel, después de todo lo que va en sitio fijo.
+s.buildingNear(1, 'herreria', 50, 69);
+
 const heights = s.heights((x, y) => (y < edge(x) - 6 ? 1 : 0));
 
 // --- Misión ---------------------------------------------------------------

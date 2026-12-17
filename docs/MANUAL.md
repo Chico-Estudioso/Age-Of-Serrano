@@ -80,10 +80,11 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Cuartel | 150 | Infantería (el soldado y el lancero de cada raza) |
 | Campo de tiro | 175 | Tropa a distancia (Pistolero, Colmillar, BlodPum, Orbital). Desde la Nueva Era |
 | Establo | 175 | Caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO). Desde la Nueva Era |
+| Herrería | 150 | Las mejoras de ataque y armadura de las tropas. Desde la Nueva Era |
 | Torre de vigilancia | 125 y 50 de oro | Dispara sola a las tropas enemigas que se acercan (alcanza 6 casillas, más que los arqueros) y ve lejos. Desde la Nueva Era. Las flechas casi no le hacen nada: se tira con tropas cuerpo a cuerpo |
 | Muralla y puerta | 4 y 12 cada tramo | Se ponen en fila, de un punto a otro (hasta 30 tramos); la puerta solo deja pasar a los tuyos |
 
-Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
+Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la herrería, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
 
 **Asentamientos abandonados:** son ruinas repartidas por el mapa (2, 4 o 6 según su tamaño, a la misma distancia de cada jugador). Solo en ellas se puede levantar otro centro urbano (tecla V), desde la Nueva Era. Al acercar el fantasma, se pega solo al asentamiento. Ningún otro edificio se puede poner encima. Si un centro urbano cae, también el del principio, el sitio vuelve a quedar libre para quien llegue antes. Un segundo centro urbano también entrena aldeanos, sirve para dejar recursos lejos de casa y te salva si cae el primero. La IA normal y la difícil también se expanden cuando llegan a su última edad.
 
@@ -106,7 +107,12 @@ Se avanza de edad en el centro urbano. Cada edad abre tropas y mejoras nuevas.
 | Pico de minero | Almacén | Nueva Era | Un 15 % más de oro |
 | Arado | Granero | Nueva Era | Las granjas dan un 20 % más |
 | Carretilla | Centro urbano | Nueva Era | Los aldeanos llevan 3 más y van un 10 % más rápido |
-| Equipo de bronce, plata y oro | Cuartel | Nueva Era, Etapa Serrana, Futuro Arcano | Un 10 % más de ataque y algo más de armadura cada uno para la infantería, los de contra caballería y la caballería; sus armas y armaduras cambian de color |
+| Equipo de bronce, plata y oro | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 10 % más de ataque y algo más de armadura cada uno para la infantería, los de contra caballería y la caballería; sus armas y armaduras cambian de color |
+| Munición de bronce, plata y oro | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 10 % más de ataque cada una para la tropa a distancia |
+| Peto de cuero, malla y escamas | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada uno para la tropa a distancia |
+| Barda de cuero y malla | Herrería | Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada una para la caballería |
+
+Las mejoras de una misma línea (el equipo, la munición, el peto, la barda) van en el mismo botón: al acabar una sale la siguiente, cuando llegues a su edad.
 
 Mantén pulsado (o pasa el ratón por) cada botón para ver lo que cuesta y lo que hace exactamente.
 

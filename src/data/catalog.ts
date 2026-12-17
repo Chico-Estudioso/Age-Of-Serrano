@@ -165,8 +165,11 @@ export const UnitTypeSchema = z.object({
   cost: z.record(z.string(), z.number().int().min(0)).optional(),
   /** Segundos que tarda en entrenarse. */
   trainTime: z.number().positive().max(300).optional(),
-  /** Edificios que sabe construir, en el orden de su botonera (como mucho 12). */
-  builds: z.array(z.string()).max(12).default([]),
+  /**
+   * Edificios que sabe construir, en el orden de su botonera: como mucho 12 en cada
+   * página, la de siempre y la de Militares (las teclas las comprueba el catálogo).
+   */
+  builds: z.array(z.string()).max(24).default([]),
   /** Edad desde la que se puede entrenar (id de ages.json); sin ella, desde la primera. */
   age: z.string().min(1).optional(),
   /** Vida; sin ella no se le puede atacar (los animales se cazan aparte). */
@@ -527,7 +530,10 @@ export const AgeTypeSchema = z
 /** Hueco de la botonera del botón de avanzar de edad: la R (la fila de arriba es de unidades). */
 export const AGE_SLOT = 3;
 
-/** Huecos de la botonera de un edificio para sus tecnologías: de la A a la C (la V es Reunión). */
+/**
+ * Huecos de la botonera de un edificio para sus líneas de tecnologías: de la A a la C
+ * (la V es Reunión).
+ */
 export const TECH_SLOTS = 7;
 
 export type UnitType = z.infer<typeof UnitTypeSchema>;
@@ -538,6 +544,24 @@ export type Economy = z.infer<typeof EconomySchema>;
 export type BuildingType = z.infer<typeof BuildingTypeSchema>;
 export type NodeType = z.infer<typeof NodeTypeSchema>;
 export type TechType = z.infer<typeof TechTypeSchema>;
+
+/**
+ * Las tecnologías de un edificio por líneas: cada una empieza por una que no pide
+ * otra del mismo edificio, y detrás van las que la piden (el equipo de bronce, el de
+ * plata y el de oro). En la botonera, un hueco por línea, con la siguiente que falta.
+ */
+export function techLines(techs: readonly TechType[], building: string): TechType[][] {
+  const own = techs.filter((t) => t.building === building);
+  const ids = new Set(own.map((t) => t.id));
+  const lines: TechType[][] = [];
+  for (const tech of own) {
+    const before = tech.requires.find((id) => ids.has(id));
+    const line = before ? lines.find((l) => l.some((t) => t.id === before)) : undefined;
+    if (line) line.push(tech);
+    else lines.push([tech]);
+  }
+  return lines;
+}
 export type AgeType = z.infer<typeof AgeTypeSchema>;
 export type TechEffectType = z.infer<typeof TechEffectSchema>;
 export type Combat = z.infer<typeof CombatSchema>;
@@ -1046,7 +1070,7 @@ function checkTechs(
     }
   }
   for (const building of buildings) {
-    const count = techs.filter((t) => t.building === building.id).length;
+    const count = techLines(techs, building.id).length;
     // Las unidades van en la fila de arriba y las tecnologías en las de abajo.
     if (count > 0 && races.some((race) => topRow(building, units, race.id) > 4)) {
       throw new Error(
@@ -1055,7 +1079,7 @@ function checkTechs(
     }
     if (count > TECH_SLOTS) {
       throw new Error(
-        `El edificio ${building.id} investiga ${count} tecnologías; caben ${TECH_SLOTS} en su botonera`,
+        `El edificio ${building.id} tiene ${count} líneas de tecnologías; caben ${TECH_SLOTS} en su botonera`,
       );
     }
   }

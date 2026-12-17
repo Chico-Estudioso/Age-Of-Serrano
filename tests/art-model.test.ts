@@ -78,6 +78,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'gominolo',
       'gran-lanzallamas',
       'habitacion',
+      'herreria',
       'jinete',
       'jinete-de-caos',
       'karuna',

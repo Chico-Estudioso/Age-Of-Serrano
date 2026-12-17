@@ -90,6 +90,7 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Torre de vigilancia | `torre` | quieto (un edificio low poly) |
 | Campo de tiro | `campo-de-tiro` | quieto (un edificio low poly) |
 | Establo | `establo` | quieto (un edificio low poly) |
+| Herrería | `herreria` | quieto (un edificio low poly) |
 | Carro del tótem | `carro-del-totem` | andar (giran las ruedas) y reposo |
 | Banco de peces | `pez` | quieto |
 | Árbol | `arbol` | quieto (sin huesos) |

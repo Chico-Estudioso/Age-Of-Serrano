@@ -315,6 +315,7 @@ Los terrenos se definen en `src/data/terrains.json`: para añadir uno basta con 
 | `cuartel` | Cuartel | 3 x 3 | entrena la infantería |
 | `campo-de-tiro` | Campo de tiro | 3 x 3 | entrena la tropa a distancia (Pistolero, Colmillar, BlodPum, Orbital) |
 | `establo` | Establo | 3 x 3 | entrena la caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO) |
+| `herreria` | Herrería | 3 x 3 | investiga el equipo, la munición, el peto y la barda |
 | `torre` | Torre de vigilancia: acabada, dispara a las tropas enemigas a 6 casillas de su borde (8 de perforación cada 2 s); 750 de vida, las flechas casi no le hacen nada | 2 x 2 | nada |
 | `puertas-malditas` | Puertas malditas de los Querberos: no se construyen ni se pueden atacar; se ponen en el mapa o con la acción `building` | 3 x 3 | nada |
 | `gran-lanzallamas` | Gran lanzallamas de Gonzard (un carro con un depósito de cobre y una boca de dragón): como las puertas malditas, no se construye ni se puede atacar; aparece con la acción `building` | 3 x 3 | nada |

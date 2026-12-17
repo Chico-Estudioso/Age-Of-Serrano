@@ -417,6 +417,7 @@ const triggers = [
 // Al final, cuando ya está todo colocado, para que no choquen con nada.
 s.buildingNear(1, 'establo', 25, 107);
 s.buildingNear(1, 'campo-de-tiro', 25, 107);
+s.buildingNear(1, 'herreria', 25, 107);
 
 writeMap(
   'src/data/campaigns/durotan/los-escudos.json',

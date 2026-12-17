@@ -234,6 +234,18 @@ function isMilitary(rules: Rules, kind: string): boolean {
   return Boolean(t?.attack && !t.gatherer);
 }
 
+/** ¿Solo sirve para investigar (la herrería): no entrena, no recoge, no aloja? */
+function researchOnly(rules: Rules, building: string): boolean {
+  const type = rules.buildings?.[building];
+  return (
+    Boolean(type) &&
+    !type?.trains?.length &&
+    !type?.dropSite?.length &&
+    !type?.population &&
+    Object.values(rules.techs ?? {}).some((t) => t.building === building)
+  );
+}
+
 /**
  * ¿Entrena tropa de tierra de esa raza (el cuartel, el campo de tiro, el establo)?
  * El muelle entrena barcos de guerra y el centro urbano, héroes: no valen.
@@ -415,9 +427,25 @@ function build(plan: Plan): void {
     placeOrSave(plan, house, 1);
   }
 
+  // Granjas: cuando no queda comida que recoger cerca, una por cada aldeano que quiere en la comida.
+  // Si ahorra para otro centro urbano, esperan: si no, se llevarían su madera. Van antes
+  // que los edificios militares: sin comida no hay ni aldeanos ni tropa.
+  const farm = buildable.find((k) => kinds[k]?.farm);
+  const farmResource = farm ? kinds[farm]?.farm?.resource : undefined;
+  if (farm && farmResource && !pending(farm) && !foodNearby(plan)) {
+    const farms = plan.buildings.filter((b) => b.kind === farm).length;
+    const share = wantedShares(plan).find(([r]) => r === farmResource)?.[1] ?? 0;
+    if (farms < Math.round(share * plan.villagers.length) && !plan.expanding) {
+      placeOrSave(plan, farm, 1);
+    }
+  }
+
   // Edificios que entrenan tropa, con la economía en marcha y de uno en uno: el
   // primero (el cuartel) hasta `barracks`; los demás (campo de tiro, establo), uno
   // de cada desde su edad. Por rondas: el cuartel, luego uno de cada, luego más cuarteles.
+  // Si no le llega, ahorra para él (como para las edades), con lo que le quede después
+  // de las casas y las granjas: si no, la madera se le va en tropa y no lo levanta nunca.
+  const saved = plan.reserve;
   const trainers = buildable.filter((k) => armyTrainer(rules, k, player.race));
   if (plan.villagers.length >= 8 && !trainers.some(pending)) {
     const next = trainers
@@ -428,19 +456,25 @@ function build(plan: Plan): void {
       }))
       .filter((t) => t.built < t.max && reachedAge(world, rules, player.id, kinds[t.kind]?.age))
       .sort((a, b) => a.built - b.built)[0];
-    if (next) placeAndBuild(plan, next.kind, 2);
+    if (next) placeOrSave(plan, next.kind, 2);
   }
 
-  // Granjas: cuando no queda comida que recoger cerca, una por cada aldeano que quiere en la comida.
-  // Si ahorra para otro centro urbano, esperan: si no, se llevarían su madera.
-  const farm = buildable.find((k) => kinds[k]?.farm);
-  const farmResource = farm ? kinds[farm]?.farm?.resource : undefined;
-  if (farm && farmResource && !pending(farm) && !foodNearby(plan)) {
-    const farms = plan.buildings.filter((b) => b.kind === farm).length;
-    const share = wantedShares(plan).find(([r]) => r === farmResource)?.[1] ?? 0;
-    if (farms < Math.round(share * plan.villagers.length) && !plan.expanding) {
-      placeOrSave(plan, farm, 1);
-    }
+  // Los que solo investigan (la herrería), uno de cada desde su edad, si investiga
+  // tecnologías: cuando ya tiene los aldeanos con los que investiga y donde entrenar.
+  // Si ya ahorra para uno de los de antes, espera.
+  if (
+    settings.techs &&
+    plan.reserve === saved &&
+    plan.villagers.length >= settings.ageVillagers &&
+    trainers.some((k) => plan.buildings.some((b) => b.kind === k))
+  ) {
+    const lab = buildable.find(
+      (k) =>
+        researchOnly(rules, k) &&
+        reachedAge(world, rules, player.id, kinds[k]?.age) &&
+        !plan.buildings.some((b) => b.kind === k),
+    );
+    if (lab) placeOrSave(plan, lab, 2);
   }
 }
 

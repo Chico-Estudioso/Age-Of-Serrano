@@ -102,7 +102,7 @@
   {
     "id": "equipo-bronce",
     "name": "Equipo de bronce",
-    "building": "cuartel",
+    "building": "herreria",
     "age": "nueva-era",
     "cost": {
       "comida": 100,
@@ -169,7 +169,7 @@
   {
     "id": "equipo-plata",
     "name": "Equipo de plata",
-    "building": "cuartel",
+    "building": "herreria",
     "age": "etapa-serrana",
     "requires": ["equipo-bronce"],
     "cost": {
@@ -237,7 +237,7 @@
   {
     "id": "equipo-oro",
     "name": "Equipo de oro",
-    "building": "cuartel",
+    "building": "herreria",
     "age": "futuro-arcano",
     "requires": ["equipo-plata"],
     "cost": {
@@ -299,6 +299,154 @@
           "punta-asteroidal",
           "ocno"
         ]
+      }
+    ]
+  },
+  {
+    "id": "municion-bronce",
+    "name": "Munición de bronce",
+    "building": "herreria",
+    "age": "nueva-era",
+    "cost": {
+      "comida": 100,
+      "oro": 50
+    },
+    "researchTime": 40,
+    "effects": [
+      {
+        "type": "attack",
+        "multiply": 1.1,
+        "units": ["pistolero", "colmillar", "blodpum", "orbital"]
+      }
+    ]
+  },
+  {
+    "id": "municion-plata",
+    "name": "Munición de plata",
+    "building": "herreria",
+    "age": "etapa-serrana",
+    "requires": ["municion-bronce"],
+    "cost": {
+      "comida": 200,
+      "oro": 100
+    },
+    "researchTime": 50,
+    "effects": [
+      {
+        "type": "attack",
+        "multiply": 1.1,
+        "units": ["pistolero", "colmillar", "blodpum", "orbital"]
+      }
+    ]
+  },
+  {
+    "id": "municion-oro",
+    "name": "Munición de oro",
+    "building": "herreria",
+    "age": "futuro-arcano",
+    "requires": ["municion-plata"],
+    "cost": {
+      "comida": 300,
+      "oro": 200
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "attack",
+        "multiply": 1.1,
+        "units": ["pistolero", "colmillar", "blodpum", "orbital"]
+      }
+    ]
+  },
+  {
+    "id": "peto-cuero",
+    "name": "Peto de cuero",
+    "building": "herreria",
+    "age": "nueva-era",
+    "cost": {
+      "comida": 100
+    },
+    "researchTime": 40,
+    "effects": [
+      {
+        "type": "armor",
+        "add": 0.05,
+        "units": ["pistolero", "colmillar", "blodpum", "orbital"]
+      }
+    ]
+  },
+  {
+    "id": "peto-malla",
+    "name": "Peto de malla",
+    "building": "herreria",
+    "age": "etapa-serrana",
+    "requires": ["peto-cuero"],
+    "cost": {
+      "comida": 150,
+      "oro": 150
+    },
+    "researchTime": 50,
+    "effects": [
+      {
+        "type": "armor",
+        "add": 0.05,
+        "units": ["pistolero", "colmillar", "blodpum", "orbital"]
+      }
+    ]
+  },
+  {
+    "id": "peto-escamas",
+    "name": "Peto de escamas",
+    "building": "herreria",
+    "age": "futuro-arcano",
+    "requires": ["peto-malla"],
+    "cost": {
+      "comida": 250,
+      "oro": 250
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "armor",
+        "add": 0.05,
+        "units": ["pistolero", "colmillar", "blodpum", "orbital"]
+      }
+    ]
+  },
+  {
+    "id": "barda-cuero",
+    "name": "Barda de cuero",
+    "building": "herreria",
+    "age": "etapa-serrana",
+    "cost": {
+      "comida": 150,
+      "oro": 150
+    },
+    "researchTime": 50,
+    "effects": [
+      {
+        "type": "armor",
+        "add": 0.05,
+        "units": ["jinete", "jinete-de-caos", "portaplagas", "ocno"]
+      }
+    ]
+  },
+  {
+    "id": "barda-malla",
+    "name": "Barda de malla",
+    "building": "herreria",
+    "age": "futuro-arcano",
+    "requires": ["barda-cuero"],
+    "cost": {
+      "comida": 250,
+      "oro": 250
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "armor",
+        "add": 0.05,
+        "units": ["jinete", "jinete-de-caos", "portaplagas", "ocno"]
       }
     ]
   }
