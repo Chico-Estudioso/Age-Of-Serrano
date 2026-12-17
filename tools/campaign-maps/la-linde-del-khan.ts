@@ -74,6 +74,10 @@ for (const [x, y] of [
 }
 s.building(3, 'cuartel', 57, 39);
 s.building(3, 'cuartel', 35, 39);
+// Su establo y su campo de tiro, detrás del centro urbano (la IA entrena en ellos jinetes
+// y tropa a distancia): junto a los cuarteles se saldrían del campamento.
+s.buildingNear(3, 'establo', 46, 39);
+s.buildingNear(3, 'campo-de-tiro', 46, 39);
 s.building(3, 'granero', 50, 45);
 s.building(3, 'granja', 42, 46);
 s.building(3, 'granja', 46, 47);
@@ -89,6 +93,9 @@ for (const [x, y] of [
   s.building(1, 'casa', x, y);
 }
 s.building(1, 'cuartel', 50, 69);
+// Los jinetes y la tropa a distancia, en su establo y su campo de tiro, junto al cuartel.
+s.buildingNear(1, 'establo', 50, 69);
+s.buildingNear(1, 'campo-de-tiro', 50, 69);
 s.building(1, 'almacen', 40, 72);
 s.building(1, 'granja', 44, 71);
 

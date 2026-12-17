@@ -178,6 +178,8 @@ describe('IA: héroes y habilidades', () => {
         buildings: [
           { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
           { owner: 2, kind: 'cuartel', x: 12, y: 4 },
+          { owner: 2, kind: 'establo', x: 16, y: 4 },
+          { owner: 2, kind: 'campo-de-tiro', x: 20, y: 4 },
         ],
         fog: false,
       },
@@ -192,11 +194,66 @@ describe('IA: héroes y habilidades', () => {
   }
 
   it('en normal entrena lo que gana a las tropas enemigas que ve (la tabla de contadores)', () => {
-    expect(trainedAgainst('jinete')).toEqual(['lancero']);
-    expect(trainedAgainst('pistolero')).toEqual(['jinete']);
-    expect(trainedAgainst('lancero')).toEqual(['soldado']);
-    // Sin enemigos a la vista, del que menos tiene (el primero del cuartel).
-    expect(trainedAgainst(null)).toEqual(['soldado']);
+    // Cada edificio, lo suyo; primero pide el que tiene lo que gana al enemigo.
+    expect(trainedAgainst('jinete')).toEqual(['lancero', 'jinete', 'pistolero']);
+    expect(trainedAgainst('pistolero')).toEqual(['jinete', 'pistolero', 'soldado']);
+    expect(trainedAgainst('lancero')[0]).toBe('soldado');
+    // Sin enemigos a la vista, en el orden de los edificios (y el primero de cada uno).
+    expect(trainedAgainst(null)).toEqual(['soldado', 'jinete', 'pistolero']);
+  });
+
+  /** Los edificios que entrenan tropa que manda construir la IA (Sergones, con recursos). */
+  function trainersBuilt(
+    buildings: string[],
+    techs: string[] = ['nueva-era'],
+    difficulty: Difficulty = 'normal',
+  ): string[] {
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(40, 40),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+          {
+            id: 2,
+            name: 'IA',
+            team: 'rojo',
+            race: 'sergones',
+            ai: difficulty,
+            techs,
+            resources: { comida: 2000, madera: 2000, oro: 2000 },
+          },
+        ],
+        units: Array.from({ length: 8 }, (_, k) => ai('aldeano', 4.5 + k, 12.5)),
+        buildings: [
+          { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+          ...buildings.map((kind, k) => ({ owner: 2, kind, x: 4 + 4 * k, y: 20 })),
+        ],
+        fog: false,
+      },
+      rules,
+    );
+    const period = difficulty === 'dificil' ? 20 : difficulty === 'normal' ? 30 : 60;
+    world.tick = (period - (world.players[1]!.aiPhase! % period)) % period;
+    const trainers = ['cuartel', 'campo-de-tiro', 'establo'];
+    return aiCommands(world, rules).flatMap((c) =>
+      c.type === 'build' && trainers.includes(c.kind) ? [c.kind] : [],
+    );
+  }
+
+  it('levanta el cuartel y, desde la Nueva Era, un campo de tiro y un establo, de uno en uno', () => {
+    expect(trainersBuilt([], [])).toEqual(['cuartel']);
+    // En el Pasado Profundo aún no se pueden construir: nada más.
+    expect(trainersBuilt(['cuartel'], [])).toEqual([]);
+    expect(trainersBuilt(['cuartel'])).toEqual(['campo-de-tiro']);
+    expect(trainersBuilt(['cuartel', 'campo-de-tiro'])).toEqual(['establo']);
+    // Uno de cada: en normal, ya tiene todos.
+    expect(trainersBuilt(['cuartel', 'campo-de-tiro', 'establo'])).toEqual([]);
+    // En difícil, con uno de cada, más cuarteles (hasta tres).
+    const all = ['cuartel', 'campo-de-tiro', 'establo'];
+    expect(trainersBuilt(['cuartel'], ['nueva-era'], 'dificil')).toEqual(['campo-de-tiro']);
+    expect(trainersBuilt(all, ['nueva-era'], 'dificil')).toEqual(['cuartel']);
+    expect(trainersBuilt([...all, 'cuartel', 'cuartel'], ['nueva-era'], 'dificil')).toEqual([]);
   });
 
   it('usa las habilidades contra los enemigos de cerca, y no si no hay', () => {

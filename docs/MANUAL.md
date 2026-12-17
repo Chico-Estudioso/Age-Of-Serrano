@@ -44,7 +44,7 @@ Si prefieres mover la cámara con un dedo: menú de la partida → **Controles**
 
 - **Arriba a la izquierda:** oro, madera, comida, población (ocupada / máxima) y la edad.
 - **Arriba, debajo de los recursos:** los diálogos de las misiones (un toque pasa a la línea siguiente), los avisos y, al construir, las instrucciones.
-- **Abajo a la derecha, la botonera:** las órdenes de lo que tengas elegido (construir, entrenar, avanzar de edad, habilidades). Con teclado, cada botón tiene su letra (Q W E R, A S D F, Z X C V) y cada edificio va siempre en la misma (Q casa, W almacén, E granero, R granja, D muelle, V centro urbano), aunque elijas a la vez aldeanos y tropas. Los militares van en su página, que se abre con **Militares** (F): Q cuartel, A torre de vigilancia, Z muralla, X puerta, y V para volver. Sin nada elegido enseña qué hacer.
+- **Abajo a la derecha, la botonera:** las órdenes de lo que tengas elegido (construir, entrenar, avanzar de edad, habilidades). Con teclado, cada botón tiene su letra (Q W E R, A S D F, Z X C V) y cada edificio va siempre en la misma (Q casa, W almacén, E granero, R granja, D muelle, V centro urbano), aunque elijas a la vez aldeanos y tropas. Los militares van en su página, que se abre con **Militares** (F): Q cuartel, W campo de tiro, E establo, A torre de vigilancia, Z muralla, X puerta, y V para volver. Sin nada elegido enseña qué hacer.
 - **Abajo en el centro, el panel de selección:** qué es lo elegido y qué hace (por ejemplo, "Lanceros de los Sergones: pelea cuerpo a cuerpo; fuerte contra caballería; débil contra infantería y a distancia"), con su vida, ataque y armadura; un edificio dice qué recursos se dejan en él y qué entrena; con un grupo, un botón por tipo (tocarlo deja solo ese tipo); con un edificio, su cola (tocar una unidad de la cola la quita y devuelve lo que costó).
 - **Abajo a la izquierda:** el minimapa (tocarlo lleva la cámara allí; mantenerlo pulsado manda lo elegido) y, encima, los botones rápidos:
   - **1 a 4:** grupos. Mantener pulsado guarda lo elegido; tocar lo vuelve a elegir; dos toques llevan la cámara.
@@ -77,11 +77,13 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Granero | 100 | Dejar comida; mejora de las granjas |
 | Granja | 60 | Comida que no se acaba |
 | Muelle | 100 | En la orilla: barcos pesqueros y de guerra |
-| Cuartel | 150 | Tropas |
+| Cuartel | 150 | Infantería (el soldado y el lancero de cada raza) |
+| Campo de tiro | 175 | Tropa a distancia (Pistolero, Colmillar, BlodPum, Orbital). Desde la Nueva Era |
+| Establo | 175 | Caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO). Desde la Nueva Era |
 | Torre de vigilancia | 125 y 50 de oro | Dispara sola a las tropas enemigas que se acercan (alcanza 6 casillas, más que los arqueros) y ve lejos. Desde la Nueva Era. Las flechas casi no le hacen nada: se tira con tropas cuerpo a cuerpo |
 | Muralla y puerta | 4 y 12 cada tramo | Se ponen en fila, de un punto a otro (hasta 30 tramos); la puerta solo deja pasar a los tuyos |
 
-Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
+Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
 
 **Asentamientos abandonados:** son ruinas repartidas por el mapa (2, 4 o 6 según su tamaño, a la misma distancia de cada jugador). Solo en ellas se puede levantar otro centro urbano (tecla V), desde la Nueva Era. Al acercar el fantasma, se pega solo al asentamiento. Ningún otro edificio se puede poner encima. Si un centro urbano cae, también el del principio, el sitio vuelve a quedar libre para quien llegue antes. Un segundo centro urbano también entrena aldeanos, sirve para dejar recursos lejos de casa y te salva si cae el primero. La IA normal y la difícil también se expanden cuando llegan a su última edad.
 
@@ -122,7 +124,7 @@ Todas las razas tienen los mismos cinco papeles, y cada uno gana a otro. Al eleg
 
 En resumen: **los lanceros paran a la caballería, la caballería arrolla a los de a distancia, los de a distancia acribillan a la infantería y la infantería deshace a los lanceros**. Un ejército de un solo tipo pierde contra el que le gana; mezclar es lo que funciona. La IA normal y la difícil entrenan lo que gana a las tropas tuyas que ven.
 
-Las tropas se entrenan en el **cuartel**; los barcos, en el **muelle**. La tropa a distancia, la caballería y el barco de guerra piden la Nueva Era.
+La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo de tiro**, la caballería en el **establo** y los barcos en el **muelle**. El campo de tiro, el establo y el barco de guerra piden la Nueva Era.
 
 - **Atacar y mover** (A): van hasta un punto peleando con lo que encuentren.
 - **Parar** (S): dejan lo que estén haciendo.

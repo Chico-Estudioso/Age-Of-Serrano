@@ -234,6 +234,20 @@ function isMilitary(rules: Rules, kind: string): boolean {
   return Boolean(t?.attack && !t.gatherer);
 }
 
+/**
+ * ¿Entrena tropa de tierra de esa raza (el cuartel, el campo de tiro, el establo)?
+ * El muelle entrena barcos de guerra y el centro urbano, héroes: no valen.
+ */
+function armyTrainer(rules: Rules, building: string, race: string): boolean {
+  return (rules.buildings?.[building]?.trains ?? []).some(
+    (u) =>
+      isMilitary(rules, u) &&
+      !rules.units[u]?.hero &&
+      rules.units[u]?.domain === 'land' &&
+      raceTrains(rules, race, u),
+  );
+}
+
 function isIdle(unit: Unit): boolean {
   return unit.task === null && unit.target === null;
 }
@@ -401,21 +415,20 @@ function build(plan: Plan): void {
     placeOrSave(plan, house, 1);
   }
 
-  // Cuarteles: con la economía en marcha.
-  if (plan.villagers.length >= 8) {
-    // Un cuartel entrena militares de tierra (el muelle entrena barcos de guerra: no vale).
-    const barracks = buildable.find((k) =>
-      (kinds[k]?.trains ?? []).some(
-        (u) =>
-          isMilitary(rules, u) &&
-          rules.units[u]?.domain === 'land' &&
-          raceTrains(rules, player.race, u),
-      ),
-    );
-    const count = barracks ? plan.buildings.filter((b) => b.kind === barracks).length : 0;
-    if (barracks && count < settings.barracks && !pending(barracks)) {
-      placeAndBuild(plan, barracks, 2);
-    }
+  // Edificios que entrenan tropa, con la economía en marcha y de uno en uno: el
+  // primero (el cuartel) hasta `barracks`; los demás (campo de tiro, establo), uno
+  // de cada desde su edad. Por rondas: el cuartel, luego uno de cada, luego más cuarteles.
+  const trainers = buildable.filter((k) => armyTrainer(rules, k, player.race));
+  if (plan.villagers.length >= 8 && !trainers.some(pending)) {
+    const next = trainers
+      .map((kind, k) => ({
+        kind,
+        built: plan.buildings.filter((b) => b.kind === kind).length,
+        max: k === 0 ? settings.barracks : 1,
+      }))
+      .filter((t) => t.built < t.max && reachedAge(world, rules, player.id, kinds[t.kind]?.age))
+      .sort((a, b) => a.built - b.built)[0];
+    if (next) placeAndBuild(plan, next.kind, 2);
   }
 
   // Granjas: cuando no queda comida que recoger cerca, una por cada aldeano que quiere en la comida.
@@ -699,9 +712,11 @@ function visibleEnemyArmy(plan: Plan): Unit[] {
 }
 
 /**
- * Militares en los cuarteles: el tipo del que menos tiene, si llega a la edad y
- * puede pagarlo. Con `counters`, cuenta como si tuviera menos de lo que gana al
- * ejército enemigo que ve (y más de lo que pierde contra él).
+ * Militares en los cuarteles, campos de tiro y establos: en cada uno, el tipo del
+ * que menos tiene, si llega a la edad y puede pagarlo. Con `counters`, cuenta como
+ * si tuviera menos de lo que gana al ejército enemigo que ve (y más de lo que pierde
+ * contra él). Pide primero el edificio cuyo tipo más le hace falta: si no llega a
+ * todos (el tope de militares), lo que gana al enemigo va antes.
  */
 function trainArmy(plan: Plan): void {
   const { world, rules, player, settings } = plan;
@@ -709,6 +724,7 @@ function trainArmy(plan: Plan): void {
   const enemies = settings.counters ? visibleEnemyArmy(plan) : [];
   let army = plan.units.filter((u) => isMilitary(rules, u.kind)).length;
   for (const b of plan.buildings) army += b.queue.filter((k) => isMilitary(rules, k)).length;
+  const choices: { building: Building; kind: string; want: number }[] = [];
   for (const b of plan.buildings) {
     if (!b.built || b === plan.center || b.queue.length >= Math.min(2, MAX_QUEUE)) continue;
     const options = trains(world, rules, b).filter(
@@ -723,8 +739,11 @@ function trainArmy(plan: Plan): void {
       plan.units.filter((u) => u.kind === k).length + b.queue.filter((q) => q === k).length;
     const want = (k: string) => count(k) - COUNTER_WEIGHT * counterValue(rules, k, enemies);
     const kind = [...options].sort((a, c) => want(a) - want(c))[0]!;
-    if (army >= settings.armyCap || trainProblem(world, rules, player.id, b, kind)) continue;
-    plan.out.push({ type: 'train', player: player.id, building: b.id, unit: kind });
+    choices.push({ building: b, kind, want: want(kind) });
+  }
+  for (const { building, kind } of choices.sort((a, b) => a.want - b.want)) {
+    if (army >= settings.armyCap || trainProblem(world, rules, player.id, building, kind)) continue;
+    plan.out.push({ type: 'train', player: player.id, building: building.id, unit: kind });
     army++;
   }
 }

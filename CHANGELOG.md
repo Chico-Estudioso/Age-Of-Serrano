@@ -252,3 +252,6 @@ Formato: Keep a Changelog. Versionado semántico.
 - CI más barato: los e2e van en su propio flujo (`e2e.yml`) y solo se lanzan si la PR toca el juego; el despliegue ya no repite lint, tipos ni tests, y no se lanza si lo fusionado solo cambia documentación.
 - Arreglado: en CI los e2e vuelven a ir en un solo proceso; con el repositorio público las máquinas tienen más núcleos, Playwright abría dos y fallaban tres pruebas con tiempos de partida.
 - Arreglado: las pruebas tienen 30 s de margen (antes 5); las de misiones enteras tardan hasta 4 s y en CI, con más hilos a la vez, alguna se pasaba.
+- Campo de tiro y establo (Nueva Era, 175 de madera cada uno, en la página Militares: W y E): la tropa a distancia (Pistolero, Colmillar, BlodPum, Orbital) se entrena en el campo de tiro y la caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO) en el establo; el cuartel se queda con la infantería. Cada uno con su modelo low poly.
+- La IA levanta, tras el cuartel, un campo de tiro y un establo al llegar a la Nueva Era, y entrena primero en el edificio cuya tropa más le hace falta (lo que gana al ejército enemigo que ve).
+- Las misiones con la base ya hecha en la Nueva Era o después (las del jugador y las de la IA con aldeanos) traen el campo de tiro y el establo junto al cuartel, para entrenar lo mismo que antes.

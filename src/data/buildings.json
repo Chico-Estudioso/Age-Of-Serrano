@@ -154,26 +154,64 @@
     "trains": [
       "soldado",
       "lancero",
-      "pistolero",
-      "jinete",
       "can",
       "colmillo-alto",
-      "colmillar",
-      "jinete-de-caos",
       "acolito-despertado",
       "sangriento",
-      "blodpum",
-      "portaplagas",
       "sixseven",
-      "punta-asteroidal",
-      "orbital",
-      "ocno"
+      "punta-asteroidal"
     ],
     "cost": {
       "madera": 150
     },
     "buildTime": 40,
     "sprite": "cuartel",
+    "hp": 1200,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
+  },
+  {
+    "id": "campo-de-tiro",
+    "name": "Campo de tiro",
+    "key": "W",
+    "military": true,
+    "size": [3, 3],
+    "sight": 5,
+    "population": 0,
+    "dropSite": [],
+    "trains": ["pistolero", "colmillar", "blodpum", "orbital"],
+    "cost": {
+      "madera": 175
+    },
+    "buildTime": 45,
+    "age": "nueva-era",
+    "sprite": "campo-de-tiro",
+    "hp": 1200,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
+  },
+  {
+    "id": "establo",
+    "name": "Establo",
+    "key": "E",
+    "military": true,
+    "size": [3, 3],
+    "sight": 5,
+    "population": 0,
+    "dropSite": [],
+    "trains": ["jinete", "jinete-de-caos", "portaplagas", "ocno"],
+    "cost": {
+      "madera": 175
+    },
+    "buildTime": 45,
+    "age": "nueva-era",
+    "sprite": "establo",
     "hp": 1200,
     "armor": {
       "corte": 0.5,
@@ -189,13 +227,26 @@
     "size": [2, 2],
     "sight": 9,
     "sprite": "torre",
-    "cost": { "madera": 125, "oro": 50 },
+    "cost": {
+      "madera": 125,
+      "oro": 50
+    },
     "buildTime": 60,
     "age": "nueva-era",
     "hp": 750,
-    "armor": { "corte": 0.6, "perforacion": 0.85, "aplastamiento": 0.1 },
+    "armor": {
+      "corte": 0.6,
+      "perforacion": 0.85,
+      "aplastamiento": 0.1
+    },
     "classes": ["edificio"],
-    "attack": { "damage": { "perforacion": 8 }, "range": 6, "reload": 2 }
+    "attack": {
+      "damage": {
+        "perforacion": 8
+      },
+      "range": 6,
+      "reload": 2
+    }
   },
   {
     "id": "muralla",
@@ -262,7 +313,11 @@
     "size": [2, 2],
     "sight": 4,
     "hp": 700,
-    "armor": { "corte": 0.4, "perforacion": 0.8, "aplastamiento": 0.1 },
+    "armor": {
+      "corte": 0.4,
+      "perforacion": 0.8,
+      "aplastamiento": 0.1
+    },
     "sprite": "totem-del-culto",
     "classes": ["edificio"]
   },
@@ -272,7 +327,11 @@
     "size": [3, 3],
     "sight": 6,
     "hp": 1500,
-    "armor": { "corte": 0.5, "perforacion": 0.8, "aplastamiento": 0.2 },
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.8,
+      "aplastamiento": 0.2
+    },
     "sprite": "teletransportador",
     "classes": ["edificio"]
   },

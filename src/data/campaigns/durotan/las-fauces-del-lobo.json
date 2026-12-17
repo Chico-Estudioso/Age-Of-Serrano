@@ -819,7 +819,11 @@
     { "owner": 1, "kind": "granero", "x": 106, "y": 178 },
     { "owner": 1, "kind": "granja", "x": 90, "y": 176 },
     { "owner": 1, "kind": "granja", "x": 94, "y": 176 },
-    { "owner": 1, "kind": "granja", "x": 98, "y": 176 }
+    { "owner": 1, "kind": "granja", "x": 98, "y": 176 },
+    { "owner": 2, "kind": "establo", "x": 101, "y": 49 },
+    { "owner": 2, "kind": "campo-de-tiro", "x": 106, "y": 54 },
+    { "owner": 1, "kind": "establo", "x": 100, "y": 156 },
+    { "owner": 1, "kind": "campo-de-tiro", "x": 104, "y": 156 }
   ],
   "nodes": [
     { "kind": "arbol", "x": 68, "y": 118 },

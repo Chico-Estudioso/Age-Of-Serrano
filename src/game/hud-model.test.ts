@@ -236,12 +236,7 @@ describe('modelo del HUD', () => {
     placeBuilding(w, rules, { owner: 1, kind: 'cuartel', x: 0, y: 0 });
     const barracks = w.buildings.at(-1)!.id;
     const model = hudModel(w, CATALOG, rules, 1, [barracks], onlyStop);
-    expect(model.commands.slice(0, 4).map((c) => c?.name)).toEqual([
-      'Can',
-      'Colmillo Alto',
-      'Colmillar',
-      'Jinete de Caos',
-    ]);
+    expect(model.commands.slice(0, 2).map((c) => c?.name)).toEqual(['Can', 'Colmillo Alto']);
     // El equipo dice sus tropas, no las de las demás razas.
     expect(model.commands[4]?.help).toContain('(can, colmillo alto y jinete de caos)');
   });
@@ -404,7 +399,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
+      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Campo de tiro, Establo, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Carretilla y Equipo de bronce',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -583,7 +578,7 @@ describe('modelo del HUD', () => {
     expect(commands[7]).toMatchObject({
       key: 'F',
       name: 'Militares',
-      help: 'construir edificios militares: cuartel, torre de vigilancia, muralla y puerta de muralla',
+      help: 'construir edificios militares: cuartel, campo de tiro, establo, torre de vigilancia, muralla y puerta de muralla',
       enabled: true,
     });
     w.players[0]!.resources.madera = 50;
@@ -592,7 +587,7 @@ describe('modelo del HUD', () => {
     expect(poor[1]?.enabled).toBe(false);
   });
 
-  it('la página «Militares» de los aldeanos: cuartel, torre y murallas en su tecla, y volver', () => {
+  it('la página «Militares» de los aldeanos: cuartel, campo de tiro, establo, torre y murallas en su tecla, y volver', () => {
     const w = world();
     spawnUnit(w, rules, { owner: 1, kind: 'aldeano', x: 1.5, y: 3.5 });
     const page = (techs: string[] = []) => {
@@ -602,8 +597,8 @@ describe('modelo del HUD', () => {
     const commands = page();
     expect(commands.map((c) => c?.id ?? '·')).toEqual([
       'construir:cuartel',
-      '·',
-      '·',
+      'construir:campo-de-tiro',
+      'construir:establo',
       '·',
       'construir:torre',
       '·',
@@ -614,10 +609,15 @@ describe('modelo del HUD', () => {
       '·',
       'volver',
     ]);
-    // La torre pide la Nueva Era.
+    // El campo de tiro, el establo y la torre piden la Nueva Era.
+    expect(commands[1]).toMatchObject({ key: 'W', name: 'Campo de tiro', detail: '175 madera' });
+    expect(commands[2]).toMatchObject({ key: 'E', name: 'Establo', detail: '175 madera' });
     expect(commands[4]).toMatchObject({ key: 'A', name: 'Torre de vigilancia', enabled: false });
-    expect(commands[4]?.help).toContain('disponible desde la edad Nueva Era');
-    expect(page(['nueva-era'])[4]?.enabled).toBe(true);
+    for (const k of [1, 2, 4]) {
+      expect(commands[k]?.enabled).toBe(false);
+      expect(commands[k]?.help).toContain('disponible desde la edad Nueva Era');
+      expect(page(['nueva-era'])[k]?.enabled).toBe(true);
+    }
     // Los Sergones, desde la Etapa Serrana (Constructores), pagan la mitad por las murallas.
     expect(commands[8]).toMatchObject({ id: 'construir:muralla', detail: '4 madera' });
     expect(page(['nueva-era', 'etapa-serrana'])[8]).toMatchObject({ detail: '2 madera' });

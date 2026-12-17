@@ -83,7 +83,7 @@ test.describe('HUD', () => {
     await expect(panel.getByText('Edificio', { exact: true })).toBeVisible();
     await expect(panel.getByText('Entrena')).toBeVisible();
 
-    // La guía, desde el menú de pausa: el cuartel y el lancero con sus fichas.
+    // La guía, desde el menú de pausa: el cuartel, el establo y el lancero con sus fichas.
     await press(page.getByRole('button', { name: 'Menú' }));
     await press(
       page.getByRole('dialog', { name: 'Partida en pausa' }).getByRole('button', { name: 'Guía' }),
@@ -93,7 +93,11 @@ test.describe('HUD', () => {
     await press(guide.getByRole('button', { name: 'Cuartel', exact: true }));
     const sheet = guide.getByRole('region', { name: 'Ficha' });
     await expect(sheet.getByRole('heading', { name: 'Cuartel' })).toBeVisible();
-    await expect(sheet).toContainText('Soldado, Lancero, Pistolero y Jinete');
+    await expect(sheet).toContainText('Soldado y Lancero');
+    // El jinete, en el establo.
+    await press(guide.getByRole('button', { name: 'Establo', exact: true }));
+    await expect(sheet.getByRole('heading', { name: 'Establo' })).toBeVisible();
+    await expect(sheet).toContainText('Jinete');
     await press(guide.getByRole('tab', { name: 'Tropas' }));
     await press(guide.getByRole('button', { name: 'Lancero', exact: true }));
     await expect(sheet).toContainText('Fuerte contra');

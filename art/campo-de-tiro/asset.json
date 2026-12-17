@@ -1,0 +1,17 @@
+{
+  "id": "campo-de-tiro",
+  "name": "Campo de tiro",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/campo-de-tiro.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "archery_range"
+  },
+  "cell": [288, 280],
+  "anchor": [0.5, 0.71],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

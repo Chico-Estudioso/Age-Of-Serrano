@@ -1330,6 +1330,182 @@ def watch_tower(root):
     return _still
 
 
+def _standing_horse(root, name, location, coat, mane, hoof, blaze):
+    """Un caballo quieto, como el del jinete pero sin silla, mirando al frente: cuerpo, patas, cuello, cabeza y cola."""
+    horse = empty(name, location, root)
+    body = ico(f"{name}_cuerpo", 1.0, (0, 0.02, 0.6), coat, horse)
+    body.scale = (0.15, 0.36, 0.17)
+    for leg, y in (("delantera", -0.22), ("trasera", 0.26)):
+        for side, x in (("der", -0.08), ("izq", 0.08)):
+            cylinder(f"{name}_pata_{leg}_{side}", 0.035, 0.46, (x, y, 0.27), coat, horse, segments=5, radius_top=0.045)
+            box(f"{name}_casco_{leg}_{side}", (0.06, 0.07, 0.05), (x, y - 0.005, 0.04), hoof, horse)
+    neck = cylinder(f"{name}_cuello", 0.075, 0.34, (0, -0.33, 0.82), coat, horse, segments=6, radius_top=0.06)
+    neck.rotation_euler = (math.radians(-25), 0, 0)
+    box(f"{name}_crin", (0.035, 0.1, 0.32), (0, -0.3, 0.84), mane, horse).rotation_euler = (math.radians(-25), 0, 0)
+    skull = ico(f"{name}_cabeza", 1.0, (0, -0.48, 0.95), coat, horse)
+    skull.scale = (0.07, 0.15, 0.075)
+    box(f"{name}_lucero", (0.03, 0.12, 0.02), (0, -0.52, 1.01), blaze, horse)
+    for side, x in (("der", -0.04), ("izq", 0.04)):
+        cylinder(f"{name}_oreja_{side}", 0.02, 0.07, (x, -0.4, 1.04), coat, horse, segments=4, radius_top=0.004)
+    tail = box(f"{name}_cola", (0.04, 0.05, 0.3), (0, 0.42, 0.55), mane, horse)
+    tail.rotation_euler = (math.radians(25), 0, 0)
+    return horse
+
+
+def stable(root):
+    """Establo de 3 x 3: una cuadra larga de madera al fondo, con tejado de una sola agua, tres boxes y un caballo asomado, un corral con valla delante con otro caballo, un abrevadero, balas de heno y la bandera del equipo."""
+    stone = material("piedra", srgb("#737a8c"))
+    earth = material("tierra_corral", srgb("#8a6a45"))
+    dark = material("hueco", srgb("#2e2418"))
+    wall = material("pared", srgb("#d4a86a"))
+    beam = material("vigas", srgb("#5c3a22"))
+    plank = material("tablas", srgb("#b07d4a"))
+    roof = material("tejado", srgb("#9b2c2c"))
+    roof_dark = material("tejado_oscuro", srgb("#5a1a1e"))
+    hay = material("heno", srgb("#e0c060"))
+    water = material("agua", srgb("#3f7fbf"))
+    coat = material("pelaje_caballo", srgb("#5c3a22"))
+    coat_light = material("pelaje_claro", srgb("#c9a074"))
+    mane = material("crin", srgb("#3b2416"))
+    hoof = material("cascos", srgb("#2e3442"))
+    blaze = material("lucero", srgb("#f2efe6"))
+    flag = material("bandera_equipo", (1, 1, 1), team=True)
+
+    # El corral de tierra, que cabe en sus 3 x 3 casillas con margen.
+    box("suelo_corral", (2.7, 2.7, 0.05), (0, 0, 0.025), earth, root)
+    # La cuadra al fondo (en pantalla, arriba): zócalo de piedra, pared trasera y laterales,
+    # el interior oscuro y tres boxes con su puerta baja; el del centro, abierto, con un caballo.
+    box("zocalo", (2.5, 1.0, 0.14), (0, 0.75, 0.1), stone, root)
+    box("interior", (2.3, 0.8, 0.7), (0, 0.8, 0.5), dark, root)
+    box("pared_fondo", (2.4, 0.1, 0.9), (0, 1.2, 0.6), wall, root)
+    for k, x in enumerate((-1.18, 1.18)):
+        box(f"pared_lado_{k}", (0.1, 0.9, 0.8), (x, 0.78, 0.55), wall, root)
+    for k, x in enumerate((-1.18, -0.4, 0.4, 1.18)):
+        box(f"poste_{k}", (0.1, 0.1, 0.78), (x, 0.33, 0.55), beam, root)
+    for k, x in enumerate((-0.4, 0.4)):
+        box(f"separacion_{k}", (0.06, 0.8, 0.5), (x, 0.75, 0.42), plank, root)
+    for k, x in enumerate((-0.79, 0.79)):
+        box(f"media_puerta_{k}", (0.7, 0.05, 0.34), (x, 0.32, 0.34), plank, root)
+        box(f"cruz_puerta_{k}", (0.7, 0.06, 0.05), (x, 0.3, 0.34), beam, root)
+    box("viga_frente", (2.46, 0.12, 0.1), (0, 0.33, 0.96), beam, root)
+    # Tejado de una sola agua: alto en la pared del fondo y bajo delante.
+    poly(
+        "tejado",
+        [(-1.32, 0.12, 0.98), (1.32, 0.12, 0.98), (1.32, 1.32, 1.38), (-1.32, 1.32, 1.38)],
+        [[0, 1, 2, 3]],
+        roof,
+        root,
+    )
+    box("alero", (2.66, 0.06, 0.08), (0, 0.12, 0.96), roof_dark, root)
+    for k, x in enumerate((-1.32, 1.32)):
+        poly(f"hastial_{k}", [(x, 0.12, 0.98), (x, 1.32, 1.38), (x, 1.32, 0.98)], [[0, 1, 2]], roof_dark, root)
+    # El caballo del box del centro asoma la cabeza por encima de la puerta.
+    neck = cylinder("cuello_box", 0.075, 0.3, (0, 0.42, 0.62), coat_light, root, segments=6, radius_top=0.06)
+    neck.rotation_euler = (math.radians(-30), 0, 0)
+    head = ico("cabeza_box", 1.0, (0, 0.24, 0.72), coat_light, root)
+    head.scale = (0.07, 0.15, 0.075)
+    box("lucero_box", (0.03, 0.12, 0.02), (0, 0.2, 0.78), blaze, root)
+    box("crin_box", (0.035, 0.1, 0.28), (0, 0.46, 0.66), mane, root).rotation_euler = (math.radians(-30), 0, 0)
+    # El corral delante: valla de dos travesaños con la entrada en el centro.
+    for k, x in enumerate((-1.25, -0.8, -0.35, 0.35, 0.8, 1.25)):
+        cylinder(f"poste_valla_{k}", 0.035, 0.34, (x, -1.25, 0.2), beam, root, segments=5)
+    for side, x0, x1 in (("izq", -1.25, -0.35), ("der", 0.35, 1.25)):
+        for k, z in enumerate((0.2, 0.32)):
+            box(f"travesano_{side}_{k}", (x1 - x0, 0.04, 0.04), ((x0 + x1) / 2, -1.25, z), plank, root)
+    for side, x in (("izq", -1.25), ("der", 1.25)):
+        for k, y in enumerate((-0.8, -0.35, 0.1)):
+            cylinder(f"poste_lado_{side}_{k}", 0.035, 0.34, (x, y, 0.2), beam, root, segments=5)
+        for k, z in enumerate((0.2, 0.32)):
+            box(f"travesano_lado_{side}_{k}", (0.04, 1.35, 0.04), (x, -0.57, z), plank, root)
+    # Un caballo suelto en el corral y el abrevadero.
+    _standing_horse(root, "caballo", (-0.4, -0.45, 0.05), coat, mane, hoof, blaze)
+    box("abrevadero", (0.62, 0.24, 0.18), (0.72, -0.35, 0.14), beam, root)
+    box("agua_abrevadero", (0.54, 0.16, 0.02), (0.72, -0.35, 0.23), water, root)
+    # Balas de heno junto a la cuadra, una encima de otra.
+    for k, (x, y, z) in enumerate(((0.65, 0.05, 0.14), (0.98, 0.05, 0.14), (0.82, 0.07, 0.33))):
+        box(f"heno_{k}", (0.3, 0.22, 0.19), (x, y, z), hay, root)
+    box("heno_suelto", (0.3, 0.25, 0.05), (-0.85, 0.05, 0.07), hay, root)
+    # La bandera del equipo, en la esquina de la cuadra.
+    cylinder("mastil_bandera", 0.03, 1.4, (1.22, 1.22, 1.1), beam, root, segments=5)
+    box("bandera", (0.03, 0.42, 0.26), (1.22, 1.0, 1.66), flag, root)
+    return _still
+
+
+def archery_range(root):
+    """Campo de tiro de 3 x 3: tres dianas de paja con sus anillos delante de un terraplén al fondo, flechas clavadas, la línea de tiro de tablas delante, un cobertizo con arcos colgados y aljabas, y la bandera del equipo."""
+    grass = material("hierba_campo", srgb("#6f8f3f"))
+    earth = material("tierra", srgb("#8a6a45"))
+    earth_dark = material("tierra_oscura", srgb("#5c4630"))
+    beam = material("vigas", srgb("#5c3a22"))
+    plank = material("tablas", srgb("#b07d4a"))
+    roof = material("tejado", srgb("#9b2c2c"))
+    roof_dark = material("tejado_oscuro", srgb("#5a1a1e"))
+    straw = material("paja", srgb("#d4a86a"))
+    white = material("diana_blanca", srgb("#f2efe6"))
+    red = material("diana_roja", srgb("#c0392b"))
+    gold = material("diana_oro", srgb("#e0b030"))
+    fletch = material("plumas", srgb("#f2efe6"))
+    leather = material("cuero", srgb("#8a5a35"))
+    flag = material("bandera_equipo", (1, 1, 1), team=True)
+
+    # El campo de hierba con un camino de tierra hasta las dianas.
+    box("suelo_campo", (2.7, 2.7, 0.05), (0, 0, 0.025), grass, root)
+    box("camino", (2.2, 1.5, 0.02), (0.1, 0.1, 0.055), earth, root)
+    # El terraplén del fondo, que para las flechas que no aciertan.
+    poly(
+        "terraplen",
+        [(-1.3, 0.95, 0.05), (1.3, 0.95, 0.05), (1.3, 1.3, 0.55), (-1.3, 1.3, 0.55), (-1.3, 1.32, 0.05), (1.3, 1.32, 0.05)],
+        [[0, 1, 2, 3], [3, 2, 5, 4], [0, 3, 4], [1, 5, 2]],
+        earth_dark,
+        root,
+    )
+    # Tres dianas de paja sobre su caballete, mirando a la línea de tiro (y a la cámara).
+    for k, x in enumerate((-0.75, 0.1, 0.95)):
+        for j, dx in enumerate((-0.14, 0.14)):
+            leg = cylinder(f"pata_diana_{k}_{j}", 0.025, 0.6, (x + dx, 0.88, 0.3), beam, root, segments=4)
+            leg.rotation_euler = (math.radians(-12), 0, 0)
+        cylinder(f"diana_{k}", 0.27, 0.12, (x, 0.82, 0.56), straw, root, segments=10, axis="Y")
+        for ring, (radius, mat) in enumerate(((0.22, white), (0.16, red), (0.1, white), (0.05, gold))):
+            cylinder(f"anillo_{k}_{ring}", radius, 0.01, (x, 0.755 - ring * 0.004, 0.56), mat, root, segments=10, axis="Y")
+    # Flechas clavadas en las dianas y en el terraplén.
+    for k, (x, y, z) in enumerate(((-0.7, 0.72, 0.6), (0.16, 0.72, 0.5), (0.06, 0.72, 0.58), (1.0, 0.72, 0.62), (-0.3, 1.0, 0.25), (0.55, 1.0, 0.3))):
+        shaft = cylinder(f"flecha_{k}", 0.008, 0.26, (x, y - 0.12, z), beam, root, segments=3, axis="Y")
+        shaft.rotation_euler = (math.radians(8), 0, 0)
+        box(f"pluma_{k}", (0.03, 0.05, 0.03), (x, y - 0.25, z + 0.015), fletch, root)
+    # La línea de tiro, delante: unas tablas en el suelo y los postes de la cuerda.
+    box("linea_tiro", (2.0, 0.08, 0.03), (0.1, -0.55, 0.07), plank, root)
+    for k, x in enumerate((-0.9, 1.1)):
+        cylinder(f"poste_linea_{k}", 0.03, 0.36, (x, -0.55, 0.22), beam, root, segments=5)
+    box("cuerda_linea", (2.0, 0.015, 0.015), (0.1, -0.55, 0.38), straw, root)
+    # El cobertizo de la izquierda: cuatro postes y un tejadillo, con arcos colgados y aljabas.
+    for k, (x, y) in enumerate(((-1.25, -1.2), (-0.65, -1.2), (-1.25, -0.75), (-0.65, -0.75))):
+        box(f"poste_cobertizo_{k}", (0.08, 0.08, 0.7), (x, y, 0.4), beam, root)
+    poly(
+        "tejadillo",
+        [(-1.33, -1.3, 0.72), (-0.57, -1.3, 0.72), (-0.57, -0.65, 0.86), (-1.33, -0.65, 0.86)],
+        [[0, 1, 2, 3]],
+        roof,
+        root,
+    )
+    box("alero_cobertizo", (0.8, 0.05, 0.06), (-0.95, -1.3, 0.7), roof_dark, root)
+    box("armero", (0.6, 0.05, 0.06), (-0.95, -0.76, 0.5), beam, root)
+    for k, x in enumerate((-1.12, -0.95, -0.78)):
+        bow = cylinder(f"arco_{k}", 0.012, 0.42, (x, -0.79, 0.36), beam, root, segments=3)
+        bow.rotation_euler = (0, math.radians(8 * (k - 1)), 0)
+        box(f"cuerda_arco_{k}", (0.006, 0.006, 0.38), (x + 0.04, -0.79, 0.36), straw, root)
+    for k, x in enumerate((-1.1, -0.82)):
+        cylinder(f"aljaba_{k}", 0.06, 0.24, (x, -1.0, 0.17), leather, root, segments=6)
+        for j, dx in enumerate((-0.02, 0.02)):
+            box(f"plumas_aljaba_{k}_{j}", (0.02, 0.02, 0.06), (x + dx, -1.0, 0.32), fletch, root)
+    # Un tonel con más flechas junto a la línea y la bandera del equipo, en la esquina.
+    cylinder("tonel", 0.12, 0.26, (0.9, -0.95, 0.18), plank, root, segments=8)
+    for j, dx in enumerate((-0.04, 0.0, 0.04)):
+        cylinder(f"flecha_tonel_{j}", 0.008, 0.2, (0.9 + dx, -0.95, 0.38), beam, root, segments=3)
+    cylinder("mastil_bandera", 0.03, 1.4, (1.2, 1.15, 0.75), beam, root, segments=5)
+    box("bandera", (0.03, 0.42, 0.26), (1.2, 0.93, 1.32), flag, root)
+    return _still
+
+
 def settlement(root):
     """Asentamiento abandonado de 3 x 3: losas de piedra rotas, restos de muros, una columna caída y escombros, sin color de equipo."""
     stone = material("piedra_vieja", srgb("#8a8478"))
@@ -1403,6 +1579,8 @@ MODELS = {
     "teleporter": teleporter,
     "observatory": observatory,
     "watch_tower": watch_tower,
+    "stable": stable,
+    "archery_range": archery_range,
     "fishing_boat": fishing_boat,
     "war_galley": war_galley,
     "dock": dock,

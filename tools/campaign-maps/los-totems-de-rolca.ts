@@ -102,6 +102,9 @@ s.building(1, 'casa', CX - 8, CY - 5);
 s.building(1, 'casa', CX - 8, CY + 2);
 s.building(1, 'casa', CX + 6, CY - 5);
 s.building(1, 'cuartel', CX + 5, CY + 1);
+// Los jinetes y la tropa a distancia, en su establo y su campo de tiro, junto al cuartel.
+s.buildingNear(1, 'establo', CX + 5, CY + 1);
+s.buildingNear(1, 'campo-de-tiro', CX + 5, CY + 1);
 s.building(1, 'almacen', CX - 5, CY + 7);
 s.building(1, 'granja', CX - 1, CY + 6);
 s.building(1, 'granja', CX + 2, CY + 6);

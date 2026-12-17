@@ -413,6 +413,11 @@ const triggers = [
   },
 ];
 
+// Los jinetes y la tropa a distancia, en su establo y su campo de tiro junto al cuartel.
+// Al final, cuando ya está todo colocado, para que no choquen con nada.
+s.buildingNear(1, 'establo', 25, 107);
+s.buildingNear(1, 'campo-de-tiro', 25, 107);
+
 writeMap(
   'src/data/campaigns/durotan/los-escudos.json',
   s.map({
