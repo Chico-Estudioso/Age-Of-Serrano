@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña, los escudos, los teletransportadores y la colonia', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña, los escudos, los teletransportadores, la colonia y el observatorio', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -44,6 +44,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'los-escudos'],
       ['mision', 'los-teletransportadores'],
       ['mision', 'la-colonia'],
+      ['mision', 'el-observatorio'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -3505,6 +3506,194 @@ describe('campaña de Durotan', () => {
       removeDestroyed(world, rules);
       run(world, 2);
       expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('se pierde si cae Gominolo o Trofollo; no hay límite de tiempo', () => {
+      for (const kind of ['gominolo', 'trofollo']) {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 1);
+        unit(world, 1, kind)!.damage = 1e9;
+        removeDestroyed(world, rules);
+        run(world, 1);
+        expect(missionResult(world, rules), kind).toMatchObject({
+          outcome: 'derrota',
+          end: 'lose',
+        });
+      }
+      const late = createWorld(mapToWorldOptions(map, 1), rules);
+      late.tick = 90 * 60 * SIM_TICKS_PER_SECOND;
+      expect(missionResult(late, rules)).toBeNull();
+    });
+  });
+  describe('El observatorio (M20, acto 2, misión 20)', () => {
+    const map = parseMap(durotan.maps['el-observatorio']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const unit = (world: World, owner: number, kind: string) =>
+      world.units.find((u) => u.owner === owner && u.kind === kind);
+    const fresh = (world: World, owner: number, since: number) =>
+      world.units.filter((u) => u.owner === owner && u.id >= since);
+    const send = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(unit(world, 1, kind)!, { x, y, target: null, path: [], task: null });
+    const STEPS = ['pie', 'primera', 'segunda', 'tercera', 'cuarta', 'cima'];
+    const observatory = (world: World) => world.buildings.find((b) => b.kind === 'observatorio')!;
+
+    it('96 x 128: Gominolo, Trofollo y su ejército al pie, sin base; el observatorio sevix en la cima', () => {
+      expect([map.width, map.height]).toEqual([96, 128]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai])).toEqual([
+        ['sergones', 1, null],
+        ['sevix', 2, null],
+      ]);
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      expect(world.buildings.filter((b) => b.owner === 1)).toHaveLength(0);
+      const mine = world.units.filter((u) => u.owner === 1);
+      for (const kind of ['gominolo', 'trofollo', 'soldado', 'lancero', 'arquero', 'jinete'])
+        expect(mine.map((u) => u.kind)).toContain(kind);
+      for (const u of mine) expect(inRegion(region('pie'), u.x, u.y), u.kind).toBe(true);
+      expect(mine.some((u) => u.kind === 'aldeano')).toBe(false);
+      // El observatorio, de los Sevix, junto a la explanada de arriba.
+      const obs = observatory(world);
+      expect(obs.owner).toBe(2);
+      expect(inRegion(region('arriba'), obs.x + 1.5, obs.y + 1.5)).toBe(true);
+      // Hay guardia en cada terraza y en la cima.
+      for (const id of STEPS.slice(1)) {
+        const guard = world.units.filter((u) => u.owner === 2 && inRegion(region(id), u.x, u.y));
+        expect(guard.length, id).toBeGreaterThanOrEqual(7);
+      }
+      expect(map.objectives.map((o) => [o.id, o.type])).toEqual([['arriba', 'variable']]);
+      expect(map.defeat).toEqual([
+        { type: 'lose', kind: 'gominolo' },
+        { type: 'lose', kind: 'trofollo' },
+      ]);
+    });
+
+    it('un solo camino: de cada terraza se sube a la siguiente por su rampa, cada vez más alta', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land', 1);
+      const zone = (x: number, y: number) =>
+        [0, 1, -1, 2, -2].map((d) => zoneAt(grid, x, y + d)).find((z) => z > 0);
+      const foot = zone(46.5, 116.5);
+      expect(foot).toBeGreaterThan(0);
+      for (const id of STEPS) expect(zone(centre(id).x, centre(id).y + 1), id).toBe(foot);
+      // Las terrazas van subiendo (la altura media de su suelo).
+      const ground = (id: string) => {
+        const r = region(id);
+        let sum = 0;
+        let n = 0;
+        for (let y = r.y; y < r.y + r.height; y++)
+          for (let x = r.x; x < r.x + r.width; x++) {
+            if (map.terrain[y]![x] === 'r') continue;
+            sum += Number(map.heights[y]![x]);
+            n++;
+          }
+        return sum / n;
+      };
+      const levels = STEPS.map(ground);
+      for (let k = 1; k < levels.length; k++)
+        expect(levels[k]!, STEPS[k]).toBeGreaterThan(levels[k - 1]!);
+      // Entre dos terrazas, roca salvo en la rampa: cada risco tiene un solo paso.
+      for (const [y, gap] of [
+        [93, [76, 81]],
+        [75, [14, 19]],
+        [57, [72, 77]],
+        [39, [22, 27]],
+        [21, [56, 61]],
+      ] as const) {
+        const open = [...map.terrain[y]!].flatMap((c, x) => (c === 'r' ? [] : [x]));
+        expect(Math.min(...open), `y ${y}`).toBe(gap[0]);
+        expect(Math.max(...open), `y ${y}`).toBe(gap[1]);
+      }
+    });
+
+    it('cuentan el plan al empezar y, cada minuto y medio, bajan Sevix de la cima a por ellos', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      expect(played(world)).toEqual(['montana']);
+      expect(said(world)).toEqual(['objetivos']);
+      run(world, 85);
+      const since = world.nextId;
+      run(world, 4);
+      expect(said(world)).toContain('bajan');
+      const wave = fresh(world, 2, since);
+      expect(wave.length).toBe(4);
+      for (const u of wave) expect(inRegion(region('cima'), u.x, u.y), u.kind).toBe(true);
+      // Bajan por el camino.
+      run(world, 40);
+      for (const u of wave) expect(inRegion(region('cima'), u.x, u.y), u.kind).toBe(false);
+      // A los tres minutos, otra vez y con más.
+      const again = world.nextId;
+      run(world, 180 - 129 + 2);
+      expect(fresh(world, 2, again).filter((u) => u.kind === 'ocno').length).toBeGreaterThanOrEqual(
+        1,
+      );
+      expect(fresh(world, 2, again).length).toBe(6);
+    });
+
+    it('a mitad de camino hablan, y al llegar a la cuarta terraza dejan de bajar y se encierran arriba', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      send(world, 'jinete', { x: 40.5, y: 52.5 });
+      run(world, 2);
+      expect(said(world)).toContain('mitad');
+      const since = world.nextId;
+      send(world, 'jinete', { x: 40.5, y: 35.5 });
+      run(world, 2);
+      expect(said(world)).toContain('cuarta');
+      const last = fresh(world, 2, since);
+      expect(last.length).toBe(5);
+      for (const u of last) expect(inRegion(region('arriba'), u.x, u.y), u.kind).toBe(true);
+      // Ya no bajan más.
+      const after = world.nextId;
+      run(world, 200);
+      expect(fresh(world, 2, after)).toHaveLength(0);
+    });
+
+    it('con uno solo de los hermanos arriba no basta; con los dos, toman el observatorio y se gana', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      // Sin Sevix cerca (para que no los maten en el test).
+      world.units = world.units.filter((u) => u.owner !== 2);
+      const top = centre('arriba');
+      send(world, 'gominolo', { x: top.x, y: top.y + 3 });
+      run(world, 3);
+      expect(missionResult(world, rules)).toBeNull();
+      expect(observatory(world).owner).toBe(2);
+      send(world, 'trofollo', { x: top.x + 1, y: top.y + 3 });
+      run(world, 3);
+      expect(world.script!.variables.arriba).toBe(1);
+      expect(observatory(world).owner).toBe(1);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria' });
+      expect(played(world)).toEqual(['montana', 'senal']);
+    });
+
+    it('al final se ve la península, los Sevix se van con los Querberos, Durotan parte y anuncia el acto 3', () => {
+      const scene = map.cinematics.find((c) => c.id === 'senal')!;
+      const text = scene.events.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
+      for (const word of [
+        'península',
+        'Querberos',
+        'señal',
+        'Durotan',
+        'ejército',
+        'Próximamente: Acto 3',
+      ])
+        expect(text).toContain(word);
+      const lines = scene.events.filter((e) => e.type === 'line');
+      expect(lines.at(-1)).toMatchObject({ character: 'narrador', text: 'Próximamente: Acto 3.' });
+      expect(lines.some((e) => e.type === 'line' && e.character === 'durotan')).toBe(true);
+      expect(scene.events.some((e) => e.type === 'camera' && e.zoom === 0.5)).toBe(true);
+      for (const c of map.cinematics) {
+        const own = c.events.filter((e) => e.type === 'line');
+        for (let k = 1; k < own.length; k++) {
+          const prev = own[k - 1]!;
+          expect(own[k]!.at, c.id).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+        }
+      }
     });
 
     it('se pierde si cae Gominolo o Trofollo; no hay límite de tiempo', () => {

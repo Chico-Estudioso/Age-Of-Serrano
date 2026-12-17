@@ -45,7 +45,7 @@ Para todos los mapas:
 | M17 Tierra extraña | 16 y 17 | Campaña del juego (`durotan/tierra-extrana` y `durotan/los-escudos`) | Hecho | Dos mapas con el mismo Yacimiento |
 | M18 Los teletransportadores | 18 | Campaña del juego (`durotan/los-teletransportadores`) | Hecho | |
 | M19 La colonia | 19 | Campaña del juego (`durotan/la-colonia`) | Hecho | |
-| M20 El observatorio | 20 | | Sin empezar | |
+| M20 El observatorio | 20 | Campaña del juego (`durotan/el-observatorio`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -288,3 +288,9 @@ Los tamaños van en casillas (ancho × alto).
 **M20 El observatorio** (misión 20, subida a la cima). 96 × 128. Una montaña con terrazas.
 - Un camino de subida por terrazas hasta el observatorio, en la cima.
 - Los Sevix bajan desde arriba.
+- **Hecha** («El observatorio», en la campaña Durotan: `src/data/campaigns/durotan/el-observatorio.json`, sale de `tools/campaign-maps/el-observatorio.ts`), detrás de la misión 19. Siguiendo a los Sevix que escaparon de la colonia, los hermanos llegan al pie del monte del norte. Es la última misión del acto 2.
+- Toda la montaña es roca salvo **el pie** (al sur), **cuatro terrazas** y **la cima** (al norte), cada una más alta que la anterior (alturas 0, 2, 3, 5, 6 y 8). Entre dos terrazas hay un risco con **una sola rampa**, una vez al este y otra al oeste: el camino de tierra sube en zigzag de rampa en rampa y cruza por un paso estrecho las peñas de en medio, que también se pueden rodear. Árboles secos y dos manchas de ceniza con cristales. El **observatorio** (de los Sevix, con su bandera morada) está en la cima.
+- Gominolo, Trofollo, 10 soldados, 6 lanceros, 10 arqueros y 4 jinetes, al pie, sin base ni recursos. Los Sevix (jugador 2, sin IA) tienen guardia en cada terraza, un poco más allá de cada rampa (al subir hay sitio para formar antes de pelear), y en la cima, delante del observatorio: 45 en total entre sixseven, puntas asteroidales, orbitales y ocnos. Cada minuto y medio bajan de la cima por el camino 2 sixseven, una punta asteroidal y un orbital, y cada tres minutos, además, un ocno y un sixseven. Al llegar a la cuarta terraza dejan de bajar y se encierran arriba (un ocno, 2 sixseven y 2 orbitales más junto al observatorio).
+- Objetivo: llevar a Gominolo y Trofollo a lo alto, junto al observatorio (región `arriba`; los dos a la vez). Al llegar, lo toman: su bandera pasa a ser la azul. Se pierde si cae cualquiera de los dos; no hay límite de tiempo.
+- Entrada (cinemática «La montaña del observatorio»): la cámara sube desde los hermanos hasta el observatorio y vuelve. Al ganar («La señal»): desde arriba se ve la península; abajo, los Sevix que quedan bajan por la otra ladera hacia el sur a unirse a los Querberos; los hermanos mandan la señal desde el observatorio y, ya a oscuras, Durotan la ve, reúne un ejército y parte. Acaba con «Próximamente: Acto 3.». En esa cinemática los hermanos no son actores: la partida se para al ganar y se ve a los de verdad, junto al observatorio.
+- La dificultad se ajustó con un bot que sube de recodo en recodo del camino. Con el ejército delante y todos al mismo enemigo gana hacia el minuto 7 y medio, con 4 tropas y los dos hermanos enteros; limpiando cada tramo con los hermanos un tramo atrás, hacia el 6 y medio; con ataque en marcha y sin concentrar, hacia el 5 y medio, y con los hermanos delante del ejército, hacia el 8 y medio. Esperando 3 minutos al pie (le llegan dos bajadas) gana hacia el 8 y medio si concentra, y pierde si no. Si los hermanos corren arriba solos, caen en la segunda terraza. Con la guardia encima de cada rampa y bajadas más grandes (62 Sevix de guardia), el bot perdía siempre en la segunda terraza.
