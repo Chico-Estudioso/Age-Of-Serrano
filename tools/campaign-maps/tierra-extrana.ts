@@ -21,6 +21,7 @@ import {
   H,
   PLACES,
   paintYacimiento,
+  placer,
   placeCrystals,
   SETTLEMENT,
   W,
@@ -80,43 +81,7 @@ s.building(2, 'cuartel', POZO_CAMP[0], POZO_CAMP[1]);
 // para que ninguna quede encerrada).
 placeCrystals(s, random, [[10, 90, 36, 127]]);
 
-/** Una unidad en (x, y) o, si hay un cristal, en la casilla libre más cercana. */
-const OFFSETS: readonly Point[] = [
-  [0, 0],
-  [1, 0],
-  [0, 1],
-  [-1, 0],
-  [0, -1],
-  [1, 1],
-  [-1, 1],
-  [1, -1],
-  [-1, -1],
-  [2, 0],
-  [0, 2],
-  [-2, 0],
-  [0, -2],
-];
-const stand = (owner: number, kind: string, x: number, y: number) => {
-  for (const [dx, dy] of OFFSETS) {
-    try {
-      s.unit(owner, kind, x + dx, y + dy);
-      return;
-    } catch {
-      // Ocupada: la siguiente.
-    }
-  }
-  throw new Error(`No cabe ${kind} cerca de ${x},${y}`);
-};
-const squad = (
-  owner: number,
-  kind: string,
-  x: number,
-  y: number,
-  n: number,
-  [sx, sy]: Point = [1, 0],
-) => {
-  for (let k = 0; k < n; k++) stand(owner, kind, x + k * sx, y + k * sy);
-};
+const { stand, squad } = placer(s);
 
 // En cada lugar cavan unos cuantos, y hay que echarlos para mirarlo con calma.
 const [CX, CY] = PLACES.crater.at;

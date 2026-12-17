@@ -22,6 +22,7 @@
     { "type": "mision", "map": "el-festin-de-rolca" },
     { "type": "mision", "map": "las-fauces-del-lobo" },
     { "type": "escena", "map": "los-hijos-de-durotan" },
-    { "type": "mision", "map": "tierra-extrana" }
+    { "type": "mision", "map": "tierra-extrana" },
+    { "type": "mision", "map": "los-escudos" }
   ]
 }

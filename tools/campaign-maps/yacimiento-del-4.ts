@@ -211,3 +211,48 @@ export function yacimientoHeights(s: Sketch): string[] {
     return 1 + (Math.sin(x / 11) + Math.sin(y / 13) > 1.2 ? 1 : 0);
   });
 }
+
+const OFFSETS: readonly Point[] = [
+  [0, 0],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+  [1, 1],
+  [-1, 1],
+  [1, -1],
+  [-1, -1],
+  [2, 0],
+  [0, 2],
+  [-2, 0],
+  [0, -2],
+];
+
+/**
+ * Poner unidades sin miedo a los cristales: `stand` pone una en (x, y) o, si está
+ * ocupada, en la casilla libre más cercana; `squad`, varias en fila.
+ */
+export function placer(s: Sketch) {
+  const stand = (owner: number, kind: string, x: number, y: number) => {
+    for (const [dx, dy] of OFFSETS) {
+      try {
+        s.unit(owner, kind, x + dx, y + dy);
+        return;
+      } catch {
+        // Ocupada: la siguiente.
+      }
+    }
+    throw new Error(`No cabe ${kind} cerca de ${x},${y}`);
+  };
+  const squad = (
+    owner: number,
+    kind: string,
+    x: number,
+    y: number,
+    n: number,
+    [sx, sy]: Point = [1, 0],
+  ) => {
+    for (let k = 0; k < n; k++) stand(owner, kind, x + k * sx, y + k * sy);
+  };
+  return { stand, squad };
+}

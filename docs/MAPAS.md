@@ -40,7 +40,7 @@ Para todos los mapas:
 | M14 La guarida de Elma | 12 | Campaña del juego (`durotan/la-guarida-de-elma`) | Hecho | |
 | M15 El río de Ledal | 13 | Campaña del juego (`durotan/el-rio-de-ledal`) | Hecho | |
 | M16 Las Fauces del Lobo | 15 | Campaña del juego (`durotan/las-fauces-del-lobo`) | Hecho | |
-| M17 Tierra extraña | 16 y 17 | Campaña del juego (`durotan/tierra-extrana`, misión 16) | En curso | La misión 17 (los escudos), en otro mapa con el mismo Yacimiento |
+| M17 Tierra extraña | 16 y 17 | Campaña del juego (`durotan/tierra-extrana` y `durotan/los-escudos`) | Hecho | Dos mapas con el mismo Yacimiento |
 | M18 Los teletransportadores | 18 | | Sin empezar | El teletransportador sevix |
 | M19 La colonia | 19 | | Sin empezar | |
 | M20 El observatorio | 20 | | Sin empezar | El observatorio |
@@ -251,6 +251,16 @@ Los tamaños van en casillas (ancho × alto).
 - Se pierde si cae Gominolo o Trofollo.
 - Al descubrir el pozo, cinemática «El primer Sevix»: en el fondo, entre los cristales, aparece un sixseven, dice su nombre y se esfuma. Lleva a la misión 17.
 - La dificultad se ajustó con un bot (el ejército de lugar en lugar, todos al mismo enemigo; los aldeanos fundan, recogen y hacen casas y un cuartel): gana hacia el minuto 7 u 8, con los dos hermanos enteros y la mitad del ejército; la segunda partida querbera arrasa el asentamiento si nadie lo defiende. Sin fundar también se gana (hacia el minuto 7). Con un jinete solo en cada lugar, como estaba al principio, se ganaba en 4 minutos sin pelear: por eso tiene que llegar uno de los dos hermanos y sin querberos dentro.
+
+**Misión 17 «Los escudos»** (defensa). **Hecha** (`src/data/campaigns/durotan/los-escudos.json`, sale de `tools/campaign-maps/los-escudos.ts`), detrás de la misión 16. El mismo Yacimiento, esa noche.
+- El campamento de Gominolo y Trofollo ya está montado en el asentamiento: centro urbano, cuatro casas, cuartel, almacén, granero y dos granjas; 12 aldeanos, 6 soldados, 4 lanceros, 6 arqueros y 3 jinetes, y 500 de comida, 500 de madera y 400 de oro.
+- Los Sevix (sin IA) tienen su avanzada en el cráter, al lado del campamento: dos cuarteles, tres casas y una guardia de 8 (sixseven, punta-asteroidal y orbitales).
+- Del minuto 1 al 11, cada minuto sale una oleada del pie del cráter hacia el campamento, cada vez más grande (de 3 sixseven a 13 tropas con ocnos), **mientras quede uno de los dos cuarteles**. Llegan en unos segundos.
+- Sus **escudos** son el rasgo de la raza (un 12 % de la vida que se recarga si no les pegan en 10 segundos): el diálogo del principio lo explica, «todos a por el mismo y sin darle respiro».
+- En el minuto 6, el giro (cinemática «Los héroes sevix»): con la oleada llegan sus héroes, **Yeti y Perla**.
+- Objetivos: aguantar 12 minutos y destruir los dos cuarteles de la avanzada. A los 12 minutos llegan los refuerzos de Gonzard por el camino del sur (6 soldados, 4 arqueros y 2 jinetes). Se pierde si cae Gominolo o Trofollo.
+- Al ganar, cinemática «La flota»: Yeti y Perla anuncian que viene su flota por tres puertas, y se van. Lleva al M18.
+- La dificultad se ajustó con un bot (el ejército defiende el campamento y en el minuto 12 va al cráter con los refuerzos; los aldeanos recogen, hacen casas y entrenan en el cuartel; Gominolo dispara desde detrás de la línea y Trofollo se retira por debajo de la mitad de vida): con la economía gana hacia el minuto 14 o 15, todos al mismo o cada uno al suyo, con Trofollo tocado en el asalto. Sin entrenar tropas pierde a uno de los hermanos hacia el minuto 9 o 10, y con los héroes a pecho descubierto, hacia el 11.
 
 **M18 Los teletransportadores** (misión 18, contrarreloj). 96 × 96. El Yacimiento.
 - Tres teletransportadores sevix separados y defendidos.
