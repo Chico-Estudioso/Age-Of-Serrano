@@ -9,8 +9,15 @@ export interface KeyModifiers {
 }
 
 export interface DomInput {
-  /** Última posición del ratón sobre el lienzo (para mover la cámara en el borde). */
+  /** Última posición del ratón sobre el lienzo (el fantasma de un edificio la sigue). */
   readonly mouse: { x: number; y: number; inside: boolean };
+  /**
+   * Última posición del ratón en la ventana, en las coordenadas del lienzo, para
+   * mover la cámara en el borde: sigue al ratón también encima de la interfaz
+   * (la barra de recursos llega casi al borde de arriba) y solo deja de estar
+   * dentro al salir de la ventana o al perder esta el foco.
+   */
+  readonly edgeMouse: { x: number; y: number; inside: boolean };
   /** Teclas pulsadas ahora mismo (KeyboardEvent.key). */
   readonly keys: ReadonlySet<string>;
   detach(): void;
@@ -27,6 +34,7 @@ export function attachDomInput(
   onKey?: (key: string, modifiers: KeyModifiers) => boolean,
 ): DomInput {
   const mouse = { x: 0, y: 0, inside: false };
+  const edgeMouse = { x: 0, y: 0, inside: false };
   const keys = new Set<string>();
 
   const local = (e: { clientX: number; clientY: number }): { x: number; y: number } => {
@@ -91,19 +99,42 @@ export function attachDomInput(
   const keyup = (e: KeyboardEvent): void => {
     keys.delete(e.key);
   };
-  const blur = (): void => keys.clear();
+  const blur = (): void => {
+    keys.clear();
+    edgeMouse.inside = false;
+  };
+  // En la ventana entera (en captura, antes de que la interfaz se quede el evento).
+  const windowMove = (e: PointerEvent): void => {
+    if (e.pointerType !== 'mouse') return;
+    const { x, y } = local(e);
+    const rect = element.getBoundingClientRect();
+    Object.assign(edgeMouse, {
+      x,
+      y,
+      inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height,
+    });
+  };
+  // Sin `relatedTarget`, el ratón ha salido de la ventana (no de un elemento a otro).
+  const windowOut = (e: MouseEvent): void => {
+    if (!e.relatedTarget) edgeMouse.inside = false;
+  };
   window.addEventListener('keydown', keydown);
   window.addEventListener('keyup', keyup);
   window.addEventListener('blur', blur);
+  window.addEventListener('pointermove', windowMove, true);
+  document.addEventListener('mouseout', windowOut);
 
   return {
     mouse,
+    edgeMouse,
     keys,
     detach() {
       for (const [type, handler] of handlers) element.removeEventListener(type, handler);
       window.removeEventListener('keydown', keydown);
       window.removeEventListener('keyup', keyup);
       window.removeEventListener('blur', blur);
+      window.removeEventListener('pointermove', windowMove, true);
+      document.removeEventListener('mouseout', windowOut);
     },
   };
 }

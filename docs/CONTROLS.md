@@ -55,7 +55,7 @@ La cámara se mueve con el ratón y las letras del teclado son atajos.
 | Doble clic | Todas las del mismo tipo en pantalla |
 | Clic derecho | Orden inteligente (mover, recolectar, atacar a un enemigo) |
 | Clic en un enemigo | Elegirlo para verlo |
-| Llevar el ratón al borde de la pantalla | Mover la cámara |
+| Llevar el ratón al borde de la pantalla (también encima de la interfaz) | Mover la cámara |
 | Arrastrar con el botón central (rueda pulsada) | Mover la cámara |
 | Rueda | Zoom |
 | Clic o arrastrar en el minimapa | Llevar la cámara a ese punto |
@@ -63,6 +63,8 @@ La cámara se mueve con el ratón y las letras del teclado son atajos.
 | Clic derecho en unos cimientos propios con aldeanos seleccionados | Ayudar a construirlos |
 | Clic derecho en una granja propia con aldeanos seleccionados | Cultivarla (uno por granja) |
 | Clic derecho con un edificio que entrena elegido (sin unidades) | Punto de reunión (sobre un recurso, las unidades nuevas lo recogen) |
+
+Se juega mejor a pantalla completa (F11, o ⌃⌘F en un Mac; la portada y el menú de pausa traen un botón): así el ratón no se sale de la pantalla y el borde mueve siempre la cámara.
 
 Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla, que es siempre la misma: `Q` casa, `W` almacén, `E` granero, `R` granja, `D` muelle, `F` cuartel, `Z` muralla, `X` puerta). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo. La muralla y la puerta van en fila: un clic donde empieza y otro donde acaba (con mayúsculas, se sigue con otra fila); en medio se ven las casillas de cada tramo.
 

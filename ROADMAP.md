@@ -208,6 +208,7 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Acto 1, M07 «Los miradores del volcán»: tener a la vez los tres miradores del volcán durante 3 minutos (el reloj se para con un enemigo dentro y vuelve a 0 si se pierde uno), con los campamentos de los lados y el norte subiendo a recuperarlos y contraataques con el reloj en marcha; al ganar se ven las tres minas y los puntos débiles de la fortaleza
 - [x] Acto 1, M08 «La mina aislada»: con Durotan y 12 soldados, sin base, romper una de las dos puertas de la muralla de la meseta y acabar con el capataz en el patio de la mina; al caer la puerta llegan refuerzos de Gonzard y querberos de la fortaleza (y más por detrás al minuto y cuarto); liberar a los mineros presos es secundario
 - [x] Acto 1, M09 «Las minas de Surtur»: asedio con base en la Nueva Era contra las dos minas amuralladas de VINAGRE (IA normal) y su guarnición; destruir sus dos centros urbanos, entrando por la puerta pequeña de poniente o por el arroyo; al caer una mina, salen de la otra a recuperarla; al ganar nace la aldea de Durotan
+- [x] Pantalla completa en el ordenador: la portada recomienda jugar a pantalla completa con la tecla de cada sistema (F11, o ⌃⌘F en un Mac) y un botón que la pone; el menú de pausa la pone y la quita; y el ratón en el borde mueve la cámara también encima de la interfaz (la barra de recursos o el botón del menú), mirando su posición en toda la ventana
 - [ ] Acto 1: M04 y M05 se meten desde el panel cuando estén
 - [x] Piezas del M10: los **cristales del Yacimiento** (un adorno low poly que no da nada y no deja pasar) y el evento de cinemática **Explosión** (fuego, humo, escombros y estruendo en un punto del mapa)
 - [x] Pieza del M15: el **carro del tótem**, una unidad low poly de los Querberos (un acólito tira de un carro de dos ruedas con un tótem encima) que anda despacio, no ataca y se rompe como un edificio; no se entrena
@@ -305,6 +306,10 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Música en el iPad: la de una misión suena (también una subida al navegador en MP3), los fundidos de **Cambiar la música** se oyen, el volumen de **Música** del menú le afecta, y la de la portada empieza con el primer toque y se va al empezar la partida. En una cinemática con su pista, la de la misión calla y vuelve donde iba, los tramos y la bajada con las voces se oyen, y saltarla la apaga
 - [ ] Estudio de grabación en el iPad: la lista de micrófonos (el del iPad y unos auriculares con micro) y el elegido se recuerda, la barra de nivel se mueve al hablar, pausar y seguir dan una sola toma, las marcas de la forma de onda se arrastran con el dedo, **▶ Escuchar** suena y la voz guardada suena igual en la partida
 - [ ] Una voz más larga que su línea en el iPad: la cinemática va más despacio hasta que acaba la voz, sin cortes, y con el volumen de las voces a cero no espera
+
+## Pendiente de validar en un ordenador real
+- [ ] Pantalla completa con la tecla del navegador (F11 en Chrome, Edge y Firefox; ⌃⌘F en Safari): el consejo de la portada se esconde y vuelve al salir; con el botón, Esc llega a la partida (en Chrome y Edge se sale manteniéndolo pulsado) y, en Firefox y Safari, Esc la quita
+- [ ] Con dos pantallas, a pantalla completa: el ratón en el borde que da a la otra pantalla sigue moviendo la cámara (la ventana no lo suelta) y, en una ventana normal, al salir del navegador la cámara se para
 
 ## Pendiente de validar con Blockbench real
 - [x] Abrir los `.bbmodel` de `art/*/modelo/` en Blockbench (generados por script): el autor confirma que funcionan

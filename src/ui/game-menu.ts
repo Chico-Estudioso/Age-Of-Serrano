@@ -1,6 +1,7 @@
 import type { Volumes } from '../audio/volume';
 import type { ObjectiveLine } from '../game/mission-text';
 import { saveDetail, saveErrorText, type SaveInfo } from '../game/saves';
+import { fullscreenButton } from './fullscreen';
 import { objectiveList } from './objectives';
 
 export interface GameMenuCallbacks {
@@ -27,6 +28,11 @@ export interface GameMenuCallbacks {
   leave?: { label: string; run(): void };
   /** Abre la guía: edificios, tropas, héroes y recursos con sus fichas. */
   openGuide?(): void;
+  /**
+   * En el ordenador, la tecla del navegador para la pantalla completa (F11 o
+   * ⌃⌘F): el menú lleva un botón para ponerla o quitarla.
+   */
+  fullscreenKeys?: string;
 }
 
 const VOLUME_NAMES: Record<keyof Volumes, string> = {
@@ -85,6 +91,11 @@ export class GameMenu {
       guideButton.title = 'Qué acepta cada edificio, qué entrena y qué hace cada tropa';
       guideButton.addEventListener('click', () => openGuide());
       actions.append(guideButton);
+    }
+    if (callbacks.fullscreenKeys) {
+      const fullscreen = fullscreenButton(callbacks.fullscreenKeys, '');
+      fullscreen.title = 'Con el ratón en el borde de la pantalla, la cámara se mueve';
+      actions.append(fullscreen);
     }
     const leave = callbacks.leave;
     if (leave) {

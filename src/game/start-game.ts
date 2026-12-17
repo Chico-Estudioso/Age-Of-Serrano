@@ -14,6 +14,7 @@ import type { LoadedCampaign } from '../data/campaign-format';
 import { type MapFile, mapToWorldOptions, parseMap } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
+import { canFullscreen, fullscreenKeys } from '../ui/fullscreen';
 import { edgePan, GestureRecognizer } from '../input/gestures';
 import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld, worldToMap } from '../render/iso';
@@ -548,6 +549,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       },
       objectives: () => objectiveLines(session.world.mission),
       openGuide: () => guide.open(),
+      // En el ordenador, un botón para la pantalla completa (el ratón llega a los bordes).
+      ...(window.matchMedia('(pointer: fine)').matches && canFullscreen()
+        ? { fullscreenKeys: fullscreenKeys(navigator.userAgent) }
+        : {}),
       ...(back ? { leave: { label: back.label, run: () => location.assign(back.url()) } } : {}),
     },
     saves.problem,
@@ -883,8 +888,14 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     let sy = 0;
     const dialogOpen =
       menu.isOpen || gameOver.isOpen || Boolean(brief?.isOpen) || cinematics.active;
-    if (input.mouse.inside && !dialogOpen) {
-      const edge = edgePan(input.mouse.x, input.mouse.y, app.screen.width, app.screen.height);
+    // El borde se mira con el ratón en toda la ventana: también encima de la interfaz.
+    if (input.edgeMouse.inside && !dialogOpen) {
+      const edge = edgePan(
+        input.edgeMouse.x,
+        input.edgeMouse.y,
+        app.screen.width,
+        app.screen.height,
+      );
       sx += edge.dx;
       sy += edge.dy;
     }
