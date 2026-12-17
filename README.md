@@ -45,6 +45,6 @@ El despliegue de GitHub Actions solo publica Hosting: si cambian las reglas, hay
 
 La cuenta del autor va en `src/auth/owner.ts` como huella (SHA-256 del correo), no el correo. Para cambiarla: `node -e "console.log(require('crypto').createHash('sha256').update('correo@ejemplo.com').digest('hex'))"`.
 
-Cada fusión a `main` despliega en Firebase Hosting (proyecto `age-of-serrano`, plan Spark) con GitHub Actions (`.github/workflows/deploy.yml`). Necesita el secreto de repositorio `FIREBASE_SERVICE_ACCOUNT`.
+Cada fusión a `main` despliega en Firebase Hosting (proyecto `age-of-serrano`, plan Spark) con GitHub Actions (`.github/workflows/deploy.yml`), salvo si solo cambia documentación (`docs/` y archivos `.md`). Construye y publica sin repetir lint, tipos ni tests, que ya pasaron en la PR (`ci.yml`; los e2e, en `e2e.yml`, solo si la PR toca el juego). Necesita el secreto de repositorio `FIREBASE_SERVICE_ACCOUNT`.
 
 La versión de la CLI de Firebase está fijada en la 15.34.0: desde la 15.34.1 pide además el permiso `serviceusage.services.get`. Para volver a la última, en Google Cloud (proyecto `age-of-serrano`) → IAM, dar a la cuenta de servicio del secreto (si se creó con `firebase init hosting:github`, se llama `github-action-…`) el rol **Consumidor de Service Usage** (`roles/serviceusage.serviceUsageConsumer`) y quitar `firebaseToolsVersion` de `.github/workflows/deploy.yml`.

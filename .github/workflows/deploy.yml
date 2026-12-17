@@ -3,6 +3,10 @@ name: Despliegue
 on:
   push:
     branches: [main]
+    # Lo que solo cambia la documentación no cambia el juego: no se vuelve a publicar.
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   workflow_dispatch:
 
 permissions:
@@ -23,9 +27,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
+      # Lint, tipos y tests ya pasaron en la PR (CI): aquí solo se construye lo que se publica.
       - run: npm run build
       - run: npm run check:size
       # Solo Hosting: nada de Functions ni otros servicios que puedan pedir facturación.

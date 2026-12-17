@@ -19,6 +19,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] PWA + pantalla "Toca para empezar"
 - [x] CI (lint, typecheck, test, build) + despliegue a Firebase Hosting (Spark)
 - [x] Frenos de coste: solo Hosting en firebase.json y presupuesto de tamaño del build en CI
+- [x] CI que gasta menos minutos: los e2e solo si la PR toca el juego, y el despliegue sin repetir comprobaciones ni para cambios de documentación
 - [x] Verificación de autoría de commits (sin Claude)
 
 ## Fase 0.5: Prueba de concepto de arte
