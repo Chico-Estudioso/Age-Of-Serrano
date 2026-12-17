@@ -25,7 +25,7 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 | Con un edificio que entrena elegido, botón "Reunión" (V) y tocar el mapa | Punto de reunión: las unidades nuevas van allí (sobre un recurso, se ponen a recogerlo) |
 | Mantener pulsado un botón de la botonera, un recurso de la barra de arriba o algo del panel de selección | Ver su ayuda (lo que cuesta, lo que hace o por qué no se puede todavía) en un bocadillo encima; al soltar no se pulsa |
 
-Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero, granja, muelle, cuartel). El muelle va en el agua pegado a la orilla y entrena barcos pesqueros y galeras. Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
+Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero, granja, muelle, centro urbano; el cuartel, la torre de vigilancia, la muralla y la puerta, en la página **Militares**). El muelle va en el agua pegado a la orilla y entrena barcos pesqueros y galeras. Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
 
 Murallas con el dedo: la muralla y la puerta se ponen en fila, tramo a tramo. Se lleva el fantasma a donde empieza y se toca encima ("Empezar aquí"); luego se lleva a donde acaba y se toca encima otra vez. Se ponen todos los tramos que caben entre los dos puntos, en recto o en diagonal (hasta 30), y los aldeanos los hacen uno detrás de otro. La puerta deja pasar a las tropas de su dueño y a las demás no.
 
@@ -66,7 +66,7 @@ La cámara se mueve con el ratón y las letras del teclado son atajos.
 
 Se juega mejor a pantalla completa (F11, o ⌃⌘F en un Mac; la portada y el menú de pausa traen un botón): así el ratón no se sale de la pantalla y el borde mueve siempre la cámara.
 
-Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla, que es siempre la misma: `Q` casa, `W` almacén, `E` granero, `R` granja, `D` muelle, `F` cuartel, `Z` muralla, `X` puerta). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo. La muralla y la puerta van en fila: un clic donde empieza y otro donde acaba (con mayúsculas, se sigue con otra fila); en medio se ven las casillas de cada tramo.
+Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla, que es siempre la misma: `Q` casa, `W` almacén, `E` granero, `R` granja, `D` muelle, `V` centro urbano; `F` abre la página **Militares**, con `Q` cuartel, `A` torre de vigilancia, `Z` muralla, `X` puerta y `V` para volver). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo. La muralla y la puerta van en fila: un clic donde empieza y otro donde acaba (con mayúsculas, se sigue con otra fila); en medio se ven las casillas de cada tramo.
 
 Atajos de teclado:
 
@@ -96,12 +96,20 @@ Atajos de teclado:
 | | Q | W | E | R |
 |---|---|---|---|---|
 | Arriba | Casa | Almacén | Granero | Granja |
-| | **A** Atacar y mover | **S** Parar | **D** Muelle | **F** Cuartel |
-| Abajo | **Z** Muralla | **X** Puerta | **C** Sacrificio (Querberos) | **V** — |
+| | **A** Atacar y mover | **S** Parar | **D** Muelle | **F** Militares |
+| Abajo | **Z** — | **X** — | **C** Sacrificio (Querberos) | **V** Centro urbano |
 
-Las habilidades van en la tecla que dice su `key` o, si no la dice, en la fila de arriba por orden (las de los héroes). El catálogo no deja que un edificio vaya en la tecla de una orden ni que en una unidad choquen sus órdenes, sus habilidades y sus edificios. Si se eligen a la vez un héroe y aldeanos, las habilidades del héroe ocupan la fila de arriba y los edificios de esas teclas no salen hasta elegir solo a los aldeanos.
+**F**, «Militares», abre la página de los edificios militares (`"military": true` en `src/data/buildings.json`); se cierra con «Volver» o al elegir otra cosa:
+
+| | Q | W | E | R |
+|---|---|---|---|---|
+| Arriba | Cuartel | — | — | — |
+| | **A** Torre de vigilancia | **S** — | **D** — | **F** — |
+| Abajo | **Z** Muralla | **X** Puerta | **C** — | **V** Volver |
+
+Las habilidades van en la tecla que dice su `key` o, si no la dice, en la fila de arriba por orden (las de los héroes). El catálogo no deja que un edificio vaya en la tecla de una orden (salvo en la página Militares, donde no hay órdenes; allí, en la V no) ni que en una unidad choquen sus órdenes, sus habilidades, sus edificios y el botón Militares. Si se eligen a la vez un héroe y aldeanos, las habilidades del héroe ocupan la fila de arriba y los edificios de esas teclas no salen hasta elegir solo a los aldeanos.
 - Mientras se coloca un edificio, arriba en el centro sale qué hacer y, si no se puede construir donde está el fantasma, por qué.
-- Los arqueros disparan flechas que se ven volar hasta su objetivo.
+- Los arqueros y las torres disparan flechas que se ven volar hasta su objetivo (las de las torres salen de las almenas). Al elegir una torre, el panel dice cuánto daño hace, cada cuánto y hasta dónde llega.
 - Sobre las unidades y los edificios heridos o elegidos sale su barra de vida (verde, amarilla por debajo de la mitad y roja al final). Lo que muere o se destruye se desvanece. Las órdenes de atacar se marcan en rojo en el suelo.
 - Arriba a la derecha, el botón "Menú" (o F10): pone la partida en pausa y abre un diálogo para volver a la partida, guardarla y cargar o borrar las guardadas (borrar pide tocar dos veces), exportar una guardada a un archivo (en el iPad sale el menú de compartir: "Guardar en Archivos" o AirDrop) e importar una exportada ("Importar partida…"), con el volumen general, el de los efectos y el de la música (se recuerdan para la próxima vez). Debajo del botón va la versión del juego.
 - En la portada, "Campaña" abre las campañas con sus misiones en orden: se juega la primera, o una cuya anterior esté ganada, y las ganadas se pueden repetir. En la pantalla del final de una misión de campaña, "Siguiente misión" (al ganar) o "Reintentar" (al perder) llevan a la portada con esa misión lista: "Toca para empezar la misión 2".

@@ -1,7 +1,10 @@
 import {
   AGE_SLOT,
+  BACK_KEY,
+  type BuildingType,
   type Catalog,
   COMMAND_KEYS,
+  MILITARY_KEY,
   type CommandKey,
   kindName,
   type TechEffectType,
@@ -127,9 +130,14 @@ export const ABILITY_PREFIX = 'habilidad:';
 /** Botón del centro urbano que abre la página de los héroes, y el que vuelve de ella. */
 export const HEROES_COMMAND = 'heroes';
 export const BACK_COMMAND = 'volver';
+/** Botón de los aldeanos que abre la página de los edificios militares. */
+export const MILITARY_COMMAND = 'militares';
 
-/** Página de la botonera de un edificio: la normal o la de los héroes. */
-export type CommandPage = 'heroes' | null;
+/**
+ * Página de la botonera: la normal, la de los héroes (de un edificio) o la de
+ * los edificios militares (de unos aldeanos).
+ */
+export type CommandPage = 'heroes' | 'military' | null;
 
 /**
  * Se está eligiendo un sitio del mapa: el punto de reunión, adónde atacar y
@@ -212,14 +220,16 @@ export function hudModel(
       : placing
         ? placingSlots(placing)
         : own.length > 0
-          ? withBuildSlots(
-              world,
-              rules,
-              viewer,
-              own,
-              catalog,
-              withAbilitySlots(world, rules, own, catalog, commandSlots(own, catalog, available)),
-            )
+          ? page === 'military' && buildKinds(rules, viewer, own, catalog, true).length > 0
+            ? militarySlots(world, rules, viewer, own, catalog)
+            : withBuildSlots(
+                world,
+                rules,
+                viewer,
+                own,
+                catalog,
+                withAbilitySlots(world, rules, own, catalog, commandSlots(own, catalog, available)),
+              )
           : buildingSlots(world, rules, viewer, buildings, catalog, page),
     placement: targeting
       ? targetingHint(world, rules, targeting, own, catalog)
@@ -325,11 +335,60 @@ function placingSlots(placing: PlacingState): (CommandView | null)[] {
   });
 }
 
+/** Los edificios que saben construir unas unidades propias: los militares o los demás. */
+function buildKinds(
+  rules: Rules,
+  viewer: number,
+  units: World['units'],
+  catalog: Catalog,
+  military: boolean,
+): string[] {
+  const kinds: string[] = [];
+  for (const unit of units) {
+    if (unit.owner !== viewer || !canBuild(rules, unit.kind)) continue;
+    for (const kind of catalog.units[unit.kind]?.builds ?? []) {
+      if (catalog.buildings[kind]?.military === military && !kinds.includes(kind)) {
+        kinds.push(kind);
+      }
+    }
+  }
+  return kinds;
+}
+
+/** El botón de construir un edificio, con lo que cuesta y si se puede ya. */
+function buildButton(
+  world: World,
+  rules: Rules,
+  viewer: number,
+  catalog: Catalog,
+  kind: string,
+): CommandView | null {
+  const building = catalog.buildings[kind];
+  if (!building?.key) return null;
+  const player = world.players.find((p) => p.id === viewer);
+  // Con lo que cambia su raza (las murallas de los Constructores, a mitad de precio).
+  const price = buildingCost(world, rules, viewer, kind);
+  const cost = costText(price, catalog);
+  return {
+    key: building.key,
+    id: `${BUILD_PREFIX}${kind}`,
+    name: building.name,
+    help: `construir (${cost}, ${decimal.format(building.buildTime ?? 0)} s)${ageNote(world, rules, catalog, viewer, building.age)}`,
+    detail: cost,
+    costs: costViews(price, catalog),
+    enabled:
+      player !== undefined &&
+      canAfford(player, price) &&
+      reachedAge(world, rules, viewer, building.age),
+  };
+}
+
 /**
  * Añade a la botonera de unas unidades propias un botón por edificio que saben
  * construir, con lo que cuesta, cada uno en su tecla de siempre (`key` en
  * buildings.json): no se mueven aunque haya otras órdenes. Si su sitio ya lo ocupa
- * otra cosa (la habilidad de un héroe elegido a la vez), no sale.
+ * otra cosa (la habilidad de un héroe elegido a la vez), no sale. Los militares van
+ * en su página, que se abre con el botón «Militares» (MILITARY_KEY).
  */
 function withBuildSlots(
   world: World,
@@ -339,35 +398,46 @@ function withBuildSlots(
   catalog: Catalog,
   slots: (CommandView | null)[],
 ): (CommandView | null)[] {
-  const kinds: string[] = [];
-  for (const unit of units) {
-    if (unit.owner !== viewer || !canBuild(rules, unit.kind)) continue;
-    for (const kind of catalog.units[unit.kind]?.builds ?? []) {
-      if (!kinds.includes(kind)) kinds.push(kind);
-    }
-  }
-  const player = world.players.find((p) => p.id === viewer);
   const out = [...slots];
-  for (const kind of kinds) {
-    const building = catalog.buildings[kind];
-    const slot = building?.key ? COMMAND_KEYS.indexOf(building.key) : -1;
-    if (!building || slot < 0 || out[slot]) continue;
-    // Con lo que cambia su raza (las murallas de los Constructores, a mitad de precio).
-    const price = buildingCost(world, rules, viewer, kind);
-    const cost = costText(price, catalog);
+  for (const kind of buildKinds(rules, viewer, units, catalog, false)) {
+    const button = buildButton(world, rules, viewer, catalog, kind);
+    const slot = button ? COMMAND_KEYS.indexOf(button.key) : -1;
+    if (button && slot >= 0 && !out[slot]) out[slot] = button;
+  }
+  const military = buildKinds(rules, viewer, units, catalog, true);
+  const slot = COMMAND_KEYS.indexOf(MILITARY_KEY);
+  if (military.length > 0 && !out[slot]) {
     out[slot] = {
-      key: COMMAND_KEYS[slot]!,
-      id: `${BUILD_PREFIX}${kind}`,
-      name: building.name,
-      help: `construir (${cost}, ${decimal.format(building.buildTime ?? 0)} s)${ageNote(world, rules, catalog, viewer, building.age)}`,
-      detail: cost,
-      costs: costViews(price, catalog),
-      enabled:
-        player !== undefined &&
-        canAfford(player, price) &&
-        reachedAge(world, rules, viewer, building.age),
+      key: MILITARY_KEY,
+      id: MILITARY_COMMAND,
+      name: 'Militares',
+      help: `construir edificios militares: ${andList(military.map((k) => kindName(catalog, k).toLowerCase()))}`,
+      enabled: true,
     };
   }
+  return out;
+}
+
+/** Página de los edificios militares de unos aldeanos: cada uno en su tecla y, en la V, volver. */
+function militarySlots(
+  world: World,
+  rules: Rules,
+  viewer: number,
+  units: World['units'],
+  catalog: Catalog,
+): (CommandView | null)[] {
+  const out: (CommandView | null)[] = COMMAND_KEYS.map(() => null);
+  for (const kind of buildKinds(rules, viewer, units, catalog, true)) {
+    const button = buildButton(world, rules, viewer, catalog, kind);
+    if (button) out[COMMAND_KEYS.indexOf(button.key)] = button;
+  }
+  out[COMMAND_KEYS.indexOf(BACK_KEY)] = {
+    key: BACK_KEY,
+    id: BACK_COMMAND,
+    name: 'Volver',
+    help: 'volver a la botonera de los aldeanos',
+    enabled: true,
+  };
   return out;
 }
 
@@ -732,6 +802,7 @@ function selectionView(
       };
     }
     if (type?.population) stats.push({ label: 'Población', value: `+${type.population}` });
+    if (type?.attack) stats.push(...towerStats(catalog, type.attack));
     if (type?.farm) {
       const resource = catalog.resources.find((r) => r.id === type.farm?.resource);
       stats.push({ label: resource?.name ?? type.farm.resource, value: 'Sin fin' });
@@ -879,6 +950,20 @@ function buildingLife(
   if (!rules.buildings?.[building.kind]?.hp) return [];
   const max = buildingMaxHp(rules, building, world);
   return [{ label: 'Vida', value: lifeText(max - building.damage, max) }];
+}
+
+/** Lo que dispara un edificio (la torre): daño y tipo, alcance y cada cuánto. */
+function towerStats(catalog: Catalog, attack: NonNullable<BuildingType['attack']>): StatView[] {
+  const damage = Object.entries(attack.damage)
+    .map(([id, amount]) => {
+      const name = catalog.combat.damageTypes.find((t) => t.id === id)?.name ?? id;
+      return `${decimal.format(amount)} de ${name.toLowerCase()}`;
+    })
+    .join(' y ');
+  return [
+    { label: 'Dispara', value: `${damage} cada ${decimal.format(attack.reload)} s` },
+    { label: 'Alcance', value: decimal.format(attack.range) },
+  ];
 }
 
 /**

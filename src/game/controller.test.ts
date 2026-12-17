@@ -275,6 +275,29 @@ describe('Controller', () => {
     expect(controller.page).toBeNull();
   });
 
+  it('la página de los edificios militares se abre con los aldeanos y se cierra al volver o al elegir otra cosa', () => {
+    const { controller, session } = setup();
+    const villager = spawnUnit(session.world, session.rules, {
+      owner: 1,
+      kind: 'aldeano',
+      x: 8.5,
+      y: 5.5,
+    });
+    controller.selection.set([villager.id]);
+    expect(controller.supports('militares')).toBe(true);
+    controller.command('militares');
+    expect(controller.page).toBe('military');
+    controller.command('volver');
+    expect(controller.page).toBeNull();
+    controller.command('militares');
+    controller.selection.set([1]);
+    controller.update(16);
+    expect(controller.page).toBeNull();
+    // Sin aldeanos elegidos, no se abre.
+    controller.command('militares');
+    expect(controller.page).toBeNull();
+  });
+
   it('filtrar por tipo deja o quita las unidades de ese tipo', () => {
     const { controller } = setup();
     controller.selection.set([1, 2, 3]);

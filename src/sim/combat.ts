@@ -10,6 +10,7 @@ import type { AttackRules, Rules } from './rules';
 import {
   buildingFootprint,
   footprintCenter,
+  type Footprint,
   removeBuilding,
   restoreSettlement,
 } from './structures';
@@ -155,7 +156,8 @@ export function orderAttackMove(
  * el orden de la lista no decide quién gana un duelo.
  */
 export function updateCombat(world: World, rules: Rules): void {
-  if (!world.units.some((u) => rules.units[u.kind]?.attack)) return;
+  const towers = world.buildings.some((b) => b.built && rules.buildings?.[b.kind]?.attack);
+  if (!towers && !world.units.some((u) => rules.units[u.kind]?.attack)) return;
   const units = new Map(world.units.map((u) => [u.id, u]));
   const buildings = new Map(world.buildings.map((b) => [b.id, b]));
   const ctx: Context = { world, rules, sides: sideTable(world), units, buildings, killed: false };
@@ -173,7 +175,98 @@ export function updateCombat(world: World, rules: Rules): void {
     const enemy = nearestEnemy(ctx, unit, type.sight, false);
     if (enemy) startAttack(world, rules, unit, enemy, null);
   }
+  if (towers) {
+    for (const building of world.buildings) {
+      const attack = rules.buildings?.[building.kind]?.attack;
+      if (attack && building.built) shoot(ctx, building, attack);
+    }
+  }
   if (ctx.killed) removeDestroyed(world, rules);
+}
+
+/**
+ * Un edificio que dispara (la torre), acabado: sigue con quien tiene a tiro o,
+ * si se le ha ido, busca la tropa enemiga más cercana a su alcance. Al encontrar
+ * una nueva, la recarga sigue por donde iba (o, si estaba sin disparar, va a
+ * media recarga: lo que tarda en apuntar).
+ */
+function shoot(ctx: Context, building: Building, attack: AttackRules): void {
+  const { world, rules } = ctx;
+  const f = buildingFootprint(rules, building);
+  let shot = building.shot;
+  if (shot && shot.cooldown > 0) shot.cooldown--;
+  let target = shot ? towerTarget(ctx, building, f, shot.target, attack) : undefined;
+  if (!shot || !target) {
+    const id = scanTurn(world, building) ? nearestInRange(ctx, building, f, attack) : 0;
+    target = id ? ctx.units.get(id) : undefined;
+    if (!target) {
+      // Sin nadie a tiro: acaba de recargar y, ya recargado, deja de apuntar.
+      if (shot && shot.cooldown > 0) shot.target = 0;
+      else building.shot = null;
+      return;
+    }
+    const aim = Math.ceil((attack.reload * SIM_TICKS_PER_SECOND) / 2);
+    shot = { target: target.id, x: target.x, y: target.y, cooldown: shot?.cooldown ?? aim };
+    building.shot = shot;
+  }
+  shot.x = target.x;
+  shot.y = target.y;
+  if (shot.cooldown > 0) return;
+  shot.cooldown = Math.max(1, Math.round(attack.reload * SIM_TICKS_PER_SECOND));
+  const type = rules.units[target.kind];
+  const dealt = damageAgainst(
+    attack,
+    type?.armor,
+    type?.classes,
+    1,
+    armorBonus(world, rules, target),
+  );
+  takeDamage(world, rules, target, dealt);
+  if (isDeadUnit(rules, target)) {
+    ctx.killed = true;
+    return;
+  }
+  // Si estaba parada y sabe pelear, va a por la torre (los barcos, si disparan).
+  const reachable = isRanged(rules, target.kind) || type?.domain === 'land';
+  if (type?.attack && !type.gatherer && !target.task && !target.target && reachable) {
+    if (canAttack(target)) startAttack(world, rules, target, building.id, null);
+  }
+}
+
+/** La unidad `id`, si sigue viva, a la vista, enemiga y a tiro de la torre (con holgura). */
+function towerTarget(
+  ctx: Context,
+  building: Building,
+  f: Footprint,
+  id: number,
+  attack: AttackRules,
+): Unit | undefined {
+  const unit = id ? ctx.units.get(id) : undefined;
+  if (!unit || !isEnemy(ctx, building.owner, unit.owner) || !unitMaxHp(ctx.rules, unit)) return;
+  if (isDeadUnit(ctx.rules, unit) || isHidden(unit)) return;
+  return towerReach(ctx.rules, f, unit) <= attack.range + RANGE_SLACK ? unit : undefined;
+}
+
+/** La tropa enemiga más cercana a tiro de la torre (de su borde al de la tropa); 0 si ninguna. */
+function nearestInRange(ctx: Context, building: Building, f: Footprint, attack: AttackRules) {
+  const { rules } = ctx;
+  let best = 0;
+  let bestD = attack.range;
+  for (const other of ctx.world.units) {
+    if (!isEnemy(ctx, building.owner, other.owner) || !unitMaxHp(rules, other)) continue;
+    if (isDeadUnit(rules, other) || isHidden(other)) continue;
+    const d = towerReach(rules, f, other);
+    if (d < bestD || (d === bestD && best === 0)) {
+      bestD = d;
+      best = other.id;
+    }
+  }
+  return best;
+}
+
+/** Lo que hay del borde del edificio al de la unidad. */
+function towerReach(rules: Rules, f: Footprint, unit: Unit): number {
+  return distanceToFootprint(unit, f) - (rules.units[unit.kind]?.radius ?? 0);
 }
 
 interface Context {
@@ -556,8 +649,8 @@ function isEnemy(ctx: Context, owner: number, other: number): boolean {
  * jugador, si los dos entrenan en el mismo tick) miraría siempre un tick antes
  * y empezaría siempre a pegar primero.
  */
-function scanTurn(world: World, unit: Unit): boolean {
-  return (world.tick + (Math.imul(unit.id, 0x9e3779b1) >>> 16)) % SCAN_EVERY === 0;
+function scanTurn(world: World, thing: { readonly id: number }): boolean {
+  return (world.tick + (Math.imul(thing.id, 0x9e3779b1) >>> 16)) % SCAN_EVERY === 0;
 }
 
 function centerOf(rules: Rules, target: Unit | Building): Point {

@@ -217,9 +217,12 @@ test.describe('edificios y recursos', () => {
     // Hasta que la botonera sea la de los aldeanos: con soldados, la muralla va en otro hueco
     // y, si se busca antes, se acaba tocando el que pasa a ser la puerta.
     await expect(game).toHaveAttribute('data-selection', '3');
-    const wall = page.getByRole('toolbar', { name: 'Órdenes' }).getByRole('button', {
-      name: /^Muralla/,
-    });
+    // La muralla está en la página de los edificios militares.
+    const toolbar = page.getByRole('toolbar', { name: 'Órdenes' });
+    const military = toolbar.getByRole('button', { name: /^Militares/ });
+    if (touch) await military.tap();
+    else await military.click();
+    const wall = toolbar.getByRole('button', { name: /^Muralla/ });
     if (touch) await wall.tap();
     else await wall.click();
     await expect(game).toHaveAttribute('data-placing', 'muralla');

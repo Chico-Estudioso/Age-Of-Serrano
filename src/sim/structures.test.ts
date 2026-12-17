@@ -72,6 +72,7 @@ describe('edificios y nodos de recursos', () => {
         work: 0,
         rally: null,
         damage: 0,
+        shot: null,
       },
     ]);
     expect(world.nodes.map((n) => [n.id, n.kind, n.amount])).toEqual([

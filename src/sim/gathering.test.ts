@@ -141,6 +141,7 @@ describe('recolección', () => {
       work: 0,
       rally: null,
       damage: 0,
+      shot: null,
     });
     world.obstacleRevision++;
     const villager = world.units[2]!;

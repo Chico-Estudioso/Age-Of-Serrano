@@ -98,6 +98,10 @@ const AbilityEffectSchema = z.discriminatedUnion('type', [
 /** Teclas de la botonera de 4 x 3 (docs/CONTROLS.md), en orden de lectura. */
 export const COMMAND_KEYS = ['Q', 'W', 'E', 'R', 'A', 'S', 'D', 'F', 'Z', 'X', 'C', 'V'] as const;
 export type CommandKey = (typeof COMMAND_KEYS)[number];
+/** Tecla del botón que abre la página de edificios militares de quien construye. */
+export const MILITARY_KEY: CommandKey = 'F';
+/** Tecla de volver, en las páginas de la botonera (los héroes, los edificios militares). */
+export const BACK_KEY: CommandKey = 'V';
 
 export const AbilitySchema = z
   .object({
@@ -241,6 +245,11 @@ export const BuildingTypeSchema = z.object({
   name: z.string().min(1),
   /** Su tecla (su sitio) en la botonera de quien lo construye, siempre la misma. */
   key: z.enum(COMMAND_KEYS).optional(),
+  /**
+   * Va en la página «Militares» de la botonera de quien lo construye (el cuartel,
+   * la torre, las murallas), que se abre con su botón; si no, en la de siempre.
+   */
+  military: z.boolean().default(false),
   size: SizeSchema,
   /** Radio de visión en casillas. */
   sight: z.number().positive().max(20),
@@ -280,6 +289,11 @@ export const BuildingTypeSchema = z.object({
   armor: ArmorSchema.default({}),
   /** Clases a las que pertenece (combat.json). */
   classes: z.array(z.string()).default([]),
+  /**
+   * Dispara (la torre): acabado, a la tropa enemiga más cercana a su alcance,
+   * contado desde su borde. Sin golpe especial, área ni robo de vida.
+   */
+  attack: AttackSchema.optional(),
   /** Id del atlas en public/art. */
   sprite: z.string().min(1),
 });
@@ -802,7 +816,9 @@ export function buildCatalog(data: CatalogData = {}): Catalog {
  * Cada botón tiene su sitio fijo en la botonera. Los edificios que se construyen llevan
  * su tecla, que no es la de ninguna orden (así no se mueven aunque se elijan a la vez
  * tropas con órdenes), y en una misma unidad, con cualquier raza, no chocan sus órdenes,
- * sus habilidades (las suyas y las que le da la raza) y sus edificios.
+ * sus habilidades (las suyas y las que le da la raza), sus edificios y el botón de la
+ * página «Militares» (MILITARY_KEY). En esa página solo están los edificios militares
+ * (en cualquier tecla menos la de volver) y volver.
  */
 function checkCommandKeys(
   units: UnitType[],
@@ -812,7 +828,12 @@ function checkCommandKeys(
 ): void {
   const orderKeys = new Set(Object.values(commands).map((c) => c.key));
   for (const building of buildings) {
-    if (building.key && orderKeys.has(building.key)) {
+    if (building.military && building.key === BACK_KEY) {
+      throw new Error(
+        `El edificio ${building.id} va en la tecla ${BACK_KEY}, que en la página Militares es la de volver`,
+      );
+    }
+    if (!building.military && building.key && orderKeys.has(building.key)) {
       throw new Error(
         `El edificio ${building.id} va en la tecla ${building.key}, que es la de una orden`,
       );
@@ -839,6 +860,7 @@ function checkCommandKeys(
       [...unit.abilities, ...extra].forEach((ability, k) => {
         take(ability.key ?? COMMAND_KEYS[k]!, `la habilidad ${ability.id}`);
       });
+      const military = new Map<CommandKey, string>();
       for (const id of unit.builds) {
         const building = buildings.find((b) => b.id === id)!;
         if (!building.key) {
@@ -846,8 +868,19 @@ function checkCommandKeys(
             `El edificio ${id} se construye pero no tiene tecla en la botonera (key)`,
           );
         }
-        take(building.key, `construir ${id}`);
+        if (!building.military) {
+          take(building.key, `construir ${id}`);
+          continue;
+        }
+        const other = military.get(building.key);
+        if (other) {
+          throw new Error(
+            `La unidad ${unit.id} tiene construir ${other} y construir ${id} en la misma tecla de la página Militares (${building.key})`,
+          );
+        }
+        military.set(building.key, id);
       }
+      if (military.size > 0) take(MILITARY_KEY, 'la página Militares');
     }
   }
 }
@@ -857,7 +890,7 @@ function checkCombat(combat: Combat, units: UnitType[], buildings: BuildingType[
   const isClass = (id: string): boolean => combat.classes.some((c) => c.id === id);
   const things = [
     ...units.map((u) => ({ what: `La unidad ${u.id}`, ...u })),
-    ...buildings.map((b) => ({ what: `El edificio ${b.id}`, attack: undefined, ...b })),
+    ...buildings.map((b) => ({ what: `El edificio ${b.id}`, ...b })),
   ];
   for (const thing of things) {
     const types = [...Object.keys(thing.armor), ...Object.keys(thing.attack?.damage ?? {})];
@@ -872,6 +905,15 @@ function checkCombat(combat: Combat, units: UnitType[], buildings: BuildingType[
     }
     if (thing.attack && !thing.hp) {
       throw new Error(`${thing.what} ataca pero no tiene vida (hp)`);
+    }
+  }
+  for (const b of buildings) {
+    const attack = b.attack;
+    if (attack && (attack.strike || attack.splash || attack.lifesteal)) {
+      throw new Error(`El edificio ${b.id} dispara, pero sin golpe especial, área ni robo de vida`);
+    }
+    if (attack && attack.range < 2) {
+      throw new Error(`El edificio ${b.id} dispara: su alcance es de 2 casillas o más`);
     }
   }
 }
@@ -1150,6 +1192,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(b.hp ? { hp: b.hp } : {}),
           ...(Object.keys(b.armor).length > 0 ? { armor: b.armor } : {}),
           ...(b.classes.length > 0 ? { classes: b.classes } : {}),
+          ...(b.attack ? { attack: b.attack } : {}),
         },
       ]),
     ),
