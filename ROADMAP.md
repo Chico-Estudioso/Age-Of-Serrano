@@ -197,6 +197,7 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Prólogo en el juego: la campaña **Durotan** con M01 «Lecciones en la granja» (P1, tutorial por pasos: cada objetivo aparece al cumplir el anterior, con un diálogo que lo explica) y M02 «La aldea tomada» (P2, que deja la escaramuza); nuevo objetivo **Tener tropas**; los mapas los sacan scripts de `tools/campaign-maps/`
 - [x] Pieza del M07: objetivo **Que una variable llegue a un valor** (un reloj o un contador de los triggers), en el editor y en el formato de mapa, con la receta «Controlar zonas» en la guía de campaña
 - [x] Voces de la campaña mientras crece: cada línea de los mapas de Durotan trae su nombre de voz fijo, y en el panel **Poner al día mi copia** trae lo nuevo del juego a tu copia sin repetir mapas ni perder las voces grabadas
+- [x] Las cinemáticas esperan a la voz: si una voz grabada dura más que su línea, en la partida no se corta; la cinemática va más despacio en esa línea (cámara, actores y música a la vez) hasta que acaba la voz
 - [x] Cambiar el texto de las líneas desde **Audio** y el estudio de grabación, sin ir al editor; se mantiene al poner la copia al día y se puede copiar para meterlo en el juego
 - [x] Acto 1, M03 «El Puente del Cachorrillo»: aguantar 8 minutos en el puente (oleadas, blodpums, una gran carga y refuerzos de la ciudadela) mientras se evacúan tres aldeas; el giro de las puertas malditas, el puente que cae y la huida de Durotan a la ciudadela; cinemáticas de entrada, giro y final (el señor feudal manda al Carterista al Yacimiento del 4 y a Durotan a Surtur)
 - [x] Piezas del M06: trigger **Quemar el bosque** (los árboles de una región desaparecen y en la partida arden unos segundos), trigger **Dar o quitar recursos** y el edificio **gran lanzallamas** (low poly)
@@ -300,6 +301,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Puente en Safari: las tablas y la barandilla se ven nítidas sobre el río y, cuando cae, el agua aparece en su sitio sin parpadeos ni huecos en el terreno
 - [ ] Música en el iPad: la de una misión suena (también una subida al navegador en MP3), los fundidos de **Cambiar la música** se oyen, el volumen de **Música** del menú le afecta, y la de la portada empieza con el primer toque y se va al empezar la partida. En una cinemática con su pista, la de la misión calla y vuelve donde iba, los tramos y la bajada con las voces se oyen, y saltarla la apaga
 - [ ] Estudio de grabación en el iPad: la lista de micrófonos (el del iPad y unos auriculares con micro) y el elegido se recuerda, la barra de nivel se mueve al hablar, pausar y seguir dan una sola toma, las marcas de la forma de onda se arrastran con el dedo, **▶ Escuchar** suena y la voz guardada suena igual en la partida
+- [ ] Una voz más larga que su línea en el iPad: la cinemática va más despacio hasta que acaba la voz, sin cortes, y con el volumen de las voces a cero no espera
 
 ## Pendiente de validar con Blockbench real
 - [x] Abrir los `.bbmodel` de `art/*/modelo/` en Blockbench (generados por script): el autor confirma que funcionan
