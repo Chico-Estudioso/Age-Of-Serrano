@@ -3652,6 +3652,18 @@ body.in-cinematic .top-messages {
   color: var(--danger);
 }
 
+/* «✓ Al día»: la copia de una campaña del juego no tiene nada que traer. */
+.admin-up-to-date {
+  align-self: center;
+  padding: 2px 10px;
+  border: 1px solid var(--gold-dark);
+  border-radius: 999px;
+  color: var(--gold-light);
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
 .admin-main {
   display: flex;
   flex-direction: column;

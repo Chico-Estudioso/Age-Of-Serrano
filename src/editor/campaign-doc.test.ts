@@ -10,6 +10,7 @@ import {
   loadDrafts,
   moveMission,
   parseDrafts,
+  campaignVersion,
   removeDraft,
   rememberText,
   removeMission,
@@ -68,6 +69,26 @@ describe('campañas del editor', () => {
       },
     ]);
     expect(() => saveDrafts(null, renamed)).toThrow('no deja guardar');
+  });
+
+  it('una copia de una campaña del juego recuerda cuál es y con qué versión', () => {
+    const text = JSON.stringify([
+      { id: 'c', name: 'C', missions: [], source: { campaign: 'durotan', version: 'abc' } },
+      { id: 'd', name: 'D', missions: [], source: { campaign: 3 } },
+    ]);
+    const [c, d] = parseDrafts(text);
+    expect(c!.source).toEqual({ campaign: 'durotan', version: 'abc' });
+    expect(d!.source).toBeUndefined();
+  });
+
+  it('la huella de una campaña del juego es la misma si nada cambia, y otra si cambia un mapa', () => {
+    const data = { campaign: { name: 'C', nodes: [{ map: 'a' }] }, maps: { a: { name: 'A' } } };
+    const same = { campaign: { name: 'C', nodes: [{ map: 'a' }] }, maps: { a: { name: 'A' } } };
+    const changed = { campaign: data.campaign, maps: { a: { name: 'A', width: 2 } } };
+    expect(campaignVersion(data)).toMatch(/^[0-9a-f]{8}$/);
+    expect(campaignVersion(same)).toBe(campaignVersion(data));
+    expect(campaignVersion(changed)).not.toBe(campaignVersion(data));
+    expect(campaignVersion(data)).toBe(campaignVersion(data));
   });
 
   it('apunta los textos cambiados en las campañas que llevan el mapa, y se guardan', () => {

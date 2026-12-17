@@ -461,12 +461,11 @@ test.describe('panel de administrador', () => {
       );
       await expect(text).toHaveValue('Bienvenida, Durotan, a la campaña de ejemplo.');
 
-      // Al poner la campaña al día con la del juego, tu texto se queda.
+      // Al volver a traer la campaña del juego, tu texto se queda.
       await section(page, 'Campañas').click();
-      await page
-        .getByRole('button', { name: 'Poner al día mi copia de «Campaña de ejemplo»' })
-        .click();
-      await expect(page.getByRole('status')).toContainText('Las voces y tus textos siguen ahí.');
+      await page.getByLabel('Más acciones de «Campaña de ejemplo» del juego').click();
+      await page.getByRole('button', { name: 'Volver a traerla del juego' }).click();
+      await expect(page.getByRole('status')).toContainText('las voces y tus textos siguen ahí.');
       await section(page, 'Audio').click();
       await page.getByLabel('De qué mapa').selectOption({ label: 'La llegada' });
       await expect(text).toHaveValue('Bienvenida, Durotan, a la campaña de ejemplo.');
@@ -493,13 +492,34 @@ test.describe('panel de administrador', () => {
       await expect(campaigns).toContainText('Se puede jugar');
       await expect(campaigns).toContainText('Voces: 0 de');
 
-      // Copiarla otra vez la pone al día en su sitio, sin repetir sus mapas.
-      await page
-        .getByRole('button', { name: 'Poner al día mi copia de «Campaña de ejemplo»' })
-        .click();
+      // Recién copiada, está al día: abajo no ofrece ponerla al día.
+      const upToDate = page.getByLabel('Tu copia de «Campaña de ejemplo» está al día');
+      const refresh = page.getByRole('button', {
+        name: 'Poner al día mi copia de «Campaña de ejemplo»',
+      });
+      await expect(upToDate).toBeVisible();
+      await expect(refresh).toHaveCount(0);
+
+      // Si el juego cambia la campaña (aquí, como si la copia fuera de una versión
+      // anterior), vuelve el botón; al ponerla al día, en su sitio y sin repetir
+      // sus mapas, vuelve a estar al día.
+      await page.evaluate(() => {
+        const key = 'age-of-serrano/editor-campanas';
+        const drafts = JSON.parse(localStorage.getItem(key)!) as { source?: { version: string } }[];
+        for (const d of drafts) if (d.source) d.source.version = 'antigua';
+        localStorage.setItem(key, JSON.stringify(drafts));
+      });
+      await page.reload();
+      await page.getByText('Campañas del juego').click();
+      await expect(
+        page.getByText('El juego trae cambios desde tu última puesta al día.'),
+      ).toBeVisible();
+      await refresh.click();
       await expect(page.getByRole('status')).toHaveText(
-        'Puesta al día: «Campaña de ejemplo» (3 mapas cambiados y 0 nuevos). Las voces y tus textos siguen ahí.',
+        'Puesta al día: «Campaña de ejemplo» (3 mapas cambiados y 0 nuevos). Ya está al día con la del juego; las voces y tus textos siguen ahí.',
       );
+      await expect(upToDate).toBeVisible();
+      await expect(refresh).toHaveCount(0);
       await expect(page.getByRole('button', { name: 'Jugar «Campaña de ejemplo»' })).toHaveCount(1);
       await expect(steps.getByRole('listitem')).toHaveCount(3);
 

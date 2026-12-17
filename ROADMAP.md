@@ -199,6 +199,7 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Voces de la campaña mientras crece: cada línea de los mapas de Durotan trae su nombre de voz fijo, y en el panel **Poner al día mi copia** trae lo nuevo del juego a tu copia sin repetir mapas ni perder las voces grabadas
 - [x] Las cinemáticas esperan a la voz: si una voz grabada dura más que su línea, en la partida no se corta; la cinemática va más despacio en esa línea (cámara, actores y música a la vez) hasta que acaba la voz
 - [x] Durotan, calvo: su modelo ya no lleva pelo (solo la barba), en todas sus animaciones y direcciones
+- [x] «Poner al día mi copia» sabe cuándo ya está al día: la copia recuerda la versión de la campaña del juego de la que salió, y abajo sale **✓ Al día** hasta que el juego la cambia
 - [x] Cambiar el texto de las líneas desde **Audio** y el estudio de grabación, sin ir al editor; se mantiene al poner la copia al día y se puede copiar para meterlo en el juego
 - [x] Acto 1, M03 «El Puente del Cachorrillo»: aguantar 8 minutos en el puente (oleadas, blodpums, una gran carga y refuerzos de la ciudadela) mientras se evacúan tres aldeas; el giro de las puertas malditas, el puente que cae y la huida de Durotan a la ciudadela; cinemáticas de entrada, giro y final (el señor feudal manda al Carterista al Yacimiento del 4 y a Durotan a Surtur)
 - [x] Piezas del M06: trigger **Quemar el bosque** (los árboles de una región desaparecen y en la partida arden unos segundos), trigger **Dar o quitar recursos** y el edificio **gran lanzallamas** (low poly)
