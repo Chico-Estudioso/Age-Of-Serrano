@@ -20,7 +20,7 @@ const run = (world: World, seconds: number) => {
 };
 
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña, los escudos y los teletransportadores', () => {
+  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña, los escudos, los teletransportadores y la colonia', () => {
     // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
     const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
     expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
@@ -43,6 +43,7 @@ describe('campaña de Durotan', () => {
       ['mision', 'tierra-extrana'],
       ['mision', 'los-escudos'],
       ['mision', 'los-teletransportadores'],
+      ['mision', 'la-colonia'],
     ]);
     // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
     expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
@@ -3310,6 +3311,217 @@ describe('campaña de Durotan', () => {
       const late = createWorld(mapToWorldOptions(map, 1), rules);
       late.tick = 15 * 60 * SIM_TICKS_PER_SECOND;
       expect(missionResult(late, rules)).toMatchObject({ outcome: 'derrota', end: 'timeLimit' });
+    });
+  });
+  describe('La colonia (M19, acto 2, misión 19)', () => {
+    const map = parseMap(durotan.maps['la-colonia']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const unit = (world: World, owner: number, kind: string) =>
+      world.units.find((u) => u.owner === owner && u.kind === kind);
+    const fresh = (world: World, owner: number, since: number) =>
+      world.units.filter((u) => u.owner === owner && u.id >= since);
+    const towns = (world: World) =>
+      world.buildings.filter((b) => b.owner === 2 && b.kind === 'centro-urbano');
+    const townIn = (world: World, id: string) =>
+      towns(world).find((b) => inRegion(region(id), b.x + 1.5, b.y + 1.5));
+    const destroy = (world: World, b: { damage: number } | undefined) => {
+      b!.damage = 1e9;
+      removeDestroyed(world, rules);
+    };
+    const send = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(unit(world, 1, kind)!, { x, y, target: null, path: [], task: null });
+
+    it('160 x 160: el campamento al suroeste, en la Etapa Serrana, y la colonia sevix amurallada al noreste, con IA', () => {
+      expect([map.width, map.height]).toEqual([160, 160]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'etapa-serrana'],
+        ['sevix', 2, 'normal', 'etapa-serrana'],
+        ['sevix', 2, null, 'etapa-serrana'],
+      ]);
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const camp = region('campamento');
+      const mine = world.buildings.filter((b) => b.owner === 1);
+      for (const kind of ['centro-urbano', 'cuartel', 'casa', 'almacen'])
+        expect(mine.map((b) => b.kind)).toContain(kind);
+      for (const b of mine) expect(inRegion(camp, b.x, b.y), b.kind).toBe(true);
+      for (const kind of ['gominolo', 'trofollo']) {
+        const hero = unit(world, 1, kind)!;
+        expect(inRegion(camp, hero.x, hero.y)).toBe(true);
+      }
+      // La base sevix, dentro de la muralla: dos centros urbanos, dos cuarteles y granjas.
+      const colony = region('colonia');
+      const theirs = world.buildings.filter((b) => b.owner === 2);
+      for (const b of theirs) expect(inRegion(colony, b.x, b.y), b.kind).toBe(true);
+      expect(towns(world)).toHaveLength(2);
+      expect(townIn(world, 'corazon')).toBeDefined();
+      expect(townIn(world, 'barrio-este')).toBeDefined();
+      expect(theirs.filter((b) => b.kind === 'cuartel')).toHaveLength(2);
+      expect(theirs.filter((b) => b.kind === 'granja').length).toBeGreaterThan(0);
+      // La muralla y sus puertas son de la guarnición, que guarda cada puerta.
+      const wall = world.buildings.filter((b) => b.owner === 3);
+      expect(new Set(wall.map((b) => b.kind))).toEqual(new Set(['muralla', 'puerta']));
+      expect(wall.filter((b) => b.kind === 'puerta')).toHaveLength(4);
+      for (const gate of ['puerta-oeste', 'puerta-sur']) {
+        const guard = world.units.filter((u) => u.owner === 3 && inRegion(region(gate), u.x, u.y));
+        expect(guard.length, gate).toBeGreaterThanOrEqual(10);
+      }
+      // TheHitano manda la colonia, en su corazón.
+      const hitano = unit(world, 2, 'thehitano')!;
+      expect(inRegion(region('corazon'), hitano.x, hitano.y)).toBe(true);
+      expect(map.objectives.map((o) => [o.id, o.type, o.optional ?? false])).toEqual([
+        ['colonia', 'destroy', false],
+        ['hitano', 'destroy', true],
+      ]);
+      expect(map.objectives[0]).toMatchObject({ player: 2, kind: 'centro-urbano' });
+      expect(map.defeat).toEqual([
+        { type: 'lose', kind: 'gominolo' },
+        { type: 'lose', kind: 'trofollo' },
+      ]);
+    });
+
+    it('la muralla cierra la colonia: desde el campamento se llega a las dos puertas y al asentamiento libre, pero no dentro', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const grid = navGrid(world, rules, 'land', 1);
+      const zone = (x: number, y: number) =>
+        [0, 1, -1, 2, -2].map((d) => zoneAt(grid, x, y + d)).find((z) => z > 0);
+      const home = zone(centre('campamento').x, centre('campamento').y);
+      expect(home).toBeGreaterThan(0);
+      expect(zone(centre('asentamiento').x, centre('asentamiento').y)).toBe(home);
+      expect(zone(92.5, 34)).toBe(home);
+      expect(zone(119, 64.5)).toBe(home);
+      expect(zone(centre('corazon').x, centre('corazon').y + 6)).not.toBe(home);
+      // Rota una puerta, se entra.
+      for (const b of world.buildings.filter(
+        (b) => b.kind === 'puerta' && inRegion(region('puerta-sur'), b.x, b.y),
+      ))
+        b.damage = 1e9;
+      removeDestroyed(world, rules);
+      const open = navGrid(world, rules, 'land', 1);
+      expect(zoneAt(open, centre('corazon').x, centre('corazon').y + 6)).toBe(
+        zoneAt(open, centre('campamento').x, centre('campamento').y),
+      );
+    });
+
+    it('la colonia recoge, entrena y sale a atacar sola', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const start = world.units.filter((u) => u.owner === 2 && u.kind !== 'aldeano').length;
+      run(world, 4 * 60);
+      const army = world.units.filter(
+        (u) => u.owner === 2 && u.kind !== 'aldeano' && u.kind !== 'thehitano',
+      );
+      expect(army.length).toBeGreaterThan(start);
+      expect(
+        world.units.filter((u) => u.owner === 2 && u.task?.type === 'gather').length,
+      ).toBeGreaterThan(4);
+    });
+
+    it('dicen el plan al empezar, y hablan al llegar a la muralla y al entrar en la colonia', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      expect(played(world)).toEqual(['colonia']);
+      expect(said(world)).toEqual(['objetivos']);
+      send(world, 'jinete', { x: 93.5, y: 36.5 });
+      run(world, 2);
+      expect(said(world)).toEqual(['objetivos', 'muralla']);
+      // Una sola vez, aunque luego lleguen a la otra puerta.
+      send(world, 'jinete', { x: 116.5, y: 63.5 });
+      run(world, 2);
+      expect(said(world).filter((d) => d === 'muralla')).toHaveLength(1);
+      send(world, 'jinete', { x: 140.5, y: 30.5 });
+      run(world, 2);
+      expect(said(world)).toContain('dentro');
+    });
+
+    it('al caer un centro urbano, del otro salen a recuperarlo (una vez)', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      const since = world.nextId;
+      destroy(world, townIn(world, 'corazon'));
+      run(world, 2);
+      expect(world.script!.variables.caido).toBe(1);
+      expect(said(world)).toContain('queda-uno');
+      const counter = fresh(world, 2, since).filter((u) => u.kind !== 'aldeano');
+      expect(counter.length).toBeGreaterThanOrEqual(8);
+      for (const u of counter) expect(inRegion(region('barrio-este'), u.x, u.y), u.kind).toBe(true);
+      const target = centre('corazon');
+      const before = counter.map((u) => Math.hypot(u.x - target.x, u.y - target.y));
+      run(world, 8);
+      for (const [n, u] of counter.entries())
+        expect(Math.hypot(u.x - target.x, u.y - target.y), u.kind).toBeLessThan(before[n]!);
+      expect(missionResult(world, rules)).toBeNull();
+      const again = world.nextId;
+      run(world, 3);
+      expect(fresh(world, 2, again).filter((u) => u.kind === 'ocno')).toHaveLength(0);
+    });
+
+    it('TheHitano habla al caer, y derrotarlo es secundario', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      unit(world, 2, 'thehitano')!.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 2);
+      expect(said(world)).toContain('hitano');
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('se gana al destruir todos sus centros urbanos; los que quedan huyen hacia el observatorio', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      for (const b of towns(world)) b.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 2);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria' });
+      expect(played(world)).toEqual(['colonia', 'huida']);
+      const scene = map.cinematics.find((c) => c.id === 'huida')!;
+      const text = scene.events.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
+      for (const word of ['observatorio', 'península', 'señal']) expect(text).toContain(word);
+      for (const c of map.cinematics) {
+        const own = c.events.filter((e) => e.type === 'line');
+        for (let k = 1; k < own.length; k++) {
+          const prev = own[k - 1]!;
+          expect(own[k]!.at, c.id).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+        }
+      }
+    });
+
+    it('también cuenta un centro urbano que levanten fuera, en el asentamiento libre', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
+      const spot = world.nodes.find((n) => n.kind === 'asentamiento')!;
+      world.buildings.push({
+        ...towns(world)[0]!,
+        id: world.nextId++,
+        x: spot.x,
+        y: spot.y,
+      });
+      for (const b of towns(world).filter((b) => inRegion(region('colonia'), b.x, b.y)))
+        b.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 2);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('se pierde si cae Gominolo o Trofollo; no hay límite de tiempo', () => {
+      for (const kind of ['gominolo', 'trofollo']) {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 1);
+        unit(world, 1, kind)!.damage = 1e9;
+        removeDestroyed(world, rules);
+        run(world, 1);
+        expect(missionResult(world, rules), kind).toMatchObject({
+          outcome: 'derrota',
+          end: 'lose',
+        });
+      }
+      const late = createWorld(mapToWorldOptions(map, 1), rules);
+      late.tick = 90 * 60 * SIM_TICKS_PER_SECOND;
+      expect(missionResult(late, rules)).toBeNull();
     });
   });
 });
