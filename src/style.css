@@ -4267,3 +4267,90 @@ label.voice-studio-line {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Elegir con qué versión de cada parte de un mapa te quedas (como los conflictos de una PR). */
+.menu-dialog.merge-dialog {
+  width: min(52rem, calc(100vw - 32px));
+}
+
+.merge-intro {
+  margin: 0 0 12px;
+  color: var(--ink-dim);
+}
+
+.merge-bulk,
+.merge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.merge-actions {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.merge-piece {
+  margin: 0 0 12px;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--line);
+}
+
+.merge-piece legend {
+  padding: 0 6px;
+  color: var(--gold-light);
+  font-weight: 700;
+}
+
+.merge-changed {
+  margin: 0 0 6px;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+.merge-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+
+.merge-option {
+  padding: 8px;
+  border: 1px solid transparent;
+}
+
+.merge-option label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: start;
+  cursor: pointer;
+}
+
+.merge-option:has(input:checked) {
+  border-color: var(--gold);
+  background: rgb(217 180 74 / 10%);
+}
+
+.merge-option input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--gold);
+}
+
+.merge-option details {
+  margin: 4px 0 0 28px;
+  color: var(--ink-dim);
+  font-size: 0.85rem;
+}
+
+.merge-option pre {
+  max-height: 14rem;
+  margin: 4px 0 0;
+  overflow: auto;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

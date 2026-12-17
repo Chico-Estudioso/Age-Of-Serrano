@@ -97,12 +97,13 @@ describe('importar una campaña', () => {
       first.draft.id,
       { ...deps, drafts },
     );
-    expect(fresh).toMatchObject({ updated: 2, added: 1 });
-    const [a, medio, b, c] = fresh.draft.missions;
+    // "Dos" es igual que antes: no cuenta como cambiado.
+    expect(fresh).toMatchObject({ updated: 1, added: 1 });
+    const [a, medio, b, c] = fresh!.draft.missions;
     expect([a, b, c]).toEqual([uno, dos, mine]);
-    expect(fresh.draft.village).toEqual([medio]);
-    expect(fresh.draft.scenes).toEqual([dos]);
-    expect(fresh.draft.description).toBe('Más larga');
+    expect(fresh!.draft.village).toEqual([medio]);
+    expect(fresh!.draft.scenes).toEqual([dos]);
+    expect(fresh!.draft.description).toBe('Más larga');
     // Sin mapas repetidos, y la línea grabada sigue con su voz.
     expect((await maps.list()).map((m) => m.name).sort()).toEqual(['Dos', 'Medio', 'Mío', 'Uno']);
     const now = readMap(await maps.get(uno));
@@ -146,15 +147,138 @@ describe('importar una campaña', () => {
         drafts,
       },
     );
-    const now = readMap(await maps.get(fresh.draft.missions[0]!));
+    const now = readMap(await maps.get(fresh!.draft.missions[0]!));
     expect(now.dialogs[0]!.lines.map((l) => l.text)).toEqual(['Hola, amigo', 'Hasta luego']);
-    expect(fresh.draft.texts).toEqual({ 'uno-hola-02': 'Hasta luego' });
+    expect(fresh!.draft.texts).toEqual({ 'uno-hola-02': 'Hasta luego' });
     // Cuando el juego trae ya todos tus textos, la campaña no apunta ninguno.
     const again = await refreshCampaignPackage(pack('Hola, amigo', 'Hasta luego'), first.draft.id, {
       ...deps,
-      drafts: fresh.drafts,
+      drafts: fresh!.drafts,
     });
-    expect(again.draft).not.toHaveProperty('texts');
+    expect(again!.draft).not.toHaveProperty('texts');
+  });
+
+  describe('juntar tus cambios con los del juego', () => {
+    const trigger = (id: string, name: string) => ({
+      id,
+      name,
+      event: { type: 'start' },
+      actions: [{ type: 'victory' }],
+    });
+    const uno = (over: Record<string, unknown> = {}) => ({
+      ...map('Uno'),
+      triggers: [trigger('a', 'Primero'), trigger('b', 'Segundo')],
+      ...over,
+    });
+    const pack = (m: unknown) => ({
+      campaign: { name: 'La saga', nodes: [{ map: 'uno' }] },
+      maps: { uno: m },
+      media: [],
+    });
+
+    async function setup() {
+      const maps = new MemoryMapStore();
+      let n = 0;
+      const deps = { maps, media: null, now: () => 1000 + n++, random: () => n / 100 };
+      const first = await saveCampaignPackage(pack(uno()), { ...deps, drafts: [] });
+      const id = first.draft.missions[0]!;
+      return { maps, deps, first, id };
+    }
+
+    it('con las huellas, lo que cambiaste tú se queda y lo que cambió el juego entra, sin preguntar', async () => {
+      const { maps, deps, first, id } = await setup();
+      // Tú cambias la descripción; el juego, el trigger "a".
+      await maps.put(id, readMap(uno({ description: 'La mía' })), 5);
+      let asked = false;
+      const fresh = await refreshCampaignPackage(
+        pack(uno({ triggers: [trigger('a', 'Primero nuevo'), trigger('b', 'Segundo')] })),
+        first.draft.id,
+        {
+          ...deps,
+          drafts: first.drafts,
+          bases: first.bases,
+          resolve: async () => {
+            asked = true;
+            return {};
+          },
+        },
+      );
+      expect(asked).toBe(false);
+      expect(fresh).toMatchObject({ updated: 1, kept: 1 });
+      const now = readMap(await maps.get(id));
+      expect(now.description).toBe('La mía');
+      expect(now.triggers.map((t) => t.name)).toEqual(['Primero nuevo', 'Segundo']);
+      // Las huellas nuevas son las del mapa juntado.
+      expect(fresh!.bases[id]).toBeDefined();
+    });
+
+    it('lo que cambiasteis los dos se pregunta, y se queda lo que eliges', async () => {
+      const { maps, deps, first, id } = await setup();
+      await maps.put(
+        id,
+        readMap(uno({ triggers: [trigger('a', 'Primero mío'), trigger('b', 'Segundo')] })),
+        5,
+      );
+      const asked: unknown[] = [];
+      const fresh = await refreshCampaignPackage(
+        pack(uno({ triggers: [trigger('a', 'Primero del juego'), trigger('b', 'Segundo')] })),
+        first.draft.id,
+        {
+          ...deps,
+          drafts: first.drafts,
+          bases: first.bases,
+          resolve: async (conflicts) => {
+            asked.push(...conflicts);
+            return { [id]: { 'trigger:a': 'mine' } };
+          },
+        },
+      );
+      expect(asked).toEqual([
+        {
+          mapId: id,
+          name: 'Uno',
+          conflicts: [
+            expect.objectContaining({ key: 'trigger:a', label: 'Trigger «Primero del juego»' }),
+          ],
+        },
+      ]);
+      expect(fresh).toMatchObject({ updated: 0, kept: 1 });
+      expect(readMap(await maps.get(id)).triggers[0]!.name).toBe('Primero mío');
+    });
+
+    it('si no eliges (cancelas), no cambia nada', async () => {
+      const { maps, deps, first, id } = await setup();
+      const before = readMap(uno({ description: 'La mía' }));
+      await maps.put(id, before, 5);
+      const fresh = await refreshCampaignPackage(
+        pack(uno({ description: 'La del juego' })),
+        first.draft.id,
+        { ...deps, drafts: first.drafts, bases: first.bases, resolve: async () => null },
+      );
+      expect(fresh).toBeNull();
+      expect(readMap(await maps.get(id))).toEqual(before);
+    });
+
+    it('sin huellas (una copia de antes), todo lo distinto se pregunta', async () => {
+      const { maps, deps, first, id } = await setup();
+      await maps.put(id, readMap(uno({ description: 'La mía' })), 5);
+      let keys: string[] = [];
+      await refreshCampaignPackage(
+        pack(uno({ triggers: [trigger('a', 'Primero nuevo'), trigger('b', 'Segundo')] })),
+        first.draft.id,
+        {
+          ...deps,
+          drafts: first.drafts,
+          resolve: async (conflicts) => {
+            keys = conflicts.flatMap((c) => c.conflicts.map((x) => x.key));
+            return {};
+          },
+        },
+      );
+      expect(keys).toEqual(['datos', 'trigger:a']);
+      // Sin elegir nada, va lo del juego (como antes).
+      expect(readMap(await maps.get(id)).description).toBe('');
+    });
   });
 
   it('se monta otra vez como campaña y dice si le falta un mapa', async () => {

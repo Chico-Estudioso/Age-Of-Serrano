@@ -1,4 +1,5 @@
 import { parseMap } from '../data/map-format';
+import { mergeMaps, planMerge, resolvedChoices } from '../editor/map-merge';
 import { newMapId, type MapStore } from '../editor/map-store';
 import { campaignMission } from '../editor/prefabs';
 import type { Member } from '../team/team';
@@ -11,6 +12,7 @@ import {
   newLevelRequest,
   sortLevels,
 } from '../team/levels';
+import { chooseChanges } from './merge-dialog';
 
 /**
  * Los niveles en el panel del equipo (docs/TEAM_DESIGN.md, fase 3): el autor
@@ -233,12 +235,31 @@ export class OwnerLevels {
     try {
       const store = await this.options.maps();
       if (!store) throw new Error('este navegador no deja guardar mapas');
-      const map = parseMap(JSON.parse(await this.options.levels.map(level)));
-      // Si partió de un mapa suyo, lo sustituye (avisando: puede que lo haya tocado después).
-      const before = level.origen ? await store.get(level.origen) : null;
-      if (before && !confirm(`Se sustituirá tu mapa del que partió «${level.nombre}». ¿Seguir?`))
-        return;
-      const id = before ? level.origen : newMapId(this.options.now(), Math.random());
+      let map = parseMap(JSON.parse(await this.options.levels.map(level)));
+      // Si partió de un mapa suyo, se juntan: en lo que es distinto (puede que lo
+      // hayas tocado después), eliges con qué te quedas, como en una pull request.
+      const raw = level.origen ? await store.get(level.origen) : null;
+      if (raw) {
+        const before = parseMap(raw);
+        const plan = planMerge(before, map);
+        if (plan.conflicts.length > 0) {
+          const person = this.options.members().find((m) => m.email === level.para);
+          const who = person?.name ?? level.para;
+          const chosen = await chooseChanges(
+            [{ id: level.origen, name: before.name, conflicts: plan.conflicts }],
+            {
+              title: `Aceptar «${level.nombre}»`,
+              intro: `Partió de tu mapa «${before.name}». Estas son las partes en que la de ${who} es distinta de la tuya: elige con cuál te quedas en cada una.`,
+              mine: 'Lo tuyo',
+              theirs: `Lo de ${who}`,
+              confirm: 'Aceptar',
+            },
+          );
+          if (!chosen) return;
+          map = parseMap(mergeMaps(before, map, resolvedChoices(plan, chosen[level.origen] ?? {})));
+        }
+      }
+      const id = raw ? level.origen : newMapId(this.options.now(), Math.random());
       await store.put(id, map, this.options.now());
       await this.options.levels.accept(level.id, this.options.now());
       this.options.say(`Aceptada «${level.nombre}»: ya está en tu editor.`);
