@@ -244,11 +244,13 @@ function isMilitary(rules: Rules, kind: string): boolean {
 /** ¿Solo sirve para investigar (la herrería): no entrena, no recoge, no aloja? */
 function researchOnly(rules: Rules, building: string): boolean {
   const type = rules.buildings?.[building];
+  // Los que disparan (la fortaleza) son defensas, no laboratorios: no van aquí.
   return (
     Boolean(type) &&
     !type?.trains?.length &&
     !type?.dropSite?.length &&
     !type?.population &&
+    !type?.attack &&
     Object.values(rules.techs ?? {}).some((t) => t.building === building)
   );
 }

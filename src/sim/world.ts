@@ -261,6 +261,11 @@ export interface BuildingShot {
   y: number;
   /** Ticks hasta el siguiente disparo. */
   cooldown: number;
+  /**
+   * Adónde fueron las demás flechas de la última andanada (los que tiran varias,
+   * como la fortaleza), para dibujarlas; sin él, solo una.
+   */
+  volley?: { x: number; y: number }[];
 }
 
 /** Punto de reunión: un sitio del mapa y, si se marcó sobre un recurso, su nodo (si no, 0). */

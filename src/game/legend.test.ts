@@ -70,6 +70,13 @@ describe('fichas de unidades, edificios y recursos', () => {
     expect(fact(catapult, 'Objetivos')).toBeUndefined();
   });
 
+  it('la fortaleza dice cuántas flechas tira y lo que investiga', () => {
+    const fort = legendOf(CATALOG, 'fortaleza');
+    expect(fact(fort, 'Flechas')).toBe('4 por andanada: a su objetivo y a los de alrededor');
+    expect(fact(fort, 'Edad')).toBe('Futuro Arcano');
+    expect(fact(legendOf(CATALOG, 'torre'), 'Flechas')).toBeUndefined();
+  });
+
   it('el aldeano recoge y construye; un héroe dice sus habilidades', () => {
     const villager = legendOf(CATALOG, 'aldeano');
     expect(villager?.role).toBe('Trabajador');

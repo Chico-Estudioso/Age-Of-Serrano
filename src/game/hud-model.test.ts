@@ -130,6 +130,29 @@ describe('modelo del HUD', () => {
     expect(after[7]).toMatchObject({ id: 'investigar:barda-cuero', enabled: true });
   });
 
+  it('la fortaleza: sus flechas en el panel (una más con Saeteras) y sus dos mejoras', () => {
+    const w = world();
+    placeBuilding(w, rules, { owner: 1, kind: 'fortaleza', x: 0, y: 0 });
+    const fort = w.buildings.at(-1)!.id;
+    w.players[0]!.techs.push('nueva-era', 'etapa-serrana', 'futuro-arcano');
+    const stat = (label: string) => {
+      const selection = hudModel(w, CATALOG, rules, 1, [fort], onlyStop).selection;
+      return selection.type === 'single'
+        ? selection.stats.find((s) => s.label === label)?.value
+        : undefined;
+    };
+    expect(stat('Flechas')).toBe('4 por andanada');
+    const commands = hudModel(w, CATALOG, rules, 1, [fort], onlyStop).commands;
+    expect(commands[4]).toMatchObject({ key: 'A', name: 'Saeteras' });
+    expect(commands[4]?.help).toContain(
+      '+1 flecha por andanada de fortaleza y torre de vigilancia',
+    );
+    expect(commands[5]).toMatchObject({ key: 'S', name: 'Muros de sillería' });
+    expect(commands[5]?.help).toContain('vida de fortaleza +40 %');
+    w.players[0]!.techs.push('saeteras');
+    expect(stat('Flechas')).toBe('5 por andanada');
+  });
+
   it('el mercado compra y vende comida y madera, con sus precios en el panel', () => {
     const w = world();
     placeBuilding(w, rules, { owner: 1, kind: 'mercado', x: 0, y: 0 });
@@ -650,7 +673,7 @@ describe('modelo del HUD', () => {
     expect(commands[7]).toMatchObject({
       key: 'F',
       name: 'Militares',
-      help: 'construir edificios militares: cuartel, campo de tiro, establo, herrería, taller de asedio, torre de vigilancia, muralla y puerta de muralla',
+      help: 'construir edificios militares: cuartel, campo de tiro, establo, herrería, taller de asedio, fortaleza, torre de vigilancia, muralla y puerta de muralla',
       enabled: true,
     });
     w.players[0]!.resources.madera = 50;
@@ -659,7 +682,7 @@ describe('modelo del HUD', () => {
     expect(poor[1]?.enabled).toBe(false);
   });
 
-  it('la página «Militares» de los aldeanos: cuartel, campo de tiro, establo, herrería, torre, taller de asedio y murallas en su tecla, y volver', () => {
+  it('la página «Militares» de los aldeanos: cuartel, campo de tiro, establo, herrería, torre, taller de asedio, fortaleza y murallas en su tecla, y volver', () => {
     const w = world();
     spawnUnit(w, rules, { owner: 1, kind: 'aldeano', x: 1.5, y: 3.5 });
     const page = (techs: string[] = []) => {
@@ -674,7 +697,7 @@ describe('modelo del HUD', () => {
       'construir:herreria',
       'construir:torre',
       'construir:taller-de-asedio',
-      '·',
+      'construir:fortaleza',
       '·',
       'construir:muralla',
       'construir:puerta',
@@ -696,6 +719,18 @@ describe('modelo del HUD', () => {
     expect(commands[5]?.help).toContain('disponible desde la edad Etapa Serrana');
     expect(page(['nueva-era'])[5]?.enabled).toBe(false);
     expect(page(['nueva-era', 'etapa-serrana'])[5]?.enabled).toBe(true);
+    // La fortaleza, el Futuro Arcano.
+    expect(commands[6]).toMatchObject({
+      key: 'D',
+      name: 'Fortaleza',
+      detail: '400 oro y 600 madera',
+    });
+    expect(page(['nueva-era', 'etapa-serrana'])[6]?.help).toContain(
+      'disponible desde la edad Futuro Arcano',
+    );
+    expect(page(['nueva-era', 'etapa-serrana', 'futuro-arcano'])[6]?.help).not.toContain(
+      'disponible desde',
+    );
     // Los Sergones, desde la Etapa Serrana (Constructores), pagan la mitad por las murallas.
     expect(commands[8]).toMatchObject({ id: 'construir:muralla', detail: '4 madera' });
     expect(page(['nueva-era', 'etapa-serrana'])[8]).toMatchObject({ detail: '2 madera' });
