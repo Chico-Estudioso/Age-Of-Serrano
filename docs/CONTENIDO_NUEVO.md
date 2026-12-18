@@ -47,7 +47,7 @@ De 8 a unas 38.
   - Caza y bayas: uno.
   - Aldeanos, carga: un segundo nivel de la carretilla.
 - **Edificios:** mampostería (más vida en todos los edificios), torres reforzadas (las torres pegan más y aguantan más) y murallas de piedra.
-- **Élite:** una por papel (infantería, lanceros, a distancia y caballería). Más vida y ataque para esas tropas de todas las razas.
+- **Élite:** una por papel (infantería, lanceros, a distancia y caballería). Más ataque y armadura para esas tropas de todas las razas.
 - **De cada raza:** dos cada una, sobre su característica. Por ejemplo, escudos más grandes para los Sevix, o más oro por alma para los Querberos.
 
 ## 4. La IA

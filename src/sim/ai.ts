@@ -8,7 +8,7 @@ import { buyPrice, sellPrice, tradeProblem } from './market';
 import { MAX_QUEUE, raceTrains, researchProblem, trainable, trainProblem } from './production';
 import { distance, distanceToFootprint } from './reach';
 import { isVisibleTo } from './fog';
-import type { AbilityRules, AttackRules, BuildingRules, Rules } from './rules';
+import type { AbilityRules, AttackRules, BuildingRules, Rules, TechRules } from './rules';
 import { hostile } from './sides';
 import { isHidden } from './status';
 import {
@@ -723,14 +723,36 @@ function trainHeroes(plan: Plan): void {
 }
 
 /**
+ * Los edificios a los que solo mejora una tecnología (sus flechas o su vida), o
+ * null si mejora algo más (tropas, recursos, todos los edificios).
+ */
+export function techBuildingsOnly(tech: TechRules): readonly string[] | null {
+  const kinds: string[] = [];
+  for (const effect of tech.effects) {
+    if (effect.type === 'arrows' || effect.type === 'buildingAttack')
+      kinds.push(...effect.buildings);
+    else if (effect.type === 'buildingHp' && effect.buildings) kinds.push(...effect.buildings);
+    else return null;
+  }
+  return kinds;
+}
+
+/**
  * Tecnologías (no las edades, que van aparte): en cada edificio que no tenga ya
- * una en la cola, la primera de la lista que pueda investigar y pagar.
+ * una en la cola, la primera de la lista que pueda investigar y pagar. Las que
+ * solo mejoran edificios que no tiene (las murallas de piedra sin murallas) no
+ * le sirven de nada.
  */
 function research(plan: Plan): void {
   const { world, rules, player, settings } = plan;
   if (!settings.techs || plan.villagers.length < settings.ageVillagers) return;
   const ages = new Set((rules.ages ?? []).map((a) => a.id));
-  const techs = Object.values(rules.techs ?? {}).filter((t) => !ages.has(t.id));
+  const owned = new Set(plan.buildings.map((b) => b.kind));
+  const techs = Object.values(rules.techs ?? {}).filter((t) => {
+    if (ages.has(t.id)) return false;
+    const only = techBuildingsOnly(t);
+    return only === null || only.some((kind) => owned.has(kind));
+  });
   for (const b of plan.buildings) {
     if (!b.built || b.queue.some((k) => rules.techs?.[k])) continue;
     const tech = techs.find(

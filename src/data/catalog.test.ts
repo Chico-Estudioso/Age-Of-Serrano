@@ -404,13 +404,20 @@ describe('catálogo', () => {
     }
   });
 
-  it('la fortaleza, del Futuro Arcano, tira cuatro flechas por andanada y mejora con Saeteras y Muros de sillería', () => {
+  it('la fortaleza, del Futuro Arcano, tira cuatro flechas por andanada, mejora con Saeteras y Muros de sillería y da las tropas de élite', () => {
     const fort = CATALOG.buildings.fortaleza!;
     expect(fort).toMatchObject({ key: 'D', military: true, age: 'futuro-arcano', size: [4, 4] });
     expect(fort.attack).toMatchObject({ arrows: 4, range: 7 });
     expect(fort.hp).toBeGreaterThan(CATALOG.buildings.torre!.hp! * 4);
     const techs = Object.values(CATALOG.techs).filter((t) => t.building === 'fortaleza');
-    expect(techs.map((t) => t.id)).toEqual(['saeteras', 'muros-de-silleria']);
+    expect(techs.map((t) => t.id)).toEqual([
+      'saeteras',
+      'muros-de-silleria',
+      'infanteria-de-elite',
+      'lanceros-de-elite',
+      'tiradores-de-elite',
+      'caballeria-de-elite',
+    ]);
     expect(CATALOG.techs.saeteras!.effects).toEqual([
       { type: 'arrows', add: 1, buildings: ['fortaleza', 'torre'] },
     ]);
@@ -433,8 +440,64 @@ describe('catálogo', () => {
       'La tecnología saeteras cambia edificios que no existen: castillo',
     );
     expect(withEffect({ type: 'arrows', add: 1, buildings: ['casa'] })).toThrow(
-      'La tecnología saeteras da flechas a edificios que no disparan: casa',
+      'La tecnología saeteras mejora las flechas de edificios que no disparan: casa',
     );
+    expect(withEffect({ type: 'buildingAttack', multiply: 1.2, buildings: ['casa'] })).toThrow(
+      'La tecnología saeteras mejora las flechas de edificios que no disparan: casa',
+    );
+  });
+
+  it('las tecnologías de economía siguen a las de antes, en edades más altas', () => {
+    const techs = CATALOG.techs;
+    const ageIndex = (id: string | undefined) => CATALOG.ages.findIndex((a) => a.id === id);
+    const chains: [string, string, string][] = [
+      ['sierra-arco', 'sierra-dos-hombres', 'almacen'],
+      ['pico-minero', 'mineria-de-vetas', 'almacen'],
+      ['mineria-de-vetas', 'pozo-profundo', 'almacen'],
+      ['arado', 'rotacion-de-cultivos', 'granero'],
+      ['rotacion-de-cultivos', 'regadio', 'granero'],
+      ['carretilla', 'carro-de-mano', 'centro-urbano'],
+    ];
+    for (const [before, after, building] of chains) {
+      expect(techs[after]?.requires, after).toContain(before);
+      expect(techs[after]?.building, after).toBe(building);
+      expect(ageIndex(techs[after]?.age), after).toBeGreaterThan(ageIndex(techs[before]?.age));
+    }
+    expect(techs['rotacion-de-cultivos']!.effects).toEqual([{ type: 'farmRate', multiply: 1.15 }]);
+    expect(techs['cestos-y-lazos']).toMatchObject({ building: 'granero', age: 'nueva-era' });
+  });
+
+  it('las tecnologías de edificios: mampostería a todos, y murallas y torres por su lado', () => {
+    const techs = CATALOG.techs;
+    expect(techs.mamposteria!.effects).toEqual([{ type: 'buildingHp', multiply: 1.15 }]);
+    expect(techs['murallas-de-piedra']!.effects).toEqual([
+      { type: 'buildingHp', multiply: 1.8, buildings: ['muralla', 'puerta'] },
+    ]);
+    expect(techs['torres-reforzadas']).toMatchObject({ building: 'torre', age: 'etapa-serrana' });
+    expect(techs['torres-reforzadas']!.effects).toEqual([
+      { type: 'buildingAttack', multiply: 1.25, buildings: ['torre'] },
+      { type: 'buildingHp', multiply: 1.25, buildings: ['torre'] },
+    ]);
+  });
+
+  it('cada tropa de élite mejora las cuatro de su papel, una de cada raza', () => {
+    const roles: Record<string, string> = {
+      'infanteria-de-elite': 'soldado',
+      'lanceros-de-elite': 'lancero',
+      'tiradores-de-elite': 'pistolero',
+      'caballeria-de-elite': 'jinete',
+    };
+    const races = new Set<string>();
+    for (const [id, base] of Object.entries(roles)) {
+      const effects = CATALOG.techs[id]!.effects;
+      expect(effects.map((e) => e.type)).toEqual(['attack', 'armor']);
+      const units = (effects[0] as { units: string[] }).units;
+      expect(units, id).toHaveLength(4);
+      expect(units, id).toContain(base);
+      expect((effects[1] as { units: string[] }).units).toEqual(units);
+      for (const u of units) races.add(`${id}:${CATALOG.units[u]?.race ?? 'todas'}`);
+    }
+    expect(races.size).toBe(16);
   });
 
   it('el taller de asedio entrena, desde la Etapa Serrana, el ariete (solo edificios) y la catapulta (alcance mínimo y área)', () => {

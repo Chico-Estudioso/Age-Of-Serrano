@@ -32,6 +32,7 @@ import {
   armorBonus,
   attackMultiplier,
   buildingArrows,
+  buildingAttackMultiplier,
   currentAge,
   hasTech,
   missingRequirements,
@@ -776,6 +777,8 @@ export function effectsText(
         }
         case 'arrows':
           return `${signed(effect.add)} ${effect.add === 1 ? 'flecha' : 'flechas'} por andanada de ${buildingNames(effect.buildings)}`;
+        case 'buildingAttack':
+          return `ataque de ${buildingNames(effect.buildings)} ${percent(effect.multiply)}`;
         case 'buildingHp':
           return `vida ${effect.buildings ? `de ${buildingNames(effect.buildings)}` : 'de los edificios'} ${percent(effect.multiply)}`;
       }
@@ -866,7 +869,14 @@ function selectionView(
     }
     if (type?.population) stats.push({ label: 'Población', value: `+${type.population}` });
     if (type?.attack) {
-      stats.push(...towerStats(catalog, type.attack, buildingArrows(world, rules, building)));
+      stats.push(
+        ...towerStats(
+          catalog,
+          type.attack,
+          buildingArrows(world, rules, building),
+          buildingAttackMultiplier(world, rules, building),
+        ),
+      );
     }
     if (type?.farm) {
       const resource = catalog.resources.find((r) => r.id === type.farm?.resource);
@@ -1023,11 +1033,12 @@ function towerStats(
   catalog: Catalog,
   attack: NonNullable<BuildingType['attack']>,
   arrows: number,
+  multiply: number,
 ): StatView[] {
   const damage = Object.entries(attack.damage)
     .map(([id, amount]) => {
       const name = catalog.combat.damageTypes.find((t) => t.id === id)?.name ?? id;
-      return `${decimal.format(amount)} de ${name.toLowerCase()}`;
+      return `${decimal.format(amount * multiply)} de ${name.toLowerCase()}`;
     })
     .join(' y ');
   return [

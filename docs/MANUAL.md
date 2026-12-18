@@ -83,8 +83,8 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Establo | 175 | Caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO). Desde la Nueva Era |
 | Herrería | 150 | Las mejoras de ataque y armadura de las tropas. Desde la Nueva Era |
 | Taller de asedio | 200 | Ariete y catapulta, para tirar edificios. Desde la Etapa Serrana |
-| Fortaleza | 600 y 400 de oro | Un castillo de 4 x 4 con 4000 de vida: tira **4 flechas por andanada** (a su objetivo y a los de alrededor) a 7 casillas, y las flechas casi no le hacen nada. Investiga Saeteras y Muros de sillería. Desde el Futuro Arcano |
-| Torre de vigilancia | 125 y 50 de oro | Dispara sola a las tropas enemigas que se acercan (alcanza 6 casillas, más que los arqueros) y ve lejos. Desde la Nueva Era. Las flechas casi no le hacen nada: se tira con tropas cuerpo a cuerpo |
+| Fortaleza | 600 y 400 de oro | Un castillo de 4 x 4 con 4000 de vida: tira **4 flechas por andanada** (a su objetivo y a los de alrededor) a 7 casillas, y las flechas casi no le hacen nada. Investiga Saeteras, Muros de sillería y las tropas de élite. Desde el Futuro Arcano |
+| Torre de vigilancia | 125 y 50 de oro | Dispara sola a las tropas enemigas que se acercan (alcanza 6 casillas, más que los arqueros) y ve lejos. Desde la Nueva Era. Las flechas casi no le hacen nada: se tira con tropas cuerpo a cuerpo. Investiga Torres reforzadas (desde la Etapa Serrana) |
 | Muralla y puerta | 4 y 12 cada tramo | Se ponen en fila, de un punto a otro (hasta 30 tramos); la puerta solo deja pasar a los tuyos |
 
 Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la herrería, el taller de asedio, la fortaleza, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
@@ -108,18 +108,24 @@ Se avanza de edad en el centro urbano. Cada edad abre tropas y mejoras nuevas.
 
 | Mejora | Dónde | Desde | Qué hace |
 |---|---|---|---|
-| Hacha de doble filo, Sierra de arco | Almacén | Nueva Era, Etapa Serrana | Un 15 % más de madera cada una |
-| Pico de minero | Almacén | Nueva Era | Un 15 % más de oro |
+| Hacha de doble filo, Sierra de arco, Sierra de dos hombres | Almacén | Nueva Era, Etapa Serrana, Futuro Arcano | Un 15 % más de madera cada una |
+| Pico de minero, Minería de vetas, Pozo profundo | Almacén | Nueva Era, Etapa Serrana, Futuro Arcano | Un 15 % más de oro cada una |
 | Arado | Granero | Nueva Era | Las granjas dan un 20 % más |
-| Carretilla | Centro urbano | Nueva Era | Los aldeanos llevan 3 más y van un 10 % más rápido |
+| Rotación de cultivos, Regadío | Granero | Etapa Serrana, Futuro Arcano | Las granjas dan un 15 % más cada una |
+| Cestos y lazos | Granero | Nueva Era | Los aldeanos recogen un 20 % más rápido la comida que no es de granja (bayas y caza) |
+| Carretilla, Carro de mano | Centro urbano | Nueva Era, Etapa Serrana | Los aldeanos llevan más (3 y luego 4 más) y van un 10 % más rápido cada una |
+| Mampostería | Centro urbano | Etapa Serrana | Un 15 % más de vida para todos los edificios |
+| Murallas de piedra | Centro urbano | Etapa Serrana | Un 80 % más de vida para las murallas y las puertas |
+| Torres reforzadas | Torre de vigilancia | Etapa Serrana | Un 25 % más de daño y de vida para las torres de vigilancia |
 | Equipo de bronce, plata y oro | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 10 % más de ataque y algo más de armadura cada uno para la infantería, los de contra caballería y la caballería; sus armas y armaduras cambian de color |
 | Munición de bronce, plata y oro | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 10 % más de ataque cada una para la tropa a distancia |
 | Peto de cuero, malla y escamas | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada uno para la tropa a distancia |
 | Barda de cuero y malla | Herrería | Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada una para la caballería |
 | Saeteras | Fortaleza | Futuro Arcano | Una flecha más por andanada para las fortalezas y las torres de vigilancia |
 | Muros de sillería | Fortaleza | Futuro Arcano | Un 40 % más de vida para las fortalezas |
+| Infantería, Lanceros, Tiradores y Caballería de élite | Fortaleza | Futuro Arcano | Cada una, para lo suyo (la infantería, los de contra caballería, la tropa a distancia o la caballería): un 15 % más de ataque y un 10 % más de armadura |
 
-Las mejoras de una misma línea (el equipo, la munición, el peto, la barda) van en el mismo botón: al acabar una sale la siguiente, cuando llegues a su edad.
+Las mejoras de una misma línea (la madera, el oro, las granjas, la carretilla, el equipo, la munición, el peto, la barda) van en el mismo botón: al acabar una sale la siguiente, cuando llegues a su edad.
 
 Mantén pulsado (o pasa el ratón por) cada botón para ver lo que cuesta y lo que hace exactamente.
 

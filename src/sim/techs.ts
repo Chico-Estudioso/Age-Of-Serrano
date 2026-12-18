@@ -91,6 +91,17 @@ export function buildingArrows(world: World, rules: Rules, building: Building): 
   return arrows;
 }
 
+/** Lo que se multiplica el daño de cada flecha de un edificio que dispara, con las mejoras. */
+export function buildingAttackMultiplier(world: World, rules: Rules, building: Building): number {
+  let multiply = 1;
+  for (const effect of effectsOf(world, rules, building.owner)) {
+    if (effect.type === 'buildingAttack' && effect.buildings.includes(building.kind)) {
+      multiply *= effect.multiply;
+    }
+  }
+  return multiply;
+}
+
 /** Lo que se multiplica la vida de un edificio con las mejoras. */
 export function buildingHpBonus(world: World, rules: Rules, building: Building): number {
   let multiply = 1;
