@@ -52,7 +52,7 @@ De 8 a unas 38.
 
 ## 4. La IA
 
-Aprende a construir los edificios nuevos, a entrenar las tropas nuevas (también asedio contra las bases) y a investigar las tecnologías, según su dificultad: la fácil se queda en lo básico y la difícil lo usa todo.
+Aprende a construir los edificios nuevos, a entrenar las tropas nuevas (también asedio contra las bases) y a investigar las tecnologías. Decisión del autor (2026-12-18): **usa todo en cualquier dificultad**, en escaramuzas y en misiones; la dificultad solo cambia cuánto y cuándo (aldeanos, tamaño del ejército, cuándo ataca y hasta qué edad llega). Es una sola IA que lo saca todo de los datos: no hay que apuntar nada por misión, y un test (`tests/ai.test.ts`, «usa todo lo que hay») avisa si un edificio, una tropa o una tecnología nuevos se le quedan fuera.
 
 ## 5. Misiones más largas
 

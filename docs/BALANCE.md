@@ -11,11 +11,11 @@ Cómo se equilibra el juego con partidas IA contra IA sin pantalla, qué se ha e
   - espejo normal en mapas aleatorios del generador (96 y 64);
   - difícil contra normal, normal contra fácil y difícil contra fácil, la mitad de las partidas con cada uno en cada lado;
   - cada pareja de razas en Valle, normal contra normal, la mitad con cada raza en cada lado.
-- Cada partida dura como mucho 45 minutos de juego; si nadie ha ganado, cuenta como "sin ganador".
+- Cada partida dura como mucho 60 minutos de juego (45 hasta diciembre de 2026); si nadie ha ganado, cuenta como "sin ganador".
 - Opciones (variables de entorno):
   - `BALANCE_GAMES`: partidas por grupo (6);
   - `BALANCE_RACE_GAMES`: partidas por pareja de razas (6);
-  - `BALANCE_MINUTES`: minutos como mucho (45);
+  - `BALANCE_MINUTES`: minutos como mucho (60);
   - `BALANCE_ONLY`: solo los grupos cuyo título lo contenga (por ejemplo, `BALANCE_ONLY=Razas`, unos 5 minutos);
   - `BALANCE_OUT`: dónde escribir el informe.
 - El informe trae:
@@ -205,3 +205,46 @@ Las dificultades siguen en orden (difícil contra normal 4-2, normal contra fác
 
 **Queda por mirar:** con los lados de Valle cambiados (el jugador 1 abajo a la derecha), en el espejo de Sergones el jugador 1 gana 15 de 19. En la orientación de siempre está igualado, así que hay algo pequeño del lado y algo del orden que, con los lados cambiados, se suman. Antes no se veía porque todas esas partidas eran la misma.
 
+
+## La IA usa todo (diciembre de 2026)
+
+Con la Fase 13 llegaron la torre, el campo de tiro y el establo, la herrería, el mercado, el taller de asedio, la fortaleza y 40 tecnologías. Por decisión del autor, la IA usa todo en cualquier dificultad y la dificultad solo cambia cuánto y cuándo (ver `docs/DECISIONS.md`). Para medir se usó un `*.sim.ts` aparte que reparte las partidas en cuatro procesos; 12 partidas por grupo o por pareja de razas, la mitad con cada uno en cada lado.
+
+### Lo que se encontró antes de tocar nada
+
+Con la IA de antes y todo lo nuevo:
+
+- **Los Sergones ganaban casi todo:** 22 de las 23 partidas decididas entre razas (los Querberos, 2 de 23). El Oficio (tecnologías y edades a mitad de precio y de tiempo) valía poco con 8 tecnologías y mucho con 40: llegaban a la Etapa Serrana 5 minutos antes que los demás.
+- **La normal se quedaba sin madera:** ninguna IA levantaba almacenes, así que sus leñadores andaban cada vez más lejos, y levantaba el campo de tiro y el establo muy pronto. En una de 12 partidas perdió contra la fácil.
+- **Las diez mejoras del almacén y del granero no las investigaba nadie**, porque la IA no levantaba esos edificios.
+
+### Lo que se probó
+
+| Variante | Resultado |
+|---|---|
+| Torres: tres en difícil, dos en normal | Difícil contra normal: 11 de 12 sin ganador. Nadie derriba al otro |
+| Sin torres | Difícil 8-2 contra normal y normal 12-0 contra fácil: 2 de 24 sin ganador |
+| Una torre por bando, por delante del centro urbano (hacia el centro del mapa) | Pocas tablas, pero entre razas los Sevix ganaban el 79 % y el jugador de abajo a la derecha casi el doble de partidas (38 contra 22) |
+| Una torre por bando, detrás del centro urbano | Sin ventaja de lado (31 contra 29) |
+| La difícil al Futuro Arcano en cuanto puede | Pierde contra la normal (0-5, 7 sin ganador): ahorra 1800 de comida y oro y se queda sin ejército, como en octubre |
+| La difícil al Futuro Arcano solo con su ejército hecho | 11-1 contra la normal, pero 12 de 24 sin ganador (con la fortaleza nadie la derriba) |
+| La difícil en la Etapa Serrana | 14-3 contra la normal, 7 de 24 sin ganador |
+| Oficio un 25 % (y no la mitad) | Sergones del 96 % al 53 % |
+| Además, escudos de los Sevix 8 %, 10 % o Escudos mayores ×1,25; Teletransporte más lento; el Orbital con 5 de alcance | Con la torre por delante, los Sevix no bajaban del 69 %: el problema era la torre |
+| Además, Manada más floja, más oro por alma, las tecnologías de los Lohloboh más flojas | Cambios de 2 o 3 partidas por pareja: ruido |
+| La difícil con 60 militares como mucho (y no 40) | 12-4 contra la normal, 8 de 24 sin ganador |
+| Y atacando con 20 (y no con 14) | 14-7, 3 de 24 sin ganador (la elegida) |
+
+**Lo elegido:**
+
+- una torre por bando, detrás;
+- la difícil en la Etapa Serrana, con 36 aldeanos y 60 militares, atacando con 20;
+- la normal con 26 aldeanos;
+- el Oficio al 25 %.
+
+Las partidas duran más (de media unos 49 minutos entre razas), así que las simulaciones pasan a durar como mucho 60 minutos: con 45, la mitad de las partidas entre razas acababan sin ganador.
+
+### Lo que queda abierto
+
+- **Lohloboh y Querberos:** con lo elegido, los Lohloboh ganan el 69 % y los Querberos el 31 % (8-1 entre ellos, en 12 partidas). Ningún cambio pequeño lo arregló de forma clara y las tropas de raza del templo (sanador, criatura y élite) lo van a mover otra vez, así que se ajusta con ellas.
+- Las razas son muy sensibles a cualquier detalle: mover la torre de delante a detrás cambió los Sevix contra los Lohloboh de 10-1 a 2-8. Con 12 partidas por pareja, una diferencia de 2 o 3 victorias es ruido.

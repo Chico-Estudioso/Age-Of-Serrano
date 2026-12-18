@@ -244,7 +244,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Fortaleza: dispara varias flechas; sus tecnologías
 - [x] Tecnologías de economía, de edificios y de élite
 - [x] Tecnologías de cada raza (dos por raza)
-- [ ] La IA usa todo lo nuevo, según su dificultad, y el equilibrio IA contra IA
+- [x] La IA usa todo lo nuevo y el equilibrio IA contra IA: por decisión del autor, todo en cualquier dificultad (almacenes, granero, herrería, mercado, taller, una torre, tecnologías y, en el Futuro Arcano, la fortaleza); la dificultad cambia cuánto y cuándo. Un test avisa de lo que se le quede fuera. El Oficio de los Sergones baja a un 25 %; resultados en `docs/BALANCE.md`
 - [ ] Templo y las tropas de cada raza (sanador, criatura y tropa de élite): espera los nombres y el aspecto del autor
 - [ ] Misiones más largas: M03 El Puente del Cachorrillo (15–20 min)
 - [ ] Misiones más largas: M06 El gran lanzallamas (20–30 min)

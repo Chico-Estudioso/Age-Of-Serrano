@@ -1322,7 +1322,10 @@ describe('campaña de Durotan', () => {
       run(world, 180);
       // Levantan edificios y recogen comida.
       expect(owned(world, 3).buildings).toBeGreaterThan(start.buildings);
-      expect(world.players.find((p) => p.id === 3)!.resources.comida).toBeGreaterThan(200);
+      const gathering = world.units.filter(
+        (u) => u.owner === 3 && u.task?.type === 'gather' && u.task.resource === 'comida',
+      );
+      expect(gathering.length).toBeGreaterThan(0);
       // Y nadie se pelea.
       expect(world.units.filter((u) => u.owner === 1 && u.damage > 0)).toHaveLength(0);
       expect(world.units.filter((u) => u.owner === 3 && u.damage > 0)).toHaveLength(0);
