@@ -35,6 +35,8 @@ export class DialogBox {
     private readonly volume: () => number,
     /** Lo que se tarda en leer una línea (ms). */
     private readonly reading: (text: string) => number,
+    /** Empieza (`true`) o acaba (`false`) una voz: mientras suena, la música baja. */
+    private readonly speaking: (on: boolean) => void = () => {},
   ) {
     this.box = document.createElement('div');
     this.box.className = 'dialog-box';
@@ -97,12 +99,15 @@ export class DialogBox {
     const fail = () => {
       if (failed || this.audio !== audio) return;
       failed = true;
+      this.speaking(false);
       fallback();
     };
     audio.addEventListener('ended', () => {
       if (this.audio === audio) this.next();
     });
     audio.addEventListener('error', fail);
+    // Con las voces sin volumen, la música no tiene por qué bajar.
+    if (audio.volume > 0) this.speaking(true);
     audio.play().catch(fail);
     this.timer = setTimeout(() => {
       if (this.audio === audio && !failed) this.next();
@@ -115,6 +120,7 @@ export class DialogBox {
     if (this.audio) {
       this.audio.pause();
       this.audio = null;
+      this.speaking(false);
     }
   }
 }

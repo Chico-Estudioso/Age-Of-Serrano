@@ -40,6 +40,8 @@ export interface CinematicStage {
     cinematicTrack(track: string | null, volume: number, fade: number): void;
     /** Acaba la música propia de la cinemática (con un fundido). */
     endCinematicTrack(): void;
+    /** Empieza o acaba la voz de una línea (mientras suena, la música baja). */
+    cinematicVoice(on: boolean): void;
   } | null;
   /** Nombre y retrato (dirección de imagen) de quien habla. */
   speaker(character: string): { name: string; portrait: string | null };
@@ -180,14 +182,14 @@ export class CinematicPlayer {
     if (!voice) return null;
     const { audio } = voice;
     if (audio.ended) {
-      this.voice = null;
+      this.setVoice(null);
       return null;
     }
     if (audio.currentTime === voice.lastTime) voice.stuckMs += deltaMs;
     else voice.stuckMs = 0;
     voice.lastTime = audio.currentTime;
     if (voice.stuckMs > VOICE_STALL_MS) {
-      this.voice = null;
+      this.setVoice(null);
       return null;
     }
     const known = Number.isFinite(audio.duration) && audio.duration > 0;
@@ -296,17 +298,24 @@ export class CinematicPlayer {
     const voice: Voice = { audio, lastTime: 0, stuckMs: 0 };
     // Si no está el archivo o no se deja oír, se queda en subtítulo y sigue a su paso.
     const lost = () => {
-      if (this.voice === voice) this.voice = null;
+      if (this.voice === voice) this.setVoice(null);
     };
     audio.addEventListener('ended', lost);
     audio.addEventListener('error', lost);
     audio.play().catch(lost);
-    this.voice = voice;
+    this.setVoice(voice);
   }
 
   private stopVoice(): void {
     this.voice?.audio.pause();
-    this.voice = null;
+    this.setVoice(null);
+  }
+
+  /** La voz que suena (o ninguna): mientras haya una, la música baja. */
+  private setVoice(voice: Voice | null): void {
+    const was = this.voice !== null;
+    this.voice = voice;
+    if (was !== (voice !== null)) this.stage.sound?.cinematicVoice(voice !== null);
   }
 
   private finish(): void {
