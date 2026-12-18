@@ -172,6 +172,15 @@ Cada raza tiene una característica desde el principio y otra desde la **Etapa S
 | **Querberos** (cultistas del infierno) | **Cosecha de almas:** cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 4 de oro | **Sacrificio:** un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor |
 | **Sevix** (extraterrestres) | **Escudos:** cada unidad lleva, además de su vida, un escudo del 12 % de ella que se lleva el daño primero y se recarga si no le pegan en 10 segundos | **Teletransporte:** sus cimientos se construyen solos, sin aldeanos, aunque más despacio |
 
+Cada raza tiene además **dos tecnologías propias** en el centro urbano, que mejoran sus características (una desde la Nueva Era, por 150 de comida y 100 de oro; otra desde la Etapa Serrana, por 300 de comida y 200 de oro). Solo las ve y las investiga esa raza:
+
+| Raza | Nueva Era | Etapa Serrana |
+|---|---|---|
+| **Sergones** | **Escuela de oficios:** sus tecnologías y avances de edad cuestan y tardan otro 20 % menos (del 50 % al 40 %) | **Cantería serrana:** Constructores da un 80 % más de vida a sus edificios, no un 50 % |
+| **Lohloboh** | **Aullido de la manada:** Manada da un 9 % por cada una cerca, hasta un 45 % | **Sangre de lobo:** se regeneran 2 de vida por segundo, ya a los 3 segundos sin que les peguen |
+| **Querberos** | **Cosecha mayor:** 7 de oro por alma, no 4 | **Hambre de almas:** cosechan almas hasta a 10 casillas y media, no 7 |
+| **Sevix** | **Escudos mayores:** el escudo es del 18 % de la vida, no del 12 % | **Forja autónoma:** sus cimientos se levantan solos más deprisa (como ocho décimos de aldeano, no medio) |
+
 Sus tropas:
 
 | Papel | Sergones | Lohloboh | Querberos | Sevix | Cuesta |

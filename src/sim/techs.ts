@@ -24,6 +24,17 @@ function effectsOf(world: World, rules: Rules, owner: number): TechEffect[] {
   return out;
 }
 
+/** Las mejoras de la característica de su raza que tiene un jugador (las tecnologías de raza). */
+export function traitBoosts(
+  world: World,
+  rules: Rules,
+  owner: number,
+): Extract<TechEffect, { type: 'trait' }>[] {
+  return effectsOf(world, rules, owner).filter(
+    (e): e is Extract<TechEffect, { type: 'trait' }> => e.type === 'trait',
+  );
+}
+
 function appliesTo(effect: { units?: readonly string[] }, kind: string): boolean {
   return !effect.units || effect.units.includes(kind);
 }

@@ -4,6 +4,7 @@ import { buildingMaxHp, removeDestroyed } from './combat';
 import { SIM_TICKS_PER_SECOND } from './constants';
 import { workNeeded } from './construction';
 import type { Rules } from './rules';
+import { researchProblem } from './production';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
 import { placeBuilding } from './structures';
 import { flatMap } from './terrain';
@@ -14,6 +15,7 @@ import {
   researchTime,
   shieldMax,
   takeDamage,
+  traitEffects,
 } from './traits';
 import { type Command, createWorld, step, type UnitSpawn, type World } from './world';
 
@@ -70,6 +72,27 @@ const RULES: Rules = {
       cost: { comida: 100 },
       researchTime: 10,
       effects: [],
+    },
+    'gran-manada': {
+      id: 'gran-manada',
+      building: 'centro-urbano',
+      race: 'manada',
+      researchTime: 1,
+      effects: [{ type: 'trait', trait: 'pack', multiply: { per: 2, max: 2 } }],
+    },
+    'gran-escudo': {
+      id: 'gran-escudo',
+      building: 'centro-urbano',
+      race: 'escudos',
+      researchTime: 1,
+      effects: [{ type: 'trait', trait: 'shield', multiply: { fraction: 2 } }],
+    },
+    'mas-almas': {
+      id: 'mas-almas',
+      building: 'centro-urbano',
+      race: 'almas',
+      researchTime: 1,
+      effects: [{ type: 'trait', trait: 'souls', multiply: { amount: 3 } }],
     },
   },
   ages: [{ id: 'primera' }, { id: 'segunda' }],
@@ -216,6 +239,44 @@ describe('características de raza', () => {
     expect(world.units.map((u) => u.id)).toEqual([2]);
     expect(world.players[0]!.resources.oro).toBe(5);
     expect(world.players[1]!.resources.oro ?? 0).toBe(0);
+  });
+
+  it('las tecnologías de raza multiplican los números de su característica; solo las investiga esa raza', () => {
+    // Manada: el doble por cada una y el doble de tope (8 cerca: +80 %, hasta +50 %).
+    const nine: UnitSpawn[] = Array.from({ length: 9 }, (_, k) => ({
+      owner: 1,
+      kind: 'soldado',
+      x: 10.5 + (k % 3),
+      y: 10.5 + Math.floor(k / 3),
+    }));
+    const pack = newWorld('manada', nine);
+    expect(packFactor(pack, RULES, unit(pack, 2)!)).toBeCloseTo(1.25);
+    pack.players[0]!.techs.push('gran-manada');
+    expect(packFactor(pack, RULES, unit(pack, 2)!)).toBeCloseTo(1.5);
+    expect(traitEffects(pack, RULES, 1)).toEqual([{ type: 'pack', per: 0.1, max: 0.5, radius: 3 }]);
+    // Las reglas no cambian: los demás de esa raza siguen igual.
+    expect(RULES.races?.find((r) => r.id === 'manada')?.traits[0]?.effects[0]).toMatchObject({
+      per: 0.05,
+    });
+    // Escudos: el doble de escudo.
+    const shields = newWorld('escudos', [{ owner: 1, kind: 'soldado', x: 10.5, y: 10.5 }]);
+    shields.players[0]!.techs.push('gran-escudo');
+    expect(shieldMax(shields, RULES, unit(shields, 2)!)).toBe(50);
+    // Almas: el triple de oro por alma.
+    const souls = newWorld('almas', [
+      { owner: 1, kind: 'soldado', x: 10.5, y: 10.5 },
+      { owner: 2, kind: 'soldado', x: 12.5, y: 10.5 },
+    ]);
+    souls.players[0]!.techs.push('mas-almas');
+    unit(souls, 3)!.damage = 100;
+    removeDestroyed(souls, RULES);
+    expect(souls.players[0]!.resources.oro).toBe(15);
+    // Solo la investiga su raza: el rival (de otra) no.
+    const center = pack.buildings[0]!;
+    expect(researchProblem(pack, RULES, 1, center, 'gran-escudo')).toBe('es de otra raza');
+    expect(researchProblem(shields, RULES, 1, shields.buildings[0]!, 'gran-manada')).toBe(
+      'es de otra raza',
+    );
   });
 
   it('escudos: se llevan el daño antes que la vida y se recargan si no les pegan', () => {

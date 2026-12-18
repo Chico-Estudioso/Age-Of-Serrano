@@ -9,6 +9,7 @@ import {
   kindName,
   type TechEffectType,
   techLines,
+  techsOfRace,
   type UnitType,
 } from '../data/catalog';
 import { abilityWait } from '../sim/abilities';
@@ -550,7 +551,10 @@ function buildingSlots(
   // Los héroes tienen su página: en la fila de arriba, un botón que la abre.
   const trains = all.filter((k) => !rules.units[k]?.hero);
   const heroSlot = heroes.length > 0 ? trains.length : -1;
-  const lines = building ? techLines(Object.values(catalog.techs), building.kind) : [];
+  const race = world.players.find((p) => p.id === viewer)?.race ?? '';
+  const lines = building
+    ? techLines(techsOfRace(Object.values(catalog.techs), race), building.kind)
+    : [];
   return COMMAND_KEYS.map((key, slot) => {
     if (slot === heroSlot) {
       return {
@@ -711,7 +715,7 @@ function ageButton(
         Object.values(catalog.buildings).some((b) => b.trains.includes(u.id)),
     ),
     ...Object.values(catalog.buildings),
-    ...Object.values(catalog.techs),
+    ...techsOfRace(Object.values(catalog.techs), race),
   ]
     .filter((thing) => thing.age === age.id)
     .map((thing) => thing.name);
@@ -781,10 +785,43 @@ export function effectsText(
           return `ataque de ${buildingNames(effect.buildings)} ${percent(effect.multiply)}`;
         case 'buildingHp':
           return `vida ${effect.buildings ? `de ${buildingNames(effect.buildings)}` : 'de los edificios'} ${percent(effect.multiply)}`;
+        case 'trait': {
+          const parts = Object.entries(effect.multiply).map(
+            ([key, factor]) =>
+              `${TRAIT_NUMBERS[`${effect.trait}.${key}`] ?? key} ${percent(factor)}`,
+          );
+          return `${traitName(catalog, effect.trait, race)}: ${andList(parts)}`;
+        }
       }
     }),
   );
   return together ? `${text} (${names(shared)})` : text;
+}
+
+/** Cómo se llama cada número de las características de raza, en la ayuda de sus mejoras. */
+const TRAIT_NUMBERS: Readonly<Record<string, string>> = {
+  'research.cost': 'coste de investigar',
+  'research.time': 'tiempo de investigar',
+  'pack.per': 'golpe por cada una cerca',
+  'pack.max': 'tope',
+  'pack.radius': 'alcance',
+  'souls.amount': 'botín por alma',
+  'souls.radius': 'alcance',
+  'shield.fraction': 'escudo',
+  'shield.delay': 'espera para recargar',
+  'shield.recharge': 'tiempo de recarga',
+  'buildingHp.multiply': 'vida de los edificios',
+  'buildCost.multiply': 'coste',
+  'regen.amount': 'vida por segundo',
+  'regen.delay': 'espera para regenerarse',
+  'selfBuild.rate': 'ritmo',
+};
+
+/** El nombre de la característica de raza con ese efecto (de esa raza, si se dice). */
+function traitName(catalog: Catalog, type: string, race?: string): string {
+  const races = catalog.races.filter((r) => race === undefined || r.id === race);
+  const trait = races.flatMap((r) => r.traits).find((t) => t.effects.some((e) => e.type === type));
+  return trait?.name ?? type;
 }
 
 /** "; fuerte contra caballería; débil contra infantería y a distancia", o nada. */

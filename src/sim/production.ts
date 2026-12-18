@@ -96,6 +96,9 @@ export function researchProblem(
   if (!building.built) return 'aún está en construcción';
   const type = rules.techs?.[tech];
   if (!type || type.building !== building.kind) return 'aquí no se investiga';
+  if (type.race && world.players.find((p) => p.id === player)?.race !== type.race) {
+    return 'es de otra raza';
+  }
   if (hasTech(world, player, tech)) return 'ya está investigada';
   if (!reachedAge(world, rules, player, type.age)) return 'hace falta otra edad';
   if (isResearching(world, player, tech)) return 'ya se está investigando';
