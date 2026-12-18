@@ -1004,6 +1004,34 @@ body.started .offline-ready {
   color: var(--ink-dim);
 }
 
+/* La leyenda (sale con el primer toque) y la barra que se llena al mantener pulsado. */
+.cinematic-skip {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  text-align: right;
+}
+
+.cinematic-skip[hidden] {
+  display: none;
+}
+
+.cinematic-skip-bar {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.15);
+}
+
+.cinematic-skip-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
 .cinematic-subtitle {
   display: flex;
   gap: 12px;

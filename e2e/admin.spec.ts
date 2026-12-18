@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { readZip } from '../src/editor/zip';
+import { skipCinematic } from './helpers';
 
 /**
  * El panel de administrador (`?admin`, docs/PANEL_ADMIN.md), en el propio
@@ -404,7 +405,7 @@ test.describe('panel de administrador', () => {
       await expect(game).toHaveAttribute('data-music', 'nada');
 
       // Al saltarla se va la suya y vuelve la de la misión.
-      await page.getByRole('dialog', { name: 'Cinemática' }).click();
+      await skipCinematic(page);
       await expect(game).toHaveAttribute('data-cinematic-music', 'nada');
       await expect(game).toHaveAttribute('data-music', /^pista:blob:/);
     });
