@@ -99,7 +99,13 @@ function unitLegend(catalog: Catalog, unit: UnitType): Legend {
     const what = main ? main.charAt(0).toUpperCase() + main.slice(1) : 'Tropa';
     role = raceText ? `${what} de los ${raceText}` : what;
     const parts = [
-      ranged ? 'Ataca a distancia' : unit.attack ? 'Pelea cuerpo a cuerpo' : 'No pelea',
+      unit.attack?.buildingsOnly
+        ? 'Solo ataca edificios'
+        : ranged
+          ? 'Ataca a distancia'
+          : unit.attack
+            ? 'Pelea cuerpo a cuerpo'
+            : 'No pelea',
     ];
     if (strong.length > 0) parts.push(`fuerte contra ${classes(strong)}`);
     if (weak.length > 0) parts.push(`débil contra ${classes(weak)}`);
@@ -132,6 +138,20 @@ function unitLegend(catalog: Catalog, unit: UnitType): Legend {
       label: 'Ataque',
       value: `${damage} cada ${decimal.format(attack.reload)} s${reach}`,
     });
+    if (attack.buildingsOnly) facts.push({ label: 'Objetivos', value: 'Solo edificios' });
+    if (attack.minRange !== undefined) {
+      facts.push({
+        label: 'Alcance mínimo',
+        value: `${decimal.format(attack.minRange)} casillas: no tira a lo que tiene encima`,
+      });
+    }
+    if (attack.splash) {
+      const { fraction, radius } = attack.splash;
+      facts.push({
+        label: 'En área',
+        value: `${Math.round(fraction * 100)} % a ${decimal.format(radius)} casillas`,
+      });
+    }
     const bonus = Object.entries(attack.bonus ?? {}).sort((a, b) => b[1] - a[1]);
     const strongBonus = bonus.filter(([, times]) => times >= STRONG_BONUS);
     if (strongBonus.length > 0) {

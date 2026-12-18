@@ -831,7 +831,8 @@
       "building": "golpe-edificio",
       "kinds": {
         "lancero": "lanza",
-        "aldeano": "golpe"
+        "aldeano": "golpe",
+        "catapulta": "golpe-edificio"
       }
     },
     "gather": {

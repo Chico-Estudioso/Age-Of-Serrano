@@ -1,0 +1,19 @@
+{
+  "id": "catapulta",
+  "name": "Catapulta",
+  "type": "unit",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/catapulta.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "catapult"
+  },
+  "cell": [144, 128],
+  "anchor": [0.5, 0.72],
+  "animations": {
+    "andar": { "frames": 8, "fps": 8 },
+    "reposo": { "frames": 4, "fps": 4 },
+    "atacar": { "frames": 6, "fps": 6 }
+  }
+}

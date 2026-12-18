@@ -92,6 +92,9 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Establo | `establo` | quieto (un edificio low poly) |
 | Herrería | `herreria` | quieto (un edificio low poly) |
 | Mercado | `mercado` | quieto (un edificio low poly) |
+| Taller de asedio | `taller-de-asedio` | quieto (un edificio low poly) |
+| Ariete | `ariete` | andar (giran las ruedas), reposo y atacar (el tronco va atrás y golpea) |
+| Catapulta | `catapulta` | andar (giran las ruedas), reposo y atacar (el brazo se carga y lanza) |
 | Carro del tótem | `carro-del-totem` | andar (giran las ruedas) y reposo |
 | Banco de peces | `pez` | quieto |
 | Árbol | `arbol` | quieto (sin huesos) |

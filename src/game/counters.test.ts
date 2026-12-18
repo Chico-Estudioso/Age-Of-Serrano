@@ -37,7 +37,10 @@ describe('tabla de contadores', () => {
       strong: ['caballeria'],
       weak: ['infanteria', 'arqueria'],
     });
-    expect(countersOf(CATALOG, 'jinete')).toEqual({ strong: ['arqueria'], weak: ['lanceros'] });
+    expect(countersOf(CATALOG, 'jinete')).toEqual({
+      strong: ['arqueria', 'asedio'],
+      weak: ['lanceros'],
+    });
     expect(countersOf(CATALOG, 'pistolero')).toEqual({
       strong: ['infanteria'],
       weak: ['caballeria'],

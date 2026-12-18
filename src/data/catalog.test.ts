@@ -148,7 +148,7 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, mercados, cuarteles, campos de tiro, establos, herrerías, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, mercados, cuarteles, campos de tiro, establos, herrerías, talleres de asedio, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
@@ -160,6 +160,7 @@ describe('catálogo', () => {
       'campo-de-tiro',
       'establo',
       'herreria',
+      'taller-de-asedio',
       'torre',
       'muralla',
       'puerta',
@@ -395,6 +396,32 @@ describe('catálogo', () => {
     expect(() => buildCatalog(withTower({ attack: { ...attack, range: 1 } }))).toThrow(
       'El edificio torre dispara: su alcance es de 2 casillas o más',
     );
+    for (const change of [{ buildingsOnly: true }, { minRange: 2 }]) {
+      expect(() => buildCatalog(withTower({ attack: { ...attack, ...change } }))).toThrow(
+        'El edificio torre dispara a la tropa a su alcance: sin alcance mínimo ni solo a edificios',
+      );
+    }
+  });
+
+  it('el taller de asedio entrena, desde la Etapa Serrana, el ariete (solo edificios) y la catapulta (alcance mínimo y área)', () => {
+    const workshop = CATALOG.buildings['taller-de-asedio']!;
+    expect(workshop).toMatchObject({ key: 'S', military: true, age: 'etapa-serrana' });
+    expect(workshop.trains).toEqual(['ariete', 'catapulta']);
+    const ram = CATALOG.units.ariete!;
+    const catapult = CATALOG.units.catapulta!;
+    expect(ram).toMatchObject({ age: 'etapa-serrana', classes: ['asedio'] });
+    expect(ram.attack).toMatchObject({ buildingsOnly: true, bonus: { edificio: 4 } });
+    expect(catapult.attack).toMatchObject({ range: 7, minRange: 2.5, splash: { radius: 1.2 } });
+    // La caballería es la que les gana.
+    for (const id of ['jinete', 'jinete-de-caos', 'portaplagas', 'ocno']) {
+      expect(CATALOG.units[id]!.attack?.bonus?.asedio).toBe(2);
+    }
+    const units = Object.values(CATALOG.units).filter((u) => u.id !== 'catapulta');
+    expect(() =>
+      buildCatalog({
+        units: [...units, { ...catapult, attack: { ...catapult.attack!, minRange: 7 } }],
+      }),
+    ).toThrow('La unidad catapulta tiene el alcance mínimo igual o mayor que el alcance');
   });
 
   it('el carro del tótem (M15) se rompe como un edificio, no ataca y no se entrena', () => {
@@ -613,6 +640,7 @@ describe('catálogo', () => {
       'campo-de-tiro': 'W',
       establo: 'E',
       herreria: 'R',
+      'taller-de-asedio': 'S',
       torre: 'A',
       muralla: 'Z',
       puerta: 'X',
@@ -625,6 +653,7 @@ describe('catálogo', () => {
       'campo-de-tiro',
       'establo',
       'herreria',
+      'taller-de-asedio',
       'torre',
       'muralla',
       'puerta',

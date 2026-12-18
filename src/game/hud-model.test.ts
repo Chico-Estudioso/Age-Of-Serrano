@@ -490,7 +490,7 @@ describe('modelo del HUD', () => {
     expect(later.age).toBe('Nueva Era');
     expect(later.commands[3]).toMatchObject({
       id: 'investigar:etapa-serrana',
-      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Sierra de arco, Equipo de plata, Munición de plata, Peto de malla y Barda de cuero',
+      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Ariete, Catapulta, Taller de asedio, Sierra de arco, Equipo de plata, Munición de plata, Peto de malla y Barda de cuero',
       enabled: false,
     });
     w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');
@@ -650,7 +650,7 @@ describe('modelo del HUD', () => {
     expect(commands[7]).toMatchObject({
       key: 'F',
       name: 'Militares',
-      help: 'construir edificios militares: cuartel, campo de tiro, establo, herrería, torre de vigilancia, muralla y puerta de muralla',
+      help: 'construir edificios militares: cuartel, campo de tiro, establo, herrería, taller de asedio, torre de vigilancia, muralla y puerta de muralla',
       enabled: true,
     });
     w.players[0]!.resources.madera = 50;
@@ -659,7 +659,7 @@ describe('modelo del HUD', () => {
     expect(poor[1]?.enabled).toBe(false);
   });
 
-  it('la página «Militares» de los aldeanos: cuartel, campo de tiro, establo, herrería, torre y murallas en su tecla, y volver', () => {
+  it('la página «Militares» de los aldeanos: cuartel, campo de tiro, establo, herrería, torre, taller de asedio y murallas en su tecla, y volver', () => {
     const w = world();
     spawnUnit(w, rules, { owner: 1, kind: 'aldeano', x: 1.5, y: 3.5 });
     const page = (techs: string[] = []) => {
@@ -673,7 +673,7 @@ describe('modelo del HUD', () => {
       'construir:establo',
       'construir:herreria',
       'construir:torre',
-      '·',
+      'construir:taller-de-asedio',
       '·',
       '·',
       'construir:muralla',
@@ -691,6 +691,11 @@ describe('modelo del HUD', () => {
       expect(commands[k]?.help).toContain('disponible desde la edad Nueva Era');
       expect(page(['nueva-era'])[k]?.enabled).toBe(true);
     }
+    // El taller de asedio, la Etapa Serrana.
+    expect(commands[5]).toMatchObject({ key: 'S', name: 'Taller de asedio', detail: '200 madera' });
+    expect(commands[5]?.help).toContain('disponible desde la edad Etapa Serrana');
+    expect(page(['nueva-era'])[5]?.enabled).toBe(false);
+    expect(page(['nueva-era', 'etapa-serrana'])[5]?.enabled).toBe(true);
     // Los Sergones, desde la Etapa Serrana (Constructores), pagan la mitad por las murallas.
     expect(commands[8]).toMatchObject({ id: 'construir:muralla', detail: '4 madera' });
     expect(page(['nueva-era', 'etapa-serrana'])[8]).toMatchObject({ detail: '2 madera' });

@@ -52,6 +52,24 @@ describe('fichas de unidades, edificios y recursos', () => {
     expect(fact(pistol, 'Edad')).toBe('Nueva Era');
   });
 
+  it('el ariete solo ataca edificios; la catapulta, de lejos, en área y no a lo que tiene encima', () => {
+    const ram = legendOf(CATALOG, 'ariete');
+    expect(ram?.role).toBe('Asedio');
+    expect(ram?.summary).toMatch(
+      /^Solo ataca edificios; fuerte contra edificio; débil contra caballería/,
+    );
+    expect(fact(ram, 'Objetivos')).toBe('Solo edificios');
+    expect(fact(ram, 'Se entrena en')).toBe('Taller de asedio');
+    expect(fact(ram, 'Edad')).toBe('Etapa Serrana');
+
+    const catapult = legendOf(CATALOG, 'catapulta');
+    expect(catapult?.summary).toMatch(/^Ataca a distancia/);
+    expect(fact(catapult, 'Ataque')).toMatch(/alcance 7$/);
+    expect(fact(catapult, 'Alcance mínimo')).toBe('2,5 casillas: no tira a lo que tiene encima');
+    expect(fact(catapult, 'En área')).toBe('50 % a 1,2 casillas');
+    expect(fact(catapult, 'Objetivos')).toBeUndefined();
+  });
+
   it('el aldeano recoge y construye; un héroe dice sus habilidades', () => {
     const villager = legendOf(CATALOG, 'aldeano');
     expect(villager?.role).toBe('Trabajador');

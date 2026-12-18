@@ -1,0 +1,17 @@
+{
+  "id": "taller-de-asedio",
+  "name": "Taller de asedio",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/taller-de-asedio.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "siege_workshop"
+  },
+  "cell": [288, 280],
+  "anchor": [0.5, 0.71],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

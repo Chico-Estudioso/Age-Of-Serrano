@@ -6,7 +6,15 @@ import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
 import { addEffect } from './status';
 import { unitSpeed } from './techs';
 import { flatMap } from './terrain';
-import { type Command, createWorld, step, type UnitSpawn, type World } from './world';
+import {
+  type Building,
+  type Command,
+  createWorld,
+  step,
+  type Unit,
+  type UnitSpawn,
+  type World,
+} from './world';
 
 const RULES: Rules = {
   units: {
@@ -68,6 +76,26 @@ const RULES: Rules = {
       domain: 'land',
       population: 0,
       animal: { food: 100, carcass: 'carne' },
+    },
+    ariete: {
+      id: 'ariete',
+      speed: 1,
+      sight: 4,
+      radius: 0.4,
+      domain: 'land',
+      hp: 100,
+      classes: ['asedio'],
+      attack: { damage: { aplastamiento: 20 }, range: 0.25, reload: 1, buildingsOnly: true },
+    },
+    honda: {
+      id: 'honda',
+      speed: 1,
+      sight: 8,
+      radius: 0.4,
+      domain: 'land',
+      hp: 60,
+      classes: ['asedio'],
+      attack: { damage: { aplastamiento: 10 }, range: 6, minRange: 2.5, reload: 1 },
     },
   },
   terrains: { h: { id: 'hierba', land: true, water: false } },
@@ -673,5 +701,90 @@ describe('mecánicas pasivas', () => {
     runHeroes(straight, 200);
     runHeroes(loaded, 200);
     expect(hashWorld(loaded)).toBe(hashWorld(straight));
+  });
+});
+
+describe('asedio', () => {
+  const tower = (x: number, y: number): Building => ({
+    id: 50,
+    owner: 2,
+    kind: 'torre',
+    x,
+    y,
+    queue: [],
+    progress: 0,
+    built: true,
+    work: 0,
+    rally: null,
+    damage: 0,
+    shot: null,
+  });
+  const gapBetween = (world: World, a: number, b: number) => {
+    const ua = unit(world, a)!;
+    const ub = unit(world, b)!;
+    const radius = (u: Unit) => RULES.units[u.kind]!.radius;
+    return Math.sqrt((ua.x - ub.x) ** 2 + (ua.y - ub.y) ** 2) - radius(ua) - radius(ub);
+  };
+
+  it('el ariete no ataca tropas: no las busca, mandado contra una solo va y no contesta', () => {
+    const world = newWorld([
+      { owner: 1, kind: 'ariete', x: 5.5, y: 5.5 },
+      { owner: 2, kind: 'espada', x: 7.5, y: 5.5 },
+    ]);
+    // La espada le pega; el ariete, quieto, no le contesta.
+    run(world, 100);
+    expect(unit(world, 1)!.damage).toBeGreaterThan(0);
+    expect(unit(world, 1)!.task).toBeNull();
+    expect(unit(world, 2)!.damage).toBe(0);
+    // Mandado contra ella, solo va hasta ella.
+    run(world, 1, [{ type: 'attack', player: 1, units: [1], target: 2 }]);
+    expect(unit(world, 1)!.task?.type).not.toBe('attack');
+    run(world, 40);
+    expect(unit(world, 2)!.damage).toBe(0);
+  });
+
+  it('el ariete busca solo los edificios que tiene a la vista y los tira a golpes', () => {
+    const world = newWorld(
+      [
+        { owner: 1, kind: 'ariete', x: 7.5, y: 6.5 },
+        // Un aldeano enemigo más cerca: no le hace caso.
+        { owner: 2, kind: 'aldeano', x: 6.5, y: 7.5 },
+      ],
+      [tower(10, 5)],
+    );
+    run(world, 20);
+    expect(unit(world, 1)!.task).toMatchObject({ type: 'attack', target: 50 });
+    // 20 de aplastamiento, sin armadura para él: 5 golpes para los 100 de vida.
+    run(world, 150);
+    expect(world.buildings).toHaveLength(0);
+    expect(unit(world, 2)!.damage).toBe(0);
+  });
+
+  it('la catapulta no tira a lo que tiene encima: se aparta hasta su alcance mínimo y dispara', () => {
+    const world = newWorld([
+      { owner: 1, kind: 'honda', x: 5.5, y: 5.5 },
+      { owner: 2, kind: 'aldeano', x: 6.5, y: 5.5 },
+    ]);
+    run(world, 1, [{ type: 'attack', player: 1, units: [1], target: 2 }]);
+    let t = 0;
+    for (; t < 200 && unit(world, 2)!.damage === 0; t++) run(world, 1);
+    expect(unit(world, 2)!.damage).toBeGreaterThan(0);
+    // Cuando dispara, lo tiene más allá del alcance mínimo (y dentro del suyo).
+    expect(gapBetween(world, 1, 2)).toBeGreaterThanOrEqual(2.5);
+    expect(gapBetween(world, 1, 2)).toBeLessThanOrEqual(6);
+  });
+
+  it('la catapulta, con uno encima y otro a tiro, tira al de lejos; parada, también', () => {
+    const units: UnitSpawn[] = [
+      { owner: 1, kind: 'honda', x: 5.5, y: 5.5 },
+      { owner: 2, kind: 'aldeano', x: 6.5, y: 5.5 },
+      { owner: 2, kind: 'aldeano', x: 10.5, y: 5.5 },
+    ];
+    const ordered = newWorld(units);
+    run(ordered, 2, [{ type: 'attack', player: 1, units: [1], target: 2 }]);
+    expect(unit(ordered, 1)!.task).toMatchObject({ type: 'attack', target: 3 });
+    const idle = newWorld(units);
+    run(idle, 20);
+    expect(unit(idle, 1)!.task).toMatchObject({ type: 'attack', target: 3 });
   });
 });
