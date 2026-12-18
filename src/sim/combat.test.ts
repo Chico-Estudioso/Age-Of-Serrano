@@ -123,9 +123,32 @@ const RULES: Rules = {
       classes: ['edificio'],
       attack: { damage: { perforacion: 10 }, range: 4, reload: 1 },
     },
+    castillo: {
+      id: 'castillo',
+      size: [2, 2],
+      sight: 6,
+      population: 0,
+      dropSite: [],
+      buildTime: 10,
+      hp: 400,
+      classes: ['edificio'],
+      attack: { damage: { perforacion: 10 }, range: 4, reload: 1, arrows: 3 },
+    },
   },
   nodes: { carne: { id: 'carne', resource: 'comida', amount: 100, size: [1, 1], blocking: false } },
   techs: {
+    saeteras: {
+      id: 'saeteras',
+      building: 'torre',
+      researchTime: 1,
+      effects: [{ type: 'arrows', add: 1, buildings: ['castillo'] }],
+    },
+    sillar: {
+      id: 'sillar',
+      building: 'torre',
+      researchTime: 1,
+      effects: [{ type: 'buildingHp', multiply: 2, buildings: ['castillo'] }],
+    },
     forja: {
       id: 'forja',
       building: 'torre',
@@ -510,6 +533,44 @@ describe('edificios que disparan', () => {
     run(world, 2 * SIM_TICKS_PER_SECOND);
     expect(unit(world, 2)!.damage).toBe(0);
     expect(world.buildings[0]!.shot).toBeNull();
+  });
+
+  /** Hasta la primera andanada: el daño de cada una de esas unidades. */
+  const firstVolley = (world: World, ids: number[]) => {
+    for (let t = 0; t < 60 && ids.every((id) => unit(world, id)!.damage === 0); t++) run(world, 1);
+    return ids.map((id) => unit(world, id)!.damage);
+  };
+
+  it('con varias flechas, una andanada da a su objetivo y a los demás a tiro; si no hay, todas a él', () => {
+    const riders = (n: number) =>
+      [11, 10.2, 11.8]
+        .slice(0, n)
+        .map((y, k) => ({ owner: 1, kind: 'jinete', x: 14.5 + 0.5 * k, y }));
+    const three = newWorld(riders(3), [atalaya({ kind: 'castillo' })]);
+    expect(firstVolley(three, [1, 2, 3])).toEqual([10, 10, 10]);
+    expect(three.buildings[0]!.shot?.volley).toHaveLength(2);
+    // Con uno solo, las tres a él; con dos, una al segundo y dos al primero (el más cercano).
+    const one = newWorld(riders(1), [atalaya({ kind: 'castillo' })]);
+    expect(firstVolley(one, [1])).toEqual([30]);
+    const two = newWorld(riders(2), [atalaya({ kind: 'castillo' })]);
+    const [a, b] = firstVolley(two, [1, 2]);
+    expect(a! + b!).toBe(30);
+    expect(Math.min(a!, b!)).toBe(10);
+    // La atalaya, de una en una.
+    const tower = newWorld(riders(3), [atalaya()]);
+    expect(firstVolley(tower, [1, 2, 3]).filter((d) => d > 0)).toHaveLength(1);
+    expect(tower.buildings[0]!.shot?.volley).toBeUndefined();
+  });
+
+  it('las mejoras le dan una flecha más y el doble de vida (solo a ese edificio)', () => {
+    const world = newWorld(
+      [{ owner: 1, kind: 'jinete', x: 14.5, y: 11 }],
+      [atalaya({ kind: 'castillo' }), atalaya({ id: 51, x: 2, y: 2 })],
+    );
+    world.players[1]!.techs.push('saeteras', 'sillar');
+    expect(buildingMaxHp(RULES, world.buildings[0]!, world)).toBe(800);
+    expect(buildingMaxHp(RULES, world.buildings[1]!, world)).toBe(200);
+    expect(firstVolley(world, [1])).toEqual([40]);
   });
 
   it('no dispara a los suyos, a los animales, a las escondidas ni siendo cimientos', () => {

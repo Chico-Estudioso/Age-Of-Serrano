@@ -242,7 +242,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Herrería y sus tecnologías: el equipo de bronce, plata y oro pasa del cuartel a la herrería; ataque y armadura a distancia y armadura de la caballería
 - [x] Mercado: comprar y vender recursos con precios que cambian
 - [x] Taller de asedio, ariete y catapulta (solo ataca edificios; alcance mínimo y daño en área)
-- [ ] Fortaleza: dispara varias flechas; sus tecnologías
+- [x] Fortaleza: dispara varias flechas; sus tecnologías
 - [ ] Tecnologías de economía, de edificios y de élite
 - [ ] Tecnologías de cada raza (dos por raza)
 - [ ] La IA usa todo lo nuevo, según su dificultad, y el equilibrio IA contra IA

@@ -83,10 +83,11 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Establo | 175 | Caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO). Desde la Nueva Era |
 | Herrería | 150 | Las mejoras de ataque y armadura de las tropas. Desde la Nueva Era |
 | Taller de asedio | 200 | Ariete y catapulta, para tirar edificios. Desde la Etapa Serrana |
+| Fortaleza | 600 y 400 de oro | Un castillo de 4 x 4 con 4000 de vida: tira **4 flechas por andanada** (a su objetivo y a los de alrededor) a 7 casillas, y las flechas casi no le hacen nada. Investiga Saeteras y Muros de sillería. Desde el Futuro Arcano |
 | Torre de vigilancia | 125 y 50 de oro | Dispara sola a las tropas enemigas que se acercan (alcanza 6 casillas, más que los arqueros) y ve lejos. Desde la Nueva Era. Las flechas casi no le hacen nada: se tira con tropas cuerpo a cuerpo |
 | Muralla y puerta | 4 y 12 cada tramo | Se ponen en fila, de un punto a otro (hasta 30 tramos); la puerta solo deja pasar a los tuyos |
 
-Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la herrería, el taller de asedio, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
+Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la herrería, el taller de asedio, la fortaleza, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
 
 **El mercado** (tecla Z, desde la Nueva Era): con él elegido, arriba en la botonera se **compra** comida (Q) o madera (W) y se **vende** comida (E) o madera (R), de 100 en 100 y pagando o cobrando en oro. Al principio comprar 100 cuesta 130 de oro y vender 100 da 70: el mercado se queda con su parte. **Cada compra sube el precio** de lo comprado y **cada venta lo baja**, y los precios son los mismos para todos los jugadores; con el tiempo vuelven poco a poco al de partida. El panel del mercado dice los precios de ahora. Sirve cuando te sobra algo y te falta otra cosa, por ejemplo cuando se acaban las minas de oro. La IA normal y la difícil también lo usan.
 
@@ -115,6 +116,8 @@ Se avanza de edad en el centro urbano. Cada edad abre tropas y mejoras nuevas.
 | Munición de bronce, plata y oro | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 10 % más de ataque cada una para la tropa a distancia |
 | Peto de cuero, malla y escamas | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada uno para la tropa a distancia |
 | Barda de cuero y malla | Herrería | Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada una para la caballería |
+| Saeteras | Fortaleza | Futuro Arcano | Una flecha más por andanada para las fortalezas y las torres de vigilancia |
+| Muros de sillería | Fortaleza | Futuro Arcano | Un 40 % más de vida para las fortalezas |
 
 Las mejoras de una misma línea (el equipo, la munición, el peto, la barda) van en el mismo botón: al acabar una sale la siguiente, cuando llegues a su edad.
 

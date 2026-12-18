@@ -31,6 +31,7 @@ import type { Rules } from '../sim/rules';
 import {
   armorBonus,
   attackMultiplier,
+  buildingArrows,
   currentAge,
   hasTech,
   missingRequirements,
@@ -745,6 +746,8 @@ export function effectsText(
         )
         .map((id) => kindName(catalog, id).toLowerCase()),
     );
+  const buildingNames = (ids: readonly string[]) =>
+    andList(ids.map((id) => kindName(catalog, id).toLowerCase()));
   const unitsOf = (effect: TechEffectType) => ('units' in effect ? effect.units : undefined);
   const shared = effects.length > 1 ? unitsOf(effects[0]!) : undefined;
   const together =
@@ -771,6 +774,10 @@ export function effectsText(
           const material = catalog.materials[effect.material]?.name ?? effect.material;
           return `equipo${of(effect.units)} de ${material.toLowerCase()}`;
         }
+        case 'arrows':
+          return `${signed(effect.add)} ${effect.add === 1 ? 'flecha' : 'flechas'} por andanada de ${buildingNames(effect.buildings)}`;
+        case 'buildingHp':
+          return `vida ${effect.buildings ? `de ${buildingNames(effect.buildings)}` : 'de los edificios'} ${percent(effect.multiply)}`;
       }
     }),
   );
@@ -858,7 +865,9 @@ function selectionView(
       };
     }
     if (type?.population) stats.push({ label: 'Población', value: `+${type.population}` });
-    if (type?.attack) stats.push(...towerStats(catalog, type.attack));
+    if (type?.attack) {
+      stats.push(...towerStats(catalog, type.attack, buildingArrows(world, rules, building)));
+    }
     if (type?.farm) {
       const resource = catalog.resources.find((r) => r.id === type.farm?.resource);
       stats.push({ label: resource?.name ?? type.farm.resource, value: 'Sin fin' });
@@ -1010,7 +1019,11 @@ function buildingLife(
 }
 
 /** Lo que dispara un edificio (la torre): daño y tipo, alcance y cada cuánto. */
-function towerStats(catalog: Catalog, attack: NonNullable<BuildingType['attack']>): StatView[] {
+function towerStats(
+  catalog: Catalog,
+  attack: NonNullable<BuildingType['attack']>,
+  arrows: number,
+): StatView[] {
   const damage = Object.entries(attack.damage)
     .map(([id, amount]) => {
       const name = catalog.combat.damageTypes.find((t) => t.id === id)?.name ?? id;
@@ -1019,6 +1032,7 @@ function towerStats(catalog: Catalog, attack: NonNullable<BuildingType['attack']
     .join(' y ');
   return [
     { label: 'Dispara', value: `${damage} cada ${decimal.format(attack.reload)} s` },
+    ...(arrows > 1 ? [{ label: 'Flechas', value: `${arrows} por andanada` }] : []),
     { label: 'Alcance', value: decimal.format(attack.range) },
   ];
 }

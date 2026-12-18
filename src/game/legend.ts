@@ -232,6 +232,13 @@ function buildingLegend(catalog: Catalog, kind: string, race: string | undefined
         `${decimal.format(amount)} de ${lower(catalog.combat.damageTypes.find((t) => t.id === id)?.name ?? id)}`,
     );
     facts.push({ label: 'Dispara', value: `${andList(what)} cada ${decimal.format(reload)} s` });
+    const arrows = building.attack.arrows ?? 1;
+    if (arrows > 1) {
+      facts.push({
+        label: 'Flechas',
+        value: `${arrows} por andanada: a su objetivo y a los de alrededor`,
+      });
+    }
     facts.push({ label: 'Alcance', value: `${decimal.format(range)} casillas` });
   }
   facts.push({ label: 'Tamaño', value: `${building.size[0]} x ${building.size[1]} casillas` });

@@ -75,6 +75,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'durotan',
       'elma',
       'establo',
+      'fortaleza',
       'galera',
       'gansito',
       'gominolo',

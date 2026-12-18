@@ -1,0 +1,17 @@
+{
+  "id": "fortaleza",
+  "name": "Fortaleza",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/fortaleza.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "fortress"
+  },
+  "cell": [384, 400],
+  "anchor": [0.5, 0.74],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

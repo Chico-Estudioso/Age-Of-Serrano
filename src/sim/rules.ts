@@ -110,6 +110,12 @@ export interface AttackRules {
   splash?: { radius: number; fraction: number };
   /** Parte del daño que hace que se cura (0,2: un 20 %). */
   lifesteal?: number;
+  /**
+   * Flechas de cada andanada (los edificios que disparan, como la fortaleza): la
+   * primera, a su objetivo; las demás, a los otros enemigos a tiro más cercanos y,
+   * si no hay bastantes, también a su objetivo. Sin él, una.
+   */
+  arrows?: number;
 }
 
 /** Un golpe especial cada tantos: más daño, empuja y aturde (lo que diga). */
@@ -297,7 +303,11 @@ export type TechEffect =
    * Material del equipo (bronce, plata…): solo cambia cómo se ven las armas y los
    * escudos. Si hay varios, vale el de la última tecnología investigada.
    */
-  | { type: 'equipment'; material: string; units?: readonly string[] };
+  | { type: 'equipment'; material: string; units?: readonly string[] }
+  /** Flechas de más en cada andanada de esos edificios (los que disparan). */
+  | { type: 'arrows'; add: number; buildings: readonly string[] }
+  /** Vida de esos edificios (sin `buildings`, de todos): se multiplica. */
+  | { type: 'buildingHp'; multiply: number; buildings?: readonly string[] };
 
 export interface Rules {
   units: Readonly<Record<string, UnitRules>>;
