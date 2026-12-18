@@ -625,7 +625,13 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   let messagesSeen = session.world.script?.messages.length ?? 0;
   // Y sus diálogos, arriba a la izquierda, con la voz si está grabada.
   let voiceVolume = sliderGain(volumes.general) * sliderGain(volumes.effects);
-  const dialogBox = new DialogBox(messages.root, () => voiceVolume, readingTime);
+  // Mientras habla alguien, la música baja mucho.
+  const dialogBox = new DialogBox(
+    messages.root,
+    () => voiceVolume,
+    readingTime,
+    (on) => sound?.voice('dialog', on),
+  );
   let saidSeen = session.world.script?.said.length ?? 0;
   // Las voces y retratos de las misiones importadas en paquete (o subidos en
   // el editor) están en el navegador; los demás, en public/.
@@ -954,6 +960,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     if (sound && host.dataset.cinematicMusic !== sound.cinematicMusicNow) {
       host.dataset.cinematicMusic = sound.cinematicMusicNow;
     }
+    const ducked = sound?.musicDucked ? 'si' : 'no';
+    if (sound && host.dataset.musicDucked !== ducked) host.dataset.musicDucked = ducked;
     const placing = controller.placingState();
     ghost.update(
       session.world,

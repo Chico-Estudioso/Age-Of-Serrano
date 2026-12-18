@@ -240,7 +240,7 @@ Ojo: borrar los datos de Safari (o desinstalar la app del icono) borra las parti
 
 ## 12. Sonido y ajustes
 
-En el menú de la partida: volumen **general**, de **efectos** y de **música**, y el esquema de controles. Se recuerdan en ese aparato. En el iPad, el sonido empieza con el primer toque (lo pide Safari).
+En el menú de la partida: volumen **general**, de **efectos** y de **música**, y el esquema de controles. Se recuerdan en ese aparato. En el iPad, el sonido empieza con el primer toque (lo pide Safari). Las voces van con el volumen general y el de efectos; mientras habla alguien (en un diálogo o en una cinemática), la música baja mucho para que se le entienda y vuelve poco a poco al acabar.
 
 ## 13. Si algo no va
 

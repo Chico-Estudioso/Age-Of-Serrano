@@ -80,7 +80,7 @@ Lo que pide cada evento:
 | **Fundido** | **A** ("Negro" o "Se ve todo") y **Dura** | Oscurecer o aclarar la pantalla poco a poco |
 | **Explosión** | punto (**📍 Elegir en el mapa**) y **Tamaño** (1, la de un barco; hasta 3) | Un fogonazo, una bola de fuego, chispas, escombros y humo en ese punto, con su estruendo. Lo de la partida no cambia: si algo tiene que desaparecer, se esconde su actor (o se quita con un trigger) en ese mismo segundo |
 | **Sonido** | **Sonido** (uno de los del juego) | Un efecto: `espada`, `golpe`, `talar`, `edificio-listo`, `alarma`, `victoria`… |
-| **Pista de música** | **Pista** (o "Ninguna"), **Fundido (s)**, **Volumen (%)**, **Con las voces (%)**, **▶** y **Subir música…** | La cinemática pone su propia música, en bucle, entrando en los segundos del fundido. Mientras suena, la de la misión calla, y al acabar la cinemática vuelve donde iba. Otra pista más adelante pasa de una a otra; la misma con otro volumen solo cambia el volumen; "Ninguna" la calla. **Con las voces** la baja a esa parte mientras alguien habla (un poco antes de cada línea y un poco después; 100 %, no baja) |
+| **Pista de música** | **Pista** (o "Ninguna"), **Fundido (s)**, **Volumen (%)**, **Con las voces (%)**, **▶** y **Subir música…** | La cinemática pone su propia música, en bucle, entrando en los segundos del fundido. Mientras suena, la de la misión calla, y al acabar la cinemática vuelve donde iba. Otra pista más adelante pasa de una a otra; la misma con otro volumen solo cambia el volumen; "Ninguna" la calla. **Con las voces** la baja a esa parte mientras alguien habla (un poco antes de cada línea y un poco después; 100 %, no baja). Aparte, mientras suena una voz grabada, toda la música baja sola al 15 %: **Con las voces** solo hace falta para bajarla también en las líneas sin voz |
 | **Volumen de la música** | **Volumen (%)** y **Dura** | Un **tramo**: lleva el volumen de la música de la cinemática al que digas en ese tiempo (por ejemplo, baja al 30 % en 2 segundos para un momento triste, y sube después con otro tramo) |
 | **Música de la misión** | "Calla" o "Vuelve" | Callar la música de la partida para la escena, o que vuelva antes de acabar (al acabar vuelve sola). Con una pista de música propia no hace falta: la calla sola |
 
@@ -97,7 +97,7 @@ Con el actor `jefe` (aldeano, azul) en el bosque y el personaje "Aldeano jefe":
 | 0 | Pantalla | Fundido | A Negro, Dura 0 (ya viene) |
 | 0 | Pantalla | Fundido | A Se ve todo, Dura 1 (ya viene) |
 | 0 | Cámara | Mover la cámara | El bosque, Zoom x1, Dura 0 (cambia la que ya viene) |
-| 0 | Música | Pista de música | `llegada` (subida en el panel), Fundido 2, Volumen 80 %, Con las voces 35 % |
+| 0 | Música | Pista de música | `llegada` (subida en el panel), Fundido 2, Volumen 80 %, Con las voces 100 % (con voz grabada, baja sola) |
 | 0,5 | Personajes | Enseñar un actor | jefe |
 | 0,5 | Personajes | Llevar andando | jefe al claro, Dura 6 |
 | 1 | Diálogo | Línea de diálogo | Narrador: "Tras días de camino, los serranos llegan al valle.", Dura 4 |
@@ -123,7 +123,7 @@ Para contar algo que no pasa en el mapa (lo que ocurrió años atrás, un viaje 
 
 1. Un **Fundido** a Negro de Dura 0 al principio (ya viene) y, al final, otro a Negro: así no se ve el mapa ni al empezar ni al acabar.
 2. En la fila **Ilustraciones**, una **Ilustración** por página, una detrás de otra (cada una en el segundo en que acaba la anterior). **Subir imagen** en cada una: PNG, JPEG o WebP, mejor apaisada (16:9). Se guarda en el navegador en JPEG de hasta 1920 × 1080 con el nombre de la ilustración (`ilustraciones/<nombre>.jpg`; el que sugiere el editor ya vale).
-3. Debajo, en **Diálogo**, las líneas del **Narrador** con su voz, y en **Música**, su pista con **Con las voces** al 35 % más o menos.
+3. Debajo, en **Diálogo**, las líneas del **Narrador** con su voz, y en **Música**, su pista (mientras suena la voz del narrador, la música baja sola).
 4. Un efecto distinto en cada página (**Se acerca** en una, **Hacia la derecha** en la siguiente) da sensación de movimiento; con **Fundido** de 1 a 2 segundos, las páginas se funden despacio.
 
 Las ilustraciones van en el **paquete** de la misión y de la campaña y en la copia de seguridad, como las voces. Al meter la campaña en el juego van a `public/ilustraciones/`. Una ilustración que no sea tuya tiene que ir apuntada en `CREDITS.md` con su autor y su licencia.
