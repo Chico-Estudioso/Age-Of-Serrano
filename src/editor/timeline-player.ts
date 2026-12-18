@@ -124,6 +124,7 @@ export class TimelinePlayer {
     this.loading = false;
     const synth = new Synth(ctx, volumes);
     const start = ctx.currentTime + LEAD;
+    const speaking: { start: number; end: number }[] = [];
     for (const v of voices) {
       const buffer = buffers.get(voiceUrl(v.audio)!);
       if (!buffer || v.offset >= buffer.duration) continue;
@@ -132,7 +133,11 @@ export class TimelinePlayer {
       source.connect(synth.effectsBus);
       source.start(start + v.when, v.offset);
       source.stop(start + v.until);
+      const end = Math.min(v.until, v.when + buffer.duration - v.offset);
+      speaking.push({ start: start + v.when, end: start + end });
     }
+    // Como en la partida: mientras habla alguien, la música baja.
+    synth.duckMusicDuring(speaking);
     for (const s of soundCues(c, from)) {
       const sound = AUDIO.sounds[s.sound];
       if (sound) synth.play(sound.layers, 'effects', { gain: sound.volume, when: start + s.when });

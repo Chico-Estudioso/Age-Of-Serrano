@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AUDIO } from '../data/audio';
 import { FakeAudioContext } from '../audio/fake-context';
+import { DUCK_DOWN, DUCK_HOLD, DUCK_UP, VOICE_DUCK } from '../audio/synth';
 import { DEFAULT_VOLUMES } from '../audio/volume';
 import type { Cinematic } from '../sim/cinematics';
 import { AudioLibrary, TimelinePlayer } from './timeline-player';
@@ -65,6 +66,20 @@ describe('reproducir en la línea de tiempo', () => {
     expect(player.time).toBeCloseTo(0);
     ctx.currentTime = 2.05;
     expect(player.time).toBeCloseTo(2);
+  });
+
+  it('como en la partida, la música baja mientras suena la voz (no la que falta)', async () => {
+    const { player, contexts, library } = setup();
+    await player.play(CINE, 0, library, DEFAULT_VOLUMES);
+    // El volumen que baja con las voces: el que va de la música al general.
+    const duck = contexts[0]!.gains[3]!.gain;
+    const release = 4.05 + DUCK_HOLD;
+    expect(duck.events).toEqual([
+      ['set', 1, 1.05],
+      ['linear', VOICE_DUCK, 1.05 + DUCK_DOWN],
+      ['set', VOICE_DUCK, release],
+      ['linear', 1, release + DUCK_UP],
+    ]);
   });
 
   it('desde la mitad: la voz desde donde va y la música por donde iría', async () => {

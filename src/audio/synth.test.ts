@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { SoundLayerSchema } from '../data/audio';
 import { FakeAudioContext } from './fake-context';
-import { layerEnd, MAX_EFFECT_VOICES, Synth } from './synth';
+import {
+  DUCK_DOWN,
+  DUCK_HOLD,
+  DUCK_UP,
+  duckSpans,
+  layerEnd,
+  MAX_EFFECT_VOICES,
+  Synth,
+  VOICE_DUCK,
+} from './synth';
 import { DEFAULT_VOLUMES } from './volume';
 
 const beep = [SoundLayerSchema.parse({ wave: 'sine', freq: 440, attack: 0.01, release: 0.1 })];
@@ -88,5 +97,85 @@ describe('sintetizador', () => {
     expect(music?.gain.value).toBe(0);
     synth.setVolumes({ general: 0.5, effects: 1, music: 1 });
     expect(master?.gain.value).toBe(0.25);
+  });
+});
+
+describe('la música baja con las voces', () => {
+  /** El volumen que baja con las voces: el que va de la música al general. */
+  function ducker(ctx: FakeAudioContext) {
+    const [master, , music, duck] = ctx.gains;
+    expect(music?.connections).toEqual([duck]);
+    expect(duck?.connections).toEqual([master]);
+    return duck!;
+  }
+
+  it('solo la música pasa por él; los efectos van directos al general', () => {
+    const ctx = new FakeAudioContext();
+    new Synth(ctx.asContext(), DEFAULT_VOLUMES);
+    const [master, effects] = ctx.gains;
+    expect(effects?.connections).toEqual([master]);
+    expect(ducker(ctx).gain.value).toBe(1);
+  });
+
+  it('al hablar baja mucho enseguida; al callar espera un poco y vuelve poco a poco', () => {
+    const ctx = new FakeAudioContext();
+    const synth = new Synth(ctx.asContext(), DEFAULT_VOLUMES);
+    const gain = ducker(ctx).gain;
+    ctx.currentTime = 10;
+    synth.duckMusic(true);
+    expect(gain.events).toEqual([
+      ['cancel', 0, 10],
+      ['set', 1, 10],
+      ['linear', VOICE_DUCK, 10 + DUCK_DOWN],
+    ]);
+    expect(VOICE_DUCK).toBeLessThanOrEqual(0.2);
+    gain.events.length = 0;
+    gain.value = VOICE_DUCK;
+    ctx.currentTime = 14;
+    synth.duckMusic(false);
+    expect(gain.events).toEqual([
+      ['cancel', 0, 14],
+      ['set', VOICE_DUCK, 14],
+      ['set', VOICE_DUCK, 14 + DUCK_HOLD],
+      ['linear', 1, 14 + DUCK_HOLD + DUCK_UP],
+    ]);
+  });
+
+  it('las voces seguidas cuentan como una: entre frase y frase la música no sube', () => {
+    expect(
+      duckSpans([
+        { start: 5, end: 6 },
+        { start: 0, end: 2 },
+        { start: 2 + DUCK_HOLD + DUCK_UP, end: 4 },
+        { start: 20, end: 21 },
+      ]),
+    ).toEqual([
+      { start: 0, end: 6 },
+      { start: 20, end: 21 },
+    ]);
+    expect(duckSpans([])).toEqual([]);
+  });
+
+  it('en la vista previa del editor se programa de antemano, tramo a tramo', () => {
+    const ctx = new FakeAudioContext();
+    const synth = new Synth(ctx.asContext(), DEFAULT_VOLUMES);
+    const gain = ducker(ctx).gain;
+    synth.duckMusicDuring([
+      { start: 1, end: 3 },
+      { start: 10, end: 10.1 },
+    ]);
+    const release = 3 + DUCK_HOLD;
+    // Una voz más corta que lo que tarda en bajar: no vuelve antes de haber bajado.
+    const short = 10 + DUCK_DOWN + DUCK_HOLD;
+    expect(gain.events).toEqual([
+      ['set', 1, 1],
+      ['linear', VOICE_DUCK, 1 + DUCK_DOWN],
+      ['set', VOICE_DUCK, release],
+      ['linear', 1, release + DUCK_UP],
+      ['set', 1, 10],
+      ['linear', VOICE_DUCK, 10 + DUCK_DOWN],
+      ['set', VOICE_DUCK, short],
+      ['linear', 1, short + DUCK_UP],
+    ]);
   });
 });
