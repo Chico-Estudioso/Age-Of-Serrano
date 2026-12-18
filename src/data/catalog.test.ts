@@ -419,7 +419,7 @@ describe('catálogo', () => {
       'caballeria-de-elite',
     ]);
     expect(CATALOG.techs.saeteras!.effects).toEqual([
-      { type: 'arrows', add: 1, buildings: ['fortaleza', 'torre'] },
+      { type: 'arrows', add: 1, buildings: ['fortaleza'] },
     ]);
     // Varias flechas, solo los edificios; y las mejoras, a edificios que existen y disparan.
     const soldier = CATALOG.units.soldado!;

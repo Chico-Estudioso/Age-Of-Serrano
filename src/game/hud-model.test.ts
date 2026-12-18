@@ -145,9 +145,8 @@ describe('modelo del HUD', () => {
     expect(stat('Flechas')).toBe('4 por andanada');
     const commands = hudModel(w, CATALOG, rules, 1, [fort], onlyStop).commands;
     expect(commands[4]).toMatchObject({ key: 'A', name: 'Saeteras' });
-    expect(commands[4]?.help).toContain(
-      '+1 flecha por andanada de fortaleza y torre de vigilancia',
-    );
+    expect(commands[4]?.help).toContain('+1 flecha por andanada de fortaleza');
+    expect(commands[4]?.help).not.toContain('torre');
     expect(commands[5]).toMatchObject({ key: 'S', name: 'Muros de sillería' });
     expect(commands[5]?.help).toContain('vida de fortaleza +40 %');
     expect(commands.slice(6, 10).map((c) => c?.name)).toEqual([

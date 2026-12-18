@@ -132,7 +132,7 @@ Se avanza de edad en el centro urbano. Cada edad abre tropas y mejoras nuevas.
 | Munición de bronce, plata y oro | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 10 % más de ataque cada una para la tropa a distancia |
 | Peto de cuero, malla y escamas | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada uno para la tropa a distancia |
 | Barda de cuero y malla | Herrería | Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada una para la caballería |
-| Saeteras | Fortaleza | Futuro Arcano | Una flecha más por andanada para las fortalezas y las torres de vigilancia |
+| Saeteras | Fortaleza | Futuro Arcano | Una flecha más por andanada para las fortalezas |
 | Muros de sillería | Fortaleza | Futuro Arcano | Un 40 % más de vida para las fortalezas |
 | Infantería, Lanceros, Tiradores y Caballería de élite | Fortaleza | Futuro Arcano | Cada una, para lo suyo (la infantería, los de contra caballería, la tropa a distancia o la caballería): un 15 % más de ataque y un 10 % más de armadura |
 
