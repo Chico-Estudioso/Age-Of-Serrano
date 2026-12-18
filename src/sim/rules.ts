@@ -270,6 +270,8 @@ export interface TechRules {
   requires?: readonly string[];
   /** Edad desde la que se puede investigar (id); sin ella, desde la primera. */
   age?: string;
+  /** Solo la investiga esa raza (id): las que mejoran su característica. */
+  race?: string;
   effects: readonly TechEffect[];
 }
 
@@ -309,7 +311,16 @@ export type TechEffect =
   /** Daño de cada flecha de esos edificios (los que disparan): se multiplica. */
   | { type: 'buildingAttack'; multiply: number; buildings: readonly string[] }
   /** Vida de esos edificios (sin `buildings`, de todos): se multiplica. */
-  | { type: 'buildingHp'; multiply: number; buildings?: readonly string[] };
+  | { type: 'buildingHp'; multiply: number; buildings?: readonly string[] }
+  /**
+   * La característica de su raza de ese tipo: cada número suyo que se nombra se
+   * multiplica (la manada, `{ per: 1.5, max: 1.5 }`).
+   */
+  | {
+      type: 'trait';
+      trait: TraitEffect['type'];
+      multiply: Readonly<Record<string, number>>;
+    };
 
 export interface Rules {
   units: Readonly<Record<string, UnitRules>>;

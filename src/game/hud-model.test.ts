@@ -518,6 +518,39 @@ describe('modelo del HUD', () => {
     expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[4]?.enabled).toBe(false);
   });
 
+  it('el centro urbano tiene las dos tecnologías de la raza de quien mira (y no las de las otras)', () => {
+    const w = world();
+    w.players[0]!.techs.push('nueva-era');
+    const names = () =>
+      hudModel(w, CATALOG, rules, 1, [5], onlyStop)
+        .commands.slice(4)
+        .flatMap((c) => (c?.id.startsWith('investigar:') ? [c.name] : []));
+    // Sergones (la primera raza).
+    expect(names()).toEqual([
+      'Carretilla',
+      'Mampostería',
+      'Murallas de piedra',
+      'Escuela de oficios',
+      'Cantería serrana',
+    ]);
+    w.players[0]!.race = 'lohloboh';
+    expect(names()).toEqual([
+      'Carretilla',
+      'Mampostería',
+      'Murallas de piedra',
+      'Aullido de la manada',
+      'Sangre de lobo',
+    ]);
+    const howl = hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[7];
+    expect(howl?.help).toBe(
+      'investigar (100 oro y 150 comida, 40 s): Manada: golpe por cada una cerca +50 % y tope +50 %',
+    );
+    w.players[0]!.race = 'sevix';
+    expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[8]?.help).toContain(
+      'Teletransporte: ritmo +60 %; disponible desde la edad Etapa Serrana',
+    );
+  });
+
   it('la edad se ve arriba y el centro urbano avanza a la siguiente en la R', () => {
     const w = world();
     w.players[0]!.resources.comida = 1000;
@@ -527,7 +560,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce y Peto de cuero',
+      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce, Peto de cuero y Escuela de oficios',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -546,7 +579,7 @@ describe('modelo del HUD', () => {
     expect(later.age).toBe('Nueva Era');
     expect(later.commands[3]).toMatchObject({
       id: 'investigar:etapa-serrana',
-      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Ariete, Catapulta, Taller de asedio, Sierra de arco, Minería de vetas, Rotación de cultivos, Carro de mano, Mampostería, Murallas de piedra, Torres reforzadas, Equipo de plata, Munición de plata, Peto de malla y Barda de cuero',
+      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Ariete, Catapulta, Taller de asedio, Sierra de arco, Minería de vetas, Rotación de cultivos, Carro de mano, Mampostería, Murallas de piedra, Torres reforzadas, Equipo de plata, Munición de plata, Peto de malla, Barda de cuero y Cantería serrana',
       enabled: false,
     });
     w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');

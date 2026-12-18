@@ -480,6 +480,48 @@ describe('catálogo', () => {
     ]);
   });
 
+  it('cada raza tiene dos tecnologías propias en el centro urbano que mejoran su característica', () => {
+    const ofRace = (race: string) =>
+      Object.values(CATALOG.techs)
+        .filter((t) => t.race === race)
+        .map((t) => t.id);
+    expect(ofRace('sergones')).toEqual(['escuela-de-oficios', 'canteria-serrana']);
+    expect(ofRace('lohloboh')).toEqual(['aullido-de-la-manada', 'sangre-de-lobo']);
+    expect(ofRace('querberos')).toEqual(['cosecha-mayor', 'hambre-de-almas']);
+    expect(ofRace('sevix')).toEqual(['escudos-mayores', 'forja-autonoma']);
+    for (const tech of Object.values(CATALOG.techs).filter((t) => t.race)) {
+      expect(tech.building, tech.id).toBe('centro-urbano');
+      expect(tech.effects.map((e) => e.type)).toEqual(['trait']);
+    }
+    // Y en las reglas de la simulación, con su raza.
+    expect(rulesFrom(CATALOG).techs?.['sangre-de-lobo']?.race).toBe('lohloboh');
+    // Su raza tiene que existir y tener esa característica con esos números.
+    const withTech = (change: object) => () =>
+      buildCatalog({
+        techs: [
+          ...Object.values(CATALOG.techs).filter((t) => t.id !== 'cosecha-mayor'),
+          { ...CATALOG.techs['cosecha-mayor']!, ...change },
+        ],
+      } as never);
+    const boost = (multiply: object, trait = 'souls') => ({
+      effects: [{ type: 'trait', trait, multiply }],
+    });
+    expect(withTech({})).not.toThrow();
+    expect(withTech({ race: undefined })).toThrow(
+      'La tecnología cosecha-mayor mejora una característica de raza: dile de qué raza es (race)',
+    );
+    expect(withTech({ race: 'elfos' })).toThrow(
+      'La tecnología cosecha-mayor es de una raza que no existe: elfos',
+    );
+    expect(withTech(boost({ fraction: 2 }, 'shield'))).toThrow(
+      'La tecnología cosecha-mayor mejora shield, que la raza querberos no tiene',
+    );
+    expect(withTech(boost({ resource: 2, plata: 2 }))).toThrow(
+      'La tecnología cosecha-mayor multiplica lo que souls no tiene: resource, plata',
+    );
+    expect(withTech(boost({}))).toThrow();
+  });
+
   it('cada tropa de élite mejora las cuatro de su papel, una de cada raza', () => {
     const roles: Record<string, string> = {
       'infanteria-de-elite': 'soldado',
@@ -888,11 +930,14 @@ describe('catálogo', () => {
         },
       ],
     });
-    // Rechaza edades, recursos y unidades que no existen.
+    // Rechaza edades, recursos y unidades que no existen (sin las mejoras de esa raza,
+    // que piden sus características de verdad).
+    const first = CATALOG.races[0]!.id;
     const withTrait = (trait: object) => () =>
       buildCatalog({
         races: CATALOG.races.map((r, k) => (k === 0 ? { ...r, traits: [trait] } : r)),
-      });
+        techs: Object.values(CATALOG.techs).filter((t) => t.race !== first),
+      } as never);
     const shield = { type: 'shield', fraction: 0.25, delay: 5, recharge: 2 };
     expect(withTrait({ name: 'X', help: 'x', effects: [shield] })).not.toThrow();
     expect(withTrait({ name: 'X', help: 'x', age: 'futuro', effects: [shield] })).toThrow(

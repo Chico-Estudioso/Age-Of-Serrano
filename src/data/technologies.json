@@ -771,5 +771,176 @@
         "units": ["jinete", "jinete-de-caos", "portaplagas", "ocno"]
       }
     ]
+  },
+  {
+    "id": "escuela-de-oficios",
+    "name": "Escuela de oficios",
+    "building": "centro-urbano",
+    "age": "nueva-era",
+    "race": "sergones",
+    "cost": {
+      "comida": 150,
+      "oro": 100
+    },
+    "researchTime": 40,
+    "effects": [
+      {
+        "type": "trait",
+        "trait": "research",
+        "multiply": {
+          "cost": 0.8,
+          "time": 0.8
+        }
+      }
+    ]
+  },
+  {
+    "id": "canteria-serrana",
+    "name": "Cantería serrana",
+    "building": "centro-urbano",
+    "age": "etapa-serrana",
+    "race": "sergones",
+    "cost": {
+      "comida": 300,
+      "oro": 200
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "trait",
+        "trait": "buildingHp",
+        "multiply": {
+          "multiply": 1.2
+        }
+      }
+    ]
+  },
+  {
+    "id": "aullido-de-la-manada",
+    "name": "Aullido de la manada",
+    "building": "centro-urbano",
+    "age": "nueva-era",
+    "race": "lohloboh",
+    "cost": {
+      "comida": 150,
+      "oro": 100
+    },
+    "researchTime": 40,
+    "effects": [
+      {
+        "type": "trait",
+        "trait": "pack",
+        "multiply": {
+          "per": 1.5,
+          "max": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "sangre-de-lobo",
+    "name": "Sangre de lobo",
+    "building": "centro-urbano",
+    "age": "etapa-serrana",
+    "race": "lohloboh",
+    "cost": {
+      "comida": 300,
+      "oro": 200
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "trait",
+        "trait": "regen",
+        "multiply": {
+          "amount": 2,
+          "delay": 0.6
+        }
+      }
+    ]
+  },
+  {
+    "id": "cosecha-mayor",
+    "name": "Cosecha mayor",
+    "building": "centro-urbano",
+    "age": "nueva-era",
+    "race": "querberos",
+    "cost": {
+      "comida": 150,
+      "oro": 100
+    },
+    "researchTime": 40,
+    "effects": [
+      {
+        "type": "trait",
+        "trait": "souls",
+        "multiply": {
+          "amount": 1.75
+        }
+      }
+    ]
+  },
+  {
+    "id": "hambre-de-almas",
+    "name": "Hambre de almas",
+    "building": "centro-urbano",
+    "age": "etapa-serrana",
+    "race": "querberos",
+    "cost": {
+      "comida": 300,
+      "oro": 200
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "trait",
+        "trait": "souls",
+        "multiply": {
+          "radius": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "escudos-mayores",
+    "name": "Escudos mayores",
+    "building": "centro-urbano",
+    "age": "nueva-era",
+    "race": "sevix",
+    "cost": {
+      "comida": 150,
+      "oro": 100
+    },
+    "researchTime": 40,
+    "effects": [
+      {
+        "type": "trait",
+        "trait": "shield",
+        "multiply": {
+          "fraction": 1.5
+        }
+      }
+    ]
+  },
+  {
+    "id": "forja-autonoma",
+    "name": "Forja autónoma",
+    "building": "centro-urbano",
+    "age": "etapa-serrana",
+    "race": "sevix",
+    "cost": {
+      "comida": 300,
+      "oro": 200
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "trait",
+        "trait": "selfBuild",
+        "multiply": {
+          "rate": 1.6
+        }
+      }
+    ]
   }
 ]

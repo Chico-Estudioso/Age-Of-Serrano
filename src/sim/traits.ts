@@ -1,6 +1,6 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
 import type { AbilityRules, Rules, TraitEffect } from './rules';
-import { reachedAge } from './techs';
+import { reachedAge, traitBoosts } from './techs';
 import type { Unit, World } from './world';
 
 /**
@@ -8,7 +8,10 @@ import type { Unit, World } from './world';
  * jugador de esa raza, cada una desde su edad.
  */
 
-/** Los efectos de las características que ya tiene un jugador (por su raza y su edad). */
+/**
+ * Los efectos de las características que ya tiene un jugador (por su raza y su
+ * edad), con lo que les suman sus tecnologías de raza.
+ */
 export function traitEffects(world: World, rules: Rules, owner: number): TraitEffect[] {
   const race = world.players.find((p) => p.id === owner)?.race;
   const traits = rules.races?.find((r) => r.id === race)?.traits ?? [];
@@ -16,7 +19,26 @@ export function traitEffects(world: World, rules: Rules, owner: number): TraitEf
   for (const trait of traits) {
     if (reachedAge(world, rules, owner, trait.age)) out.push(...trait.effects);
   }
-  return out;
+  if (out.length === 0) return out;
+  const boosts = traitBoosts(world, rules, owner);
+  return boosts.length === 0 ? out : out.map((effect) => boosted(effect, boosts));
+}
+
+/** Un efecto con sus números multiplicados por las mejoras de su tipo. */
+function boosted(
+  effect: TraitEffect,
+  boosts: readonly { trait: TraitEffect['type']; multiply: Readonly<Record<string, number>> }[],
+): TraitEffect {
+  let out: Record<string, unknown> | null = null;
+  for (const boost of boosts) {
+    if (boost.trait !== effect.type) continue;
+    out ??= { ...effect };
+    for (const [key, factor] of Object.entries(boost.multiply)) {
+      const value = out[key];
+      if (typeof value === 'number') out[key] = value * factor;
+    }
+  }
+  return (out as TraitEffect | null) ?? effect;
 }
 
 /** Su primer efecto de ese tipo, o undefined. */

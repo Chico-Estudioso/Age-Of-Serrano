@@ -243,7 +243,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Taller de asedio, ariete y catapulta (solo ataca edificios; alcance mínimo y daño en área)
 - [x] Fortaleza: dispara varias flechas; sus tecnologías
 - [x] Tecnologías de economía, de edificios y de élite
-- [ ] Tecnologías de cada raza (dos por raza)
+- [x] Tecnologías de cada raza (dos por raza)
 - [ ] La IA usa todo lo nuevo, según su dificultad, y el equilibrio IA contra IA
 - [ ] Templo y las tropas de cada raza (sanador, criatura y tropa de élite): espera los nombres y el aspecto del autor
 - [ ] Misiones más largas: M03 El Puente del Cachorrillo (15–20 min)

@@ -457,6 +457,27 @@ export const TechEffectSchema = z.discriminatedUnion('type', [
       buildings: z.array(z.string().min(1)).min(1).optional(),
     })
     .strict(),
+  z
+    .object({
+      type: z.literal('trait'),
+      /** La característica de su raza que mejora (el tipo de su efecto: `pack`, `souls`…). */
+      trait: z.enum([
+        'research',
+        'pack',
+        'souls',
+        'shield',
+        'buildingHp',
+        'buildCost',
+        'regen',
+        'ability',
+        'selfBuild',
+      ]),
+      /** Lo que se multiplica cada número de ese efecto, por su nombre. */
+      multiply: z
+        .record(z.string(), z.number().positive().max(10))
+        .refine((m) => Object.keys(m).length > 0, 'nada que multiplicar'),
+    })
+    .strict(),
 ]);
 
 /** Lo que hace una característica de raza (ver TraitEffect en src/sim/rules.ts). */
@@ -566,6 +587,8 @@ export const TechTypeSchema = z.object({
   requires: z.array(z.string()).default([]),
   /** Edad desde la que se puede investigar (id de ages.json); sin ella, desde la primera. */
   age: z.string().min(1).optional(),
+  /** Solo la investiga esa raza (id de races.json): las que mejoran su característica. */
+  race: z.string().min(1).optional(),
   effects: z.array(TechEffectSchema).min(1),
 });
 
@@ -1109,6 +1132,37 @@ function checkRaces(
 }
 
 /** Comprueba que cada tecnología apunta a cosas que existen y que no hay requisitos en círculo. */
+/** Una tecnología que mejora la característica de su raza: que la raza la tenga, con esos números. */
+function checkTraitBoost(
+  where: string,
+  race: string | undefined,
+  effect: Extract<TechEffectType, { type: 'trait' }>,
+  races: Race[],
+): void {
+  if (!race) {
+    throw new Error(`${where} mejora una característica de raza: dile de qué raza es (race)`);
+  }
+  const target = races
+    .find((r) => r.id === race)
+    ?.traits.flatMap((t) => t.effects)
+    .find((e) => e.type === effect.trait);
+  if (!target) {
+    throw new Error(`${where} mejora ${effect.trait}, que la raza ${race} no tiene`);
+  }
+  const fields = target as Record<string, unknown>;
+  const notNumbers = Object.keys(effect.multiply).filter((k) => typeof fields[k] !== 'number');
+  if (notNumbers.length > 0) {
+    throw new Error(
+      `${where} multiplica lo que ${effect.trait} no tiene: ${notNumbers.join(', ')}`,
+    );
+  }
+}
+
+/** Las tecnologías que ve una raza: las de todas y las suyas. */
+export function techsOfRace<T extends { race?: string }>(techs: readonly T[], race: string): T[] {
+  return techs.filter((t) => !t.race || t.race === race);
+}
+
 function checkTechs(
   techs: TechType[],
   units: UnitType[],
@@ -1129,6 +1183,9 @@ function checkTechs(
     }
     if (tech.icon && tech.icon !== 'poblacion' && !isResource(tech.icon)) {
       throw new Error(`${where} usa un icono que no existe: ${tech.icon} (un recurso o poblacion)`);
+    }
+    if (tech.race && !races.some((r) => r.id === tech.race)) {
+      throw new Error(`${where} es de una raza que no existe: ${tech.race}`);
     }
     const unknownRequires = tech.requires.filter((id) => !byId.has(id));
     if (unknownRequires.length > 0) {
@@ -1163,10 +1220,18 @@ function checkTechs(
           `${where} mejora las flechas de edificios que no disparan: ${silent.join(', ')}`,
         );
       }
+      if (effect.type === 'trait') checkTraitBoost(where, tech.race, effect, races);
     }
   }
   for (const building of buildings) {
-    const count = techLines(techs, building.id).length;
+    // Cada raza ve las suyas y las de todas.
+    const count = Math.max(
+      techLines(
+        techs.filter((t) => !t.race),
+        building.id,
+      ).length,
+      ...races.map((race) => techLines(techsOfRace(techs, race.id), building.id).length),
+    );
     // Las unidades van en la fila de arriba y las tecnologías en las de abajo.
     if (count > 0 && races.some((race) => topRow(building, units, race.id) > 4)) {
       throw new Error(
@@ -1342,6 +1407,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(t.cost ? { cost: t.cost } : {}),
           ...(t.requires.length > 0 ? { requires: t.requires } : {}),
           ...(t.age ? { age: t.age } : {}),
+          ...(t.race ? { race: t.race } : {}),
         },
       ]),
       // Avanzar de edad es una tecnología sin efectos que necesita la edad anterior.
