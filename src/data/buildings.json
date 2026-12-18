@@ -289,6 +289,22 @@
     "classes": ["edificio"]
   },
   {
+    "id": "fortaleza",
+    "name": "Fortaleza",
+    "key": "D",
+    "military": true,
+    "size": [4, 4],
+    "sight": 10,
+    "sprite": "fortaleza",
+    "cost": { "madera": 600, "oro": 400 },
+    "buildTime": 150,
+    "age": "futuro-arcano",
+    "hp": 4000,
+    "armor": { "corte": 0.7, "perforacion": 0.9, "aplastamiento": 0.2 },
+    "classes": ["edificio"],
+    "attack": { "damage": { "perforacion": 9 }, "range": 7, "reload": 2, "arrows": 4 }
+  },
+  {
     "id": "torre",
     "name": "Torre de vigilancia",
     "key": "A",

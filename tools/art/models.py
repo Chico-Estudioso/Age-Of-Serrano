@@ -1799,6 +1799,7 @@ MODELS = {
 
 # Las tropas de las otras razas, el Pistolero, los héroes, Milo, las murallas y las mascotas, en sus
 # archivos (al final: usan lo de arriba).
+import fortress_models  # noqa: E402
 import hero_models  # noqa: E402
 import pet_models  # noqa: E402
 import race_models  # noqa: E402
@@ -1810,3 +1811,4 @@ MODELS.update(hero_models.MODELS)
 MODELS.update(wall_models.MODELS)
 MODELS.update(pet_models.MODELS)
 MODELS.update(siege_models.MODELS)
+MODELS.update(fortress_models.MODELS)

@@ -148,7 +148,7 @@ describe('catálogo', () => {
     );
   });
 
-  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, mercados, cuarteles, campos de tiro, establos, herrerías, talleres de asedio, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
+  it('el aldeano construye casas, almacenes, graneros, granjas, muelles, mercados, cuarteles, campos de tiro, establos, herrerías, talleres de asedio, fortalezas, torres, murallas y centros urbanos; lo que se construye necesita tiempo', () => {
     expect(rulesFrom(CATALOG).units.aldeano?.builds).toEqual([
       'casa',
       'almacen',
@@ -161,6 +161,7 @@ describe('catálogo', () => {
       'establo',
       'herreria',
       'taller-de-asedio',
+      'fortaleza',
       'torre',
       'muralla',
       'puerta',
@@ -403,6 +404,39 @@ describe('catálogo', () => {
     }
   });
 
+  it('la fortaleza, del Futuro Arcano, tira cuatro flechas por andanada y mejora con Saeteras y Muros de sillería', () => {
+    const fort = CATALOG.buildings.fortaleza!;
+    expect(fort).toMatchObject({ key: 'D', military: true, age: 'futuro-arcano', size: [4, 4] });
+    expect(fort.attack).toMatchObject({ arrows: 4, range: 7 });
+    expect(fort.hp).toBeGreaterThan(CATALOG.buildings.torre!.hp! * 4);
+    const techs = Object.values(CATALOG.techs).filter((t) => t.building === 'fortaleza');
+    expect(techs.map((t) => t.id)).toEqual(['saeteras', 'muros-de-silleria']);
+    expect(CATALOG.techs.saeteras!.effects).toEqual([
+      { type: 'arrows', add: 1, buildings: ['fortaleza', 'torre'] },
+    ]);
+    // Varias flechas, solo los edificios; y las mejoras, a edificios que existen y disparan.
+    const soldier = CATALOG.units.soldado!;
+    const units = Object.values(CATALOG.units).filter((u) => u.id !== 'soldado');
+    expect(() =>
+      buildCatalog({
+        units: [...units, { ...soldier, attack: { ...soldier.attack!, arrows: 2 } }],
+      }),
+    ).toThrow('La unidad soldado tira varias flechas: eso es solo de los edificios');
+    const withEffect = (effect: object) => () =>
+      buildCatalog({
+        techs: [
+          ...Object.values(CATALOG.techs).filter((t) => t.id !== 'saeteras'),
+          { ...CATALOG.techs.saeteras!, effects: [effect] },
+        ],
+      } as never);
+    expect(withEffect({ type: 'arrows', add: 1, buildings: ['castillo'] })).toThrow(
+      'La tecnología saeteras cambia edificios que no existen: castillo',
+    );
+    expect(withEffect({ type: 'arrows', add: 1, buildings: ['casa'] })).toThrow(
+      'La tecnología saeteras da flechas a edificios que no disparan: casa',
+    );
+  });
+
   it('el taller de asedio entrena, desde la Etapa Serrana, el ariete (solo edificios) y la catapulta (alcance mínimo y área)', () => {
     const workshop = CATALOG.buildings['taller-de-asedio']!;
     expect(workshop).toMatchObject({ key: 'S', military: true, age: 'etapa-serrana' });
@@ -641,6 +675,7 @@ describe('catálogo', () => {
       establo: 'E',
       herreria: 'R',
       'taller-de-asedio': 'S',
+      fortaleza: 'D',
       torre: 'A',
       muralla: 'Z',
       puerta: 'X',
@@ -654,6 +689,7 @@ describe('catálogo', () => {
       'establo',
       'herreria',
       'taller-de-asedio',
+      'fortaleza',
       'torre',
       'muralla',
       'puerta',

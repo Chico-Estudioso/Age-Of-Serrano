@@ -11,8 +11,9 @@ const SPEED = 14;
 const ARC = 6;
 /** De dónde sale y adónde llega la flecha: a media altura de quien dispara y del objetivo. */
 const LIFT = 30;
-/** Las de las torres salen de arriba, de las almenas. */
+/** Las de las torres salen de arriba, de las almenas; las de la fortaleza (4 x 4), de sus torres. */
 const TOWER_LIFT = 110;
+const FORT_LIFT = 85;
 const LENGTH = 10;
 const COLOR = 0x3b2416;
 /** Las piedras (de los que golpean con aplastamiento a distancia: la catapulta), más lentas y más altas. */
@@ -90,20 +91,39 @@ export class Projectiles extends Graphics {
       const before = this.towers.get(b.id);
       this.towers.set(b.id, shot.cooldown);
       if (before === undefined || shot.cooldown <= before) continue;
-      const c = footprintCenter(buildingFootprint(rules, b));
+      const f = buildingFootprint(rules, b);
+      const c = footprintCenter(f);
       if (!visible(c.x, c.y) && !visible(shot.x, shot.y)) continue;
-      const a = mapToWorld(c.x, c.y, heightAt(c.x, c.y));
-      const t = mapToWorld(shot.x, shot.y, heightAt(shot.x, shot.y));
-      const tiles = Math.hypot(shot.x - c.x, shot.y - c.y);
-      this.flights.push({
-        x0: a.x,
-        y0: a.y - TOWER_LIFT,
-        x1: t.x,
-        y1: t.y - LIFT,
-        t: 0,
-        duration: Math.max(120, (tiles / SPEED) * 1000),
-        stone: false,
-      });
+      const lift = f.w >= 4 ? FORT_LIFT : TOWER_LIFT;
+      // La primera, del centro; las demás de la andanada, de cada esquina por turno.
+      const corner = Math.max(0, f.w / 2 - 0.45);
+      const corners = [
+        [-corner, -corner],
+        [corner, -corner],
+        [-corner, corner],
+        [corner, corner],
+      ] as const;
+      const arrows = [
+        { from: c, to: shot as { x: number; y: number } },
+        ...(shot.volley ?? []).map((to, k) => {
+          const [dx, dy] = corners[k % corners.length]!;
+          return { from: { x: c.x + dx, y: c.y + dy }, to };
+        }),
+      ];
+      for (const { from, to } of arrows) {
+        const a = mapToWorld(from.x, from.y, heightAt(c.x, c.y));
+        const t = mapToWorld(to.x, to.y, heightAt(to.x, to.y));
+        const tiles = Math.hypot(to.x - from.x, to.y - from.y);
+        this.flights.push({
+          x0: a.x,
+          y0: a.y - lift,
+          x1: t.x,
+          y1: t.y - LIFT,
+          t: 0,
+          duration: Math.max(120, (tiles / SPEED) * 1000),
+          stone: false,
+        });
+      }
     }
     for (const id of this.towers.keys()) if (!shooting.has(id)) this.towers.delete(id);
 

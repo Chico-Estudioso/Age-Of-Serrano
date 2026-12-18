@@ -449,5 +449,23 @@
         "units": ["jinete", "jinete-de-caos", "portaplagas", "ocno"]
       }
     ]
+  },
+  {
+    "id": "saeteras",
+    "name": "Saeteras",
+    "building": "fortaleza",
+    "age": "futuro-arcano",
+    "cost": { "madera": 250, "oro": 250 },
+    "researchTime": 50,
+    "effects": [{ "type": "arrows", "add": 1, "buildings": ["fortaleza", "torre"] }]
+  },
+  {
+    "id": "muros-de-silleria",
+    "name": "Muros de sillería",
+    "building": "fortaleza",
+    "age": "futuro-arcano",
+    "cost": { "madera": 400, "oro": 200 },
+    "researchTime": 60,
+    "effects": [{ "type": "buildingHp", "multiply": 1.4, "buildings": ["fortaleza"] }]
   }
 ]

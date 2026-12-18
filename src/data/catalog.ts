@@ -30,6 +30,8 @@ const AttackSchema = z
     minRange: z.number().positive().max(10).optional(),
     /** Solo ataca edificios (el ariete): ni busca ni golpea tropas. */
     buildingsOnly: z.boolean().optional(),
+    /** Flechas de cada andanada (solo los edificios que disparan, como la fortaleza). */
+    arrows: z.number().int().min(2).max(8).optional(),
     /** Segundos entre golpe y golpe. */
     reload: z.number().positive().max(30),
     /** Multiplicador contra cada clase (los contadores). */
@@ -429,6 +431,22 @@ export const TechEffectSchema = z.discriminatedUnion('type', [
       /** Id de materials.json: el color del metal de esas unidades. */
       material: z.string().min(1),
       units: EffectUnits,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('arrows'),
+      /** Flechas de más en cada andanada de esos edificios (que disparan). */
+      add: z.number().int().min(1).max(8),
+      buildings: z.array(z.string().min(1)).min(1),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('buildingHp'),
+      /** Lo que se multiplica la vida de esos edificios (sin `buildings`, de todos). */
+      multiply: z.number().positive().max(10),
+      buildings: z.array(z.string().min(1)).min(1).optional(),
     })
     .strict(),
 ]);
@@ -977,6 +995,11 @@ function checkCombat(combat: Combat, units: UnitType[], buildings: BuildingType[
       throw new Error(`${thing.what} tiene el alcance mínimo igual o mayor que el alcance`);
     }
   }
+  for (const u of units) {
+    if (u.attack?.arrows !== undefined) {
+      throw new Error(`La unidad ${u.id} tira varias flechas: eso es solo de los edificios`);
+    }
+  }
   for (const b of buildings) {
     const attack = b.attack;
     if (attack && (attack.strike || attack.splash || attack.lifesteal)) {
@@ -1117,6 +1140,18 @@ function checkTechs(
       );
       if (unknownUnits.length > 0) {
         throw new Error(`${where} cambia unidades que no existen: ${unknownUnits.join(', ')}`);
+      }
+      const changed = 'buildings' in effect ? (effect.buildings ?? []) : [];
+      const unknownBuildings = changed.filter((id) => !buildings.some((b) => b.id === id));
+      if (unknownBuildings.length > 0) {
+        throw new Error(`${where} cambia edificios que no existen: ${unknownBuildings.join(', ')}`);
+      }
+      const silent =
+        effect.type === 'arrows'
+          ? changed.filter((id) => !buildings.find((b) => b.id === id)?.attack)
+          : [];
+      if (silent.length > 0) {
+        throw new Error(`${where} da flechas a edificios que no disparan: ${silent.join(', ')}`);
       }
     }
   }

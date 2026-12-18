@@ -15,7 +15,7 @@ import {
   restoreSettlement,
 } from './structures';
 import { addEffect, canAttack, isHidden } from './status';
-import { armorBonus, attackMultiplier } from './techs';
+import { armorBonus, attackMultiplier, buildingArrows, buildingHpBonus } from './techs';
 import { buildingHpFactor, harvestSouls, packFactor, takeDamage } from './traits';
 import { noteEvent } from './triggers';
 import { veteranHpFactor } from './veterancy';
@@ -54,7 +54,9 @@ export function unitMaxHp(rules: Rules, unit: Unit): number {
 export function buildingMaxHp(rules: Rules, building: Building, world?: World): number {
   const hp =
     (rules.buildings?.[building.kind]?.hp ?? 0) *
-    (world ? buildingHpFactor(world, rules, building.owner) : 1);
+    (world
+      ? buildingHpFactor(world, rules, building.owner) * buildingHpBonus(world, rules, building)
+      : 1);
   if (building.built) return hp;
   const needed = workNeeded(rules, building.kind);
   const done = needed > 0 ? Math.min(1, building.work / needed) : 1;
@@ -216,6 +218,27 @@ function shoot(ctx: Context, building: Building, attack: AttackRules): void {
   shot.y = target.y;
   if (shot.cooldown > 0) return;
   shot.cooldown = Math.max(1, Math.round(attack.reload * SIM_TICKS_PER_SECOND));
+  // Una andanada: la primera flecha a su objetivo y las demás a los otros enemigos
+  // a tiro, de más cerca a más lejos; las que sobren, también a su objetivo.
+  const arrows = buildingArrows(world, rules, building);
+  const others =
+    arrows > 1
+      ? enemiesInRange(ctx, building, f, attack)
+          .filter((u) => u !== target)
+          .slice(0, arrows - 1)
+      : [];
+  const targets = [target, ...others];
+  while (targets.length < arrows) targets.push(target);
+  for (const t of targets) arrowHit(ctx, building, t, attack);
+  // Adónde van las demás (solo para dibujarlas).
+  if (arrows > 1) shot.volley = targets.slice(1).map((t) => ({ x: t.x, y: t.y }));
+  else delete shot.volley;
+}
+
+/** Una flecha de un edificio: el daño y, si estaba parada y sabe pelear, que vaya a por él. */
+function arrowHit(ctx: Context, building: Building, target: Unit, attack: AttackRules): void {
+  const { world, rules } = ctx;
+  if (isDeadUnit(rules, target)) return;
   const type = rules.units[target.kind];
   const dealt = damageAgainst(
     attack,
@@ -265,6 +288,24 @@ function nearestInRange(ctx: Context, building: Building, f: Footprint, attack: 
     }
   }
   return best;
+}
+
+/** Toda la tropa enemiga a tiro del edificio, de la más cercana a la más lejana (y por id). */
+function enemiesInRange(
+  ctx: Context,
+  building: Building,
+  f: Footprint,
+  attack: AttackRules,
+): Unit[] {
+  const { rules } = ctx;
+  const found: { unit: Unit; d: number }[] = [];
+  for (const other of ctx.world.units) {
+    if (!isEnemy(ctx, building.owner, other.owner) || !unitMaxHp(rules, other)) continue;
+    if (isDeadUnit(rules, other) || isHidden(other)) continue;
+    const d = towerReach(rules, f, other);
+    if (d <= attack.range) found.push({ unit: other, d });
+  }
+  return found.sort((a, b) => a.d - b.d || a.unit.id - b.unit.id).map((e) => e.unit);
 }
 
 /** Lo que hay del borde del edificio al de la unidad. */
