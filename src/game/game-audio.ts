@@ -22,6 +22,9 @@ export interface GameTracks {
   url(track: string): string;
 }
 
+/** Lo que hace hablar a alguien: los diálogos de la misión o las cinemáticas. */
+export type VoiceSource = 'dialog' | 'cinematic';
+
 /** Cuánto se oye y por qué lado lo que pasa en un punto de la pantalla. */
 export interface SpatialMix {
   gain: number;
@@ -83,6 +86,8 @@ export class GameAudio {
   private held = false;
   /** La pista no se ha podido cargar: suena la del juego en su lugar. */
   private fallback = false;
+  /** Lo que tiene una voz sonando ahora (la música está baja mientras haya algo). */
+  private readonly speaking = new Set<VoiceSource>();
   private readonly lastPlayed = new Map<string, number>();
   private readonly heardMarkers = new WeakSet<MoveMarker>();
   private selected = new Set<number>();
@@ -156,6 +161,28 @@ export class GameAudio {
 
   setVolumes(v: Volumes): void {
     this.synth.setVolumes(v);
+  }
+
+  /** La música está baja porque habla alguien (para los tests e2e). */
+  get musicDucked(): boolean {
+    return this.speaking.size > 0;
+  }
+
+  /**
+   * Empieza (`true`) o acaba (`false`) la voz de un diálogo o de una cinemática:
+   * mientras suene alguna, toda la música baja mucho. Decirlo dos veces no cambia nada.
+   */
+  voice(source: VoiceSource, on: boolean): void {
+    const before = this.speaking.size > 0;
+    if (on) this.speaking.add(source);
+    else this.speaking.delete(source);
+    const now = this.speaking.size > 0;
+    if (now !== before) this.synth.duckMusic(now);
+  }
+
+  /** La voz de la línea de una cinemática. */
+  cinematicVoice(on: boolean): void {
+    this.voice('cinematic', on);
   }
 
   /** Un efecto por su id, con su volumen, su variación de tono y su espera. */

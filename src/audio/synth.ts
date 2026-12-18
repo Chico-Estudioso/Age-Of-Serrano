@@ -19,6 +19,33 @@ export interface PlayOptions {
 
 /** Efectos sonando a la vez como mucho; los que no caben no suenan. */
 export const MAX_EFFECT_VOICES = 16;
+
+/** Lo que se queda la música mientras habla una voz (ganancia): muy baja, pero se oye. */
+export const VOICE_DUCK = 0.15;
+/** Lo que tarda en bajar la música al empezar una voz (s). */
+export const DUCK_DOWN = 0.3;
+/** Lo que espera al acabar la voz, por si sigue otra línea enseguida (s). */
+export const DUCK_HOLD = 0.6;
+/** Lo que tarda después en volver a su volumen (s). */
+export const DUCK_UP = 1;
+
+/**
+ * Los tramos (de `start` a `end`, en segundos) en que la música está baja por
+ * las voces: las que se tocan o están tan cerca que no le daría tiempo a volver
+ * van juntas.
+ */
+export function duckSpans(
+  voices: readonly { start: number; end: number }[],
+): { start: number; end: number }[] {
+  const sorted = [...voices].sort((a, b) => a.start - b.start);
+  const spans: { start: number; end: number }[] = [];
+  for (const v of sorted) {
+    const last = spans[spans.length - 1];
+    if (last && v.start <= last.end + DUCK_HOLD + DUCK_UP) last.end = Math.max(last.end, v.end);
+    else spans.push({ start: v.start, end: v.end });
+  }
+  return spans;
+}
 const SILENCE = 0.0001;
 const NOISE_SECONDS = 1;
 
@@ -34,11 +61,14 @@ function layerHold(layer: SoundLayer, sustain?: number): number {
 /**
  * Sintetizador de Web Audio: hace sonar sonidos descritos por capas (ondas o ruido
  * con envolvente, barrido de tono y filtro), sin archivos. Todo pasa por el volumen
- * de su bus (efectos o música) y por el general.
+ * de su bus (efectos o música) y por el general; la música, además, baja mientras
+ * habla una voz.
  */
 export class Synth {
   private readonly master: GainNode;
   private readonly buses: Record<Bus, GainNode>;
+  /** Entre el bus de la música y el general: baja con las voces (aparte del volumen del menú). */
+  private readonly ducker: GainNode;
   private noise: AudioBuffer | null = null;
   private effectVoices = 0;
   /** Sonidos que han empezado a sonar (para los tests e2e). */
@@ -59,8 +89,46 @@ export class Synth {
     this.master.connect(limiter);
     limiter.connect(ctx.destination);
     this.buses = { effects: ctx.createGain(), music: ctx.createGain() };
-    for (const bus of Object.values(this.buses)) bus.connect(this.master);
+    this.ducker = ctx.createGain();
+    this.ducker.gain.value = 1;
+    this.buses.effects.connect(this.master);
+    this.buses.music.connect(this.ducker).connect(this.master);
     this.setVolumes(volumes);
+  }
+
+  /**
+   * Baja mucho la música porque empieza a hablar una voz (`true`), o la deja
+   * volver poco a poco porque ya no habla nadie (`false`): espera un momento por
+   * si sigue otra línea enseguida, y así no sube y baja entre frase y frase.
+   */
+  duckMusic(on: boolean): void {
+    const gain = this.ducker.gain;
+    const now = this.ctx.currentTime;
+    // Desde donde esté, también a medio bajar o subir: sin saltos.
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    if (on) {
+      gain.linearRampToValueAtTime(VOICE_DUCK, now + DUCK_DOWN);
+    } else {
+      gain.setValueAtTime(gain.value, now + DUCK_HOLD);
+      gain.linearRampToValueAtTime(1, now + DUCK_HOLD + DUCK_UP);
+    }
+  }
+
+  /**
+   * Programa de antemano cuándo baja la música, para voces que ya se sabe
+   * cuándo suenan (tiempos del reloj del contexto): la vista previa del editor.
+   */
+  duckMusicDuring(voices: readonly { start: number; end: number }[]): void {
+    const gain = this.ducker.gain;
+    for (const span of duckSpans(voices)) {
+      const start = Math.max(span.start, this.ctx.currentTime);
+      const release = Math.max(span.end, start + DUCK_DOWN) + DUCK_HOLD;
+      gain.setValueAtTime(1, start);
+      gain.linearRampToValueAtTime(VOICE_DUCK, start + DUCK_DOWN);
+      gain.setValueAtTime(VOICE_DUCK, release);
+      gain.linearRampToValueAtTime(1, release + DUCK_UP);
+    }
   }
 
   /** El bus de los efectos (con su volumen del menú): por él salen también las voces que se ensayan. */

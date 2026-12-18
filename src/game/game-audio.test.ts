@@ -150,6 +150,33 @@ describe('sonido de la partida', () => {
     audio.update(world, RULES, VIEW, [], []);
     expect(audio.played).toBeGreaterThan(before);
   });
+
+  it('mientras habla un diálogo o una cinemática, la música baja; vuelve cuando ya no habla nadie', () => {
+    const { ctx, audio } = newAudio();
+    // El volumen que baja con las voces: el que va de la música al general.
+    const duck = ctx.gains[3]!.gain;
+    const lowered = () => duck.events.filter(([kind, value]) => kind === 'linear' && value < 1);
+    const raised = () => duck.events.filter(([kind, value]) => kind === 'linear' && value === 1);
+    expect(audio.musicDucked).toBe(false);
+
+    audio.voice('dialog', true);
+    expect(audio.musicDucked).toBe(true);
+    expect(lowered()).toHaveLength(1);
+    // Que lo diga otra vez, o que hable también una cinemática, no la baja más.
+    audio.voice('dialog', true);
+    audio.cinematicVoice(true);
+    expect(lowered()).toHaveLength(1);
+    // Calla el diálogo, pero la cinemática sigue hablando: sigue baja.
+    audio.voice('dialog', false);
+    expect(audio.musicDucked).toBe(true);
+    expect(raised()).toHaveLength(0);
+    audio.cinematicVoice(false);
+    expect(audio.musicDucked).toBe(false);
+    expect(raised()).toHaveLength(1);
+    // Acabar una que ya había acabado no hace nada.
+    audio.cinematicVoice(false);
+    expect(raised()).toHaveLength(1);
+  });
 });
 
 describe('la música de la misión', () => {

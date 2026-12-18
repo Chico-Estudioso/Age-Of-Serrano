@@ -282,11 +282,15 @@ test.describe('cinemáticas', () => {
     const cinematic = page.getByRole('dialog', { name: 'Cinemática' });
     const subtitle = cinematic.getByText('Esto lo digo despacio.');
     await expect(subtitle).toBeVisible();
+    // Mientras habla, la música está baja.
+    const game = page.locator('#game');
+    await expect(game).toHaveAttribute('data-music-ducked', 'si');
     // Pasado el medio segundo de la línea, sigue: la voz aún no ha acabado.
     await page.waitForTimeout(1500);
     await expect(subtitle).toBeVisible();
-    // Y al acabar la voz, la línea se va.
+    // Y al acabar la voz, la línea se va y la música vuelve.
     await expect(subtitle).toBeHidden({ timeout: 10_000 });
+    await expect(game).toHaveAttribute('data-music-ducked', 'no');
   });
 
   test('la línea de tiempo con sonido: la voz con su forma de onda, la curva de la música, acercar y reproducir', async ({
