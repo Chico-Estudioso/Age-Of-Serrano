@@ -88,9 +88,9 @@ Para cada una hace falta el **nombre** y **cómo es** (para el modelo). Si se qu
 
 | Raza | Sanador | Criatura del templo | Tropa de élite |
 |---|---|---|---|
-| Sergones (humanos) | | | |
-| Lohloboh (hombres lobo) | | | |
-| Querberos (cultistas del infierno) | | | |
-| Sevix (los del Yacimiento) | | | |
+| Sergones (humanos) | Sanitas | Quejo | Buen Bull |
+| Lohloboh (hombres lobo) | Üngüentista | Cerberin | Carcelero de Bestias |
+| Querberos (cultistas del infierno) | Matasanos | Sevillista | Poseido |
+| Sevix (los del Yacimiento) | Nebuloso | Antropomorfo | Phosmiko |
 
 Mientras no estén, se hace todo lo demás. La fortaleza sale antes (dispara y tiene sus tecnologías) y su tropa de élite llega después. El templo llega con sus tropas.

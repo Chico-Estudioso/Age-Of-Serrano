@@ -852,18 +852,18 @@
         },
         {
           "type": "line",
-          "at": 0.8,
+          "at": 0.6,
           "duration": 4.8,
           "character": "narrador",
-          "text": "Con los lobos de Titoh a su lado, Durotan echó a los Querberos de la península de Gonzard.",
+          "text": "Con los lobos de Titoh, Durotan liberó los bosques del Khan de LaYahYah y los Querberos.",
           "audio": "los-hijos-de-durotan-los-hijos-de-durotan-01"
         },
         {
           "type": "line",
-          "at": 5.8,
-          "duration": 4.2,
+          "at": 5.6,
+          "duration": 4.6,
           "character": "narrador",
-          "text": "LaYahYah desapareció. Y, por primera vez en mucho tiempo, hubo paz.",
+          "text": "LaYahYah desapareció y en el bosque hubo paz. Pero Gonzard seguía siendo de los Querberos.",
           "audio": "los-hijos-de-durotan-los-hijos-de-durotan-02"
         },
         {
