@@ -306,6 +306,8 @@ export type TechEffect =
   | { type: 'equipment'; material: string; units?: readonly string[] }
   /** Flechas de más en cada andanada de esos edificios (los que disparan). */
   | { type: 'arrows'; add: number; buildings: readonly string[] }
+  /** Daño de cada flecha de esos edificios (los que disparan): se multiplica. */
+  | { type: 'buildingAttack'; multiply: number; buildings: readonly string[] }
   /** Vida de esos edificios (sin `buildings`, de todos): se multiplica. */
   | { type: 'buildingHp'; multiply: number; buildings?: readonly string[] };
 

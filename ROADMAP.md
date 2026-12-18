@@ -243,7 +243,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Mercado: comprar y vender recursos con precios que cambian
 - [x] Taller de asedio, ariete y catapulta (solo ataca edificios; alcance mínimo y daño en área)
 - [x] Fortaleza: dispara varias flechas; sus tecnologías
-- [ ] Tecnologías de economía, de edificios y de élite
+- [x] Tecnologías de economía, de edificios y de élite
 - [ ] Tecnologías de cada raza (dos por raza)
 - [ ] La IA usa todo lo nuevo, según su dificultad, y el equilibrio IA contra IA
 - [ ] Templo y las tropas de cada raza (sanador, criatura y tropa de élite): espera los nombres y el aspecto del autor

@@ -130,7 +130,7 @@ describe('modelo del HUD', () => {
     expect(after[7]).toMatchObject({ id: 'investigar:barda-cuero', enabled: true });
   });
 
-  it('la fortaleza: sus flechas en el panel (una más con Saeteras) y sus dos mejoras', () => {
+  it('la fortaleza: sus flechas en el panel (una más con Saeteras), sus dos mejoras y las tropas de élite', () => {
     const w = world();
     placeBuilding(w, rules, { owner: 1, kind: 'fortaleza', x: 0, y: 0 });
     const fort = w.buildings.at(-1)!.id;
@@ -149,8 +149,35 @@ describe('modelo del HUD', () => {
     );
     expect(commands[5]).toMatchObject({ key: 'S', name: 'Muros de sillería' });
     expect(commands[5]?.help).toContain('vida de fortaleza +40 %');
+    expect(commands.slice(6, 10).map((c) => c?.name)).toEqual([
+      'Infantería de élite',
+      'Lanceros de élite',
+      'Tiradores de élite',
+      'Caballería de élite',
+    ]);
+    expect(commands[6]?.help).toContain('ataque +15 % y armadura +10 % (soldado)');
     w.players[0]!.techs.push('saeteras');
     expect(stat('Flechas')).toBe('5 por andanada');
+  });
+
+  it('la torre de vigilancia: Torres reforzadas sube el daño de sus flechas en el panel', () => {
+    const w = world();
+    placeBuilding(w, rules, { owner: 1, kind: 'torre', x: 0, y: 0 });
+    const tower = w.buildings.at(-1)!.id;
+    w.players[0]!.techs.push('nueva-era', 'etapa-serrana');
+    const view = () => hudModel(w, CATALOG, rules, 1, [tower], onlyStop);
+    const shoots = () => {
+      const selection = view().selection;
+      return selection.type === 'single'
+        ? selection.stats.find((s) => s.label === 'Dispara')?.value
+        : undefined;
+    };
+    expect(shoots()).toBe('8 de perforación cada 2 s');
+    expect(view().commands[4]).toMatchObject({ key: 'A', name: 'Torres reforzadas' });
+    expect(view().commands[4]?.help).toContain('ataque de torre de vigilancia +25 %');
+    expect(view().commands[4]?.help).toContain('vida de torre de vigilancia +25 %');
+    w.players[0]!.techs.push('torres-reforzadas');
+    expect(shoots()).toBe('10 de perforación cada 2 s');
   });
 
   it('el mercado compra y vende comida y madera, con sus precios en el panel', () => {
@@ -453,7 +480,13 @@ describe('modelo del HUD', () => {
     const after = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
     expect(after.commands[4]).toMatchObject({ id: 'investigar:sierra-arco', enabled: true });
     expect(after.commands[5]).toMatchObject({ id: 'investigar:pico-minero' });
+    // Detrás de la Sierra de arco, la Sierra de dos hombres, del Futuro Arcano.
     w.players[0]!.techs.push('sierra-arco');
+    expect(hudModel(w, CATALOG, rules, 1, [store], onlyStop).commands[4]).toMatchObject({
+      id: 'investigar:sierra-dos-hombres',
+      enabled: false,
+    });
+    w.players[0]!.techs.push('futuro-arcano', 'sierra-dos-hombres');
     expect(hudModel(w, CATALOG, rules, 1, [store], onlyStop).commands[4]).toBeNull();
   });
 
@@ -494,7 +527,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Carretilla, Equipo de bronce, Munición de bronce y Peto de cuero',
+      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce y Peto de cuero',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -513,7 +546,7 @@ describe('modelo del HUD', () => {
     expect(later.age).toBe('Nueva Era');
     expect(later.commands[3]).toMatchObject({
       id: 'investigar:etapa-serrana',
-      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Ariete, Catapulta, Taller de asedio, Sierra de arco, Equipo de plata, Munición de plata, Peto de malla y Barda de cuero',
+      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Ariete, Catapulta, Taller de asedio, Sierra de arco, Minería de vetas, Rotación de cultivos, Carro de mano, Mampostería, Murallas de piedra, Torres reforzadas, Equipo de plata, Munición de plata, Peto de malla y Barda de cuero',
       enabled: false,
     });
     w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');
