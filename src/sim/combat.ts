@@ -15,7 +15,13 @@ import {
   restoreSettlement,
 } from './structures';
 import { addEffect, canAttack, isHidden } from './status';
-import { armorBonus, attackMultiplier, buildingArrows, buildingHpBonus } from './techs';
+import {
+  armorBonus,
+  attackMultiplier,
+  buildingArrows,
+  buildingAttackMultiplier,
+  buildingHpBonus,
+} from './techs';
 import { buildingHpFactor, harvestSouls, packFactor, takeDamage } from './traits';
 import { noteEvent } from './triggers';
 import { veteranHpFactor } from './veterancy';
@@ -244,7 +250,7 @@ function arrowHit(ctx: Context, building: Building, target: Unit, attack: Attack
     attack,
     type?.armor,
     type?.classes,
-    1,
+    buildingAttackMultiplier(world, rules, building),
     armorBonus(world, rules, target),
   );
   takeDamage(world, rules, target, dealt);

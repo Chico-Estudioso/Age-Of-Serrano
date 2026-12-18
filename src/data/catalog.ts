@@ -443,6 +443,14 @@ export const TechEffectSchema = z.discriminatedUnion('type', [
     .strict(),
   z
     .object({
+      type: z.literal('buildingAttack'),
+      /** Lo que se multiplica el daño de cada flecha de esos edificios (que disparan). */
+      multiply: z.number().positive().max(10),
+      buildings: z.array(z.string().min(1)).min(1),
+    })
+    .strict(),
+  z
+    .object({
       type: z.literal('buildingHp'),
       /** Lo que se multiplica la vida de esos edificios (sin `buildings`, de todos). */
       multiply: z.number().positive().max(10),
@@ -1147,11 +1155,13 @@ function checkTechs(
         throw new Error(`${where} cambia edificios que no existen: ${unknownBuildings.join(', ')}`);
       }
       const silent =
-        effect.type === 'arrows'
+        effect.type === 'arrows' || effect.type === 'buildingAttack'
           ? changed.filter((id) => !buildings.find((b) => b.id === id)?.attack)
           : [];
       if (silent.length > 0) {
-        throw new Error(`${where} da flechas a edificios que no disparan: ${silent.join(', ')}`);
+        throw new Error(
+          `${where} mejora las flechas de edificios que no disparan: ${silent.join(', ')}`,
+        );
       }
     }
   }

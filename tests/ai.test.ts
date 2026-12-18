@@ -3,7 +3,7 @@ import { CATALOG, rulesFrom } from '../src/data/catalog';
 import { mapToWorldOptions, parseMap } from '../src/data/map-format';
 import prueba from '../src/data/maps/prueba.json';
 import valle from '../src/data/maps/valle.json';
-import { aiCommands, type Difficulty } from '../src/sim/ai';
+import { aiCommands, type Difficulty, techBuildingsOnly } from '../src/sim/ai';
 import { hashWorld } from '../src/sim/snapshot';
 import { flatMap } from '../src/sim/terrain';
 import { type Command, createWorld, step, type UnitSpawn, type World } from '../src/sim/world';
@@ -290,6 +290,48 @@ describe('IA: héroes y habilidades', () => {
     // Sin la Nueva Era aún no se puede, y la fácil no investiga.
     expect(trainersBuilt(['cuartel'], [], 'normal', 14)).toEqual([]);
     expect(trainersBuilt(['cuartel'], ['nueva-era'], 'facil', 14)).toEqual(['campo-de-tiro']);
+  });
+
+  it('no investiga mejoras de edificios que no tiene: las murallas de piedra, solo con murallas', () => {
+    /** Lo que investiga la IA normal (Etapa Serrana, con recursos y las del centro urbano de antes). */
+    const researched = (buildings: string[]) => {
+      const world = createWorld(
+        {
+          seed: 1,
+          map: flatMap(40, 40),
+          players: [
+            { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+            {
+              id: 2,
+              name: 'IA',
+              team: 'rojo',
+              race: 'sergones',
+              ai: 'normal',
+              techs: ['nueva-era', 'etapa-serrana', 'carretilla', 'carro-de-mano', 'mamposteria'],
+              resources: { comida: 2000, madera: 2000, oro: 2000 },
+            },
+          ],
+          units: Array.from({ length: 14 }, (_, k) =>
+            ai('aldeano', 4.5 + (k % 10), 12.5 + Math.floor(k / 10)),
+          ),
+          buildings: [
+            { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+            ...buildings.map((kind, k) => ({ owner: 2, kind, x: 4 + 4 * k, y: 20 })),
+          ],
+          fog: false,
+        },
+        rules,
+      );
+      world.tick = (30 - (world.players[1]!.aiPhase! % 30)) % 30;
+      return aiCommands(world, rules).flatMap((c) => (c.type === 'research' ? [c.tech] : []));
+    };
+    expect(researched([])).toEqual([]);
+    expect(researched(['muralla'])).toEqual(['murallas-de-piedra']);
+    // Solo cuentan las que mejoran edificios concretos; la mampostería, a todos.
+    expect(techBuildingsOnly(CATALOG.techs['murallas-de-piedra']!)).toEqual(['muralla', 'puerta']);
+    expect(techBuildingsOnly(CATALOG.techs['torres-reforzadas']!)).toEqual(['torre', 'torre']);
+    expect(techBuildingsOnly(CATALOG.techs.mamposteria!)).toBeNull();
+    expect(techBuildingsOnly(CATALOG.techs['infanteria-de-elite']!)).toBeNull();
   });
 
   it('en la Etapa Serrana, después de la herrería y el mercado, levanta un taller de asedio', () => {

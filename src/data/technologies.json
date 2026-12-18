@@ -39,6 +39,25 @@
     ]
   },
   {
+    "id": "sierra-dos-hombres",
+    "name": "Sierra de dos hombres",
+    "building": "almacen",
+    "age": "futuro-arcano",
+    "requires": ["sierra-arco"],
+    "cost": {
+      "comida": 250,
+      "madera": 150
+    },
+    "researchTime": 45,
+    "effects": [
+      {
+        "type": "gatherRate",
+        "resource": "madera",
+        "multiply": 1.15
+      }
+    ]
+  },
+  {
     "id": "pico-minero",
     "name": "Pico de minero",
     "building": "almacen",
@@ -49,6 +68,44 @@
       "madera": 75
     },
     "researchTime": 30,
+    "effects": [
+      {
+        "type": "gatherRate",
+        "resource": "oro",
+        "multiply": 1.15
+      }
+    ]
+  },
+  {
+    "id": "mineria-de-vetas",
+    "name": "Minería de vetas",
+    "building": "almacen",
+    "age": "etapa-serrana",
+    "requires": ["pico-minero"],
+    "cost": {
+      "comida": 200,
+      "madera": 125
+    },
+    "researchTime": 40,
+    "effects": [
+      {
+        "type": "gatherRate",
+        "resource": "oro",
+        "multiply": 1.15
+      }
+    ]
+  },
+  {
+    "id": "pozo-profundo",
+    "name": "Pozo profundo",
+    "building": "almacen",
+    "age": "futuro-arcano",
+    "requires": ["mineria-de-vetas"],
+    "cost": {
+      "comida": 300,
+      "madera": 200
+    },
+    "researchTime": 50,
     "effects": [
       {
         "type": "gatherRate",
@@ -76,6 +133,61 @@
     ]
   },
   {
+    "id": "rotacion-de-cultivos",
+    "name": "Rotación de cultivos",
+    "building": "granero",
+    "age": "etapa-serrana",
+    "requires": ["arado"],
+    "cost": {
+      "madera": 175,
+      "oro": 50
+    },
+    "researchTime": 40,
+    "effects": [
+      {
+        "type": "farmRate",
+        "multiply": 1.15
+      }
+    ]
+  },
+  {
+    "id": "regadio",
+    "name": "Regadío",
+    "building": "granero",
+    "age": "futuro-arcano",
+    "requires": ["rotacion-de-cultivos"],
+    "cost": {
+      "madera": 300,
+      "oro": 150
+    },
+    "researchTime": 50,
+    "effects": [
+      {
+        "type": "farmRate",
+        "multiply": 1.15
+      }
+    ]
+  },
+  {
+    "id": "cestos-y-lazos",
+    "name": "Cestos y lazos",
+    "building": "granero",
+    "age": "nueva-era",
+    "cost": {
+      "comida": 50,
+      "madera": 100
+    },
+    "researchTime": 25,
+    "effects": [
+      {
+        "type": "gatherRate",
+        "resource": "comida",
+        "multiply": 1.2,
+        "units": ["aldeano"]
+      }
+    ]
+  },
+  {
     "id": "carretilla",
     "name": "Carretilla",
     "building": "centro-urbano",
@@ -96,6 +208,88 @@
         "type": "carryCapacity",
         "add": 3,
         "units": ["aldeano"]
+      }
+    ]
+  },
+  {
+    "id": "carro-de-mano",
+    "name": "Carro de mano",
+    "building": "centro-urbano",
+    "age": "etapa-serrana",
+    "requires": ["carretilla"],
+    "cost": {
+      "comida": 300,
+      "madera": 100
+    },
+    "researchTime": 50,
+    "effects": [
+      {
+        "type": "speed",
+        "multiply": 1.1,
+        "units": ["aldeano"]
+      },
+      {
+        "type": "carryCapacity",
+        "add": 4,
+        "units": ["aldeano"]
+      }
+    ]
+  },
+  {
+    "id": "mamposteria",
+    "name": "Mampostería",
+    "building": "centro-urbano",
+    "age": "etapa-serrana",
+    "cost": {
+      "madera": 175,
+      "oro": 100
+    },
+    "researchTime": 50,
+    "effects": [
+      {
+        "type": "buildingHp",
+        "multiply": 1.15
+      }
+    ]
+  },
+  {
+    "id": "murallas-de-piedra",
+    "name": "Murallas de piedra",
+    "building": "centro-urbano",
+    "age": "etapa-serrana",
+    "cost": {
+      "madera": 200,
+      "oro": 75
+    },
+    "researchTime": 45,
+    "effects": [
+      {
+        "type": "buildingHp",
+        "multiply": 1.8,
+        "buildings": ["muralla", "puerta"]
+      }
+    ]
+  },
+  {
+    "id": "torres-reforzadas",
+    "name": "Torres reforzadas",
+    "building": "torre",
+    "age": "etapa-serrana",
+    "cost": {
+      "madera": 150,
+      "oro": 100
+    },
+    "researchTime": 40,
+    "effects": [
+      {
+        "type": "buildingAttack",
+        "multiply": 1.25,
+        "buildings": ["torre"]
+      },
+      {
+        "type": "buildingHp",
+        "multiply": 1.25,
+        "buildings": ["torre"]
       }
     ]
   },
@@ -455,17 +649,127 @@
     "name": "Saeteras",
     "building": "fortaleza",
     "age": "futuro-arcano",
-    "cost": { "madera": 250, "oro": 250 },
+    "cost": {
+      "madera": 250,
+      "oro": 250
+    },
     "researchTime": 50,
-    "effects": [{ "type": "arrows", "add": 1, "buildings": ["fortaleza", "torre"] }]
+    "effects": [
+      {
+        "type": "arrows",
+        "add": 1,
+        "buildings": ["fortaleza", "torre"]
+      }
+    ]
   },
   {
     "id": "muros-de-silleria",
     "name": "Muros de sillería",
     "building": "fortaleza",
     "age": "futuro-arcano",
-    "cost": { "madera": 400, "oro": 200 },
+    "cost": {
+      "madera": 400,
+      "oro": 200
+    },
     "researchTime": 60,
-    "effects": [{ "type": "buildingHp", "multiply": 1.4, "buildings": ["fortaleza"] }]
+    "effects": [
+      {
+        "type": "buildingHp",
+        "multiply": 1.4,
+        "buildings": ["fortaleza"]
+      }
+    ]
+  },
+  {
+    "id": "infanteria-de-elite",
+    "name": "Infantería de élite",
+    "building": "fortaleza",
+    "age": "futuro-arcano",
+    "cost": {
+      "comida": 400,
+      "oro": 300
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "attack",
+        "multiply": 1.15,
+        "units": ["soldado", "can", "acolito-despertado", "sixseven"]
+      },
+      {
+        "type": "armor",
+        "add": 0.1,
+        "units": ["soldado", "can", "acolito-despertado", "sixseven"]
+      }
+    ]
+  },
+  {
+    "id": "lanceros-de-elite",
+    "name": "Lanceros de élite",
+    "building": "fortaleza",
+    "age": "futuro-arcano",
+    "cost": {
+      "comida": 400,
+      "oro": 300
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "attack",
+        "multiply": 1.15,
+        "units": ["lancero", "colmillo-alto", "sangriento", "punta-asteroidal"]
+      },
+      {
+        "type": "armor",
+        "add": 0.1,
+        "units": ["lancero", "colmillo-alto", "sangriento", "punta-asteroidal"]
+      }
+    ]
+  },
+  {
+    "id": "tiradores-de-elite",
+    "name": "Tiradores de élite",
+    "building": "fortaleza",
+    "age": "futuro-arcano",
+    "cost": {
+      "comida": 400,
+      "oro": 300
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "attack",
+        "multiply": 1.15,
+        "units": ["pistolero", "colmillar", "blodpum", "orbital"]
+      },
+      {
+        "type": "armor",
+        "add": 0.1,
+        "units": ["pistolero", "colmillar", "blodpum", "orbital"]
+      }
+    ]
+  },
+  {
+    "id": "caballeria-de-elite",
+    "name": "Caballería de élite",
+    "building": "fortaleza",
+    "age": "futuro-arcano",
+    "cost": {
+      "comida": 400,
+      "oro": 300
+    },
+    "researchTime": 60,
+    "effects": [
+      {
+        "type": "attack",
+        "multiply": 1.15,
+        "units": ["jinete", "jinete-de-caos", "portaplagas", "ocno"]
+      },
+      {
+        "type": "armor",
+        "add": 0.1,
+        "units": ["jinete", "jinete-de-caos", "portaplagas", "ocno"]
+      }
+    ]
   }
 ]

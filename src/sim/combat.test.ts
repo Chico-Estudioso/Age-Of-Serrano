@@ -149,6 +149,12 @@ const RULES: Rules = {
       researchTime: 1,
       effects: [{ type: 'buildingHp', multiply: 2, buildings: ['castillo'] }],
     },
+    puntas: {
+      id: 'puntas',
+      building: 'torre',
+      researchTime: 1,
+      effects: [{ type: 'buildingAttack', multiply: 1.5, buildings: ['atalaya'] }],
+    },
     forja: {
       id: 'forja',
       building: 'torre',
@@ -571,6 +577,20 @@ describe('edificios que disparan', () => {
     expect(buildingMaxHp(RULES, world.buildings[0]!, world)).toBe(800);
     expect(buildingMaxHp(RULES, world.buildings[1]!, world)).toBe(200);
     expect(firstVolley(world, [1])).toEqual([40]);
+  });
+
+  it('una mejora de sus flechas multiplica su daño (solo el de esos edificios)', () => {
+    const rider = [{ owner: 1, kind: 'jinete', x: 14.5, y: 11 }];
+    const [plain] = firstVolley(newWorld(rider, [atalaya()]), [1]);
+    const better = newWorld(rider, [atalaya()]);
+    better.players[1]!.techs.push('puntas');
+    expect(firstVolley(better, [1])).toEqual([plain! * 1.5]);
+    // El castillo no es una atalaya: sus flechas siguen igual.
+    const fort = newWorld(rider, [atalaya({ kind: 'castillo' })]);
+    const [fortPlain] = firstVolley(fort, [1]);
+    const fortBetter = newWorld(rider, [atalaya({ kind: 'castillo' })]);
+    fortBetter.players[1]!.techs.push('puntas');
+    expect(firstVolley(fortBetter, [1])).toEqual([fortPlain]);
   });
 
   it('no dispara a los suyos, a los animales, a las escondidas ni siendo cimientos', () => {
