@@ -1497,7 +1497,7 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toBeNull();
     });
 
-    it('después bajan querberos por las dos sendas, mientras los lobos tengan su centro urbano', () => {
+    it('después bajan querberos por las dos sendas, seis veces y cada vez más, mientras los lobos tengan su centro urbano', () => {
       const world = createWorld(mapToWorldOptions(still, 1), rules);
       run(world, BETRAYAL + 2);
       // Sin las tropas de los lobos (para que no se pelee nadie): solo cuentan sus edificios.
@@ -1528,11 +1528,35 @@ describe('campaña de Durotan', () => {
         sangriento: 2,
         blodpum: 2,
       });
-      // Si cae su centro urbano, ya no baja nadie más.
+      // Cada 2 minutos y medio, más: en la quinta, portaplagas (con aviso).
+      expect(until(BETRAYAL + 455).units).toHaveLength(14);
+      expect(until(BETRAYAL + 605).units).toHaveLength(16);
+      expect(said(world)).not.toContain('mas-querberos');
+      expect(until(BETRAYAL + 755).kinds).toEqual({
+        'acolito-despertado': 10,
+        sangriento: 4,
+        blodpum: 4,
+        portaplagas: 2,
+      });
+      run(world, 2);
+      now += 2;
+      expect(said(world)).toContain('mas-querberos');
+      expect(until(BETRAYAL + 905).units).toHaveLength(22);
+      // Y ya no baja nadie más.
+      expect(until(BETRAYAL + 1200).units).toHaveLength(0);
+    });
+
+    it('si cae el centro urbano de los lobos, ya no bajan más querberos', () => {
+      const world = createWorld(mapToWorldOptions(still, 1), rules);
+      run(world, BETRAYAL + 152);
+      world.units = world.units.filter((u) => u.owner !== 4 && u.owner !== 2);
+      const since = world.nextId;
       world.buildings = world.buildings.filter(
         (b) => !(b.owner === 4 && b.kind === 'centro-urbano'),
       );
-      expect(until(BETRAYAL + 460).units).toHaveLength(0);
+      run(world, 900);
+      expect(world.units.filter((u) => u.owner === 2 && u.id >= since)).toHaveLength(0);
+      expect(said(world)).not.toContain('mas-querberos');
     });
 
     it('al caer el centro urbano de los lobos: victoria, y los que quedan vuelven a ser Lohloboh', () => {

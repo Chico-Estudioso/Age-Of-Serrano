@@ -273,3 +273,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Oficio de los Sergones: tecnologías y avances de edad un 25 % más baratos y rápidos (antes, a mitad): con 40 tecnologías ganaban casi todas las partidas.
 - Las simulaciones de equilibrio duran como mucho 60 minutos de juego (antes 45), y el informe se ha vuelto a generar.
 - La torre de vigilancia, un poco más débil al mejorarla: Saeteras da la flecha de más solo a la fortaleza. Una torre con todas sus mejoras ya no gana a 8 soldados ni a 6 jinetes; la torre sin mejorar no cambia.
+- La misión «La linde del Khan» (M11) es más larga, de unos 30–35 minutos: tras la traición, los querberos bajan por las sendas seis veces en vez de tres, una cada 2 minutos y medio y cada vez más (en la quinta, con portaplagas y un aviso: mientras el campamento de los lobos aguante, seguirán bajando).
