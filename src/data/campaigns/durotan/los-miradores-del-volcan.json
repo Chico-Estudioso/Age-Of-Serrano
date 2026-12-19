@@ -506,11 +506,11 @@
   "objectives": [
     {
       "id": "miradores",
-      "text": "Ten a la vez los tres miradores durante 3 minutos",
+      "text": "Ten a la vez los tres miradores durante 5 minutos",
       "type": "variable",
       "name": "reloj",
       "op": ">=",
-      "value": 180
+      "value": 300
     },
     {
       "id": "campamentos",
@@ -754,13 +754,13 @@
       "actions": [
         {
           "type": "message",
-          "text": "¡Los tres miradores son nuestros! Aguantadlos tres minutos."
+          "text": "¡Los tres miradores son nuestros! Aguantadlos cinco minutos."
         }
       ]
     },
     {
-      "id": "quedan-dos",
-      "name": "Quedan dos minutos",
+      "id": "quedan-4",
+      "name": "Quedan 4 minutos",
       "once": false,
       "event": {
         "type": "variable",
@@ -771,19 +771,53 @@
       "actions": [
         {
           "type": "message",
-          "text": "Quedan dos minutos."
+          "text": "Quedan cuatro minutos."
         }
       ]
     },
     {
-      "id": "queda-uno",
-      "name": "Queda un minuto",
+      "id": "quedan-3",
+      "name": "Quedan 3 minutos",
       "once": false,
       "event": {
         "type": "variable",
         "name": "reloj",
         "op": "=",
         "value": 120
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Quedan tres minutos."
+        }
+      ]
+    },
+    {
+      "id": "quedan-2",
+      "name": "Quedan 2 minutos",
+      "once": false,
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 180
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Quedan dos minutos."
+        }
+      ]
+    },
+    {
+      "id": "quedan-1",
+      "name": "Queda un minuto",
+      "once": false,
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 240
       },
       "actions": [
         {
@@ -800,7 +834,7 @@
         "type": "variable",
         "name": "reloj",
         "op": "=",
-        "value": 170
+        "value": 290
       },
       "actions": [
         {
@@ -1098,7 +1132,6 @@
     {
       "id": "contraataque-norte",
       "name": "Contraataque al mirador alto",
-      "once": false,
       "event": {
         "type": "variable",
         "name": "reloj",
@@ -1149,7 +1182,6 @@
     {
       "id": "contraataque-lados",
       "name": "Contraataque por los lados",
-      "once": false,
       "event": {
         "type": "variable",
         "name": "reloj",
@@ -1216,6 +1248,192 @@
         {
           "type": "dialog",
           "dialog": "lados"
+        }
+      ]
+    },
+    {
+      "id": "contraataque-norte-fuerte",
+      "name": "Contraataque fuerte al mirador alto",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 160
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte",
+          "to": "mirador-2",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "aviso-norte-fuerte",
+      "name": "Avisa del contraataque fuerte del norte",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 160
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "norte-fuerte"
+        }
+      ]
+    },
+    {
+      "id": "contraataque-lados-fuerte",
+      "name": "Contraataque fuerte por los lados",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 220
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "norte-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "norte-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte-oeste",
+          "to": "mirador-1",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte-este",
+          "to": "mirador-3",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "ultima-carga",
+      "name": "La última carga",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 270
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "norte-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte",
+          "to": "mirador-2",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte-oeste",
+          "to": "mirador-1",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "norte-este",
+          "to": "mirador-3",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "aviso-ultima",
+      "name": "Avisa de la última carga",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": "=",
+        "value": 270
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "ultima"
         }
       ]
     },
@@ -1314,7 +1532,7 @@
         },
         {
           "character": "minero",
-          "text": "Con los tres a la vez se ve todo Surtur. Necesito tres minutos para el plano.",
+          "text": "Con los tres a la vez se ve todo Surtur. Necesito cinco minutos para el plano.",
           "audio": "los-miradores-del-volcan-objetivos-02"
         },
         {
@@ -1331,6 +1549,11 @@
           "character": "minero",
           "text": "Y ojo con los campamentos: mientras tengan cuartel, seguirán subiendo.",
           "audio": "los-miradores-del-volcan-objetivos-05"
+        },
+        {
+          "character": "durotan",
+          "text": "Entonces, si tiramos antes sus cuarteles, arriba se aguantará mejor.",
+          "audio": "los-miradores-del-volcan-objetivos-06"
         }
       ]
     },
@@ -1362,8 +1585,30 @@
       "lines": [
         {
           "character": "durotan",
-          "text": "¡Ahora por los dos lados a la vez! Aguantad, que ya queda poco.",
+          "text": "¡Ahora por los dos lados a la vez! Que nadie suelte su mirador.",
           "audio": "los-miradores-del-volcan-lados-01"
+        }
+      ]
+    },
+    {
+      "id": "norte-fuerte",
+      "name": "Más del norte",
+      "lines": [
+        {
+          "character": "minero",
+          "text": "¡Más gente del norte, y esta vez con sangrientos! El alto no aguantará solo.",
+          "audio": "los-miradores-del-volcan-norte-fuerte-01"
+        }
+      ]
+    },
+    {
+      "id": "ultima",
+      "name": "La última carga",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Es su última carga! Medio minuto más y el plano es nuestro.",
+          "audio": "los-miradores-del-volcan-ultima-01"
         }
       ]
     }
@@ -1497,7 +1742,7 @@
           "at": 25.4,
           "duration": 4,
           "character": "minero",
-          "text": "Tres minutos con los tres. Si perdemos uno, vuelta a empezar.",
+          "text": "Cinco minutos con los tres. Si perdemos uno, vuelta a empezar.",
           "audio": "los-miradores-del-volcan-entrada-05"
         },
         {

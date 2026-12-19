@@ -250,7 +250,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [ ] Templo y las tropas de cada raza (sanador, criatura y tropa de élite): espera los nombres y el aspecto del autor
 - [ ] Misiones más largas: M03 El Puente del Cachorrillo (15–20 min)
 - [ ] Misiones más largas: M06 El gran lanzallamas (20–30 min)
-- [ ] Misiones más largas: M07 Los miradores del volcán (20–30 min)
+- [x] Misiones más largas: M07 Los miradores del volcán (20–30 min): hay que aguantar los tres miradores 5 minutos (antes 3) y, con el reloj en marcha, contraatacan cinco veces (tres nuevas: al alto, por los lados y una última carga por los tres sitios), cada una solo la primera vez
 - [ ] Misiones más largas: M09 Las minas de Surtur (45–60 min)
 - [ ] Misiones más largas: M10 Emboscada en el Yacimiento (20–25 min)
 - [ ] Misiones más largas: M11 La linde del Khan (30–40 min)
@@ -330,7 +330,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] «El Puente del Cachorrillo» en el iPad: la batalla en la boca del puente va fluida con las oleadas, se elige a Durotan aparte para dejarlo detrás, y la dificultad (oleadas y refuerzos) se siente justa jugando con el dedo
 - [ ] Bosque quemado en el iPad: con muchos árboles ardiendo a la vez (un bosque entero) la partida sigue fluida, y el fuego se ve
 - [ ] «El gran lanzallamas» en el iPad: el bosque de casi 900 árboles se mueve fluido, la cinemática del fuego se ve arder de lado a lado y la misión se gana en 15 a 20 minutos
-- [ ] «Los miradores del volcán» en el iPad: las laderas y los miradores se distinguen bien, se manda a tres grupos a la vez sin perderse y los avisos del reloj se leen
+- [ ] «Los miradores del volcán» en el iPad: las laderas y los miradores se distinguen bien, se manda a tres grupos a la vez sin perderse, los avisos del reloj se leen y la misión dura unos 20–25 minutos
 - [ ] Explosiones en el iPad: varias seguidas en una cinemática (los barcos del M10) se ven bien y no tiran la fluidez
 - [ ] «Emboscada en el Yacimiento» en el iPad: con la última oleada (27 querberos por los tres pasos) y tu ejército la partida va fluida, y la cresta de roca y los pasos se distinguen bien en la pantalla del iPad
 - [ ] «La linde del Khan» en el iPad: con el bosque profundo (unos 2900 árboles) la partida va fluida, y al pasarse los Lohloboh a los lobos (cambian de color de golpe) se entiende qué ha pasado
