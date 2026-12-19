@@ -63,7 +63,7 @@ Tiempos para una persona que juega la misión por primera vez, en normal. Las no
 | M03 El Puente del Cachorrillo | 10–12 min | 15–20 min (hecho: unos 16–17) |
 | M06 El gran lanzallamas | 15–20 | 20–30 |
 | M07 Los miradores del volcán | 12–18 | 20–30 |
-| M09 Las minas de Surtur (final del acto 1) | 25–35 | 45–60 |
+| M09 Las minas de Surtur (final del acto 1) | 25–35 | 45–60 (hecho: unos 45–55) |
 | M10 Emboscada en el Yacimiento | 16–17 | 20–25 |
 | M11 La linde del Khan | 20–30 | 30–40 |
 | M12 Los tótems de RolCa | 18–28 | 30–40 |
