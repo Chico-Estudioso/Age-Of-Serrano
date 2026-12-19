@@ -602,17 +602,17 @@ describe('campaña de Durotan', () => {
       expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'asalto']);
     });
 
-    it('con 600 de oro y 400 de madera a la vez sale el lanzallamas, arde el bosque y sale el puesto', () => {
+    it('con 800 de oro y 500 de madera a la vez sale el lanzallamas, arde el bosque y sale el puesto', () => {
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
       run(world, 3);
       // Solo el oro no basta.
-      gonzard(world).resources.oro = 650;
-      gonzard(world).resources.madera = 399;
+      gonzard(world).resources.oro = 850;
+      gonzard(world).resources.madera = 499;
       run(world, 2);
       expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(false);
 
       // Con los dos: se gastan, sale el lanzallamas en el claro y su cinemática.
-      gonzard(world).resources.madera = 420;
+      gonzard(world).resources.madera = 520;
       run(world, 1);
       expect(gonzard(world).resources).toMatchObject({ oro: 50, madera: 20 });
       const machine = world.buildings.filter((b) => b.kind === 'gran-lanzallamas');
@@ -625,6 +625,8 @@ describe('campaña de Durotan', () => {
       run(world, 0.2);
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'montaje', 'arde']);
       expect(trees(world)).toBe(0);
+      // Las arboledas de detrás de la base no arden: son la madera que queda.
+      expect(world.nodes.filter((n) => n.kind === 'arbol-seco').length).toBeGreaterThan(40);
       const r = region('bosque');
       for (let y = r.y; y < r.y + r.height; y++) {
         expect(world.map.terrain[y]!.slice(r.x, r.x + r.width)).not.toContain('t');
@@ -638,15 +640,33 @@ describe('campaña de Durotan', () => {
       expect(world.mission!.done).toContain('lanzallamas');
       expect(missionResult(world, rules)).toBeNull();
 
-      // Mientras le quede un cuartel, el puesto manda refuerzos cada minuto.
-      const before = world.nextId;
+      // Mientras le quede un cuartel, el puesto repone a sus defensores: con
+      // seis o más dentro no hace falta...
+      const fresh = (since: number) =>
+        world.units.filter((u) => u.owner === 2 && u.id >= since).map((u) => u.kind);
+      expect(count(world, 2, null, 'puesto')).toBeGreaterThanOrEqual(6);
+      let before = world.nextId;
       run(world, 53.5); // hasta pasado el minuto 1
-      const fresh = world.units.filter((u) => u.owner === 2 && u.id >= before);
-      expect(fresh.map((u) => u.kind).sort()).toEqual([
+      expect(fresh(before)).toEqual([]);
+      // ...y con menos, entran dos acólitos al patio cada minuto.
+      world.units = world.units.filter(
+        (u) => u.owner !== 2 || !inRegion(region('puesto'), u.x, u.y),
+      );
+      before = world.nextId;
+      run(world, 60);
+      expect(fresh(before)).toEqual(['acolito-despertado', 'acolito-despertado']);
+      expect(count(world, 2, null, 'patio')).toBe(2);
+      // Cada 3 minutos, además, sale una partida contra la base.
+      before = world.nextId;
+      run(world, 60);
+      expect(fresh(before).sort()).toEqual([
         'acolito-despertado',
         'acolito-despertado',
-        'blodpum',
+        'acolito-despertado',
+        'acolito-despertado',
+        'sangriento',
       ]);
+      expect(count(world, 2, null, 'salida')).toBe(3);
 
       // Sin cuarteles: victoria y el camino de las minas.
       world.buildings = world.buildings.filter((b) => !(b.owner === 2 && b.kind === 'cuartel'));
@@ -663,8 +683,8 @@ describe('campaña de Durotan', () => {
     it('si el lanzallamas llega pronto, ya no hay asaltos', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 3);
-      gonzard(world).resources.oro = 600;
-      gonzard(world).resources.madera = 400;
+      gonzard(world).resources.oro = 800;
+      gonzard(world).resources.madera = 500;
       run(world, 2);
       expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(true);
       // Ni el de los 3 minutos ni los blodpums de después.

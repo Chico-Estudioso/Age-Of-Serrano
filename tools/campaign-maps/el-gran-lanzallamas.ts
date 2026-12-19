@@ -5,19 +5,32 @@
  *
  * Uso: node tools/campaign-maps/el-gran-lanzallamas.ts && npm test
  *
- * Hay que tener a la vez 600 de oro y 400 de madera para montar el gran
+ * Hay que tener a la vez 800 de oro y 500 de madera para montar el gran
  * lanzallamas, mientras los Querberos asaltan por los dos flancos cada 3
  * minutos (con blodpums desde las 9:00 y más fuertes desde las 15:00). Al
  * tenerlos, el lanzallamas sale en el claro de delante del bosque (cinemática),
  * el bosque arde entero (otra cinemática, el giro) y queda ceniza; entonces sale
- * el objetivo de destruir los cuarteles del puesto, que contraataca y manda
- * refuerzos mientras le quede alguno. Las tres partes van en fila con la
+ * el objetivo de destruir los cuarteles del puesto. El puesto contraataca contra
+ * la base, repone a sus defensores (dos acólitos por minuto mientras tenga menos
+ * de seis) y cada 3 minutos manda una partida contra la base, mientras le quede
+ * un cuartel. Detrás de la base hay dos arboledas que no arden: después del fuego
+ * son la única madera.
+ *
+ * Duración (bot de prueba, que juega peor que una persona: macro lenta y ataques
+ * a goteo): el lanzallamas hacia las 14:00 y la victoria hacia las 42:00. Una
+ * persona debería tardar unos 25 minutos (10–12 la economía y otros tantos el
+ * puesto). Las tres partes van en fila con la
  * variable `fase`: cada trigger salta en el tick siguiente a la cinemática del
  * anterior, porque está antes en la lista.
  */
 import { dialog, type Point, type Rect, Sketch, writeMap } from './sketch.ts';
 
 const W = 96;
+/** Lo que cuesta el gran lanzallamas: hay que tenerlo a la vez. */
+const GOLD = 800;
+const WOOD = 500;
+/** Defensores que el puesto repone mientras le quede un cuartel. */
+const GARRISON = 6;
 const H = 96;
 const s = new Sketch(W, H, 'c', 6);
 
@@ -111,6 +124,11 @@ for (const [x, y] of [
   s.node('arbusto-bayas', x, y);
 }
 
+// Arboledas detrás de la base, lejos del bosque: no arden, y después del fuego
+// son la única madera que queda.
+s.forest(13, 81, 8, 5, 0.7, { on: 'c', kind: 'arbol-seco' });
+s.forest(83, 81, 8, 5, 0.7, { on: 'c', kind: 'arbol-seco' });
+
 // --- El bosque --------------------------------------------------------------
 
 for (let y = FOREST[1]; y <= FOREST[3]; y++) {
@@ -146,12 +164,13 @@ const regions = [
   region('flanco-este', 'Flanco este', [92, 64, 95, 74]),
   region('puesto', 'El puesto querbero', [POST[0] + 1, POST[1] + 1, POST[2] - 1, POST[3] - 1]),
   region('salida', 'La puerta del puesto', [45, 31, 51, 35]),
+  region('patio', 'El patio del puesto', [42, 15, 54, 22]),
 ];
 
 const objectives = [
   {
     id: 'lanzallamas',
-    text: 'Ten a la vez 600 de oro y 400 de madera para montar el gran lanzallamas',
+    text: `Ten a la vez ${GOLD} de oro y ${WOOD} de madera para montar el gran lanzallamas`,
     type: 'build',
     kind: 'gran-lanzallamas',
     count: 1,
@@ -175,7 +194,7 @@ const dialogs = [
   dialog(
     'objetivos',
     'El gran lanzallamas',
-    ['durotan', 'Seiscientos de oro y cuatrocientos de madera. Y hay que tenerlos a la vez.'],
+    ['durotan', 'Ochocientos de oro y quinientos de madera. Y hay que tenerlos a la vez.'],
     ['minero', 'Oro hay de sobra en las minas. La madera, cortadla del borde del bosque.'],
     ['minero', 'El carro se monta en el claro de delante del bosque: no construyáis nada ahí.'],
     ['durotan', 'Y que haya soldados en los flancos: los Querberos no nos van a dejar trabajar.'],
@@ -251,7 +270,7 @@ const cinematics = [
         21.8,
         4,
         'minero',
-        'Oro, seiscientos. Y madera, cuatrocientos: para el carro y para el fuego.',
+        'Oro, ochocientos. Y madera, quinientos: para el carro y para el fuego.',
       ),
       line(26, 3.4, 'durotan', 'Pues a trabajar. Y que arda.'),
       { type: 'fade', at: 29.6, duration: 1, to: 1 },
@@ -442,8 +461,9 @@ const triggers = [
       { type: 'dialog', dialog: 'puesto' },
       spawn('acolito-despertado', 3, 'salida'),
       spawn('sangriento', 1, 'salida'),
-      attack('salida', 'lanzallamas'),
+      attack('salida', 'base'),
       enable('refuerzos-puesto', true),
+      enable('incursion', true),
     ],
   },
   // Fase 1 (tras la cinemática del montaje): el bosque arde y queda ceniza.
@@ -465,12 +485,12 @@ const triggers = [
     event: at(1, true),
     conditions: [
       phase(0),
-      { type: 'resource', player: 1, resource: 'oro', op: '>=', value: 600 },
-      { type: 'resource', player: 1, resource: 'madera', op: '>=', value: 400 },
+      { type: 'resource', player: 1, resource: 'oro', op: '>=', value: GOLD },
+      { type: 'resource', player: 1, resource: 'madera', op: '>=', value: WOOD },
     ],
     actions: [
-      { type: 'resources', player: 1, resource: 'oro', amount: -600 },
-      { type: 'resources', player: 1, resource: 'madera', amount: -400 },
+      { type: 'resources', player: 1, resource: 'oro', amount: -GOLD },
+      { type: 'resources', player: 1, resource: 'madera', amount: -WOOD },
       { type: 'building', player: 1, kind: 'gran-lanzallamas', region: 'lanzallamas' },
       ...WAVES.map((id) => enable(id, false)),
       { type: 'showObjective', objective: 'puesto' },
@@ -478,27 +498,32 @@ const triggers = [
       { type: 'cinematic', cinematic: 'montaje' },
     ],
   },
-  // Mientras le quede un cuartel, el puesto manda gente cada minuto.
+  // Mientras le quede un cuartel, el puesto repone a sus defensores: dos acólitos
+  // cada minuto mientras tenga menos de GARRISON dentro...
   {
     id: 'refuerzos-puesto',
-    name: 'Refuerzos del puesto',
+    name: 'El puesto se rehace',
     enabled: false,
     once: false,
     event: at(60, true),
     conditions: [
-      {
-        type: 'count',
-        player: 2,
-        kind: 'cuartel',
-        region: null,
-        op: '>=',
-        value: 1,
-      },
+      { type: 'count', player: 2, kind: 'cuartel', region: null, op: '>=', value: 1 },
+      { type: 'count', player: 2, kind: null, region: 'puesto', op: '<', value: GARRISON },
     ],
+    actions: [spawn('acolito-despertado', 2, 'patio')],
+  },
+  // ...y cada 3 minutos sale una partida contra la base.
+  {
+    id: 'incursion',
+    name: 'Salen a por la base',
+    enabled: false,
+    once: false,
+    event: at(180, true),
+    conditions: [{ type: 'count', player: 2, kind: 'cuartel', region: null, op: '>=', value: 1 }],
     actions: [
       spawn('acolito-despertado', 2, 'salida'),
-      spawn('blodpum', 1, 'salida'),
-      attack('salida', 'lanzallamas'),
+      spawn('sangriento', 1, 'salida'),
+      attack('salida', 'base'),
     ],
   },
   {
