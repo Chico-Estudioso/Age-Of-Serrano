@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from '@playwright/test';
-import { fingerDrag, screenOf, wipeOut } from './helpers';
+import { fingerDrag, screenOf, skipCinematic, wipeOut } from './helpers';
 
 async function press(target: Locator) {
   if (test.info().project.use.hasTouch) await target.tap();
@@ -32,10 +32,14 @@ test.describe('campaña', () => {
     if (touch) await page.touchscreen.tap(claro.x, claro.y);
     else await page.mouse.click(claro.x, claro.y, { button: 'right' });
 
-    // Al llegar se gana: primero su cinemática (un toque la salta) y después la victoria.
+    // Al llegar se gana: primero su cinemática y después la victoria. Un toque sin querer
+    // no la salta (solo enseña la leyenda); manteniendo pulsado, sí.
     const cinematic = page.getByRole('dialog', { name: 'Cinemática' });
     await expect(cinematic).toBeVisible({ timeout: 30_000 });
     await press(cinematic);
+    await expect(cinematic).toContainText('Mantén pulsado para saltar la cinemática');
+    await expect(cinematic).toBeVisible();
+    await skipCinematic(page);
     const end = page.getByRole('dialog', { name: '¡Victoria!' });
     await expect(end).toBeVisible();
     await press(end.getByRole('button', { name: 'Siguiente misión' }));
