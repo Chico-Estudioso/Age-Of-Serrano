@@ -254,7 +254,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [ ] Misiones más largas: M09 Las minas de Surtur (45–60 min)
 - [ ] Misiones más largas: M10 Emboscada en el Yacimiento (20–25 min)
 - [ ] Misiones más largas: M11 La linde del Khan (30–40 min)
-- [ ] Misiones más largas: M12 Los tótems de RolCa (30–40 min)
+- [x] Misiones más largas: M12 Los tótems de RolCa (30–40 min): guardia más grande en cada claro (18, 23 y 26), que el tótem repone cada minuto mientras sigue en pie; portaplagas en las incursiones desde el minuto 20, y algo menos de tropa al empezar
 - [ ] Misiones más largas: M13 Los claros de la manada (20–30 min)
 - [ ] Misiones más largas: M16 Las Fauces del Lobo (50–60 min)
 - [ ] Misiones más largas: M17 Los escudos (20–30 min)
@@ -337,6 +337,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] «La linde del Khan» en el iPad: con el bosque profundo (unos 2900 árboles) la partida va fluida, y al pasarse los Lohloboh a los lobos (cambian de color de golpe) se entiende qué ha pasado
 - [ ] «Los claros de la manada» en el iPad: la cuenta de los 4 minutos se entiende con los avisos (no hay barra de progreso para un objetivo de variable) y defender dos claros a la vez con el dedo no se hace pesado
 - [ ] «Los tótems de RolCa» en el iPad: con el bosque del Khan (unos 4500 árboles en 128 × 128) la partida va fluida al mover la cámara por todo el mapa, y los caminos y los claros se distinguen del bosque
+- [ ] «Los tótems de RolCa» más larga en el iPad: dura unos 30–40 minutos la primera vez, se entiende que el tótem repone su guardia (con el aviso) y juntar 25–30 unidades para un claro no se hace pesado con el dedo
 - [ ] «Las minas de Surtur» en el iPad: la partida va fluida con las murallas de la fortaleza, dos jugadores querberos y un mapa de 160 × 160, y la puerta pequeña y el arroyo se ven en la cinemática de entrada
 - [ ] «La mina aislada» en el iPad: las murallas y las puertas se distinguen en la meseta, se elige la puerta con el dedo para atacarla y los subtítulos de la cinemática del final se leen
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida

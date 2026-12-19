@@ -299,37 +299,68 @@
     { "owner": 2, "kind": "acolito-despertado", "x": 24, "y": 39 },
     { "owner": 2, "kind": "acolito-despertado", "x": 22, "y": 38 },
     { "owner": 2, "kind": "acolito-despertado", "x": 21, "y": 36 },
-    { "owner": 2, "kind": "can", "x": 22, "y": 34 },
-    { "owner": 2, "kind": "can", "x": 24, "y": 33 },
-    { "owner": 2, "kind": "colmillar", "x": 26, "y": 34 },
-    { "owner": 2, "kind": "colmillar", "x": 29, "y": 37.5 },
-    { "owner": 2, "kind": "colmillar", "x": 27.5, "y": 39.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 22, "y": 34 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 24, "y": 33 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 26, "y": 34 },
+    { "owner": 2, "kind": "sangriento", "x": 29, "y": 37.5 },
+    { "owner": 2, "kind": "sangriento", "x": 27.5, "y": 39.5 },
+    { "owner": 2, "kind": "sangriento", "x": 25.5, "y": 41 },
+    { "owner": 2, "kind": "can", "x": 22.5, "y": 41 },
+    { "owner": 2, "kind": "can", "x": 20.5, "y": 39.5 },
+    { "owner": 2, "kind": "colmillar", "x": 19, "y": 37.5 },
+    { "owner": 2, "kind": "colmillar", "x": 19, "y": 34.5 },
+    { "owner": 2, "kind": "colmillar", "x": 20.5, "y": 32.5 },
+    { "owner": 2, "kind": "blodpum", "x": 22.5, "y": 31 },
+    { "owner": 2, "kind": "blodpum", "x": 25.5, "y": 31 },
     { "owner": 2, "kind": "acolito-despertado", "x": 67, "y": 18 },
     { "owner": 2, "kind": "acolito-despertado", "x": 66, "y": 20 },
     { "owner": 2, "kind": "acolito-despertado", "x": 64, "y": 21 },
     { "owner": 2, "kind": "acolito-despertado", "x": 62, "y": 20 },
     { "owner": 2, "kind": "acolito-despertado", "x": 61, "y": 18 },
-    { "owner": 2, "kind": "sangriento", "x": 62, "y": 16 },
-    { "owner": 2, "kind": "sangriento", "x": 64, "y": 15 },
-    { "owner": 2, "kind": "sangriento", "x": 66, "y": 16 },
-    { "owner": 2, "kind": "can", "x": 69, "y": 19.5 },
-    { "owner": 2, "kind": "can", "x": 67.5, "y": 21.5 },
-    { "owner": 2, "kind": "colmillar", "x": 65.5, "y": 23 },
-    { "owner": 2, "kind": "colmillar", "x": 62.5, "y": 23 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 62, "y": 16 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 64, "y": 15 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 66, "y": 16 },
+    { "owner": 2, "kind": "sangriento", "x": 69, "y": 19.5 },
+    { "owner": 2, "kind": "sangriento", "x": 67.5, "y": 21.5 },
+    { "owner": 2, "kind": "sangriento", "x": 65.5, "y": 23 },
+    { "owner": 2, "kind": "sangriento", "x": 62.5, "y": 23 },
+    { "owner": 2, "kind": "can", "x": 60.5, "y": 21.5 },
+    { "owner": 2, "kind": "can", "x": 59, "y": 19.5 },
+    { "owner": 2, "kind": "colmillar", "x": 59, "y": 16.5 },
+    { "owner": 2, "kind": "colmillar", "x": 60.5, "y": 14.5 },
+    { "owner": 2, "kind": "colmillar", "x": 62.5, "y": 13 },
+    { "owner": 2, "kind": "colmillar", "x": 65.5, "y": 13 },
+    { "owner": 2, "kind": "blodpum", "x": 67.5, "y": 14.5 },
+    { "owner": 2, "kind": "blodpum", "x": 69, "y": 16.5 },
+    { "owner": 2, "kind": "blodpum", "x": 57, "y": 18 },
+    { "owner": 2, "kind": "colmillo-alto", "x": 57, "y": 16.5 },
+    { "owner": 2, "kind": "portaplagas", "x": 58, "y": 14.5 },
     { "owner": 2, "kind": "acolito-despertado", "x": 107, "y": 36 },
     { "owner": 2, "kind": "acolito-despertado", "x": 106, "y": 38 },
     { "owner": 2, "kind": "acolito-despertado", "x": 104, "y": 39 },
     { "owner": 2, "kind": "acolito-despertado", "x": 102, "y": 38 },
     { "owner": 2, "kind": "acolito-despertado", "x": 101, "y": 36 },
     { "owner": 2, "kind": "acolito-despertado", "x": 102, "y": 34 },
-    { "owner": 2, "kind": "sangriento", "x": 104, "y": 33 },
-    { "owner": 2, "kind": "sangriento", "x": 106, "y": 34 },
-    { "owner": 2, "kind": "colmillar", "x": 109, "y": 37.5 },
-    { "owner": 2, "kind": "colmillar", "x": 107.5, "y": 39.5 },
-    { "owner": 2, "kind": "colmillar", "x": 105.5, "y": 41 },
-    { "owner": 2, "kind": "blodpum", "x": 102.5, "y": 41 },
-    { "owner": 2, "kind": "blodpum", "x": 100.5, "y": 39.5 },
-    { "owner": 2, "kind": "can", "x": 99, "y": 37.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 104, "y": 33 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 106, "y": 34 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 109, "y": 37.5 },
+    { "owner": 2, "kind": "sangriento", "x": 107.5, "y": 39.5 },
+    { "owner": 2, "kind": "sangriento", "x": 105.5, "y": 41 },
+    { "owner": 2, "kind": "sangriento", "x": 102.5, "y": 41 },
+    { "owner": 2, "kind": "sangriento", "x": 100.5, "y": 39.5 },
+    { "owner": 2, "kind": "colmillar", "x": 99, "y": 37.5 },
+    { "owner": 2, "kind": "colmillar", "x": 99, "y": 34.5 },
+    { "owner": 2, "kind": "colmillar", "x": 100.5, "y": 32.5 },
+    { "owner": 2, "kind": "blodpum", "x": 102.5, "y": 31 },
+    { "owner": 2, "kind": "blodpum", "x": 105.5, "y": 31 },
+    { "owner": 2, "kind": "blodpum", "x": 107.5, "y": 32.5 },
+    { "owner": 2, "kind": "blodpum", "x": 109, "y": 34.5 },
+    { "owner": 2, "kind": "can", "x": 97, "y": 36 },
+    { "owner": 2, "kind": "can", "x": 97, "y": 34.5 },
+    { "owner": 2, "kind": "portaplagas", "x": 98, "y": 32.5 },
+    { "owner": 2, "kind": "portaplagas", "x": 99, "y": 31.5 },
+    { "owner": 2, "kind": "portaplagas", "x": 100, "y": 30 },
+    { "owner": 2, "kind": "colmillo-alto", "x": 101.5, "y": 29.5 },
     { "owner": 2, "kind": "rolca", "x": 64.5, "y": 22.5 },
     { "owner": 1, "kind": "durotan", "x": 64.5, "y": 101.5 },
     { "owner": 1, "kind": "aldeano", "x": 60.5, "y": 108.5 },
@@ -346,14 +377,10 @@
     { "owner": 1, "kind": "soldado", "x": 61.5, "y": 98.5 },
     { "owner": 1, "kind": "soldado", "x": 62.5, "y": 98.5 },
     { "owner": 1, "kind": "soldado", "x": 63.5, "y": 98.5 },
-    { "owner": 1, "kind": "soldado", "x": 64.5, "y": 98.5 },
-    { "owner": 1, "kind": "soldado", "x": 65.5, "y": 98.5 },
     { "owner": 1, "kind": "lancero", "x": 60.5, "y": 99.5 },
     { "owner": 1, "kind": "lancero", "x": 61.5, "y": 99.5 },
     { "owner": 1, "kind": "arquero", "x": 62.5, "y": 99.5 },
-    { "owner": 1, "kind": "arquero", "x": 63.5, "y": 99.5 },
-    { "owner": 1, "kind": "arquero", "x": 64.5, "y": 99.5 },
-    { "owner": 1, "kind": "arquero", "x": 65.5, "y": 99.5 }
+    { "owner": 1, "kind": "arquero", "x": 63.5, "y": 99.5 }
   ],
   "buildings": [
     { "owner": 2, "kind": "totem-del-culto", "x": 23, "y": 35 },
@@ -4961,6 +4988,8 @@
     "levantado": 0,
     "rotos": 0,
     "tarde": 0,
+    "muy-tarde": 0,
+    "llamadas": 0,
     "visto": 0
   },
   "triggers": [
@@ -5695,6 +5724,186 @@
       ]
     },
     {
+      "id": "llama-claro-1",
+      "name": "El tótem llama a su guardia (el claro del oeste)",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 60,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": "claro-1",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "claro-1",
+          "op": "<",
+          "value": 18
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "claro-1"
+        },
+        {
+          "type": "setVariable",
+          "name": "llamadas",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "llama-claro-2",
+      "name": "El tótem llama a su guardia (el claro del norte)",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 60,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": "claro-2",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "claro-2",
+          "op": "<",
+          "value": 23
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "claro-2"
+        },
+        {
+          "type": "setVariable",
+          "name": "llamadas",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "llama-claro-3",
+      "name": "El tótem llama a su guardia (el claro del este)",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 60,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": "claro-3",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "claro-3",
+          "op": "<",
+          "value": 26
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "claro-3"
+        },
+        {
+          "type": "setVariable",
+          "name": "llamadas",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "llama",
+      "name": "El tótem llama a su guardia (aviso)",
+      "event": {
+        "type": "variable",
+        "name": "llamadas",
+        "op": ">=",
+        "value": 1
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "llama"
+        }
+      ]
+    },
+    {
+      "id": "portaplagas-claro-1",
+      "name": "Portaplagas desde el claro del oeste",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 150,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": "claro-1",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "muy-tarde",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-claro-1"
+        }
+      ]
+    },
+    {
       "id": "blodpum-claro-1",
       "name": "Blodpum desde el claro del oeste",
       "once": false,
@@ -5774,6 +5983,41 @@
       ]
     },
     {
+      "id": "portaplagas-claro-2",
+      "name": "Portaplagas desde el claro del norte",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 150,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": "claro-2",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "muy-tarde",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-claro-2"
+        }
+      ]
+    },
+    {
       "id": "blodpum-claro-2",
       "name": "Blodpum desde el claro del norte",
       "once": false,
@@ -5849,6 +6093,41 @@
           "from": "sale-claro-2",
           "to": "campamento",
           "attack": true
+        }
+      ]
+    },
+    {
+      "id": "portaplagas-claro-3",
+      "name": "Portaplagas desde el claro del este",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 150,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": "claro-3",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "muy-tarde",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-claro-3"
         }
       ]
     },
@@ -5974,6 +6253,37 @@
         {
           "type": "dialog",
           "dialog": "tarde"
+        }
+      ]
+    },
+    {
+      "id": "muy-tarde",
+      "name": "Portaplagas desde ahora",
+      "event": {
+        "type": "time",
+        "seconds": 1200,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "totem-del-culto",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "muy-tarde",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "muy-tarde"
         }
       ]
     },
@@ -6166,6 +6476,11 @@
           "character": "durotan",
           "text": "Las flechas no les hacen nada. Habrá que llegar hasta ellos.",
           "audio": "los-totems-de-rolca-objetivos-04"
+        },
+        {
+          "character": "lobo",
+          "text": "Y cada tótem llama a su guardia. Si vais a medias, la repone antes de que volváis.",
+          "audio": "los-totems-de-rolca-objetivos-05"
         }
       ]
     },
@@ -6256,6 +6571,22 @@
       ]
     },
     {
+      "id": "llama",
+      "name": "El tótem llama a su guardia",
+      "lines": [
+        {
+          "character": "lobo",
+          "text": "¿Lo habéis visto? El tótem ha llamado a más guardia.",
+          "audio": "los-totems-de-rolca-llama-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Entonces, nada de ir de a poco: juntamos tropa y vamos con todo.",
+          "audio": "los-totems-de-rolca-llama-02"
+        }
+      ]
+    },
+    {
       "id": "tarde",
       "name": "Blodpums",
       "lines": [
@@ -6263,6 +6594,22 @@
           "character": "lobo",
           "text": "El culto se impacienta: ahora vienen también blodpums.",
           "audio": "los-totems-de-rolca-tarde-01"
+        }
+      ]
+    },
+    {
+      "id": "muy-tarde",
+      "name": "Portaplagas",
+      "lines": [
+        {
+          "character": "lobo",
+          "text": "¡Portaplagas por los caminos! El culto ya no se guarda nada.",
+          "audio": "los-totems-de-rolca-muy-tarde-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Cuanto más tardemos, peor. A por esos tótems.",
+          "audio": "los-totems-de-rolca-muy-tarde-02"
         }
       ]
     }

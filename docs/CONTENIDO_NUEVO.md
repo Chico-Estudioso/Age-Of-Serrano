@@ -66,7 +66,7 @@ Tiempos para una persona que juega la misión por primera vez, en normal. Las no
 | M09 Las minas de Surtur (final del acto 1) | 25–35 | 45–60 |
 | M10 Emboscada en el Yacimiento | 16–17 | 20–25 |
 | M11 La linde del Khan | 20–30 | 30–40 |
-| M12 Los tótems de RolCa | 18–28 | 30–40 |
+| M12 Los tótems de RolCa | 18–28 | 30–40 (hecho: unos 32–40) |
 | M13 Los claros de la manada | 12–18 | 20–30 |
 | M16 Las Fauces del Lobo (la gran batalla) | 35–50 | 50–60 |
 | M17 Los escudos | 15–20 | 20–30 |

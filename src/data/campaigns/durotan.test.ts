@@ -1660,7 +1660,8 @@ describe('campaña de Durotan', () => {
         if (at !== 'camino' && seen.at(-1) !== at) seen.push(at);
       }
       expect(seen.slice(0, 4)).toEqual(['claro-2', 'claro-3', 'claro-1', 'claro-2']);
-      expect(said(world)).toEqual(['objetivos', 'querberos']);
+      // (Sin su guardia, los tótems la llaman al minuto.)
+      expect(said(world)).toEqual(['objetivos', 'llama', 'querberos']);
     });
 
     it('si entran tropas de Durotan en un claro con tótem, RolCa corre a defenderlo y grita', () => {
@@ -1703,15 +1704,23 @@ describe('campaña de Durotan', () => {
       expect(rolca(world)?.owner).not.toBe(2);
     });
 
-    it('cada claro con tótem manda querberos al campamento cada dos minutos y medio; con blodpums desde el minuto 10', () => {
+    it('cada claro con tótem manda querberos al campamento cada dos minutos y medio; con blodpums desde el minuto 10 y portaplagas desde el 20', () => {
       const world = alone();
       let since = world.nextId;
       let now = 0;
       const until = (seconds: number) => {
         run(world, seconds - now);
         now = seconds;
+        // (Los que llama cada tótem no cuentan: bajan junto a él y se quedan allí.)
         const fresh = world.units.filter(
-          (u) => u.owner === 2 && u.id >= since && u.kind !== 'rolca',
+          (u) =>
+            u.owner === 2 &&
+            u.id >= since &&
+            u.kind !== 'rolca' &&
+            !CLAROS.some((c) => {
+              const t = totem(world, c);
+              return t !== undefined && Math.hypot(u.x - t.x - 1, u.y - t.y - 1) < 6;
+            }),
         );
         world.units = world.units.filter((u) => !fresh.includes(u));
         since = world.nextId;
@@ -1738,6 +1747,56 @@ describe('campaña de Durotan', () => {
       expect(world.script!.variables.tarde).toBe(1);
       expect(said(world)).toContain('tarde');
       expect(until(751).kinds).toEqual({ 'acolito-despertado': 4, sangriento: 2, blodpum: 2 });
+      until(1199);
+      expect(said(world)).not.toContain('muy-tarde');
+      until(1201);
+      expect(world.script!.variables['muy-tarde']).toBe(1);
+      expect(said(world)).toContain('muy-tarde');
+      expect(until(1351).kinds).toEqual({
+        'acolito-despertado': 4,
+        sangriento: 2,
+        blodpum: 2,
+        portaplagas: 2,
+      });
+    });
+
+    it('cada tótem llama a su guardia: si le faltan, cada minuto bajan dos acólitos hasta su número de salida', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const guardIn = (claro: string) =>
+        world.units.filter(
+          (u) => u.owner === 2 && u.kind !== 'rolca' && inRegion(region(claro), u.x, u.y),
+        );
+      const full = guardIn('claro-1').length;
+      expect(full).toBe(18);
+      // Caen seis de la guardia del oeste.
+      const fallen = new Set(
+        guardIn('claro-1')
+          .slice(0, 6)
+          .map((u) => u.id),
+      );
+      world.units = world.units.filter((u) => !fallen.has(u.id));
+      run(world, 59);
+      expect(guardIn('claro-1')).toHaveLength(full - 6);
+      run(world, 2);
+      expect(guardIn('claro-1')).toHaveLength(full - 4);
+      expect(
+        guardIn('claro-1').filter((u) => !fallen.has(u.id) && u.id >= world.nextId - 2),
+      ).toHaveLength(2);
+      expect(said(world)).toContain('llama');
+      // Los otros dos claros están completos: allí no baja nadie.
+      expect(guardIn('claro-3')).toHaveLength(26);
+      run(world, 120);
+      expect(guardIn('claro-1')).toHaveLength(full);
+      // Ya completa, no baja nadie más.
+      run(world, 120);
+      expect(guardIn('claro-1')).toHaveLength(full);
+      // Sin tótem, nadie la repone.
+      world.units = world.units.filter(
+        (u) => !(u.owner === 2 && inRegion(region('claro-1'), u.x, u.y)),
+      );
+      breakTotem(world, 'claro-1');
+      run(world, 130);
+      expect(guardIn('claro-1')).toHaveLength(0);
     });
 
     it('cada tótem roto despierta un poco a RolCa; al romper los tres, victoria y se une a Durotan', () => {
