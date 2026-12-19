@@ -1,6 +1,6 @@
 # Cómo hacer una cinemática
 
-Una **cinemática** es una escena con la partida parada. La cámara se mueve sola, los personajes andan y se animan, alguien habla (con subtítulo y, si la hay, su voz) y hay fundidos, sonidos y música. En la partida sale con franjas negras arriba y abajo, sin la interfaz, y **un toque la salta** ("Toca para saltar").
+Una **cinemática** es una escena con la partida parada. La cámara se mueve sola, los personajes andan y se animan, alguien habla (con subtítulo y, si la hay, su voz) y hay fundidos, sonidos y música. En la partida sale con franjas negras arriba y abajo, sin la interfaz. Para que un toque sin querer no se la salte entera, **el primer toque solo enseña la leyenda** ("Toca para pasar el texto · Mantén pulsado para saltar la cinemática"); con ella a la vista, **cada toque pasa el texto** (acaba la línea que se lee o, si no hay ninguna, va a la siguiente) y **mantener pulsado un segundo la salta entera** (arriba se llena una barra). En el ordenador, Espacio, Intro y Esc hacen lo mismo que el toque.
 
 Cuántas poner en cada misión y cuándo: [`docs/GUIA_CAMPANA.md`](GUIA_CAMPANA.md), "Las cinemáticas". Se hacen en el **editor de niveles** (en el ordenador), dentro del mapa de la misión. Esta guía va paso a paso con un ejemplo. La referencia corta de cada botón está en [`docs/EDITOR.md`](EDITOR.md#cinemáticas) y el formato del archivo, en [`docs/MAP_FORMAT.md`](MAP_FORMAT.md#cinemáticas).
 

@@ -9,6 +9,22 @@ export async function startGame(page: Page): Promise<void> {
   await expect(page.locator('#game')).toHaveAttribute('data-selection', '0');
 }
 
+/**
+ * Salta la cinemática que se ve como lo hace una persona: manteniendo pulsado
+ * encima hasta que se va (un toque solo enseña la leyenda o pasa el texto). Con
+ * el ratón, que también vale en el iPad de las pruebas.
+ */
+export async function skipCinematic(page: Page): Promise<void> {
+  const cinematic = page.getByRole('dialog', { name: 'Cinemática' });
+  const box = await cinematic.boundingBox();
+  // Si ya ha acabado sola (las hay de pocos segundos), no hay nada que saltar.
+  if (!box) return;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(cinematic).toBeHidden();
+  await page.mouse.up();
+}
+
 /** Un dedo sintético arrastrando de (x0, y0) a (x1, y1) sobre el lienzo. */
 export async function fingerDrag(page: Page, x0: number, y0: number, x1: number, y1: number) {
   await page.evaluate(
