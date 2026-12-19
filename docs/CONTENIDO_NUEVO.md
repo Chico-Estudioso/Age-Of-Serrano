@@ -60,7 +60,7 @@ Tiempos para una persona que juega la misión por primera vez, en normal. Las no
 
 | Misión | Ahora | Objetivo |
 |---|---|---|
-| M03 El Puente del Cachorrillo | 10–12 min | 15–20 min |
+| M03 El Puente del Cachorrillo | 10–12 min | 15–20 min (hecho: unos 16–17) |
 | M06 El gran lanzallamas | 15–20 | 20–30 |
 | M07 Los miradores del volcán | 12–18 | 20–30 |
 | M09 Las minas de Surtur (final del acto 1) | 25–35 | 45–60 |

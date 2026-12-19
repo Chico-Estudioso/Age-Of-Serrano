@@ -2,7 +2,7 @@
   "format": "age-of-serrano/mapa",
   "version": 9,
   "name": "El Puente del Cachorrillo",
-  "description": "Acto 1, misión 1. Los Querberos se juntan al norte del Puente del Cachorrillo, la única entrada a Gonzard por tierra. Durotan tiene que aguantar en el puente mientras la gente de las aldeas llega a la ciudadela.",
+  "description": "Acto 1, misión 1. Los Querberos se juntan al norte del Puente del Cachorrillo, la única entrada a Gonzard por tierra. Durotan tiene que aguantar en el puente mientras la gente de las aldeas llega a la ciudadela, y después defenderla.",
   "author": "Age of Serrano",
   "width": 96,
   "height": 64,
@@ -148,11 +148,11 @@
       "race": "sergones",
       "side": 1,
       "ai": null,
-      "age": null,
+      "age": "nueva-era",
       "resources": {
-        "comida": 200,
-        "madera": 200,
-        "oro": 150
+        "comida": 300,
+        "madera": 300,
+        "oro": 200
       }
     },
     {
@@ -194,6 +194,8 @@
     { "owner": 1, "kind": "arquero", "x": 47.5, "y": 39.5 },
     { "owner": 1, "kind": "arquero", "x": 48.5, "y": 39.5 },
     { "owner": 1, "kind": "arquero", "x": 49.5, "y": 39.5 },
+    { "owner": 1, "kind": "aldeano", "x": 51.5, "y": 39.5 },
+    { "owner": 1, "kind": "aldeano", "x": 52.5, "y": 39.5 },
     { "owner": 2, "kind": "acolito-despertado", "x": 44.5, "y": 7.5 },
     { "owner": 2, "kind": "acolito-despertado", "x": 45.5, "y": 7.5 },
     { "owner": 2, "kind": "acolito-despertado", "x": 46.5, "y": 7.5 },
@@ -979,7 +981,14 @@
       "id": "aguantar",
       "text": "Aguanta en el puente mientras la gente va a la ciudadela",
       "type": "survive",
-      "minutes": 8
+      "minutes": 12
+    },
+    {
+      "id": "torre",
+      "text": "Levanta una torre de vigilancia en la boca del puente",
+      "type": "build",
+      "kind": "torre",
+      "optional": true
     },
     {
       "id": "huida",
@@ -988,15 +997,30 @@
       "region": "ciudadela",
       "kind": "durotan",
       "hidden": true
+    },
+    {
+      "id": "ciudadela",
+      "text": "Con Durotan en la ciudadela, aguanta el asalto 3 minutos",
+      "type": "variable",
+      "name": "asedio",
+      "op": ">=",
+      "value": 18,
+      "hidden": true
     }
   ],
   "defeat": [
     {
       "type": "lose",
       "kind": "durotan"
+    },
+    {
+      "type": "lose",
+      "kind": "centro-urbano"
     }
   ],
-  "variables": {},
+  "variables": {
+    "asedio": 0
+  },
   "triggers": [
     {
       "id": "entrada",
@@ -1023,6 +1047,21 @@
         {
           "type": "dialog",
           "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "torre",
+      "name": "La torre",
+      "event": {
+        "type": "time",
+        "seconds": 14,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "torre"
         }
       ]
     },
@@ -1285,11 +1324,143 @@
       ]
     },
     {
+      "id": "ariete",
+      "name": "El ariete",
+      "event": {
+        "type": "time",
+        "seconds": 480,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ariete",
+          "count": 1,
+          "region": "refuerzos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "refuerzos"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "refuerzos",
+          "to": "cabeza-de-puente",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "ariete"
+        }
+      ]
+    },
+    {
+      "id": "guardia",
+      "name": "La guardia de la ciudadela",
+      "event": {
+        "type": "time",
+        "seconds": 490,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 3,
+          "region": "camino"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "lancero",
+          "count": 2,
+          "region": "camino"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "arquero",
+          "count": 2,
+          "region": "camino"
+        },
+        {
+          "type": "order",
+          "player": 1,
+          "kind": null,
+          "from": "camino",
+          "to": "cabeza-de-puente",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "guardia"
+        }
+      ]
+    },
+    {
+      "id": "ultima-carga",
+      "name": "Otra carga",
+      "event": {
+        "type": "time",
+        "seconds": 630,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 5,
+          "region": "refuerzos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "refuerzos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "refuerzos"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "refuerzos"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "refuerzos",
+          "to": "cabeza-de-puente",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "ultima-carga"
+        }
+      ]
+    },
+    {
       "id": "giro",
       "name": "Las puertas malditas",
       "event": {
         "type": "time",
-        "seconds": 470,
+        "seconds": 710,
         "repeat": false
       },
       "actions": [
@@ -1325,7 +1496,7 @@
       "name": "Cae el puente",
       "event": {
         "type": "time",
-        "seconds": 471,
+        "seconds": 711,
         "repeat": false
       },
       "actions": [
@@ -1340,12 +1511,21 @@
           "objective": "huida"
         },
         {
+          "type": "showObjective",
+          "objective": "ciudadela"
+        },
+        {
           "type": "dialog",
           "dialog": "huida"
         },
         {
           "type": "enableTrigger",
           "trigger": "cerco",
+          "enabled": true
+        },
+        {
+          "type": "enableTrigger",
+          "trigger": "reloj",
           "enabled": true
         }
       ]
@@ -1397,6 +1577,193 @@
           "from": "barranco-este",
           "to": "camino",
           "attack": true
+        }
+      ]
+    },
+    {
+      "id": "reloj",
+      "name": "El asalto dura",
+      "enabled": false,
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 10,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "durotan",
+          "region": "ciudadela",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "asedio",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "asedio",
+      "name": "Empieza el asalto",
+      "event": {
+        "type": "variable",
+        "name": "asedio",
+        "op": ">=",
+        "value": 1
+      },
+      "actions": [
+        {
+          "type": "enableTrigger",
+          "trigger": "cerco",
+          "enabled": false
+        },
+        {
+          "type": "enableTrigger",
+          "trigger": "asalto",
+          "enabled": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "asedio"
+        }
+      ]
+    },
+    {
+      "id": "asalto",
+      "name": "Asaltan la ciudadela",
+      "enabled": false,
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 30,
+        "repeat": true
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "barranco-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "barranco-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "barranco-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 1,
+          "region": "barranco-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "barranco-oeste",
+          "to": "ciudadela",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "barranco-este",
+          "to": "ciudadela",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "ariete-puerta",
+      "name": "Un ariete contra la puerta",
+      "event": {
+        "type": "variable",
+        "name": "asedio",
+        "op": ">=",
+        "value": 6
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ariete",
+          "count": 1,
+          "region": "barranco-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "barranco-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "barranco-oeste",
+          "to": "ciudadela",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "ariete-puerta"
+        }
+      ]
+    },
+    {
+      "id": "un-minuto",
+      "name": "Queda un minuto",
+      "event": {
+        "type": "variable",
+        "name": "asedio",
+        "op": ">=",
+        "value": 12
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "un-minuto"
+        }
+      ]
+    },
+    {
+      "id": "retirada",
+      "name": "Se retiran",
+      "event": {
+        "type": "variable",
+        "name": "asedio",
+        "op": ">=",
+        "value": 18
+      },
+      "actions": [
+        {
+          "type": "enableTrigger",
+          "trigger": "asalto",
+          "enabled": false
+        },
+        {
+          "type": "dialog",
+          "dialog": "retirada"
         }
       ]
     },
@@ -1560,6 +1927,114 @@
           "character": "durotan",
           "text": "¡Ahí viene todo su ejército! ¡Aguantad!",
           "audio": "el-puente-del-cachorrillo-carga-01"
+        }
+      ]
+    },
+    {
+      "id": "torre",
+      "name": "La torre",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "Canteros: una torre aquí, en la boca del puente. Desde arriba se les tira antes de que crucen.",
+          "audio": "el-puente-del-cachorrillo-torre-01"
+        },
+        {
+          "character": "vecina",
+          "text": "Y los que lleguemos a la ciudadela recogeremos oro y bayas, para que el cuartel entrene más.",
+          "audio": "el-puente-del-cachorrillo-torre-02"
+        }
+      ]
+    },
+    {
+      "id": "ariete",
+      "name": "El ariete",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Traen un ariete! Va a por la torre y el cuartel.",
+          "audio": "el-puente-del-cachorrillo-ariete-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Las flechas no le hacen nada: ¡soldados, a por él!",
+          "audio": "el-puente-del-cachorrillo-ariete-02"
+        }
+      ]
+    },
+    {
+      "id": "guardia",
+      "name": "La guardia",
+      "lines": [
+        {
+          "character": "vecina",
+          "text": "¡Su padre le manda a la guardia de la ciudadela, señor Durotan!",
+          "audio": "el-puente-del-cachorrillo-guardia-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Justo a tiempo. ¡Con ellos, a por el ariete!",
+          "audio": "el-puente-del-cachorrillo-guardia-02"
+        }
+      ]
+    },
+    {
+      "id": "ultima-carga",
+      "name": "Otra carga",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Otra carga, más grande que la de antes! ¡Que no pase nadie!",
+          "audio": "el-puente-del-cachorrillo-ultima-carga-01"
+        }
+      ]
+    },
+    {
+      "id": "asedio",
+      "name": "La ciudadela",
+      "lines": [
+        {
+          "character": "vecina",
+          "text": "¡Ya está dentro todo el mundo! ¡Cerrad las puertas!",
+          "audio": "el-puente-del-cachorrillo-asedio-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Suben por los dos lados. Todos a las puertas, y que no caiga el centro urbano.",
+          "audio": "el-puente-del-cachorrillo-asedio-02"
+        }
+      ]
+    },
+    {
+      "id": "ariete-puerta",
+      "name": "Contra la puerta",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Un ariete contra la puerta! ¡Salid a por él antes de que la rompa!",
+          "audio": "el-puente-del-cachorrillo-ariete-puerta-01"
+        }
+      ]
+    },
+    {
+      "id": "un-minuto",
+      "name": "Un minuto",
+      "lines": [
+        {
+          "character": "vecina",
+          "text": "¡Se cansan! Un poco más y se van.",
+          "audio": "el-puente-del-cachorrillo-un-minuto-01"
+        }
+      ]
+    },
+    {
+      "id": "retirada",
+      "name": "Se retiran",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Se retiran! Vuelven a sus puertas malditas.",
+          "audio": "el-puente-del-cachorrillo-retirada-01"
         }
       ]
     },
