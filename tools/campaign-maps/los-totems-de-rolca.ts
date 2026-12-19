@@ -7,11 +7,15 @@
  * Uso: node tools/campaign-maps/los-totems-de-rolca.ts && npm test
  *
  * - Durotan acampa en el claro grande del sur. Los Querberos (jugador 2, sin IA)
- *   tienen los tótems, su guardia (con lobos controlados) y a RolCa.
+ *   tienen los tótems, su guardia (con lobos controlados: 18, 23 y 26, de oeste a
+ *   este) y a RolCa. Cada minuto, el tótem que sigue en pie repone su guardia con
+ *   dos acólitos (hasta su número de salida): hay que juntar tropa e ir con todo.
  * - RolCa hace la ronda de claro en claro (monta guardia un rato en cada uno) y,
  *   si entras en un claro con tótem, corre a defenderlo. Si cae, a los 25 segundos el tótem lo levanta otra vez
  *   en otro claro con tótem: no hay que matarlo, sino quitárselo de en medio.
- * - Cada claro con tótem manda querberos al campamento cada dos minutos y medio.
+ * - Cada claro con tótem manda querberos al campamento cada dos minutos y medio
+ *   (desde el minuto 10, con un blodpum; desde el 20, también con un portaplagas).
+ * - Dura unos 30–40 minutos (se ajustó con un bot y con la IA jugando por Gonzard).
  * - Se gana al romper los tres (cinemática «RolCa vuelve en sí»); se pierde si
  *   cae Durotan.
  */
@@ -51,7 +55,7 @@ for (const claro of CLAROS) {
 }
 
 // La guardia de cada claro (más grande cuanto más al este) y lobos con los ojos
-// rojos: en dos corros alrededor del tótem.
+// rojos: en tres corros alrededor del tótem.
 const SPOTS: Point[] = [
   ...Array.from({ length: 8 }, (_, k): Point => [
     3 * Math.cos((k * Math.PI) / 4),
@@ -60,6 +64,11 @@ const SPOTS: Point[] = [
   ...Array.from({ length: 12 }, (_, k): Point => [
     5 * Math.cos(((k + 0.5) * Math.PI) / 6),
     5 * Math.sin(((k + 0.5) * Math.PI) / 6),
+  ]),
+  // Un tercer corro, solo por el lado norte (al sur están las minas de oro).
+  ...Array.from({ length: 14 }, (_, k): Point => [
+    7 * Math.cos(Math.PI + (k * Math.PI) / 13),
+    7 * Math.sin(Math.PI + (k * Math.PI) / 13),
   ]),
 ];
 const guard = (claro: Claro, troops: readonly (readonly [string, number])[]) => {
@@ -72,24 +81,35 @@ const guard = (claro: Claro, troops: readonly (readonly [string, number])[]) => 
     }
   }
 };
-guard('claro-1', [
-  ['acolito-despertado', 5],
-  ['can', 2],
-  ['colmillar', 3],
-]);
-guard('claro-2', [
-  ['acolito-despertado', 5],
-  ['sangriento', 3],
-  ['can', 2],
-  ['colmillar', 2],
-]);
-guard('claro-3', [
-  ['acolito-despertado', 6],
-  ['sangriento', 2],
-  ['colmillar', 3],
-  ['blodpum', 2],
-  ['can', 1],
-]);
+const GUARDS: Record<Claro, readonly (readonly [string, number])[]> = {
+  'claro-1': [
+    ['acolito-despertado', 8],
+    ['sangriento', 3],
+    ['can', 2],
+    ['colmillar', 3],
+    ['blodpum', 2],
+  ],
+  'claro-2': [
+    ['acolito-despertado', 8],
+    ['sangriento', 4],
+    ['can', 2],
+    ['colmillar', 4],
+    ['blodpum', 3],
+    ['colmillo-alto', 1],
+    ['portaplagas', 1],
+  ],
+  'claro-3': [
+    ['acolito-despertado', 9],
+    ['sangriento', 4],
+    ['colmillar', 3],
+    ['blodpum', 4],
+    ['can', 2],
+    ['portaplagas', 3],
+    ['colmillo-alto', 1],
+  ],
+};
+for (const claro of CLAROS) guard(claro, GUARDS[claro]);
+const guardSize = (claro: Claro) => GUARDS[claro].reduce((n, [, k]) => n + k, 0);
 // RolCa empieza en el claro del norte.
 const ROLCA: Point = [CLEARINGS['claro-2'].at[0] + 0.5, CLEARINGS['claro-2'].at[1] + 4.5];
 s.unit(2, 'rolca', ROLCA[0], ROLCA[1]);
@@ -114,9 +134,9 @@ const DUROTAN: Point = [CX + 0.5, CY - 4.5];
 s.unit(1, 'durotan', DUROTAN[0], DUROTAN[1]);
 s.row(1, 'aldeano', CX - 3.5, CY + 2.5, 5);
 s.row(1, 'aldeano', CX - 3.5, CY + 3.5, 5);
-s.row(1, 'soldado', CX - 3.5, CY - 7.5, 6);
+s.row(1, 'soldado', CX - 3.5, CY - 7.5, 4);
 s.row(1, 'lancero', CX - 3.5, CY - 6.5, 2);
-s.row(1, 'arquero', CX - 1.5, CY - 6.5, 4);
+s.row(1, 'arquero', CX - 1.5, CY - 6.5, 2);
 
 // --- Recursos -------------------------------------------------------------
 
@@ -198,6 +218,7 @@ const dialogs = [
       'Son los tótems del culto. Hay uno en cada claro del norte: si los rompéis, quizá vuelva en sí.',
     ],
     ['durotan', 'Las flechas no les hacen nada. Habrá que llegar hasta ellos.'],
+    ['lobo', 'Y cada tótem llama a su guardia. Si vais a medias, la repone antes de que volváis.'],
   ),
   dialog('rolca', '¡Fuera de mi cocina!', [
     'rolca',
@@ -231,7 +252,19 @@ const dialogs = [
     ['rolca', 'Huele a… ¿pizza? ¡No! ¡Proteged el último tótem!'],
     ['lobo', '¡Ya casi lo tenemos!'],
   ),
+  dialog(
+    'llama',
+    'El tótem llama a su guardia',
+    ['lobo', '¿Lo habéis visto? El tótem ha llamado a más guardia.'],
+    ['durotan', 'Entonces, nada de ir de a poco: juntamos tropa y vamos con todo.'],
+  ),
   dialog('tarde', 'Blodpums', ['lobo', 'El culto se impacienta: ahora vienen también blodpums.']),
+  dialog(
+    'muy-tarde',
+    'Portaplagas',
+    ['lobo', '¡Portaplagas por los caminos! El culto ya no se guarda nada.'],
+    ['durotan', 'Cuanto más tardemos, peor. A por esos tótems.'],
+  ),
 ];
 
 const line = (at: number, duration: number, character: string, text: string) => ({
@@ -325,9 +358,13 @@ const set = (name: string, value: number, op = 'set') => ({
 const GUARD = 20;
 const GUARD_STEP = 5;
 const RISE = 25;
-/** Cada cuánto manda querberos cada claro con tótem, y desde cuándo con blodpums. */
+/** Cada cuánto manda querberos cada claro con tótem, y desde cuándo con blodpums y con portaplagas. */
 const RAID = 150;
 const LATE = 10 * 60;
+const LATER = 20 * 60;
+/** Cada cuánto llama cada tótem a su guardia (si le faltan) y a cuántos acólitos. */
+const CALL = 60;
+const CALLED = 2;
 
 const triggers = [
   say('objetivos', 2),
@@ -420,8 +457,41 @@ const triggers = [
     event: { type: 'variable', name: 'levantado', op: '=', value: 1 },
     actions: [{ type: 'dialog', dialog: 'levanta' }],
   },
+  // Cada tótem llama a su guardia mientras está en pie: si le faltan, bajan acólitos
+  // (hasta su número de salida), así que atacar a medias no sirve.
+  ...CLAROS.map((claro) => ({
+    id: `llama-${claro}`,
+    name: `El tótem llama a su guardia (${NAMES[claro].toLowerCase()})`,
+    once: false,
+    event: at(CALL, true),
+    conditions: [
+      totemStands(claro),
+      { type: 'count', player: 2, kind: null, region: claro, op: '<', value: guardSize(claro) },
+    ],
+    actions: [
+      { type: 'spawn', player: 2, kind: 'acolito-despertado', count: CALLED, region: claro },
+      set('llamadas', 1, 'add'),
+    ],
+  })),
+  {
+    id: 'llama',
+    name: 'El tótem llama a su guardia (aviso)',
+    // (Pueden llamar varios a la vez: con `>=`, el aviso sale igual.)
+    event: { type: 'variable', name: 'llamadas', op: '>=', value: 1 },
+    actions: [{ type: 'dialog', dialog: 'llama' }],
+  },
   // Cada claro con tótem manda querberos al campamento.
   ...CLAROS.flatMap((claro) => [
+    {
+      id: `portaplagas-${claro}`,
+      name: `Portaplagas desde ${NAMES[claro].toLowerCase()}`,
+      once: false,
+      event: at(RAID, true),
+      conditions: [totemStands(claro), variable('muy-tarde', '=', 1)],
+      actions: [
+        { type: 'spawn', player: 2, kind: 'portaplagas', count: 1, region: `sale-${claro}` },
+      ],
+    },
     {
       id: `blodpum-${claro}`,
       name: `Blodpum desde ${NAMES[claro].toLowerCase()}`,
@@ -459,6 +529,15 @@ const triggers = [
       { type: 'count', player: 2, kind: 'totem-del-culto', region: null, op: '>=', value: 1 },
     ],
     actions: [set('tarde', 1), { type: 'dialog', dialog: 'tarde' }],
+  },
+  {
+    id: 'muy-tarde',
+    name: 'Portaplagas desde ahora',
+    event: at(LATER),
+    conditions: [
+      { type: 'count', player: 2, kind: 'totem-del-culto', region: null, op: '>=', value: 1 },
+    ],
+    actions: [set('muy-tarde', 1), { type: 'dialog', dialog: 'muy-tarde' }],
   },
   // Cada tótem que cae, RolCa se despierta un poco más.
   ...CLAROS.map((claro) => ({
@@ -524,7 +603,17 @@ writeMap(
     regions,
     objectives,
     defeat: [{ type: 'lose', kind: 'durotan' }],
-    variables: { ronda: 2, guardia: 0, espera: 0, levantado: 0, rotos: 0, tarde: 0, visto: 0 },
+    variables: {
+      ronda: 2,
+      guardia: 0,
+      espera: 0,
+      levantado: 0,
+      rotos: 0,
+      tarde: 0,
+      'muy-tarde': 0,
+      llamadas: 0,
+      visto: 0,
+    },
     triggers,
     characters,
     dialogs,

@@ -273,3 +273,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Oficio de los Sergones: tecnologías y avances de edad un 25 % más baratos y rápidos (antes, a mitad): con 40 tecnologías ganaban casi todas las partidas.
 - Las simulaciones de equilibrio duran como mucho 60 minutos de juego (antes 45), y el informe se ha vuelto a generar.
 - La torre de vigilancia, un poco más débil al mejorarla: Saeteras da la flecha de más solo a la fortaleza. Una torre con todas sus mejoras ya no gana a 8 soldados ni a 6 jinetes; la torre sin mejorar no cambia.
+- La misión «Los tótems de RolCa» (M12) es más larga, de unos 30–40 minutos: la guardia de cada claro es más grande (18, 23 y 26, con portaplagas en el norte y el este) y el tótem la repone cada minuto con dos acólitos mientras sigue en pie (con un aviso); desde el minuto 20, las incursiones traen también un portaplagas, y Gonzard empieza con 4 soldados y 2 arqueros (antes 6 y 4).
