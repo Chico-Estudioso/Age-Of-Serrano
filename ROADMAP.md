@@ -252,7 +252,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [ ] Misiones más largas: M06 El gran lanzallamas (20–30 min)
 - [ ] Misiones más largas: M07 Los miradores del volcán (20–30 min)
 - [ ] Misiones más largas: M09 Las minas de Surtur (45–60 min)
-- [ ] Misiones más largas: M10 Emboscada en el Yacimiento (20–25 min)
+- [x] Misiones más largas: M10 Emboscada en el Yacimiento (20–25 min): aguantar 20 minutos en vez de 15, con diez oleadas de las 2:00 a las 18:00 y arietes en las dos últimas
 - [ ] Misiones más largas: M11 La linde del Khan (30–40 min)
 - [ ] Misiones más largas: M12 Los tótems de RolCa (30–40 min)
 - [ ] Misiones más largas: M13 Los claros de la manada (20–30 min)
@@ -333,7 +333,8 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] «El gran lanzallamas» en el iPad: el bosque de casi 900 árboles se mueve fluido, la cinemática del fuego se ve arder de lado a lado y la misión se gana en 15 a 20 minutos
 - [ ] «Los miradores del volcán» en el iPad: las laderas y los miradores se distinguen bien, se manda a tres grupos a la vez sin perderse y los avisos del reloj se leen
 - [ ] Explosiones en el iPad: varias seguidas en una cinemática (los barcos del M10) se ven bien y no tiran la fluidez
-- [ ] «Emboscada en el Yacimiento» en el iPad: con la última oleada (27 querberos por los tres pasos) y tu ejército la partida va fluida, y la cresta de roca y los pasos se distinguen bien en la pantalla del iPad
+- [ ] «Emboscada en el Yacimiento» en el iPad: con la última oleada (30 querberos y 3 arietes por los tres pasos) y tu ejército la partida va fluida, y la cresta de roca y los pasos se distinguen bien en la pantalla del iPad
+- [ ] «Emboscada en el Yacimiento» más larga en el iPad: dura unos 20–25 minutos la primera vez, y mandar los jinetes a por los arietes con el dedo, en medio de una oleada, no se hace imposible
 - [ ] «La linde del Khan» en el iPad: con el bosque profundo (unos 2900 árboles) la partida va fluida, y al pasarse los Lohloboh a los lobos (cambian de color de golpe) se entiende qué ha pasado
 - [ ] «Los claros de la manada» en el iPad: la cuenta de los 4 minutos se entiende con los avisos (no hay barra de progreso para un objetivo de variable) y defender dos claros a la vez con el dedo no se hace pesado
 - [ ] «Los tótems de RolCa» en el iPad: con el bosque del Khan (unos 4500 árboles en 128 × 128) la partida va fluida al mover la cámara por todo el mapa, y los caminos y los claros se distinguen del bosque
