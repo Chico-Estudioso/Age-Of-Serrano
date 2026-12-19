@@ -930,6 +930,18 @@ describe('campaña de Durotan', () => {
       const vinagre = map.units.filter((u) => u.kind === 'vinagre');
       expect(vinagre).toHaveLength(1);
       expect(inRegion(region('mina-oeste'), vinagre[0]!.x, vinagre[0]!.y)).toBe(true);
+      // Una sola fortaleza, de la guarnición, junto al centro urbano de la mina del este:
+      // sin arietes no se llega a él.
+      const forts = map.buildings.filter((b) => b.kind === 'fortaleza');
+      expect(forts.map((b) => b.owner)).toEqual([3]);
+      expect(inRegion(region('mina-este'), forts[0]!.x, forts[0]!.y)).toBe(true);
+      const eastTown = map.buildings.find(
+        (b) =>
+          b.owner === 2 && b.kind === 'centro-urbano' && inRegion(region('mina-este'), b.x, b.y),
+      )!;
+      expect(Math.hypot(forts[0]!.x - eastTown.x, forts[0]!.y - eastTown.y)).toBeLessThan(
+        CATALOG.buildings.fortaleza!.attack!.range,
+      );
       // Las murallas y las puertas son de la guarnición (sin IA: no se mueve de su sitio).
       expect(
         new Set(
@@ -974,12 +986,14 @@ describe('campaña de Durotan', () => {
       );
       expect(count(world, 3, null, 'puerta-pequena')).toBeLessThanOrEqual(2);
       expect(count(world, 3, null, 'puerta-oeste')).toBeGreaterThanOrEqual(6);
-      // A la del este se llega andando por el arroyo, sin romper nada.
-      expect(zone(east.x + 1.5, east.y + 4.5)).toBe(camp);
+      // A la del este se llega andando por el arroyo, sin romper nada (hasta el lado de
+      // poniente de su centro urbano: al sur tiene la fortaleza).
+      const besideEast = zone(east.x - 0.5, east.y + 1.5);
+      expect(besideEast).toBe(camp);
       expect(count(world, 3, null, 'arroyo')).toBeLessThanOrEqual(1);
       expect(count(world, 3, null, 'puerta-este')).toBeGreaterThanOrEqual(6);
       // Entre las dos minas hay un muro: desde la del este no se pasa a la del oeste.
-      expect(zone(west.x + 1.5, west.y + 4.5)).not.toBe(zone(east.x + 1.5, east.y + 4.5));
+      expect(zone(west.x + 1.5, west.y + 4.5)).not.toBe(besideEast);
     });
 
     it('VINAGRE juega: junta aldeanos y tropa en sus minas', () => {

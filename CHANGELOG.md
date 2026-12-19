@@ -272,3 +272,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Oficio de los Sergones: tecnologías y avances de edad un 25 % más baratos y rápidos (antes, a mitad): con 40 tecnologías ganaban casi todas las partidas.
 - Las simulaciones de equilibrio duran como mucho 60 minutos de juego (antes 45), y el informe se ha vuelto a generar.
 - La torre de vigilancia, un poco más débil al mejorarla: Saeteras da la flecha de más solo a la fortaleza. Una torre con todas sus mejoras ya no gana a 8 soldados ni a 6 jinetes; la torre sin mejorar no cambia.
+- La misión «Las minas de Surtur» (M09) es más larga, de unos 45–55 minutos: junto al centro urbano de la mina del este, la guarnición tiene una fortaleza que pide arietes (taller de asedio, Etapa Serrana), con la madera justa. El minero lo avisa en la cinemática de entrada y en el plan. VINAGRE, con la IA que usa todo, ya juega más tiempo: investiga, comercia y levanta su taller.
