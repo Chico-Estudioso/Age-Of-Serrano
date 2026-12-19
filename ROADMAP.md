@@ -251,7 +251,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Misiones más largas: M03 El Puente del Cachorrillo (15–20 min): 12 minutos en el puente (con un ariete, la guardia de la ciudadela y otra carga), una torre de vigilancia secundaria en la boca del puente y, tras la huida, 3 minutos de asalto a la ciudadela; se pierde también si cae su centro urbano
 - [x] Misiones más largas: M06 El gran lanzallamas (20–30 min): el lanzallamas cuesta 800 de oro y 500 de madera; tras el fuego, el puesto repone a sus defensores (hasta seis) y cada 3 minutos manda una partida contra la base mientras le quede un cuartel; dos arboledas que no arden dan la madera de después
 - [ ] Misiones más largas: M07 Los miradores del volcán (20–30 min)
-- [ ] Misiones más largas: M09 Las minas de Surtur (45–60 min)
+- [x] Misiones más largas: M09 Las minas de Surtur (45–60 min): una fortaleza de la guarnición junto al centro urbano de la mina del este, que pide arietes (Etapa Serrana); la IA que usa todo ya la alargaba (VINAGRE investiga, comercia y levanta su taller)
 - [ ] Misiones más largas: M10 Emboscada en el Yacimiento (20–25 min)
 - [ ] Misiones más largas: M11 La linde del Khan (30–40 min)
 - [ ] Misiones más largas: M12 Los tótems de RolCa (30–40 min)
@@ -337,7 +337,8 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] «La linde del Khan» en el iPad: con el bosque profundo (unos 2900 árboles) la partida va fluida, y al pasarse los Lohloboh a los lobos (cambian de color de golpe) se entiende qué ha pasado
 - [ ] «Los claros de la manada» en el iPad: la cuenta de los 4 minutos se entiende con los avisos (no hay barra de progreso para un objetivo de variable) y defender dos claros a la vez con el dedo no se hace pesado
 - [ ] «Los tótems de RolCa» en el iPad: con el bosque del Khan (unos 4500 árboles en 128 × 128) la partida va fluida al mover la cámara por todo el mapa, y los caminos y los claros se distinguen del bosque
-- [ ] «Las minas de Surtur» en el iPad: la partida va fluida con las murallas de la fortaleza, dos jugadores querberos y un mapa de 160 × 160, y la puerta pequeña y el arroyo se ven en la cinemática de entrada
+- [ ] «Las minas de Surtur» en el iPad: la partida va fluida con las murallas de la fortaleza, dos jugadores querberos y un mapa de 160 × 160, y la puerta pequeña, el arroyo y la fortaleza del este se ven en la cinemática de entrada
+- [ ] «Las minas de Surtur» más larga en el iPad: dura unos 45–60 minutos la primera vez, y los arietes contra la fortaleza del este se mandan bien con el dedo (la fortaleza no se lleva por delante a la escolta sin dar tiempo a reaccionar)
 - [ ] «La mina aislada» en el iPad: las murallas y las puertas se distinguen en la meseta, se elige la puerta con el dedo para atacarla y los subtítulos de la cinemática del final se leen
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida
 - [ ] Puente en Safari: las tablas y la barandilla se ven nítidas sobre el río y, cuando cae, el agua aparece en su sitio sin parpadeos ni huecos en el terreno
