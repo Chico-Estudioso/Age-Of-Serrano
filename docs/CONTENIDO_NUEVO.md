@@ -62,7 +62,7 @@ Tiempos para una persona que juega la misión por primera vez, en normal. Las no
 |---|---|---|
 | M03 El Puente del Cachorrillo | 10–12 min | 15–20 min |
 | M06 El gran lanzallamas | 15–20 | 20–30 |
-| M07 Los miradores del volcán | 12–18 | 20–30 |
+| M07 Los miradores del volcán | 12–18 | 20–30 (hecho: unos 20–25) |
 | M09 Las minas de Surtur (final del acto 1) | 25–35 | 45–60 |
 | M10 Emboscada en el Yacimiento | 16–17 | 20–25 |
 | M11 La linde del Khan | 20–30 | 30–40 |
