@@ -7,12 +7,12 @@
     "traits": [
       {
         "name": "Oficio",
-        "help": "Sus tecnologías y sus avances de edad cuestan la mitad y se investigan el doble de rápido.",
+        "help": "Sus tecnologías y sus avances de edad cuestan un 25 % menos y tardan un 25 % menos.",
         "effects": [
           {
             "type": "research",
-            "cost": 0.5,
-            "time": 0.5
+            "cost": 0.75,
+            "time": 0.75
           }
         ]
       },

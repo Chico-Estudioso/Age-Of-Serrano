@@ -658,7 +658,7 @@
       {
         "type": "arrows",
         "add": 1,
-        "buildings": ["fortaleza", "torre"]
+        "buildings": ["fortaleza"]
       }
     ]
   },
