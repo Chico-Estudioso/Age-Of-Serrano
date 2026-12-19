@@ -2639,7 +2639,7 @@ describe('campaña de Durotan', () => {
       expect(campaign.nodes[k - 1]!.map).toBe('las-fauces-del-lobo');
     });
 
-    it('su cinemática: la paz, los hijos de Durotan y el Carterista con la noticia de los Sevix', () => {
+    it('su cinemática: la paz en los bosques del Khan, los hijos de Durotan y el Carterista con la noticia de los Sevix', () => {
       expect(map.cinematics).toHaveLength(1);
       const [scene] = map.cinematics;
       expect(scene!.actors.map((a) => a.kind)).toEqual([
@@ -2654,6 +2654,11 @@ describe('campaña de Durotan', () => {
       for (const word of ['Gominolo', 'Trofollo', 'Yacimiento del 4', 'Sevix']) {
         expect(said).toContain(word);
       }
+      // Lo que se libera al acabar el acto de los lobos son los bosques del Khan; Gonzard
+      // sigue en manos de los Querberos hasta el último acto.
+      expect(said).toContain('liberó los bosques del Khan');
+      expect(said).toContain('Gonzard seguía siendo de los Querberos');
+      expect(said).not.toContain('península');
       // Ninguna línea se pisa con la siguiente.
       for (let k = 1; k < lines.length; k++) {
         const prev = lines[k - 1]!;

@@ -138,11 +138,13 @@ Esquema alternativo (marcar "Un dedo mueve la cámara" en Menú → Controles):
   - franjas negras arriba y abajo que respetan las zonas seguras;
   - no se ve la interfaz;
   - se ve el subtítulo.
-- [ ] Un toque salta la cinemática. La cámara vuelve a donde estaba y la partida sigue.
+- [ ] Un toque suelto no salta la cinemática: solo enseña arriba la leyenda ("Toca para pasar el texto · Mantén pulsado para saltar la cinemática").
+- [ ] Con la leyenda a la vista, un toque pasa el texto (se va la línea, o sale la siguiente).
+- [ ] Mantener el dedo un segundo la salta entera: arriba se llena una barra, no sale el menú de copiar ni la lupa de Safari. La cámara vuelve a donde estaba y la partida sigue.
 - [ ] Los diálogos salen con su retrato y su texto, y se pasan tocando la caja. Si la línea tiene voz grabada, suena (con el volumen general y el de los efectos).
 - [ ] Al empezar la misión, el diálogo del narrador (arriba a la izquierda) y el aviso "Explora el valle" no se tapan: en horizontal, uno al lado del otro; en vertical, el aviso debajo del diálogo. Lo mismo al colocar un edificio con un diálogo en pantalla: las instrucciones van al lado (o debajo).
 - [ ] Al ganar sale su cinemática y después "¡Victoria!".
-- [ ] Campaña → Campaña de ejemplo: solo se puede jugar "La llegada". Ganarla (llevar a alguien al claro) da su cinemática; saltarla con un toque deja ver "¡Victoria!" (ese toque **no** pulsa "Siguiente misión"). "Siguiente misión" lleva a "Toca para empezar la misión 2".
+- [ ] Campaña → Campaña de ejemplo: solo se puede jugar "La llegada". Ganarla (llevar a alguien al claro) da su cinemática; saltarla manteniendo pulsado deja ver "¡Victoria!" (al soltar el dedo **no** se pulsa "Siguiente misión"). "Siguiente misión" lleva a "Toca para empezar la misión 2".
 - [ ] Cerrar el juego del todo y abrirlo: en Campaña, "La llegada" sigue ganada y "El cuartel" abierta.
 
 ## 7b. Aldea

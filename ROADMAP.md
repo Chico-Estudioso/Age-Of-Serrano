@@ -199,6 +199,7 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Pieza del M07: objetivo **Que una variable llegue a un valor** (un reloj o un contador de los triggers), en el editor y en el formato de mapa, con la receta «Controlar zonas» en la guía de campaña
 - [x] Voces de la campaña mientras crece: cada línea de los mapas de Durotan trae su nombre de voz fijo, y en el panel **Poner al día mi copia** trae lo nuevo del juego a tu copia sin repetir mapas ni perder las voces grabadas
 - [x] Las cinemáticas esperan a la voz: si una voz grabada dura más que su línea, en la partida no se corta; la cinemática va más despacio en esa línea (cámara, actores y música a la vez) hasta que acaba la voz
+- [x] Un toque sin querer no salta la cinemática: el primer toque enseña la leyenda, con ella a la vista cada toque pasa el texto (o Espacio, Intro o Esc) y mantener pulsado un segundo la salta entera, con una barra que se llena
 - [x] La música baja mucho mientras suena una voz: en los diálogos de las misiones y en las cinemáticas, toda la música (la del juego, la pista de la misión y la de la cinemática) se queda al 15 % mientras habla alguien y vuelve poco a poco cuando acaba; también en la vista previa de la línea de tiempo del editor
 - [x] Durotan, calvo: su modelo ya no lleva pelo (solo la barba), en todas sus animaciones y direcciones
 - [x] «Poner al día mi copia» sabe cuándo ya está al día: la copia recuerda la versión de la campaña del juego de la que salió, y abajo sale **✓ Al día** hasta que el juego la cambia
@@ -231,7 +232,7 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Acto 2, M19 misión 19 «La colonia»: construir y conquistar en el Yacimiento, ya en la Etapa Serrana; el campamento en la esquina del suroeste y la colonia sevix (con IA y sus cimientos que se levantan solos) detrás de su muralla en la del noreste, con dos puertas muy guardadas; hay que destruir todos sus centros urbanos, y al caer el primero salen del otro a recuperarlo; TheHitano la manda (derrotarlo, secundario); al ganar, los que quedan huyen hacia el observatorio
 - [x] Pieza del M20: el **observatorio**, un edificio low poly (una torre redonda de piedra con cúpula de cobre, telescopio y un mástil con la bandera del equipo) que no se construye ni se puede atacar; al cambiar de dueño, cambia el color de la bandera
 - [x] Acto 2, M20 misión 20 «El observatorio»: subida a la cima del monte del norte del Yacimiento, de terraza en terraza por una rampa en cada risco, con guardia sevix en cada terraza y Sevix que bajan de la cima cada minuto y medio hasta que llegan a la cuarta; se gana con Gominolo y Trofollo arriba, junto al observatorio, que toman (cambia su bandera); al final, la señal, Durotan parte con un ejército y «Próximamente: Acto 3»
-- [ ] Acto 3 (falta su guion: el del autor acaba en la misión 20)
+- [ ] Acto 3, el último del juego base: reconquistar Gonzard, en manos de los Querberos y los Sevix (falta su guion: el del autor acaba en la misión 20)
 
 ## Fase 13: Profundidad de contenido y misiones más largas (antes de la 1.0)
 Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnologías) y las misiones importantes más largas, de 15 a 60 minutos según su importancia, con más dificultad si hace falta. El diseño está en `docs/CONTENIDO_NUEVO.md`. Una PR por casilla.
@@ -310,7 +311,8 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Voces del equipo en el iPad: un colaborador graba una línea con el micrófono del iPad (Safari pide permiso), la escucha y la envía; el autor la oye en el ordenador y suena en la misión
 - [ ] Campaña del equipo en el iPad: quien puede verla pulsa **Jugar** en **Equipo → La campaña**, la misión empieza con sus voces y **Volver al equipo** vuelve al panel
 - [ ] Niveles del equipo en el iPad: a un colaborador con permiso de niveles, en **Equipo → Tus niveles**, el iPad le dice que el editor es de escritorio y le enseña sus misiones y lo que pide el autor
-- [ ] Saltar una cinemática con un toque no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión")
+- [ ] Saltar una cinemática manteniendo pulsado no pulsa el botón que sale debajo al acabar (en la campaña, la victoria espera a que se toque "Siguiente misión"), tampoco al pasar con un toque el último texto
+- [ ] Cinemáticas con el dedo en el iPad: un toque suelto solo enseña la leyenda, con ella a la vista cada toque pasa el texto, y mantener pulsado un segundo la salta entera sin que salga el menú de copiar ni la lupa de Safari
 - [ ] Centro urbano con el dedo: el fantasma se pega al asentamiento abandonado al acercarlo, y las ruinas se distinguen bien al zoom inicial
 - [ ] Menús de escaramuza y de pausa en el iPad, en horizontal y en vertical: se leen bien, caben sin desplazar (o se desplazan con el dedo en vertical), Empezar y Cancelar siempre a la vista, y tocar en cualquier parte de la tarjeta de una raza la elige
 - [ ] Guía y fichas en el iPad: el panel de selección se lee con la línea de qué es y qué hace sin taparse, y la guía del menú se toca y se desplaza con el dedo en horizontal y en vertical

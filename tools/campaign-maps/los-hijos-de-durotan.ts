@@ -1,14 +1,15 @@
 /**
  * Escena «Los hijos de Durotan» (acto 2, entre la misión 15 y la 16): el salto
  * de años. No se juega: se ve su cinemática en un mapa pequeño decorado, la
- * aldea de Durotan en paz.
+ * aldea de Durotan, en un claro de los bosques del Khan, en paz.
  *
  * Uso: node tools/campaign-maps/los-hijos-de-durotan.ts && npm test
  *
- * Pasan los años, Durotan tiene dos hijos, Gominolo y Trofollo, y el
- * Carterista aparece por primera vez en mucho tiempo: los Querberos siguen en
- * el Yacimiento del 4 y los ayuda una raza desconocida, los Sevix. Los hijos
- * encabezan la avanzadilla (hacia la misión 16).
+ * Los bosques del Khan ya son libres, pero Gonzard no: sigue en manos de los
+ * Querberos hasta el último acto. Pasan los años, Durotan tiene dos hijos,
+ * Gominolo y Trofollo, y el Carterista aparece por primera vez en mucho tiempo:
+ * los Querberos siguen en el Yacimiento del 4 y los ayuda una raza desconocida,
+ * los Sevix. Los hijos encabezan la avanzadilla (hacia la misión 16).
  */
 import { type Point, seeded, Sketch, writeMap } from './sketch.ts';
 
@@ -96,16 +97,16 @@ const cinematics = [
       { type: 'fade', at: 0, duration: 2, to: 0 },
       { type: 'camera', at: 0, duration: 0, x: 23, y: 15, zoom: 1 },
       line(
-        0.8,
+        0.6,
         4.8,
         'narrador',
-        'Con los lobos de Titoh a su lado, Durotan echó a los Querberos de la península de Gonzard.',
+        'Con los lobos de Titoh, Durotan liberó los bosques del Khan de LaYahYah y los Querberos.',
       ),
       line(
-        5.8,
-        4.2,
+        5.6,
+        4.6,
         'narrador',
-        'LaYahYah desapareció. Y, por primera vez en mucho tiempo, hubo paz.',
+        'LaYahYah desapareció y en el bosque hubo paz. Pero Gonzard seguía siendo de los Querberos.',
       ),
       { type: 'camera', at: 9.6, duration: 3, x: YX, y: YY, zoom: 2 },
       { type: 'show', at: 10.2, actor: 'durotan' },

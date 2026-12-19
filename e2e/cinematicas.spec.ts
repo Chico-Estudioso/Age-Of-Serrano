@@ -1,6 +1,6 @@
 import { deflateSync } from 'node:zlib';
 import { expect, test } from '@playwright/test';
-import { pickObject } from './helpers';
+import { pickObject, skipCinematic } from './helpers';
 
 /** Un WAV mono con un pitido (de medio segundo, si no se dice otra cosa). */
 function beepWav(seconds = 0.5): Buffer {
@@ -63,7 +63,7 @@ function solidPng(width = 64, height = 36): Buffer {
 }
 
 test.describe('cinemáticas', () => {
-  test('una cinemática al empezar: para la partida, se ve con su subtítulo y un toque la salta', async ({
+  test('una cinemática al empezar: para la partida, se ve con su subtítulo; un toque pasa el texto y mantener pulsado la salta', async ({
     page,
   }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'se prepara en el editor, de escritorio');
@@ -92,8 +92,9 @@ test.describe('cinemáticas', () => {
         events: [
           { type: 'camera', at: 0, x: 24, y: 24 },
           { type: 'show', at: 0, actor: 'heroe' },
-          { type: 'move', at: 0, duration: 20, actor: 'heroe', x: 28.5, y: 28.5 },
-          { type: 'line', at: 0, duration: 20, character: 'narrador', text: 'Llega el héroe.' },
+          { type: 'move', at: 0, duration: 30, actor: 'heroe', x: 28.5, y: 28.5 },
+          { type: 'line', at: 0, duration: 10, character: 'narrador', text: 'Llega el héroe.' },
+          { type: 'line', at: 10, duration: 10, character: 'narrador', text: 'Y se queda.' },
         ],
       },
     ];
@@ -127,8 +128,17 @@ test.describe('cinemáticas', () => {
     // La interfaz de la partida no se ve mientras tanto.
     await expect(page.locator('.hud')).toBeHidden();
 
+    // El primer toque no la salta: solo enseña la leyenda.
     await cinematic.click();
-    await expect(cinematic).toBeHidden();
+    await expect(cinematic).toContainText('Toca para pasar el texto');
+    await expect(cinematic).toContainText('Mantén pulsado para saltar la cinemática');
+    await expect(cinematic).toContainText('Llega el héroe.');
+    // Con la leyenda a la vista, un toque pasa el texto (la segunda línea empieza en el segundo 10).
+    await cinematic.click();
+    await expect(cinematic).toContainText('Y se queda.', { timeout: 3000 });
+    await expect(game).toHaveAttribute('data-cinematic', 'llegada');
+    // Manteniendo pulsado, se salta entera.
+    await skipCinematic(page);
     await expect(game).toHaveAttribute('data-cinematic', '');
     await expect(game).toHaveAttribute('data-cinematics', '1');
     await expect(page.locator('.hud')).toBeVisible();
@@ -249,7 +259,7 @@ test.describe('cinemáticas', () => {
     const game = page.locator('#game');
     await expect(game).toHaveAttribute('data-cinematic', 'cinematica-1');
     await expect(game).toHaveAttribute('data-offstage', '3');
-    await page.getByRole('dialog', { name: 'Cinemática' }).click();
+    await skipCinematic(page);
     await expect(game).toHaveAttribute('data-cinematic', '');
     await expect(game).toHaveAttribute('data-offstage', '0');
   });
