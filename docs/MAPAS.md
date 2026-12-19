@@ -77,7 +77,12 @@ Los tamaños van en casillas (ancho × alto).
 - El otro lado, el norte: sitio para las puertas malditas.
 - **Hecho**, con su misión «El Puente del Cachorrillo», en la campaña Durotan (`src/data/campaigns/durotan/el-puente-del-cachorrillo.json`), después del prólogo. Lo saca `node tools/campaign-maps/el-puente-del-cachorrillo.ts`.
 - El barranco es de roca con el río en el fondo, y el puente (4 casillas de ancho) es lo único que lo cruza. Al norte, el campamento querbero; al sur, tres aldeas (oeste, este y junto al puente) que se van vaciando hacia la ciudadela amurallada, con su centro urbano y tres puertas.
-- Aguantar 8 minutos: una oleada cada 45 s, blodpums cada minuto desde las 4:00 y una gran carga a las 6:30, y cada 2 minutos llegan 2 soldados y un arquero de la ciudadela. A los 7:50, cinemática de las puertas malditas; al acabar, el puente cae (quien esté encima, cae con él), sale el objetivo de la huida y los Querberos suben por el barranco por los dos lados, cada 15 s, hacia el camino de la ciudadela. Se pierde si cae Durotan.
+- Tres partes, unos 16–17 minutos con las cinemáticas:
+  1. **El puente** (12 minutos): una oleada cada 45 s, blodpums cada minuto desde las 3:20, una gran carga a las 6:30, un ariete con escolta a las 8:00 (y a los 10 s llega la guardia de la ciudadela: 3 soldados, 2 lanceros y 2 arqueros) y otra carga a las 10:30; cada 2 minutos llegan 2 soldados y un arquero de la ciudadela. Secundario: dos canteros pueden levantar una torre de vigilancia en la boca del puente (se empieza en la Nueva Era, con 300 de comida, 300 de madera y 200 de oro). Los aldeanos que llegan a la ciudadela pueden recoger oro y bayas para que el cuartel entrene más.
+  2. **La huida**: a las 11:50, cinemática de las puertas malditas; al acabar, el puente cae (quien esté encima, cae con él), salen los objetivos de la huida y de la ciudadela, y los Querberos suben por el barranco por los dos lados, cada 15 s, hacia el camino de la ciudadela.
+  3. **La ciudadela** (3 minutos): con Durotan dentro, el asalto llega cada 30 s por el oeste y por el este, y al minuto un ariete con escolta contra las puertas. El reloj solo corre con Durotan dentro. A los 3 minutos se retiran y se gana.
+- Se pierde si cae Durotan o el centro urbano de la ciudadela.
+- Con un bot sencillo se gana hacia los 15 minutos de partida, con la torre y sin ella, pero justo: en el último minuto el asalto rompe las murallas.
 - La dificultad se ajustó simulando la partida: si Durotan va delante de todo, los blodpums lo tumban; con las tropas en la boca del puente y él detrás, se llega al giro con una docena de unidades.
 
 **M04 Costa de Surtur** (misión 2, fundar un campamento). 96 × 96. Costa volcánica: roca, ceniza y agua hirviendo.
