@@ -13,13 +13,13 @@ import { balanceReport, type MatchGroup } from './report';
  * `npm run balance` (no van con `npm test`: tardan unos minutos) y escriben el
  * informe en docs/balance/informe.md. `BALANCE_GAMES` cambia cuántas partidas
  * de cada grupo (por defecto 6) y `BALANCE_MINUTES` cuánto dura cada una como
- * mucho (por defecto 45). Las partidas entre razas son `BALANCE_RACE_GAMES` por
+ * mucho (por defecto 60). Las partidas entre razas son `BALANCE_RACE_GAMES` por
  * pareja (por defecto 6, la mitad con cada raza en cada lado). Con `BALANCE_ONLY`,
  * solo los grupos cuyo título lo contenga (por ejemplo, `BALANCE_ONLY=Razas`).
  */
 const rules = rulesFrom(CATALOG);
 const GAMES = Number(process.env.BALANCE_GAMES ?? 6);
-const MINUTES = Number(process.env.BALANCE_MINUTES ?? 45);
+const MINUTES = Number(process.env.BALANCE_MINUTES ?? 60);
 const OUT = process.env.BALANCE_OUT ?? 'docs/balance/informe.md';
 const RACE_GAMES = Number(process.env.BALANCE_RACE_GAMES ?? 6);
 const ONLY = process.env.BALANCE_ONLY ?? '';

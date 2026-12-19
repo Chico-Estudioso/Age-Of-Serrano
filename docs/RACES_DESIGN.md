@@ -35,7 +35,7 @@ Una tercera, con la cuarta edad, queda abierta.
 
 **Hecho** (`src/data/races.json`, `traits`): las ocho. Los números de las tablas se cambiaron con las simulaciones IA contra IA (`docs/BALANCE.md`, "Las cuatro razas"); estos son los de ahora:
 
-- **Oficio:** las tecnologías y los avances de edad, a mitad de precio y de tiempo.
+- **Oficio:** las tecnologías y los avances de edad, un 25 % más baratos y rápidos (a mitad de precio y de tiempo hasta diciembre de 2026, cuando había 8 tecnologías y no 40).
 - **Constructores:** los edificios, un 50 % más de vida, y las murallas y sus puertas a mitad de precio.
 - **Manada:** un 6 % más por cada otra unidad suya a 3 casillas o menos, hasta un 30 %.
 - **Regeneración:** 1 de vida por segundo, tras 5 s sin golpes.

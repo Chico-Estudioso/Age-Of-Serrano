@@ -105,26 +105,27 @@ describe('modelo del HUD', () => {
     expect(model.commands.map((c) => c?.id ?? '·').join(',')).toBe(
       '·,·,·,·,investigar:equipo-bronce,investigar:municion-bronce,investigar:peto-cuero,investigar:barda-cuero,·,·,·,·',
     );
-    // A mitad de coste y de tiempo, por el Oficio de los Sergones.
+    // Un 25 % más barata y rápida, por el Oficio de los Sergones.
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       name: 'Equipo de bronce',
-      help: 'investigar (25 oro y 50 comida, 20 s): ataque +10 %, armadura +5 % y equipo de bronce (soldado, lancero y jinete)',
+      help: 'investigar (38 oro y 75 comida, 30 s): ataque +10 %, armadura +5 % y equipo de bronce (soldado, lancero y jinete)',
     });
     expect(model.commands[5]).toMatchObject({
       key: 'S',
       name: 'Munición de bronce',
-      help: 'investigar (25 oro y 50 comida, 20 s): ataque de pistolero +10 %',
+      help: 'investigar (38 oro y 75 comida, 30 s): ataque de pistolero +10 %',
     });
     expect(model.commands[6]).toMatchObject({
       key: 'D',
       name: 'Peto de cuero',
-      help: 'investigar (50 comida, 20 s): armadura de pistolero +5 %',
+      help: 'investigar (75 comida, 30 s): armadura de pistolero +5 %',
     });
     // La barda de la caballería, desde la Etapa Serrana.
     expect(model.commands[7]).toMatchObject({ key: 'F', name: 'Barda de cuero', enabled: false });
-    // Investigado el de bronce, en su hueco sale el de plata.
+    // Investigado el de bronce, en su hueco sale el de plata (con oro para pagarlos).
     w.players[0]!.techs.push('equipo-bronce', 'etapa-serrana');
+    w.players[0]!.resources.oro = 200;
     const after = hudModel(w, CATALOG, rules, 1, [smithy], onlyStop).commands;
     expect(after[4]).toMatchObject({ id: 'investigar:equipo-plata', enabled: true });
     expect(after[7]).toMatchObject({ id: 'investigar:barda-cuero', enabled: true });
@@ -144,9 +145,8 @@ describe('modelo del HUD', () => {
     expect(stat('Flechas')).toBe('4 por andanada');
     const commands = hudModel(w, CATALOG, rules, 1, [fort], onlyStop).commands;
     expect(commands[4]).toMatchObject({ key: 'A', name: 'Saeteras' });
-    expect(commands[4]?.help).toContain(
-      '+1 flecha por andanada de fortaleza y torre de vigilancia',
-    );
+    expect(commands[4]?.help).toContain('+1 flecha por andanada de fortaleza');
+    expect(commands[4]?.help).not.toContain('torre');
     expect(commands[5]).toMatchObject({ key: 'S', name: 'Muros de sillería' });
     expect(commands[5]?.help).toContain('vida de fortaleza +40 %');
     expect(commands.slice(6, 10).map((c) => c?.name)).toEqual([
@@ -455,15 +455,15 @@ describe('modelo del HUD', () => {
     );
     expect(early.commands[4]).toMatchObject({
       enabled: false,
-      help: 'investigar (25 madera y 50 comida, 12,5 s): recoger madera +15 %; disponible desde la edad Nueva Era',
+      help: 'investigar (38 madera y 75 comida, 18,8 s): recoger madera +15 %; disponible desde la edad Nueva Era',
     });
     w.players[0]!.techs.push('nueva-era');
     const model = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       name: 'Hacha de doble filo',
-      help: 'investigar (25 madera y 50 comida, 12,5 s): recoger madera +15 %',
-      detail: '25 madera y 50 comida',
+      help: 'investigar (38 madera y 75 comida, 18,8 s): recoger madera +15 %',
+      detail: '38 madera y 75 comida',
       enabled: true,
     });
     // La Sierra de arco pide el Hacha: va en su mismo hueco, detrás (una línea por hueco).
@@ -473,7 +473,7 @@ describe('modelo del HUD', () => {
       key: 'A',
       id: 'investigar:sierra-arco',
       enabled: false,
-      help: 'investigar (50 madera y 75 comida, 17,5 s): recoger madera +15 %; disponible desde la edad Etapa Serrana',
+      help: 'investigar (75 madera y 113 comida, 26,3 s): recoger madera +15 %; disponible desde la edad Etapa Serrana',
     });
     // Con la edad, ya se puede; las demás líneas no se mueven, y acabada la línea, su hueco queda vacío.
     w.players[0]!.techs.push('etapa-serrana');
@@ -498,11 +498,11 @@ describe('modelo del HUD', () => {
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       id: 'investigar:carretilla',
-      help: 'investigar (25 madera y 88 comida, 22,5 s): velocidad +10 % y carga +3 (aldeano)',
+      help: 'investigar (38 madera y 131 comida, 33,8 s): velocidad +10 % y carga +3 (aldeano)',
     });
     const center = w.buildings[0]!;
     center.queue = ['carretilla', 'aldeano'];
-    center.progress = 9;
+    center.progress = 13.5;
     const view = hudModel(w, CATALOG, rules, 1, [5], onlyStop).selection;
     expect(view.type === 'single' ? view.queue : undefined).toEqual([
       {
@@ -560,14 +560,14 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (200 comida, 30 s): llegan Pistolero, Jinete, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce, Peto de cuero y Escuela de oficios',
+      help: 'avanzar de edad (300 comida, 45 s): llegan Pistolero, Jinete, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce, Peto de cuero y Escuela de oficios',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
     w.buildings[0]!.queue = ['nueva-era'];
     expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[3]?.enabled).toBe(false);
-    // La cola va según los 30 s del avance (antes se llenaba en un segundo).
-    w.buildings[0]!.progress = 15;
+    // La cola va según los 45 s del avance (antes se llenaba en un segundo).
+    w.buildings[0]!.progress = 22.5;
     const advancing = hudModel(w, CATALOG, rules, 1, [5], onlyStop).selection;
     expect(advancing.type === 'single' && advancing.queue?.[0]?.progress).toBe(0.5);
     w.buildings[0]!.progress = 0;
@@ -579,7 +579,7 @@ describe('modelo del HUD', () => {
     expect(later.age).toBe('Nueva Era');
     expect(later.commands[3]).toMatchObject({
       id: 'investigar:etapa-serrana',
-      help: 'avanzar de edad (100 oro y 400 comida, 45 s): llegan Ariete, Catapulta, Taller de asedio, Sierra de arco, Minería de vetas, Rotación de cultivos, Carro de mano, Mampostería, Murallas de piedra, Torres reforzadas, Equipo de plata, Munición de plata, Peto de malla, Barda de cuero y Cantería serrana',
+      help: 'avanzar de edad (150 oro y 600 comida, 67,5 s): llegan Ariete, Catapulta, Taller de asedio, Sierra de arco, Minería de vetas, Rotación de cultivos, Carro de mano, Mampostería, Murallas de piedra, Torres reforzadas, Equipo de plata, Munición de plata, Peto de malla, Barda de cuero y Cantería serrana',
       enabled: false,
     });
     w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');

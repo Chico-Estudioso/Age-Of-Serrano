@@ -6,12 +6,25 @@
  *
  * Uso: node tools/campaign-maps/el-puente-del-cachorrillo.ts && npm test
  *
- * Hay que aguantar 8 minutos: una oleada cada 45 s, blodpums cada minuto desde
- * las 4:00 y una gran carga a las 6:30; cada 2 minutos llegan refuerzos de la
- * ciudadela. A los 7:50 llega el giro: LaYahYah y Silvidos del
- * Campanario levantan las puertas malditas (cinemática) y, en cuanto acaba, el
- * puente se cae. El objetivo nuevo (llevar a Durotan a la ciudadela) sale antes
- * de que se cumplan los 8 minutos: así no se gana sin la huida.
+ * Tres partes, de unos 17 minutos en total:
+ * 1. El puente (12 minutos): una oleada cada 45 s, blodpums cada minuto desde
+ *    las 3:20, una gran carga a las 6:30, un ariete con escolta a las 8:00 (y
+ *    tras él, la guardia de la ciudadela) y otra carga a las 10:30; cada 2
+ *    minutos llegan refuerzos de la ciudadela. Dos canteros pueden levantar una
+ *    torre en la boca del puente (secundario), y los aldeanos que llegan a la
+ *    ciudadela, recoger para entrenar más.
+ * 2. La huida: a las 11:50 llega el giro, LaYahYah y Silvidos del Campanario
+ *    levantan las puertas malditas (cinemática) y, en cuanto acaba, el puente
+ *    se cae. Los objetivos nuevos salen antes de que se cumplan los 12 minutos:
+ *    así no se gana sin la huida.
+ * 3. La ciudadela: con Durotan dentro, aguantar 3 minutos el asalto por los
+ *    dos lados (cada 30 s, y al minuto un ariete contra las puertas) hasta que
+ *    se retiran. Se pierde si cae Durotan o el centro urbano de la ciudadela.
+ *
+ * Con un bot sencillo (la línea en la boca del puente, los arqueros detrás,
+ * Durotan sin adelantarse y los aldeanos dentro de las murallas al final) se
+ * gana hacia los 15 minutos de partida, con y sin la torre, pero justo: el
+ * asalto rompe las murallas en el último minuto.
  */
 import { dialog, distanceToPath, type Point, type Rect, Sketch, writeMap } from './sketch.ts';
 
@@ -161,6 +174,9 @@ s.row(1, 'soldado', 45.5, 35.5, 6);
 s.row(1, 'lancero', 45.5, 36.5, 6);
 s.row(1, 'arquero', 46.5, 39.5, 4);
 s.building(1, 'cuartel', 53, 41);
+// Dos canteros para la torre de la boca del puente (secundario).
+s.unit(1, 'aldeano', 51.5, 39.5);
+s.unit(1, 'aldeano', 52.5, 39.5);
 
 // Recursos cerca de la ciudadela, por si hay que entrenar más.
 s.node('mina-oro', 31, 52);
@@ -249,12 +265,23 @@ const regions = [
   region('barranco-este', 'Suben por el este', [67, BRIDGE[3] + 1, 73, 38]),
 ];
 
+/** El asalto a la ciudadela se cuenta en pasos de 10 s con Durotan dentro: 18 son 3 minutos. */
+const ASSAULT_STEP = 10;
+const ASSAULT_STEPS = 18;
+
 const objectives = [
   {
     id: 'aguantar',
     text: 'Aguanta en el puente mientras la gente va a la ciudadela',
     type: 'survive',
-    minutes: 8,
+    minutes: 12,
+  },
+  {
+    id: 'torre',
+    text: 'Levanta una torre de vigilancia en la boca del puente',
+    type: 'build',
+    kind: 'torre',
+    optional: true,
   },
   {
     id: 'huida',
@@ -262,6 +289,15 @@ const objectives = [
     type: 'reach',
     region: 'ciudadela',
     kind: 'durotan',
+    hidden: true,
+  },
+  {
+    id: 'ciudadela',
+    text: 'Con Durotan en la ciudadela, aguanta el asalto 3 minutos',
+    type: 'variable',
+    name: 'asedio',
+    op: '>=',
+    value: ASSAULT_STEPS,
     hidden: true,
   },
 ];
@@ -315,6 +351,46 @@ const dialogs = [
     ['durotan', 'Bien. Que vengan a la boca del puente: nadie se adelanta, que nos rodean.'],
   ),
   dialog('carga', 'La carga', ['durotan', '¡Ahí viene todo su ejército! ¡Aguantad!']),
+  dialog(
+    'torre',
+    'La torre',
+    [
+      'durotan',
+      'Canteros: una torre aquí, en la boca del puente. Desde arriba se les tira antes de que crucen.',
+    ],
+    [
+      'vecina',
+      'Y los que lleguemos a la ciudadela recogeremos oro y bayas, para que el cuartel entrene más.',
+    ],
+  ),
+  dialog(
+    'ariete',
+    'El ariete',
+    ['durotan', '¡Traen un ariete! Va a por la torre y el cuartel.'],
+    ['durotan', 'Las flechas no le hacen nada: ¡soldados, a por él!'],
+  ),
+  dialog(
+    'guardia',
+    'La guardia',
+    ['vecina', '¡Su padre le manda a la guardia de la ciudadela, señor Durotan!'],
+    ['durotan', 'Justo a tiempo. ¡Con ellos, a por el ariete!'],
+  ),
+  dialog('ultima-carga', 'Otra carga', [
+    'durotan',
+    '¡Otra carga, más grande que la de antes! ¡Que no pase nadie!',
+  ]),
+  dialog(
+    'asedio',
+    'La ciudadela',
+    ['vecina', '¡Ya está dentro todo el mundo! ¡Cerrad las puertas!'],
+    ['durotan', 'Suben por los dos lados. Todos a las puertas, y que no caiga el centro urbano.'],
+  ),
+  dialog('ariete-puerta', 'Contra la puerta', [
+    'durotan',
+    '¡Un ariete contra la puerta! ¡Salid a por él antes de que la rompa!',
+  ]),
+  dialog('un-minuto', 'Un minuto', ['vecina', '¡Se cansan! Un poco más y se van.']),
+  dialog('retirada', 'Se retiran', ['durotan', '¡Se retiran! Vuelven a sus puertas malditas.']),
   dialog(
     'huida',
     'El puente ha caído',
@@ -508,6 +584,12 @@ const triggers = [
     event: at(2),
     actions: [{ type: 'dialog', dialog: 'objetivos' }],
   },
+  {
+    id: 'torre',
+    name: 'La torre',
+    event: at(14),
+    actions: [{ type: 'dialog', dialog: 'torre' }],
+  },
   // La gente va saliendo hacia la ciudadela.
   {
     id: 'evacua-cerca',
@@ -599,11 +681,55 @@ const triggers = [
       { type: 'dialog', dialog: 'carga' },
     ],
   },
+  // A las 8:00, un ariete con escolta contra la torre y el cuartel; el padre manda a su guardia.
+  {
+    id: 'ariete',
+    name: 'El ariete',
+    event: at(480),
+    actions: [
+      spawn('ariete', 1, 'refuerzos'),
+      spawn('acolito-despertado', 2, 'refuerzos'),
+      attack('refuerzos', 'cabeza-de-puente'),
+      { type: 'dialog', dialog: 'ariete' },
+    ],
+  },
+  {
+    id: 'guardia',
+    name: 'La guardia de la ciudadela',
+    event: at(490),
+    actions: [
+      { type: 'spawn', player: 1, kind: 'soldado', count: 3, region: 'camino' },
+      { type: 'spawn', player: 1, kind: 'lancero', count: 2, region: 'camino' },
+      { type: 'spawn', player: 1, kind: 'arquero', count: 2, region: 'camino' },
+      {
+        type: 'order',
+        player: 1,
+        kind: null,
+        from: 'camino',
+        to: 'cabeza-de-puente',
+        attack: true,
+      },
+      { type: 'dialog', dialog: 'guardia' },
+    ],
+  },
+  {
+    id: 'ultima-carga',
+    name: 'Otra carga',
+    event: at(630),
+    actions: [
+      spawn('acolito-despertado', 5, 'refuerzos'),
+      spawn('sangriento', 2, 'refuerzos'),
+      spawn('blodpum', 1, 'refuerzos'),
+      spawn('portaplagas', 1, 'refuerzos'),
+      attack('refuerzos', 'cabeza-de-puente'),
+      { type: 'dialog', dialog: 'ultima-carga' },
+    ],
+  },
   // El giro: las puertas malditas y, en cuanto acaba la cinemática, el puente cae.
   {
     id: 'giro',
     name: 'Las puertas malditas',
-    event: at(470),
+    event: at(710),
     actions: [
       { type: 'enableTrigger', trigger: 'oleada', enabled: false },
       { type: 'enableTrigger', trigger: 'oleada-dura', enabled: false },
@@ -615,12 +741,14 @@ const triggers = [
   {
     id: 'cae-el-puente',
     name: 'Cae el puente',
-    event: at(471),
+    event: at(711),
     actions: [
       { type: 'terrain', region: 'puente', terrain: 'p', from: 'b' },
       { type: 'showObjective', objective: 'huida' },
+      { type: 'showObjective', objective: 'ciudadela' },
       { type: 'dialog', dialog: 'huida' },
       { type: 'enableTrigger', trigger: 'cerco', enabled: true },
+      { type: 'enableTrigger', trigger: 'reloj', enabled: true },
     ],
   },
   {
@@ -637,6 +765,69 @@ const triggers = [
       attack('barranco-este', 'camino'),
     ],
   },
+  // La ciudadela: el asalto se cuenta mientras Durotan está dentro.
+  {
+    id: 'reloj',
+    name: 'El asalto dura',
+    enabled: false,
+    once: false,
+    event: at(ASSAULT_STEP, true),
+    conditions: [
+      { type: 'count', player: 1, kind: 'durotan', region: 'ciudadela', op: '>=', value: 1 },
+    ],
+    actions: [{ type: 'setVariable', name: 'asedio', op: 'add', value: 1 }],
+  },
+  {
+    id: 'asedio',
+    name: 'Empieza el asalto',
+    event: { type: 'variable', name: 'asedio', op: '>=', value: 1 },
+    actions: [
+      { type: 'enableTrigger', trigger: 'cerco', enabled: false },
+      { type: 'enableTrigger', trigger: 'asalto', enabled: true },
+      { type: 'dialog', dialog: 'asedio' },
+    ],
+  },
+  {
+    id: 'asalto',
+    name: 'Asaltan la ciudadela',
+    enabled: false,
+    once: false,
+    event: at(30, true),
+    actions: [
+      spawn('acolito-despertado', 3, 'barranco-oeste'),
+      spawn('blodpum', 1, 'barranco-oeste'),
+      spawn('acolito-despertado', 3, 'barranco-este'),
+      spawn('sangriento', 1, 'barranco-este'),
+      attack('barranco-oeste', 'ciudadela'),
+      attack('barranco-este', 'ciudadela'),
+    ],
+  },
+  {
+    id: 'ariete-puerta',
+    name: 'Un ariete contra la puerta',
+    event: { type: 'variable', name: 'asedio', op: '>=', value: 6 },
+    actions: [
+      spawn('ariete', 1, 'barranco-oeste'),
+      spawn('sangriento', 2, 'barranco-oeste'),
+      attack('barranco-oeste', 'ciudadela'),
+      { type: 'dialog', dialog: 'ariete-puerta' },
+    ],
+  },
+  {
+    id: 'un-minuto',
+    name: 'Queda un minuto',
+    event: { type: 'variable', name: 'asedio', op: '>=', value: ASSAULT_STEPS - 6 },
+    actions: [{ type: 'dialog', dialog: 'un-minuto' }],
+  },
+  {
+    id: 'retirada',
+    name: 'Se retiran',
+    event: { type: 'variable', name: 'asedio', op: '>=', value: ASSAULT_STEPS },
+    actions: [
+      { type: 'enableTrigger', trigger: 'asalto', enabled: false },
+      { type: 'dialog', dialog: 'retirada' },
+    ],
+  },
   {
     id: 'final',
     name: 'Final',
@@ -650,7 +841,7 @@ writeMap(
   s.map({
     name: 'El Puente del Cachorrillo',
     description:
-      'Acto 1, misión 1. Los Querberos se juntan al norte del Puente del Cachorrillo, la única entrada a Gonzard por tierra. Durotan tiene que aguantar en el puente mientras la gente de las aldeas llega a la ciudadela.',
+      'Acto 1, misión 1. Los Querberos se juntan al norte del Puente del Cachorrillo, la única entrada a Gonzard por tierra. Durotan tiene que aguantar en el puente mientras la gente de las aldeas llega a la ciudadela, y después defenderla.',
     heights,
     players: [
       {
@@ -660,8 +851,8 @@ writeMap(
         race: 'sergones',
         side: 1,
         ai: null,
-        age: null,
-        resources: { comida: 200, madera: 200, oro: 150 },
+        age: 'nueva-era',
+        resources: { comida: 300, madera: 300, oro: 200 },
       },
       {
         id: 2,
@@ -675,7 +866,11 @@ writeMap(
     ],
     regions,
     objectives,
-    defeat: [{ type: 'lose', kind: 'durotan' }],
+    defeat: [
+      { type: 'lose', kind: 'durotan' },
+      { type: 'lose', kind: 'centro-urbano' },
+    ],
+    variables: { asedio: 0 },
     triggers,
     characters,
     dialogs,
