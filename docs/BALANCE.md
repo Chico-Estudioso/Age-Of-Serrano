@@ -244,7 +244,24 @@ Con la IA de antes y todo lo nuevo:
 
 Las partidas duran más (de media unos 49 minutos entre razas), así que las simulaciones pasan a durar como mucho 60 minutos: con 45, la mitad de las partidas entre razas acababan sin ganador.
 
+Además, a petición del autor, la torre de vigilancia es algo más débil al mejorarla: **Saeteras** da la flecha de más solo a la fortaleza (ver `docs/DECISIONS.md`).
+
+### El informe oficial
+
+Con todo lo anterior y la torre rebajada, `BALANCE_RACE_GAMES=24 npm run balance` (24 partidas por pareja de razas, 144 en total; tarda unos 52 minutos):
+
+| Raza | Victorias (sin contar las tablas) |
+|---|---|
+| Lohloboh | 39 de 60 (65 %) |
+| Sergones | 36 de 66 (55 %) |
+| Sevix | 31 de 64 (48 %) |
+| Querberos | 16 de 58 (28 %) |
+
+- Dificultades: la difícil gana 5-1 a la normal y 3-0 a la fácil; la normal, 6-0 a la fácil.
+- 22 de las 144 partidas entre razas acaban sin ganador (15 %), con una media de 48 minutos.
+- En espejo, el lado no decide: 2-4 en el Valle y 3-2 (y una sin ganador) en mapas aleatorios.
+
 ### Lo que queda abierto
 
-- **Lohloboh y Querberos:** con lo elegido, los Lohloboh ganan el 69 % y los Querberos el 31 % (8-1 entre ellos, en 12 partidas). Ningún cambio pequeño lo arregló de forma clara y las tropas de raza del templo (sanador, criatura y élite) lo van a mover otra vez, así que se ajusta con ellas.
+- **Lohloboh y Querberos:** con lo elegido, los Lohloboh ganan el 65 % y los Querberos el 28 % (14-4 entre ellos, en 24 partidas). Ningún cambio pequeño lo arregló de forma clara y las tropas de raza del templo (sanador, criatura y élite) lo van a mover otra vez, así que se ajusta con ellas.
 - Las razas son muy sensibles a cualquier detalle: mover la torre de delante a detrás cambió los Sevix contra los Lohloboh de 10-1 a 2-8. Con 12 partidas por pareja, una diferencia de 2 o 3 victorias es ruido.
