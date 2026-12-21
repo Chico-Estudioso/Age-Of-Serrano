@@ -7,23 +7,23 @@
     "traits": [
       {
         "name": "Oficio",
-        "help": "Sus tecnologías y sus avances de edad cuestan un 25 % menos y tardan un 25 % menos.",
+        "help": "Sus tecnologías y sus avances de edad cuestan un 10 % menos y tardan un 10 % menos.",
         "effects": [
           {
             "type": "research",
-            "cost": 0.75,
-            "time": 0.75
+            "cost": 0.9,
+            "time": 0.9
           }
         ]
       },
       {
         "name": "Constructores",
         "age": "etapa-serrana",
-        "help": "Sus edificios tienen un 50 % más de vida y sus murallas cuestan la mitad.",
+        "help": "Sus edificios tienen un 25 % más de vida y sus murallas cuestan la mitad.",
         "effects": [
           {
             "type": "buildingHp",
-            "multiply": 1.5
+            "multiply": 1.25
           },
           {
             "type": "buildCost",
@@ -74,12 +74,12 @@
     "traits": [
       {
         "name": "Cosecha de almas",
-        "help": "Cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 4 de oro.",
+        "help": "Cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 6 de oro.",
         "effects": [
           {
             "type": "souls",
             "resource": "oro",
-            "amount": 4,
+            "amount": 6,
             "radius": 7
           }
         ]
@@ -124,11 +124,11 @@
     "traits": [
       {
         "name": "Escudos",
-        "help": "Cada unidad lleva, además de su vida, un escudo del 12 % de ella, que se lleva el daño primero y se recarga solo si no le pegan en 10 segundos.",
+        "help": "Cada unidad lleva, además de su vida, un escudo del 15 % de ella, que se lleva el daño primero y se recarga solo si no le pegan en 10 segundos.",
         "effects": [
           {
             "type": "shield",
-            "fraction": 0.12,
+            "fraction": 0.15,
             "delay": 10,
             "recharge": 8
           }

@@ -875,7 +875,7 @@
         "type": "trait",
         "trait": "souls",
         "multiply": {
-          "amount": 1.75
+          "amount": 1.5
         }
       }
     ]

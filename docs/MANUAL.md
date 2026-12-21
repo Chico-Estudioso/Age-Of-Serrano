@@ -163,7 +163,7 @@ La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo 
 
 **Las criaturas del templo** (una por raza, desde la Etapa Serrana) son grandes, aguantan mucho y cuestan 150 de comida y 150 de oro y 3 de población. No mejoran con la herrería ni con las tecnologías de élite, y ninguna tropa tiene bonus contra ellas. Cada una tiene lo suyo:
 
-- **Quejo** (Sergones): un gigante con armadura y un martillo de guerra; cada tres golpes pega un 50 % más y aturde 2 segundos.
+- **Quejo** (Sergones): un gigante con armadura y un martillo de guerra; cada tres golpes pega un 50 % más y aturde 1 segundo.
 - **Cerberin** (Lohloboh): un lobo de tres cabezas, rápido; cada mordisco hace la mitad del daño a los enemigos que haya a 1,2 casillas.
 - **Sevillista** (Querberos): un demonio rojo y blanco con alas; se cura la mitad del daño que hace.
 - **Antropomorfo** (Sevix): un ser de cristal que dispara rayos a 4 casillas.
@@ -202,19 +202,19 @@ Cada raza tiene una característica desde el principio y otra desde la **Etapa S
 
 | Raza | Desde el principio | Desde la Etapa Serrana |
 |---|---|---|
-| **Sergones** (humanos) | **Oficio:** sus tecnologías y sus avances de edad cuestan un 25 % menos y tardan un 25 % menos | **Constructores:** sus edificios tienen un 50 % más de vida y sus murallas cuestan la mitad |
+| **Sergones** (humanos) | **Oficio:** sus tecnologías y sus avances de edad cuestan un 10 % menos y tardan un 10 % menos | **Constructores:** sus edificios tienen un 25 % más de vida y sus murallas cuestan la mitad |
 | **Lohloboh** (hombres lobo) | **Manada:** cada unidad pega un 6 % más por cada otra suya a 3 casillas o menos, hasta un 30 % más | **Regeneración:** sus unidades recuperan 1 de vida por segundo si no les pegan en 5 segundos |
-| **Querberos** (cultistas del infierno) | **Cosecha de almas:** cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 4 de oro | **Sacrificio:** un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor |
-| **Sevix** (extraterrestres) | **Escudos:** cada unidad lleva, además de su vida, un escudo del 12 % de ella que se lleva el daño primero y se recarga si no le pegan en 10 segundos | **Teletransporte:** sus cimientos se construyen solos, sin aldeanos, aunque más despacio |
+| **Querberos** (cultistas del infierno) | **Cosecha de almas:** cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 6 de oro | **Sacrificio:** un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor |
+| **Sevix** (extraterrestres) | **Escudos:** cada unidad lleva, además de su vida, un escudo del 15 % de ella que se lleva el daño primero y se recarga si no le pegan en 10 segundos | **Teletransporte:** sus cimientos se construyen solos, sin aldeanos, aunque más despacio |
 
 Cada raza tiene además **dos tecnologías propias** en el centro urbano, que mejoran sus características (una desde la Nueva Era, por 150 de comida y 100 de oro; otra desde la Etapa Serrana, por 300 de comida y 200 de oro). Solo las ve y las investiga esa raza:
 
 | Raza | Nueva Era | Etapa Serrana |
 |---|---|---|
-| **Sergones** | **Escuela de oficios:** sus tecnologías y avances de edad cuestan y tardan otro 20 % menos (del 75 % al 60 %) | **Cantería serrana:** Constructores da un 80 % más de vida a sus edificios, no un 50 % |
+| **Sergones** | **Escuela de oficios:** sus tecnologías y avances de edad cuestan y tardan otro 20 % menos (del 90 % al 72 %) | **Cantería serrana:** Constructores da un 50 % más de vida a sus edificios, no un 25 % |
 | **Lohloboh** | **Aullido de la manada:** Manada da un 9 % por cada una cerca, hasta un 45 % | **Sangre de lobo:** se regeneran 2 de vida por segundo, ya a los 3 segundos sin que les peguen |
-| **Querberos** | **Cosecha mayor:** 7 de oro por alma, no 4 | **Hambre de almas:** cosechan almas hasta a 10 casillas y media, no 7 |
-| **Sevix** | **Escudos mayores:** el escudo es del 18 % de la vida, no del 12 % | **Forja autónoma:** sus cimientos se levantan solos más deprisa (como ocho décimos de aldeano, no medio) |
+| **Querberos** | **Cosecha mayor:** 9 de oro por alma, no 6 | **Hambre de almas:** cosechan almas hasta a 10 casillas y media, no 7 |
+| **Sevix** | **Escudos mayores:** el escudo es del 22,5 % de la vida, no del 15 % | **Forja autónoma:** sus cimientos se levantan solos más deprisa (como ocho décimos de aldeano, no medio) |
 
 Sus tropas:
 
@@ -231,7 +231,7 @@ Sus tropas:
 
 Cada papel hace lo mismo en las cuatro razas y gana y pierde contra lo mismo, pero cada raza tiene su carácter en los números:
 
-- **Sergones:** las tropas de referencia; su fuerza está en Oficio y Constructores. El Pistolero pega algo más que los de a distancia de las otras razas (7 de perforación, no 6).
+- **Sergones:** las tropas de referencia; su fuerza está en Oficio y Constructores.
 - **Lohloboh:** los más rápidos. Sus tropas y su barco van un 25 % más deprisa.
 - **Querberos:** pegan fuerte. El Acólito Despertado, el BlodPum, el PortaPlagas y el Barco Querberos hacen 1 de daño más por golpe; el Acólito aguanta menos (53 de vida; la infantería de las otras razas, 60).
 - **Sevix:** de lejos. El Orbital y el Barco Sevix disparan una casilla más lejos (6, no 5).
