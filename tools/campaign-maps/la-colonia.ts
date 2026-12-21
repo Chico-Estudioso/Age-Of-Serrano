@@ -11,8 +11,10 @@
  * jugador 3, sin IA, guarda la muralla y sus dos puertas) con dos centros
  * urbanos, cuarteles y granjas (los Sevix, jugador 2, con IA: recogen, entrenan
  * y atacan). También en la Etapa Serrana: sus cimientos se levantan solos
- * (Teletransporte). En medio, un asentamiento libre con oro. Hay que destruir
- * todos sus centros urbanos. Al caer el primero, salen del otro a recuperarlo.
+ * (Teletransporte). Cada puerta tiene dos torres, y mientras aguante, la
+ * guarnición le repone la guardia cada minuto (fase 13: la misión dura 40–60
+ * minutos). En medio, un asentamiento libre con oro. Hay que destruir todos sus
+ * centros urbanos. Al caer el primero, salen del otro a recuperarlo.
  * Se pierde si cae Gominolo o Trofollo. Al ganar, los que quedan huyen hacia el
  * monte del observatorio (hacia el M20).
  */
@@ -22,6 +24,8 @@ import { placer } from './yacimiento-del-4.ts';
 const W = 160;
 const H = 160;
 
+/** La guardia que la guarnición repone en cada puerta, cada minuto, mientras aguante. */
+const GATE_GUARD = 10;
 const s = new Sketch(W, H, 'a', 19);
 const random = seeded(1919);
 const { squad } = placer(s);
@@ -149,6 +153,11 @@ squad(2, 'aldeano', 112.5, 50.5, 3);
 const HITANO: Point = [121.5, 27.5];
 squad(2, 'thehitano', HITANO[0], HITANO[1], 1);
 
+// Dos torres de la guarnición en cada puerta, por dentro y a los lados (antes que su guardia).
+s.building(3, 'torre', WEST_GATE[0]![0] + 2, WEST_GATE[0]![1] - 5);
+s.building(3, 'torre', WEST_GATE[0]![0] + 2, WEST_GATE[0]![1] + 5);
+s.building(3, 'torre', SOUTH_GATE[0]![0] - 6, SOUTH_GATE[0]![1] - 3);
+s.building(3, 'torre', SOUTH_GATE[0]![0] + 3, SOUTH_GATE[0]![1] - 3);
 // La guarnición: mucha gente en las dos puertas y un corro alrededor del corazón.
 const guardGate = ([gx, gy]: Point, [dx, dy]: Point) => {
   // (dx, dy) apunta hacia dentro de la colonia.
@@ -358,6 +367,10 @@ const dialogs = [
       'Sus cimientos se levantan solos. Si no les quemamos los centros urbanos, volverán a crecer.',
     ],
     ['trofollo', 'La muralla tiene dos puertas, al oeste y al sur. Las dos, con mucha guardia.'],
+    [
+      'gominolo',
+      'Y con dos torres cada una. Mientras aguante una puerta, le mandan más guardia: hay que ir con todo.',
+    ],
   ),
   dialog('ataque', 'Atacan el campamento', [
     'trofollo',
@@ -627,6 +640,19 @@ const triggers = [
       charge(2, other, fallen),
       { type: 'dialog', dialog: 'queda-uno' },
     ],
+  })),
+  // Mientras aguante su puerta, la guarnición repone cada minuto la guardia de cada una,
+  // de dos en dos, hasta 10 (las torres no cuentan: son edificios).
+  ...(['puerta-oeste', 'puerta-sur'] as const).map((gate) => ({
+    id: `repone-${gate}`,
+    name: `La guarnición repone la guardia de ${gate === 'puerta-oeste' ? 'la puerta del oeste' : 'la puerta del sur'}`,
+    once: false,
+    event: at(60, true),
+    conditions: [
+      { type: 'count', player: 3, kind: 'puerta', region: gate, op: '>=', value: 1 },
+      { type: 'count', player: 3, kind: null, region: gate, op: '<', value: GATE_GUARD },
+    ],
+    actions: [...spawn(3, [['sixseven', 2]], gate)],
   })),
   {
     id: 'hitano',
