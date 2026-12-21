@@ -4146,7 +4146,12 @@ describe('campaña de Durotan', () => {
         const guard = world.units.filter((u) => u.owner === 2 && inRegion(region(id), u.x, u.y));
         expect(guard.length, id).toBeGreaterThanOrEqual(7);
       }
-      expect(map.objectives.map((o) => [o.id, o.type])).toEqual([['arriba', 'variable']]);
+      // Llegar arriba y, luego, mantener la cima ocho minutos mientras arde la señal.
+      expect(map.objectives.map((o) => [o.id, o.type, o.hidden])).toEqual([
+        ['arriba', 'variable', false],
+        ['senal', 'variable', true],
+      ]);
+      expect(map.objectives[1]).toMatchObject({ name: 'senal', op: '>=', value: 480 });
       expect(map.defeat).toEqual([
         { type: 'lose', kind: 'gominolo' },
         { type: 'lose', kind: 'trofollo' },
@@ -4215,7 +4220,7 @@ describe('campaña de Durotan', () => {
       expect(fresh(world, 2, again).length).toBe(6);
     });
 
-    it('a mitad de camino hablan, y al llegar a la cuarta terraza dejan de bajar y se encierran arriba', () => {
+    it('a mitad de camino hablan, y al llegar a la cuarta terraza dejan de bajar', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 3);
       send(world, 'jinete', { x: 40.5, y: 52.5 });
@@ -4225,31 +4230,139 @@ describe('campaña de Durotan', () => {
       send(world, 'jinete', { x: 40.5, y: 35.5 });
       run(world, 2);
       expect(said(world)).toContain('cuarta');
-      const last = fresh(world, 2, since);
-      expect(last.length).toBe(5);
-      for (const u of last) expect(inRegion(region('arriba'), u.x, u.y), u.kind).toBe(true);
-      // Ya no bajan más.
-      const after = world.nextId;
+      // Ya no bajan más: se quedan arriba, con la guardia del observatorio.
       run(world, 200);
-      expect(fresh(world, 2, after)).toHaveLength(0);
+      expect(fresh(world, 2, since)).toHaveLength(0);
+      const guard = world.units.filter(
+        (u) => u.owner === 2 && inRegion(region('arriba'), u.x, u.y),
+      );
+      expect(guard.length).toBeGreaterThanOrEqual(7);
     });
 
-    it('con uno solo de los hermanos arriba no basta; con los dos, toman el observatorio y se gana', () => {
+    /**
+     * Pasada la cuarta terraza (ya no bajan de la cima), sin Sevix y con los dos
+     * hermanos arriba (para que no los maten en el test).
+     */
+    const onTop = () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 3);
-      // Sin Sevix cerca (para que no los maten en el test).
+      send(world, 'jinete', { x: 40.5, y: 35.5 });
+      run(world, 2);
+      world.units = world.units.filter((u) => u.owner !== 2);
+      const top = centre('arriba');
+      send(world, 'gominolo', { x: top.x, y: top.y + 3 });
+      send(world, 'trofollo', { x: top.x + 1, y: top.y + 3 });
+      run(world, 2);
+      return world;
+    };
+    const clear = (world: World) => (world.units = world.units.filter((u) => u.owner !== 2));
+
+    it('con uno solo de los hermanos arriba no basta; con los dos, toman el observatorio y encienden la señal', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 3);
       world.units = world.units.filter((u) => u.owner !== 2);
       const top = centre('arriba');
       send(world, 'gominolo', { x: top.x, y: top.y + 3 });
       run(world, 3);
       expect(missionResult(world, rules)).toBeNull();
       expect(observatory(world).owner).toBe(2);
+      expect(world.script!.variables.arriba).toBe(0);
       send(world, 'trofollo', { x: top.x + 1, y: top.y + 3 });
       run(world, 3);
       expect(world.script!.variables.arriba).toBe(1);
       expect(observatory(world).owner).toBe(1);
+      expect(said(world)).toContain('prende');
+      // Aún no se gana: ahora hay que mantener la cima hasta que arda la señal.
+      expect(world.mission!.objectives.find((o) => o.id === 'senal')!.hidden).toBe(false);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('la señal solo arde con alguno de los suyos junto al observatorio y ningún Sevix; a los ocho minutos se gana', () => {
+      const world = onTop();
+      const lit = () => world.script!.variables.senal!;
+      run(world, 10);
+      expect(lit()).toBeGreaterThanOrEqual(9);
+      // Con un Sevix arriba, se para.
+      const before = lit();
+      const top = centre('arriba');
+      spawnUnit(world, rules, { owner: 2, kind: 'sixseven', x: top.x - 6, y: top.y - 3 });
+      run(world, 5);
+      expect(lit()).toBe(before);
+      // Sin nadie de los suyos arriba, también (los dos, en la cima pero lejos del observatorio).
+      clear(world);
+      send(world, 'gominolo', { x: 61.5, y: 17.5 });
+      send(world, 'trofollo', { x: 62.5, y: 17.5 });
+      expect(inRegion(region('arriba'), 61.5, 17.5)).toBe(false);
+      run(world, 5);
+      expect(lit()).toBe(before);
+      send(world, 'gominolo', { x: top.x, y: top.y + 3 });
+      run(world, 3);
+      expect(lit()).toBeGreaterThan(before);
+      // Hasta que arde ocho minutos (y hablan a la mitad y casi al final).
+      while (lit() < 479) {
+        clear(world);
+        run(world, 1);
+      }
+      expect(said(world)).toEqual(expect.arrayContaining(['media', 'casi']));
+      // Con un aviso por minuto.
+      expect(world.script!.messages.map((m) => m.text)).toEqual(
+        [1, 2, 3, 4, 5, 6, 7].map((k) => `La señal ya lleva ${k} de 8 minutos ardiendo.`),
+      );
+      expect(missionResult(world, rules)).toBeNull();
+      clear(world);
+      run(world, 2);
       expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria' });
       expect(played(world)).toEqual(['montana', 'senal']);
+    });
+
+    it('mientras arde, cada minuto suben Sevix por la cuarta terraza a apagarla, y cada dos, más', () => {
+      const world = onTop();
+      // Al siguiente minuto justo.
+      run(world, 60 - ((world.tick / SIM_TICKS_PER_SECOND) % 60) - 1);
+      const since = world.nextId;
+      run(world, 2);
+      const wave = fresh(world, 2, since);
+      expect(wave.map((u) => u.kind).sort()).toEqual([
+        'orbital',
+        'sixseven',
+        'sixseven',
+        'sixseven',
+      ]);
+      for (const u of wave) expect(inRegion(region('subida'), u.x, u.y), u.kind).toBe(true);
+      expect(said(world)).toContain('suben');
+      // Van a por la cima.
+      run(world, 20);
+      for (const u of wave) expect(inRegion(region('subida'), u.x, u.y), u.kind).toBe(false);
+      // Al minuto siguiente (el segundo), los de siempre y, además, un ocno y una punta.
+      clear(world);
+      run(world, 120 - world.tick / SIM_TICKS_PER_SECOND - 1);
+      const again = world.nextId;
+      run(world, 2);
+      const kinds = fresh(world, 2, again)
+        .map((u) => u.kind)
+        .sort();
+      expect(kinds).toEqual([
+        'ocno',
+        'orbital',
+        'punta-asteroidal',
+        'sixseven',
+        'sixseven',
+        'sixseven',
+      ]);
+    });
+
+    it('cada dos minutos llegan por el pie refuerzos del campamento: dos soldados y dos arqueros', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 118);
+      const since = world.nextId;
+      run(world, 3);
+      const first = fresh(world, 1, since);
+      expect(first.map((u) => u.kind).sort()).toEqual(['arquero', 'arquero', 'soldado', 'soldado']);
+      for (const u of first) expect(inRegion(region('llegada'), u.x, u.y), u.kind).toBe(true);
+      expect(said(world)).toContain('refuerzos');
+      const again = world.nextId;
+      run(world, 120);
+      expect(fresh(world, 1, again)).toHaveLength(4);
     });
 
     it('al final se ve la península, los Sevix se van con los Querberos, Durotan parte y anuncia el acto 3', () => {

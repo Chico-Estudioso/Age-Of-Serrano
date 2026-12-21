@@ -2,7 +2,7 @@
   "format": "age-of-serrano/mapa",
   "version": 9,
   "name": "El observatorio",
-  "description": "Acto 2, misión 20. El monte del norte del Yacimiento del 4: cinco terrazas y una rampa en cada risco hasta el viejo observatorio de la cima. Gominolo y Trofollo tienen que llegar arriba mientras los Sevix bajan a por ellos.",
+  "description": "Acto 2, misión 20. El monte del norte del Yacimiento del 4: cinco terrazas y una rampa en cada risco hasta el viejo observatorio de la cima. Gominolo y Trofollo tienen que llegar arriba mientras los Sevix bajan a por ellos, y mantener la cima hasta que arda la señal.",
   "author": "Age of Serrano",
   "width": 96,
   "height": 128,
@@ -550,6 +550,22 @@
       "y": 12,
       "width": 11,
       "height": 8
+    },
+    {
+      "id": "subida",
+      "name": "Donde sube la cuarta terraza",
+      "x": 21,
+      "y": 31,
+      "width": 10,
+      "height": 6
+    },
+    {
+      "id": "llegada",
+      "name": "Por donde llegan los refuerzos",
+      "x": 38,
+      "y": 120,
+      "width": 19,
+      "height": 5
     }
   ],
   "objectives": [
@@ -560,6 +576,15 @@
       "name": "arriba",
       "op": ">=",
       "value": 1
+    },
+    {
+      "id": "senal",
+      "text": "Mantén la cima hasta que arda la señal (8 minutos sin Sevix junto al observatorio)",
+      "type": "variable",
+      "name": "senal",
+      "op": ">=",
+      "value": 480,
+      "hidden": true
     }
   ],
   "defeat": [
@@ -573,7 +598,8 @@
     }
   ],
   "variables": {
-    "arriba": 0
+    "arriba": 0,
+    "senal": 0
   },
   "triggers": [
     {
@@ -731,27 +757,6 @@
           "enabled": false
         },
         {
-          "type": "spawn",
-          "player": 2,
-          "kind": "ocno",
-          "count": 1,
-          "region": "arriba"
-        },
-        {
-          "type": "spawn",
-          "player": 2,
-          "kind": "sixseven",
-          "count": 2,
-          "region": "arriba"
-        },
-        {
-          "type": "spawn",
-          "player": 2,
-          "kind": "orbital",
-          "count": 2,
-          "region": "arriba"
-        },
-        {
           "type": "dialog",
           "dialog": "cuarta"
         }
@@ -794,10 +799,378 @@
           "buildings": true
         },
         {
+          "type": "showObjective",
+          "objective": "senal"
+        },
+        {
           "type": "setVariable",
           "name": "arriba",
           "op": "set",
           "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "prende"
+        }
+      ]
+    },
+    {
+      "id": "arde",
+      "name": "La señal arde",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "arriba",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "senal",
+          "op": "<",
+          "value": 480
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "arriba",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "arriba",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "senal",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "sube",
+      "name": "Suben a apagarla",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 60,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "arriba",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "senal",
+          "op": "<",
+          "value": 480
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "subida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "subida"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "subida",
+          "to": "arriba",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "sube-mas",
+      "name": "Suben más",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 120,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "arriba",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "senal",
+          "op": "<",
+          "value": 480
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "subida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "subida"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "subida",
+          "to": "arriba",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "suben",
+      "name": "La primera subida",
+      "event": {
+        "type": "time",
+        "seconds": 60,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "arriba",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "suben"
+        }
+      ]
+    },
+    {
+      "id": "arde-1",
+      "name": "La señal, 1 de 8 minutos",
+      "event": {
+        "type": "variable",
+        "name": "senal",
+        "op": ">=",
+        "value": 60
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "La señal ya lleva 1 de 8 minutos ardiendo."
+        }
+      ]
+    },
+    {
+      "id": "arde-2",
+      "name": "La señal, 2 de 8 minutos",
+      "event": {
+        "type": "variable",
+        "name": "senal",
+        "op": ">=",
+        "value": 120
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "La señal ya lleva 2 de 8 minutos ardiendo."
+        }
+      ]
+    },
+    {
+      "id": "arde-3",
+      "name": "La señal, 3 de 8 minutos",
+      "event": {
+        "type": "variable",
+        "name": "senal",
+        "op": ">=",
+        "value": 180
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "La señal ya lleva 3 de 8 minutos ardiendo."
+        }
+      ]
+    },
+    {
+      "id": "arde-4",
+      "name": "La señal, 4 de 8 minutos",
+      "event": {
+        "type": "variable",
+        "name": "senal",
+        "op": ">=",
+        "value": 240
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "La señal ya lleva 4 de 8 minutos ardiendo."
+        }
+      ]
+    },
+    {
+      "id": "arde-5",
+      "name": "La señal, 5 de 8 minutos",
+      "event": {
+        "type": "variable",
+        "name": "senal",
+        "op": ">=",
+        "value": 300
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "La señal ya lleva 5 de 8 minutos ardiendo."
+        }
+      ]
+    },
+    {
+      "id": "arde-6",
+      "name": "La señal, 6 de 8 minutos",
+      "event": {
+        "type": "variable",
+        "name": "senal",
+        "op": ">=",
+        "value": 360
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "La señal ya lleva 6 de 8 minutos ardiendo."
+        }
+      ]
+    },
+    {
+      "id": "arde-7",
+      "name": "La señal, 7 de 8 minutos",
+      "event": {
+        "type": "variable",
+        "name": "senal",
+        "op": ">=",
+        "value": 420
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "La señal ya lleva 7 de 8 minutos ardiendo."
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "name": "Ya arde a medias",
+      "event": {
+        "type": "variable",
+        "name": "senal",
+        "op": ">=",
+        "value": 240
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "media"
+        }
+      ]
+    },
+    {
+      "id": "casi",
+      "name": "Casi",
+      "event": {
+        "type": "variable",
+        "name": "senal",
+        "op": ">=",
+        "value": 420
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "casi"
+        }
+      ]
+    },
+    {
+      "id": "refuerzos",
+      "name": "Refuerzos del campamento",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 120,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "senal",
+          "op": "<",
+          "value": 480
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 2,
+          "region": "llegada"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "arquero",
+          "count": 2,
+          "region": "llegada"
+        }
+      ]
+    },
+    {
+      "id": "primeros-refuerzos",
+      "name": "Los primeros refuerzos",
+      "event": {
+        "type": "time",
+        "seconds": 120,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "refuerzos"
         }
       ]
     },
@@ -873,6 +1246,22 @@
       ]
     },
     {
+      "id": "refuerzos",
+      "name": "Refuerzos",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "Mira abajo: llegan más de los nuestros, del campamento de la colonia.",
+          "audio": "el-observatorio-refuerzos-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Cada poco mandarán más. Que suban con nosotros, que arriba harán falta.",
+          "audio": "el-observatorio-refuerzos-02"
+        }
+      ]
+    },
+    {
       "id": "bajan",
       "name": "Bajan a por ellos",
       "lines": [
@@ -917,6 +1306,70 @@
           "character": "gominolo",
           "text": "Ya no bajan: se encierran arriba. ¡La última rampa, deprisa!",
           "audio": "el-observatorio-cuarta-02"
+        }
+      ]
+    },
+    {
+      "id": "prende",
+      "name": "La señal",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "¡El observatorio es nuestro! Trofollo, enciende la señal.",
+          "audio": "el-observatorio-prende-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Ya está, pero tarda en prender. Tiene que arder un buen rato para que la vean.",
+          "audio": "el-observatorio-prende-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Pues que no se acerque ningún Sevix al observatorio hasta que arda del todo.",
+          "audio": "el-observatorio-prende-03"
+        }
+      ]
+    },
+    {
+      "id": "suben",
+      "name": "Suben más",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Han encendido algo en la cima! ¡Arriba todos, a apagarlo!",
+          "audio": "el-observatorio-suben-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Vienen por la cuarta terraza. Que no lleguen al observatorio.",
+          "audio": "el-observatorio-suben-02"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "name": "Ya arde a medias",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "Ya arde a medias. Desde abajo se tiene que ver el humo.",
+          "audio": "el-observatorio-media-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Pues aguantad: aún no es bastante para que la vean en Gonzard.",
+          "audio": "el-observatorio-media-02"
+        }
+      ]
+    },
+    {
+      "id": "casi",
+      "name": "Casi",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "¡Un poco más! Ya casi arde del todo.",
+          "audio": "el-observatorio-casi-01"
         }
       ]
     }
@@ -1096,7 +1549,7 @@
           "at": 1,
           "duration": 4,
           "character": "narrador",
-          "text": "Por fin, en lo alto del viejo observatorio.",
+          "text": "Por fin, la señal arde en lo alto del viejo observatorio.",
           "audio": "el-observatorio-senal-01"
         },
         {
@@ -1225,7 +1678,7 @@
           "at": 27.6,
           "duration": 3.6,
           "character": "gominolo",
-          "text": "Por eso hay que avisar a padre. ¡La señal!",
+          "text": "Por eso tiene que verla padre. ¡Que arda más alto!",
           "audio": "el-observatorio-senal-06"
         },
         {
