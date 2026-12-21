@@ -297,7 +297,16 @@
     "sight": 5,
     "population": 0,
     "dropSite": [],
-    "trains": ["sanitas", "unguentista", "matasanos", "nebuloso"],
+    "trains": [
+      "sanitas",
+      "unguentista",
+      "matasanos",
+      "nebuloso",
+      "quejo",
+      "cerberin",
+      "sevillista",
+      "antropomorfo"
+    ],
     "cost": {
       "madera": 150,
       "oro": 75

@@ -951,6 +951,156 @@
     }
   },
   {
+    "id": "quejo",
+    "name": "Quejo",
+    "race": "sergones",
+    "domain": "land",
+    "speed": 0.9,
+    "sight": 6,
+    "radius": 0.5,
+    "sprite": "quejo",
+    "population": 3,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 150,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "age": "etapa-serrana",
+    "hp": 340,
+    "armor": {
+      "corte": 0.35,
+      "perforacion": 0.35,
+      "aplastamiento": 0.15
+    },
+    "classes": ["criatura"],
+    "attack": {
+      "damage": {
+        "aplastamiento": 16
+      },
+      "range": 0.4,
+      "reload": 2,
+      "bonus": {
+        "edificio": 2
+      },
+      "strike": {
+        "every": 3,
+        "multiply": 1.5,
+        "stun": 2
+      }
+    }
+  },
+  {
+    "id": "cerberin",
+    "name": "Cerberin",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.4,
+    "sight": 6,
+    "radius": 0.5,
+    "sprite": "cerberin",
+    "population": 3,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 150,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "age": "etapa-serrana",
+    "hp": 280,
+    "armor": {
+      "corte": 0.35,
+      "perforacion": 0.35,
+      "aplastamiento": 0.15
+    },
+    "classes": ["criatura"],
+    "attack": {
+      "damage": {
+        "corte": 12
+      },
+      "range": 0.4,
+      "reload": 1.6,
+      "bonus": {
+        "edificio": 2
+      },
+      "splash": {
+        "radius": 1.2,
+        "fraction": 0.5
+      }
+    }
+  },
+  {
+    "id": "sevillista",
+    "name": "Sevillista",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.1,
+    "sight": 6,
+    "radius": 0.5,
+    "sprite": "sevillista",
+    "population": 3,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 150,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "age": "etapa-serrana",
+    "hp": 300,
+    "armor": {
+      "corte": 0.35,
+      "perforacion": 0.35,
+      "aplastamiento": 0.15
+    },
+    "classes": ["criatura"],
+    "attack": {
+      "damage": {
+        "corte": 15
+      },
+      "range": 0.4,
+      "reload": 1.8,
+      "bonus": {
+        "edificio": 2
+      },
+      "lifesteal": 0.5
+    }
+  },
+  {
+    "id": "antropomorfo",
+    "name": "Antropomorfo",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 1.0,
+    "sight": 6,
+    "radius": 0.45,
+    "sprite": "antropomorfo",
+    "population": 3,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 150,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "age": "etapa-serrana",
+    "hp": 260,
+    "armor": {
+      "corte": 0.35,
+      "perforacion": 0.35,
+      "aplastamiento": 0.15
+    },
+    "classes": ["criatura"],
+    "attack": {
+      "damage": {
+        "perforacion": 12
+      },
+      "range": 4,
+      "reload": 2,
+      "bonus": {
+        "edificio": 2
+      }
+    }
+  },
+  {
     "id": "barco-sevix",
     "name": "Barco Sevix",
     "race": "sevix",

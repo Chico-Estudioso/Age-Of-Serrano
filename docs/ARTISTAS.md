@@ -99,6 +99,10 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Üngüentista | `unguentista` | andar, reposo y atacar (curar: el vaho verde del tarro) |
 | Matasanos | `matasanos` | andar, reposo y atacar (curar: el humo rojo del incensario) |
 | Nebuloso | `nebuloso` | andar, reposo y atacar (curar: el orbe crece entre las manos) |
+| Quejo | `quejo` | andar, reposo y atacar (sube el martillo y lo baja de golpe) |
+| Cerberin | `cerberin` | andar, reposo y atacar (muerden las tres cabezas, una tras otra) |
+| Sevillista | `sevillista` | andar, reposo y atacar (zarpazo; se enciende el brillo de sangre) |
+| Antropomorfo | `antropomorfo` | andar, reposo y atacar (apunta con la mano y sale el rayo) |
 | Ariete | `ariete` | andar (giran las ruedas), reposo y atacar (el tronco va atrás y golpea) |
 | Catapulta | `catapulta` | andar (giran las ruedas), reposo y atacar (el brazo se carga y lanza) |
 | Carro del tótem | `carro-del-totem` | andar (giran las ruedas) y reposo |

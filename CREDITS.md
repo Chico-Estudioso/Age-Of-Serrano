@@ -18,6 +18,7 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Taller de asedio, ariete y catapulta | `tools/art/siege_models.py`, editables en `art/<id>/modelo/` | Sprites del asedio |
 | Fortaleza | `tools/art/fortress_models.py`, editable en `art/fortaleza/modelo/` | Sprite de la fortaleza |
 | Templo y los sanadores (Sanitas, Üngüentista, Matasanos y Nebuloso) | `tools/art/temple_models.py`, editables en `art/<id>/modelo/` | Sprites del templo y de los sanadores |
+| Criaturas del templo (Quejo, Cerberin, Sevillista y Antropomorfo) | `tools/art/creature_models.py`, editables en `art/<id>/modelo/` | Sprites de las criaturas |
 | Tropas de los Lohloboh, los Querberos (con el carro del tótem) y los Sevix, y el Pistolero | `tools/art/race_models.py`, editables en `art/<id>/modelo/` | Sprites de sus tropas y barcos |
 | Los 16 héroes y Milo | `tools/art/hero_models.py`, editables en `art/<id>/modelo/` | Sprites de los héroes |
 | Muralla y puerta | `tools/art/wall_models.py`, editables en `art/<id>/modelo/` | Sprites de las murallas |
