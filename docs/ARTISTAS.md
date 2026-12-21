@@ -103,6 +103,10 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Cerberin | `cerberin` | andar, reposo y atacar (muerden las tres cabezas, una tras otra) |
 | Sevillista | `sevillista` | andar, reposo y atacar (zarpazo; se enciende el brillo de sangre) |
 | Antropomorfo | `antropomorfo` | andar, reposo y atacar (apunta con la mano y sale el rayo) |
+| Buen Bull | `buen-bull` | andar (galopa el toro), reposo y atacar (embiste con la lanza) |
+| Carcelero de Bestias | `carcelero-de-bestias` | andar, reposo y atacar (golpe del mayal) |
+| Poseido | `poseido` | andar (encorvado), reposo y atacar (zarpazo; brilla el aura) |
+| Phosmiko | `phosmiko` | andar, reposo y atacar (apunta y sale la bola de fósforo) |
 | Ariete | `ariete` | andar (giran las ruedas), reposo y atacar (el tronco va atrás y golpea) |
 | Catapulta | `catapulta` | andar (giran las ruedas), reposo y atacar (el brazo se carga y lanza) |
 | Carro del tótem | `carro-del-totem` | andar (giran las ruedas) y reposo |
