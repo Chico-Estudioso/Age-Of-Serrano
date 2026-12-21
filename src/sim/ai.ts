@@ -177,6 +177,8 @@ interface Plan {
   villagers: Unit[];
   /** Aldeanos ya ocupados en este turno (con una orden nueva). */
   busy: Set<number>;
+  /** Aliados a los que ya cura un sacrificio ordenado en este turno. */
+  healed: Set<number>;
   center: Building | undefined;
   home: Point;
   /** Los centros de sus centros urbanos construidos (recoge cerca de cualquiera). */
@@ -216,6 +218,7 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
     buildings,
     villagers,
     busy: new Set(),
+    healed: new Set(),
     center,
     home: { x: home.x, y: home.y },
     homes: buildings
@@ -1348,8 +1351,13 @@ function aim(plan: Plan, unit: Unit, ability: AbilityRules): AbilityCommand | nu
         return near(enemies, unit, radius).length > 0 ? use() : null;
       const around = near(allies, unit, radius);
       if (effects.some((e) => e.type === 'sacrifice')) {
-        const need = around.filter((u) => u !== unit).reduce((sum, u) => sum + missing(u), 0);
-        return need >= SACRIFICE_WORTH ? use() : null;
+        // Un aldeano por cada grupo de heridos: si no, se sacrificaban a la vez todos
+        // los de alrededor por los mismos.
+        const others = around.filter((u) => u !== unit && !plan.healed.has(u.id));
+        const need = others.reduce((sum, u) => sum + missing(u), 0);
+        if (need < SACRIFICE_WORTH) return null;
+        for (const u of others) plan.healed.add(u.id);
+        return use();
       }
       if (heals) {
         const need = around

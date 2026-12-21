@@ -30,6 +30,11 @@ export interface PlayerStats {
   /** Unidades que ha perdido, por tipo. */
   lost: Record<string, number>;
   buildingsLost: number;
+  /** Militares y aldeanos que ha perdido (incluidos los del principio). */
+  armyLost: number;
+  villagersLost: number;
+  /** Tecnologías investigadas al acabar (sin las edades). */
+  techs: number;
   /** Minuto en que llegó a cada edad (sin la primera). */
   ages: Record<string, number>;
   /** Recursos sin gastar, de media a lo largo de la partida (mirados cada segundo). */
@@ -83,6 +88,9 @@ export function playMatch(setup: MatchSetup, rules: Rules): MatchResult {
       trained: {},
       lost: {},
       buildingsLost: 0,
+      armyLost: 0,
+      villagersLost: 0,
+      techs: 0,
       ages: {},
       meanStock: {},
       peakVillagers: 0,
@@ -110,7 +118,10 @@ export function playMatch(setup: MatchSetup, rules: Rules): MatchResult {
     }
     for (const [id, u] of units) {
       const stats = players[u.owner];
-      if (!nowUnits.has(id) && stats && rules.units[u.kind]?.hp) add(stats.lost, u.kind);
+      if (nowUnits.has(id) || !stats || !rules.units[u.kind]?.hp) continue;
+      add(stats.lost, u.kind);
+      if (isVillager(rules, u.kind)) stats.villagersLost++;
+      else if (isArmy(rules, u.kind)) stats.armyLost++;
     }
     const nowBuildings = new Map(world.buildings.map((b) => [b.id, b]));
     for (const [id, b] of buildings) {
@@ -146,6 +157,7 @@ export function playMatch(setup: MatchSetup, rules: Rules): MatchResult {
     stats.finalVillagers = villagers;
     stats.finalArmy = army;
     stats.finalBuildings = world.buildings.filter((b) => b.owner === p.id).length;
+    stats.techs = p.techs.filter((tech) => !ageIds.has(tech)).length;
   }
   return {
     label: setup.label,

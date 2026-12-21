@@ -57,6 +57,12 @@ describe('simulaciones de equilibrio', () => {
     });
     expect(report).toContain('| Lohloboh | Sevix | 1 | 0 | 0 |');
     expect(report).toContain('| Sevix | Lohloboh | 1 | 0 | 0 |');
+    expect(result.players[1]?.armyLost).toBe(0);
+    expect(result.players[1]?.techs).toBeGreaterThanOrEqual(0);
+    expect(report).toContain('## Cada raza');
+    expect(report).toMatch(/^\| Lohloboh \| 1 \| 0 \| /m);
+    expect(report).toMatch(/^\| Sevix \| 0,0 \| 0,0 \| – \| 0,0 \| 0,0 \|/m);
+    expect(report).toMatch(/^\| Lohloboh \| aldeano \| \d+,\d \| 0,0 \|/m);
   });
 
   it('el informe resume los grupos, las dificultades, las unidades y cada partida', () => {

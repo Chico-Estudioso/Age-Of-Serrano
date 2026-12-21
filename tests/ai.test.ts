@@ -787,17 +787,24 @@ describe('IA: héroes y habilidades', () => {
   });
 
   it('un aldeano de los Querberos se sacrifica si los de alrededor lo necesitan de verdad', () => {
+    // Dos aldeanos junto a dos sangrientos heridos.
     const troops = (damage: number) => {
       const world = fight(
         'querberos',
-        [ai('aldeano', 10.5), ai('sangriento', 11.5), ai('sangriento', 10.5, 11.5)],
+        [
+          ai('aldeano', 10.5),
+          ai('aldeano', 10.5, 9.5),
+          ai('sangriento', 11.5),
+          ai('sangriento', 10.5, 11.5),
+        ],
         ['nueva-era', 'etapa-serrana'],
       );
-      world.units[1]!.damage = damage;
       world.units[2]!.damage = damage;
+      world.units[3]!.damage = damage;
       return abilities(world);
     };
     expect(troops(30)).toEqual([]);
+    // Solo uno de los dos aldeanos: el otro no se sacrifica por los mismos heridos.
     expect(troops(80)).toEqual([{ type: 'ability', player: 2, unit: 1, ability: 'sacrificio' }]);
   });
 });
