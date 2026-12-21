@@ -16,7 +16,7 @@ Para todas las razas, cada uno con su modelo low poly y la bandera del equipo.
 | **Torre de vigilancia** | Nueva Era | 2 x 2 | Dispara a los enemigos cercanos y ve lejos. Se mejora con tecnologías. |
 | **Mercado** | Nueva Era | 3 x 3 | Compra y vende comida, madera y oro. Cada compra sube el precio y cada venta lo baja. |
 | **Taller de asedio** | Etapa Serrana | 3 x 3 | Entrena el ariete y la catapulta. |
-| **Templo** | Etapa Serrana | 3 x 3 | Entrena el sanador y la criatura de cada raza (apartado 2). El Sacrificio de los Querberos se hace a su lado. |
+| **Templo** | Nueva Era | 3 x 3 | Entrena el sanador y la criatura de cada raza (apartado 2). Sale en la Nueva Era, como el sanador; la criatura pide la Etapa Serrana. |
 | **Fortaleza** | Futuro Arcano | 4 x 4 | Dispara varias flechas, tiene mucha vida y entrena la tropa de élite de cada raza. |
 
 En las misiones de la campaña con la base ya hecha se añaden el establo o el campo de tiro donde haga falta, para que se pueda entrenar lo mismo que antes.
@@ -28,7 +28,7 @@ En las misiones de la campaña con la base ya hecha se añaden el establo o el c
 - **Catapulta:** dispara lejos y en área, con mucho daño contra edificios. No puede disparar a lo que tiene muy cerca.
 
 **De cada raza** (12 en total). Los nombres y el aspecto los decide el autor (lista del apartado 6).
-- **Sanador** (templo, Nueva Era): cura solo a los suyos heridos que tiene cerca. No ataca.
+- **Sanador** (templo, Nueva Era): cura solo a los suyos heridos que tiene cerca. No ataca. Hecho: los cuatro iguales (35 de vida, 40 de comida y 60 de oro), curan 3 de vida cada segundo y medio al más herido de los suyos o de sus aliados a 3 casillas, también mientras andan; ni a sí mismos, ni al asedio, ni a los barcos, ni a los edificios. Parados, van solos al herido más cercano que ven.
 - **Criatura** (templo, Etapa Serrana): una tropa grande y fuerte, cara, con algo propio de su raza.
 - **Tropa de élite** (fortaleza, Futuro Arcano): la mejor tropa de la raza.
 
@@ -93,4 +93,6 @@ Para cada una hace falta el **nombre** y **cómo es** (para el modelo). Si se qu
 | Querberos (cultistas del infierno) | Matasanos | Sevillista | Poseido |
 | Sevix (los del Yacimiento) | Nebuloso | Antropomorfo | Phosmiko |
 
-Mientras no estén, se hace todo lo demás. La fortaleza sale antes (dispara y tiene sus tecnologías) y su tropa de élite llega después. El templo llega con sus tropas.
+Mientras no estén, se hace todo lo demás. La fortaleza sale antes (dispara y tiene sus tecnologías) y su tropa de élite llega después. El templo ya está, con los cuatro sanadores; las criaturas y las tropas de élite van después.
+
+Cómo son los sanadores (modelos en `tools/art/temple_models.py`): el **Sanitas**, un sanitario con túnica de lino, banda del equipo, bolsa de vendas y bastón; el **Üngüentista**, un hombre lobo con mandil y un tarro de ungüento verde; el **Matasanos**, un cultista con máscara de pico y un incensario de humo rojo; y el **Nebuloso**, un extraterrestre con un orbe de nebulosa entre las manos. Al curar levantan las manos y se enciende su brillo.

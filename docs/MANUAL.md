@@ -98,7 +98,7 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Torre de vigilancia | 125 y 50 de oro | Dispara sola a las tropas enemigas que se acercan (alcanza 6 casillas, más que los arqueros) y ve lejos. Desde la Nueva Era. Las flechas casi no le hacen nada: se tira con tropas cuerpo a cuerpo. Investiga Torres reforzadas (desde la Etapa Serrana) |
 | Muralla y puerta | 4 y 12 cada tramo | Se ponen en fila, de un punto a otro (hasta 30 tramos); la puerta solo deja pasar a los tuyos |
 
-Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la herrería, el taller de asedio, la fortaleza, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
+Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la herrería, el taller de asedio, el templo, la fortaleza, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
 
 **El mercado** (tecla Z, desde la Nueva Era): con él elegido, arriba en la botonera se **compra** comida (Q) o madera (W) y se **vende** comida (E) o madera (R), de 100 en 100 y pagando o cobrando en oro. Al principio comprar 100 cuesta 130 de oro y vender 100 da 70: el mercado se queda con su parte. **Cada compra sube el precio** de lo comprado y **cada venta lo baja**, y los precios son los mismos para todos los jugadores; con el tiempo vuelven poco a poco al de partida. El panel del mercado dice los precios de ahora. Sirve cuando te sobra algo y te falta otra cosa, por ejemplo cuando se acaban las minas de oro. La IA también lo usa, en todas las dificultades.
 
@@ -155,7 +155,9 @@ Todas las razas tienen los mismos cinco papeles, y cada uno gana a otro. Al eleg
 
 En resumen: **los lanceros paran a la caballería, la caballería arrolla a los de a distancia, los de a distancia acribillan a la infantería y la infantería deshace a los lanceros**. Un ejército de un solo tipo pierde contra el que le gana; mezclar es lo que funciona. La IA normal y la difícil entrenan lo que gana a las tropas tuyas que ven.
 
-La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo de tiro**, la caballería en el **establo**, el asedio en el **taller de asedio** y los barcos en el **muelle**. El campo de tiro, el establo y el barco de guerra piden la Nueva Era; el taller de asedio, la Etapa Serrana.
+La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo de tiro**, la caballería en el **establo**, los sanadores en el **templo**, el asedio en el **taller de asedio** y los barcos en el **muelle**. El campo de tiro, el establo, el templo y el barco de guerra piden la Nueva Era; el taller de asedio, la Etapa Serrana.
+
+**Los sanadores** (uno por raza: el Sanitas de los Sergones, el Üngüentista de los Lohloboh, el Matasanos de los Querberos y el Nebuloso de los Sevix; 40 de comida y 60 de oro) no pelean: curan solos, sin botón, **3 de vida cada segundo y medio** al más herido de los tuyos (o de tus aliados) que tengan a 3 casillas, también mientras andan. No se curan a sí mismos, ni al asedio, ni a los barcos, ni a los edificios. Si están parados y ven a un herido, van hasta él. Tienen poca vida (35): llévalos detrás del ejército. La IA normal y la difícil levantan el templo después del mercado y llevan un sanador por cada cinco militares (hasta dos en normal y cuatro en difícil); la fácil no.
 
 **El asedio** (las mismas armas para todas las razas) es lento y caro, pero tira edificios como nada:
 

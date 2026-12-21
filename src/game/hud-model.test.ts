@@ -265,8 +265,7 @@ describe('modelo del HUD', () => {
 
   it('un sanador enseña cuánto cura, cada cuánto y a qué distancia', () => {
     const soldier = CATALOG.units.soldado!;
-    const { attack: _attack, ...unarmed } = soldier;
-    const healer = { ...unarmed, heal: { amount: 3, reload: 1.5, range: 3 } };
+    const healer = { ...soldier, attack: undefined, heal: { amount: 3, reload: 1.5, range: 3 } };
     const catalog = buildCatalog({ units: [healer, ...Object.values(CATALOG.units).slice(1)] });
     const model = hudModel(world(), catalog, rulesFrom(catalog), 1, [1], onlyStop);
     const stats = model.selection?.type === 'single' ? model.selection.stats : [];
