@@ -257,7 +257,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Misiones más largas: M12 Los tótems de RolCa (30–40 min): guardia más grande en cada claro (18, 23 y 26), que el tótem repone cada minuto mientras sigue en pie; portaplagas en las incursiones desde el minuto 20, y algo menos de tropa al empezar
 - [x] Misiones más largas: M13 Los claros de la manada (20–30 min): hay que aguantar los dos claros 7 minutos (antes 4), con manadas que crecen más despacio y no pasan de 9 lobos
 - [ ] Misiones más largas: M16 Las Fauces del Lobo (50–60 min)
-- [ ] Misiones más largas: M17 Los escudos (20–30 min)
+- [x] Misiones más largas: M17 Los escudos (20–30 min): aguantar 18 minutos (antes 12), con las once oleadas cada 95 segundos; dos torres en el borde del cráter y una guardia que se repone cada minuto hasta 10, y, llegados los refuerzos, un contraataque cada dos minutos mientras quede un cuartel
 - [ ] Misiones más largas: M19 La colonia (40–60 min)
 - [ ] Misiones más largas: M20 El observatorio (20–30 min)
 - [ ] Manual y ayudas al día con todo lo nuevo
@@ -289,6 +289,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Aldea en la nube (con Firestore ya activado): cambiar la aldea en el iPad y verla igual en el ordenador; sin conexión, cambiarla en el iPad y que suba al volver la conexión
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] Rendimiento en «Las Fauces del Lobo» (M16, 192 x 192, unos 8800 árboles, 270 piezas de muralla y más de 100 unidades): jugarla hasta la segunda muralla y leer los FPS del panel (objetivo 60, mínimo 30)
+- [ ] «Los escudos» (M17) más larga: que dure unos 20–25 minutos jugándola de verdad y que el asalto al cráter, con sus torres, se pueda hacer con los refuerzos
 - [ ] Audio tras el primer toque
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
