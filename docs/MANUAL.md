@@ -18,7 +18,7 @@ En la portada:
 | **Importar partida…** | Abre una partida exportada en otro aparato |
 | **Iniciar sesión con Google** | Opcional. Solo hace falta para el editor de niveles, que es del autor |
 
-**La IA** usa todo lo que tiene en cualquier dificultad, en las escaramuzas y en las misiones: almacenes y granero, herrería, mercado, una torre de vigilancia, tecnologías, asedio y, si empieza en el Futuro Arcano, una fortaleza y las tropas de élite. La dificultad cambia cuánto y cuándo:
+**La IA** usa todo lo que tiene en cualquier dificultad, en las escaramuzas y en las misiones: almacenes y granero, herrería, mercado, una torre de vigilancia, tecnologías, asedio, el templo con sus sanadores y su criatura y, si empieza en el Futuro Arcano, una fortaleza y su tropa de élite. La dificultad cambia cuánto y cuándo:
 
 | | Fácil | Normal | Difícil |
 |---|---|---|---|
@@ -27,6 +27,7 @@ En la portada:
 | Primer ataque | minuto 10, con 5 | minuto 7, con 9 | minuto 5, con 20 |
 | Militares como mucho | 10 | 24 | 60 |
 | Cuarteles, armas de asedio y héroes | 1, ninguna y ninguno | 1, 2 y 1 | 3, 4 y 2 |
+| Sanadores y criaturas del templo | ninguno (no levanta el templo) | 2 y 2 | 4 y 4 |
 | Entrena lo que gana a tus tropas | no | sí | sí |
 
 ## 2. De qué va
@@ -55,7 +56,7 @@ Si prefieres mover la cámara con un dedo: menú de la partida → **Controles**
 
 - **Arriba a la izquierda:** oro, madera, comida, población (ocupada / máxima) y la edad.
 - **Arriba, debajo de los recursos:** los diálogos de las misiones (un toque pasa a la línea siguiente), los avisos y, al construir, las instrucciones.
-- **Abajo a la derecha, la botonera:** las órdenes de lo que tengas elegido (construir, entrenar, avanzar de edad, habilidades). Con teclado, cada botón tiene su letra (Q W E R, A S D F, Z X C V) y cada edificio va siempre en la misma (Q casa, W almacén, E granero, R granja, D muelle, V centro urbano), aunque elijas a la vez aldeanos y tropas. Los militares van en su página, que se abre con **Militares** (F): Q cuartel, W campo de tiro, E establo, A torre de vigilancia, Z muralla, X puerta, y V para volver. Sin nada elegido enseña qué hacer.
+- **Abajo a la derecha, la botonera:** las órdenes de lo que tengas elegido (construir, entrenar, avanzar de edad, habilidades). Con teclado, cada botón tiene su letra (Q W E R, A S D F, Z X C V) y cada edificio va siempre en la misma (Q casa, W almacén, E granero, R granja, D muelle, V centro urbano), aunque elijas a la vez aldeanos y tropas. Los militares van en su página, que se abre con **Militares** (F): Q cuartel, W campo de tiro, E establo, R herrería, A torre de vigilancia, S taller de asedio, D fortaleza, Z muralla, X puerta, C templo, y V para volver. Sin nada elegido enseña qué hacer.
 - **Abajo en el centro, el panel de selección:** qué es lo elegido y qué hace (por ejemplo, "Lanceros de los Sergones: pelea cuerpo a cuerpo; fuerte contra caballería; débil contra infantería y a distancia"), con su vida, ataque y armadura; un edificio dice qué recursos se dejan en él y qué entrena; con un grupo, un botón por tipo (tocarlo deja solo ese tipo); con un edificio, su cola (tocar una unidad de la cola la quita y devuelve lo que costó).
 - **Abajo a la izquierda:** el minimapa (tocarlo lleva la cámara allí; mantenerlo pulsado manda lo elegido) y, encima, los botones rápidos:
   - **1 a 4:** grupos. Mantener pulsado guarda lo elegido; tocar lo vuelve a elegir; dos toques llevan la cámara.
@@ -93,6 +94,7 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Campo de tiro | 175 | Tropa a distancia (Pistolero, Colmillar, BlodPum, Orbital). Desde la Nueva Era |
 | Establo | 175 | Caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO). Desde la Nueva Era |
 | Herrería | 150 | Las mejoras de ataque y armadura de las tropas. Desde la Nueva Era |
+| Templo | 150 y 75 de oro | El sanador de tu raza y, desde la Etapa Serrana, su criatura. Desde la Nueva Era |
 | Taller de asedio | 200 | Ariete y catapulta, para tirar edificios. Desde la Etapa Serrana |
 | Fortaleza | 600 y 400 de oro | Un castillo de 4 x 4 con 4000 de vida: tira **4 flechas por andanada** (a su objetivo y a los de alrededor) a 7 casillas, y las flechas casi no le hacen nada. Entrena la tropa de élite de tu raza e investiga Saeteras, Muros de sillería y las tecnologías de élite. Desde el Futuro Arcano |
 | Torre de vigilancia | 125 y 50 de oro | Dispara sola a las tropas enemigas que se acercan (alcanza 6 casillas, más que los arqueros) y ve lejos. Desde la Nueva Era. Las flechas casi no le hacen nada: se tira con tropas cuerpo a cuerpo. Investiga Torres reforzadas (desde la Etapa Serrana) |
@@ -184,6 +186,8 @@ La IA también las entrena si tiene fortaleza, es decir, en las misiones que emp
 
 La IA normal y la difícil levantan su taller en la Etapa Serrana, después de la herrería y el mercado, y llevan como mucho dos armas de asedio (cuatro en difícil). La fácil no pasa de la Nueva Era, así que no llega al taller.
 
+**Las órdenes** de cualquier tropa, en su botonera:
+
 - **Atacar y mover** (A): van hasta un punto peleando con lo que encuentren.
 - **Parar** (S): dejan lo que estén haciendo.
 - Mandar tropas sobre un enemigo (o un edificio enemigo que ya has visto) es atacarlo.
@@ -221,6 +225,9 @@ Sus tropas:
 | A distancia | Pistolero | Colmillar | BlodPum | Orbital | 35 madera, 25 oro |
 | Caballería | Jinete | Jinete de Caos | PortaPlagas | OCNO | 70 comida, 50 oro |
 | Barco de guerra | Galera | Barco Lohloboh | Barco Querberos | Barco Sevix | 90 madera, 40 oro |
+| Sanador (templo) | Sanitas | Üngüentista | Matasanos | Nebuloso | 40 comida, 60 oro |
+| Criatura (templo) | Quejo | Cerberin | Sevillista | Antropomorfo | 150 comida, 150 oro |
+| Élite (fortaleza) | Buen Bull | Carcelero de Bestias | Poseido | Phosmiko | 120 comida, 100 oro (el Phosmiko, 80 madera y 120 oro) |
 
 Cada papel hace lo mismo en las cuatro razas y gana y pierde contra lo mismo, pero cada raza tiene su carácter en los números:
 
