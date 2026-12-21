@@ -105,7 +105,9 @@ function unitLegend(catalog: Catalog, unit: UnitType): Legend {
           ? 'Ataca a distancia'
           : unit.attack
             ? 'Pelea cuerpo a cuerpo'
-            : 'No pelea',
+            : unit.heal
+              ? 'No pelea: cura a los tuyos'
+              : 'No pelea',
     ];
     if (strong.length > 0) parts.push(`fuerte contra ${classes(strong)}`);
     if (weak.length > 0) parts.push(`débil contra ${classes(weak)}`);
@@ -172,6 +174,13 @@ function unitLegend(catalog: Catalog, unit: UnitType): Legend {
   facts.push({ label: 'Velocidad', value: decimal.format(unit.speed) });
   if (unit.regen)
     facts.push({ label: 'Se cura', value: `${decimal.format(unit.regen)} por segundo` });
+  if (unit.heal) {
+    const { amount, reload, range } = unit.heal;
+    facts.push({
+      label: 'Cura',
+      value: `${decimal.format(amount)} de vida cada ${decimal.format(reload)} s al más herido de los tuyos a ${decimal.format(range)} casillas (no a sí mismo, ni al asedio ni a los barcos)`,
+    });
+  }
   for (const ability of unit.abilities) facts.push({ label: ability.name, value: ability.help });
   if (unit.builds.length > 0) {
     facts.push({

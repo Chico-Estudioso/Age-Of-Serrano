@@ -289,6 +289,30 @@
     "classes": ["edificio"]
   },
   {
+    "id": "templo",
+    "name": "Templo",
+    "key": "C",
+    "military": true,
+    "size": [3, 3],
+    "sight": 5,
+    "population": 0,
+    "dropSite": [],
+    "trains": ["sanitas", "unguentista", "matasanos", "nebuloso"],
+    "cost": {
+      "madera": 150,
+      "oro": 75
+    },
+    "buildTime": 50,
+    "age": "nueva-era",
+    "sprite": "templo",
+    "hp": 1500,
+    "armor": {
+      "corte": 0.5,
+      "perforacion": 0.7
+    },
+    "classes": ["edificio"]
+  },
+  {
     "id": "fortaleza",
     "name": "Fortaleza",
     "key": "D",
@@ -296,13 +320,27 @@
     "size": [4, 4],
     "sight": 10,
     "sprite": "fortaleza",
-    "cost": { "madera": 600, "oro": 400 },
+    "cost": {
+      "madera": 600,
+      "oro": 400
+    },
     "buildTime": 150,
     "age": "futuro-arcano",
     "hp": 4000,
-    "armor": { "corte": 0.7, "perforacion": 0.9, "aplastamiento": 0.2 },
+    "armor": {
+      "corte": 0.7,
+      "perforacion": 0.9,
+      "aplastamiento": 0.2
+    },
     "classes": ["edificio"],
-    "attack": { "damage": { "perforacion": 9 }, "range": 7, "reload": 2, "arrows": 4 }
+    "attack": {
+      "damage": {
+        "perforacion": 9
+      },
+      "range": 7,
+      "reload": 2,
+      "arrows": 4
+    }
   },
   {
     "id": "torre",

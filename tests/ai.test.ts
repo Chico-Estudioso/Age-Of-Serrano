@@ -255,6 +255,7 @@ describe('IA: héroes y habilidades', () => {
       'herreria',
       'mercado',
       'taller-de-asedio',
+      'templo',
     ];
     return aiCommands(world, rules).flatMap((c) =>
       c.type === 'build' && trainers.includes(c.kind) ? [c.kind] : [],
@@ -288,9 +289,14 @@ describe('IA: héroes y habilidades', () => {
       'campo-de-tiro',
       'mercado',
     ]);
+    // Con el mercado, el templo (desde la Nueva Era).
     expect(trainersBuilt(['cuartel', 'herreria', 'mercado'], ['nueva-era'], 'normal', 14)).toEqual([
       'campo-de-tiro',
+      'templo',
     ]);
+    expect(
+      trainersBuilt(['cuartel', 'herreria', 'mercado', 'templo'], ['nueva-era'], 'normal', 14),
+    ).toEqual(['campo-de-tiro']);
     // Sin la Nueva Era aún no se puede; la fácil, con sus 10 aldeanos de la edad.
     expect(trainersBuilt(['cuartel'], [], 'normal', 14)).toEqual([]);
     expect(trainersBuilt(['cuartel'], ['nueva-era'], 'facil', 9)).toEqual(['campo-de-tiro']);
@@ -354,9 +360,14 @@ describe('IA: héroes y habilidades', () => {
     const serrana = ['nueva-era', 'etapa-serrana'];
     const before = ['cuartel', 'campo-de-tiro', 'establo', 'herreria', 'mercado'];
     expect(trainersBuilt(before, serrana, 'normal', 14)).toEqual(['taller-de-asedio']);
-    expect(trainersBuilt([...before, 'taller-de-asedio'], serrana, 'normal', 14)).toEqual([]);
-    // Antes no: ni sin la edad ni sin la herrería (que va primero).
-    expect(trainersBuilt(before, ['nueva-era'], 'normal', 14)).toEqual([]);
+    // Después, el templo.
+    expect(trainersBuilt([...before, 'taller-de-asedio'], serrana, 'normal', 14)).toEqual([
+      'templo',
+    ]);
+    const all = [...before, 'taller-de-asedio', 'templo'];
+    expect(trainersBuilt(all, serrana, 'normal', 14)).toEqual([]);
+    // Antes no: ni sin la edad (en la Nueva Era ya va el templo) ni sin la herrería (que va primero).
+    expect(trainersBuilt(before, ['nueva-era'], 'normal', 14)).toEqual(['templo']);
     expect(trainersBuilt(['cuartel', 'campo-de-tiro', 'establo'], serrana, 'normal', 14)).toEqual([
       'herreria',
     ]);
@@ -405,6 +416,92 @@ describe('IA: héroes y habilidades', () => {
     expect(siegeTrained('normal', ['ariete', 'catapulta'])).toEqual([]);
     expect(siegeTrained('dificil', ['ariete', 'catapulta'])).toHaveLength(1);
     expect(siegeTrained('dificil', ['ariete', 'catapulta', 'ariete', 'catapulta'])).toEqual([]);
+  });
+
+  it('la fácil no levanta templo', () => {
+    const before = ['cuartel', 'campo-de-tiro', 'establo', 'herreria', 'mercado'];
+    expect(trainersBuilt(before, ['nueva-era'], 'facil', 10)).toEqual([]);
+  });
+
+  /** Lo que entrena la IA (de esa raza, en la Nueva Era, con recursos) en su templo, con esos militares. */
+  function healersTrained(
+    difficulty: Difficulty,
+    soldiers: number,
+    healers: number,
+    race = 'sergones',
+  ): string[] {
+    const healer = rules.buildings!.templo!.trains!.find((u) => raceTrains(rules, race, u))!;
+    const soldier = rules.buildings!.cuartel!.trains!.find(
+      (u) => raceTrains(rules, race, u) && rules.units[u]?.attack,
+    )!;
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(30, 30),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+          {
+            id: 2,
+            name: 'IA',
+            team: 'rojo',
+            race,
+            ai: difficulty,
+            techs: ['nueva-era'],
+            resources: { comida: 5000, madera: 5000, oro: 5000 },
+          },
+        ],
+        units: [
+          ...Array.from({ length: 8 }, (_, k) => ai('aldeano', 4.5 + k, 12.5)),
+          ...Array.from({ length: soldiers }, (_, k) =>
+            ai(soldier, 4.5 + (k % 10), 14.5 + Math.floor(k / 10)),
+          ),
+          ...Array.from({ length: healers }, (_, k) => ai(healer, 4.5 + k, 17.5)),
+        ],
+        buildings: [
+          { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+          { owner: 2, kind: 'templo', x: 12, y: 4 },
+        ],
+        fog: false,
+      },
+      rules,
+    );
+    const period = difficulty === 'dificil' ? 20 : 30;
+    world.tick = (period - (world.players[1]!.aiPhase! % period)) % period;
+    return aiCommands(world, rules).flatMap((c) =>
+      c.type === 'train' && rules.units[c.unit]?.heal ? [c.unit] : [],
+    );
+  }
+
+  it('entrena un sanador de su raza por cada cinco militares, hasta dos en normal y cuatro en difícil', () => {
+    expect(healersTrained('normal', 4, 0)).toEqual([]);
+    expect(healersTrained('normal', 5, 0)).toEqual(['sanitas']);
+    expect(healersTrained('normal', 10, 1)).toEqual(['sanitas']);
+    expect(healersTrained('normal', 20, 2)).toEqual([]);
+    expect(healersTrained('dificil', 20, 2)).toEqual(['sanitas']);
+    expect(healersTrained('dificil', 30, 4)).toEqual([]);
+    expect(healersTrained('normal', 5, 0, 'lohloboh')).toEqual(['unguentista']);
+    expect(healersTrained('normal', 5, 0, 'querberos')).toEqual(['matasanos']);
+    expect(healersTrained('normal', 5, 0, 'sevix')).toEqual(['nebuloso']);
+  });
+
+  it('los sanadores van detrás del ejército que ha salido de casa y, si vuelve, vuelven', () => {
+    const world = fight('sergones', [
+      { owner: 2, kind: 'aldeano', x: 4.5, y: 4.5 },
+      ai('soldado', 26.5, 26.5),
+      ai('sanitas', 5.5, 5.5),
+      ai('sanitas', 25.5, 26.5),
+    ]);
+    thinkTick(world);
+    const moves = aiCommands(world, rules).filter((c) => c.type === 'move');
+    // El de casa va hacia el soldado; el que ya está a su lado, no se mueve.
+    expect(moves).toEqual([
+      { type: 'move', player: 2, units: [world.units[2]!.id], x: 26.5, y: 26.5 },
+    ]);
+    // Sin nadie fuera, el que está lejos vuelve a casa.
+    world.units[1]!.x = 5.5;
+    world.units[1]!.y = 6.5;
+    const back = aiCommands(world, rules).filter((c) => c.type === 'move');
+    expect(back.map((c) => (c.type === 'move' ? c.units : []))).toEqual([[world.units[3]!.id]]);
   });
 
   it('el ariete no sale a defender contra la tropa; los demás, sí', () => {
@@ -652,7 +749,7 @@ describe('IA: usa todo lo que hay', () => {
     }
   });
 
-  it('entrena todo lo que sale de sus edificios: tropa de tierra, aldeanos y héroes', () => {
+  it('entrena todo lo que sale de sus edificios: tropa de tierra, sanadores, aldeanos y héroes', () => {
     const unused: string[] = [];
     for (const race of CATALOG.races) {
       for (const kind of villager.builds ?? []) {
@@ -664,7 +761,9 @@ describe('IA: usa todo lo que hay', () => {
           const used =
             role === 'centro'
               ? type === villager || Boolean(type.hero)
-              : Boolean(type.attack && !type.gatherer && type.domain === 'land');
+              : role === 'sanadores'
+                ? Boolean(type.heal)
+                : Boolean(type.attack && !type.gatherer && type.domain === 'land');
           if (!used) unused.push(`${race.name}: ${unit} (${kind})`);
         }
       }

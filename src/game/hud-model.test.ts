@@ -263,6 +263,16 @@ describe('modelo del HUD', () => {
     ]);
   });
 
+  it('un sanador enseña cuánto cura, cada cuánto y a qué distancia', () => {
+    const soldier = CATALOG.units.soldado!;
+    const healer = { ...soldier, attack: undefined, heal: { amount: 3, reload: 1.5, range: 3 } };
+    const catalog = buildCatalog({ units: [healer, ...Object.values(CATALOG.units).slice(1)] });
+    const model = hudModel(world(), catalog, rulesFrom(catalog), 1, [1], onlyStop);
+    const stats = model.selection?.type === 'single' ? model.selection.stats : [];
+    expect(stats.find((s) => s.label === 'Cura')?.value).toBe('3 de vida cada 1,5 s, a 3 casillas');
+    expect(stats.find((s) => s.label === 'Ataque')).toBeUndefined();
+  });
+
   it('las habilidades van de la Q a la R, con su recarga', () => {
     const soldier = CATALOG.units.soldado!;
     const hero = {
@@ -560,7 +570,7 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (300 comida, 45 s): llegan Pistolero, Jinete, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce, Peto de cuero y Escuela de oficios',
+      help: 'avanzar de edad (300 comida, 45 s): llegan Pistolero, Jinete, Sanitas, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Templo, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce, Peto de cuero y Escuela de oficios',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
@@ -739,7 +749,7 @@ describe('modelo del HUD', () => {
     expect(commands[7]).toMatchObject({
       key: 'F',
       name: 'Militares',
-      help: 'construir edificios militares: cuartel, campo de tiro, establo, herrería, taller de asedio, fortaleza, torre de vigilancia, muralla y puerta de muralla',
+      help: 'construir edificios militares: cuartel, campo de tiro, establo, herrería, taller de asedio, templo, fortaleza, torre de vigilancia, muralla y puerta de muralla',
       enabled: true,
     });
     w.players[0]!.resources.madera = 50;
@@ -748,7 +758,7 @@ describe('modelo del HUD', () => {
     expect(poor[1]?.enabled).toBe(false);
   });
 
-  it('la página «Militares» de los aldeanos: cuartel, campo de tiro, establo, herrería, torre, taller de asedio, fortaleza y murallas en su tecla, y volver', () => {
+  it('la página «Militares» de los aldeanos: cuartel, campo de tiro, establo, herrería, torre, taller de asedio, fortaleza, murallas y templo en su tecla, y volver', () => {
     const w = world();
     spawnUnit(w, rules, { owner: 1, kind: 'aldeano', x: 1.5, y: 3.5 });
     const page = (techs: string[] = []) => {
@@ -767,9 +777,13 @@ describe('modelo del HUD', () => {
       '·',
       'construir:muralla',
       'construir:puerta',
-      '·',
+      'construir:templo',
       'volver',
     ]);
+    // El templo, en la C, desde la Nueva Era.
+    expect(commands[10]).toMatchObject({ key: 'C', name: 'Templo', detail: '75 oro y 150 madera' });
+    expect(commands[10]?.enabled).toBe(false);
+    expect(page(['nueva-era'])[10]?.enabled).toBe(true);
     // El campo de tiro, el establo, la herrería y la torre piden la Nueva Era.
     expect(commands[1]).toMatchObject({ key: 'W', name: 'Campo de tiro', detail: '175 madera' });
     expect(commands[2]).toMatchObject({ key: 'E', name: 'Establo', detail: '175 madera' });

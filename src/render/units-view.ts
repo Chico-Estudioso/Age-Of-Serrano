@@ -1,5 +1,6 @@
 import { Container, Graphics, type Spritesheet } from 'pixi.js';
 import { isVisibleTo } from '../sim/fog';
+import { HEAL_COOLDOWN } from '../sim/healing';
 import { isHidden } from '../sim/status';
 import { heightAt } from '../sim/terrain';
 import type { Unit, World } from '../sim/world';
@@ -230,6 +231,9 @@ export class UnitsView {
         entry.facing = directionFromVector(screen.x, screen.y);
         const anim = ['atacar', 'trabajar'].find((a) => entry.sprite.has(a)) ?? 'reposo';
         entry.sprite.play(anim, entry.facing);
+      } else if (healing(unit) && entry.sprite.has('atacar')) {
+        // Curando (el sanador entre cura y cura): el gesto de atacar, mirando adonde miraba.
+        entry.sprite.play('atacar', entry.facing);
       } else if (working(unit) && entry.sprite.has('trabajar')) {
         // Recogiendo o construyendo: mirando al recurso o al edificio.
         const screen = mapToWorld(unit.task!.x - unit.x, unit.task!.y - unit.y);
@@ -255,6 +259,11 @@ export class UnitsView {
 /** ¿Está golpeando a su objetivo? */
 function attacking(unit: Unit): boolean {
   return unit.task?.type === 'attack' && unit.task.phase === 'attacking';
+}
+
+/** ¿Acaba de curar a alguien (le queda recarga)? */
+function healing(unit: Unit): boolean {
+  return (unit.cooldowns[HEAL_COOLDOWN] ?? 0) > 0;
 }
 
 /** ¿Está trabajando en su sitio (recogiendo o construyendo)? */

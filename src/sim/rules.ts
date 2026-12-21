@@ -39,6 +39,8 @@ export interface UnitRules {
   attack?: AttackRules;
   /** Vida que recupera por segundo, sola. */
   regen?: number;
+  /** Si cura a los suyos (los sanadores del templo). */
+  heal?: HealRules;
   /** Habilidades que se usan con un botón (los héroes), en el orden de su botonera. */
   abilities?: readonly AbilityRules[];
   /** Héroe: un jugador solo puede tener uno de cada a la vez. */
@@ -89,6 +91,13 @@ export type AbilityEffect =
       seconds: number;
       amount?: number;
     };
+
+/** Cómo cura: la vida que devuelve cada vez, cada cuánto (segundos) y hasta dónde (casillas). */
+export interface HealRules {
+  amount: number;
+  reload: number;
+  range: number;
+}
 
 /** Un ataque: daño de cada golpe, alcance, ritmo y bonus contra clases (los contadores). */
 export interface AttackRules {
