@@ -25,7 +25,7 @@ Ratón y dedo pasan por la misma capa de entrada (`src/input`) y producen las mi
 | Con un edificio que entrena elegido, botón "Reunión" (V) y tocar el mapa | Punto de reunión: las unidades nuevas van allí (sobre un recurso, se ponen a recogerlo) |
 | Mantener pulsado un botón de la botonera, un recurso de la barra de arriba o algo del panel de selección | Ver su ayuda (lo que cuesta, lo que hace o por qué no se puede todavía) en un bocadillo encima; al soltar no se pulsa |
 
-Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero, granja, muelle, mercado, centro urbano; el cuartel, el campo de tiro, el establo, la herrería, la torre de vigilancia, el taller de asedio, la fortaleza, la muralla y la puerta, en la página **Militares**). El muelle va en el agua pegado a la orilla y entrena barcos pesqueros y galeras. Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
+Construir con el dedo: con aldeanos elegidos, tocar un edificio de la botonera (casa, almacén, granero, granja, muelle, mercado, centro urbano; el cuartel, el campo de tiro, el establo, la herrería, la torre de vigilancia, el taller de asedio, la fortaleza, la muralla, la puerta y el templo, en la página **Militares**). El muelle va en el agua pegado a la orilla y entrena barcos pesqueros y galeras. Sale un fantasma del edificio en el centro de la pantalla, verde si se puede construir ahí y rojo si no (arriba se dice por qué). Tocar el suelo o arrastrar lleva el fantasma a ese punto; tocarlo otra vez pone los cimientos y los aldeanos van a construirlos. También sirven los botones "Construir aquí" (Q) y "Cancelar" (V).
 
 Murallas con el dedo: la muralla y la puerta se ponen en fila, tramo a tramo. Se lleva el fantasma a donde empieza y se toca encima ("Empezar aquí"); luego se lleva a donde acaba y se toca encima otra vez. Se ponen todos los tramos que caben entre los dos puntos, en recto o en diagonal (hasta 30), y los aldeanos los hacen uno detrás de otro. La puerta deja pasar a las tropas de su dueño y a las demás no.
 
@@ -66,7 +66,7 @@ La cámara se mueve con el ratón y las letras del teclado son atajos.
 
 Se juega mejor a pantalla completa (F11, o ⌃⌘F en un Mac; la portada y el menú de pausa traen un botón): así el ratón no se sale de la pantalla y el borde mueve siempre la cámara.
 
-Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla, que es siempre la misma: `Q` casa, `W` almacén, `E` granero, `R` granja, `D` muelle, `Z` mercado, `V` centro urbano; `F` abre la página **Militares**, con `Q` cuartel, `W` campo de tiro, `E` establo, `R` herrería, `A` torre de vigilancia, `S` taller de asedio, `D` fortaleza, `Z` muralla, `X` puerta y `V` para volver). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo. La muralla y la puerta van en fila: un clic donde empieza y otro donde acaba (con mayúsculas, se sigue con otra fila); en medio se ven las casillas de cada tramo.
+Construir con el ratón: con aldeanos elegidos, pulsar un edificio de la botonera (o su tecla, que es siempre la misma: `Q` casa, `W` almacén, `E` granero, `R` granja, `D` muelle, `Z` mercado, `V` centro urbano; `F` abre la página **Militares**, con `Q` cuartel, `W` campo de tiro, `E` establo, `R` herrería, `A` torre de vigilancia, `S` taller de asedio, `D` fortaleza, `Z` muralla, `X` puerta, `C` templo y `V` para volver). El fantasma del edificio sigue al ratón, verde si se puede construir ahí y rojo si no. Clic para poner los cimientos (con mayúsculas se siguen poniendo más); clic derecho o Esc para dejarlo. La muralla y la puerta van en fila: un clic donde empieza y otro donde acaba (con mayúsculas, se sigue con otra fila); en medio se ven las casillas de cada tramo.
 
 Atajos de teclado:
 
@@ -105,7 +105,7 @@ Atajos de teclado:
 |---|---|---|---|---|
 | Arriba | Cuartel | Campo de tiro | Establo | Herrería |
 | | **A** Torre de vigilancia | **S** Taller de asedio | **D** Fortaleza | **F** — |
-| Abajo | **Z** Muralla | **X** Puerta | **C** — | **V** Volver |
+| Abajo | **Z** Muralla | **X** Puerta | **C** Templo | **V** Volver |
 
 Las habilidades van en la tecla que dice su `key` o, si no la dice, en la fila de arriba por orden (las de los héroes). El catálogo no deja que un edificio vaya en la tecla de una orden (salvo en la página Militares, donde no hay órdenes; allí, en la V no) ni que en una unidad choquen sus órdenes, sus habilidades, sus edificios y el botón Militares. Si se eligen a la vez un héroe y aldeanos, las habilidades del héroe ocupan la fila de arriba y los edificios de esas teclas no salen hasta elegir solo a los aldeanos.
 - Mientras se coloca un edificio, arriba en el centro sale qué hacer y, si no se puede construir donde está el fantasma, por qué.

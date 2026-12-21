@@ -262,7 +262,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Misiones más largas: M17 Los escudos (20–30 min): aguantar 18 minutos (antes 12), con las once oleadas cada 95 segundos; dos torres en el borde del cráter y una guardia que se repone cada minuto hasta 10, y, llegados los refuerzos, un contraataque cada dos minutos mientras quede un cuartel
 - [x] Misiones más largas: M19 La colonia (40–60 min): dos torres en cada puerta de la muralla, y mientras aguante una puerta la guarnición le repone la guardia cada minuto hasta 10; salir contra la puerta con la tropa del principio ya no basta
 - [x] Misiones más largas: M20 El observatorio (20–30 min): tras tomar el observatorio hay que mantener la cima hasta que la señal arda 8 minutos (solo arde sin Sevix junto a él, con un aviso cada minuto), mientras cada minuto suben más Sevix por la cuarta terraza; cada dos minutos llegan al pie refuerzos del campamento (2 soldados y 2 arqueros), y ya no se encierran 5 Sevix más arriba
-- [ ] Manual y ayudas al día con todo lo nuevo
+- [x] Manual y ayudas al día con todo lo nuevo: el manual (`docs/MANUAL.md`) y los controles (`docs/CONTROLS.md`) con el templo, sus sanadores y criaturas, la tropa de élite y todas las teclas de la página Militares; la guía, las fichas y la ayuda de los botones ya salen de los datos
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista
