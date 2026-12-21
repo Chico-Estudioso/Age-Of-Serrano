@@ -255,7 +255,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [ ] Misiones más largas: M10 Emboscada en el Yacimiento (20–25 min)
 - [ ] Misiones más largas: M11 La linde del Khan (30–40 min)
 - [ ] Misiones más largas: M12 Los tótems de RolCa (30–40 min)
-- [ ] Misiones más largas: M13 Los claros de la manada (20–30 min)
+- [x] Misiones más largas: M13 Los claros de la manada (20–30 min): hay que aguantar los dos claros 7 minutos (antes 4), con manadas que crecen más despacio y no pasan de 9 lobos
 - [ ] Misiones más largas: M16 Las Fauces del Lobo (50–60 min)
 - [ ] Misiones más largas: M17 Los escudos (20–30 min)
 - [ ] Misiones más largas: M19 La colonia (40–60 min)
@@ -335,7 +335,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Explosiones en el iPad: varias seguidas en una cinemática (los barcos del M10) se ven bien y no tiran la fluidez
 - [ ] «Emboscada en el Yacimiento» en el iPad: con la última oleada (27 querberos por los tres pasos) y tu ejército la partida va fluida, y la cresta de roca y los pasos se distinguen bien en la pantalla del iPad
 - [ ] «La linde del Khan» en el iPad: con el bosque profundo (unos 2900 árboles) la partida va fluida, y al pasarse los Lohloboh a los lobos (cambian de color de golpe) se entiende qué ha pasado
-- [ ] «Los claros de la manada» en el iPad: la cuenta de los 4 minutos se entiende con los avisos (no hay barra de progreso para un objetivo de variable) y defender dos claros a la vez con el dedo no se hace pesado
+- [ ] «Los claros de la manada» en el iPad: la cuenta de los 7 minutos se entiende con los avisos (no hay barra de progreso para un objetivo de variable) y defender dos claros a la vez con el dedo no se hace pesado, ni siquiera en una partida de 20–30 minutos
 - [ ] «Los tótems de RolCa» en el iPad: con el bosque del Khan (unos 4500 árboles en 128 × 128) la partida va fluida al mover la cámara por todo el mapa, y los caminos y los claros se distinguen del bosque
 - [ ] «Las minas de Surtur» en el iPad: la partida va fluida con las murallas de la fortaleza, dos jugadores querberos y un mapa de 160 × 160, y la puerta pequeña, el arroyo y la fortaleza del este se ven en la cinemática de entrada
 - [ ] «Las minas de Surtur» más larga en el iPad: dura unos 45–60 minutos la primera vez, y los arietes contra la fortaleza del este se mandan bien con el dedo (la fortaleza no se lleva por delante a la escolta sin dar tiempo a reaccionar)

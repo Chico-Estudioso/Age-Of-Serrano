@@ -197,10 +197,20 @@ Los tamaños van en casillas (ancho × alto).
 - Bosque cerrado con el mismo pincel que el del M12 (`tools/campaign-maps/forest.ts`, que ahora comparten): el campamento al sur y los tres claros (oeste, norte y este) a una distancia parecida, unidos por caminos al campamento y entre sí. Detrás de cada claro, en el borde del mapa, una guarida con una senda hasta él. Regiones: **El claro del oeste**, **del norte** y **del este** (ids `claro-1` a `claro-3`), sus guaridas (`guarida-claro-1` a `3`) y **El campamento de Durotan**.
 - La gran manada (jugador 2, Lohloboh sin IA) está en la Etapa Serrana: sus lobos se curan solos si no les pegan en 5 segundos. En cada claro hay una manada en corro: 6 en los de los lados (canes y colmillares) y 9 en el del norte (también colmillos altos y un jinete del caos).
 - Gonzard empieza en la Nueva Era con centro urbano, tres casas, cuartel, almacén y dos granjas, Durotan, RolCa, 10 aldeanos, 10 soldados, 4 lanceros y 6 arqueros. Oro, bayas y caza en el campamento y una mina en cada claro.
-- Objetivo: tener dos de los tres claros a la vez durante 4 minutos. El tiempo corre mientras haya tropas tuyas en dos claros sin ningún lobo; se para mientras queda alguno, y si os echan de uno (con aviso) vuelve al último minuto entero que llevabais. Avisos al minuto 1, 2 y 3. Se pierde si cae Durotan.
-- Cada minuto sale una manada de la guarida de cada claro donde tengas tropas y va a por él: 3 canes y un colmillar; con un minuto aguantado, también 2 colmillos altos; con dos, un jinete del caos, y con tres, 2 canes más. Sin tropas en los claros no sale nadie.
+- Objetivo: tener dos de los tres claros a la vez durante 7 minutos (antes 4). El tiempo corre mientras haya tropas tuyas en dos claros sin ningún lobo; se para mientras queda alguno, y si os echan de uno (con aviso) vuelve al último minuto entero que llevabais. Avisos en cada minuto, del 1 al 6. Se pierde si cae Durotan.
+- Cada minuto sale una manada de la guarida de cada claro donde tengas tropas y va a por él. Crece poco a poco con lo que llevas aguantado y no pasa de 9 lobos:
+  - al empezar, 3 canes y un colmillar;
+  - con minuto y medio, un colmillo alto;
+  - con dos y medio, otro;
+  - con tres y medio, un jinete del caos;
+  - con cuatro y medio, 2 canes más.
+
+  Sin tropas en los claros no sale nadie.
 - Al ganar (cinemática «El rastro»), las manadas huyen al norte, RolCa encuentra huellas el doble de grandes que las de un lobo y asoma Elma entre los árboles: su guarida está entre las rocas, al norte (hacia el M14).
-- La dificultad se ajustó simulando la partida con un bot (la economía de la IA normal, Durotan en el campamento y la tropa limpiando dos claros y repartiéndose entre ellos al llegar a 20): gana hacia el minuto 8 en tres de los cuatro órdenes probados; en el otro se atasca en el último minuto. Con manadas cada 50 segundos no ganaba en ninguno.
+- La duración (unos 20–30 minutos) se ajustó simulando la partida con un bot. El bot lleva 24 aldeanos, granjas y hasta tres cuarteles, y deja a Durotan en el campamento. Sale con 24, limpia dos claros, se reparte entre ellos y, si le quedan menos de 10, vuelve a juntarse.
+  - Con el mapa de antes (4 minutos) ganaba hacia el minuto 8–11.
+  - Ahora gana en los tres pares de claros: hacia el 19 (norte y este, y oeste y este) y el 27 (oeste y norte).
+  - Con 6 u 8 minutos y las manadas de antes, que llegaban a 9 lobos a los tres minutos, se atascaba muchas veces en el último minuto.
 
 **M14 La guarida de Elma** (misión 12, solo héroes). 64 × 64. Una guarida entre rocas.
 - Un recorrido de caminos estrechos con sitios para emboscadas.

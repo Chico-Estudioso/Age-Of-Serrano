@@ -1848,7 +1848,7 @@ describe('campaña de Durotan', () => {
           hero,
         ).toHaveLength(1);
       expect(map.objectives).toMatchObject([
-        { id: 'claros', type: 'variable', name: 'aguante', op: '>=', value: 240 },
+        { id: 'claros', type: 'variable', name: 'aguante', op: '>=', value: 420 },
       ]);
       expect(map.defeat).toEqual([{ type: 'lose', kind: 'durotan' }]);
       expect(map.nodes.length).toBeLessThanOrEqual(3000);
@@ -1910,7 +1910,7 @@ describe('campaña de Durotan', () => {
       world.script!.variables.aguante = 58;
       calm(world, 3);
       expect(vars(world).marca).toBe(1);
-      const minute = world.script!.messages.filter((m) => m.text.startsWith('1 de 4 minutos'));
+      const minute = world.script!.messages.filter((m) => m.text.startsWith('1 de 7 minutos'));
       expect(minute).toHaveLength(1);
       calm(world, 20);
       expect(vars(world).aguante).toBeGreaterThanOrEqual(75);
@@ -1923,7 +1923,7 @@ describe('campaña de Durotan', () => {
       calm(world, 5);
       expect(vars(world).aguante).toBeGreaterThan(60);
       expect(
-        world.script!.messages.filter((m) => m.text.startsWith('1 de 4 minutos')),
+        world.script!.messages.filter((m) => m.text.startsWith('1 de 7 minutos')),
       ).toHaveLength(1);
     });
 
@@ -1948,20 +1948,23 @@ describe('campaña de Durotan', () => {
       for (const u of first.units) expect(Math.hypot(u.x - den.x, u.y - den.y)).toBeLessThan(5);
       expect(vars(world).aullido).toBe(1);
       expect(said(world)).toContain('manada');
-      // Tras un minuto aguantado, con colmillos altos; tras dos, también un jinete del caos.
-      world.script!.variables.aguante = 60;
-      world.script!.variables.marca = 1;
-      run(world, 60);
-      expect(fresh().kinds).toEqual({ can: 3, colmillar: 1, 'colmillo-alto': 2 });
-      world.script!.variables.aguante = 180;
-      world.script!.variables.marca = 3;
-      run(world, 60);
-      expect(fresh().kinds).toEqual({
-        can: 5,
-        colmillar: 1,
-        'colmillo-alto': 2,
-        'jinete-de-caos': 1,
-      });
+      // Crece poco a poco: un colmillo alto al minuto y medio, otro a los dos y
+      // medio, un jinete del caos a los tres y medio y dos canes a los cuatro y medio.
+      const after = (aguante: number) => {
+        world.script!.variables.aguante = aguante;
+        // (Con tropas en un solo claro, una marca fuera de 0–6 hace que no os echen.)
+        world.script!.variables.marca = 7;
+        run(world, 60);
+        return fresh().kinds;
+      };
+      expect(after(89)).toEqual({ can: 3, colmillar: 1 });
+      expect(after(90)).toEqual({ can: 3, colmillar: 1, 'colmillo-alto': 1 });
+      expect(after(150)).toEqual({ can: 3, colmillar: 1, 'colmillo-alto': 2 });
+      expect(after(210)).toEqual({ can: 3, colmillar: 1, 'colmillo-alto': 2, 'jinete-de-caos': 1 });
+      const full = { can: 5, colmillar: 1, 'colmillo-alto': 2, 'jinete-de-caos': 1 };
+      expect(after(270)).toEqual(full);
+      // Y ya no crece más: nueve lobos hasta el final.
+      expect(after(400)).toEqual(full);
       // Sin tropas en el claro, de su guarida no sale nadie.
       home(world, 'claro-1');
       run(world, 60);
@@ -1982,13 +1985,13 @@ describe('campaña de Durotan', () => {
       );
     });
 
-    it('a los 4 minutos con dos claros se gana y el rastro lleva a la guarida de Elma', () => {
+    it('a los 7 minutos con dos claros se gana y el rastro lleva a la guarida de Elma', () => {
       const world = empty();
       run(world, 3);
       send(world, 'claro-1');
       send(world, 'claro-2');
-      world.script!.variables.aguante = 230;
-      world.script!.variables.marca = 3;
+      world.script!.variables.aguante = 410;
+      world.script!.variables.marca = 6;
       calm(world, 5);
       expect(missionResult(world, rules)).toBeNull();
       calm(world, 8);
