@@ -602,17 +602,17 @@ describe('campaña de Durotan', () => {
       expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'asalto']);
     });
 
-    it('con 600 de oro y 400 de madera a la vez sale el lanzallamas, arde el bosque y sale el puesto', () => {
+    it('con 800 de oro y 500 de madera a la vez sale el lanzallamas, arde el bosque y sale el puesto', () => {
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
       run(world, 3);
       // Solo el oro no basta.
-      gonzard(world).resources.oro = 650;
-      gonzard(world).resources.madera = 399;
+      gonzard(world).resources.oro = 850;
+      gonzard(world).resources.madera = 499;
       run(world, 2);
       expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(false);
 
       // Con los dos: se gastan, sale el lanzallamas en el claro y su cinemática.
-      gonzard(world).resources.madera = 420;
+      gonzard(world).resources.madera = 520;
       run(world, 1);
       expect(gonzard(world).resources).toMatchObject({ oro: 50, madera: 20 });
       const machine = world.buildings.filter((b) => b.kind === 'gran-lanzallamas');
@@ -625,6 +625,8 @@ describe('campaña de Durotan', () => {
       run(world, 0.2);
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'montaje', 'arde']);
       expect(trees(world)).toBe(0);
+      // Las arboledas de detrás de la base no arden: son la madera que queda.
+      expect(world.nodes.filter((n) => n.kind === 'arbol-seco').length).toBeGreaterThan(40);
       const r = region('bosque');
       for (let y = r.y; y < r.y + r.height; y++) {
         expect(world.map.terrain[y]!.slice(r.x, r.x + r.width)).not.toContain('t');
@@ -638,15 +640,33 @@ describe('campaña de Durotan', () => {
       expect(world.mission!.done).toContain('lanzallamas');
       expect(missionResult(world, rules)).toBeNull();
 
-      // Mientras le quede un cuartel, el puesto manda refuerzos cada minuto.
-      const before = world.nextId;
+      // Mientras le quede un cuartel, el puesto repone a sus defensores: con
+      // seis o más dentro no hace falta...
+      const fresh = (since: number) =>
+        world.units.filter((u) => u.owner === 2 && u.id >= since).map((u) => u.kind);
+      expect(count(world, 2, null, 'puesto')).toBeGreaterThanOrEqual(6);
+      let before = world.nextId;
       run(world, 53.5); // hasta pasado el minuto 1
-      const fresh = world.units.filter((u) => u.owner === 2 && u.id >= before);
-      expect(fresh.map((u) => u.kind).sort()).toEqual([
+      expect(fresh(before)).toEqual([]);
+      // ...y con menos, entran dos acólitos al patio cada minuto.
+      world.units = world.units.filter(
+        (u) => u.owner !== 2 || !inRegion(region('puesto'), u.x, u.y),
+      );
+      before = world.nextId;
+      run(world, 60);
+      expect(fresh(before)).toEqual(['acolito-despertado', 'acolito-despertado']);
+      expect(count(world, 2, null, 'patio')).toBe(2);
+      // Cada 3 minutos, además, sale una partida contra la base.
+      before = world.nextId;
+      run(world, 60);
+      expect(fresh(before).sort()).toEqual([
         'acolito-despertado',
         'acolito-despertado',
-        'blodpum',
+        'acolito-despertado',
+        'acolito-despertado',
+        'sangriento',
       ]);
+      expect(count(world, 2, null, 'salida')).toBe(3);
 
       // Sin cuarteles: victoria y el camino de las minas.
       world.buildings = world.buildings.filter((b) => !(b.owner === 2 && b.kind === 'cuartel'));
@@ -663,8 +683,8 @@ describe('campaña de Durotan', () => {
     it('si el lanzallamas llega pronto, ya no hay asaltos', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 3);
-      gonzard(world).resources.oro = 600;
-      gonzard(world).resources.madera = 400;
+      gonzard(world).resources.oro = 800;
+      gonzard(world).resources.madera = 500;
       run(world, 2);
       expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(true);
       // Ni el de los 3 minutos ni los blodpums de después.
@@ -716,6 +736,9 @@ describe('campaña de Durotan', () => {
       'norte',
       'contraataque-norte',
       'contraataque-lados',
+      'contraataque-norte-fuerte',
+      'contraataque-lados-fuerte',
+      'ultima-carga',
     ];
     const quiet = { ...map, triggers: map.triggers.filter((t) => !attacks.includes(t.id)) };
     const calm = (world: World) => {
@@ -785,8 +808,8 @@ describe('campaña de Durotan', () => {
       run(world, 61);
       expect(clock(world)).toBeGreaterThanOrEqual(60);
       expect(texts(world)).toEqual([
-        '¡Los tres miradores son nuestros! Aguantadlos tres minutos.',
-        'Quedan dos minutos.',
+        '¡Los tres miradores son nuestros! Aguantadlos cinco minutos.',
+        'Quedan cuatro minutos.',
       ]);
       // Un acólito en el mirador alto: se para (sin volver a 0).
       const { x, y } = middle('mirador-2');
@@ -809,23 +832,77 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toBeNull();
     });
 
-    it('tres minutos seguidos con los tres: victoria y se ven las minas', () => {
+    it('cinco minutos seguidos con los tres: victoria y se ven las minas', () => {
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
       calm(world);
       for (const m of miradores) hold(world, m);
-      run(world, 179);
+      run(world, 299);
       expect(missionResult(world, rules)).toBeNull();
       run(world, 3);
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
       expect(texts(world)).toEqual([
-        '¡Los tres miradores son nuestros! Aguantadlos tres minutos.',
+        '¡Los tres miradores son nuestros! Aguantadlos cinco minutos.',
+        'Quedan cuatro minutos.',
+        'Quedan tres minutos.',
         'Quedan dos minutos.',
         'Queda un minuto.',
         '¡Diez segundos!',
       ]);
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
-      // Con el reloj en marcha, contraatacan: del norte a los 30 y por los lados a los 100.
-      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'norte', 'lados']);
+      // Con el reloj en marcha, avisan de los contraataques.
+      expect(world.script!.said.map((s) => s.dialog)).toEqual([
+        'objetivos',
+        'norte',
+        'lados',
+        'norte-fuerte',
+        'ultima',
+      ]);
+    });
+
+    it('con el reloj en marcha contraatacan cinco veces, cada una solo la primera vez', () => {
+      const periodic = ['oeste', 'este', 'endurecer', 'norte'];
+      const world = createWorld(
+        mapToWorldOptions(
+          { ...map, triggers: map.triggers.filter((t) => !periodic.includes(t.id)) },
+          1,
+        ),
+        rules,
+      );
+      calm(world);
+      const guards = miradores.map((m) => hold(world, m));
+      const until = (n: number) => {
+        for (let k = 0; k < 400 && (clock(world) ?? 0) < n; k++) run(world, 1);
+        run(world, 0.5);
+      };
+      let since = world.nextId;
+      /** Lo que ha salido desde la última vez (y se quita, para que no estorbe). */
+      const wave = () => {
+        const kinds = world.units
+          .filter((u) => u.owner === 2 && u.id >= since)
+          .map((u) => u.kind)
+          .sort();
+        world.units = world.units.filter((u) => u.owner !== 2 || u.id < since);
+        since = world.nextId;
+        return kinds;
+      };
+      const acolytes = (n: number) => Array<string>(n).fill('acolito-despertado');
+      until(30);
+      expect(wave()).toEqual([...acolytes(2), 'portaplagas']);
+      until(100);
+      expect(wave()).toEqual([...acolytes(4), 'blodpum', 'blodpum']);
+      until(160);
+      expect(wave()).toEqual([...acolytes(2), 'sangriento']);
+      until(220);
+      expect(wave()).toEqual([...acolytes(4), 'sangriento', 'sangriento']);
+      until(270);
+      expect(wave()).toEqual([...acolytes(6), 'blodpum']);
+      // Se pierde el alto y el reloj vuelve a 0: al volver a contar, ya no se repiten.
+      world.units = world.units.filter((u) => u.id !== guards[1]!.id);
+      run(world, 1);
+      expect(clock(world)).toBe(0);
+      hold(world, 'mirador-2');
+      until(120);
+      expect(wave()).toEqual([]);
     });
 
     it('los campamentos suben cada 90 segundos y el norte cada 2 minutos y medio; sin cuartel, ese campamento para', () => {
@@ -1072,6 +1149,18 @@ describe('campaña de Durotan', () => {
       const vinagre = map.units.filter((u) => u.kind === 'vinagre');
       expect(vinagre).toHaveLength(1);
       expect(inRegion(region('mina-oeste'), vinagre[0]!.x, vinagre[0]!.y)).toBe(true);
+      // Una sola fortaleza, de la guarnición, junto al centro urbano de la mina del este:
+      // sin arietes no se llega a él.
+      const forts = map.buildings.filter((b) => b.kind === 'fortaleza');
+      expect(forts.map((b) => b.owner)).toEqual([3]);
+      expect(inRegion(region('mina-este'), forts[0]!.x, forts[0]!.y)).toBe(true);
+      const eastTown = map.buildings.find(
+        (b) =>
+          b.owner === 2 && b.kind === 'centro-urbano' && inRegion(region('mina-este'), b.x, b.y),
+      )!;
+      expect(Math.hypot(forts[0]!.x - eastTown.x, forts[0]!.y - eastTown.y)).toBeLessThan(
+        CATALOG.buildings.fortaleza!.attack!.range,
+      );
       // Las murallas y las puertas son de la guarnición (sin IA: no se mueve de su sitio).
       expect(
         new Set(
@@ -1116,12 +1205,14 @@ describe('campaña de Durotan', () => {
       );
       expect(count(world, 3, null, 'puerta-pequena')).toBeLessThanOrEqual(2);
       expect(count(world, 3, null, 'puerta-oeste')).toBeGreaterThanOrEqual(6);
-      // A la del este se llega andando por el arroyo, sin romper nada.
-      expect(zone(east.x + 1.5, east.y + 4.5)).toBe(camp);
+      // A la del este se llega andando por el arroyo, sin romper nada (hasta el lado de
+      // poniente de su centro urbano: al sur tiene la fortaleza).
+      const besideEast = zone(east.x - 0.5, east.y + 1.5);
+      expect(besideEast).toBe(camp);
       expect(count(world, 3, null, 'arroyo')).toBeLessThanOrEqual(1);
       expect(count(world, 3, null, 'puerta-este')).toBeGreaterThanOrEqual(6);
       // Entre las dos minas hay un muro: desde la del este no se pasa a la del oeste.
-      expect(zone(west.x + 1.5, west.y + 4.5)).not.toBe(zone(east.x + 1.5, east.y + 4.5));
+      expect(zone(west.x + 1.5, west.y + 4.5)).not.toBe(besideEast);
     });
 
     it('VINAGRE juega: junta aldeanos y tropa en sus minas', () => {
@@ -1294,38 +1385,55 @@ describe('campaña de Durotan', () => {
         since = world.nextId;
         return wave;
       };
-      // 1:30, por el norte: tres acólitos.
-      const first = until(91);
+      // A los 2:00, por el norte: tres acólitos. Luego una cada 1:47 más o menos.
+      const first = until(121);
       expect(first.kinds).toEqual({ 'acolito-despertado': 3 });
       for (const u of first.units) expect(u.y).toBeLessThan(10);
-      // 3:00 por el este y 4:30 por el sur.
-      const second = until(181);
+      // Por el este y por el sur.
+      expect(until(226).total).toBe(0);
+      const second = until(228);
       expect(second.kinds).toEqual({ 'acolito-despertado': 4 });
       for (const u of second.units) expect(u.x).toBeGreaterThan(70);
-      const third = until(271);
+      const third = until(334);
       expect(third.kinds).toEqual({ 'acolito-despertado': 4, sangriento: 1 });
       for (const u of third.units) expect(u.y).toBeGreaterThan(70);
-      // Desde las 6:00, por dos pasos y con blodpums.
-      expect(until(361).kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2, blodpum: 2 });
-      expect(until(451).total).toBe(12);
-      expect(until(541).total).toBe(14);
-      // Desde las 10:30, por los tres y con portaplagas.
-      expect(until(631).kinds).toEqual({
+      // Desde la cuarta (7:20), por dos pasos y con blodpums.
+      expect(until(441).kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2, blodpum: 2 });
+      expect(until(548).total).toBe(12);
+      expect(until(654).total).toBe(14);
+      // Desde la séptima (12:40), por los tres y con portaplagas.
+      expect(until(761).kinds).toEqual({
         'acolito-despertado': 9,
         sangriento: 3,
         blodpum: 3,
         portaplagas: 3,
       });
-      expect(until(721).total).toBe(21);
-      expect(until(811).total).toBe(27);
+      expect(until(868).total).toBe(21);
+      // Hacia las 16:13, arietes por el norte y el sur (por el este, más blodpums).
+      const rams = until(974);
+      expect(rams.kinds).toEqual({
+        'acolito-despertado': 9,
+        sangriento: 6,
+        blodpum: 4,
+        portaplagas: 3,
+        ariete: 2,
+      });
+      for (const u of rams.units.filter((u) => u.kind === 'ariete')) {
+        expect(u.y < 10 || u.y > 70, `ariete en ${u.x},${u.y}`).toBe(true);
+      }
+      // La última, a las 18:00: por los tres pasos, con un ariete en cada uno.
+      const last = until(1081);
+      expect(last.total).toBe(30);
+      expect(last.kinds.ariete).toBe(3);
       // Y ya no sale nadie más.
-      expect(until(14 * 60 + 50).total).toBe(0);
+      expect(until(19 * 60 + 50).total).toBe(0);
       expect(said(world)).toEqual([
         'objetivos',
         'primera',
         'blodpums',
         'portaplagas',
         'tres',
+        'arietes',
         'ultima',
       ]);
       expect(missionResult(world, rules)).toBeNull();
@@ -1347,10 +1455,10 @@ describe('campaña de Durotan', () => {
         return wave;
       };
       // Ni la primera (por el norte) ni la mitad norte de la cuarta; el este y el sur, sí.
-      expect(until(91).total).toBe(0);
-      expect(until(181).total).toBe(4);
-      expect(until(271).total).toBe(5);
-      const fourth = until(361);
+      expect(until(121).total).toBe(0);
+      expect(until(228).total).toBe(4);
+      expect(until(334).total).toBe(5);
+      const fourth = until(441);
       expect(fourth.total).toBe(5);
       for (const u of fourth.units) expect(u.x).toBeGreaterThan(70);
       // Cada campamento que cae avisa una vez; sin los tres, el secundario está hecho.
@@ -1362,10 +1470,10 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toBeNull();
     });
 
-    it('a los 15 minutos llegan los barcos: victoria, y en el final los barcos explotan en el mar', () => {
+    it('a los 20 minutos llegan los barcos: victoria, y en el final los barcos explotan en el mar', () => {
       const quiet = { ...map, triggers: map.triggers.filter((t) => !t.id.startsWith('oleada-')) };
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
-      run(world, 15 * 60 - 2);
+      run(world, 20 * 60 - 2);
       expect(missionResult(world, rules)).toBeNull();
       run(world, 3);
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
