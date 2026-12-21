@@ -3656,31 +3656,6 @@
       ]
     },
     {
-      "id": "aviso-querberos",
-      "name": "Querberos por las sendas",
-      "event": {
-        "type": "time",
-        "seconds": 632,
-        "repeat": false
-      },
-      "conditions": [
-        {
-          "type": "count",
-          "player": 4,
-          "kind": "centro-urbano",
-          "region": null,
-          "op": ">=",
-          "value": 1
-        }
-      ],
-      "actions": [
-        {
-          "type": "dialog",
-          "dialog": "querberos"
-        }
-      ]
-    },
-    {
       "id": "querberos-2",
       "name": "Querberos por las sendas (2)",
       "event": {
@@ -3839,6 +3814,321 @@
       ]
     },
     {
+      "id": "querberos-4",
+      "name": "Querberos por las sendas (4)",
+      "event": {
+        "type": "time",
+        "seconds": 1080,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": "centro-urbano",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "senda-oeste",
+          "to": "campamento",
+          "attack": true
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "senda-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "senda-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "senda-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "senda-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "querberos-5",
+      "name": "Querberos por las sendas (5)",
+      "event": {
+        "type": "time",
+        "seconds": 1230,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": "centro-urbano",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 5,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "senda-oeste",
+          "to": "campamento",
+          "attack": true
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 5,
+          "region": "senda-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "senda-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "senda-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "senda-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "senda-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "querberos-6",
+      "name": "Querberos por las sendas (6)",
+      "event": {
+        "type": "time",
+        "seconds": 1380,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": "centro-urbano",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 5,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 3,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "senda-oeste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "senda-oeste",
+          "to": "campamento",
+          "attack": true
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 5,
+          "region": "senda-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 3,
+          "region": "senda-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "senda-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "senda-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "senda-este",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "aviso-querberos",
+      "name": "Querberos por las sendas",
+      "event": {
+        "type": "time",
+        "seconds": 632,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": "centro-urbano",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "querberos"
+        }
+      ]
+    },
+    {
+      "id": "aviso-mas-querberos",
+      "name": "Cada vez bajan más",
+      "event": {
+        "type": "time",
+        "seconds": 1232,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": "centro-urbano",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "mas-querberos"
+        }
+      ]
+    },
+    {
       "id": "final",
       "name": "Final",
       "event": {
@@ -3973,6 +4263,22 @@
           "character": "durotan",
           "text": "Así que eran ellos. Que no lleguen al campamento.",
           "audio": "la-linde-del-khan-querberos-02"
+        }
+      ]
+    },
+    {
+      "id": "mas-querberos",
+      "name": "Cada vez bajan más",
+      "lines": [
+        {
+          "character": "vigia",
+          "text": "¡Portaplagas por las sendas! Cada vez bajan más.",
+          "audio": "la-linde-del-khan-mas-querberos-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Mientras el campamento de los lobos aguante, seguirán bajando. Hay que acabar con él.",
+          "audio": "la-linde-del-khan-mas-querberos-02"
         }
       ]
     }
