@@ -9,12 +9,15 @@
  * separada de la siguiente por un risco. Solo se sube por una rampa en cada
  * risco, una vez al este y otra al oeste: el camino va en zigzag desde el pie
  * (al sur) hasta la cima (al norte), donde está el observatorio. Gominolo y
- * Trofollo suben con lo que queda de su ejército, sin base. En cada terraza hay
- * guardia sevix (jugador 2, sin IA) y, mientras no lleguen a la cuarta, cada
- * cierto tiempo bajan más Sevix desde la cima a por ellos. Se gana cuando los
- * dos hermanos están arriba, junto al observatorio: lo toman (su bandera pasa a
- * ser la azul) y desde allí mandan la señal a Durotan. Se pierde si cae
- * cualquiera de los dos.
+ * Trofollo suben con lo que queda de su ejército, sin base; cada dos minutos les
+ * llegan por el pie unos pocos refuerzos del campamento de la colonia. En cada
+ * terraza hay guardia sevix (jugador 2, sin IA) y, mientras no lleguen a la
+ * cuarta, cada cierto tiempo bajan más Sevix desde la cima a por ellos. Cuando
+ * los dos hermanos están arriba, junto al observatorio, lo toman (su bandera pasa
+ * a ser la azul) y encienden la señal para Durotan. Luego hay que mantener la
+ * cima: la señal solo arde mientras hay alguno de los suyos junto al observatorio
+ * y ningún Sevix, y cada minuto suben más por la cuarta terraza a apagarla. Se
+ * gana cuando ha ardido ocho minutos. Se pierde si cae cualquiera de los dos.
  */
 import {
   dialog,
@@ -75,6 +78,17 @@ const OBS_CENTRE: Point = [OBSERVATORY[0] + 1.5, OBSERVATORY[1] + 1.5];
 const TOP: Rect = [38, 4, 57, 16];
 /** Por donde salen los Sevix que bajan: la boca de la última rampa, arriba. */
 const OUTLET: Rect = [54, 12, 64, 19];
+/** Por donde suben los Sevix mientras arde la señal: la cuarta terraza, sobre su rampa. */
+const CLIMB: Rect = [21, 31, 30, 36];
+/** Por donde llegan los refuerzos del campamento: el borde sur del pie. */
+const ARRIVAL: Rect = [38, 120, 56, 124];
+
+/** Cuántos segundos tiene que arder la señal (sin Sevix junto al observatorio). */
+const SIGNAL = 480;
+/** Cada cuánto suben Sevix mientras arde. */
+const CLIMB_EVERY = 60;
+/** Cada cuánto llegan refuerzos del campamento al pie. */
+const REINFORCE_EVERY = 120;
 
 // --- Terreno --------------------------------------------------------------------------
 
@@ -258,6 +272,8 @@ const regions = [
   ...TERRACES.map(({ id, name, rect }) => region(id, name, rect)),
   region('arriba', 'Junto al observatorio', TOP),
   region('salida', 'La boca de la última rampa', OUTLET),
+  region('subida', 'Donde sube la cuarta terraza', CLIMB),
+  region('llegada', 'Por donde llegan los refuerzos', ARRIVAL),
 ];
 
 const objectives = [
@@ -268,6 +284,15 @@ const objectives = [
     name: 'arriba',
     op: '>=',
     value: 1,
+  },
+  {
+    id: 'senal',
+    text: `Mantén la cima hasta que arda la señal (${SIGNAL / 60} minutos sin Sevix junto al observatorio)`,
+    type: 'variable',
+    name: 'senal',
+    op: '>=',
+    value: SIGNAL,
+    hidden: true,
   },
 ];
 
@@ -291,6 +316,12 @@ const dialogs = [
     ['gominolo', 'Y ya nos han visto. Bajarán a por nosotros: que nadie se quede atrás.'],
   ),
   dialog(
+    'refuerzos',
+    'Refuerzos',
+    ['trofollo', 'Mira abajo: llegan más de los nuestros, del campamento de la colonia.'],
+    ['gominolo', 'Cada poco mandarán más. Que suban con nosotros, que arriba harán falta.'],
+  ),
+  dialog(
     'bajan',
     'Bajan a por ellos',
     ['sevix', '¡Los de Gonzard suben! ¡Abajo con ellos!'],
@@ -308,6 +339,26 @@ const dialogs = [
     ['sevix', '¡Ya están aquí! ¡Todos al observatorio!'],
     ['gominolo', 'Ya no bajan: se encierran arriba. ¡La última rampa, deprisa!'],
   ),
+  dialog(
+    'prende',
+    'La señal',
+    ['gominolo', '¡El observatorio es nuestro! Trofollo, enciende la señal.'],
+    ['trofollo', 'Ya está, pero tarda en prender. Tiene que arder un buen rato para que la vean.'],
+    ['gominolo', 'Pues que no se acerque ningún Sevix al observatorio hasta que arda del todo.'],
+  ),
+  dialog(
+    'suben',
+    'Suben más',
+    ['sevix', '¡Han encendido algo en la cima! ¡Arriba todos, a apagarlo!'],
+    ['trofollo', 'Vienen por la cuarta terraza. Que no lleguen al observatorio.'],
+  ),
+  dialog(
+    'media',
+    'Ya arde a medias',
+    ['trofollo', 'Ya arde a medias. Desde abajo se tiene que ver el humo.'],
+    ['gominolo', 'Pues aguantad: aún no es bastante para que la vean en Gonzard.'],
+  ),
+  dialog('casi', 'Casi', ['gominolo', '¡Un poco más! Ya casi arde del todo.']),
 ];
 
 const line = (at: number, duration: number, character: string, text: string) => ({
@@ -391,7 +442,7 @@ const cinematics = [
       { type: 'fade', at: 0, duration: 0, to: 1 },
       { type: 'fade', at: 0, duration: 1.5, to: 0 },
       camera(0, 0, centre(TOP), 1),
-      line(1, 4, 'narrador', 'Por fin, en lo alto del viejo observatorio.'),
+      line(1, 4, 'narrador', 'Por fin, la señal arde en lo alto del viejo observatorio.'),
       line(5.4, 4.2, 'gominolo', 'Mira, Trofollo. Desde aquí se ve toda la península de Gonzard.'),
       camera(9.8, 7, [48, 70], 0.5),
       line(
@@ -418,7 +469,7 @@ const cinematics = [
       ),
       line(22.8, 4.4, 'trofollo', 'Si se juntan con los Querberos, no habrá quien los pare.'),
       camera(27.4, 3, [OBS_CENTRE[0], OBS_CENTRE[1] + 1], 2),
-      line(27.6, 3.6, 'gominolo', 'Por eso hay que avisar a padre. ¡La señal!'),
+      line(27.6, 3.6, 'gominolo', 'Por eso tiene que verla padre. ¡Que arda más alto!'),
       { type: 'explosion', at: 31.4, x: OBS_CENTRE[0], y: OBS_CENTRE[1] - 0.5, size: 1 },
       line(
         31.8,
@@ -463,12 +514,31 @@ const BIG_WAVE = [
   ['ocno', 1],
   ['sixseven', 1],
 ] as const;
-/** Los que se encierran arriba cuando llegan a la cuarta terraza. */
-const LAST_GUARD = [
-  ['ocno', 1],
-  ['sixseven', 2],
-  ['orbital', 2],
+/** Los que suben a apagar la señal, cada minuto, y los que se suman cada dos. */
+const CLIMB_WAVE = [
+  ['sixseven', 3],
+  ['orbital', 1],
 ] as const;
+const CLIMB_BIG = [
+  ['ocno', 1],
+  ['punta-asteroidal', 1],
+] as const;
+/** Los refuerzos que llegan del campamento de la colonia, cada dos minutos. */
+const REINFORCEMENTS = [
+  ['soldado', 2],
+  ['arquero', 2],
+] as const;
+
+const lit = { type: 'variable', name: 'arriba', op: '>=', value: 1 };
+const burning = { type: 'variable', name: 'senal', op: '<', value: SIGNAL };
+const climb = {
+  type: 'order',
+  player: 2,
+  kind: null,
+  from: 'subida',
+  to: 'arriba',
+  attack: true,
+};
 
 const descend = {
   type: 'order',
@@ -525,7 +595,6 @@ const triggers = [
     actions: [
       { type: 'enableTrigger', trigger: 'oleada', enabled: false },
       { type: 'enableTrigger', trigger: 'oleada-grande', enabled: false },
-      ...spawn(2, LAST_GUARD, 'arriba'),
       { type: 'dialog', dialog: 'cuarta' },
     ],
   },
@@ -544,8 +613,84 @@ const triggers = [
         to: 1,
         buildings: true,
       },
+      { type: 'showObjective', objective: 'senal' },
       { type: 'setVariable', name: 'arriba', op: 'set', value: 1 },
+      { type: 'dialog', dialog: 'prende' },
     ],
+  },
+  {
+    id: 'arde',
+    name: 'La señal arde',
+    once: false,
+    event: at(1, true),
+    conditions: [
+      lit,
+      burning,
+      { type: 'count', player: 1, kind: null, region: 'arriba', op: '>=', value: 1 },
+      { type: 'count', player: 2, kind: null, region: 'arriba', op: '=', value: 0 },
+    ],
+    actions: [{ type: 'setVariable', name: 'senal', op: 'add', value: 1 }],
+  },
+  {
+    id: 'sube',
+    name: 'Suben a apagarla',
+    once: false,
+    event: at(CLIMB_EVERY, true),
+    conditions: [lit, burning],
+    actions: [...spawn(2, CLIMB_WAVE, 'subida'), climb],
+  },
+  {
+    id: 'sube-mas',
+    name: 'Suben más',
+    once: false,
+    event: at(2 * CLIMB_EVERY, true),
+    conditions: [lit, burning],
+    actions: [...spawn(2, CLIMB_BIG, 'subida'), climb],
+  },
+  {
+    id: 'suben',
+    name: 'La primera subida',
+    event: at(CLIMB_EVERY, true),
+    conditions: [lit],
+    actions: [{ type: 'dialog', dialog: 'suben' }],
+  },
+  // Un aviso por minuto de señal (el panel de objetivos no enseña cuánto lleva).
+  ...Array.from({ length: SIGNAL / 60 - 1 }, (_, k) => ({
+    id: `arde-${k + 1}`,
+    name: `La señal, ${k + 1} de ${SIGNAL / 60} minutos`,
+    event: { type: 'variable', name: 'senal', op: '>=', value: 60 * (k + 1) },
+    actions: [
+      {
+        type: 'message',
+        text: `La señal ya lleva ${k + 1} de ${SIGNAL / 60} minutos ardiendo.`,
+      },
+    ],
+  })),
+  {
+    id: 'media',
+    name: 'Ya arde a medias',
+    event: { type: 'variable', name: 'senal', op: '>=', value: SIGNAL / 2 },
+    actions: [{ type: 'dialog', dialog: 'media' }],
+  },
+  {
+    id: 'casi',
+    name: 'Casi',
+    event: { type: 'variable', name: 'senal', op: '>=', value: SIGNAL - 60 },
+    actions: [{ type: 'dialog', dialog: 'casi' }],
+  },
+  {
+    id: 'refuerzos',
+    name: 'Refuerzos del campamento',
+    once: false,
+    event: at(REINFORCE_EVERY, true),
+    conditions: [burning],
+    actions: spawn(1, REINFORCEMENTS, 'llegada'),
+  },
+  {
+    id: 'primeros-refuerzos',
+    name: 'Los primeros refuerzos',
+    event: at(REINFORCE_EVERY),
+    actions: [{ type: 'dialog', dialog: 'refuerzos' }],
   },
   {
     id: 'senal',
@@ -560,7 +705,7 @@ writeMap(
   s.map({
     name: 'El observatorio',
     description:
-      'Acto 2, misión 20. El monte del norte del Yacimiento del 4: cinco terrazas y una rampa en cada risco hasta el viejo observatorio de la cima. Gominolo y Trofollo tienen que llegar arriba mientras los Sevix bajan a por ellos.',
+      'Acto 2, misión 20. El monte del norte del Yacimiento del 4: cinco terrazas y una rampa en cada risco hasta el viejo observatorio de la cima. Gominolo y Trofollo tienen que llegar arriba mientras los Sevix bajan a por ellos, y mantener la cima hasta que arda la señal.',
     heights,
     players: [
       {
@@ -590,7 +735,7 @@ writeMap(
       { type: 'lose', kind: 'gominolo' },
       { type: 'lose', kind: 'trofollo' },
     ],
-    variables: { arriba: 0 },
+    variables: { arriba: 0, senal: 0 },
     triggers,
     characters,
     dialogs,
