@@ -258,7 +258,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Misiones más largas: M13 Los claros de la manada (20–30 min): hay que aguantar los dos claros 7 minutos (antes 4), con manadas que crecen más despacio y no pasan de 9 lobos
 - [x] Misiones más largas: M16 Las Fauces del Lobo (50–60 min): torres en las puertas y la fortaleza de Titoh en la capital (dispara a Durotan hasta el aullido); cada muralla repone su guardia cada minuto mientras aguanten sus puertas, y la capital la suya hasta 15 veces; las manadas bajan al campamento y crecen a los 15 y a los 30 minutos; menos tropa al empezar, con más oro y la madera más cerca
 - [x] Misiones más largas: M17 Los escudos (20–30 min): aguantar 18 minutos (antes 12), con las once oleadas cada 95 segundos; dos torres en el borde del cráter y una guardia que se repone cada minuto hasta 10, y, llegados los refuerzos, un contraataque cada dos minutos mientras quede un cuartel
-- [ ] Misiones más largas: M19 La colonia (40–60 min)
+- [x] Misiones más largas: M19 La colonia (40–60 min): dos torres en cada puerta de la muralla, y mientras aguante una puerta la guarnición le repone la guardia cada minuto hasta 10; salir contra la puerta con la tropa del principio ya no basta
 - [x] Misiones más largas: M20 El observatorio (20–30 min): tras tomar el observatorio hay que mantener la cima hasta que la señal arda 8 minutos (solo arde sin Sevix junto a él, con un aviso cada minuto), mientras cada minuto suben más Sevix por la cuarta terraza; cada dos minutos llegan al pie refuerzos del campamento (2 soldados y 2 arqueros), y ya no se encierran 5 Sevix más arriba
 - [ ] Manual y ayudas al día con todo lo nuevo
 
@@ -291,6 +291,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Rendimiento en «Las Fauces del Lobo» (M16, 192 x 192, unos 8800 árboles, 290 edificios, casi todos piezas de muralla, y más de 100 unidades): jugarla hasta la segunda muralla y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] «Las Fauces del Lobo» (M16) más larga: que dure unos 50–60 minutos jugándola de verdad, que la fortaleza de Titoh no haga imposible la puerta de la capital y que los avisos de las llamadas y de las manadas se entiendan
 - [ ] «Los escudos» (M17) más larga: que dure unos 20–25 minutos jugándola de verdad y que el asalto al cráter, con sus torres, se pueda hacer con los refuerzos
+- [ ] «La colonia» (M19) más larga: que dure unos 40–60 minutos jugándola de verdad y que las torres de las puertas se vean y se entiendan antes de llegar
 - [ ] «El observatorio» (M20) más larga: que dure unos 20–30 minutos jugándola de verdad, que se entienda que la señal solo arde sin Sevix junto al observatorio (no hay barra: el objetivo y un aviso por minuto) y que los refuerzos del pie lleguen arriba a tiempo
 - [ ] Audio tras el primer toque
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga

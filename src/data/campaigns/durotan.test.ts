@@ -3909,13 +3909,17 @@ describe('campaña de Durotan', () => {
       expect(townIn(world, 'barrio-este')).toBeDefined();
       expect(theirs.filter((b) => b.kind === 'cuartel')).toHaveLength(2);
       expect(theirs.filter((b) => b.kind === 'granja').length).toBeGreaterThan(0);
-      // La muralla y sus puertas son de la guarnición, que guarda cada puerta.
+      // La muralla, sus puertas y sus torres son de la guarnición, que guarda cada puerta.
       const wall = world.buildings.filter((b) => b.owner === 3);
-      expect(new Set(wall.map((b) => b.kind))).toEqual(new Set(['muralla', 'puerta']));
+      expect(new Set(wall.map((b) => b.kind))).toEqual(new Set(['muralla', 'puerta', 'torre']));
       expect(wall.filter((b) => b.kind === 'puerta')).toHaveLength(4);
       for (const gate of ['puerta-oeste', 'puerta-sur']) {
         const guard = world.units.filter((u) => u.owner === 3 && inRegion(region(gate), u.x, u.y));
         expect(guard.length, gate).toBeGreaterThanOrEqual(10);
+        const towers = wall.filter(
+          (b) => b.kind === 'torre' && inRegion(region(gate), b.x + 1, b.y + 1),
+        );
+        expect(towers, gate).toHaveLength(2);
       }
       // TheHitano manda la colonia, en su corazón.
       const hitano = unit(world, 2, 'thehitano')!;
@@ -3952,6 +3956,38 @@ describe('campaña de Durotan', () => {
       expect(zoneAt(open, centre('corazon').x, centre('corazon').y + 6)).toBe(
         zoneAt(open, centre('campamento').x, centre('campamento').y),
       );
+    });
+
+    it('mientras aguante su puerta, la guarnición le repone la guardia cada minuto hasta 10', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const guard = (gate: string) =>
+        world.units.filter((u) => u.owner === 3 && inRegion(region(gate), u.x, u.y));
+      run(world, 1);
+      const start = guard('puerta-oeste').length;
+      expect(start).toBe(10);
+      for (const u of guard('puerta-oeste').slice(0, 6)) u.damage = 1e9;
+      removeDestroyed(world, rules);
+      world.tick = 59 * SIM_TICKS_PER_SECOND;
+      run(world, 2);
+      expect(guard('puerta-oeste')).toHaveLength(6);
+      // Caen los dos ocnos y los cuatro sixseven: vuelven dos sixseven.
+      expect(guard('puerta-oeste').filter((u) => u.kind === 'sixseven')).toHaveLength(2);
+      for (const second of [119, 179]) {
+        world.tick = second * SIM_TICKS_PER_SECOND;
+        run(world, 2);
+      }
+      expect(guard('puerta-oeste')).toHaveLength(10);
+      expect(guard('puerta-sur')).toHaveLength(10);
+      // Rota la puerta, ya no.
+      for (const b of world.buildings.filter(
+        (b) => b.kind === 'puerta' && inRegion(region('puerta-oeste'), b.x, b.y),
+      ))
+        b.damage = 1e9;
+      for (const u of guard('puerta-oeste')) u.damage = 1e9;
+      removeDestroyed(world, rules);
+      world.tick = 239 * SIM_TICKS_PER_SECOND;
+      run(world, 2);
+      expect(guard('puerta-oeste')).toHaveLength(0);
     });
 
     it('la colonia recoge, entrena y sale a atacar sola', () => {
