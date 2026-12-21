@@ -64,7 +64,7 @@ Tiempos para una persona que juega la misión por primera vez, en normal. Las no
 | M06 El gran lanzallamas | 15–20 | 20–30 (hecho: unos 25) |
 | M07 Los miradores del volcán | 12–18 | 20–30 (hecho: unos 20–25) |
 | M09 Las minas de Surtur (final del acto 1) | 25–35 | 45–60 (hecho: unos 45–55) |
-| M10 Emboscada en el Yacimiento | 16–17 | 20–25 |
+| M10 Emboscada en el Yacimiento | 16–17 | 20–25 (hecho: unos 21) |
 | M11 La linde del Khan | 20–30 | 30–40 |
 | M12 Los tótems de RolCa | 18–28 | 30–40 |
 | M13 Los claros de la manada | 12–18 | 20–30 |

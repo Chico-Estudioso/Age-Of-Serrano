@@ -1385,38 +1385,55 @@ describe('campaña de Durotan', () => {
         since = world.nextId;
         return wave;
       };
-      // 1:30, por el norte: tres acólitos.
-      const first = until(91);
+      // A los 2:00, por el norte: tres acólitos. Luego una cada 1:47 más o menos.
+      const first = until(121);
       expect(first.kinds).toEqual({ 'acolito-despertado': 3 });
       for (const u of first.units) expect(u.y).toBeLessThan(10);
-      // 3:00 por el este y 4:30 por el sur.
-      const second = until(181);
+      // Por el este y por el sur.
+      expect(until(226).total).toBe(0);
+      const second = until(228);
       expect(second.kinds).toEqual({ 'acolito-despertado': 4 });
       for (const u of second.units) expect(u.x).toBeGreaterThan(70);
-      const third = until(271);
+      const third = until(334);
       expect(third.kinds).toEqual({ 'acolito-despertado': 4, sangriento: 1 });
       for (const u of third.units) expect(u.y).toBeGreaterThan(70);
-      // Desde las 6:00, por dos pasos y con blodpums.
-      expect(until(361).kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2, blodpum: 2 });
-      expect(until(451).total).toBe(12);
-      expect(until(541).total).toBe(14);
-      // Desde las 10:30, por los tres y con portaplagas.
-      expect(until(631).kinds).toEqual({
+      // Desde la cuarta (7:20), por dos pasos y con blodpums.
+      expect(until(441).kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2, blodpum: 2 });
+      expect(until(548).total).toBe(12);
+      expect(until(654).total).toBe(14);
+      // Desde la séptima (12:40), por los tres y con portaplagas.
+      expect(until(761).kinds).toEqual({
         'acolito-despertado': 9,
         sangriento: 3,
         blodpum: 3,
         portaplagas: 3,
       });
-      expect(until(721).total).toBe(21);
-      expect(until(811).total).toBe(27);
+      expect(until(868).total).toBe(21);
+      // Hacia las 16:13, arietes por el norte y el sur (por el este, más blodpums).
+      const rams = until(974);
+      expect(rams.kinds).toEqual({
+        'acolito-despertado': 9,
+        sangriento: 6,
+        blodpum: 4,
+        portaplagas: 3,
+        ariete: 2,
+      });
+      for (const u of rams.units.filter((u) => u.kind === 'ariete')) {
+        expect(u.y < 10 || u.y > 70, `ariete en ${u.x},${u.y}`).toBe(true);
+      }
+      // La última, a las 18:00: por los tres pasos, con un ariete en cada uno.
+      const last = until(1081);
+      expect(last.total).toBe(30);
+      expect(last.kinds.ariete).toBe(3);
       // Y ya no sale nadie más.
-      expect(until(14 * 60 + 50).total).toBe(0);
+      expect(until(19 * 60 + 50).total).toBe(0);
       expect(said(world)).toEqual([
         'objetivos',
         'primera',
         'blodpums',
         'portaplagas',
         'tres',
+        'arietes',
         'ultima',
       ]);
       expect(missionResult(world, rules)).toBeNull();
@@ -1438,10 +1455,10 @@ describe('campaña de Durotan', () => {
         return wave;
       };
       // Ni la primera (por el norte) ni la mitad norte de la cuarta; el este y el sur, sí.
-      expect(until(91).total).toBe(0);
-      expect(until(181).total).toBe(4);
-      expect(until(271).total).toBe(5);
-      const fourth = until(361);
+      expect(until(121).total).toBe(0);
+      expect(until(228).total).toBe(4);
+      expect(until(334).total).toBe(5);
+      const fourth = until(441);
       expect(fourth.total).toBe(5);
       for (const u of fourth.units) expect(u.x).toBeGreaterThan(70);
       // Cada campamento que cae avisa una vez; sin los tres, el secundario está hecho.
@@ -1453,10 +1470,10 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toBeNull();
     });
 
-    it('a los 15 minutos llegan los barcos: victoria, y en el final los barcos explotan en el mar', () => {
+    it('a los 20 minutos llegan los barcos: victoria, y en el final los barcos explotan en el mar', () => {
       const quiet = { ...map, triggers: map.triggers.filter((t) => !t.id.startsWith('oleada-')) };
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
-      run(world, 15 * 60 - 2);
+      run(world, 20 * 60 - 2);
       expect(missionResult(world, rules)).toBeNull();
       run(world, 3);
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
