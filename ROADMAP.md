@@ -256,7 +256,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Misiones más largas: M11 La linde del Khan (30–40 min): seis incursiones querberas por las sendas en vez de tres, una cada 2 minutos y medio y cada vez más grandes (con portaplagas y aviso en la quinta)
 - [x] Misiones más largas: M12 Los tótems de RolCa (30–40 min): guardia más grande en cada claro (18, 23 y 26), que el tótem repone cada minuto mientras sigue en pie; portaplagas en las incursiones desde el minuto 20, y algo menos de tropa al empezar
 - [x] Misiones más largas: M13 Los claros de la manada (20–30 min): hay que aguantar los dos claros 7 minutos (antes 4), con manadas que crecen más despacio y no pasan de 9 lobos
-- [ ] Misiones más largas: M16 Las Fauces del Lobo (50–60 min)
+- [x] Misiones más largas: M16 Las Fauces del Lobo (50–60 min): torres en las puertas y la fortaleza de Titoh en la capital (dispara a Durotan hasta el aullido); cada muralla repone su guardia cada minuto mientras aguanten sus puertas, y la capital la suya hasta 15 veces; las manadas bajan al campamento y crecen a los 15 y a los 30 minutos; menos tropa al empezar, con más oro y la madera más cerca
 - [ ] Misiones más largas: M17 Los escudos (20–30 min)
 - [ ] Misiones más largas: M19 La colonia (40–60 min)
 - [ ] Misiones más largas: M20 El observatorio (20–30 min)
@@ -288,7 +288,8 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
 - [ ] Aldea en la nube (con Firestore ya activado): cambiar la aldea en el iPad y verla igual en el ordenador; sin conexión, cambiarla en el iPad y que suba al volver la conexión
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
-- [ ] Rendimiento en «Las Fauces del Lobo» (M16, 192 x 192, unos 8800 árboles, 270 piezas de muralla y más de 100 unidades): jugarla hasta la segunda muralla y leer los FPS del panel (objetivo 60, mínimo 30)
+- [ ] Rendimiento en «Las Fauces del Lobo» (M16, 192 x 192, unos 8800 árboles, 290 edificios, casi todos piezas de muralla, y más de 100 unidades): jugarla hasta la segunda muralla y leer los FPS del panel (objetivo 60, mínimo 30)
+- [ ] «Las Fauces del Lobo» (M16) más larga: que dure unos 50–60 minutos jugándola de verdad, que la fortaleza de Titoh no haga imposible la puerta de la capital y que los avisos de las llamadas y de las manadas se entiendan
 - [ ] Audio tras el primer toque
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
