@@ -15,7 +15,13 @@
  * - Cada muralla abre el objetivo de la siguiente: romper una puerta de la
  *   primera, una de la segunda y la de la capital. Al caer cada una, salen de
  *   la siguiente a recuperarla; y, mientras Titoh no vuelva en sí, cada cuatro
- *   minutos baja una manada desde la muralla que aguante.
+ *   minutos baja una manada al campamento desde la muralla que aguante, más
+ *   grande a los 15 minutos y otra vez a los 30.
+ * - Es la gran batalla del acto (fase 13: 50–60 minutos). Hay torres en las
+ *   puertas y, en la capital, la fortaleza de Titoh. Mientras aguanten todas sus
+ *   puertas, cada muralla repone su guardia cada minuto, y la capital, hasta el
+ *   aullido, repone la suya (como mucho 15 veces). Durotan empieza con poca
+ *   tropa, pero con oro y madera para una partida larga.
  * - Con la capital abierta, RolCa, Elma y Ledal tienen que llegar los tres hasta
  *   Titoh y aullarle (cinemática «El aullido»): vuelve en sí y se pasa a
  *   Durotan con sus lobos y su ciudad. Queda destruir el centro urbano querbero
@@ -134,6 +140,19 @@ s.rect([CAPITAL[0] + 1, CAPITAL[1] + 1, CAPITAL[2] - 1, CAPITAL[3] - 1], 'h');
 crossWall(3, WALL_1, GATES_1);
 crossWall(3, WALL_2, GATES_2);
 s.wall(2, CAPITAL, [CAPITAL_GATE]);
+// Torres junto a las puertas, por dentro: cuatro en la primera muralla (dos en la del
+// centro), una en cada puerta de la segunda y dos a los lados de la de la capital.
+s.building(3, 'torre', MID - 4, WALL_1 - 3);
+s.building(3, 'torre', MID + 3, WALL_1 - 3);
+s.building(3, 'torre', GATES_1[0]! + 3, WALL_1 - 3);
+s.building(3, 'torre', GATES_1[2]! - 4, WALL_1 - 3);
+s.building(3, 'torre', GATES_2[0]! + 3, WALL_2 - 3);
+s.building(3, 'torre', GATES_2[1]! - 4, WALL_2 - 3);
+s.building(2, 'torre', MID - 7, CAPITAL[3] - 2);
+s.building(2, 'torre', MID + 5, CAPITAL[3] - 2);
+// La fortaleza de Titoh, dentro de la capital y a tiro de su puerta: es de los lobos,
+// así que dispara a Durotan hasta el aullido y a los querberos después.
+s.building(3, 'fortaleza', 99, 50);
 
 // --- Dentro del valle -------------------------------------------------------------
 
@@ -201,7 +220,7 @@ s.row(2, 'aldeano', 92.5, 46.5, 4);
 s.row(2, 'aldeano', 90.5, 38.5, 3);
 s.row(2, 'aldeano', 99.5, 40.5, 3);
 // La guarnición de la capital, detrás de la puerta.
-s.row(2, 'acolito-despertado', 92.5, 54.5, 5);
+s.row(2, 'acolito-despertado', 92.5, 54.5, 7);
 s.row(2, 'sangriento', 93.5, 53.5, 3);
 s.row(2, 'blodpum', 92.5, 52.5, 4, [1.5, 0]);
 s.unit(2, 'portaplagas', 89.5, 54.5);
@@ -275,15 +294,16 @@ s.unit(1, 'elma', DUROTAN[0] + 1.5, DUROTAN[1] + 1);
 s.unit(1, 'ledal', DUROTAN[0] + 3, DUROTAN[1] + 1);
 s.row(1, 'aldeano', 91.5, 174.5, 7);
 s.row(1, 'aldeano', 91.5, 180.5, 7);
-s.row(1, 'soldado', 88.5, 154.5, 8);
-s.row(1, 'lancero', 98.5, 154.5, 4);
-s.row(1, 'arquero', 88.5, 152.5, 6);
-s.row(1, 'jinete', 98.5, 152.5, 4);
+// Poca tropa al empezar: la que haga falta se entrena en el campamento.
+s.row(1, 'soldado', 88.5, 154.5, 4);
+s.row(1, 'lancero', 98.5, 154.5, 2);
+s.row(1, 'arquero', 88.5, 152.5, 2);
+s.row(1, 'jinete', 98.5, 152.5, 2);
 
-// Recursos del campamento: oro, bayas, caza y dos bosques.
-s.node('mina-oro', 76, 166, { amount: 2500 });
-s.node('mina-oro', 114, 168, { amount: 2500 });
-s.node('mina-oro', 96, 186, { amount: 2500 });
+// Recursos del campamento, para una partida larga: oro, bayas, caza y dos bosques.
+s.node('mina-oro', 76, 166, { amount: 4000 });
+s.node('mina-oro', 114, 168, { amount: 4000 });
+s.node('mina-oro', 96, 186, { amount: 4000 });
 for (const [x, y] of [
   [108, 160],
   [109, 161],
@@ -300,9 +320,10 @@ for (const [x, y] of [
 ] as const) {
   s.node('carne', x, y);
 }
-const campKeep: Rect[] = [[70, 150, 122, 189]];
-s.forest(56, 176, 16, 12, 0.55, { keep: campKeep });
-s.forest(136, 176, 16, 12, 0.55, { keep: campKeep });
+// Los bosques, a unas 20 casillas del centro urbano: a mano para los leñadores.
+const campKeep: Rect[] = [[78, 150, 114, 189]];
+s.forest(62, 178, 16, 11, 0.55, { keep: campKeep });
+s.forest(130, 178, 16, 11, 0.55, { keep: campKeep });
 
 // Fuera de las fauces: bosque espeso hasta la roca, con dos claros de oro a los lados
 // a los que se llega por una senda desde el campamento.
@@ -404,6 +425,18 @@ const regions = [
   region('ante-1', 'Delante de la primera muralla', [MID - 12, WALL_1 + 3, MID + 12, WALL_1 + 10]),
   region('ante-2', 'Delante de la segunda muralla', [MID - 12, WALL_2 + 3, MID + 12, WALL_2 + 10]),
   region('ante-3', 'Delante de la capital', [MID - 10, CAPITAL[3] + 2, MID + 10, CAPITAL[3] + 9]),
+  region('guardia-1', 'La guardia de la primera muralla', [
+    MID - 30,
+    WALL_1 - 7,
+    MID + 30,
+    WALL_1 - 1,
+  ]),
+  region('guardia-2', 'La guardia de la segunda muralla', [
+    MID - 28,
+    WALL_2 - 7,
+    MID + 28,
+    WALL_2 - 1,
+  ]),
 ];
 
 const objectives = [
@@ -475,10 +508,35 @@ const dialogs = [
       'durotan',
       'Pues abrimos las tres murallas y os llevo hasta él. Y si alguno cae, que lo traigan al campamento: os necesito a los tres.',
     ],
+    [
+      'rolca',
+      'No será fácil: hay torres en las puertas, y cada muralla llama a más guardia si la dejamos respirar.',
+    ],
+    ['durotan', 'Pues arietes, y todo lo que tengamos contra una sola puerta.'],
   ),
   dialog('ataque', 'Atacan el campamento', [
     'sargento',
     '¡Lobos en el campamento! ¡Todos a defenderlo!',
+  ]),
+  dialog(
+    'llama',
+    'La muralla llama a su guardia',
+    ['ledal', '¡La muralla ha llamado a más lobos! Si vamos de a poco, la guardia vuelve.'],
+    ['durotan', 'Entonces juntamos más tropa antes de volver, y vamos con todo.'],
+  ),
+  dialog('llama-capital', 'La capital llama a su guardia', [
+    'elma',
+    'LaYahYah llama a los suyos al patio. Cuanto más tardemos, más habrá.',
+  ]),
+  dialog(
+    'manadas',
+    'Las manadas crecen',
+    ['sargento', '¡Las manadas que bajan son cada vez más grandes!'],
+    ['durotan', 'Cuanto más tardemos, peor. Hay que abrir esas murallas.'],
+  ),
+  dialog('manadas-2', 'Las manadas crecen más', [
+    'sargento',
+    '¡Otra manada, y más grande que la de antes!',
   ]),
   dialog(
     'muralla-1',
@@ -496,12 +554,14 @@ const dialogs = [
     'capital',
     'La puerta de la capital',
     ['ledal', '¡La puerta de la capital está rota! Titoh está al fondo.'],
-    ['durotan', 'RolCa, Elma, Ledal: llegad los tres hasta él. Os cubrimos.'],
+    ['elma', 'Cuidado con la fortaleza: es de Titoh, y mientras no vuelva en sí nos dispara.'],
+    ['durotan', 'RolCa, Elma, Ledal: entrad los tres juntos hasta él. Os cubrimos.'],
   ),
   dialog(
     'titoh',
     'Titoh vuelve en sí',
     ['titoh-libre', 'Lobos de las Fauces: ¡con Durotan! Echad a los querberos de mi capital.'],
+    ['titoh-libre', 'Y mi fortaleza también es vuestra: ya dispara a los querberos.'],
     ['durotan', 'Su centro urbano. Si cae, LaYahYah se queda sin nada aquí.'],
   ),
 ];
@@ -743,6 +803,142 @@ const comesBack = (kind: string, name: string) => {
   ];
 };
 
+/** La guardia de cada muralla (la que tiene al empezar): la repone mientras aguanten sus puertas. */
+const GUARD_1 = 21;
+const GUARD_2 = 10;
+/** Cuántas veces llama la capital a su guardia, como mucho. */
+const CAPITAL_CALLS = 15;
+const count = (player: number, kind: string | null, where: string, op: string, value: number) => ({
+  type: 'count',
+  player,
+  kind,
+  region: where,
+  op,
+  value,
+});
+const add = (name: string) => ({ type: 'setVariable', name, op: 'add', value: 1 });
+const calls = [
+  // Avisos: la primera vez que una muralla o la capital llaman a su guardia.
+  {
+    id: 'llama',
+    name: 'La muralla llama a su guardia',
+    event: variable('llamadas', '>=', 1),
+    actions: [{ type: 'dialog', dialog: 'llama' }],
+  },
+  {
+    id: 'llama-capital-aviso',
+    name: 'La capital llama a su guardia (aviso)',
+    event: variable('llamadas-capital', '>=', 1),
+    actions: [{ type: 'dialog', dialog: 'llama-capital' }],
+  },
+  // Cada minuto, mientras aguanten todas sus puertas, cada muralla repone su guardia de
+  // dos en dos: si se la ataca de a poco, vuelve a estar llena.
+  ...(
+    [
+      [1, 'La primera', GATES_1.length, GUARD_1],
+      [2, 'La segunda', GATES_2.length, GUARD_2],
+    ] as const
+  ).map(([n, which, gateCount, guard]) => ({
+    id: `llama-${n}`,
+    name: `${which} muralla llama a su guardia`,
+    once: false,
+    event: at(60, true),
+    conditions: [
+      gates(3, `muralla-${n}`, '=', gateCount),
+      count(3, null, `guardia-${n}`, '<', guard),
+    ],
+    actions: [...spawn(3, [['can', 2]], `guardia-${n}`), add('llamadas'), add(`llamadas-${n}`)],
+  })),
+  // Y cada minuto, hasta el aullido, la capital repone su guarnición: dos acólitos si le
+  // quedan menos de seis, y un BlodPum si le quedan menos de cuatro; como mucho, 15 veces.
+  {
+    id: 'llama-capital',
+    name: 'La capital llama a su guardia',
+    once: false,
+    event: at(60, true),
+    conditions: [
+      variable('titoh', '=', 0),
+      variable('llamadas-capital', '<', CAPITAL_CALLS),
+      count(2, 'acolito-despertado', 'capital', '<', 6),
+    ],
+    actions: [...spawn(2, [['acolito-despertado', 2]], 'patio'), add('llamadas-capital')],
+  },
+  {
+    id: 'llama-capital-b',
+    name: 'La capital llama a sus BlodPum',
+    once: false,
+    event: at(60, true),
+    conditions: [
+      variable('titoh', '=', 0),
+      variable('llamadas-capital', '<', CAPITAL_CALLS),
+      count(2, 'blodpum', 'capital', '<', 4),
+    ],
+    actions: [...spawn(2, [['blodpum', 1]], 'patio'), add('llamadas-capital')],
+  },
+];
+/** Con el tiempo las manadas crecen: a los 15 minutos y a los 30, baja más con cada una. */
+const RAID_MORE: [string, number][] = [
+  ['can', 2],
+  ['colmillo-alto', 1],
+  ['colmillar', 1],
+];
+const growingRaids = [
+  { id: 'tarde', name: 'Pasan los 15 minutos', event: at(900), actions: [set('tarde', 1)] },
+  {
+    id: 'muy-tarde',
+    name: 'Pasan los 30 minutos',
+    event: at(1800),
+    actions: [set('tarde', 2)],
+  },
+  {
+    id: 'manadas',
+    name: 'Las manadas crecen',
+    event: variable('tarde', '>=', 1),
+    conditions: [variable('titoh', '=', 0)],
+    actions: [{ type: 'dialog', dialog: 'manadas' }],
+  },
+  {
+    id: 'manadas-2',
+    name: 'Las manadas crecen más',
+    event: variable('tarde', '>=', 2),
+    conditions: [variable('titoh', '=', 0)],
+    actions: [{ type: 'dialog', dialog: 'manadas-2' }],
+  },
+  ...[1, 2].flatMap((level) => [
+    {
+      id: `manada-1-${level}`,
+      name: 'Crece la manada de las madrigueras',
+      once: false,
+      event: at(RAID_EVERY, true),
+      conditions: [variable('muralla1', '=', 0), variable('tarde', '>=', level)],
+      actions: [...spawn(3, RAID_MORE, 'madrigueras'), charge(3, 'madrigueras', 'campamento')],
+    },
+    {
+      id: `manada-2-${level}`,
+      name: 'Crece la manada de la ciudad',
+      once: false,
+      event: at(RAID_EVERY, true),
+      conditions: [
+        variable('muralla1', '=', 1),
+        variable('muralla2', '=', 0),
+        variable('tarde', '>=', level),
+      ],
+      actions: [...spawn(3, RAID_MORE, 'ciudad'), charge(3, 'ciudad', 'campamento')],
+    },
+    {
+      id: `manada-3-${level}`,
+      name: 'Crece la manada de la ciudad, con la segunda muralla abierta',
+      once: false,
+      event: at(RAID_EVERY, true),
+      conditions: [
+        variable('muralla2', '=', 1),
+        variable('titoh', '=', 0),
+        variable('tarde', '>=', level),
+      ],
+      actions: [...spawn(3, RAID_MORE, 'ciudad'), charge(3, 'ciudad', 'campamento')],
+    },
+  ]),
+];
 const triggers = [
   {
     id: 'entrada',
@@ -838,16 +1034,18 @@ const triggers = [
     once: false,
     event: at(RAID_EVERY, true),
     conditions: [variable('muralla1', '=', 1), variable('muralla2', '=', 0)],
-    actions: [...spawn(3, RAID, 'ciudad'), charge(3, 'ciudad', 'ante-1')],
+    actions: [...spawn(3, RAID, 'ciudad'), charge(3, 'ciudad', 'campamento')],
   },
   {
     id: 'manada-3',
-    name: 'Una manada baja hacia la segunda muralla',
+    name: 'Una manada baja de la ciudad, con la segunda muralla abierta',
     once: false,
     event: at(RAID_EVERY, true),
     conditions: [variable('muralla2', '=', 1), variable('titoh', '=', 0)],
-    actions: [...spawn(3, RAID, 'ciudad'), charge(3, 'ciudad', 'ante-2')],
+    actions: [...spawn(3, RAID, 'ciudad'), charge(3, 'ciudad', 'campamento')],
   },
+  ...calls,
+  ...growingRaids,
   {
     id: 'huida',
     name: 'La huida',
@@ -915,6 +1113,11 @@ writeMap(
       'herido-rolca': 0,
       'herido-elma': 0,
       'herido-ledal': 0,
+      tarde: 0,
+      llamadas: 0,
+      'llamadas-1': 0,
+      'llamadas-2': 0,
+      'llamadas-capital': 0,
     },
     triggers,
     characters,
