@@ -104,6 +104,22 @@ describe('fichas de unidades, edificios y recursos', () => {
     expect(fact(legendOf(CATALOG, 'torre'), 'Flechas')).toBeUndefined();
   });
 
+  it('la tropa de élite de cada raza sale de la fortaleza en el Futuro Arcano', () => {
+    const bull = legendOf(CATALOG, 'buen-bull');
+    expect(bull?.role).toBe('Caballería de los Sergones');
+    expect(fact(bull, 'Se entrena en')).toBe('Fortaleza');
+    expect(fact(bull, 'Edad')).toBe('Futuro Arcano');
+    expect(fact(bull, 'Especial')).toBe('cada 3 golpes, pega ×1,5 y empuja 1,5 casillas');
+    expect(fact(legendOf(CATALOG, 'carcelero-de-bestias'), 'Especial')).toBe(
+      'cada 4 golpes, aturde 1,5 s',
+    );
+    expect(fact(legendOf(CATALOG, 'poseido'), 'Roba vida')).toBe(
+      'se cura el 30 % del daño que hace',
+    );
+    expect(fact(legendOf(CATALOG, 'phosmiko'), 'En área')).toBe('40 % a 1 casilla');
+    expect(fact(legendOf(CATALOG, 'fortaleza', 'querberos'), 'Entrena')).toBe('Poseido');
+  });
+
   it('el aldeano recoge y construye; un héroe dice sus habilidades', () => {
     const villager = legendOf(CATALOG, 'aldeano');
     expect(villager?.role).toBe('Trabajador');

@@ -341,6 +341,7 @@
       "perforacion": 0.9,
       "aplastamiento": 0.2
     },
+    "trains": ["buen-bull", "carcelero-de-bestias", "poseido", "phosmiko"],
     "classes": ["edificio"],
     "attack": {
       "damage": {

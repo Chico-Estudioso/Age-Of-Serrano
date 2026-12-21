@@ -94,7 +94,7 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 | Establo | 175 | Caballería (Jinete, Jinete de Caos, PortaPlagas, OCNO). Desde la Nueva Era |
 | Herrería | 150 | Las mejoras de ataque y armadura de las tropas. Desde la Nueva Era |
 | Taller de asedio | 200 | Ariete y catapulta, para tirar edificios. Desde la Etapa Serrana |
-| Fortaleza | 600 y 400 de oro | Un castillo de 4 x 4 con 4000 de vida: tira **4 flechas por andanada** (a su objetivo y a los de alrededor) a 7 casillas, y las flechas casi no le hacen nada. Investiga Saeteras, Muros de sillería y las tropas de élite. Desde el Futuro Arcano |
+| Fortaleza | 600 y 400 de oro | Un castillo de 4 x 4 con 4000 de vida: tira **4 flechas por andanada** (a su objetivo y a los de alrededor) a 7 casillas, y las flechas casi no le hacen nada. Entrena la tropa de élite de tu raza e investiga Saeteras, Muros de sillería y las tecnologías de élite. Desde el Futuro Arcano |
 | Torre de vigilancia | 125 y 50 de oro | Dispara sola a las tropas enemigas que se acercan (alcanza 6 casillas, más que los arqueros) y ve lejos. Desde la Nueva Era. Las flechas casi no le hacen nada: se tira con tropas cuerpo a cuerpo. Investiga Torres reforzadas (desde la Etapa Serrana) |
 | Muralla y puerta | 4 y 12 cada tramo | Se ponen en fila, de un punto a otro (hasta 30 tramos); la puerta solo deja pasar a los tuyos |
 
@@ -146,16 +146,16 @@ Todas las razas tienen los mismos cinco papeles, y cada uno gana a otro. Al eleg
 
 | Tropa | Fuerte contra | Débil contra |
 |---|---|---|
-| **Infantería** (soldado, Can, Acólito Despertado, SixSeven) | Lanceros (×1,5) y edificios (×1,5) | A distancia |
+| **Infantería** (soldado, Can, Acólito Despertado, SixSeven; de élite, Carcelero de Bestias y Poseido) | Lanceros (×1,5) y edificios (×1,5) | A distancia |
 | **Lanceros** (lancero, Colmillo Alto, Sangriento, Punta Asteroidal) | Caballería (×6) | Infantería y a distancia |
-| **A distancia** (Pistolero, Colmillar, BlodPum, Orbital) | Infantería y lanceros (×3) | Caballería |
-| **Caballería** (jinete, Jinete de Caos, PortaPlagas, OCNO) | A distancia (×2) | Lanceros |
+| **A distancia** (Pistolero, Colmillar, BlodPum, Orbital; de élite, Phosmiko) | Infantería y lanceros (×3) | Caballería |
+| **Caballería** (jinete, Jinete de Caos, PortaPlagas, OCNO; de élite, Buen Bull) | A distancia (×2) | Lanceros |
 | **Barco de guerra** | Barcos (×1,5) | Barcos |
 | **Asedio** (ariete, catapulta) | Edificios (×4 el ariete, ×3 la catapulta) | Caballería (×2) |
 
 En resumen: **los lanceros paran a la caballería, la caballería arrolla a los de a distancia, los de a distancia acribillan a la infantería y la infantería deshace a los lanceros**. Un ejército de un solo tipo pierde contra el que le gana; mezclar es lo que funciona. La IA normal y la difícil entrenan lo que gana a las tropas tuyas que ven.
 
-La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo de tiro**, la caballería en el **establo**, los sanadores y las criaturas en el **templo**, el asedio en el **taller de asedio** y los barcos en el **muelle**. El campo de tiro, el establo, el templo y el barco de guerra piden la Nueva Era; el taller de asedio y las criaturas, la Etapa Serrana.
+La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo de tiro**, la caballería en el **establo**, los sanadores y las criaturas en el **templo**, la tropa de élite en la **fortaleza**, el asedio en el **taller de asedio** y los barcos en el **muelle**. El campo de tiro, el establo, el templo y el barco de guerra piden la Nueva Era; el taller de asedio y las criaturas, la Etapa Serrana; la fortaleza y su tropa de élite, el Futuro Arcano.
 
 **Los sanadores** (uno por raza: el Sanitas de los Sergones, el Üngüentista de los Lohloboh, el Matasanos de los Querberos y el Nebuloso de los Sevix; 40 de comida y 60 de oro) no pelean: curan solos, sin botón, **3 de vida cada segundo y medio** al más herido de los tuyos (o de tus aliados) que tengan a 3 casillas, también mientras andan. No se curan a sí mismos, ni al asedio, ni a los barcos, ni a los edificios. Si están parados y ven a un herido, van hasta él. Tienen poca vida (35): llévalos detrás del ejército. La IA normal y la difícil levantan el templo después del mercado y llevan un sanador por cada cinco militares (hasta dos en normal y cuatro en difícil); la fácil no.
 
@@ -167,6 +167,15 @@ La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo 
 - **Antropomorfo** (Sevix): un ser de cristal que dispara rayos a 4 casillas.
 
 La IA normal lleva hasta dos y la difícil hasta cuatro.
+
+**Las tropas de élite** (una por raza, en la fortaleza, desde el Futuro Arcano) son la mejor tropa de su papel: cuestan 120 de comida y 100 de oro (el Phosmiko, 80 de madera y 120 de oro) y 2 de población, y ganan y pierden como las de su papel (tabla de arriba). No mejoran con la herrería ni con las tecnologías de élite: ya salen así.
+
+- **Buen Bull** (Sergones, caballería): un jinete de armadura dorada sobre un toro negro, con más del doble de vida que el jinete pero algo más lento; cada tres golpes pega un 50 % más y empuja 1,5 casillas.
+- **Carcelero de Bestias** (Lohloboh, infantería): un hombre lobo con cadenas y un mayal; cada cuatro golpes aturde 1,5 segundos.
+- **Poseido** (Querberos, infantería): un cultista con cuernos y grietas que brillan, rápido; se cura el 30 % del daño que hace.
+- **Phosmiko** (Sevix, a distancia): un extraterrestre con un bastón de seta; dispara a 6 casillas y su disparo hace un 40 % del daño a los que haya a 1 casilla.
+
+La IA también las entrena si tiene fortaleza, es decir, en las misiones que empiezan en el Futuro Arcano.
 
 **El asedio** (las mismas armas para todas las razas) es lento y caro, pero tira edificios como nada:
 

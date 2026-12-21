@@ -1101,6 +1101,162 @@
     }
   },
   {
+    "id": "buen-bull",
+    "name": "Buen Bull",
+    "race": "sergones",
+    "domain": "land",
+    "speed": 1.8,
+    "sight": 6,
+    "radius": 0.5,
+    "sprite": "buen-bull",
+    "population": 2,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 120,
+      "oro": 100
+    },
+    "trainTime": 30,
+    "age": "futuro-arcano",
+    "hp": 240,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.4,
+      "aplastamiento": 0.1
+    },
+    "classes": ["caballeria"],
+    "attack": {
+      "damage": {
+        "corte": 12
+      },
+      "range": 0.35,
+      "reload": 1.6,
+      "bonus": {
+        "arqueria": 2,
+        "asedio": 2
+      },
+      "strike": {
+        "every": 3,
+        "multiply": 1.5,
+        "push": 1.5
+      }
+    }
+  },
+  {
+    "id": "carcelero-de-bestias",
+    "name": "Carcelero de Bestias",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.3,
+    "sight": 6,
+    "radius": 0.38,
+    "sprite": "carcelero-de-bestias",
+    "population": 2,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 120,
+      "oro": 100
+    },
+    "trainTime": 30,
+    "age": "futuro-arcano",
+    "hp": 210,
+    "armor": {
+      "corte": 0.35,
+      "perforacion": 0.25,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "aplastamiento": 13
+      },
+      "range": 0.6,
+      "reload": 1.6,
+      "bonus": {
+        "edificio": 1.5,
+        "lanceros": 1.5
+      },
+      "strike": {
+        "every": 4,
+        "stun": 1.5
+      }
+    }
+  },
+  {
+    "id": "poseido",
+    "name": "Poseido",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.5,
+    "sight": 6,
+    "radius": 0.35,
+    "sprite": "poseido",
+    "population": 2,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "comida": 120,
+      "oro": 100
+    },
+    "trainTime": 30,
+    "age": "futuro-arcano",
+    "hp": 170,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.2,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 13
+      },
+      "range": 0.3,
+      "reload": 1.3,
+      "bonus": {
+        "edificio": 1.5,
+        "lanceros": 1.5
+      },
+      "lifesteal": 0.3
+    }
+  },
+  {
+    "id": "phosmiko",
+    "name": "Phosmiko",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 1.2,
+    "sight": 6,
+    "radius": 0.3,
+    "sprite": "phosmiko",
+    "population": 2,
+    "commands": ["atacar-mover", "parar"],
+    "cost": {
+      "madera": 80,
+      "oro": 120
+    },
+    "trainTime": 30,
+    "age": "futuro-arcano",
+    "hp": 110,
+    "armor": {
+      "corte": 0.1,
+      "perforacion": 0.35
+    },
+    "classes": ["arqueria"],
+    "attack": {
+      "damage": {
+        "perforacion": 9
+      },
+      "range": 6,
+      "reload": 2,
+      "bonus": {
+        "infanteria": 2
+      },
+      "splash": {
+        "radius": 1,
+        "fraction": 0.4
+      }
+    }
+  },
+  {
     "id": "barco-sevix",
     "name": "Barco Sevix",
     "race": "sevix",

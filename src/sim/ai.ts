@@ -270,6 +270,17 @@ function isCreature(rules: Rules, kind: string): boolean {
   );
 }
 
+/**
+ * Las tropas de élite: militares que salen de un edificio que dispara (la fortaleza).
+ * La fortaleza sigue siendo una defensa para la IA; entrena en ella si llega a su edad.
+ */
+function isElite(rules: Rules, kind: string): boolean {
+  return (
+    isMilitary(rules, kind) &&
+    Object.values(rules.buildings ?? {}).some((b) => b.trains?.includes(kind) && b.attack)
+  );
+}
+
 /** ¿Entrena sanadores de esa raza (el templo)? */
 function healerTrainer(rules: Rules, building: string, race: string): boolean {
   return (rules.buildings?.[building]?.trains ?? []).some(
@@ -293,12 +304,16 @@ function researchOnly(rules: Rules, building: string): boolean {
 
 /**
  * ¿Entrena tropa de tierra de esa raza (el cuartel, el campo de tiro, el establo)?
- * El muelle entrena barcos de guerra; el centro urbano, héroes, y el templo, criaturas:
- * no valen.
+ * El muelle entrena barcos de guerra; el centro urbano, héroes; el templo, criaturas,
+ * y la fortaleza, tropas de élite: no valen.
  */
 function armyTrainer(rules: Rules, building: string, race: string): boolean {
   return (rules.buildings?.[building]?.trains ?? []).some(
-    (u) => landTroop(rules, u, race) && !isSiege(rules, u) && !isCreature(rules, u),
+    (u) =>
+      landTroop(rules, u, race) &&
+      !isSiege(rules, u) &&
+      !isCreature(rules, u) &&
+      !isElite(rules, u),
   );
 }
 

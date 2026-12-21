@@ -31,6 +31,9 @@ function andList(items: readonly string[]): string {
 
 const lower = (text: string) => text.toLowerCase();
 
+/** "1 casilla", "1,5 casillas". */
+const tiles = (n: number) => `${decimal.format(n)} ${n === 1 ? 'casilla' : 'casillas'}`;
+
 function resourceName(catalog: Catalog, id: string): string {
   return catalog.resources.find((r) => r.id === id)?.name ?? id;
 }
@@ -144,21 +147,21 @@ function unitLegend(catalog: Catalog, unit: UnitType): Legend {
     if (attack.minRange !== undefined) {
       facts.push({
         label: 'Alcance mínimo',
-        value: `${decimal.format(attack.minRange)} casillas: no tira a lo que tiene encima`,
+        value: `${tiles(attack.minRange)}: no tira a lo que tiene encima`,
       });
     }
     if (attack.splash) {
       const { fraction, radius } = attack.splash;
       facts.push({
         label: 'En área',
-        value: `${Math.round(fraction * 100)} % a ${decimal.format(radius)} casillas`,
+        value: `${Math.round(fraction * 100)} % a ${tiles(radius)}`,
       });
     }
     const strike = attack.strike;
     if (strike) {
       const what = [
         strike.multiply ? `pega ×${decimal.format(strike.multiply)}` : '',
-        strike.push ? `empuja ${decimal.format(strike.push)} casillas` : '',
+        strike.push ? `empuja ${tiles(strike.push)}` : '',
         strike.stun ? `aturde ${decimal.format(strike.stun)} s` : '',
       ].filter(Boolean);
       facts.push({ label: 'Especial', value: `cada ${strike.every} golpes, ${andList(what)}` });

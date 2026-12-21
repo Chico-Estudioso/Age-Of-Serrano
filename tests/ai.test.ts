@@ -544,6 +544,48 @@ describe('IA: héroes y habilidades', () => {
     expect(aiBuildingRole(rules, 'templo', 'sergones')).toBe('sanadores');
   });
 
+  it('entrena la tropa de élite de su raza en la fortaleza si llega al Futuro Arcano', () => {
+    const elitesTrained = (race: string, ages: string[]): string[] => {
+      const world = createWorld(
+        {
+          seed: 1,
+          map: flatMap(30, 30),
+          players: [
+            { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+            {
+              id: 2,
+              name: 'IA',
+              team: 'rojo',
+              race,
+              ai: 'normal',
+              techs: ages,
+              resources: { comida: 5000, madera: 5000, oro: 5000 },
+            },
+          ],
+          units: Array.from({ length: 8 }, (_, k) => ai('aldeano', 4.5 + k, 12.5)),
+          buildings: [
+            { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+            { owner: 2, kind: 'fortaleza', x: 12, y: 4 },
+          ],
+          fog: false,
+        },
+        rules,
+      );
+      world.tick = (30 - (world.players[1]!.aiPhase! % 30)) % 30;
+      return aiCommands(world, rules).flatMap((c) =>
+        c.type === 'train' && c.building === world.buildings[1]!.id ? [c.unit] : [],
+      );
+    };
+    const all = ['nueva-era', 'etapa-serrana', 'futuro-arcano'];
+    expect(elitesTrained('sergones', all)).toEqual(['buen-bull']);
+    expect(elitesTrained('lohloboh', all)).toEqual(['carcelero-de-bestias']);
+    expect(elitesTrained('querberos', all)).toEqual(['poseido']);
+    expect(elitesTrained('sevix', all)).toEqual(['phosmiko']);
+    expect(elitesTrained('sergones', ['nueva-era', 'etapa-serrana'])).toEqual([]);
+    // La fortaleza sigue siendo una defensa, no un cuartel más.
+    expect(aiBuildingRole(rules, 'fortaleza', 'sergones')).toBe('defensa');
+  });
+
   it('los sanadores van detrás del ejército que ha salido de casa y, si vuelve, vuelven', () => {
     const world = fight('sergones', [
       { owner: 2, kind: 'aldeano', x: 4.5, y: 4.5 },
