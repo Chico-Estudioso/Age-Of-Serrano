@@ -122,7 +122,7 @@
     "classes": ["arqueria"],
     "attack": {
       "damage": {
-        "perforacion": 7
+        "perforacion": 6
       },
       "range": 5,
       "reload": 2,
@@ -986,7 +986,7 @@
       "strike": {
         "every": 3,
         "multiply": 1.5,
-        "stun": 2
+        "stun": 1
       }
     }
   },

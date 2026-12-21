@@ -109,9 +109,10 @@ describe('IA: héroes y habilidades', () => {
 
   it('investiga tecnologías (no solo las edades), también en fácil', () => {
     const techs = (difficulty: Difficulty) => {
-      // Las de la herrería, después de levantarla y de avanzar a la Etapa Serrana.
+      // Las de la herrería, después de levantarla y de avanzar a la Etapa Serrana (la
+      // normal guarda antes para la edad: su primera tecnología llega hacia el minuto 21).
       const world = game(prueba, { 2: difficulty });
-      play(world, 16 * MINUTE);
+      play(world, 22 * MINUTE);
       const ages = new Set(CATALOG.ages.map((a) => a.id));
       return world.players[1]!.techs.filter((t) => !ages.has(t));
     };

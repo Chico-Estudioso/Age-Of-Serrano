@@ -35,13 +35,13 @@ Una tercera, con la cuarta edad, queda abierta.
 
 **Hecho** (`src/data/races.json`, `traits`): las ocho. Los números de las tablas se cambiaron con las simulaciones IA contra IA (`docs/BALANCE.md`, "Las cuatro razas"); estos son los de ahora:
 
-- **Oficio:** las tecnologías y los avances de edad, un 25 % más baratos y rápidos (a mitad de precio y de tiempo hasta diciembre de 2026, cuando había 8 tecnologías y no 40).
-- **Constructores:** los edificios, un 50 % más de vida, y las murallas y sus puertas a mitad de precio.
+- **Oficio:** las tecnologías y los avances de edad, un 10 % más baratos y rápidos (a mitad de precio y de tiempo hasta diciembre de 2026, cuando había 8 tecnologías y no 40; luego un 25 %, hasta que llegaron el templo y las criaturas).
+- **Constructores:** los edificios, un 25 % más de vida (un 50 % hasta el reajuste del templo y las criaturas), y las murallas y sus puertas a mitad de precio.
 - **Manada:** un 6 % más por cada otra unidad suya a 3 casillas o menos, hasta un 30 %.
 - **Regeneración:** 1 de vida por segundo, tras 5 s sin golpes.
-- **Cosecha de almas:** 4 de oro por cada enemigo que muere a 7 casillas o menos de una suya.
+- **Cosecha de almas:** 6 de oro (antes 4) por cada enemigo que muere a 7 casillas o menos de una suya.
 - **Sacrificio:** aún no hay templo, así que el aldeano se sacrifica donde esté (botón en la Q): cura 60 de vida a los suyos a 4 casillas o menos.
-- **Escudos:** un escudo del 12 % de la vida, además de ella, que se lleva el daño primero; tras 10 s sin golpes se recarga entero en 8 s. Se ve en el panel ("Escudo") y en una franja azul bajo la barra de vida.
+- **Escudos:** un escudo del 15 % de la vida (antes 12 %), además de ella, que se lleva el daño primero; tras 10 s sin golpes se recarga entero en 8 s. Se ve en el panel ("Escudo") y en una franja azul bajo la barra de vida.
 - **Teletransporte:** los cimientos avanzan solos como con medio aldeano; si además hay aldeanos, se suma.
 
 ## 3. Tropas de cada raza

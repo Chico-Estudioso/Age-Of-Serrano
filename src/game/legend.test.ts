@@ -71,7 +71,7 @@ describe('fichas de unidades, edificios y recursos', () => {
     expect(fact(quejo, 'Se entrena en')).toBe('Templo');
     expect(fact(quejo, 'Edad')).toBe('Etapa Serrana');
     expect(fact(quejo, 'Población')).toBe('3');
-    expect(fact(quejo, 'Especial')).toBe('cada 3 golpes, pega ×1,5 y aturde 2 s');
+    expect(fact(quejo, 'Especial')).toBe('cada 3 golpes, pega ×1,5 y aturde 1 s');
     expect(fact(legendOf(CATALOG, 'cerberin'), 'En área')).toBe('50 % a 1,2 casillas');
     expect(fact(legendOf(CATALOG, 'sevillista'), 'Roba vida')).toBe(
       'se cura el 50 % del daño que hace',

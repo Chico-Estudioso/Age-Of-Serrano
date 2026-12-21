@@ -310,3 +310,61 @@ Lo que sale:
 - El Quejo de los Sergones es la criatura que menos muere (0,3 pérdidas por cada una entrenada; el Cerberin y el Antropomorfo, 0,6, y el Sevillista, 0,7). Su aturdimiento se suma a la ventaja que ya les daba el templo.
 
 **Lo que queda:** la IA ahorra para su criatura, y el equilibrio entre razas se reajusta todo junto en la siguiente tarea (los Sergones ganan demasiado y los Querberos, demasiado poco).
+
+## Reajuste de las razas con el templo, las criaturas y la élite (diciembre de 2026)
+
+Con el templo y las criaturas, los Sergones ganaban el 92 % y los Querberos el 20 %. Se probaron nueve variantes, cada una con 12 partidas por pareja de razas en Valle, normal contra normal (72 partidas). Porcentaje de victorias en las decididas:
+
+| Variante | Sergones | Lohloboh | Sevix | Querberos |
+|---|---|---|---|---|
+| Punto de partida (la IA ya ahorra para su criatura) | 92 % | 50 % | 37 % | 20 % |
+| 1. El Quejo aturde 1 s (no 2) y el Oficio, un 15 % (no 25 %) | 83 % | 50 % | 46 % | 20 % |
+| 2. Lo de 1 y la Cosecha de almas da 6 de oro (no 4) | 80 % | 47 % | 39 % | 34 % |
+| 3. Lo de 2 y el Sanitas cura 2 (no 3) | 78 % | 47 % | 39 % | 36 % |
+| 4. Lo de 2 con el Oficio en un 10 % | 61 % | 62 % | 44 % | 34 % |
+| 5. Lo de 4 y Constructores, un 25 % (no 50 %) | 54 % | 64 % | 43 % | 39 % |
+| 6. Lo de 4 y el Pistolero con 6 de daño (no 7) | 64 % | 53 % | 42 % | 42 % |
+| 7. Lo de 6 y Constructores, un 25 % | 47 % | 60 % | 46 % | 47 % |
+| **8. Lo de 7 y los escudos sevix del 15 % (no 12 %): lo elegido** | **49 %** | **54 %** | **50 %** | **47 %** |
+| 9. Lo de 7 y la Manada, un 5 % por unidad hasta un 25 % (no 6 % y 30 %) | 59 % | 44 % | 50 % | 47 % |
+
+Lo que sale:
+
+- Lo que movía a los Sergones era el Oficio. Con unas 40 tecnologías, un 25 % de descuento en todas (y en las edades) es mucho. Con el templo, además, tienen por primera vez algo que cura: las otras tres razas ya tenían el suyo (la Regeneración, el Sacrificio y los escudos).
+- El Quejo y el Sanitas apenas cambiaban nada: el Quejo se queda en 1 s de aturdimiento, y los cuatro sanadores siguen iguales.
+- Entre Lohloboh, Sevix y Querberos ya estaba casi igualado. A los Querberos les faltaba oro: con 6 por alma se ponen a la altura.
+- Con 12 partidas por pareja, 2 o 3 victorias de diferencia son ruido. Las variantes 7, 8 y 9 quedan todas entre el 44 % y el 60 %. La 8 es la más pareja.
+
+**Lo elegido:** el Oficio de los Sergones, un 10 % (con la Escuela de oficios, un 28 %); Constructores, un 25 % más de vida (con la Cantería serrana, un 50 %); el Pistolero, 6 de daño como las otras tropas a distancia; el Quejo aturde 1 s; la Cosecha de almas da 6 de oro (con la Cosecha mayor, 9: se multiplica por 1,5 y no por 1,75, para que salga entero); y los escudos sevix son del 15 % de la vida (con Escudos mayores, del 22,5 %). Lo mide el informe oficial (`docs/balance/informe.md`), generado de nuevo con `npm run balance` y 24 partidas por pareja:
+
+| Raza | Ganadas | Perdidas | Porcentaje |
+|---|---|---|---|
+| Sergones | 76 | 62 | 55 % |
+| Lohloboh | 82 | 60 | 58 % |
+| Sevix | 72 | 70 | 51 % |
+| Querberos | 52 | 90 | 37 % |
+
+Con 24 partidas por pareja, los Querberos quedan por debajo de lo que daban las 12: pierden 17-7 contra los Lohloboh y 15-8 contra los Sergones. Las otras tres razas quedan entre el 51 % y el 58 %. Lo demás sigue en orden: difícil gana a normal 3-0 (otras 3 sin ganador), normal a fácil 6-0 y difícil a fácil 3-0.
+
+Para subir a los Querberos se probó esto, cada variante con el informe completo (24 partidas por pareja), salvo las dos últimas, que solo repiten las partidas entre razas:
+
+| Variante | Sergones | Lohloboh | Sevix | Querberos |
+|---|---|---|---|---|
+| **Lo elegido** | **55 %** | **58 %** | **51 %** | **37 %** |
+| La Cosecha de almas da 8 de oro (no 6; con la Cosecha mayor, 12) | 64 % | 58 % | 44 % | 35 % |
+| El BlodPum con 49 de vida (no 45) | 57 % | 57 % | 50 % | 36 % |
+| Las dos cosas | 61 % | 59 % | 47 % | 32 % |
+| El Acólito Despertado con 60 de vida (no 53) | 56 % | 56 % | 51 % | 38 % |
+| Lo mismo y la Cosecha de almas a 9 casillas (no 7) | 56 % | 56 % | 51 % | 38 % |
+| Lo mismo y el Sangriento con 6 de daño (no 5) | 57 % | 60 % | 51 % | 31 % |
+| La IA sacrifica menos (o nunca) | – | – | – | 32 % |
+| La Cosecha mayor multiplica por 2 (no por 1,5) | – | – | – | 35 % |
+
+Lo que sale:
+
+- Ninguna sube a los Querberos de verdad. El Acólito con más vida es la única que no los baja, y no vale: con más de 53 de vida rompe la tabla de contadores (ver «Los Querberos», noviembre de 2026).
+- No les falta oro. Con 8 de oro por alma pierden más contra los Sergones (21-2, antes 15-8). En noviembre, el oro por alma era lo que los movía; ahora no.
+- Tampoco es el Sacrificio: sacrificar menos los baja.
+- Ya estaban abajo antes del templo y de las tropas nuevas (entre el 28 % y el 31 %), así que no es cosa de ellas.
+
+**Lo que queda:** lo elegido. La raza que más gana baja del 92 % al 58 %, y la que menos sube del 20 % al 37 %. Para los Querberos hace falta saber primero qué falla: la herramienta tiene que contar, para cada raza, qué entrena, qué pierde y cuándo llega a cada edad. Queda como tarea aparte en `ROADMAP.md`.
