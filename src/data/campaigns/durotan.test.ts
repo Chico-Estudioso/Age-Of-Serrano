@@ -2774,6 +2774,24 @@ describe('campaña de Durotan', () => {
       const c = centre(id);
       return Math.hypot(u.x - c.x, u.y - c.y) < r;
     };
+    const defenses = (world: World, owner: number, id: string, kind = 'torre') =>
+      world.buildings.filter((b) => {
+        const [w, h] = rules.buildings?.[b.kind]?.size ?? [1, 1];
+        return (
+          b.owner === owner && b.kind === kind && inRegion(region(id), b.x + w / 2, b.y + h / 2)
+        );
+      });
+    const inside = (world: World, owner: number, id: string, kind?: string) =>
+      world.units.filter(
+        (u) => u.owner === owner && (!kind || u.kind === kind) && inRegion(region(id), u.x, u.y),
+      );
+    const kill = (world: World, units: readonly { damage: number }[]) => {
+      for (const u of units) u.damage = 1e9;
+      removeDestroyed(world, rules);
+    };
+    const at = (world: World, seconds: number) => {
+      world.tick = seconds * SIM_TICKS_PER_SECOND;
+    };
 
     it('192 x 192: Durotan, RolCa, Elma y Ledal con su campamento en la Etapa Serrana; tres murallas', () => {
       expect([map.width, map.height]).toEqual([192, 192]);
@@ -2784,10 +2802,18 @@ describe('campaña de Durotan', () => {
       ]);
       const mine = map.units.filter((u) => u.owner === 1).map((u) => u.kind);
       for (const hero of ['durotan', 'rolca', 'elma', 'ledal']) expect(mine).toContain(hero);
+      // Poca tropa: el ejército para el asedio hay que hacerlo.
+      const start = (kind: string) => mine.filter((k) => k === kind).length;
+      expect(['soldado', 'lancero', 'arquero', 'jinete'].map(start)).toEqual([4, 2, 2, 2]);
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       expect(gatesIn(world, 3, 'muralla-1')).toHaveLength(3);
       expect(gatesIn(world, 3, 'muralla-2')).toHaveLength(2);
       expect(gatesIn(world, 2, 'puerta-capital')).toHaveLength(1);
+      // Torres detrás de las puertas, y en la capital, la fortaleza de Titoh.
+      expect(defenses(world, 3, 'guardia-1')).toHaveLength(4);
+      expect(defenses(world, 3, 'guardia-2')).toHaveLength(2);
+      expect(defenses(world, 2, 'capital')).toHaveLength(2);
+      expect(defenses(world, 3, 'capital', 'fortaleza')).toHaveLength(1);
       const titoh = unit(world, 3, 'titoh')!;
       expect(inRegion(region('capital'), titoh.x, titoh.y)).toBe(true);
       const town = world.buildings.find((b) => b.owner === 2 && b.kind === 'centro-urbano')!;
@@ -2887,8 +2913,9 @@ describe('campaña de Durotan', () => {
       expect(unit(world, 1, 'titoh')).toBeDefined();
       expect(world.units.filter((u) => u.owner === 3)).toHaveLength(0);
       expect(world.buildings.filter((b) => b.owner === 3)).toHaveLength(0);
-      // Las murallas de los lobos ya son de Durotan; la de la capital sigue siendo querbera.
+      // Las murallas de los lobos y la fortaleza ya son de Durotan; la de la capital sigue siendo querbera.
       expect(gatesIn(world, 1, 'muralla-1')).toHaveLength(3);
+      expect(defenses(world, 1, 'capital', 'fortaleza')).toHaveLength(1);
       expect(gatesIn(world, 2, 'puerta-capital')).toHaveLength(1);
       expect(shown(world)).toContain('guarnicion');
     });
@@ -2918,23 +2945,125 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toBeNull();
     });
 
-    it('cada cuatro minutos baja una manada desde la muralla que aguante', () => {
+    it('cada cuatro minutos baja una manada al campamento desde la muralla que aguante', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 1);
-      world.tick = 239 * SIM_TICKS_PER_SECOND;
+      at(world, 239);
       let since = world.nextId;
       run(world, 2);
       const raid = fresh(world, 3, since);
       expect(raid.map((u) => u.kind)).toEqual(['can', 'can', 'can', 'colmillar', 'jinete-de-caos']);
       for (const u of raid) expect(near(u, 'madrigueras', 8)).toBe(true);
+      run(world, 20);
+      // Va a por el campamento.
+      const camp = centre('campamento');
+      for (const u of fresh(world, 3, since)) {
+        expect(Math.hypot(u.x - camp.x, u.y - camp.y)).toBeLessThan(
+          Math.hypot(centre('madrigueras').x - camp.x, centre('madrigueras').y - camp.y) - 5,
+        );
+      }
       breakGate(world, 3, 'muralla-1');
       run(world, 2);
-      world.tick = 479 * SIM_TICKS_PER_SECOND;
+      at(world, 479);
       since = world.nextId;
       run(world, 3);
       const next = fresh(world, 3, since).filter((u) => u.kind === 'jinete-de-caos');
       expect(next).toHaveLength(1);
       expect(near(next[0]!, 'ciudad', 8)).toBe(true);
+    });
+
+    it('a los 15 y a los 30 minutos las manadas crecen, con su aviso', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      at(world, 899);
+      run(world, 2);
+      expect(world.script!.variables.tarde).toBe(1);
+      expect(said(world)).toContain('manadas');
+      at(world, 959);
+      let since = world.nextId;
+      run(world, 2);
+      expect(fresh(world, 3, since)).toHaveLength(9);
+      at(world, 1799);
+      run(world, 2);
+      expect(world.script!.variables.tarde).toBe(2);
+      expect(said(world)).toContain('manadas-2');
+      at(world, 1919);
+      since = world.nextId;
+      run(world, 2);
+      expect(fresh(world, 3, since)).toHaveLength(13);
+    });
+
+    it('cada muralla llama a su guardia mientras aguantan sus puertas', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      expect(inside(world, 3, 'guardia-1')).toHaveLength(21);
+      expect(inside(world, 3, 'guardia-2')).toHaveLength(10);
+      kill(world, inside(world, 3, 'guardia-1').slice(0, 6));
+      run(world, 58);
+      expect(inside(world, 3, 'guardia-1')).toHaveLength(15);
+      expect(said(world)).not.toContain('llama');
+      run(world, 2);
+      expect(inside(world, 3, 'guardia-1')).toHaveLength(17);
+      expect(inside(world, 3, 'guardia-2')).toHaveLength(10);
+      expect(said(world)).toContain('llama');
+      // Dos llamadas más y vuelve a estar entera; después, ya no llama.
+      run(world, 120);
+      expect(inside(world, 3, 'guardia-1')).toHaveLength(21);
+      run(world, 50);
+      expect(world.script!.variables['llamadas-1']).toBe(3);
+      // Con una puerta rota, deja de llamar.
+      breakGate(world, 3, 'muralla-1');
+      kill(world, inside(world, 3, 'guardia-1'));
+      run(world, 70);
+      expect(world.script!.variables['llamadas-1']).toBe(3);
+    });
+
+    it('la capital llama a su guardia hasta 15 veces, y no después del aullido', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      const cult = (kind: string) => inside(world, 2, 'capital', kind);
+      expect(cult('acolito-despertado')).toHaveLength(7);
+      expect(cult('blodpum')).toHaveLength(4);
+      run(world, 60);
+      expect(world.script!.variables['llamadas-capital']).toBe(0);
+      kill(world, cult('acolito-despertado').slice(0, 3));
+      kill(world, cult('blodpum').slice(0, 1));
+      run(world, 60);
+      expect(cult('acolito-despertado')).toHaveLength(6);
+      expect(cult('blodpum')).toHaveLength(4);
+      expect(said(world)).toContain('llama-capital');
+      expect(world.script!.variables['llamadas-capital']).toBe(2);
+      // Gastadas sus 15 llamadas, ya no repone.
+      world.script!.variables['llamadas-capital'] = 15;
+      kill(world, cult('acolito-despertado'));
+      run(world, 61);
+      expect(world.script!.variables['llamadas-capital']).toBe(15);
+      // Y tras el aullido tampoco.
+      world.script!.variables['llamadas-capital'] = 0;
+      const { x, y } = centre('capital');
+      for (const [k, kind] of ['rolca', 'elma', 'ledal'].entries())
+        put(world, kind, x - 1 + k, y + 6);
+      run(world, 2);
+      expect(world.script!.variables.titoh).toBe(1);
+      run(world, 61);
+      expect(world.script!.variables['llamadas-capital']).toBe(0);
+    });
+
+    it('el campamento tiene oro y madera para una partida larga', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const town = world.buildings.find((b) => b.owner === 1 && b.kind === 'centro-urbano')!;
+      const [cx, cy] = [town.x + 1.5, town.y + 1.5];
+      const gold = world.nodes.filter(
+        (n) => n.kind === 'mina-oro' && inRegion(region('campamento'), n.x, n.y),
+      );
+      expect(gold.map((n) => n.amount)).toEqual([4000, 4000, 4000]);
+      // Bosque a 22 casillas o menos del centro urbano (lo que mira la IA al recoger).
+      const trees = world.nodes.filter((n) => {
+        const dx = Math.max(n.x - cx, 0, cx - (n.x + 1));
+        const dy = Math.max(n.y - cy, 0, cy - (n.y + 1));
+        return n.kind === 'arbol' && Math.hypot(dx, dy) <= 22;
+      });
+      expect(trees.length).toBeGreaterThan(30);
     });
 
     it('se gana al destruir el centro urbano querbero después del aullido; LaYahYah huye', () => {
