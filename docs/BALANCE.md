@@ -265,3 +265,31 @@ Con todo lo anterior y la torre rebajada, `BALANCE_RACE_GAMES=24 npm run balance
 
 - **Lohloboh y Querberos:** con lo elegido, los Lohloboh ganan el 65 % y los Querberos el 28 % (14-4 entre ellos, en 24 partidas). Ningún cambio pequeño lo arregló de forma clara y las tropas de raza del templo (sanador, criatura y élite) lo van a mover otra vez, así que se ajusta con ellas.
 - Las razas son muy sensibles a cualquier detalle: mover la torre de delante a detrás cambió los Sevix contra los Lohloboh de 10-1 a 2-8. Con 12 partidas por pareja, una diferencia de 2 o 3 victorias es ruido.
+
+## El templo y los sanadores (diciembre de 2026)
+
+Con el templo, la IA normal levanta uno en la Nueva Era y entrena un sanador por cada cinco militares, hasta dos (cuatro en difícil). Se midió con 12 partidas por pareja de razas en Valle, normal contra normal (72 partidas por variante, la mitad con cada raza en cada lado). Porcentaje de victorias en las decididas:
+
+| Variante | Sergones | Lohloboh | Sevix | Querberos |
+|---|---|---|---|---|
+| Sin templo ni sanadores (como antes) | 53 % | 68 % | 46 % | 31 % |
+| **Con el templo, sanadores iguales (lo que queda)** | **86 %** | **50 %** | **35 %** | **25 %** |
+| Curan 2 cada 2 s (y no 3 cada 1,5) | 80 % | 57 % | 40 % | 24 % |
+| Un sanador por cada 8 militares, uno como mucho | 74 % | 50 % | 48 % | 26 % |
+| El templo, solo en su última edad | 70 % | 72 % | 35 % | 21 % |
+| El templo, el último de los edificios (después de la torre) | 69 % | 53 % | 57 % | 17 % |
+| El Sanitas cura 2 cada 2 s y el Matasanos 4 cada 1,5 s | 79 % | 55 % | 34 % | 27 % |
+| Lo mismo y el Üngüentista también 2 cada 2 s | 84 % | 48 % | 37 % | 29 % |
+| El Sanitas cura 1 cada 1,5 s; el Matasanos y el Nebuloso, 4 | 70 % | 57 % | 40 % | 25 % |
+| El templo con 900 de vida (y no 1500) | 84 % | 51 % | 37 % | 23 % |
+| Los sanadores no acompañan al ejército | 78 % | 62 % | 41 % | 20 % |
+| Los Sergones sin templo; los demás, con él | 59 % | 60 % | 41 % | 37 % |
+
+Lo que sale:
+
+- El templo de los Sergones es lo que les da la ventaja: sin el suyo (y con el de los demás) quedan en el 59 %.
+- No es lo que cura el Sanitas: curando un tercio que los otros sanadores siguen en el 70 %.
+- Tampoco es la vida del templo, ni que los sanadores vayan con el ejército, ni cuántos sanadores entrena la IA.
+- Con 12 partidas por pareja, una diferencia de 2 o 3 victorias es ruido. Las de arriba son de 10 a 30 puntos y salen en todas las variantes.
+
+**Lo que queda:** los sanadores siguen iguales en las cuatro razas, y el templo, como estaba (en la Nueva Era, antes de la torre). No se ha encontrado un cambio pequeño que lo arregle sin dejar a los Sergones sin templo, que va contra la regla de que la IA usa todo. Las criaturas del templo y las tropas de élite van a mover el equilibrio otra vez, así que se reajusta todo junto cuando estén, con el informe oficial (`docs/balance/informe.md`, que es de antes del templo) generado de nuevo.
