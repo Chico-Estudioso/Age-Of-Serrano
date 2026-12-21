@@ -70,7 +70,7 @@ Tiempos para una persona que juega la misión por primera vez, en normal. Las no
 | M13 Los claros de la manada | 12–18 | 20–30 (hecho: unos 20–30) |
 | M16 Las Fauces del Lobo (la gran batalla) | 35–50 | 50–60 (hecho: unos 50–60; con el bot, de 29 a 64) |
 | M17 Los escudos | 15–20 | 20–30 (hecho: unos 21–25) |
-| M19 La colonia | 25–40 | 40–60 |
+| M19 La colonia | 25–40 | 40–60 (hecho: unos 40–60; con el bot, de 29 a 66) |
 | M20 El observatorio (final del acto 2) | 10–15 | 20–30 |
 
 Se alargan con:

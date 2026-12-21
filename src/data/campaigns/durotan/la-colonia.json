@@ -669,6 +669,10 @@
     { "owner": 2, "kind": "granja", "x": 120, "y": 50 },
     { "owner": 2, "kind": "granja", "x": 123, "y": 54 },
     { "owner": 2, "kind": "teletransportador", "x": 139, "y": 14 },
+    { "owner": 3, "kind": "torre", "x": 100, "y": 28 },
+    { "owner": 3, "kind": "torre", "x": 100, "y": 38 },
+    { "owner": 3, "kind": "torre", "x": 112, "y": 55 },
+    { "owner": 3, "kind": "torre", "x": 121, "y": 55 },
     { "owner": 1, "kind": "centro-urbano", "x": 24, "y": 132 },
     { "owner": 1, "kind": "casa", "x": 18, "y": 128 },
     { "owner": 1, "kind": "casa", "x": 18, "y": 136 },
@@ -1433,6 +1437,80 @@
       ]
     },
     {
+      "id": "repone-puerta-oeste",
+      "name": "La guarnición repone la guardia de la puerta del oeste",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 60,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": "puerta",
+          "region": "puerta-oeste",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "puerta-oeste",
+          "op": "<",
+          "value": 10
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 3,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-oeste"
+        }
+      ]
+    },
+    {
+      "id": "repone-puerta-sur",
+      "name": "La guarnición repone la guardia de la puerta del sur",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 60,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": "puerta",
+          "region": "puerta-sur",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "puerta-sur",
+          "op": "<",
+          "value": 10
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 3,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "puerta-sur"
+        }
+      ]
+    },
+    {
       "id": "hitano",
       "name": "TheHitano cae",
       "event": {
@@ -1520,6 +1598,11 @@
           "character": "trofollo",
           "text": "La muralla tiene dos puertas, al oeste y al sur. Las dos, con mucha guardia.",
           "audio": "la-colonia-objetivos-04"
+        },
+        {
+          "character": "gominolo",
+          "text": "Y con dos torres cada una. Mientras aguante una puerta, le mandan más guardia: hay que ir con todo.",
+          "audio": "la-colonia-objetivos-05"
         }
       ]
     },
