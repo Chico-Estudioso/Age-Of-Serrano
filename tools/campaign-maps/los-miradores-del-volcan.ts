@@ -7,13 +7,21 @@
  *
  * Uso: node tools/campaign-maps/los-miradores-del-volcan.ts && npm test
  *
- * Hay que tener los tres miradores a la vez durante 3 minutos. El reloj es la
+ * Hay que tener los tres miradores a la vez durante 5 minutos. El reloj es la
  * variable `reloj`: cada segundo sube 1 si en los tres hay alguien tuyo y nadie
  * querbero; si un mirador se queda sin nadie tuyo, vuelve a 0 (con un enemigo
  * dentro, solo se para). Los campamentos mandan tropas a sus miradores cada
  * 90 segundos mientras les quede el cuartel, y del norte suben a por el mirador
  * alto cada 2 minutos y medio (solo si arriba tienen menos de 4, para que no se
- * amontonen); con el reloj en marcha, contraatacan más fuerte. Al
+ * amontonen). Con el reloj en marcha contraatacan cinco veces, cada una solo la
+ * primera vez que el reloj llega a ese punto (si se repitieran a cada reinicio,
+ * no habría forma de salir): a los 0:30 y a los 2:40, al alto; a los 1:40 y a
+ * los 3:40, por los lados; y a los 4:30, la última carga, por los tres sitios.
+ *
+ * Duración (Fase 13): con los campamentos destruidos y unos veinte soldados
+ * arriba, un bot sencillo aguanta los 5 minutos sin reinicios; con los
+ * campamentos en pie, las tandas de los lados lo desgastan y pierde. Un jugador
+ * debería tardar unos 20–25 minutos. Al
  * ganar, desde los miradores se ven las tres minas (al otro lado de la lava, al
  * norte): la de la misión siguiente y las dos de la fortaleza de VINAGRE.
  */
@@ -21,6 +29,8 @@ import { dialog, type Point, type Rect, Sketch, writeMap } from './sketch.ts';
 
 const W = 96;
 const H = 96;
+/** Segundos que hay que tener los tres miradores a la vez. */
+const HOLD = 300;
 const s = new Sketch(W, H, 'c', 7);
 
 /** Lo del oeste, en el este (el mapa es simétrico de izquierda a derecha). */
@@ -229,11 +239,11 @@ const regions = [
 const objectives = [
   {
     id: 'miradores',
-    text: 'Ten a la vez los tres miradores durante 3 minutos',
+    text: 'Ten a la vez los tres miradores durante 5 minutos',
     type: 'variable',
     name: 'reloj',
     op: '>=',
-    value: 180,
+    value: HOLD,
   },
   {
     id: 'campamentos',
@@ -255,10 +265,11 @@ const dialogs = [
     'objetivos',
     'Los tres miradores',
     ['durotan', 'Tres miradores: el del oeste, el del este y el alto, detrás del cráter.'],
-    ['minero', 'Con los tres a la vez se ve todo Surtur. Necesito tres minutos para el plano.'],
+    ['minero', 'Con los tres a la vez se ve todo Surtur. Necesito cinco minutos para el plano.'],
     ['durotan', 'Un grupo en cada uno, y que ninguno se quede vacío.'],
     ['minero', 'Al alto se sube por los de los lados, por el borde del cráter.'],
     ['minero', 'Y ojo con los campamentos: mientras tengan cuartel, seguirán subiendo.'],
+    ['durotan', 'Entonces, si tiramos antes sus cuarteles, arriba se aguantará mejor.'],
   ),
   dialog('blodpums', 'Blodpums', [
     'durotan',
@@ -267,7 +278,15 @@ const dialogs = [
   dialog('norte', 'Del norte', ['minero', '¡Del norte sube más gente! Van a por el mirador alto.']),
   dialog('lados', 'Por los lados', [
     'durotan',
-    '¡Ahora por los dos lados a la vez! Aguantad, que ya queda poco.',
+    '¡Ahora por los dos lados a la vez! Que nadie suelte su mirador.',
+  ]),
+  dialog('norte-fuerte', 'Más del norte', [
+    'minero',
+    '¡Más gente del norte, y esta vez con sangrientos! El alto no aguantará solo.',
+  ]),
+  dialog('ultima', 'La última carga', [
+    'durotan',
+    '¡Es su última carga! Medio minuto más y el plano es nuestro.',
   ]),
 ];
 
@@ -327,7 +346,7 @@ const cinematics = [
         'Desde los tres a la vez se ve todo el camino. Si aguantamos arriba, dibujo el plano de las minas.',
       ),
       line(22.8, 2.4, 'durotan', '¿Cuánto tiempo?'),
-      line(25.4, 4, 'minero', 'Tres minutos con los tres. Si perdemos uno, vuelta a empezar.'),
+      line(25.4, 4, 'minero', 'Cinco minutos con los tres. Si perdemos uno, vuelta a empezar.'),
       line(29.6, 2.4, 'durotan', 'Pues a subir.'),
       { type: 'fade', at: 32.2, duration: 1, to: 1 },
       { type: 'fade', at: 33.2, duration: 1, to: 0 },
@@ -397,6 +416,7 @@ const count = (
 });
 const clock = (op: string, value: number) => ({ type: 'variable', name: 'reloj', op, value });
 const message = (text: string) => ({ type: 'message', text });
+const MINUTES: Record<number, string> = { 2: 'dos', 3: 'tres', 4: 'cuatro' };
 const enable = (trigger: string) => ({ type: 'enableTrigger', trigger, enabled: true });
 
 /** Que suban solo si arriba tienen menos de 4: así no se amontonan si nadie les planta cara. */
@@ -464,27 +484,21 @@ const triggers = [
     name: 'Los tres son nuestros',
     once: false,
     event: clock('=', 1),
-    actions: [message('¡Los tres miradores son nuestros! Aguantadlos tres minutos.')],
+    actions: [message('¡Los tres miradores son nuestros! Aguantadlos cinco minutos.')],
   },
-  {
-    id: 'quedan-dos',
-    name: 'Quedan dos minutos',
+  // Un aviso por cada minuto que queda.
+  ...[4, 3, 2, 1].map((left) => ({
+    id: `quedan-${left}`,
+    name: left === 1 ? 'Queda un minuto' : `Quedan ${left} minutos`,
     once: false,
-    event: clock('=', 60),
-    actions: [message('Quedan dos minutos.')],
-  },
-  {
-    id: 'queda-uno',
-    name: 'Queda un minuto',
-    once: false,
-    event: clock('=', 120),
-    actions: [message('Queda un minuto.')],
-  },
+    event: clock('=', HOLD - left * 60),
+    actions: [message(left === 1 ? 'Queda un minuto.' : `Quedan ${MINUTES[left]} minutos.`)],
+  })),
   {
     id: 'diez',
     name: 'Diez segundos',
     once: false,
-    event: clock('=', 170),
+    event: clock('=', HOLD - 10),
     actions: [message('¡Diez segundos!')],
   },
   // Los campamentos, cada 90 segundos; desde las 6:00, con blodpums.
@@ -528,7 +542,6 @@ const triggers = [
   {
     id: 'contraataque-norte',
     name: 'Contraataque al mirador alto',
-    once: false,
     event: clock('=', 30),
     actions: [
       spawn('acolito-despertado', 2, 'norte'),
@@ -545,7 +558,6 @@ const triggers = [
   {
     id: 'contraataque-lados',
     name: 'Contraataque por los lados',
-    once: false,
     event: clock('=', 100),
     actions: [
       spawn('acolito-despertado', 2, 'norte-oeste'),
@@ -561,6 +573,58 @@ const triggers = [
     name: 'Avisa del contraataque por los lados',
     event: clock('=', 100),
     actions: [{ type: 'dialog', dialog: 'lados' }],
+  },
+  // A los 2:40, del norte otra vez y más fuerte.
+  {
+    id: 'contraataque-norte-fuerte',
+    name: 'Contraataque fuerte al mirador alto',
+    event: clock('=', 160),
+    actions: [
+      spawn('acolito-despertado', 2, 'norte'),
+      spawn('sangriento', 1, 'norte'),
+      attack('norte', 'mirador-2'),
+    ],
+  },
+  {
+    id: 'aviso-norte-fuerte',
+    name: 'Avisa del contraataque fuerte del norte',
+    event: clock('=', 160),
+    actions: [{ type: 'dialog', dialog: 'norte-fuerte' }],
+  },
+  // A los 3:40, por los dos lados con sangrientos.
+  {
+    id: 'contraataque-lados-fuerte',
+    name: 'Contraataque fuerte por los lados',
+    event: clock('=', 220),
+    actions: [
+      ...(['norte-oeste', 'norte-este'] as const).flatMap((from) => [
+        spawn('acolito-despertado', 2, from),
+        spawn('sangriento', 1, from),
+      ]),
+      attack('norte-oeste', 'mirador-1'),
+      attack('norte-este', 'mirador-3'),
+    ],
+  },
+  // Al final, la última carga: por los tres sitios a la vez.
+  {
+    id: 'ultima-carga',
+    name: 'La última carga',
+    event: clock('=', HOLD - 30),
+    actions: [
+      spawn('acolito-despertado', 2, 'norte'),
+      spawn('blodpum', 1, 'norte'),
+      spawn('acolito-despertado', 2, 'norte-oeste'),
+      spawn('acolito-despertado', 2, 'norte-este'),
+      attack('norte', 'mirador-2'),
+      attack('norte-oeste', 'mirador-1'),
+      attack('norte-este', 'mirador-3'),
+    ],
+  },
+  {
+    id: 'aviso-ultima',
+    name: 'Avisa de la última carga',
+    event: clock('=', HOLD - 30),
+    actions: [{ type: 'dialog', dialog: 'ultima' }],
   },
   // Cada campamento que cae deja de mandar tropas.
   ...(['oeste', 'este'] as const).map((side) => ({
