@@ -94,6 +94,20 @@ const RULES: Rules = {
       researchTime: 1,
       effects: [{ type: 'trait', trait: 'souls', multiply: { amount: 3 } }],
     },
+    'almas-que-curan': {
+      id: 'almas-que-curan',
+      building: 'centro-urbano',
+      race: 'almas',
+      researchTime: 1,
+      effects: [{ type: 'trait', trait: 'souls', multiply: { radius: 2 }, add: { heal: 5 } }],
+    },
+    'cura-doble': {
+      id: 'cura-doble',
+      building: 'centro-urbano',
+      race: 'almas',
+      researchTime: 1,
+      effects: [{ type: 'trait', trait: 'souls', multiply: { heal: 2 } }],
+    },
   },
   ages: [{ id: 'primera' }, { id: 'segunda' }],
   races: [
@@ -102,7 +116,7 @@ const RULES: Rules = {
     { id: 'manada', traits: [{ effects: [{ type: 'pack', per: 0.05, max: 0.25, radius: 3 }] }] },
     {
       id: 'almas',
-      traits: [{ effects: [{ type: 'souls', resource: 'oro', amount: 5, radius: 5 }] }],
+      traits: [{ effects: [{ type: 'souls', resource: 'oro', amount: 5, radius: 5, heal: 0 }] }],
     },
     {
       id: 'escudos',
@@ -239,6 +253,65 @@ describe('características de raza', () => {
     expect(world.units.map((u) => u.id)).toEqual([2]);
     expect(world.players[0]!.resources.oro).toBe(5);
     expect(world.players[1]!.resources.oro ?? 0).toBe(0);
+  });
+
+  it('almas que curan: cada enemigo que muere cerca cura a los suyos de alrededor', () => {
+    const spawn = (): World => {
+      const world = newWorld('almas', [
+        { owner: 1, kind: 'soldado', x: 10.5, y: 10.5 },
+        { owner: 1, kind: 'soldado', x: 10.5, y: 11.5 },
+        { owner: 1, kind: 'soldado', x: 25.5, y: 25.5 },
+        { owner: 1, kind: 'soldado', x: 11.5, y: 11.5 },
+        { owner: 2, kind: 'soldado', x: 12.5, y: 10.5 },
+        { owner: 2, kind: 'soldado', x: 12.5, y: 11.5 },
+        { owner: 2, kind: 'soldado', x: 12.5, y: 12.5 },
+      ]);
+      // Herida, casi entera y lejos; la cuarta muere a la vez que dos enemigos; el otro sigue.
+      for (const [id, damage] of [
+        [2, 40],
+        [3, 6],
+        [4, 40],
+        [5, 100],
+        [6, 100],
+        [7, 100],
+        [8, 40],
+      ]) {
+        unit(world, id!)!.damage = damage!;
+      }
+      return world;
+    };
+    const damages = (world: World) => {
+      removeDestroyed(world, RULES);
+      return world.units.map((u) => [u.id, u.damage]);
+    };
+    // Sin la tecnología, solo dan oro.
+    expect(damages(spawn())).toEqual([
+      [2, 40],
+      [3, 6],
+      [4, 40],
+      [8, 40],
+    ]);
+    // Con ella, 5 por alma (dos almas), sin pasar de la vida entera ni revivir a nadie.
+    const healed = spawn();
+    healed.players[0]!.techs.push('almas-que-curan');
+    expect(damages(healed)).toEqual([
+      [2, 30],
+      [3, 0],
+      [4, 40],
+      [8, 40],
+    ]);
+    expect(healed.players[0]!.resources.oro).toBe(10);
+    // Las sumas, después de las multiplicaciones, se investiguen en el orden que se investiguen.
+    for (const techs of [
+      ['almas-que-curan', 'cura-doble'],
+      ['cura-doble', 'almas-que-curan'],
+    ]) {
+      const world = spawn();
+      world.players[0]!.techs.push(...techs);
+      expect(traitEffects(world, RULES, 1)).toEqual([
+        { type: 'souls', resource: 'oro', amount: 5, radius: 10, heal: 5 },
+      ]);
+    }
   });
 
   it('las tecnologías de raza multiplican los números de su característica; solo las investiga esa raza', () => {

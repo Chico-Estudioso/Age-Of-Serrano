@@ -786,10 +786,15 @@ export function effectsText(
         case 'buildingHp':
           return `vida ${effect.buildings ? `de ${buildingNames(effect.buildings)}` : 'de los edificios'} ${percent(effect.multiply)}`;
         case 'trait': {
-          const parts = Object.entries(effect.multiply).map(
-            ([key, factor]) =>
-              `${TRAIT_NUMBERS[`${effect.trait}.${key}`] ?? key} ${percent(factor)}`,
-          );
+          const number = (key: string) => TRAIT_NUMBERS[`${effect.trait}.${key}`] ?? key;
+          const parts = [
+            ...Object.entries(effect.multiply ?? {}).map(
+              ([key, factor]) => `${number(key)} ${percent(factor)}`,
+            ),
+            ...Object.entries(effect.add ?? {}).map(
+              ([key, more]) => `${number(key)} ${signed(more)}`,
+            ),
+          ];
           return `${traitName(catalog, effect.trait, race)}: ${andList(parts)}`;
         }
       }
@@ -807,6 +812,7 @@ const TRAIT_NUMBERS: Readonly<Record<string, string>> = {
   'pack.radius': 'alcance',
   'souls.amount': 'botín por alma',
   'souls.radius': 'alcance',
+  'souls.heal': 'vida a los suyos de alrededor por alma',
   'shield.fraction': 'escudo',
   'shield.delay': 'espera para recargar',
   'shield.recharge': 'tiempo de recarga',

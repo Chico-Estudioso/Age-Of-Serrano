@@ -387,7 +387,7 @@ El informe trae ahora una sección «Cada raza»: lo que hace cada raza en las p
 Y minuto a minuto (otra medición: 8 partidas contra los Lohloboh, 8 contra los Sergones):
 
 - Hasta el minuto 16 van igual que los demás: mismos aldeanos, misma tropa, mismas edades.
-- En el primer choque (minutos 16 a 20) pierden unos 4 aldeanos y los Lohloboh ninguno. En el minuto 20 tienen 21 aldeanos; los demás, 26.
+- En el primer choque (minutos 16 a 20) pierden unos 4 aldeanos y los Lohloboh ninguno. Es una media: de cuatro partidas miradas una a una, en tres no perdieron ninguno y en la otra el ejército contrario entró en la base y mató a 16. En el minuto 20 tienen 21 aldeanos; los demás, 26.
 - Desde ahí recogen menos y, en el minuto 28, llevan unas 5 tecnologías menos.
 
 Lo que sale:
@@ -400,4 +400,43 @@ Lo que sale:
 
 Con 72 partidas por raza, el porcentaje de cada una se mueve unos 6 puntos arriba o abajo por azar. Las variantes de números de este mes (oro por alma, vida, daño, sacrificio) dejan a los Querberos entre el 31 % y el 38 %, es decir, sin cambio claro.
 
-**Lo que queda:** no es un número. Hace falta un cambio de diseño: que sus tecnologías de raza (sobre todo Hambre de almas) hagan algo que sirva en la pelea, o algo parecido. Lo decide el autor; está en `ROADMAP.md`.
+**Lo que queda:** no es un número. Hace falta un cambio de diseño: que sus tecnologías de raza (sobre todo Hambre de almas) hagan algo que sirva en la pelea, o algo parecido. Lo decidió el autor: ver la sección siguiente.
+
+## Las almas curan (diciembre de 2026)
+
+El autor eligió que Hambre de almas sirviera en la pelea: que cada alma cosechada cure a los querberos de alrededor. Se probaron estas variantes, cada una con 24 partidas por pareja de los Querberos en Valle, normal contra normal (72 partidas):
+
+| Cura cada alma | Hambre de almas, investigada de media | Querberos | Contra Sergones | Contra Lohloboh | Contra Sevix |
+|---|---|---|---|---|---|
+| Nada (antes) | – | 36 % | 8-15 | 7-16 | 10-14 |
+| 5, solo con Hambre de almas (y la IA la pone la primera de su lista) | minuto 42, en 25 partidas | 36 % | 8-15 | 7-16 | 10-14 |
+| 10, solo con Hambre de almas y esta en la Nueva Era | minuto 23, en 59 | 39 % | 8-16 | 7-17 | 13-11 |
+| 5; con Hambre de almas, 10 | minuto 41, en 26 | 40 % | 6-17 | 8-16 | 14-9 |
+| 8; con Hambre de almas, 12 | minuto 41, en 27 | 43 % | 9-14 | 8-16 | 13-9 |
+| 10; con Hambre de almas, 20 | minuto 41, en 36 | 50 % | 9-15 | 11-13 | 16-8 |
+| **10; con Hambre de almas, 15, en otras 72 partidas (semillas 25 a 48)** | minuto 39, en 28 | **46 %** | 8-15 | 11-12 | 13-10 |
+
+Lo que sale:
+
+- Solo con la tecnología no cambia nada, aunque la IA la ponga la primera de su lista. Llega hacia el minuto 42 y las partidas se deciden antes, en el primer choque. Ponerla en la Nueva Era cambia muy poco.
+- Desde el principio, los sube, y más cuanto más curan. Es lo único de todo lo probado este mes que los sube.
+- En difícil no hacía falta y no se nota: 14-10 con la cura y 12-8 sin ella (y 4 sin ganador), con 8 partidas por pareja y ejércitos de unos 42.
+
+**Lo elegido:** cada alma cura 10 desde el principio y 15 con Hambre de almas, que sigue cosechándolas hasta a 10 casillas y media.
+
+Además, el autor pidió un poco más de daño para **VINAGRE**, el primer héroe querbero: 11 (antes 9). Queda entre los otros dos héroes que atacan de lejos, la Perla (8) y el Gominolo (12). En las mismas 39 partidas contra Sergones y Lohloboh, con la cura puesta, los Querberos pasan de 15-24 a 19-20.
+
+Con las dos cosas, el informe oficial (`docs/balance/informe.md`, 24 partidas por pareja) queda así:
+
+| Raza | Ganadas | Perdidas | Porcentaje | Antes |
+|---|---|---|---|---|
+| Querberos | 38 | 33 | 54 % | 36 % |
+| Lohloboh | 36 | 35 | 51 % | 57 % |
+| Sergones | 35 | 35 | 50 % | 55 % |
+| Sevix | 32 | 38 | 46 % | 52 % |
+
+- Los Querberos empatan con los Lohloboh (12-12) y con los Sergones (12-12) y ganan a los Sevix (14-9).
+- Llegan a tener casi tanta tropa como los demás (19,6 militares a la vez, antes 16,9), pierden menos aldeanos (36, antes 41,3) e investigan más (16,3 tecnologías, antes 14).
+- Los otros grupos salen igual que antes: difícil gana a normal 3-0 (otras 3 sin ganador), normal a fácil 6-0 y difícil a fácil 3-0.
+
+**Lo que queda:** nada pendiente entre razas. Todas están entre el 46 % y el 54 %, dentro de los 6 puntos que se mueven por azar.

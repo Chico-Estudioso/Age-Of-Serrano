@@ -323,12 +323,14 @@ export type TechEffect =
   | { type: 'buildingHp'; multiply: number; buildings?: readonly string[] }
   /**
    * La característica de su raza de ese tipo: cada número suyo que se nombra se
-   * multiplica (la manada, `{ per: 1.5, max: 1.5 }`).
+   * multiplica (la manada, `{ per: 1.5, max: 1.5 }`) o se le suma algo (las almas,
+   * `{ heal: 5 }`). Las sumas van después de todas las multiplicaciones.
    */
   | {
       type: 'trait';
       trait: TraitEffect['type'];
-      multiply: Readonly<Record<string, number>>;
+      multiply?: Readonly<Record<string, number>>;
+      add?: Readonly<Record<string, number>>;
     };
 
 export interface Rules {
@@ -378,8 +380,11 @@ export type TraitEffect =
   | { type: 'research'; cost: number; time: number }
   /** Cada unidad pega `per` más por cada otra suya a `radius` casillas, hasta `max`. */
   | { type: 'pack'; per: number; max: number; radius: number }
-  /** Cada enemigo que muere a `radius` casillas de una suya le da `amount` de ese recurso. */
-  | { type: 'souls'; resource: string; amount: number; radius: number }
+  /**
+   * Cada enemigo que muere a `radius` casillas de una suya le da `amount` de ese recurso
+   * y cura `heal` de vida a cada una de las suyas que esté a esa distancia.
+   */
+  | { type: 'souls'; resource: string; amount: number; radius: number; heal: number }
   /**
    * Escudo: `fraction` de la vida de cada unidad para los golpes antes que la vida, y se
    * recarga entero en `recharge` segundos si no le pegan en `delay`.

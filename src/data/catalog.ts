@@ -487,9 +487,16 @@ export const TechEffectSchema = z.discriminatedUnion('type', [
       /** Lo que se multiplica cada número de ese efecto, por su nombre. */
       multiply: z
         .record(z.string(), z.number().positive().max(10))
-        .refine((m) => Object.keys(m).length > 0, 'nada que multiplicar'),
+        .refine((m) => Object.keys(m).length > 0, 'nada que multiplicar')
+        .optional(),
+      /** Lo que se le suma a cada número de ese efecto (después de multiplicar), por su nombre. */
+      add: z
+        .record(z.string(), z.number().positive().max(100))
+        .refine((m) => Object.keys(m).length > 0, 'nada que sumar')
+        .optional(),
     })
-    .strict(),
+    .strict()
+    .refine((e) => e.multiply || e.add, 'no multiplica ni suma nada'),
 ]);
 
 /** Lo que hace una característica de raza (ver TraitEffect en src/sim/rules.ts). */
@@ -515,6 +522,8 @@ const TraitEffectSchema = z.discriminatedUnion('type', [
       resource: z.string().min(1),
       amount: z.number().int().positive().max(1000),
       radius: z.number().positive().max(20),
+      /** Lo que cura cada alma a cada una de las suyas de alrededor (0, nada). */
+      heal: z.number().min(0).max(100).default(0),
     })
     .strict(),
   z
@@ -1162,11 +1171,16 @@ function checkTraitBoost(
     throw new Error(`${where} mejora ${effect.trait}, que la raza ${race} no tiene`);
   }
   const fields = target as Record<string, unknown>;
-  const notNumbers = Object.keys(effect.multiply).filter((k) => typeof fields[k] !== 'number');
-  if (notNumbers.length > 0) {
-    throw new Error(
-      `${where} multiplica lo que ${effect.trait} no tiene: ${notNumbers.join(', ')}`,
-    );
+  const missing = (numbers: object = {}) =>
+    Object.keys(numbers)
+      .filter((k) => typeof fields[k] !== 'number')
+      .join(', ');
+  const [notMultiplied, notAdded] = [missing(effect.multiply), missing(effect.add)];
+  if (notMultiplied) {
+    throw new Error(`${where} multiplica lo que ${effect.trait} no tiene: ${notMultiplied}`);
+  }
+  if (notAdded) {
+    throw new Error(`${where} suma a lo que ${effect.trait} no tiene: ${notAdded}`);
   }
 }
 

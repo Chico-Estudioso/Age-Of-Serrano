@@ -11,7 +11,7 @@ Generado por `npm run balance` (`tools/balance/`): no editar a mano. Las conclus
 | Difícil contra normal | 6 | 2 | 1 | 3 | 48,8 |
 | Normal contra fácil | 6 | 3 | 3 | 0 | 40,4 |
 | Difícil contra fácil | 3 | 2 | 1 | 0 | 38,3 |
-| Razas en Valle (normal contra normal) | 144 | 92 | 48 | 4 | 43,9 |
+| Razas en Valle (normal contra normal) | 144 | 83 | 58 | 3 | 44,2 |
 
 ## Por dificultad
 
@@ -32,17 +32,17 @@ Victorias de cada raza contra cada otra, en las partidas entre razas distintas (
 
 | Raza | Contra | Partidas | Victorias | Derrotas |
 |---|---|---|---|---|
-| Lohloboh | Querberos | 24 | 16 | 7 |
+| Lohloboh | Querberos | 24 | 12 | 12 |
 | Lohloboh | Sergones | 24 | 13 | 10 |
 | Lohloboh | Sevix | 24 | 11 | 13 |
-| Querberos | Lohloboh | 24 | 7 | 16 |
-| Querberos | Sergones | 24 | 8 | 15 |
-| Querberos | Sevix | 24 | 10 | 14 |
+| Querberos | Lohloboh | 24 | 12 | 12 |
+| Querberos | Sergones | 24 | 12 | 12 |
+| Querberos | Sevix | 24 | 14 | 9 |
 | Sergones | Lohloboh | 24 | 10 | 13 |
-| Sergones | Querberos | 24 | 15 | 8 |
+| Sergones | Querberos | 24 | 12 | 12 |
 | Sergones | Sevix | 24 | 13 | 10 |
 | Sevix | Lohloboh | 24 | 13 | 11 |
-| Sevix | Querberos | 24 | 14 | 10 |
+| Sevix | Querberos | 24 | 9 | 14 |
 | Sevix | Sergones | 24 | 10 | 13 |
 
 ## Cada raza
@@ -51,30 +51,30 @@ Lo que hace cada raza en las partidas entre razas distintas, de media por partid
 
 | Raza | Partidas | Victorias | Nueva Era (min) | Etapa Serrana (min) | Tecnologías | Aldeanos máx. | Militares máx. | Oro sin gastar | Madera sin gastar | Comida sin gastar |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Lohloboh | 72 | 40 | 6,9 (72) | 16,2 (72) | 18,1 | 26,0 | 20,5 | 165,7 | 167,2 | 184,1 |
-| Querberos | 72 | 25 | 6,9 (72) | 16,2 (72) | 14,0 | 25,1 | 16,9 | 217,8 | 128,9 | 142,4 |
-| Sergones | 72 | 38 | 6,8 (72) | 15,9 (72) | 19,3 | 26,0 | 20,8 | 178,1 | 162,3 | 169,2 |
-| Sevix | 72 | 37 | 6,9 (72) | 16,2 (72) | 18,4 | 26,0 | 21,3 | 180,3 | 209,4 | 237,1 |
+| Lohloboh | 72 | 36 | 6,9 (72) | 16,2 (72) | 18,2 | 26,0 | 19,9 | 168,0 | 164,5 | 180,1 |
+| Querberos | 72 | 38 | 6,9 (72) | 16,2 (72) | 16,3 | 25,6 | 19,6 | 220,2 | 146,5 | 172,1 |
+| Sergones | 72 | 35 | 6,8 (72) | 15,9 (72) | 19,3 | 26,0 | 20,8 | 177,1 | 151,8 | 156,3 |
+| Sevix | 72 | 32 | 6,9 (72) | 16,2 (72) | 18,3 | 26,0 | 20,8 | 179,6 | 202,4 | 229,0 |
 
 Bajas: lo que pierde cada raza y lo que le hace perder al rival (incluidas las tropas del principio).
 
 | Raza | Militares perdidos | Militares que mata | Mata por cada uno perdido | Aldeanos perdidos | Aldeanos que mata | Edificios perdidos | Edificios que derriba |
 |---|---|---|---|---|---|---|---|
-| Lohloboh | 38,1 | 35,4 | 0,9 | 31,2 | 39,5 | 18,7 | 22,2 |
-| Querberos | 33,5 | 36,8 | 1,1 | 41,3 | 29,1 | 24,4 | 16,4 |
-| Sergones | 37,6 | 38,2 | 1,0 | 41,4 | 37,3 | 19,7 | 23,3 |
-| Sevix | 43,1 | 41,9 | 1,0 | 36,2 | 44,2 | 21,5 | 22,4 |
+| Lohloboh | 38,1 | 34,0 | 0,9 | 32,3 | 36,7 | 20,0 | 20,2 |
+| Querberos | 33,3 | 40,9 | 1,2 | 36,0 | 34,8 | 19,0 | 22,3 |
+| Sergones | 40,8 | 40,3 | 1,0 | 43,9 | 36,5 | 22,2 | 22,1 |
+| Sevix | 44,0 | 41,0 | 0,9 | 38,2 | 42,4 | 23,5 | 20,2 |
 
 Unidades de cada raza: entrenadas y perdidas por partida.
 
 | Raza | Unidad | Entrenadas | Perdidas |
 |---|---|---|---|
-| Lohloboh | Aldeano | 42,4 | 31,2 |
-| Lohloboh | Colmillo Alto | 18,4 | 13,0 |
-| Lohloboh | Colmillar | 11,3 | 7,9 |
-| Lohloboh | Can | 6,2 | 5,1 |
-| Lohloboh | Jinete de Caos | 4,2 | 3,0 |
-| Lohloboh | Titoh | 3,4 | 2,9 |
+| Lohloboh | Aldeano | 42,4 | 32,3 |
+| Lohloboh | Colmillo Alto | 18,0 | 12,7 |
+| Lohloboh | Colmillar | 11,2 | 8,3 |
+| Lohloboh | Can | 5,9 | 4,9 |
+| Lohloboh | Jinete de Caos | 4,0 | 2,9 |
+| Lohloboh | Titoh | 3,4 | 3,0 |
 | Lohloboh | Üngüentista | 2,2 | 1,3 |
 | Lohloboh | Cerberin | 1,6 | 1,0 |
 | Lohloboh | Ariete | 0,7 | 0,3 |
@@ -82,47 +82,45 @@ Unidades de cada raza: entrenadas y perdidas por partida.
 | Lohloboh | Catapulta | 0,1 | 0,0 |
 | Lohloboh | Elma | 0,0 | 0,0 |
 | Lohloboh | Ledal | 0,0 | 0,0 |
-| Lohloboh | Soldado | 0,0 | 4,8 |
-| Querberos | Aldeano | 47,7 | 41,3 |
-| Querberos | BlodPum | 14,4 | 10,9 |
-| Querberos | Sangriento | 8,7 | 6,8 |
-| Querberos | Acólito Despertado | 5,6 | 4,5 |
-| Querberos | PortaPlagas | 3,2 | 2,5 |
-| Querberos | VINAGRE | 2,9 | 2,6 |
-| Querberos | Matasanos | 2,0 | 1,3 |
-| Querberos | Sevillista | 1,3 | 0,7 |
-| Querberos | Ariete | 0,7 | 0,3 |
+| Lohloboh | Soldado | 0,0 | 4,9 |
+| Querberos | Aldeano | 47,0 | 36,0 |
+| Querberos | BlodPum | 14,2 | 9,4 |
+| Querberos | Sangriento | 9,4 | 6,9 |
+| Querberos | Acólito Despertado | 7,2 | 5,4 |
+| Querberos | PortaPlagas | 4,3 | 3,1 |
+| Querberos | VINAGRE | 2,9 | 2,4 |
+| Querberos | Matasanos | 2,6 | 1,6 |
+| Querberos | Sevillista | 1,8 | 0,9 |
+| Querberos | Ariete | 0,8 | 0,3 |
+| Querberos | Catapulta | 0,2 | 0,0 |
 | Querberos | LaYahYah | 0,2 | 0,1 |
-| Querberos | Catapulta | 0,1 | 0,0 |
-| Querberos | Optimus Teeth | 0,1 | 0,0 |
-| Querberos | Silvidos del Campanario | 0,0 | 0,0 |
+| Querberos | Optimus Teeth | 0,0 | 0,0 |
 | Querberos | Soldado | 0,0 | 5,0 |
-| Sergones | Aldeano | 52,6 | 41,4 |
-| Sergones | Lancero | 17,8 | 12,5 |
-| Sergones | Pistolero | 10,2 | 7,4 |
-| Sergones | Soldado | 5,8 | 9,7 |
-| Sergones | Jinete | 4,8 | 3,7 |
-| Sergones | Durotan | 3,1 | 2,6 |
-| Sergones | Milo | 3,1 | 0,0 |
-| Sergones | Sanitas | 2,4 | 1,4 |
-| Sergones | Quejo | 1,9 | 1,2 |
-| Sergones | Ariete | 1,0 | 0,5 |
+| Sergones | Aldeano | 53,3 | 43,9 |
+| Sergones | Lancero | 18,8 | 13,8 |
+| Sergones | Pistolero | 10,4 | 8,0 |
+| Sergones | Soldado | 6,0 | 10,1 |
+| Sergones | Jinete | 4,9 | 3,9 |
+| Sergones | Durotan | 3,2 | 2,8 |
+| Sergones | Milo | 3,2 | 0,0 |
+| Sergones | Sanitas | 2,4 | 1,6 |
+| Sergones | Quejo | 1,9 | 1,3 |
+| Sergones | Ariete | 1,2 | 0,7 |
 | Sergones | Catapulta | 0,3 | 0,1 |
-| Sergones | Carterista | 0,1 | 0,1 |
-| Sergones | Gominolo | 0,0 | 0,0 |
-| Sevix | Aldeano | 45,9 | 36,2 |
-| Sevix | Punta Asteroidal | 19,6 | 14,7 |
-| Sevix | Orbital | 12,8 | 9,8 |
-| Sevix | SixSeven | 6,4 | 5,4 |
-| Sevix | OCNO | 4,9 | 3,7 |
-| Sevix | Yeti | 3,4 | 2,9 |
-| Sevix | Nebuloso | 2,5 | 1,5 |
-| Sevix | Antropomorfo | 1,8 | 1,1 |
-| Sevix | Ariete | 0,9 | 0,4 |
-| Sevix | Perla | 0,3 | 0,0 |
+| Sergones | Carterista | 0,2 | 0,1 |
+| Sergones | Gominolo | 0,1 | 0,0 |
+| Sevix | Aldeano | 46,5 | 38,2 |
+| Sevix | Punta Asteroidal | 18,9 | 14,5 |
+| Sevix | Orbital | 13,2 | 10,4 |
+| Sevix | SixSeven | 6,6 | 5,8 |
+| Sevix | OCNO | 4,7 | 3,7 |
+| Sevix | Yeti | 3,5 | 3,0 |
+| Sevix | Nebuloso | 2,5 | 1,6 |
+| Sevix | Antropomorfo | 1,7 | 1,2 |
+| Sevix | Ariete | 0,8 | 0,4 |
 | Sevix | Catapulta | 0,2 | 0,0 |
+| Sevix | Perla | 0,2 | 0,1 |
 | Sevix | TheHitano | 0,1 | 0,0 |
-| Sevix | Habitación | 0,0 | 0,0 |
 | Sevix | Soldado | 0,0 | 5,0 |
 
 ## Unidades
@@ -131,50 +129,48 @@ Entrenadas y perdidas en todas las partidas, por tipo. "Pérdidas por entrenada"
 
 | Unidad | Entrenadas | Perdidas | Pérdidas por entrenada |
 |---|---|---|---|
-| Aldeano | 16045 | 12727 | 0,8 |
-| Lancero | 2604 | 1887 | 0,7 |
-| Punta Asteroidal | 1413 | 1056 | 0,7 |
-| Pistolero | 1384 | 1007 | 0,7 |
-| Colmillo Alto | 1325 | 939 | 0,7 |
-| BlodPum | 1037 | 784 | 0,8 |
-| Orbital | 918 | 709 | 0,8 |
-| Soldado | 903 | 2451 | 2,7 |
-| Colmillar | 817 | 572 | 0,7 |
-| Sangriento | 623 | 491 | 0,8 |
-| Jinete | 549 | 422 | 0,8 |
-| SixSeven | 460 | 392 | 0,9 |
-| Can | 446 | 364 | 0,8 |
-| Acólito Despertado | 401 | 327 | 0,8 |
-| Durotan | 364 | 304 | 0,8 |
-| Milo | 364 | 0 | 0,0 |
-| OCNO | 355 | 264 | 0,7 |
-| Jinete de Caos | 299 | 217 | 0,7 |
-| Ariete | 282 | 132 | 0,5 |
-| Sanitas | 266 | 162 | 0,6 |
-| Titoh | 245 | 209 | 0,9 |
-| Yeti | 242 | 207 | 0,9 |
-| PortaPlagas | 227 | 178 | 0,8 |
-| Quejo | 221 | 129 | 0,6 |
-| VINAGRE | 212 | 187 | 0,9 |
-| Nebuloso | 180 | 106 | 0,6 |
-| Üngüentista | 158 | 91 | 0,6 |
-| Matasanos | 146 | 94 | 0,6 |
-| Antropomorfo | 127 | 82 | 0,6 |
-| Cerberin | 118 | 72 | 0,6 |
-| Sevillista | 97 | 52 | 0,5 |
-| Catapulta | 68 | 10 | 0,1 |
-| Carterista | 36 | 22 | 0,6 |
-| Perla | 18 | 3 | 0,2 |
-| LaYahYah | 11 | 6 | 0,5 |
-| Gominolo | 9 | 5 | 0,6 |
+| Aldeano | 16085 | 12751 | 0,8 |
+| Lancero | 2674 | 1982 | 0,7 |
+| Pistolero | 1398 | 1054 | 0,8 |
+| Punta Asteroidal | 1360 | 1043 | 0,8 |
+| Colmillo Alto | 1295 | 916 | 0,7 |
+| BlodPum | 1025 | 675 | 0,7 |
+| Orbital | 951 | 747 | 0,8 |
+| Soldado | 919 | 2487 | 2,7 |
+| Colmillar | 806 | 595 | 0,7 |
+| Sangriento | 678 | 495 | 0,7 |
+| Jinete | 551 | 441 | 0,8 |
+| Acólito Despertado | 515 | 390 | 0,8 |
+| SixSeven | 474 | 414 | 0,9 |
+| Can | 422 | 354 | 0,8 |
+| Durotan | 376 | 320 | 0,9 |
+| Milo | 376 | 0 | 0,0 |
+| OCNO | 336 | 264 | 0,8 |
+| PortaPlagas | 313 | 223 | 0,7 |
+| Ariete | 294 | 139 | 0,5 |
+| Jinete de Caos | 289 | 211 | 0,7 |
+| Sanitas | 266 | 172 | 0,6 |
+| Yeti | 250 | 217 | 0,9 |
+| Titoh | 247 | 214 | 0,9 |
+| Quejo | 220 | 137 | 0,6 |
+| VINAGRE | 208 | 170 | 0,8 |
+| Matasanos | 189 | 113 | 0,6 |
+| Nebuloso | 181 | 117 | 0,6 |
+| Üngüentista | 156 | 94 | 0,6 |
+| Sevillista | 126 | 62 | 0,5 |
+| Antropomorfo | 122 | 84 | 0,7 |
+| Cerberin | 113 | 74 | 0,7 |
+| Catapulta | 71 | 14 | 0,2 |
+| Carterista | 37 | 24 | 0,6 |
+| LaYahYah | 16 | 4 | 0,3 |
+| Perla | 16 | 8 | 0,5 |
+| Gominolo | 11 | 6 | 0,5 |
 | RolCa | 9 | 2 | 0,2 |
-| Optimus Teeth | 4 | 0 | 0,0 |
 | TheHitano | 4 | 1 | 0,3 |
 | Elma | 2 | 0 | 0,0 |
-| Silvidos del Campanario | 2 | 0 | 0,0 |
+| Optimus Teeth | 2 | 0 | 0,0 |
 | Trofollo | 1 | 0 | 0,0 |
 | Ledal | 1 | 0 | 0,0 |
-| Habitación | 1 | 0 | 0,0 |
 
 ## Edades
 
@@ -193,7 +189,7 @@ Media de lo que cada dificultad tiene guardado a lo largo de la partida: mucho d
 | Dificultad | Oro | Madera | Comida |
 |---|---|---|---|
 | fácil | 90,9 | 97,8 | 67,3 |
-| normal | 186,8 | 166,8 | 180,4 |
+| normal | 187,5 | 166,2 | 181,4 |
 | difícil | 187,9 | 167,8 | 146,8 |
 
 ## Partidas
@@ -251,30 +247,30 @@ Media de lo que cada dificultad tiene guardado a lo largo de la partida: mucho d
 | Valle, Lohloboh contra Sergones (semilla 22) | jugador 2 | 38,6 | 26 / 26 | 16 / 24 | 0 / 34 |
 | Valle, Sergones contra Lohloboh (semilla 23) | jugador 2 | 44,5 | 26 / 26 | 19 / 24 | 0 / 33 |
 | Valle, Lohloboh contra Sergones (semilla 24) | jugador 1 | 42,0 | 26 / 26 | 24 / 15 | 34 / 0 |
-| Valle, Sergones contra Querberos (semilla 1) | jugador 1 | 41,4 | 26 / 24 | 24 / 9 | 33 / 0 |
-| Valle, Querberos contra Sergones (semilla 2) | jugador 2 | 37,3 | 26 / 26 | 20 / 24 | 0 / 34 |
-| Valle, Sergones contra Querberos (semilla 3) | jugador 1 | 36,9 | 26 / 26 | 24 / 9 | 34 / 0 |
-| Valle, Querberos contra Sergones (semilla 4) | jugador 1 | 43,3 | 26 / 26 | 24 / 21 | 36 / 0 |
-| Valle, Sergones contra Querberos (semilla 5) | jugador 1 | 36,9 | 26 / 26 | 24 / 8 | 35 / 0 |
-| Valle, Querberos contra Sergones (semilla 6) | jugador 1 | 46,3 | 26 / 26 | 24 / 21 | 33 / 0 |
-| Valle, Sergones contra Querberos (semilla 7) | jugador 1 | 48,0 | 26 / 26 | 24 / 22 | 33 / 0 |
-| Valle, Querberos contra Sergones (semilla 8) | jugador 2 | 39,1 | 26 / 26 | 24 / 24 | 0 / 34 |
-| Valle, Sergones contra Querberos (semilla 9) | jugador 2 | 45,9 | 26 / 26 | 24 / 24 | 0 / 33 |
-| Valle, Querberos contra Sergones (semilla 10) | jugador 1 | 45,9 | 26 / 26 | 24 / 20 | 34 / 0 |
-| Valle, Sergones contra Querberos (semilla 11) | jugador 1 | 30,5 | 26 / 20 | 24 / 9 | 32 / 0 |
-| Valle, Querberos contra Sergones (semilla 12) | jugador 1 | 40,9 | 26 / 26 | 24 / 24 | 32 / 0 |
-| Valle, Sergones contra Querberos (semilla 13) | jugador 1 | 33,3 | 26 / 21 | 24 / 9 | 33 / 0 |
-| Valle, Querberos contra Sergones (semilla 14) | jugador 1 | 47,4 | 26 / 26 | 24 / 24 | 36 / 0 |
-| Valle, Sergones contra Querberos (semilla 15) | jugador 1 | 40,1 | 26 / 26 | 24 / 10 | 35 / 0 |
-| Valle, Querberos contra Sergones (semilla 16) | jugador 2 | 39,6 | 26 / 26 | 19 / 24 | 0 / 25 |
-| Valle, Sergones contra Querberos (semilla 17) | jugador 1 | 38,2 | 26 / 26 | 24 / 9 | 35 / 0 |
-| Valle, Querberos contra Sergones (semilla 18) | jugador 1 | 45,8 | 26 / 26 | 24 / 23 | 34 / 0 |
-| Valle, Sergones contra Querberos (semilla 19) | jugador 1 | 38,0 | 26 / 26 | 24 / 12 | 32 / 0 |
-| Valle, Querberos contra Sergones (semilla 20) | jugador 2 | 41,0 | 26 / 26 | 19 / 24 | 0 / 32 |
-| Valle, Sergones contra Querberos (semilla 21) | jugador 1 | 37,3 | 26 / 26 | 24 / 9 | 32 / 0 |
-| Valle, Querberos contra Sergones (semilla 22) | nadie | 60,0 | 26 / 26 | 21 / 24 | 6 / 20 |
-| Valle, Sergones contra Querberos (semilla 23) | jugador 1 | 40,3 | 26 / 26 | 24 / 11 | 34 / 0 |
-| Valle, Querberos contra Sergones (semilla 24) | jugador 1 | 39,2 | 26 / 26 | 24 / 12 | 35 / 0 |
+| Valle, Sergones contra Querberos (semilla 1) | jugador 1 | 43,5 | 26 / 26 | 24 / 19 | 13 / 0 |
+| Valle, Querberos contra Sergones (semilla 2) | jugador 2 | 44,1 | 26 / 26 | 24 / 24 | 0 / 31 |
+| Valle, Sergones contra Querberos (semilla 3) | jugador 2 | 41,8 | 26 / 26 | 22 / 24 | 0 / 35 |
+| Valle, Querberos contra Sergones (semilla 4) | jugador 2 | 46,0 | 26 / 26 | 22 / 24 | 0 / 35 |
+| Valle, Sergones contra Querberos (semilla 5) | jugador 2 | 41,0 | 26 / 26 | 19 / 24 | 0 / 35 |
+| Valle, Querberos contra Sergones (semilla 6) | jugador 1 | 46,4 | 26 / 26 | 24 / 24 | 34 / 0 |
+| Valle, Sergones contra Querberos (semilla 7) | jugador 1 | 43,0 | 26 / 26 | 24 / 18 | 4 / 0 |
+| Valle, Querberos contra Sergones (semilla 8) | jugador 1 | 45,4 | 26 / 26 | 24 / 22 | 35 / 0 |
+| Valle, Sergones contra Querberos (semilla 9) | jugador 2 | 51,6 | 26 / 26 | 24 / 24 | 0 / 32 |
+| Valle, Querberos contra Sergones (semilla 10) | jugador 2 | 53,7 | 26 / 26 | 24 / 24 | 0 / 33 |
+| Valle, Sergones contra Querberos (semilla 11) | jugador 1 | 35,6 | 26 / 26 | 24 / 9 | 33 / 0 |
+| Valle, Querberos contra Sergones (semilla 12) | jugador 2 | 41,6 | 26 / 26 | 22 / 24 | 0 / 34 |
+| Valle, Sergones contra Querberos (semilla 13) | jugador 1 | 38,3 | 26 / 24 | 24 / 9 | 33 / 0 |
+| Valle, Querberos contra Sergones (semilla 14) | jugador 1 | 44,2 | 26 / 26 | 24 / 24 | 33 / 0 |
+| Valle, Sergones contra Querberos (semilla 15) | jugador 1 | 41,2 | 26 / 26 | 24 / 15 | 34 / 0 |
+| Valle, Querberos contra Sergones (semilla 16) | jugador 1 | 49,2 | 26 / 26 | 24 / 23 | 35 / 0 |
+| Valle, Sergones contra Querberos (semilla 17) | jugador 1 | 35,9 | 26 / 26 | 24 / 9 | 32 / 0 |
+| Valle, Querberos contra Sergones (semilla 18) | jugador 1 | 45,0 | 26 / 26 | 24 / 20 | 31 / 0 |
+| Valle, Sergones contra Querberos (semilla 19) | jugador 2 | 41,5 | 26 / 26 | 19 / 24 | 0 / 34 |
+| Valle, Querberos contra Sergones (semilla 20) | jugador 2 | 39,1 | 26 / 26 | 12 / 24 | 0 / 34 |
+| Valle, Sergones contra Querberos (semilla 21) | jugador 2 | 45,2 | 26 / 26 | 24 / 24 | 0 / 34 |
+| Valle, Querberos contra Sergones (semilla 22) | jugador 1 | 47,2 | 26 / 26 | 24 / 23 | 33 / 0 |
+| Valle, Sergones contra Querberos (semilla 23) | jugador 1 | 39,6 | 26 / 26 | 24 / 13 | 32 / 0 |
+| Valle, Querberos contra Sergones (semilla 24) | jugador 1 | 47,7 | 26 / 26 | 24 / 23 | 35 / 0 |
 | Valle, Sergones contra Sevix (semilla 1) | jugador 1 | 40,0 | 26 / 26 | 24 / 20 | 33 / 0 |
 | Valle, Sevix contra Sergones (semilla 2) | jugador 2 | 45,2 | 26 / 26 | 24 / 24 | 0 / 33 |
 | Valle, Sergones contra Sevix (semilla 3) | jugador 1 | 45,6 | 26 / 26 | 24 / 19 | 35 / 0 |
@@ -299,30 +295,30 @@ Media de lo que cada dificultad tiene guardado a lo largo de la partida: mucho d
 | Valle, Sevix contra Sergones (semilla 22) | jugador 1 | 54,9 | 26 / 26 | 24 / 19 | 34 / 0 |
 | Valle, Sergones contra Sevix (semilla 23) | jugador 1 | 57,3 | 26 / 26 | 24 / 24 | 34 / 0 |
 | Valle, Sevix contra Sergones (semilla 24) | jugador 2 | 45,2 | 26 / 26 | 24 / 24 | 0 / 35 |
-| Valle, Lohloboh contra Querberos (semilla 1) | jugador 1 | 26,4 | 26 / 21 | 21 / 9 | 31 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 2) | jugador 2 | 41,6 | 26 / 26 | 23 / 22 | 0 / 12 |
-| Valle, Lohloboh contra Querberos (semilla 3) | jugador 1 | 32,0 | 26 / 21 | 24 / 9 | 34 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 4) | jugador 2 | 39,2 | 26 / 26 | 14 / 24 | 0 / 34 |
-| Valle, Lohloboh contra Querberos (semilla 5) | jugador 1 | 44,3 | 26 / 26 | 24 / 9 | 34 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 6) | jugador 1 | 45,7 | 26 / 26 | 24 / 20 | 37 / 0 |
-| Valle, Lohloboh contra Querberos (semilla 7) | jugador 1 | 37,3 | 26 / 22 | 24 / 9 | 32 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 8) | jugador 1 | 40,2 | 26 / 26 | 24 / 13 | 35 / 0 |
-| Valle, Lohloboh contra Querberos (semilla 9) | nadie | 60,0 | 26 / 26 | 24 / 24 | 1 / 35 |
+| Valle, Lohloboh contra Querberos (semilla 1) | jugador 1 | 26,2 | 26 / 21 | 17 / 9 | 31 / 0 |
+| Valle, Querberos contra Lohloboh (semilla 2) | jugador 1 | 37,3 | 26 / 26 | 24 / 12 | 36 / 0 |
+| Valle, Lohloboh contra Querberos (semilla 3) | jugador 2 | 41,0 | 26 / 26 | 20 / 24 | 0 / 34 |
+| Valle, Querberos contra Lohloboh (semilla 4) | jugador 2 | 49,5 | 26 / 26 | 15 / 24 | 0 / 36 |
+| Valle, Lohloboh contra Querberos (semilla 5) | jugador 2 | 45,5 | 26 / 26 | 20 / 24 | 0 / 36 |
+| Valle, Querberos contra Lohloboh (semilla 6) | jugador 2 | 43,8 | 26 / 26 | 21 / 25 | 0 / 34 |
+| Valle, Lohloboh contra Querberos (semilla 7) | jugador 1 | 40,0 | 26 / 26 | 24 / 9 | 34 / 0 |
+| Valle, Querberos contra Lohloboh (semilla 8) | jugador 1 | 39,6 | 26 / 26 | 24 / 11 | 35 / 0 |
+| Valle, Lohloboh contra Querberos (semilla 9) | jugador 2 | 43,6 | 26 / 26 | 23 / 24 | 0 / 35 |
 | Valle, Querberos contra Lohloboh (semilla 10) | jugador 2 | 38,4 | 26 / 26 | 10 / 24 | 0 / 32 |
-| Valle, Lohloboh contra Querberos (semilla 11) | jugador 1 | 38,1 | 26 / 26 | 24 / 12 | 34 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 12) | jugador 1 | 46,6 | 26 / 26 | 24 / 15 | 34 / 0 |
-| Valle, Lohloboh contra Querberos (semilla 13) | jugador 1 | 34,6 | 26 / 21 | 24 / 9 | 34 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 14) | jugador 1 | 45,4 | 26 / 26 | 24 / 20 | 34 / 0 |
-| Valle, Lohloboh contra Querberos (semilla 15) | jugador 1 | 27,6 | 26 / 20 | 18 / 9 | 31 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 16) | jugador 2 | 38,3 | 26 / 26 | 11 / 24 | 0 / 35 |
-| Valle, Lohloboh contra Querberos (semilla 17) | jugador 1 | 29,4 | 26 / 21 | 24 / 9 | 31 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 18) | jugador 1 | 55,0 | 26 / 26 | 24 / 22 | 31 / 0 |
-| Valle, Lohloboh contra Querberos (semilla 19) | jugador 1 | 27,8 | 26 / 20 | 24 / 9 | 32 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 20) | jugador 2 | 36,7 | 26 / 26 | 12 / 24 | 0 / 33 |
-| Valle, Lohloboh contra Querberos (semilla 21) | jugador 1 | 29,5 | 26 / 20 | 24 / 9 | 31 / 0 |
-| Valle, Querberos contra Lohloboh (semilla 22) | jugador 1 | 55,7 | 26 / 26 | 24 / 16 | 34 / 0 |
-| Valle, Lohloboh contra Querberos (semilla 23) | jugador 2 | 45,9 | 26 / 26 | 22 / 24 | 0 / 35 |
-| Valle, Querberos contra Lohloboh (semilla 24) | jugador 2 | 47,7 | 26 / 26 | 17 / 24 | 0 / 35 |
+| Valle, Lohloboh contra Querberos (semilla 11) | jugador 1 | 30,0 | 26 / 20 | 24 / 9 | 33 / 0 |
+| Valle, Querberos contra Lohloboh (semilla 12) | jugador 1 | 38,1 | 26 / 26 | 24 / 9 | 35 / 0 |
+| Valle, Lohloboh contra Querberos (semilla 13) | jugador 1 | 43,9 | 26 / 26 | 24 / 19 | 35 / 0 |
+| Valle, Querberos contra Lohloboh (semilla 14) | jugador 1 | 42,8 | 26 / 26 | 24 / 20 | 34 / 0 |
+| Valle, Lohloboh contra Querberos (semilla 15) | jugador 1 | 30,3 | 26 / 20 | 24 / 9 | 31 / 0 |
+| Valle, Querberos contra Lohloboh (semilla 16) | jugador 1 | 49,1 | 26 / 26 | 24 / 18 | 35 / 0 |
+| Valle, Lohloboh contra Querberos (semilla 17) | jugador 1 | 38,5 | 26 / 26 | 24 / 11 | 34 / 0 |
+| Valle, Querberos contra Lohloboh (semilla 18) | jugador 1 | 40,6 | 26 / 26 | 24 / 14 | 35 / 0 |
+| Valle, Lohloboh contra Querberos (semilla 19) | jugador 1 | 29,8 | 26 / 20 | 24 / 9 | 32 / 0 |
+| Valle, Querberos contra Lohloboh (semilla 20) | jugador 2 | 37,8 | 26 / 26 | 12 / 24 | 0 / 34 |
+| Valle, Lohloboh contra Querberos (semilla 21) | jugador 1 | 32,9 | 26 / 20 | 24 / 9 | 33 / 0 |
+| Valle, Querberos contra Lohloboh (semilla 22) | jugador 1 | 44,4 | 26 / 26 | 24 / 23 | 33 / 0 |
+| Valle, Lohloboh contra Querberos (semilla 23) | jugador 2 | 39,4 | 26 / 26 | 10 / 24 | 0 / 36 |
+| Valle, Querberos contra Lohloboh (semilla 24) | jugador 1 | 45,9 | 26 / 26 | 24 / 17 | 34 / 0 |
 | Valle, Lohloboh contra Sevix (semilla 1) | jugador 2 | 44,0 | 26 / 26 | 19 / 24 | 0 / 36 |
 | Valle, Sevix contra Lohloboh (semilla 2) | jugador 1 | 54,2 | 26 / 26 | 24 / 14 | 35 / 0 |
 | Valle, Lohloboh contra Sevix (semilla 3) | jugador 2 | 50,0 | 26 / 26 | 15 / 24 | 0 / 34 |
@@ -347,27 +343,27 @@ Media de lo que cada dificultad tiene guardado a lo largo de la partida: mucho d
 | Valle, Sevix contra Lohloboh (semilla 22) | jugador 1 | 40,5 | 26 / 26 | 24 / 11 | 33 / 0 |
 | Valle, Lohloboh contra Sevix (semilla 23) | jugador 2 | 48,6 | 26 / 26 | 15 / 24 | 0 / 35 |
 | Valle, Sevix contra Lohloboh (semilla 24) | jugador 2 | 49,5 | 26 / 26 | 20 / 24 | 0 / 34 |
-| Valle, Querberos contra Sevix (semilla 1) | jugador 1 | 43,4 | 26 / 26 | 24 / 24 | 35 / 0 |
-| Valle, Sevix contra Querberos (semilla 2) | jugador 1 | 43,2 | 26 / 22 | 24 / 9 | 32 / 0 |
-| Valle, Querberos contra Sevix (semilla 3) | jugador 1 | 47,9 | 26 / 26 | 24 / 15 | 36 / 0 |
-| Valle, Sevix contra Querberos (semilla 4) | jugador 1 | 42,1 | 26 / 26 | 24 / 13 | 32 / 0 |
-| Valle, Querberos contra Sevix (semilla 5) | jugador 2 | 46,3 | 26 / 26 | 12 / 24 | 0 / 34 |
-| Valle, Sevix contra Querberos (semilla 6) | jugador 1 | 38,2 | 26 / 26 | 24 / 9 | 34 / 0 |
-| Valle, Querberos contra Sevix (semilla 7) | jugador 1 | 47,7 | 26 / 26 | 24 / 20 | 35 / 0 |
-| Valle, Sevix contra Querberos (semilla 8) | jugador 1 | 43,8 | 26 / 26 | 24 / 11 | 34 / 0 |
-| Valle, Querberos contra Sevix (semilla 9) | jugador 1 | 37,2 | 26 / 26 | 24 / 14 | 35 / 0 |
-| Valle, Sevix contra Querberos (semilla 10) | jugador 2 | 44,0 | 26 / 26 | 19 / 24 | 0 / 34 |
-| Valle, Querberos contra Sevix (semilla 11) | jugador 2 | 48,8 | 26 / 26 | 23 / 24 | 0 / 35 |
-| Valle, Sevix contra Querberos (semilla 12) | jugador 1 | 37,1 | 26 / 21 | 24 / 9 | 33 / 0 |
-| Valle, Querberos contra Sevix (semilla 13) | jugador 2 | 45,3 | 26 / 26 | 17 / 24 | 0 / 36 |
-| Valle, Sevix contra Querberos (semilla 14) | jugador 2 | 40,7 | 26 / 26 | 20 / 24 | 0 / 36 |
-| Valle, Querberos contra Sevix (semilla 15) | jugador 1 | 57,3 | 26 / 26 | 24 / 21 | 34 / 0 |
-| Valle, Sevix contra Querberos (semilla 16) | jugador 1 | 47,8 | 26 / 26 | 24 / 9 | 32 / 0 |
-| Valle, Querberos contra Sevix (semilla 17) | jugador 1 | 41,8 | 26 / 26 | 23 / 20 | 32 / 0 |
-| Valle, Sevix contra Querberos (semilla 18) | jugador 1 | 44,8 | 26 / 26 | 24 / 9 | 35 / 0 |
-| Valle, Querberos contra Sevix (semilla 19) | jugador 2 | 47,6 | 26 / 26 | 24 / 24 | 0 / 34 |
-| Valle, Sevix contra Querberos (semilla 20) | jugador 1 | 46,9 | 26 / 26 | 24 / 19 | 34 / 0 |
-| Valle, Querberos contra Sevix (semilla 21) | jugador 1 | 42,1 | 26 / 26 | 24 / 12 | 34 / 0 |
-| Valle, Sevix contra Querberos (semilla 22) | jugador 1 | 51,3 | 26 / 26 | 24 / 12 | 36 / 0 |
-| Valle, Querberos contra Sevix (semilla 23) | jugador 2 | 48,2 | 26 / 26 | 15 / 24 | 0 / 35 |
-| Valle, Sevix contra Querberos (semilla 24) | jugador 2 | 50,5 | 26 / 26 | 15 / 24 | 0 / 35 |
+| Valle, Querberos contra Sevix (semilla 1) | jugador 2 | 49,5 | 26 / 26 | 13 / 24 | 0 / 35 |
+| Valle, Sevix contra Querberos (semilla 2) | jugador 1 | 45,0 | 26 / 26 | 24 / 9 | 34 / 0 |
+| Valle, Querberos contra Sevix (semilla 3) | jugador 1 | 43,7 | 26 / 26 | 24 / 17 | 36 / 0 |
+| Valle, Sevix contra Querberos (semilla 4) | jugador 2 | 41,6 | 26 / 26 | 17 / 24 | 0 / 34 |
+| Valle, Querberos contra Sevix (semilla 5) | jugador 2 | 38,4 | 26 / 26 | 22 / 24 | 0 / 35 |
+| Valle, Sevix contra Querberos (semilla 6) | jugador 1 | 52,3 | 26 / 26 | 24 / 9 | 34 / 0 |
+| Valle, Querberos contra Sevix (semilla 7) | jugador 2 | 44,0 | 26 / 26 | 12 / 25 | 0 / 34 |
+| Valle, Sevix contra Querberos (semilla 8) | jugador 2 | 43,1 | 26 / 26 | 22 / 24 | 0 / 36 |
+| Valle, Querberos contra Sevix (semilla 9) | jugador 1 | 37,8 | 26 / 26 | 24 / 11 | 36 / 0 |
+| Valle, Sevix contra Querberos (semilla 10) | jugador 2 | 38,2 | 26 / 26 | 14 / 24 | 0 / 35 |
+| Valle, Querberos contra Sevix (semilla 11) | jugador 1 | 48,7 | 26 / 26 | 24 / 21 | 34 / 0 |
+| Valle, Sevix contra Querberos (semilla 12) | jugador 2 | 43,4 | 26 / 26 | 22 / 24 | 0 / 35 |
+| Valle, Querberos contra Sevix (semilla 13) | jugador 1 | 39,1 | 26 / 26 | 24 / 15 | 35 / 0 |
+| Valle, Sevix contra Querberos (semilla 14) | jugador 2 | 44,5 | 26 / 26 | 12 / 24 | 0 / 36 |
+| Valle, Querberos contra Sevix (semilla 15) | jugador 2 | 43,4 | 26 / 26 | 24 / 24 | 0 / 34 |
+| Valle, Sevix contra Querberos (semilla 16) | nadie | 60,0 | 26 / 26 | 24 / 23 | 33 / 27 |
+| Valle, Querberos contra Sevix (semilla 17) | jugador 1 | 51,6 | 26 / 26 | 24 / 24 | 35 / 0 |
+| Valle, Sevix contra Querberos (semilla 18) | jugador 1 | 40,5 | 26 / 26 | 24 / 17 | 35 / 0 |
+| Valle, Querberos contra Sevix (semilla 19) | jugador 1 | 47,6 | 26 / 26 | 24 / 18 | 33 / 0 |
+| Valle, Sevix contra Querberos (semilla 20) | jugador 2 | 40,7 | 26 / 26 | 17 / 24 | 0 / 35 |
+| Valle, Querberos contra Sevix (semilla 21) | jugador 1 | 47,4 | 26 / 26 | 24 / 11 | 36 / 0 |
+| Valle, Sevix contra Querberos (semilla 22) | jugador 1 | 50,6 | 26 / 26 | 24 / 20 | 34 / 0 |
+| Valle, Querberos contra Sevix (semilla 23) | jugador 2 | 50,1 | 26 / 26 | 13 / 24 | 0 / 36 |
+| Valle, Sevix contra Querberos (semilla 24) | jugador 2 | 47,5 | 26 / 26 | 20 / 24 | 0 / 34 |

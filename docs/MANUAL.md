@@ -204,7 +204,7 @@ Cada raza tiene una característica desde el principio y otra desde la **Etapa S
 |---|---|---|
 | **Sergones** (humanos) | **Oficio:** sus tecnologías y sus avances de edad cuestan un 10 % menos y tardan un 10 % menos | **Constructores:** sus edificios tienen un 25 % más de vida y sus murallas cuestan la mitad |
 | **Lohloboh** (hombres lobo) | **Manada:** cada unidad pega un 6 % más por cada otra suya a 3 casillas o menos, hasta un 30 % más | **Regeneración:** sus unidades recuperan 1 de vida por segundo si no les pegan en 5 segundos |
-| **Querberos** (cultistas del infierno) | **Cosecha de almas:** cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 6 de oro | **Sacrificio:** un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor |
+| **Querberos** (cultistas del infierno) | **Cosecha de almas:** cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 6 de oro y cura 10 de vida a las suyas que estén a esa distancia | **Sacrificio:** un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor |
 | **Sevix** (extraterrestres) | **Escudos:** cada unidad lleva, además de su vida, un escudo del 15 % de ella que se lleva el daño primero y se recarga si no le pegan en 10 segundos | **Teletransporte:** sus cimientos se construyen solos, sin aldeanos, aunque más despacio |
 
 Cada raza tiene además **dos tecnologías propias** en el centro urbano, que mejoran sus características (una desde la Nueva Era, por 150 de comida y 100 de oro; otra desde la Etapa Serrana, por 300 de comida y 200 de oro). Solo las ve y las investiga esa raza:
@@ -213,7 +213,7 @@ Cada raza tiene además **dos tecnologías propias** en el centro urbano, que me
 |---|---|---|
 | **Sergones** | **Escuela de oficios:** sus tecnologías y avances de edad cuestan y tardan otro 20 % menos (del 90 % al 72 %) | **Cantería serrana:** Constructores da un 50 % más de vida a sus edificios, no un 25 % |
 | **Lohloboh** | **Aullido de la manada:** Manada da un 9 % por cada una cerca, hasta un 45 % | **Sangre de lobo:** se regeneran 2 de vida por segundo, ya a los 3 segundos sin que les peguen |
-| **Querberos** | **Cosecha mayor:** 9 de oro por alma, no 6 | **Hambre de almas:** cosechan almas hasta a 10 casillas y media, no 7 |
+| **Querberos** | **Cosecha mayor:** 9 de oro por alma, no 6 | **Hambre de almas:** cada alma cura 15 de vida, no 10, y las cosechan hasta a 10 casillas y media, no 7 |
 | **Sevix** | **Escudos mayores:** el escudo es del 22,5 % de la vida, no del 15 % | **Forja autónoma:** sus cimientos se levantan solos más deprisa (como ocho décimos de aldeano, no medio) |
 
 Sus tropas:
