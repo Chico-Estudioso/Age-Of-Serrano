@@ -22,6 +22,7 @@ Cómo se equilibra el juego con partidas IA contra IA sin pantalla, qué se ha e
   - victorias por grupo y por lado;
   - victorias de cada dificultad contra cada otra;
   - victorias de cada raza contra cada otra;
+  - lo que hace cada raza en las partidas entre razas (de media por partida): edades, tecnologías, aldeanos y militares, recursos sin gastar, bajas propias y del rival, y qué tropa entrena y pierde;
   - unidades entrenadas y perdidas por tipo;
   - minuto medio de cada edad;
   - una fila por partida.
@@ -368,3 +369,35 @@ Lo que sale:
 - Ya estaban abajo antes del templo y de las tropas nuevas (entre el 28 % y el 31 %), así que no es cosa de ellas.
 
 **Lo que queda:** lo elegido. La raza que más gana baja del 92 % al 58 %, y la que menos sube del 20 % al 37 %. Para los Querberos hace falta saber primero qué falla: la herramienta tiene que contar, para cada raza, qué entrena, qué pierde y cuándo llega a cada edad. Queda como tarea aparte en `ROADMAP.md`.
+
+## Los Querberos, por dentro (diciembre de 2026)
+
+El informe trae ahora una sección «Cada raza»: lo que hace cada raza en las partidas entre razas, de media por partida. Con 24 partidas por pareja:
+
+| | Lohloboh | Querberos | Sergones | Sevix |
+|---|---|---|---|---|
+| Victorias | 57 % | 36 % | 55 % | 52 % |
+| Tecnologías al acabar | 18,1 | 14,0 | 19,3 | 18,4 |
+| Militares a la vez, como mucho | 20,5 | 16,9 | 20,8 | 21,3 |
+| Militares que mata por cada uno que pierde | 0,9 | 1,1 | 1,0 | 1,0 |
+| Aldeanos que pierde / que mata | 31,2 / 39,5 | 41,3 / 29,1 | 41,4 / 37,3 | 36,2 / 44,2 |
+| Edificios que pierde / que derriba | 18,7 / 22,2 | 24,4 / 16,4 | 19,7 / 23,3 | 21,5 / 22,4 |
+| Oro / madera / comida sin gastar | 166 / 167 / 184 | 218 / 129 / 142 | 178 / 162 / 169 | 180 / 209 / 237 |
+
+Y minuto a minuto (otra medición: 8 partidas contra los Lohloboh, 8 contra los Sergones):
+
+- Hasta el minuto 16 van igual que los demás: mismos aldeanos, misma tropa, mismas edades.
+- En el primer choque (minutos 16 a 20) pierden unos 4 aldeanos y los Lohloboh ninguno. En el minuto 20 tienen 21 aldeanos; los demás, 26.
+- Desde ahí recogen menos y, en el minuto 28, llevan unas 5 tecnologías menos.
+
+Lo que sale:
+
+- Pelean igual de bien o mejor (1,1 bajas enemigas por cada una suya), pero con menos tropa y menos tecnologías, y protegen peor a sus aldeanos.
+- Les sobra oro y les falta comida y madera. Son la única raza con más arqueros que lanceros (14,2 BlodPum y 8,5 Sangrientos por partida; los Lohloboh, 11,3 y 18,4): el arquero cuesta oro.
+- Sus dos tecnologías de raza solo dan más oro por alma: la Cosecha mayor, más oro, y Hambre de almas, más radio, que no cambia nada (el radio de 7 a 9 dio lo mismo). Las de las otras razas mejoran la pelea o la economía: la Manada y la Regeneración, los escudos y la construcción sola, el Oficio y la vida de los edificios.
+- El Sacrificio no es: la IA lo usa unas 3 veces por partida, desde el minuto 30. Lo que sí estaba mal es que se sacrificaban varios aldeanos a la vez por los mismos heridos (hasta 5 en el mismo minuto); ahora solo uno por cada grupo. No cambia el equilibrio (36 %, antes 37 %).
+- Tampoco es el recurso: con las almas dando comida en vez de oro (6 o 8 por alma) bajan al 26-27 %.
+
+Con 72 partidas por raza, el porcentaje de cada una se mueve unos 6 puntos arriba o abajo por azar. Las variantes de números de este mes (oro por alma, vida, daño, sacrificio) dejan a los Querberos entre el 31 % y el 38 %, es decir, sin cambio claro.
+
+**Lo que queda:** no es un número. Hace falta un cambio de diseño: que sus tecnologías de raza (sobre todo Hambre de almas) hagan algo que sirva en la pelea, o algo parecido. Lo decide el autor; está en `ROADMAP.md`.

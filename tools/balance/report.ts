@@ -1,5 +1,5 @@
 import type { Difficulty } from '../../src/sim/ai';
-import type { MatchResult } from './match';
+import type { MatchResult, PlayerStats } from './match';
 
 /** Un grupo de partidas del mismo tipo (espejo en Valle, difícil contra normal…). */
 export interface MatchGroup {
@@ -95,6 +95,8 @@ export function balanceReport(
     );
   }
 
+  out.push(...raceDetail(all, names));
+
   out.push('', '## Unidades', '');
   out.push(
     'Entrenadas y perdidas en todas las partidas, por tipo. "Pérdidas por entrenada" cerca de 1 es que casi todas acaban muertas.',
@@ -180,6 +182,99 @@ export function balanceReport(
     );
   }
   return `${out.join('\n')}\n`;
+}
+
+/** Lo que hace cada raza en las partidas entre razas distintas, de media por partida. */
+function raceDetail(all: readonly MatchResult[], names: Record<string, string>): string[] {
+  const rows = new Map<string, { me: PlayerStats; them: PlayerStats; won: boolean }[]>();
+  for (const r of all) {
+    const [a, b] = Object.entries(r.players);
+    if (!a || !b || a[1].race === b[1].race) continue;
+    for (const [me, them] of [
+      [a, b],
+      [b, a],
+    ] as const) {
+      const list = rows.get(me[1].race) ?? [];
+      list.push({ me: me[1], them: them[1], won: r.winner === Number(me[0]) });
+      rows.set(me[1].race, list);
+    }
+  }
+  if (rows.size === 0) return [];
+  const races = [...rows.keys()].sort();
+  const name = (id: string) => names[id] ?? id;
+  const avg = (list: readonly number[]) => fmt(mean(list));
+  const out = [
+    '',
+    '## Cada raza',
+    '',
+    'Lo que hace cada raza en las partidas entre razas distintas, de media por partida. Sirve para buscar por qué una gana o pierde.',
+    '',
+  ];
+  const ageIds = [
+    ...new Set(all.flatMap((r) => Object.values(r.players).flatMap((p) => Object.keys(p.ages)))),
+  ];
+  const resources = [
+    ...new Set(
+      all.flatMap((r) => Object.values(r.players).flatMap((p) => Object.keys(p.meanStock))),
+    ),
+  ];
+  out.push(
+    `| Raza | Partidas | Victorias | ${ageIds.map((a) => `${name(a)} (min)`).join(' | ')} | Tecnologías | Aldeanos máx. | Militares máx. | ${resources.map((k) => `${name(k)} sin gastar`).join(' | ')} |`,
+    `|---|---|---|${ageIds.map(() => '---|').join('')}---|---|---|${resources.map(() => '---|').join('')}`,
+  );
+  for (const race of races) {
+    const list = rows.get(race)!;
+    const me = list.map((x) => x.me);
+    const ages = ageIds.map((age) => {
+      const minutes = me.flatMap((p) => (p.ages[age] === undefined ? [] : [p.ages[age]]));
+      return minutes.length > 0 ? `${fmt(mean(minutes))} (${minutes.length})` : '–';
+    });
+    out.push(
+      `| ${name(race)} | ${list.length} | ${list.filter((x) => x.won).length} | ${ages.join(' | ')} | ${avg(me.map((p) => p.techs))} | ${avg(me.map((p) => p.peakVillagers))} | ${avg(me.map((p) => p.peakArmy))} | ${resources.map((k) => avg(me.map((p) => p.meanStock[k] ?? 0))).join(' | ')} |`,
+    );
+  }
+
+  out.push(
+    '',
+    'Bajas: lo que pierde cada raza y lo que le hace perder al rival (incluidas las tropas del principio).',
+    '',
+    '| Raza | Militares perdidos | Militares que mata | Mata por cada uno perdido | Aldeanos perdidos | Aldeanos que mata | Edificios perdidos | Edificios que derriba |',
+    '|---|---|---|---|---|---|---|---|',
+  );
+  for (const race of races) {
+    const list = rows.get(race)!;
+    const lost = mean(list.map((x) => x.me.armyLost));
+    const killed = mean(list.map((x) => x.them.armyLost));
+    out.push(
+      `| ${name(race)} | ${fmt(lost)} | ${fmt(killed)} | ${lost > 0 ? fmt(killed / lost) : '–'} | ${avg(list.map((x) => x.me.villagersLost))} | ${avg(list.map((x) => x.them.villagersLost))} | ${avg(list.map((x) => x.me.buildingsLost))} | ${avg(list.map((x) => x.them.buildingsLost))} |`,
+    );
+  }
+
+  out.push(
+    '',
+    'Unidades de cada raza: entrenadas y perdidas por partida.',
+    '',
+    '| Raza | Unidad | Entrenadas | Perdidas |',
+    '|---|---|---|---|',
+  );
+  for (const race of races) {
+    const list = rows.get(race)!;
+    const trained: Record<string, number> = {};
+    const lost: Record<string, number> = {};
+    for (const { me } of list) {
+      for (const [kind, n] of Object.entries(me.trained)) trained[kind] = (trained[kind] ?? 0) + n;
+      for (const [kind, n] of Object.entries(me.lost)) lost[kind] = (lost[kind] ?? 0) + n;
+    }
+    const kinds = [...new Set([...Object.keys(trained), ...Object.keys(lost)])].sort(
+      (a, b) => (trained[b] ?? 0) - (trained[a] ?? 0) || a.localeCompare(b),
+    );
+    for (const kind of kinds) {
+      out.push(
+        `| ${name(race)} | ${name(kind)} | ${fmt((trained[kind] ?? 0) / list.length)} | ${fmt((lost[kind] ?? 0) / list.length)} |`,
+      );
+    }
+  }
+  return out;
 }
 
 function mean(values: readonly number[]): number {
