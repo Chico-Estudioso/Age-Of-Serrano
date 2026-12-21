@@ -736,6 +736,9 @@ describe('campaña de Durotan', () => {
       'norte',
       'contraataque-norte',
       'contraataque-lados',
+      'contraataque-norte-fuerte',
+      'contraataque-lados-fuerte',
+      'ultima-carga',
     ];
     const quiet = { ...map, triggers: map.triggers.filter((t) => !attacks.includes(t.id)) };
     const calm = (world: World) => {
@@ -805,8 +808,8 @@ describe('campaña de Durotan', () => {
       run(world, 61);
       expect(clock(world)).toBeGreaterThanOrEqual(60);
       expect(texts(world)).toEqual([
-        '¡Los tres miradores son nuestros! Aguantadlos tres minutos.',
-        'Quedan dos minutos.',
+        '¡Los tres miradores son nuestros! Aguantadlos cinco minutos.',
+        'Quedan cuatro minutos.',
       ]);
       // Un acólito en el mirador alto: se para (sin volver a 0).
       const { x, y } = middle('mirador-2');
@@ -829,23 +832,77 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toBeNull();
     });
 
-    it('tres minutos seguidos con los tres: victoria y se ven las minas', () => {
+    it('cinco minutos seguidos con los tres: victoria y se ven las minas', () => {
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
       calm(world);
       for (const m of miradores) hold(world, m);
-      run(world, 179);
+      run(world, 299);
       expect(missionResult(world, rules)).toBeNull();
       run(world, 3);
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
       expect(texts(world)).toEqual([
-        '¡Los tres miradores son nuestros! Aguantadlos tres minutos.',
+        '¡Los tres miradores son nuestros! Aguantadlos cinco minutos.',
+        'Quedan cuatro minutos.',
+        'Quedan tres minutos.',
         'Quedan dos minutos.',
         'Queda un minuto.',
         '¡Diez segundos!',
       ]);
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
-      // Con el reloj en marcha, contraatacan: del norte a los 30 y por los lados a los 100.
-      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'norte', 'lados']);
+      // Con el reloj en marcha, avisan de los contraataques.
+      expect(world.script!.said.map((s) => s.dialog)).toEqual([
+        'objetivos',
+        'norte',
+        'lados',
+        'norte-fuerte',
+        'ultima',
+      ]);
+    });
+
+    it('con el reloj en marcha contraatacan cinco veces, cada una solo la primera vez', () => {
+      const periodic = ['oeste', 'este', 'endurecer', 'norte'];
+      const world = createWorld(
+        mapToWorldOptions(
+          { ...map, triggers: map.triggers.filter((t) => !periodic.includes(t.id)) },
+          1,
+        ),
+        rules,
+      );
+      calm(world);
+      const guards = miradores.map((m) => hold(world, m));
+      const until = (n: number) => {
+        for (let k = 0; k < 400 && (clock(world) ?? 0) < n; k++) run(world, 1);
+        run(world, 0.5);
+      };
+      let since = world.nextId;
+      /** Lo que ha salido desde la última vez (y se quita, para que no estorbe). */
+      const wave = () => {
+        const kinds = world.units
+          .filter((u) => u.owner === 2 && u.id >= since)
+          .map((u) => u.kind)
+          .sort();
+        world.units = world.units.filter((u) => u.owner !== 2 || u.id < since);
+        since = world.nextId;
+        return kinds;
+      };
+      const acolytes = (n: number) => Array<string>(n).fill('acolito-despertado');
+      until(30);
+      expect(wave()).toEqual([...acolytes(2), 'portaplagas']);
+      until(100);
+      expect(wave()).toEqual([...acolytes(4), 'blodpum', 'blodpum']);
+      until(160);
+      expect(wave()).toEqual([...acolytes(2), 'sangriento']);
+      until(220);
+      expect(wave()).toEqual([...acolytes(4), 'sangriento', 'sangriento']);
+      until(270);
+      expect(wave()).toEqual([...acolytes(6), 'blodpum']);
+      // Se pierde el alto y el reloj vuelve a 0: al volver a contar, ya no se repiten.
+      world.units = world.units.filter((u) => u.id !== guards[1]!.id);
+      run(world, 1);
+      expect(clock(world)).toBe(0);
+      hold(world, 'mirador-2');
+      until(120);
+      expect(wave()).toEqual([]);
     });
 
     it('los campamentos suben cada 90 segundos y el norte cada 2 minutos y medio; sin cuartel, ese campamento para', () => {
