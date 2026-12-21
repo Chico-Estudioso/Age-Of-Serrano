@@ -1,6 +1,7 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
 import type { AbilityRules, Rules, TraitEffect } from './rules';
 import { reachedAge, traitBoosts } from './techs';
+import { veteranHpFactor } from './veterancy';
 import type { Unit, World } from './world';
 
 /**
@@ -24,21 +25,23 @@ export function traitEffects(world: World, rules: Rules, owner: number): TraitEf
   return boosts.length === 0 ? out : out.map((effect) => boosted(effect, boosts));
 }
 
-/** Un efecto con sus números multiplicados por las mejoras de su tipo. */
-function boosted(
-  effect: TraitEffect,
-  boosts: readonly { trait: TraitEffect['type']; multiply: Readonly<Record<string, number>> }[],
-): TraitEffect {
-  let out: Record<string, unknown> | null = null;
-  for (const boost of boosts) {
-    if (boost.trait !== effect.type) continue;
-    out ??= { ...effect };
-    for (const [key, factor] of Object.entries(boost.multiply)) {
+/** Un efecto con sus números multiplicados y luego sumados por las mejoras de su tipo. */
+function boosted(effect: TraitEffect, boosts: ReturnType<typeof traitBoosts>): TraitEffect {
+  const mine = boosts.filter((boost) => boost.trait === effect.type);
+  if (mine.length === 0) return effect;
+  const out: Record<string, unknown> = { ...effect };
+  const change = (
+    numbers: Readonly<Record<string, number>>,
+    by: (a: number, b: number) => number,
+  ) => {
+    for (const [key, number] of Object.entries(numbers)) {
       const value = out[key];
-      if (typeof value === 'number') out[key] = value * factor;
+      if (typeof value === 'number') out[key] = by(value, number);
     }
-  }
-  return (out as TraitEffect | null) ?? effect;
+  };
+  for (const boost of mine) change(boost.multiply ?? {}, (value, factor) => value * factor);
+  for (const boost of mine) change(boost.add ?? {}, (value, more) => value + more);
+  return out as TraitEffect;
 }
 
 /** Su primer efecto de ese tipo, o undefined. */
@@ -177,7 +180,8 @@ export function unitAbilities(world: World, rules: Rules, unit: Unit): readonly 
 
 /**
  * Cosecha de almas: por cada unidad que muere, los jugadores con esa
- * característica que tengan una unidad cerca (y no sean su dueño) ganan lo suyo.
+ * característica que tengan una unidad cerca (y no sean su dueño) ganan lo suyo,
+ * y las suyas de alrededor se curan (`heal`).
  */
 export function harvestSouls(world: World, rules: Rules, dead: readonly Unit[]): void {
   for (const player of world.players) {
@@ -186,14 +190,19 @@ export function harvestSouls(world: World, rules: Rules, dead: readonly Unit[]):
     const r2 = souls.radius * souls.radius;
     for (const victim of dead) {
       if (victim.owner === player.id || victim.owner === 0) continue;
-      const near = world.units.some((u) => {
+      const near = world.units.filter((u) => {
         if (u.owner !== player.id) return false;
         const dx = u.x - victim.x;
         const dy = u.y - victim.y;
         return dx * dx + dy * dy <= r2;
       });
-      if (near) {
-        player.resources[souls.resource] = (player.resources[souls.resource] ?? 0) + souls.amount;
+      if (near.length === 0) continue;
+      player.resources[souls.resource] = (player.resources[souls.resource] ?? 0) + souls.amount;
+      if (souls.heal <= 0) continue;
+      for (const u of near) {
+        // Las que han muerto a la vez no vuelven.
+        const hp = (rules.units[u.kind]?.hp ?? 0) * veteranHpFactor(rules, u);
+        if (u.damage < hp) u.damage = Math.max(0, u.damage - souls.heal);
       }
     }
   }

@@ -559,6 +559,11 @@ describe('modelo del HUD', () => {
     expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[8]?.help).toContain(
       'Teletransporte: ritmo +60 %; disponible desde la edad Etapa Serrana',
     );
+    // Lo que se multiplica y lo que se suma (Hambre de almas).
+    w.players[0]!.race = 'querberos';
+    expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[8]?.help).toContain(
+      'Cosecha de almas: alcance +50 % y vida a los suyos de alrededor por alma +5; disponible desde la edad Etapa Serrana',
+    );
   });
 
   it('la edad se ve arriba y el centro urbano avanza a la siguiente en la R', () => {

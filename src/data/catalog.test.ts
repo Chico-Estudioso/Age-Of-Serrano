@@ -521,6 +521,23 @@ describe('catálogo', () => {
       'La tecnología cosecha-mayor multiplica lo que souls no tiene: resource, plata',
     );
     expect(withTech(boost({}))).toThrow();
+    // También puede sumar (Hambre de almas: las almas curan más); algo tiene que hacer.
+    const plus = (add?: object) => ({ effects: [{ type: 'trait', trait: 'souls', add }] });
+    expect(withTech(plus({ heal: 5 }))).not.toThrow();
+    expect(withTech(plus({ plata: 5 }))).toThrow(
+      'La tecnología cosecha-mayor suma a lo que souls no tiene: plata',
+    );
+    expect(withTech(plus({}))).toThrow('nada que sumar');
+    expect(withTech(plus())).toThrow('no multiplica ni suma nada');
+    // Las almas curan desde el principio; con Hambre de almas, más y más lejos.
+    const souls = CATALOG.races
+      .find((r) => r.id === 'querberos')!
+      .traits.flatMap((t) => t.effects)
+      .find((e) => e.type === 'souls');
+    expect(souls).toMatchObject({ amount: 6, radius: 7, heal: 10 });
+    expect(CATALOG.techs['hambre-de-almas']!.effects).toEqual([
+      { type: 'trait', trait: 'souls', multiply: { radius: 1.5 }, add: { heal: 5 } },
+    ]);
   });
 
   it('cada tropa de élite mejora las cuatro de su papel, una de cada raza', () => {

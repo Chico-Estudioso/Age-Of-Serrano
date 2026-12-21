@@ -897,6 +897,9 @@
         "trait": "souls",
         "multiply": {
           "radius": 1.5
+        },
+        "add": {
+          "heal": 5
         }
       }
     ]
