@@ -6,11 +6,13 @@
  *
  * Uso: node tools/campaign-maps/emboscada-en-el-yacimiento.ts && npm test
  *
- * Hay que aguantar 15 minutos, hasta que lleguen los barcos de Gonzard. Las
+ * Hay que aguantar 20 minutos, hasta que lleguen los barcos de Gonzard. Las
  * oleadas querberas salen de tres campamentos, uno delante de cada paso, y son
  * cada vez más grandes: primero por un paso, luego por dos y al final por los
- * tres a la vez, con blodpums desde las 6:00 y portaplagas desde las 10:30. Un
- * campamento sin su cuartel ya no manda a nadie (destruirlos es secundario).
+ * tres a la vez, con blodpums, luego portaplagas y, en las dos últimas, arietes
+ * (van a por las murallas y las casas: hay que salir a por ellos). La última,
+ * a las 18:00. Un campamento sin su cuartel ya no manda a nadie (destruirlos es
+ * secundario).
  * Se pierde si cae el Carterista. Al ganar, zarpan en los barcos, que explotan
  * en el mar: nadie sabe qué ha pasado.
  */
@@ -205,7 +207,7 @@ const objectives = [
     id: 'aguantar',
     text: 'Aguanta en la loma hasta que lleguen los barcos',
     type: 'survive',
-    minutes: 15,
+    minutes: 20,
   },
   {
     id: 'campamentos',
@@ -228,7 +230,7 @@ const dialogs = [
     'Aguantar en la loma',
     [
       'carterista',
-      'Los barcos de Gonzard llegan en quince minutos. Hasta entonces, nadie se mueve de la loma.',
+      'Los barcos de Gonzard llegan en veinte minutos. Hasta entonces, nadie se mueve de la loma.',
     ],
     ['vigia', 'A la loma solo se sube por tres pasos: el del norte, el del este y el del sur.'],
     ['carterista', 'Pues cerradlos. Muralla y puerta en cada paso, y la tropa detrás.'],
@@ -249,6 +251,15 @@ const dialogs = [
     'vigia',
     '¡Por los tres pasos a la vez! ¡Que nadie se quede sin defender!',
   ]),
+  dialog(
+    'arietes',
+    'Llegan los arietes',
+    ['vigia', '¡Arietes! ¡Vienen a por las murallas y las casas!'],
+    [
+      'carterista',
+      'Con tropa encima no se defienden: salid a por ellos, y los jinetes, los primeros.',
+    ],
+  ),
   dialog('ultima', 'La última oleada', [
     'carterista',
     '¡La última, muchachos! ¡Ya se ven las velas de los barcos!',
@@ -416,6 +427,67 @@ const wave = (n: number, seconds: number, sides: readonly Side[], troops: Troops
     ],
   }));
 
+const N: Side[] = ['norte'];
+const E: Side[] = ['este'];
+const S: Side[] = ['sur'];
+const ALL: Side[] = ['norte', 'este', 'sur'];
+const acolitos = (n: number) => ['acolito-despertado', n] as const;
+const sangrientos = (n: number) => ['sangriento', n] as const;
+const blodpums = (n: number) => ['blodpum', n] as const;
+const portaplagas = (n: number) => ['portaplagas', n] as const;
+const ariete = ['ariete', 1] as const;
+/**
+ * Las oleadas, en orden: por qué pasos y qué sale en cada uno. Primero por un
+ * paso, luego por dos y al final por los tres; blodpums desde la 4.ª,
+ * portaplagas desde la 7.ª y arietes en las dos últimas.
+ */
+const WAVES: readonly (readonly [sides: Side[], troops: Troops])[][] = [
+  [[N, [acolitos(3)]]],
+  [[E, [acolitos(4)]]],
+  [[S, [acolitos(4), sangrientos(1)]]],
+  [
+    [
+      [...N, ...E],
+      [acolitos(3), sangrientos(1), blodpums(1)],
+    ],
+  ],
+  [
+    [
+      [...E, ...S],
+      [acolitos(3), sangrientos(2), blodpums(1)],
+    ],
+  ],
+  [
+    [
+      [...N, ...S],
+      [acolitos(4), sangrientos(2), blodpums(1)],
+    ],
+  ],
+  [[ALL, [acolitos(3), sangrientos(1), blodpums(1), portaplagas(1)]]],
+  [[ALL, [acolitos(3), sangrientos(2), blodpums(1), portaplagas(1)]]],
+  [
+    [
+      [...N, ...S],
+      [acolitos(3), sangrientos(2), blodpums(1), portaplagas(1), ariete],
+    ],
+    [E, [acolitos(3), sangrientos(2), blodpums(2), portaplagas(1)]],
+  ],
+  [[ALL, [acolitos(4), sangrientos(2), blodpums(2), portaplagas(1), ariete]]],
+];
+/**
+ * La primera oleada, a los 2 minutos, y la última, a las 18:00 (quedan 2 para
+ * limpiar la loma); entre una y otra, algo menos de 2 minutos. Con oleadas cada 2
+ * minutos, un bot sencillo acababa sin apuros; con once, perdía casi siempre.
+ */
+const FIRST = 120;
+const LAST = 18 * 60;
+const GAP = (LAST - FIRST) / (WAVES.length - 1);
+const waveAt = (n: number) => Math.round(FIRST + (n - 1) * GAP);
+/** La primera oleada en la que sale cada cosa, y la primera por los tres pasos (para avisar). */
+const firstWith = (kind: string) =>
+  1 + WAVES.findIndex((w) => w.some(([, troops]) => troops.some(([k]) => k === kind)));
+const firstOnAll = 1 + WAVES.findIndex((w) => new Set(w.flatMap(([sides]) => sides)).size === 3);
+
 const say = (id: string, seconds: number, dialogId = id) => ({
   id,
   name: dialogs.find((d) => d.id === dialogId)?.name ?? id,
@@ -431,86 +503,15 @@ const triggers = [
     actions: [{ type: 'cinematic', cinematic: 'entrada' }],
   },
   say('objetivos', 2),
-  // Primero por un paso, luego por dos y al final por los tres.
-  ...wave(1, 90, ['norte'], [['acolito-despertado', 3]]),
-  say('primera', 92),
-  ...wave(2, 180, ['este'], [['acolito-despertado', 4]]),
-  ...wave(
-    3,
-    270,
-    ['sur'],
-    [
-      ['acolito-despertado', 4],
-      ['sangriento', 1],
-    ],
+  ...WAVES.flatMap((parts, i) =>
+    parts.flatMap(([sides, troops]) => wave(i + 1, waveAt(i + 1), sides, troops)),
   ),
-  ...wave(
-    4,
-    360,
-    ['norte', 'este'],
-    [
-      ['acolito-despertado', 3],
-      ['sangriento', 1],
-      ['blodpum', 1],
-    ],
-  ),
-  say('blodpums', 362),
-  ...wave(
-    5,
-    450,
-    ['este', 'sur'],
-    [
-      ['acolito-despertado', 3],
-      ['sangriento', 2],
-      ['blodpum', 1],
-    ],
-  ),
-  ...wave(
-    6,
-    540,
-    ['norte', 'sur'],
-    [
-      ['acolito-despertado', 4],
-      ['sangriento', 2],
-      ['blodpum', 1],
-    ],
-  ),
-  ...wave(
-    7,
-    630,
-    ['norte', 'este', 'sur'],
-    [
-      ['acolito-despertado', 3],
-      ['sangriento', 1],
-      ['blodpum', 1],
-      ['portaplagas', 1],
-    ],
-  ),
-  say('portaplagas', 632),
-  say('tres', 640),
-  ...wave(
-    8,
-    720,
-    ['norte', 'este', 'sur'],
-    [
-      ['acolito-despertado', 3],
-      ['sangriento', 2],
-      ['blodpum', 1],
-      ['portaplagas', 1],
-    ],
-  ),
-  ...wave(
-    9,
-    810,
-    ['norte', 'este', 'sur'],
-    [
-      ['acolito-despertado', 4],
-      ['sangriento', 2],
-      ['blodpum', 2],
-      ['portaplagas', 1],
-    ],
-  ),
-  say('ultima', 812),
+  say('primera', waveAt(1) + 2),
+  say('blodpums', waveAt(firstWith('blodpum')) + 2),
+  say('portaplagas', waveAt(firstWith('portaplagas')) + 2),
+  say('tres', waveAt(firstOnAll) + 10),
+  say('arietes', waveAt(firstWith('ariete')) + 2),
+  say('ultima', waveAt(WAVES.length) + 2),
   ...(['norte', 'este', 'sur'] as const).map((side) => ({
     id: `cae-campamento-${side}`,
     name: `Cae el campamento del ${side}`,
@@ -537,7 +538,7 @@ writeMap(
   s.map({
     name: 'Emboscada en el Yacimiento',
     description:
-      'Acto 2, misión 8. En el Gran Yacimiento del 4, los Querberos tienen al Carterista acorralado en una loma junto al mar. Hay que aguantar 15 minutos, hasta que lleguen los barcos de Gonzard, mientras las oleadas suben por los tres pasos.',
+      'Acto 2, misión 8. En el Gran Yacimiento del 4, los Querberos tienen al Carterista acorralado en una loma junto al mar. Hay que aguantar 20 minutos, hasta que lleguen los barcos de Gonzard, mientras las oleadas suben por los tres pasos.',
     heights,
     players: [
       {

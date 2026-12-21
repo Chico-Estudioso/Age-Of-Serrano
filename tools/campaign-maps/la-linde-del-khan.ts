@@ -10,9 +10,15 @@
  * crecen a su lado. En el minuto 8 se les ponen los ojos rojos (cinemática) y
  * todo lo suyo pasa a «Los lobos de LaYahYah» (jugador 4, del bando querbero,
  * con la IA fácil, que no entrena héroes), que hasta entonces no tiene nada. Después bajan querberos
- * por las sendas del bosque. Hay que destruir el centro urbano de los lobos; al
- * caer, a los que quedan se les va el rojo de los ojos y vuelven a ser aliados.
- * Se pierde si cae Durotan.
+ * por las sendas del bosque, cada 2 minutos y medio y cada vez más (seis veces,
+ * mientras los lobos tengan su centro urbano). Hay que destruir el centro urbano
+ * de los lobos; al caer, a los que quedan se les va el rojo de los ojos y vuelven
+ * a ser aliados. Se pierde si cae Durotan.
+ *
+ * Duración (fase 13, objetivo 30–40 min): jugando de Gonzard, la IA normal del
+ * juego gana 2 de cada 3 partidas en unos 36 minutos (con tres incursiones, en
+ * 25–33). Con torres en el campamento de los lobos o una manada más al traicionar,
+ * pierde siempre.
  */
 import { dialog, type Point, type Rect, seeded, Sketch, writeMap } from './sketch.ts';
 
@@ -256,6 +262,15 @@ const dialogs = [
     ['vigia', '¡Querberos por las sendas del bosque!'],
     ['durotan', 'Así que eran ellos. Que no lleguen al campamento.'],
   ),
+  dialog(
+    'mas-querberos',
+    'Cada vez bajan más',
+    ['vigia', '¡Portaplagas por las sendas! Cada vez bajan más.'],
+    [
+      'durotan',
+      'Mientras el campamento de los lobos aguante, seguirán bajando. Hay que acabar con él.',
+    ],
+  ),
 ];
 
 /** Donde se para el jefe con dos de los suyos, mirando al bosque: un claro entre los campamentos. */
@@ -458,6 +473,43 @@ const raid = (n: number, seconds: number, troops: readonly (readonly [string, nu
 });
 
 const BETRAYAL = 8 * 60;
+/** Las incursiones querberas por las dos sendas: una cada 2 minutos y medio desde la traición. */
+const RAID_GAP = 150;
+const RAIDS: (readonly (readonly [string, number])[])[] = [
+  [
+    ['acolito-despertado', 3],
+    ['sangriento', 1],
+  ],
+  [
+    ['acolito-despertado', 4],
+    ['sangriento', 1],
+    ['blodpum', 1],
+  ],
+  [
+    ['acolito-despertado', 4],
+    ['sangriento', 2],
+    ['blodpum', 1],
+  ],
+  [
+    ['acolito-despertado', 4],
+    ['sangriento', 2],
+    ['blodpum', 2],
+  ],
+  [
+    ['acolito-despertado', 5],
+    ['sangriento', 2],
+    ['blodpum', 2],
+    ['portaplagas', 1],
+  ],
+  [
+    ['acolito-despertado', 5],
+    ['sangriento', 3],
+    ['blodpum', 2],
+    ['portaplagas', 1],
+  ],
+];
+/** La primera incursión en la que baja cada cosa (para avisar). */
+const firstWith = (kind: string) => 1 + RAIDS.findIndex((r) => r.some(([k]) => k === kind));
 
 const triggers = [
   {
@@ -501,27 +553,21 @@ const triggers = [
     ],
     actions: [{ type: 'setVariable', name: 'libres', op: 'set', value: 1 }],
   },
-  raid(1, BETRAYAL + 150, [
-    ['acolito-despertado', 3],
-    ['sangriento', 1],
-  ]),
+  ...RAIDS.map((troops, i) => raid(i + 1, BETRAYAL + (i + 1) * RAID_GAP, troops)),
   {
     id: 'aviso-querberos',
     name: 'Querberos por las sendas',
-    event: at(BETRAYAL + 152),
+    event: at(BETRAYAL + RAID_GAP + 2),
     conditions: [wolvesStand],
     actions: [{ type: 'dialog', dialog: 'querberos' }],
   },
-  raid(2, BETRAYAL + 300, [
-    ['acolito-despertado', 4],
-    ['sangriento', 1],
-    ['blodpum', 1],
-  ]),
-  raid(3, BETRAYAL + 450, [
-    ['acolito-despertado', 4],
-    ['sangriento', 2],
-    ['blodpum', 1],
-  ]),
+  {
+    id: 'aviso-mas-querberos',
+    name: 'Cada vez bajan más',
+    event: at(BETRAYAL + firstWith('portaplagas') * RAID_GAP + 2),
+    conditions: [wolvesStand],
+    actions: [{ type: 'dialog', dialog: 'mas-querberos' }],
+  },
   // Al caer su campamento se les pasa: lo que queda vuelve a ser de los Lohloboh.
   {
     id: 'final',

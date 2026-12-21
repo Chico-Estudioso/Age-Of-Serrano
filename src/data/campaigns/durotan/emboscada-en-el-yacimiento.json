@@ -2,7 +2,7 @@
   "format": "age-of-serrano/mapa",
   "version": 9,
   "name": "Emboscada en el Yacimiento",
-  "description": "Acto 2, misión 8. En el Gran Yacimiento del 4, los Querberos tienen al Carterista acorralado en una loma junto al mar. Hay que aguantar 15 minutos, hasta que lleguen los barcos de Gonzard, mientras las oleadas suben por los tres pasos.",
+  "description": "Acto 2, misión 8. En el Gran Yacimiento del 4, los Querberos tienen al Carterista acorralado en una loma junto al mar. Hay que aguantar 20 minutos, hasta que lleguen los barcos de Gonzard, mientras las oleadas suben por los tres pasos.",
   "author": "Age of Serrano",
   "width": 80,
   "height": 80,
@@ -445,7 +445,7 @@
       "id": "aguantar",
       "text": "Aguanta en la loma hasta que lleguen los barcos",
       "type": "survive",
-      "minutes": 15
+      "minutes": 20
     },
     {
       "id": "campamentos",
@@ -497,7 +497,7 @@
       "name": "Oleada 1 (paso del norte)",
       "event": {
         "type": "time",
-        "seconds": 90,
+        "seconds": 120,
         "repeat": false
       },
       "conditions": [
@@ -529,26 +529,11 @@
       ]
     },
     {
-      "id": "primera",
-      "name": "La primera oleada",
-      "event": {
-        "type": "time",
-        "seconds": 92,
-        "repeat": false
-      },
-      "actions": [
-        {
-          "type": "dialog",
-          "dialog": "primera"
-        }
-      ]
-    },
-    {
       "id": "oleada-2-este",
       "name": "Oleada 2 (paso del este)",
       "event": {
         "type": "time",
-        "seconds": 180,
+        "seconds": 227,
         "repeat": false
       },
       "conditions": [
@@ -584,7 +569,7 @@
       "name": "Oleada 3 (paso del sur)",
       "event": {
         "type": "time",
-        "seconds": 270,
+        "seconds": 333,
         "repeat": false
       },
       "conditions": [
@@ -627,7 +612,7 @@
       "name": "Oleada 4 (paso del norte)",
       "event": {
         "type": "time",
-        "seconds": 360,
+        "seconds": 440,
         "repeat": false
       },
       "conditions": [
@@ -677,7 +662,7 @@
       "name": "Oleada 4 (paso del este)",
       "event": {
         "type": "time",
-        "seconds": 360,
+        "seconds": 440,
         "repeat": false
       },
       "conditions": [
@@ -723,26 +708,11 @@
       ]
     },
     {
-      "id": "blodpums",
-      "name": "Llegan los blodpums",
-      "event": {
-        "type": "time",
-        "seconds": 362,
-        "repeat": false
-      },
-      "actions": [
-        {
-          "type": "dialog",
-          "dialog": "blodpums"
-        }
-      ]
-    },
-    {
       "id": "oleada-5-este",
       "name": "Oleada 5 (paso del este)",
       "event": {
         "type": "time",
-        "seconds": 450,
+        "seconds": 547,
         "repeat": false
       },
       "conditions": [
@@ -792,7 +762,7 @@
       "name": "Oleada 5 (paso del sur)",
       "event": {
         "type": "time",
-        "seconds": 450,
+        "seconds": 547,
         "repeat": false
       },
       "conditions": [
@@ -842,7 +812,7 @@
       "name": "Oleada 6 (paso del norte)",
       "event": {
         "type": "time",
-        "seconds": 540,
+        "seconds": 653,
         "repeat": false
       },
       "conditions": [
@@ -892,7 +862,7 @@
       "name": "Oleada 6 (paso del sur)",
       "event": {
         "type": "time",
-        "seconds": 540,
+        "seconds": 653,
         "repeat": false
       },
       "conditions": [
@@ -942,7 +912,7 @@
       "name": "Oleada 7 (paso del norte)",
       "event": {
         "type": "time",
-        "seconds": 630,
+        "seconds": 760,
         "repeat": false
       },
       "conditions": [
@@ -999,7 +969,7 @@
       "name": "Oleada 7 (paso del este)",
       "event": {
         "type": "time",
-        "seconds": 630,
+        "seconds": 760,
         "repeat": false
       },
       "conditions": [
@@ -1056,7 +1026,7 @@
       "name": "Oleada 7 (paso del sur)",
       "event": {
         "type": "time",
-        "seconds": 630,
+        "seconds": 760,
         "repeat": false
       },
       "conditions": [
@@ -1109,41 +1079,11 @@
       ]
     },
     {
-      "id": "portaplagas",
-      "name": "Llegan los portaplagas",
-      "event": {
-        "type": "time",
-        "seconds": 632,
-        "repeat": false
-      },
-      "actions": [
-        {
-          "type": "dialog",
-          "dialog": "portaplagas"
-        }
-      ]
-    },
-    {
-      "id": "tres",
-      "name": "Por los tres pasos",
-      "event": {
-        "type": "time",
-        "seconds": 640,
-        "repeat": false
-      },
-      "actions": [
-        {
-          "type": "dialog",
-          "dialog": "tres"
-        }
-      ]
-    },
-    {
       "id": "oleada-8-norte",
       "name": "Oleada 8 (paso del norte)",
       "event": {
         "type": "time",
-        "seconds": 720,
+        "seconds": 867,
         "repeat": false
       },
       "conditions": [
@@ -1200,7 +1140,7 @@
       "name": "Oleada 8 (paso del este)",
       "event": {
         "type": "time",
-        "seconds": 720,
+        "seconds": 867,
         "repeat": false
       },
       "conditions": [
@@ -1257,7 +1197,7 @@
       "name": "Oleada 8 (paso del sur)",
       "event": {
         "type": "time",
-        "seconds": 720,
+        "seconds": 867,
         "repeat": false
       },
       "conditions": [
@@ -1314,7 +1254,192 @@
       "name": "Oleada 9 (paso del norte)",
       "event": {
         "type": "time",
-        "seconds": 810,
+        "seconds": 973,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-norte",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ariete",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-norte",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-9-sur",
+      "name": "Oleada 9 (paso del sur)",
+      "event": {
+        "type": "time",
+        "seconds": 973,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-sur",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ariete",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-sur",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-9-este",
+      "name": "Oleada 9 (paso del este)",
+      "event": {
+        "type": "time",
+        "seconds": 973,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "campamento-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "sale-este"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "sale-este",
+          "to": "loma",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "oleada-10-norte",
+      "name": "Oleada 10 (paso del norte)",
+      "event": {
+        "type": "time",
+        "seconds": 1080,
         "repeat": false
       },
       "conditions": [
@@ -1357,6 +1482,13 @@
           "region": "sale-norte"
         },
         {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ariete",
+          "count": 1,
+          "region": "sale-norte"
+        },
+        {
           "type": "order",
           "player": 2,
           "kind": null,
@@ -1367,11 +1499,11 @@
       ]
     },
     {
-      "id": "oleada-9-este",
-      "name": "Oleada 9 (paso del este)",
+      "id": "oleada-10-este",
+      "name": "Oleada 10 (paso del este)",
       "event": {
         "type": "time",
-        "seconds": 810,
+        "seconds": 1080,
         "repeat": false
       },
       "conditions": [
@@ -1414,6 +1546,13 @@
           "region": "sale-este"
         },
         {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ariete",
+          "count": 1,
+          "region": "sale-este"
+        },
+        {
           "type": "order",
           "player": 2,
           "kind": null,
@@ -1424,11 +1563,11 @@
       ]
     },
     {
-      "id": "oleada-9-sur",
-      "name": "Oleada 9 (paso del sur)",
+      "id": "oleada-10-sur",
+      "name": "Oleada 10 (paso del sur)",
       "event": {
         "type": "time",
-        "seconds": 810,
+        "seconds": 1080,
         "repeat": false
       },
       "conditions": [
@@ -1471,6 +1610,13 @@
           "region": "sale-sur"
         },
         {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ariete",
+          "count": 1,
+          "region": "sale-sur"
+        },
+        {
           "type": "order",
           "player": 2,
           "kind": null,
@@ -1481,11 +1627,86 @@
       ]
     },
     {
+      "id": "primera",
+      "name": "La primera oleada",
+      "event": {
+        "type": "time",
+        "seconds": 122,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "primera"
+        }
+      ]
+    },
+    {
+      "id": "blodpums",
+      "name": "Llegan los blodpums",
+      "event": {
+        "type": "time",
+        "seconds": 442,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "blodpums"
+        }
+      ]
+    },
+    {
+      "id": "portaplagas",
+      "name": "Llegan los portaplagas",
+      "event": {
+        "type": "time",
+        "seconds": 762,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "portaplagas"
+        }
+      ]
+    },
+    {
+      "id": "tres",
+      "name": "Por los tres pasos",
+      "event": {
+        "type": "time",
+        "seconds": 770,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "tres"
+        }
+      ]
+    },
+    {
+      "id": "arietes",
+      "name": "Llegan los arietes",
+      "event": {
+        "type": "time",
+        "seconds": 975,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "arietes"
+        }
+      ]
+    },
+    {
       "id": "ultima",
       "name": "La última oleada",
       "event": {
         "type": "time",
-        "seconds": 812,
+        "seconds": 1082,
         "repeat": false
       },
       "actions": [
@@ -1610,7 +1831,7 @@
       "lines": [
         {
           "character": "carterista",
-          "text": "Los barcos de Gonzard llegan en quince minutos. Hasta entonces, nadie se mueve de la loma.",
+          "text": "Los barcos de Gonzard llegan en veinte minutos. Hasta entonces, nadie se mueve de la loma.",
           "audio": "emboscada-en-el-yacimiento-objetivos-01"
         },
         {
@@ -1676,6 +1897,22 @@
           "character": "vigia",
           "text": "¡Por los tres pasos a la vez! ¡Que nadie se quede sin defender!",
           "audio": "emboscada-en-el-yacimiento-tres-01"
+        }
+      ]
+    },
+    {
+      "id": "arietes",
+      "name": "Llegan los arietes",
+      "lines": [
+        {
+          "character": "vigia",
+          "text": "¡Arietes! ¡Vienen a por las murallas y las casas!",
+          "audio": "emboscada-en-el-yacimiento-arietes-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Con tropa encima no se defienden: salid a por ellos, y los jinetes, los primeros.",
+          "audio": "emboscada-en-el-yacimiento-arietes-02"
         }
       ]
     },

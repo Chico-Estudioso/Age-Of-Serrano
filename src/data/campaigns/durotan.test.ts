@@ -602,17 +602,17 @@ describe('campaña de Durotan', () => {
       expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'asalto']);
     });
 
-    it('con 600 de oro y 400 de madera a la vez sale el lanzallamas, arde el bosque y sale el puesto', () => {
+    it('con 800 de oro y 500 de madera a la vez sale el lanzallamas, arde el bosque y sale el puesto', () => {
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
       run(world, 3);
       // Solo el oro no basta.
-      gonzard(world).resources.oro = 650;
-      gonzard(world).resources.madera = 399;
+      gonzard(world).resources.oro = 850;
+      gonzard(world).resources.madera = 499;
       run(world, 2);
       expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(false);
 
       // Con los dos: se gastan, sale el lanzallamas en el claro y su cinemática.
-      gonzard(world).resources.madera = 420;
+      gonzard(world).resources.madera = 520;
       run(world, 1);
       expect(gonzard(world).resources).toMatchObject({ oro: 50, madera: 20 });
       const machine = world.buildings.filter((b) => b.kind === 'gran-lanzallamas');
@@ -625,6 +625,8 @@ describe('campaña de Durotan', () => {
       run(world, 0.2);
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'montaje', 'arde']);
       expect(trees(world)).toBe(0);
+      // Las arboledas de detrás de la base no arden: son la madera que queda.
+      expect(world.nodes.filter((n) => n.kind === 'arbol-seco').length).toBeGreaterThan(40);
       const r = region('bosque');
       for (let y = r.y; y < r.y + r.height; y++) {
         expect(world.map.terrain[y]!.slice(r.x, r.x + r.width)).not.toContain('t');
@@ -638,15 +640,33 @@ describe('campaña de Durotan', () => {
       expect(world.mission!.done).toContain('lanzallamas');
       expect(missionResult(world, rules)).toBeNull();
 
-      // Mientras le quede un cuartel, el puesto manda refuerzos cada minuto.
-      const before = world.nextId;
+      // Mientras le quede un cuartel, el puesto repone a sus defensores: con
+      // seis o más dentro no hace falta...
+      const fresh = (since: number) =>
+        world.units.filter((u) => u.owner === 2 && u.id >= since).map((u) => u.kind);
+      expect(count(world, 2, null, 'puesto')).toBeGreaterThanOrEqual(6);
+      let before = world.nextId;
       run(world, 53.5); // hasta pasado el minuto 1
-      const fresh = world.units.filter((u) => u.owner === 2 && u.id >= before);
-      expect(fresh.map((u) => u.kind).sort()).toEqual([
+      expect(fresh(before)).toEqual([]);
+      // ...y con menos, entran dos acólitos al patio cada minuto.
+      world.units = world.units.filter(
+        (u) => u.owner !== 2 || !inRegion(region('puesto'), u.x, u.y),
+      );
+      before = world.nextId;
+      run(world, 60);
+      expect(fresh(before)).toEqual(['acolito-despertado', 'acolito-despertado']);
+      expect(count(world, 2, null, 'patio')).toBe(2);
+      // Cada 3 minutos, además, sale una partida contra la base.
+      before = world.nextId;
+      run(world, 60);
+      expect(fresh(before).sort()).toEqual([
         'acolito-despertado',
         'acolito-despertado',
-        'blodpum',
+        'acolito-despertado',
+        'acolito-despertado',
+        'sangriento',
       ]);
+      expect(count(world, 2, null, 'salida')).toBe(3);
 
       // Sin cuarteles: victoria y el camino de las minas.
       world.buildings = world.buildings.filter((b) => !(b.owner === 2 && b.kind === 'cuartel'));
@@ -663,8 +683,8 @@ describe('campaña de Durotan', () => {
     it('si el lanzallamas llega pronto, ya no hay asaltos', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 3);
-      gonzard(world).resources.oro = 600;
-      gonzard(world).resources.madera = 400;
+      gonzard(world).resources.oro = 800;
+      gonzard(world).resources.madera = 500;
       run(world, 2);
       expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(true);
       // Ni el de los 3 minutos ni los blodpums de después.
@@ -716,6 +736,9 @@ describe('campaña de Durotan', () => {
       'norte',
       'contraataque-norte',
       'contraataque-lados',
+      'contraataque-norte-fuerte',
+      'contraataque-lados-fuerte',
+      'ultima-carga',
     ];
     const quiet = { ...map, triggers: map.triggers.filter((t) => !attacks.includes(t.id)) };
     const calm = (world: World) => {
@@ -785,8 +808,8 @@ describe('campaña de Durotan', () => {
       run(world, 61);
       expect(clock(world)).toBeGreaterThanOrEqual(60);
       expect(texts(world)).toEqual([
-        '¡Los tres miradores son nuestros! Aguantadlos tres minutos.',
-        'Quedan dos minutos.',
+        '¡Los tres miradores son nuestros! Aguantadlos cinco minutos.',
+        'Quedan cuatro minutos.',
       ]);
       // Un acólito en el mirador alto: se para (sin volver a 0).
       const { x, y } = middle('mirador-2');
@@ -809,23 +832,77 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toBeNull();
     });
 
-    it('tres minutos seguidos con los tres: victoria y se ven las minas', () => {
+    it('cinco minutos seguidos con los tres: victoria y se ven las minas', () => {
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
       calm(world);
       for (const m of miradores) hold(world, m);
-      run(world, 179);
+      run(world, 299);
       expect(missionResult(world, rules)).toBeNull();
       run(world, 3);
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
       expect(texts(world)).toEqual([
-        '¡Los tres miradores son nuestros! Aguantadlos tres minutos.',
+        '¡Los tres miradores son nuestros! Aguantadlos cinco minutos.',
+        'Quedan cuatro minutos.',
+        'Quedan tres minutos.',
         'Quedan dos minutos.',
         'Queda un minuto.',
         '¡Diez segundos!',
       ]);
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
-      // Con el reloj en marcha, contraatacan: del norte a los 30 y por los lados a los 100.
-      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'norte', 'lados']);
+      // Con el reloj en marcha, avisan de los contraataques.
+      expect(world.script!.said.map((s) => s.dialog)).toEqual([
+        'objetivos',
+        'norte',
+        'lados',
+        'norte-fuerte',
+        'ultima',
+      ]);
+    });
+
+    it('con el reloj en marcha contraatacan cinco veces, cada una solo la primera vez', () => {
+      const periodic = ['oeste', 'este', 'endurecer', 'norte'];
+      const world = createWorld(
+        mapToWorldOptions(
+          { ...map, triggers: map.triggers.filter((t) => !periodic.includes(t.id)) },
+          1,
+        ),
+        rules,
+      );
+      calm(world);
+      const guards = miradores.map((m) => hold(world, m));
+      const until = (n: number) => {
+        for (let k = 0; k < 400 && (clock(world) ?? 0) < n; k++) run(world, 1);
+        run(world, 0.5);
+      };
+      let since = world.nextId;
+      /** Lo que ha salido desde la última vez (y se quita, para que no estorbe). */
+      const wave = () => {
+        const kinds = world.units
+          .filter((u) => u.owner === 2 && u.id >= since)
+          .map((u) => u.kind)
+          .sort();
+        world.units = world.units.filter((u) => u.owner !== 2 || u.id < since);
+        since = world.nextId;
+        return kinds;
+      };
+      const acolytes = (n: number) => Array<string>(n).fill('acolito-despertado');
+      until(30);
+      expect(wave()).toEqual([...acolytes(2), 'portaplagas']);
+      until(100);
+      expect(wave()).toEqual([...acolytes(4), 'blodpum', 'blodpum']);
+      until(160);
+      expect(wave()).toEqual([...acolytes(2), 'sangriento']);
+      until(220);
+      expect(wave()).toEqual([...acolytes(4), 'sangriento', 'sangriento']);
+      until(270);
+      expect(wave()).toEqual([...acolytes(6), 'blodpum']);
+      // Se pierde el alto y el reloj vuelve a 0: al volver a contar, ya no se repiten.
+      world.units = world.units.filter((u) => u.id !== guards[1]!.id);
+      run(world, 1);
+      expect(clock(world)).toBe(0);
+      hold(world, 'mirador-2');
+      until(120);
+      expect(wave()).toEqual([]);
     });
 
     it('los campamentos suben cada 90 segundos y el norte cada 2 minutos y medio; sin cuartel, ese campamento para', () => {
@@ -1308,38 +1385,55 @@ describe('campaña de Durotan', () => {
         since = world.nextId;
         return wave;
       };
-      // 1:30, por el norte: tres acólitos.
-      const first = until(91);
+      // A los 2:00, por el norte: tres acólitos. Luego una cada 1:47 más o menos.
+      const first = until(121);
       expect(first.kinds).toEqual({ 'acolito-despertado': 3 });
       for (const u of first.units) expect(u.y).toBeLessThan(10);
-      // 3:00 por el este y 4:30 por el sur.
-      const second = until(181);
+      // Por el este y por el sur.
+      expect(until(226).total).toBe(0);
+      const second = until(228);
       expect(second.kinds).toEqual({ 'acolito-despertado': 4 });
       for (const u of second.units) expect(u.x).toBeGreaterThan(70);
-      const third = until(271);
+      const third = until(334);
       expect(third.kinds).toEqual({ 'acolito-despertado': 4, sangriento: 1 });
       for (const u of third.units) expect(u.y).toBeGreaterThan(70);
-      // Desde las 6:00, por dos pasos y con blodpums.
-      expect(until(361).kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2, blodpum: 2 });
-      expect(until(451).total).toBe(12);
-      expect(until(541).total).toBe(14);
-      // Desde las 10:30, por los tres y con portaplagas.
-      expect(until(631).kinds).toEqual({
+      // Desde la cuarta (7:20), por dos pasos y con blodpums.
+      expect(until(441).kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2, blodpum: 2 });
+      expect(until(548).total).toBe(12);
+      expect(until(654).total).toBe(14);
+      // Desde la séptima (12:40), por los tres y con portaplagas.
+      expect(until(761).kinds).toEqual({
         'acolito-despertado': 9,
         sangriento: 3,
         blodpum: 3,
         portaplagas: 3,
       });
-      expect(until(721).total).toBe(21);
-      expect(until(811).total).toBe(27);
+      expect(until(868).total).toBe(21);
+      // Hacia las 16:13, arietes por el norte y el sur (por el este, más blodpums).
+      const rams = until(974);
+      expect(rams.kinds).toEqual({
+        'acolito-despertado': 9,
+        sangriento: 6,
+        blodpum: 4,
+        portaplagas: 3,
+        ariete: 2,
+      });
+      for (const u of rams.units.filter((u) => u.kind === 'ariete')) {
+        expect(u.y < 10 || u.y > 70, `ariete en ${u.x},${u.y}`).toBe(true);
+      }
+      // La última, a las 18:00: por los tres pasos, con un ariete en cada uno.
+      const last = until(1081);
+      expect(last.total).toBe(30);
+      expect(last.kinds.ariete).toBe(3);
       // Y ya no sale nadie más.
-      expect(until(14 * 60 + 50).total).toBe(0);
+      expect(until(19 * 60 + 50).total).toBe(0);
       expect(said(world)).toEqual([
         'objetivos',
         'primera',
         'blodpums',
         'portaplagas',
         'tres',
+        'arietes',
         'ultima',
       ]);
       expect(missionResult(world, rules)).toBeNull();
@@ -1361,10 +1455,10 @@ describe('campaña de Durotan', () => {
         return wave;
       };
       // Ni la primera (por el norte) ni la mitad norte de la cuarta; el este y el sur, sí.
-      expect(until(91).total).toBe(0);
-      expect(until(181).total).toBe(4);
-      expect(until(271).total).toBe(5);
-      const fourth = until(361);
+      expect(until(121).total).toBe(0);
+      expect(until(228).total).toBe(4);
+      expect(until(334).total).toBe(5);
+      const fourth = until(441);
       expect(fourth.total).toBe(5);
       for (const u of fourth.units) expect(u.x).toBeGreaterThan(70);
       // Cada campamento que cae avisa una vez; sin los tres, el secundario está hecho.
@@ -1376,10 +1470,10 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toBeNull();
     });
 
-    it('a los 15 minutos llegan los barcos: victoria, y en el final los barcos explotan en el mar', () => {
+    it('a los 20 minutos llegan los barcos: victoria, y en el final los barcos explotan en el mar', () => {
       const quiet = { ...map, triggers: map.triggers.filter((t) => !t.id.startsWith('oleada-')) };
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
-      run(world, 15 * 60 - 2);
+      run(world, 20 * 60 - 2);
       expect(missionResult(world, rules)).toBeNull();
       run(world, 3);
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
@@ -1511,7 +1605,7 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toBeNull();
     });
 
-    it('después bajan querberos por las dos sendas, mientras los lobos tengan su centro urbano', () => {
+    it('después bajan querberos por las dos sendas, seis veces y cada vez más, mientras los lobos tengan su centro urbano', () => {
       const world = createWorld(mapToWorldOptions(still, 1), rules);
       run(world, BETRAYAL + 2);
       // Sin las tropas de los lobos (para que no se pelee nadie): solo cuentan sus edificios.
@@ -1542,11 +1636,35 @@ describe('campaña de Durotan', () => {
         sangriento: 2,
         blodpum: 2,
       });
-      // Si cae su centro urbano, ya no baja nadie más.
+      // Cada 2 minutos y medio, más: en la quinta, portaplagas (con aviso).
+      expect(until(BETRAYAL + 455).units).toHaveLength(14);
+      expect(until(BETRAYAL + 605).units).toHaveLength(16);
+      expect(said(world)).not.toContain('mas-querberos');
+      expect(until(BETRAYAL + 755).kinds).toEqual({
+        'acolito-despertado': 10,
+        sangriento: 4,
+        blodpum: 4,
+        portaplagas: 2,
+      });
+      run(world, 2);
+      now += 2;
+      expect(said(world)).toContain('mas-querberos');
+      expect(until(BETRAYAL + 905).units).toHaveLength(22);
+      // Y ya no baja nadie más.
+      expect(until(BETRAYAL + 1200).units).toHaveLength(0);
+    });
+
+    it('si cae el centro urbano de los lobos, ya no bajan más querberos', () => {
+      const world = createWorld(mapToWorldOptions(still, 1), rules);
+      run(world, BETRAYAL + 152);
+      world.units = world.units.filter((u) => u.owner !== 4 && u.owner !== 2);
+      const since = world.nextId;
       world.buildings = world.buildings.filter(
         (b) => !(b.owner === 4 && b.kind === 'centro-urbano'),
       );
-      expect(until(BETRAYAL + 460).units).toHaveLength(0);
+      run(world, 900);
+      expect(world.units.filter((u) => u.owner === 2 && u.id >= since)).toHaveLength(0);
+      expect(said(world)).not.toContain('mas-querberos');
     });
 
     it('al caer el centro urbano de los lobos: victoria, y los que quedan vuelven a ser Lohloboh', () => {
@@ -1674,7 +1792,8 @@ describe('campaña de Durotan', () => {
         if (at !== 'camino' && seen.at(-1) !== at) seen.push(at);
       }
       expect(seen.slice(0, 4)).toEqual(['claro-2', 'claro-3', 'claro-1', 'claro-2']);
-      expect(said(world)).toEqual(['objetivos', 'querberos']);
+      // (Sin su guardia, los tótems la llaman al minuto.)
+      expect(said(world)).toEqual(['objetivos', 'llama', 'querberos']);
     });
 
     it('si entran tropas de Durotan en un claro con tótem, RolCa corre a defenderlo y grita', () => {
@@ -1717,15 +1836,23 @@ describe('campaña de Durotan', () => {
       expect(rolca(world)?.owner).not.toBe(2);
     });
 
-    it('cada claro con tótem manda querberos al campamento cada dos minutos y medio; con blodpums desde el minuto 10', () => {
+    it('cada claro con tótem manda querberos al campamento cada dos minutos y medio; con blodpums desde el minuto 10 y portaplagas desde el 20', () => {
       const world = alone();
       let since = world.nextId;
       let now = 0;
       const until = (seconds: number) => {
         run(world, seconds - now);
         now = seconds;
+        // (Los que llama cada tótem no cuentan: bajan junto a él y se quedan allí.)
         const fresh = world.units.filter(
-          (u) => u.owner === 2 && u.id >= since && u.kind !== 'rolca',
+          (u) =>
+            u.owner === 2 &&
+            u.id >= since &&
+            u.kind !== 'rolca' &&
+            !CLAROS.some((c) => {
+              const t = totem(world, c);
+              return t !== undefined && Math.hypot(u.x - t.x - 1, u.y - t.y - 1) < 6;
+            }),
         );
         world.units = world.units.filter((u) => !fresh.includes(u));
         since = world.nextId;
@@ -1752,6 +1879,56 @@ describe('campaña de Durotan', () => {
       expect(world.script!.variables.tarde).toBe(1);
       expect(said(world)).toContain('tarde');
       expect(until(751).kinds).toEqual({ 'acolito-despertado': 4, sangriento: 2, blodpum: 2 });
+      until(1199);
+      expect(said(world)).not.toContain('muy-tarde');
+      until(1201);
+      expect(world.script!.variables['muy-tarde']).toBe(1);
+      expect(said(world)).toContain('muy-tarde');
+      expect(until(1351).kinds).toEqual({
+        'acolito-despertado': 4,
+        sangriento: 2,
+        blodpum: 2,
+        portaplagas: 2,
+      });
+    });
+
+    it('cada tótem llama a su guardia: si le faltan, cada minuto bajan dos acólitos hasta su número de salida', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const guardIn = (claro: string) =>
+        world.units.filter(
+          (u) => u.owner === 2 && u.kind !== 'rolca' && inRegion(region(claro), u.x, u.y),
+        );
+      const full = guardIn('claro-1').length;
+      expect(full).toBe(18);
+      // Caen seis de la guardia del oeste.
+      const fallen = new Set(
+        guardIn('claro-1')
+          .slice(0, 6)
+          .map((u) => u.id),
+      );
+      world.units = world.units.filter((u) => !fallen.has(u.id));
+      run(world, 59);
+      expect(guardIn('claro-1')).toHaveLength(full - 6);
+      run(world, 2);
+      expect(guardIn('claro-1')).toHaveLength(full - 4);
+      expect(
+        guardIn('claro-1').filter((u) => !fallen.has(u.id) && u.id >= world.nextId - 2),
+      ).toHaveLength(2);
+      expect(said(world)).toContain('llama');
+      // Los otros dos claros están completos: allí no baja nadie.
+      expect(guardIn('claro-3')).toHaveLength(26);
+      run(world, 120);
+      expect(guardIn('claro-1')).toHaveLength(full);
+      // Ya completa, no baja nadie más.
+      run(world, 120);
+      expect(guardIn('claro-1')).toHaveLength(full);
+      // Sin tótem, nadie la repone.
+      world.units = world.units.filter(
+        (u) => !(u.owner === 2 && inRegion(region('claro-1'), u.x, u.y)),
+      );
+      breakTotem(world, 'claro-1');
+      run(world, 130);
+      expect(guardIn('claro-1')).toHaveLength(0);
     });
 
     it('cada tótem roto despierta un poco a RolCa; al romper los tres, victoria y se une a Durotan', () => {
