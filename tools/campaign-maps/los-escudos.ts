@@ -5,13 +5,15 @@
  *
  * Uso: node tools/campaign-maps/los-escudos.ts && npm test
  *
- * Cada minuto sale una oleada sevix del cráter hacia el campamento, cada vez más
- * grande, mientras quede en pie uno de sus dos cuarteles. Sus escudos (el rasgo de
- * la raza) se recargan si se les deja de pegar: hay que ir todos a por el mismo.
- * En el minuto 6, el giro: aparecen sus héroes, Yeti y Perla, con la oleada. Hay
- * que aguantar 12 minutos, cuando llegan los refuerzos de Gonzard, y destruir los
- * cuarteles de la avanzada. Se pierde si cae Gominolo o Trofollo. Al ganar, los
- * héroes sevix se van y anuncian su flota (hacia el M18).
+ * Cada 95 segundos sale una oleada sevix del cráter hacia el campamento, cada vez
+ * más grande, mientras quede en pie uno de sus dos cuarteles. Sus escudos (el rasgo
+ * de la raza) se recargan si se les deja de pegar: hay que ir todos a por el mismo.
+ * Con la sexta, hacia el minuto 9 y medio, el giro: aparecen sus héroes, Yeti y
+ * Perla. Hay que aguantar 18 minutos, cuando llegan los refuerzos de Gonzard, y
+ * destruir los cuarteles de la avanzada, con dos torres en el borde del cráter y
+ * una guardia que se repone cada minuto (y, llegados los refuerzos, un contraataque
+ * cada dos minutos) mientras le quede un cuartel. Se pierde si cae Gominolo o
+ * Trofollo. Al ganar, los héroes sevix se van y anuncian su flota (hacia el M18).
  */
 import { dialog, type Point, type Rect, seeded, Sketch, writeMap } from './sketch.ts';
 import {
@@ -25,6 +27,14 @@ import {
   yacimientoHeights,
 } from './yacimiento-del-4.ts';
 
+/** Los minutos que hay que aguantar, hasta los refuerzos (fase 13: la misión dura 20–30). */
+const SURVIVE = 18;
+/** Cada cuánto sale una oleada mientras se aguanta (s): las once caben en los 18 minutos. */
+const WAVE_EVERY = 95;
+/** La guardia que repone la avanzada cada minuto mientras le quede un cuartel. */
+const GUARD = 10;
+/** Llegados los refuerzos, cada cuánto contraatacan mientras les quede un cuartel (s). */
+const LATE_EVERY = 120;
 const s = new Sketch(W, H, 'a', 17);
 const random = seeded(1717);
 paintYacimiento(s);
@@ -70,6 +80,9 @@ for (const [x, y] of BARRACKS) s.building(2, 'cuartel', x, y);
 s.building(2, 'casa', CX + 2, CY - 4);
 s.building(2, 'casa', CX - 4, CY + 2);
 s.building(2, 'casa', CX - 1, CY - 1);
+// Dos torres en el borde del cráter, del lado del campamento.
+s.building(2, 'torre', CX - 10, CY + 1);
+s.building(2, 'torre', CX - 3, CY + 7);
 
 // Los cristales, lejos del campamento (antes que las unidades).
 placeCrystals(s, random, [[8, 86, 42, 127]]);
@@ -120,9 +133,9 @@ const regions = [
 const objectives = [
   {
     id: 'aguantar',
-    text: 'Aguanta 12 minutos, hasta que lleguen los refuerzos de Gonzard',
+    text: `Aguanta ${SURVIVE} minutos, hasta que lleguen los refuerzos de Gonzard`,
     type: 'survive',
-    minutes: 12,
+    minutes: SURVIVE,
   },
   {
     id: 'avanzada',
@@ -159,12 +172,17 @@ const dialogs = [
       'trofollo',
       'Padre manda refuerzos por el camino del sur. Aguantamos hasta que lleguen, y luego, al cráter.',
     ],
+    [
+      'gominolo',
+      'Tienen dos torres en el borde, y mientras les quede un cuartel traerán más de los suyos.',
+    ],
   ),
   dialog(
     'refuerzos',
     'Los refuerzos',
     ['sargento', '¡Refuerzos de Gonzard! Nos manda Durotan: ¿dónde hacemos falta?'],
     ['gominolo', 'En el cráter. Vamos a quitarles la avanzada.'],
+    ['trofollo', 'Y rápido: mientras les quede un cuartel, seguirán bajando.'],
   ),
   dialog('avanzada', 'Cae la avanzada', [
     'trofollo',
@@ -304,7 +322,7 @@ const standing = {
   value: 1,
 };
 
-/** Las oleadas, una por minuto del 1 al 11 (mientras quede un cuartel en el cráter). */
+/** Las oleadas, una cada 95 s hasta pasado el minuto 17 (mientras quede un cuartel en el cráter). */
 const WAVES: readonly (readonly (readonly [string, number])[])[] = [
   [['sixseven', 3]],
   [
@@ -360,6 +378,12 @@ const WAVES: readonly (readonly (readonly [string, number])[])[] = [
     ['orbital', 3],
   ],
 ];
+/** Llegados los refuerzos, el contraataque que sale cada dos minutos mientras quede un cuartel. */
+const LATE_WAVE: readonly (readonly [string, number])[] = [
+  ['ocno', 1],
+  ['sixseven', 3],
+  ['orbital', 1],
+];
 const HEROES_WAVE = 6;
 
 const REINFORCEMENTS = [
@@ -384,7 +408,7 @@ const triggers = [
   ...WAVES.map((troops, k) => ({
     id: `oleada-${k + 1}`,
     name: `Oleada ${k + 1}`,
-    event: at(60 * (k + 1)),
+    event: at(WAVE_EVERY * (k + 1)),
     conditions: [standing],
     actions: [
       ...(k + 1 === HEROES_WAVE ? [{ type: 'cinematic', cinematic: 'heroes' }] : []),
@@ -392,11 +416,37 @@ const triggers = [
       charge(2, 'salida', 'campamento'),
     ],
   })),
+  // Llegados los refuerzos, contraatacan cada dos minutos mientras les quede un cuartel
+  // (va antes que los refuerzos: el primero sale a los dos minutos de llegar).
+  {
+    id: 'contraataque',
+    name: 'Contraataque',
+    once: false,
+    event: at(LATE_EVERY, true),
+    conditions: [standing, { type: 'variable', name: 'tarde', op: '>=', value: 1 }],
+    actions: [...spawn(2, LATE_WAVE, 'salida'), charge(2, 'salida', 'campamento')],
+  },
   {
     id: 'refuerzos',
     name: 'Llegan los refuerzos',
-    event: at(12 * 60),
-    actions: [...spawn(1, REINFORCEMENTS, 'llegada'), { type: 'dialog', dialog: 'refuerzos' }],
+    event: at(SURVIVE * 60),
+    actions: [
+      ...spawn(1, REINFORCEMENTS, 'llegada'),
+      { type: 'setVariable', name: 'tarde', op: 'set', value: 1 },
+      { type: 'dialog', dialog: 'refuerzos' },
+    ],
+  },
+  // Y cada minuto, mientras les quede un cuartel, la avanzada repone su guardia.
+  {
+    id: 'repone',
+    name: 'La avanzada repone su guardia',
+    once: false,
+    event: at(60, true),
+    conditions: [
+      standing,
+      { type: 'count', player: 2, kind: null, region: 'avanzada', op: '<', value: GUARD },
+    ],
+    actions: [...spawn(2, [['sixseven', 2]], 'avanzada')],
   },
   {
     id: 'avanzada',
@@ -450,6 +500,7 @@ writeMap(
     ],
     regions,
     objectives,
+    variables: { tarde: 0 },
     defeat: [
       { type: 'lose', kind: 'gominolo' },
       { type: 'lose', kind: 'trofollo' },

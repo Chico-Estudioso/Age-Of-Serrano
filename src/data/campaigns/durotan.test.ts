@@ -3391,9 +3391,17 @@ describe('campaña de Durotan', () => {
       }
       expect(barracks(world)).toHaveLength(2);
       for (const b of barracks(world)) expect(inRegion(region('avanzada'), b.x, b.y)).toBe(true);
-      expect(map.objectives.map((o) => [o.id, o.type])).toEqual([
-        ['aguantar', 'survive'],
-        ['avanzada', 'destroy'],
+      // Dos torres en el borde del cráter, del lado del campamento.
+      const towers = world.buildings.filter((b) => b.owner === 2 && b.kind === 'torre');
+      expect(towers).toHaveLength(2);
+      const crater = centre('avanzada');
+      for (const t of towers)
+        expect(Math.hypot(t.x + 1 - crater.x, t.y + 1 - crater.y)).toBeLessThan(12);
+      expect(
+        map.objectives.map((o) => [o.id, o.type, o.type === 'survive' ? o.minutes : null]),
+      ).toEqual([
+        ['aguantar', 'survive', 18],
+        ['avanzada', 'destroy', null],
       ]);
       expect(map.defeat).toEqual([
         { type: 'lose', kind: 'gominolo' },
@@ -3417,7 +3425,7 @@ describe('campaña de Durotan', () => {
       for (const id of ['salida', 'avanzada', 'llegada']) expect(zone(id), id).toBe(home);
     });
 
-    it('cada minuto sale una oleada del pie del cráter hacia el campamento, cada vez más grande', () => {
+    it('cada 95 segundos sale una oleada del pie del cráter hacia el campamento, cada vez más grande', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 3);
       expect(played(world)).toEqual(['llegan']);
@@ -3425,10 +3433,11 @@ describe('campaña de Durotan', () => {
       const home = centre('campamento');
       const away = (u: { x: number; y: number }) => Math.hypot(u.x - home.x, u.y - home.y);
       const sizes: number[] = [];
-      for (const minute of [1, 2, 3, 4, 5]) {
+      for (const k of [1, 2, 3, 4, 5]) {
+        const minute = k;
         const since = world.nextId;
-        reach(world, minute * 60);
-        const wave = fresh(world, 2, since);
+        reach(world, k * 95);
+        const wave = fresh(world, 2, since).filter((u) => !inRegion(region('avanzada'), u.x, u.y));
         for (const u of wave) expect(inRegion(region('salida'), u.x, u.y)).toBe(true);
         sizes.push(wave.length);
         // Y va a por el campamento (que está al lado: llega en unos segundos y se pone a pegar).
@@ -3443,15 +3452,20 @@ describe('campaña de Durotan', () => {
       }
       expect(sizes[0]).toBe(3);
       for (let k = 1; k < sizes.length; k++) expect(sizes[k]).toBeGreaterThanOrEqual(sizes[k - 1]!);
+      // La última sale pasado el minuto 17, antes de los refuerzos; luego, nada hasta ellos.
+      const triggers = map.triggers.filter((t) => t.id.startsWith('oleada-'));
+      const times = triggers.map((t) => (t.event.type === 'time' ? t.event.seconds : -1));
+      expect(times).toHaveLength(11);
+      expect(times.at(-1)).toBe(11 * 95);
     });
 
-    it('en el minuto 6 llegan sus héroes, Yeti y Perla, con su cinemática', () => {
+    it('con la sexta oleada, hacia el minuto 9 y medio, llegan sus héroes, Yeti y Perla, con su cinemática', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 1);
-      reach(world, 5 * 60);
+      reach(world, 5 * 95);
       expect(unit(world, 2, 'yeti')).toBeUndefined();
       const since = world.nextId;
-      reach(world, 6 * 60);
+      reach(world, 6 * 95);
       const kinds = fresh(world, 2, since).map((u) => u.kind);
       expect(kinds).toContain('yeti');
       expect(kinds).toContain('perla');
@@ -3468,19 +3482,19 @@ describe('campaña de Durotan', () => {
       run(world, 2);
       expect(said(world)).toContain('avanzada');
       expect(world.mission!.done).toContain('avanzada');
-      for (const minute of [1, 6, 11]) {
+      for (const seconds of [95, 6 * 95, 11 * 95]) {
         const since = world.nextId;
-        reach(world, minute * 60);
-        expect(fresh(world, 2, since), `minuto ${minute}`).toHaveLength(0);
+        reach(world, seconds);
+        expect(fresh(world, 2, since), `segundo ${seconds}`).toHaveLength(0);
       }
       expect(played(world)).toEqual(['llegan']);
     });
 
-    it('a los 12 minutos llegan los refuerzos de Gonzard por el camino del sur', () => {
+    it('a los 18 minutos llegan los refuerzos de Gonzard por el camino del sur', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 1);
       const since = world.nextId;
-      reach(world, 12 * 60);
+      reach(world, 18 * 60);
       const help = fresh(world, 1, since);
       expect(help.map((u) => u.kind).sort()).toEqual([
         ...Array<string>(4).fill('arquero'),
@@ -3491,14 +3505,59 @@ describe('campaña de Durotan', () => {
       expect(said(world)).toContain('refuerzos');
     });
 
-    it('se gana con los 12 minutos aguantados y la avanzada destruida; los héroes sevix anuncian su flota', () => {
+    it('mientras le quede un cuartel, la avanzada repone su guardia cada minuto hasta 10', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      const guard = () =>
+        world.units.filter((u) => u.owner === 2 && inRegion(region('avanzada'), u.x, u.y));
+      run(world, 3);
+      expect(guard()).toHaveLength(8);
+      reach(world, 60);
+      expect(guard()).toHaveLength(10);
+      reach(world, 120);
+      expect(guard()).toHaveLength(10);
+      for (const u of guard().slice(0, 5)) u.damage = 1e9;
+      removeDestroyed(world, rules);
+      reach(world, 180);
+      expect(guard()).toHaveLength(7);
+      // Sin cuarteles, ya no.
+      breakBarracks(world);
+      reach(world, 240);
+      expect(guard()).toHaveLength(7);
+    });
+
+    it('llegados los refuerzos, contraatacan cada dos minutos mientras les quede un cuartel', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      const salida = (since: number) =>
+        fresh(world, 2, since).filter((u) => inRegion(region('salida'), u.x, u.y));
+      // Antes de los refuerzos, a los dos minutos justos no sale nada (la oleada es a los 95 s).
+      let since = world.nextId;
+      reach(world, 16 * 60);
+      expect(salida(since)).toHaveLength(0);
+      since = world.nextId;
+      reach(world, 18 * 60);
+      expect(salida(since)).toHaveLength(0);
+      since = world.nextId;
+      reach(world, 20 * 60);
+      expect(
+        salida(since)
+          .map((u) => u.kind)
+          .sort(),
+      ).toEqual(['ocno', 'orbital', 'sixseven', 'sixseven', 'sixseven']);
+      breakBarracks(world);
+      since = world.nextId;
+      reach(world, 22 * 60);
+      expect(salida(since)).toHaveLength(0);
+    });
+
+    it('se gana con los 18 minutos aguantados y la avanzada destruida; los héroes sevix anuncian su flota', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 3);
       breakBarracks(world);
       run(world, 2);
-      // Sin aguantar los 12 minutos, todavía no.
+      // Sin aguantar los 18 minutos, todavía no.
       expect(missionResult(world, rules)).toBeNull();
-      reach(world, 12 * 60);
+      reach(world, 18 * 60);
       run(world, 1);
       expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria' });
       expect(played(world)).toEqual(['llegan', 'retirada']);

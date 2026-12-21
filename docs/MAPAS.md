@@ -288,13 +288,17 @@ Los tamaños van en casillas (ancho × alto).
 
 **Misión 17 «Los escudos»** (defensa). **Hecha** (`src/data/campaigns/durotan/los-escudos.json`, sale de `tools/campaign-maps/los-escudos.ts`), detrás de la misión 16. El mismo Yacimiento, esa noche.
 - El campamento de Gominolo y Trofollo ya está montado en el asentamiento: centro urbano, cuatro casas, cuartel, almacén, granero y dos granjas; 12 aldeanos, 6 soldados, 4 lanceros, 6 arqueros y 3 jinetes, y 500 de comida, 500 de madera y 400 de oro.
-- Los Sevix (sin IA) tienen su avanzada en el cráter, al lado del campamento: dos cuarteles, tres casas y una guardia de 8 (sixseven, punta-asteroidal y orbitales).
-- Del minuto 1 al 11, cada minuto sale una oleada del pie del cráter hacia el campamento, cada vez más grande (de 3 sixseven a 13 tropas con ocnos), **mientras quede uno de los dos cuarteles**. Llegan en unos segundos.
+- Los Sevix (sin IA) tienen su avanzada en el cráter, al lado del campamento: dos cuarteles, tres casas, dos torres en el borde del lado del campamento y una guardia de 8 (sixseven, punta-asteroidal y orbitales). Mientras le quede un cuartel, cada minuto repone su guardia con dos sixseven hasta tener 10.
+- Cada 95 segundos (de la 1:35 a la 17:25) sale una oleada del pie del cráter hacia el campamento, cada vez más grande (de 3 sixseven a 13 tropas con ocnos), **mientras quede uno de los dos cuarteles**. Llegan en unos segundos.
 - Sus **escudos** son el rasgo de la raza (un 12 % de la vida que se recarga si no les pegan en 10 segundos): el diálogo del principio lo explica, «todos a por el mismo y sin darle respiro».
-- En el minuto 6, el giro (cinemática «Los héroes sevix»): con la oleada llegan sus héroes, **Yeti y Perla**.
-- Objetivos: aguantar 12 minutos y destruir los dos cuarteles de la avanzada. A los 12 minutos llegan los refuerzos de Gonzard por el camino del sur (6 soldados, 4 arqueros y 2 jinetes). Se pierde si cae Gominolo o Trofollo.
+- Con la sexta oleada, hacia el minuto 9 y medio, el giro (cinemática «Los héroes sevix»): llegan sus héroes, **Yeti y Perla**.
+- Objetivos: aguantar 18 minutos y destruir los dos cuarteles de la avanzada. A los 18 minutos llegan los refuerzos de Gonzard por el camino del sur (6 soldados, 4 arqueros y 2 jinetes). Desde entonces, mientras les quede un cuartel, cada dos minutos contraatacan (un ocno, 3 sixseven y un orbital). Se pierde si cae Gominolo o Trofollo.
 - Al ganar, cinemática «La flota»: Yeti y Perla anuncian que viene su flota por tres puertas, y se van. Lleva al M18.
 - La dificultad se ajustó con un bot (el ejército defiende el campamento y en el minuto 12 va al cráter con los refuerzos; los aldeanos recogen, hacen casas y entrenan en el cuartel; Gominolo dispara desde detrás de la línea y Trofollo se retira por debajo de la mitad de vida): con la economía gana hacia el minuto 14 o 15, todos al mismo o cada uno al suyo, con Trofollo tocado en el asalto. Sin entrenar tropas pierde a uno de los hermanos hacia el minuto 9 o 10, y con los héroes a pecho descubierto, hacia el 11.
+- Más larga (fase 13, objetivo 20–30 minutos), medida con un bot nuevo. Los aldeanos hacen economía y entrenan en el cuartel, el campo de tiro y el establo. La tropa defiende el campamento, toda a por el mismo enemigo. Pasado el aguante sale al cráter dejando una guardia, primero a por las torres que tenga cerca y luego a por los cuarteles. Los héroes se quedan en casa.
+  - Antes ganaba hacia el minuto 14.
+  - Ahora gana entre el 21 y el 23, salga con 14, 20 o 30 militares o con más aldeanos.
+  - Lo que se probó y no valía: cuatro oleadas más grandes después de la undécima arrasaban el campamento hacia el minuto 13–15. Con el doble de guardia en el cráter, o con contraataques grandes, el asalto fracasaba y caía uno de los hermanos en casa (hacia el 23–30).
 
 **M18 Los teletransportadores** (misión 18, contrarreloj). 96 × 96. El Yacimiento.
 - Tres teletransportadores sevix separados y defendidos.

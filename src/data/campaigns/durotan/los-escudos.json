@@ -357,6 +357,8 @@
     { "owner": 2, "kind": "casa", "x": 50, "y": 76 },
     { "owner": 2, "kind": "casa", "x": 44, "y": 82 },
     { "owner": 2, "kind": "casa", "x": 47, "y": 79 },
+    { "owner": 2, "kind": "torre", "x": 38, "y": 81 },
+    { "owner": 2, "kind": "torre", "x": 45, "y": 87 },
     { "owner": 1, "kind": "establo", "x": 21, "y": 110 },
     { "owner": 1, "kind": "campo-de-tiro", "x": 25, "y": 111 },
     { "owner": 1, "kind": "herreria", "x": 30, "y": 107 }
@@ -593,9 +595,9 @@
   "objectives": [
     {
       "id": "aguantar",
-      "text": "Aguanta 12 minutos, hasta que lleguen los refuerzos de Gonzard",
+      "text": "Aguanta 18 minutos, hasta que lleguen los refuerzos de Gonzard",
       "type": "survive",
-      "minutes": 12
+      "minutes": 18
     },
     {
       "id": "avanzada",
@@ -615,7 +617,9 @@
       "kind": "trofollo"
     }
   ],
-  "variables": {},
+  "variables": {
+    "tarde": 0
+  },
   "triggers": [
     {
       "id": "entrada",
@@ -650,7 +654,7 @@
       "name": "Oleada 1",
       "event": {
         "type": "time",
-        "seconds": 60,
+        "seconds": 95,
         "repeat": false
       },
       "conditions": [
@@ -686,7 +690,7 @@
       "name": "Oleada 2",
       "event": {
         "type": "time",
-        "seconds": 120,
+        "seconds": 190,
         "repeat": false
       },
       "conditions": [
@@ -729,7 +733,7 @@
       "name": "Oleada 3",
       "event": {
         "type": "time",
-        "seconds": 180,
+        "seconds": 285,
         "repeat": false
       },
       "conditions": [
@@ -779,7 +783,7 @@
       "name": "Oleada 4",
       "event": {
         "type": "time",
-        "seconds": 240,
+        "seconds": 380,
         "repeat": false
       },
       "conditions": [
@@ -822,7 +826,7 @@
       "name": "Oleada 5",
       "event": {
         "type": "time",
-        "seconds": 300,
+        "seconds": 475,
         "repeat": false
       },
       "conditions": [
@@ -872,7 +876,7 @@
       "name": "Oleada 6",
       "event": {
         "type": "time",
-        "seconds": 360,
+        "seconds": 570,
         "repeat": false
       },
       "conditions": [
@@ -933,7 +937,7 @@
       "name": "Oleada 7",
       "event": {
         "type": "time",
-        "seconds": 420,
+        "seconds": 665,
         "repeat": false
       },
       "conditions": [
@@ -983,7 +987,7 @@
       "name": "Oleada 8",
       "event": {
         "type": "time",
-        "seconds": 480,
+        "seconds": 760,
         "repeat": false
       },
       "conditions": [
@@ -1033,7 +1037,7 @@
       "name": "Oleada 9",
       "event": {
         "type": "time",
-        "seconds": 540,
+        "seconds": 855,
         "repeat": false
       },
       "conditions": [
@@ -1090,7 +1094,7 @@
       "name": "Oleada 10",
       "event": {
         "type": "time",
-        "seconds": 600,
+        "seconds": 950,
         "repeat": false
       },
       "conditions": [
@@ -1140,7 +1144,7 @@
       "name": "Oleada 11",
       "event": {
         "type": "time",
-        "seconds": 660,
+        "seconds": 1045,
         "repeat": false
       },
       "conditions": [
@@ -1193,11 +1197,68 @@
       ]
     },
     {
+      "id": "contraataque",
+      "name": "Contraataque",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 120,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "avanzada",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "tarde",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida",
+          "to": "campamento",
+          "attack": true
+        }
+      ]
+    },
+    {
       "id": "refuerzos",
       "name": "Llegan los refuerzos",
       "event": {
         "type": "time",
-        "seconds": 720,
+        "seconds": 1080,
         "repeat": false
       },
       "actions": [
@@ -1223,8 +1284,51 @@
           "region": "llegada"
         },
         {
+          "type": "setVariable",
+          "name": "tarde",
+          "op": "set",
+          "value": 1
+        },
+        {
           "type": "dialog",
           "dialog": "refuerzos"
+        }
+      ]
+    },
+    {
+      "id": "repone",
+      "name": "La avanzada repone su guardia",
+      "once": false,
+      "event": {
+        "type": "time",
+        "seconds": 60,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "avanzada",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "avanzada",
+          "op": "<",
+          "value": 10
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "avanzada"
         }
       ]
     },
@@ -1334,6 +1438,11 @@
           "character": "trofollo",
           "text": "Padre manda refuerzos por el camino del sur. Aguantamos hasta que lleguen, y luego, al cráter.",
           "audio": "los-escudos-objetivos-04"
+        },
+        {
+          "character": "gominolo",
+          "text": "Tienen dos torres en el borde, y mientras les quede un cuartel traerán más de los suyos.",
+          "audio": "los-escudos-objetivos-05"
         }
       ]
     },
@@ -1350,6 +1459,11 @@
           "character": "gominolo",
           "text": "En el cráter. Vamos a quitarles la avanzada.",
           "audio": "los-escudos-refuerzos-02"
+        },
+        {
+          "character": "trofollo",
+          "text": "Y rápido: mientras les quede un cuartel, seguirán bajando.",
+          "audio": "los-escudos-refuerzos-03"
         }
       ]
     },
