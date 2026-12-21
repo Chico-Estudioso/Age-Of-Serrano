@@ -57,8 +57,6 @@ interface Settings {
   siege: number;
   /** Héroes que entrena como mucho: uno por cada edad a la que ha avanzado, hasta este. */
   heroes: number;
-  /** ¿Investiga tecnologías (cuando ya tiene sus aldeanos de la edad)? */
-  techs: boolean;
   /** ¿Entrena lo que gana a las tropas enemigas que ve (la tabla de contadores)? */
   counters: boolean;
   /** Centros urbanos de más que levanta en asentamientos abandonados, y desde qué tick. */
@@ -80,14 +78,13 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     armyCap: 10,
     siege: 0,
     heroes: 0,
-    techs: false,
     counters: false,
     towns: 0,
     expandAt: Infinity,
   },
   normal: {
     period: 30,
-    villagers: 18,
+    villagers: 26,
     attackArmy: 9,
     firstAttack: 7 * MINUTE,
     maxAge: 2,
@@ -96,23 +93,21 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     armyCap: 24,
     siege: 2,
     heroes: 1,
-    techs: true,
     counters: true,
     towns: 1,
     expandAt: 12 * MINUTE,
   },
   dificil: {
     period: 20,
-    villagers: 26,
-    attackArmy: 14,
+    villagers: 36,
+    attackArmy: 20,
     firstAttack: 5 * MINUTE,
     maxAge: 2,
     ageVillagers: 16,
     barracks: 3,
-    armyCap: 40,
+    armyCap: 60,
     siege: 4,
     heroes: 2,
-    techs: true,
     counters: true,
     towns: 1,
     expandAt: 10 * MINUTE,
@@ -469,6 +464,8 @@ function build(plan: Plan): void {
     }
   }
 
+  dropSites(plan, buildable);
+
   // Edificios que entrenan tropa, con la economía en marcha y de uno en uno: el
   // primero (el cuartel) hasta `barracks`; los demás (campo de tiro, establo), uno
   // de cada desde su edad. Por rondas: el cuartel, luego uno de cada, luego más cuarteles.
@@ -488,12 +485,11 @@ function build(plan: Plan): void {
     if (next) placeOrSave(plan, next.kind, 2);
   }
 
-  // Los que solo investigan (la herrería) y, después, el mercado y el taller de asedio:
-  // uno de cada desde su edad, si investiga tecnologías (normal y difícil), cuando ya
-  // tiene los aldeanos con los que investiga y donde entrenar. Si ya ahorra para uno
-  // de los de antes, espera.
+  // Los que solo investigan (la herrería), el mercado, el taller de asedio y los que
+  // disparan (una torre y una fortaleza: con más, nadie derriba al otro): uno de cada,
+  // de uno en uno y desde su edad, cuando ya tiene los aldeanos con los que investiga
+  // y donde entrenar. Si ya ahorra para uno de los de antes, espera.
   if (
-    settings.techs &&
     plan.reserve === saved &&
     plan.villagers.length >= settings.ageVillagers &&
     trainers.some((k) => plan.buildings.some((b) => b.kind === k))
@@ -506,9 +502,120 @@ function build(plan: Plan): void {
       buildable.find((k) => kinds[k]?.market && missing(k)) ??
       buildable.find(
         (k) => settings.siege > 0 && siegeTrainer(rules, k, player.race) && missing(k),
-      );
+      ) ??
+      buildable.find((k) => aiBuildingRole(rules, k, player.race) === 'defensa' && missing(k));
     if (next) placeOrSave(plan, next, 2);
   }
+}
+
+/** Lejos de esto (casillas) de donde dejarlo, le compensa un almacén al lado. */
+const DROP_FAR = 8;
+/** Almacenes (de cada tipo) como mucho. */
+const MAX_DROP_SITES = 4;
+/** Aldeanos recogiendo lejos en el mismo sitio para que le compense. */
+const DROP_WORKERS = 2;
+/** Lo que tiene que quedar por recoger allí para que le compense. */
+const DROP_WORTH = 400;
+
+/**
+ * Almacenes y graneros (los que solo sirven para dejar lo recogido, y para sus
+ * tecnologías): uno al lado de donde haya al menos dos aldeanos recogiendo lejos de
+ * donde dejarlo y, con sus aldeanos de la edad, uno de cada aunque no le haga falta,
+ * si ya puede investigar algo en él. Solo si puede pagarlo sin tocar lo que guarda:
+ * no ahorra para ellos (las granjas, las casas y la edad van antes).
+ */
+function dropSites(plan: Plan, buildable: readonly string[]): void {
+  const { world, rules, player } = plan;
+  const kinds = rules.buildings ?? {};
+  for (const kind of buildable) {
+    if (aiBuildingRole(rules, kind, player.race) !== 'almacen') continue;
+    const mine = plan.buildings.filter((b) => b.kind === kind);
+    if (mine.some((b) => !b.built) || mine.length >= MAX_DROP_SITES) continue;
+    if (!affordable(plan, kinds[kind]?.cost)) continue;
+    const accepts = new Set(kinds[kind]?.dropSite ?? []);
+    const drops = plan.buildings.filter((b) =>
+      (kinds[b.kind]?.dropSite ?? []).some((r) => accepts.has(r)),
+    );
+    const far = (p: Point) =>
+      drops.every((b) => distanceToFootprint(p, buildingFootprint(rules, b)) >= DROP_FAR);
+    const spots: Point[] = [];
+    for (const u of plan.villagers) {
+      const t = u.task;
+      if (t?.type === 'gather' && accepts.has(t.resource) && far(t)) spots.push({ x: t.x, y: t.y });
+    }
+    // Donde más aldeanos recogen lejos, si allí queda bastante (unas bayas casi
+    // acabadas no lo valen).
+    const left = (p: Point) =>
+      world.nodes.reduce((sum, n) => {
+        const type = rules.nodes?.[n.kind];
+        if (!type || !accepts.has(type.resource)) return sum;
+        return distanceToFootprint(p, nodeFootprint(rules, n)) <= 5 ? sum + n.amount : sum;
+      }, 0);
+    let best: Point | null = null;
+    let most = DROP_WORKERS - 1;
+    for (const s of spots) {
+      const near = spots.filter((o) => distance(o.x, o.y, s.x, s.y) <= 4).length;
+      if (near > most && left(s) >= DROP_WORTH) {
+        most = near;
+        best = s;
+      }
+    }
+    if (!best && mine.length === 0 && researchHere(plan, kind)) best = plan.home;
+    if (best) {
+      placeAndBuild(plan, kind, 1, best === plan.home ? undefined : best);
+      return;
+    }
+  }
+}
+
+/** ¿Tiene ya los aldeanos de la edad y alguna tecnología que investigar en ese edificio? */
+function researchHere(plan: Plan, kind: string): boolean {
+  const { world, rules, player, settings } = plan;
+  if (plan.villagers.length < settings.ageVillagers) return false;
+  return Object.values(rules.techs ?? {}).some(
+    (t) =>
+      t.building === kind &&
+      !player.techs.includes(t.id) &&
+      reachedAge(world, rules, player.id, t.age) &&
+      (!t.race || t.race === player.race),
+  );
+}
+
+/** Para qué usa la IA un edificio que puede levantar su aldeano (null: no lo usa). */
+export type AiBuildingRole =
+  | 'centro'
+  | 'casa'
+  | 'granja'
+  | 'almacen'
+  | 'tropa'
+  | 'asedio'
+  | 'investigar'
+  | 'mercado'
+  | 'defensa';
+
+/**
+ * El papel que tiene para la IA cada edificio, sacado de los datos (sin nombres): lo
+ * que tenga un papel lo levanta y lo usa sin tocar nada más. Los que no (las murallas,
+ * el muelle) se quedan fuera, y un test lo dice para cada edificio nuevo.
+ */
+export function aiBuildingRole(rules: Rules, kind: string, race: string): AiBuildingRole | null {
+  const type = rules.buildings?.[kind];
+  if (!type) return null;
+  if (type.settlement) return 'centro';
+  if (type.farm) return 'granja';
+  if (armyTrainer(rules, kind, race)) return 'tropa';
+  if (siegeTrainer(rules, kind, race)) return 'asedio';
+  if (type.attack) return 'defensa';
+  if (type.market) return 'mercado';
+  if (type.trains?.length) return null;
+  if ((type.population ?? 0) > 0) return 'casa';
+  if (type.dropSite?.length) return 'almacen';
+  if (researchOnly(rules, kind)) return 'investigar';
+  return null;
+}
+
+function costTotal(type: BuildingRules | undefined): number {
+  return Object.values(type?.cost ?? {}).reduce((sum, v) => sum + v, 0);
 }
 
 /**
@@ -601,9 +708,9 @@ function save(plan: Plan, cost: Readonly<Record<string, number>>): void {
 }
 
 function cheapest(kinds: string[], rules: Rules): string | undefined {
-  const total = (b: BuildingRules | undefined) =>
-    Object.values(b?.cost ?? {}).reduce((sum, v) => sum + v, 0);
-  return [...kinds].sort((a, b) => total(rules.buildings?.[a]) - total(rules.buildings?.[b]))[0];
+  return [...kinds].sort(
+    (a, b) => costTotal(rules.buildings?.[a]) - costTotal(rules.buildings?.[b]),
+  )[0];
 }
 
 /** ¿Queda algún nodo de comida (bayas, carne) cerca de su centro? */
@@ -616,12 +723,15 @@ function foodNearby(plan: Plan): boolean {
   });
 }
 
-/** Busca sitio cerca de su centro y manda a construirlo a `count` aldeanos. */
-function placeAndBuild(plan: Plan, kind: string, count: number): void {
+/**
+ * Busca sitio cerca de su centro (o de `around`) y manda a construirlo a `count`
+ * aldeanos. Los que disparan, por delante: hacia el centro del mapa y no pegados.
+ */
+function placeAndBuild(plan: Plan, kind: string, count: number, around?: Point): void {
   const { world, rules, player } = plan;
   const owner = world.players.find((p) => p.id === player.id);
   if (!owner || !canAfford(owner, rules.buildings?.[kind]?.cost ?? {})) return;
-  const spot = findSpot(plan, kind);
+  const spot = findSpot(plan, kind, around, false);
   if (!spot) return;
   const builders = pickWorkers(plan, { x: spot.x + 1, y: spot.y + 1 }, count);
   if (builders.length === 0) return;
@@ -629,12 +739,21 @@ function placeAndBuild(plan: Plan, kind: string, count: number): void {
   for (const id of builders) plan.busy.add(id);
 }
 
+/** Desde qué anillo alrededor del centro se construye; los que disparan, más lejos. */
+const NEAREST_RING = 3;
+const FRONT_RING = 5;
+/** Alrededor de otro sitio (un almacén junto al bosque), desde este anillo. */
+const AROUND_RING = 2;
+
 /**
  * Casilla (esquina superior) donde se puede construir, en anillos alrededor de su
- * centro, dejando una casilla libre alrededor para que no tape caminos.
+ * centro (o de `around`), dejando una casilla libre alrededor para que no tape
+ * caminos. Con `front`, primero lo que queda por delante, hacia el centro del mapa.
  */
-function findSpot(plan: Plan, kind: string): Point | null {
-  const { world, rules, player, home } = plan;
+function findSpot(plan: Plan, kind: string, around?: Point, front = false): Point | null {
+  const { world, rules, player } = plan;
+  const home = around ?? plan.home;
+  const nearest = around ? AROUND_RING : front ? FRONT_RING : NEAREST_RING;
   const [w, h] = rules.buildings?.[kind]?.size ?? [1, 1];
   const owners = occupancy(world, rules);
   const { width, height } = world.map;
@@ -651,12 +770,14 @@ function findSpot(plan: Plan, kind: string): Point | null {
       const dx = x + w / 2 - home.x;
       const dy = y + h / 2 - home.y;
       const ring = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
-      if (ring < 3 || ring > SPOT_RANGE) continue;
+      if (ring < nearest || ring > SPOT_RANGE) continue;
       spots.push({ x, y, ring, ahead: dx * ax + dy * ay, side: dx * ay - dy * ax });
     }
   }
-  // Lo más cerca primero; a igual distancia, detrás del centro urbano antes que delante.
-  spots.sort((a, b) => a.ring - b.ring || a.ahead - b.ahead || a.side - b.side);
+  // Lo más cerca primero; a igual distancia, detrás del centro urbano antes que delante
+  // (o, con `front`, delante antes que detrás).
+  const order = front ? -1 : 1;
+  spots.sort((a, b) => a.ring - b.ring || order * (a.ahead - b.ahead) || a.side - b.side);
   for (const { x, y } of spots) {
     if (!ringFree(owners, width, height, x, y, w, h)) continue;
     if (buildProblem(world, rules, player.id, kind, x, y)) continue;
@@ -745,7 +866,7 @@ export function techBuildingsOnly(tech: TechRules): readonly string[] | null {
  */
 function research(plan: Plan): void {
   const { world, rules, player, settings } = plan;
-  if (!settings.techs || plan.villagers.length < settings.ageVillagers) return;
+  if (plan.villagers.length < settings.ageVillagers) return;
   const ages = new Set((rules.ages ?? []).map((a) => a.id));
   const owned = new Set(plan.buildings.map((b) => b.kind));
   const techs = Object.values(rules.techs ?? {}).filter((t) => {
@@ -775,16 +896,16 @@ const CHEAPEST_SALE = 40;
 const DEAREST_BUY = 200;
 
 /**
- * El mercado (en normal y difícil), un lote por turno y no a cualquier precio. Si le
+ * El mercado, un lote por turno y no a cualquier precio. Si le
  * falta algo para lo que ahorra (la edad, un edificio), lo cambia por lo que le sobra;
  * si no ahorra, solo cuando casi no le queda algo y tiene mucho de otra cosa (en las
  * partidas largas, cuando se acaba el oro). Sin oro, vende lo que más le sobra; sin
  * otra cosa, la compra con el oro.
  */
 function trade(plan: Plan): void {
-  const { world, rules, player, settings } = plan;
+  const { world, rules, player } = plan;
   const market = rules.economy?.market;
-  if (!settings.techs || !market) return;
+  if (!market) return;
   const building = plan.buildings.find((b) => b.built && rules.buildings?.[b.kind]?.market);
   if (!building) return;
   const stock = (resource: string) => player.resources[resource] ?? 0;

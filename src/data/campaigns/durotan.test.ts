@@ -9,6 +9,7 @@ import { removeDestroyed } from '../../sim/combat';
 import { navGrid, zoneAt } from '../../sim/nav';
 import { SIM_TICKS_PER_SECOND } from '../../sim/constants';
 import { missionResult } from '../../sim/outcome';
+import { reachedAge } from '../../sim/techs';
 import { inRegion } from '../../sim/triggers';
 import { createWorld, spawnUnit, step, type World } from '../../sim/world';
 
@@ -294,8 +295,12 @@ describe('campaña de Durotan', () => {
       expect(walls.length).toBeGreaterThan(60);
       const centro = map.buildings.find((b) => b.owner === 1 && b.kind === 'centro-urbano')!;
       expect(inRegion(region('ciudadela'), centro.x, centro.y)).toBe(true);
-      // Solo se ve aguantar: la huida la enseña el giro.
-      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['aguantar']);
+      // Se ven aguantar y la torre (secundaria): la huida y la ciudadela las enseña el giro.
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual([
+        'aguantar',
+        'torre',
+      ]);
+      expect(map.objectives.filter((o) => o.optional).map((o) => o.id)).toEqual(['torre']);
       expect(bridgeTiles(map.terrain)).toBeGreaterThan(20);
     });
 
@@ -330,7 +335,22 @@ describe('campaña de Durotan', () => {
       // A los 45 s, tres acólitos y un sangriento; la gente del puente ya ha salido.
       expect(count(world, 2, null)).toBe(enemies + 4);
       expect(count(world, 1, 'aldeano', 'aldea-cerca')).toBe(0);
-      expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'evacua-cerca']);
+      expect(world.script!.said.map((s) => s.dialog)).toEqual([
+        'objetivos',
+        'torre',
+        'evacua-cerca',
+      ]);
+    });
+
+    it('a Durotan le da para la torre de la boca del puente: dos canteros, la edad y lo que cuesta', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      expect(count(world, 1, 'aldeano', 'cabeza-de-puente')).toBe(2);
+      const torre = rules.buildings!['torre']!;
+      expect(reachedAge(world, rules, 1, torre.age)).toBe(true);
+      const player = world.players.find((p) => p.id === 1)!;
+      for (const [resource, amount] of Object.entries(torre.cost ?? {})) {
+        expect(player.resources[resource], resource).toBeGreaterThanOrEqual(amount);
+      }
     });
 
     it('cada dos minutos llegan refuerzos de la ciudadela a la boca del puente', () => {
@@ -348,12 +368,55 @@ describe('campaña de Durotan', () => {
       );
     });
 
-    it('a los 7:50 salen las puertas malditas, cae el puente y sale la huida sin ganar antes de tiempo', () => {
-      // Sin las oleadas del norte, para mirar solo el giro.
-      const waves = ['oleada', 'endurecer', 'oleada-dura', 'carga', 'ayuda'];
-      const quiet = { ...map, triggers: map.triggers.filter((t) => !waves.includes(t.id)) };
-      const world = createWorld(mapToWorldOptions(quiet, 1), rules);
-      run(world, 470.5);
+    /** Sin las oleadas del puente, para mirar solo el giro y la ciudadela. */
+    const bridgeWaves = [
+      'oleada',
+      'endurecer',
+      'oleada-dura',
+      'carga',
+      'ayuda',
+      'ariete',
+      'guardia',
+      'ultima-carga',
+    ];
+    const withoutTriggers = (ids: string[]) => ({
+      ...map,
+      triggers: map.triggers.filter((t) => !ids.includes(t.id)),
+    });
+    const intoCitadel = (world: World) => {
+      const hero = world.units.find((u) => u.kind === 'durotan')!;
+      hero.x = hero.px = 48.5;
+      hero.y = hero.py = 52.5;
+    };
+
+    it('a las 8:00 cruza un ariete con escolta y, a los 10 s, llega la guardia de la ciudadela', () => {
+      const world = createWorld(
+        mapToWorldOptions(
+          withoutTriggers(bridgeWaves.filter((id) => id !== 'ariete' && id !== 'guardia')),
+          1,
+        ),
+        rules,
+      );
+      run(world, 479);
+      const before = {
+        soldado: count(world, 1, 'soldado'),
+        lancero: count(world, 1, 'lancero'),
+        arquero: count(world, 1, 'arquero'),
+      };
+      run(world, 1.5);
+      expect(count(world, 2, 'ariete', 'refuerzos')).toBe(1);
+      expect(count(world, 2, 'acolito-despertado', 'refuerzos')).toBe(2);
+      expect(world.script!.said.map((s) => s.dialog)).toContain('ariete');
+      run(world, 10);
+      expect(count(world, 1, 'soldado')).toBe(before.soldado + 3);
+      expect(count(world, 1, 'lancero')).toBe(before.lancero + 2);
+      expect(count(world, 1, 'arquero')).toBe(before.arquero + 2);
+      expect(world.script!.said.map((s) => s.dialog)).toContain('guardia');
+    });
+
+    it('a las 11:50 salen las puertas malditas, cae el puente y salen la huida y la ciudadela sin ganar antes de tiempo', () => {
+      const world = createWorld(mapToWorldOptions(withoutTriggers(bridgeWaves), 1), rules);
+      run(world, 710.5);
       const gates = world.buildings.filter((b) => b.kind === 'puertas-malditas');
       expect(gates).toHaveLength(1);
       expect(gates[0]!.owner).toBe(2);
@@ -362,28 +425,107 @@ describe('campaña de Durotan', () => {
       // El puente sigue en pie mientras dura la cinemática...
       expect(bridgeTiles(world.map.terrain)).toBeGreaterThan(0);
       expect(objective(world, 'huida').hidden).toBe(true);
+      expect(objective(world, 'ciudadela').hidden).toBe(true);
 
-      // ...y cae justo después; sale la huida antes de cumplirse los 8 minutos.
+      // ...y cae justo después; salen la huida y la ciudadela antes de cumplirse los 12 minutos.
       run(world, 1);
       expect(bridgeTiles(world.map.terrain)).toBe(0);
       expect(objective(world, 'huida').hidden).toBe(false);
+      expect(objective(world, 'ciudadela').hidden).toBe(false);
       expect(world.script!.said.map((s) => s.dialog)).toContain('huida');
       expect(missionResult(world, rules)).toBeNull();
 
-      // A los 8 minutos se ha aguantado, pero sin la huida no se gana; suben por el barranco.
+      // A los 12 minutos se ha aguantado, pero sin la huida no se gana; suben por el barranco.
       const enemies = count(world, 2, null);
       run(world, 10);
       expect(world.mission!.done).toContain('aguantar');
       expect(missionResult(world, rules)).toBeNull();
       expect(count(world, 2, null)).toBeGreaterThan(enemies);
+      expect(count(world, 2, null, 'barranco-oeste')).toBeGreaterThan(0);
+      expect(count(world, 2, null, 'barranco-este')).toBeGreaterThan(0);
 
-      // Con Durotan en la ciudadela, victoria y el señor feudal reparte las misiones.
-      const hero = world.units.find((u) => u.kind === 'durotan')!;
-      hero.x = hero.px = 48.5;
-      hero.y = hero.py = 52.5;
+      // Con Durotan en la ciudadela se cumple la huida, pero aún queda aguantar el asalto.
+      world.units = world.units.filter((u) => u.owner !== 2);
+      intoCitadel(world);
       run(world, 1);
+      expect(world.mission!.done).toContain('huida');
+      expect(missionResult(world, rules)).toBeNull();
+      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'giro']);
+    });
+
+    it('en la ciudadela, el asalto llega por los dos lados, con un ariete contra la puerta, y a los 3 minutos se retiran y se gana', () => {
+      const world = createWorld(mapToWorldOptions(withoutTriggers(bridgeWaves), 1), rules);
+      run(world, 712);
+      world.units = world.units.filter((u) => u.owner !== 2);
+      intoCitadel(world);
+      // El reloj cuenta cada 10 s con Durotan dentro: a las 12:00 empieza el asalto.
+      run(world, 8.5);
+      expect(world.script!.variables['asedio']).toBe(1);
+      const said = () => world.script!.said.map((s) => s.dialog);
+      expect(said()).toContain('asedio');
+      // Ya no suben a cortar el camino (los de ese mismo segundo se quitan)...
+      world.units = world.units.filter((u) => u.owner !== 2);
+      run(world, 24);
+      expect(count(world, 2, null)).toBe(0);
+      // ...sino a asaltar la ciudadela, cada 30 s, por el oeste y por el este.
+      run(world, 6);
+      expect(count(world, 2, 'acolito-despertado', 'barranco-oeste')).toBe(3);
+      expect(count(world, 2, 'blodpum', 'barranco-oeste')).toBe(1);
+      expect(count(world, 2, 'acolito-despertado', 'barranco-este')).toBe(3);
+      expect(count(world, 2, 'sangriento', 'barranco-este')).toBe(1);
+      expect(count(world, 2, 'ariete')).toBe(0);
+
+      // Para mirar solo el reloj, los asaltantes se van quitando.
+      const hold = (seconds: number) => {
+        for (let k = 0; k < seconds; k++) {
+          run(world, 1);
+          if (count(world, 2, 'ariete') > 0) rams++;
+          world.units = world.units.filter((u) => u.owner !== 2);
+        }
+      };
+      let rams = 0;
+      hold(20);
+      // A los 6 pasos (1 minuto), el ariete con su escolta.
+      expect(world.script!.variables['asedio']).toBe(6);
+      expect(rams).toBeGreaterThan(0);
+      expect(said()).toContain('ariete-puerta');
+      expect(said()).not.toContain('un-minuto');
+      hold(60);
+      expect(said()).toContain('un-minuto');
+      expect(missionResult(world, rules)).toBeNull();
+      hold(60);
+      expect(world.script!.variables['asedio']).toBe(18);
+      expect(said()).toContain('retirada');
+      // Los objetivos se miran una vez por segundo.
+      hold(1);
       expect(missionResult(world, rules)?.outcome).toBe('victoria');
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'giro', 'final']);
+      // Y ya no llegan más.
+      run(world, 40);
+      expect(count(world, 2, null)).toBe(0);
+    });
+
+    it('el reloj del asalto solo cuenta con Durotan dentro de la ciudadela', () => {
+      const world = createWorld(
+        mapToWorldOptions(withoutTriggers([...bridgeWaves, 'cerco']), 1),
+        rules,
+      );
+      run(world, 760);
+      expect(world.script!.variables['asedio']).toBe(0);
+      expect(world.script!.said.map((s) => s.dialog)).not.toContain('asedio');
+      intoCitadel(world);
+      run(world, 10);
+      expect(world.script!.variables['asedio']).toBe(1);
+    });
+
+    it('si cae el centro urbano de la ciudadela, se pierde', () => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      run(world, 1);
+      world.buildings = world.buildings.filter((b) => b.kind !== 'centro-urbano' || b.owner !== 1);
+      expect(missionResult(world, rules)).toMatchObject({
+        outcome: 'derrota',
+        kind: 'centro-urbano',
+      });
     });
 
     it('si cae Durotan, se pierde', () => {
@@ -460,17 +602,17 @@ describe('campaña de Durotan', () => {
       expect(world.script!.said.map((s) => s.dialog)).toEqual(['objetivos', 'asalto']);
     });
 
-    it('con 600 de oro y 400 de madera a la vez sale el lanzallamas, arde el bosque y sale el puesto', () => {
+    it('con 800 de oro y 500 de madera a la vez sale el lanzallamas, arde el bosque y sale el puesto', () => {
       const world = createWorld(mapToWorldOptions(quiet, 1), rules);
       run(world, 3);
       // Solo el oro no basta.
-      gonzard(world).resources.oro = 650;
-      gonzard(world).resources.madera = 399;
+      gonzard(world).resources.oro = 850;
+      gonzard(world).resources.madera = 499;
       run(world, 2);
       expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(false);
 
       // Con los dos: se gastan, sale el lanzallamas en el claro y su cinemática.
-      gonzard(world).resources.madera = 420;
+      gonzard(world).resources.madera = 520;
       run(world, 1);
       expect(gonzard(world).resources).toMatchObject({ oro: 50, madera: 20 });
       const machine = world.buildings.filter((b) => b.kind === 'gran-lanzallamas');
@@ -483,6 +625,8 @@ describe('campaña de Durotan', () => {
       run(world, 0.2);
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'montaje', 'arde']);
       expect(trees(world)).toBe(0);
+      // Las arboledas de detrás de la base no arden: son la madera que queda.
+      expect(world.nodes.filter((n) => n.kind === 'arbol-seco').length).toBeGreaterThan(40);
       const r = region('bosque');
       for (let y = r.y; y < r.y + r.height; y++) {
         expect(world.map.terrain[y]!.slice(r.x, r.x + r.width)).not.toContain('t');
@@ -496,15 +640,33 @@ describe('campaña de Durotan', () => {
       expect(world.mission!.done).toContain('lanzallamas');
       expect(missionResult(world, rules)).toBeNull();
 
-      // Mientras le quede un cuartel, el puesto manda refuerzos cada minuto.
-      const before = world.nextId;
+      // Mientras le quede un cuartel, el puesto repone a sus defensores: con
+      // seis o más dentro no hace falta...
+      const fresh = (since: number) =>
+        world.units.filter((u) => u.owner === 2 && u.id >= since).map((u) => u.kind);
+      expect(count(world, 2, null, 'puesto')).toBeGreaterThanOrEqual(6);
+      let before = world.nextId;
       run(world, 53.5); // hasta pasado el minuto 1
-      const fresh = world.units.filter((u) => u.owner === 2 && u.id >= before);
-      expect(fresh.map((u) => u.kind).sort()).toEqual([
+      expect(fresh(before)).toEqual([]);
+      // ...y con menos, entran dos acólitos al patio cada minuto.
+      world.units = world.units.filter(
+        (u) => u.owner !== 2 || !inRegion(region('puesto'), u.x, u.y),
+      );
+      before = world.nextId;
+      run(world, 60);
+      expect(fresh(before)).toEqual(['acolito-despertado', 'acolito-despertado']);
+      expect(count(world, 2, null, 'patio')).toBe(2);
+      // Cada 3 minutos, además, sale una partida contra la base.
+      before = world.nextId;
+      run(world, 60);
+      expect(fresh(before).sort()).toEqual([
         'acolito-despertado',
         'acolito-despertado',
-        'blodpum',
+        'acolito-despertado',
+        'acolito-despertado',
+        'sangriento',
       ]);
+      expect(count(world, 2, null, 'salida')).toBe(3);
 
       // Sin cuarteles: victoria y el camino de las minas.
       world.buildings = world.buildings.filter((b) => !(b.owner === 2 && b.kind === 'cuartel'));
@@ -521,8 +683,8 @@ describe('campaña de Durotan', () => {
     it('si el lanzallamas llega pronto, ya no hay asaltos', () => {
       const world = createWorld(mapToWorldOptions(map, 1), rules);
       run(world, 3);
-      gonzard(world).resources.oro = 600;
-      gonzard(world).resources.madera = 400;
+      gonzard(world).resources.oro = 800;
+      gonzard(world).resources.madera = 500;
       run(world, 2);
       expect(world.buildings.some((b) => b.kind === 'gran-lanzallamas')).toBe(true);
       // Ni el de los 3 minutos ni los blodpums de después.
@@ -987,6 +1149,18 @@ describe('campaña de Durotan', () => {
       const vinagre = map.units.filter((u) => u.kind === 'vinagre');
       expect(vinagre).toHaveLength(1);
       expect(inRegion(region('mina-oeste'), vinagre[0]!.x, vinagre[0]!.y)).toBe(true);
+      // Una sola fortaleza, de la guarnición, junto al centro urbano de la mina del este:
+      // sin arietes no se llega a él.
+      const forts = map.buildings.filter((b) => b.kind === 'fortaleza');
+      expect(forts.map((b) => b.owner)).toEqual([3]);
+      expect(inRegion(region('mina-este'), forts[0]!.x, forts[0]!.y)).toBe(true);
+      const eastTown = map.buildings.find(
+        (b) =>
+          b.owner === 2 && b.kind === 'centro-urbano' && inRegion(region('mina-este'), b.x, b.y),
+      )!;
+      expect(Math.hypot(forts[0]!.x - eastTown.x, forts[0]!.y - eastTown.y)).toBeLessThan(
+        CATALOG.buildings.fortaleza!.attack!.range,
+      );
       // Las murallas y las puertas son de la guarnición (sin IA: no se mueve de su sitio).
       expect(
         new Set(
@@ -1031,12 +1205,14 @@ describe('campaña de Durotan', () => {
       );
       expect(count(world, 3, null, 'puerta-pequena')).toBeLessThanOrEqual(2);
       expect(count(world, 3, null, 'puerta-oeste')).toBeGreaterThanOrEqual(6);
-      // A la del este se llega andando por el arroyo, sin romper nada.
-      expect(zone(east.x + 1.5, east.y + 4.5)).toBe(camp);
+      // A la del este se llega andando por el arroyo, sin romper nada (hasta el lado de
+      // poniente de su centro urbano: al sur tiene la fortaleza).
+      const besideEast = zone(east.x - 0.5, east.y + 1.5);
+      expect(besideEast).toBe(camp);
       expect(count(world, 3, null, 'arroyo')).toBeLessThanOrEqual(1);
       expect(count(world, 3, null, 'puerta-este')).toBeGreaterThanOrEqual(6);
       // Entre las dos minas hay un muro: desde la del este no se pasa a la del oeste.
-      expect(zone(west.x + 1.5, west.y + 4.5)).not.toBe(zone(east.x + 1.5, east.y + 4.5));
+      expect(zone(west.x + 1.5, west.y + 4.5)).not.toBe(besideEast);
     });
 
     it('VINAGRE juega: junta aldeanos y tropa en sus minas', () => {
@@ -1379,7 +1555,10 @@ describe('campaña de Durotan', () => {
       run(world, 180);
       // Levantan edificios y recogen comida.
       expect(owned(world, 3).buildings).toBeGreaterThan(start.buildings);
-      expect(world.players.find((p) => p.id === 3)!.resources.comida).toBeGreaterThan(200);
+      const gathering = world.units.filter(
+        (u) => u.owner === 3 && u.task?.type === 'gather' && u.task.resource === 'comida',
+      );
+      expect(gathering.length).toBeGreaterThan(0);
       // Y nadie se pelea.
       expect(world.units.filter((u) => u.owner === 1 && u.damage > 0)).toHaveLength(0);
       expect(world.units.filter((u) => u.owner === 3 && u.damage > 0)).toHaveLength(0);
