@@ -29,7 +29,7 @@ En las misiones de la campaña con la base ya hecha se añaden el establo o el c
 
 **De cada raza** (12 en total). Los nombres y el aspecto los decide el autor (lista del apartado 6).
 - **Sanador** (templo, Nueva Era): cura solo a los suyos heridos que tiene cerca. No ataca. Hecho: los cuatro iguales (35 de vida, 40 de comida y 60 de oro), curan 3 de vida cada segundo y medio al más herido de los suyos o de sus aliados a 3 casillas, también mientras andan; ni a sí mismos, ni al asedio, ni a los barcos, ni a los edificios. Parados, van solos al herido más cercano que ven.
-- **Criatura** (templo, Etapa Serrana): una tropa grande y fuerte, cara, con algo propio de su raza.
+- **Criatura** (templo, Etapa Serrana): una tropa grande y fuerte, cara, con algo propio de su raza. Hecho: 150 de comida y 150 de oro, 3 de población, clase propia («Criatura», sin bonus en contra) y no mejoran con la herrería. El **Quejo** (340 de vida, lento) aturde 2 s cada tres golpes, que pegan un 50 % más; el **Cerberin** (280, rápido) muerde en área (la mitad a 1,2 casillas); el **Sevillista** (300) se cura la mitad del daño que hace; y el **Antropomorfo** (260) dispara rayos a 4 casillas.
 - **Tropa de élite** (fortaleza, Futuro Arcano): la mejor tropa de la raza.
 
 ## 3. Tecnologías
@@ -93,6 +93,8 @@ Para cada una hace falta el **nombre** y **cómo es** (para el modelo). Si se qu
 | Querberos (cultistas del infierno) | Matasanos | Sevillista | Poseido |
 | Sevix (los del Yacimiento) | Nebuloso | Antropomorfo | Phosmiko |
 
-Mientras no estén, se hace todo lo demás. La fortaleza sale antes (dispara y tiene sus tecnologías) y su tropa de élite llega después. El templo ya está, con los cuatro sanadores; las criaturas y las tropas de élite van después.
+Mientras no estén, se hace todo lo demás. La fortaleza sale antes (dispara y tiene sus tecnologías) y su tropa de élite llega después. El templo ya está, con los cuatro sanadores y las cuatro criaturas; las tropas de élite van después.
 
 Cómo son los sanadores (modelos en `tools/art/temple_models.py`): el **Sanitas**, un sanitario con túnica de lino, banda del equipo, bolsa de vendas y bastón; el **Üngüentista**, un hombre lobo con mandil y un tarro de ungüento verde; el **Matasanos**, un cultista con máscara de pico y un incensario de humo rojo; y el **Nebuloso**, un extraterrestre con un orbe de nebulosa entre las manos. Al curar levantan las manos y se enciende su brillo.
+
+Cómo son las criaturas (modelos en `tools/art/creature_models.py`; el autor no dio su aspecto, así que es una propuesta): el **Quejo**, un gigante con armadura de placas, sobreveste del equipo y un martillo de guerra; el **Cerberin**, un lobo enorme de tres cabezas con collares de pinchos y la manta del equipo al lomo; el **Sevillista**, un demonio rojo con la camiseta blanca de franjas rojas, alas del color del equipo, cuernos y cola; y el **Antropomorfo**, un ser de cristal azul con forma de persona, esquirlas en los hombros y un ojo encendido, que dispara rayos con la mano.

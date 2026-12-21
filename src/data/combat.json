@@ -12,6 +12,7 @@
     { "id": "aldeano", "name": "Aldeano" },
     { "id": "barco", "name": "Barco" },
     { "id": "asedio", "name": "Asedio" },
+    { "id": "criatura", "name": "Criatura" },
     { "id": "edificio", "name": "Edificio" }
   ],
   "veterancy": { "kills": [3, 7, 12], "hp": 0.1, "attack": 0.1 }

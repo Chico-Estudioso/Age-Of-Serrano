@@ -484,6 +484,66 @@ describe('IA: héroes y habilidades', () => {
     expect(healersTrained('normal', 5, 0, 'sevix')).toEqual(['nebuloso']);
   });
 
+  /** Lo que entrena la IA en su templo con `creatures` criaturas ya hechas. */
+  function creaturesTrained(
+    difficulty: Difficulty,
+    creatures: number,
+    race = 'sergones',
+    ages = ['nueva-era', 'etapa-serrana'],
+  ): string[] {
+    const creature = rules.buildings!.templo!.trains!.find(
+      (u) => raceTrains(rules, race, u) && rules.units[u]?.attack,
+    )!;
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(30, 30),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+          {
+            id: 2,
+            name: 'IA',
+            team: 'rojo',
+            race,
+            ai: difficulty,
+            techs: ages,
+            resources: { comida: 5000, madera: 5000, oro: 5000 },
+          },
+        ],
+        units: [
+          ...Array.from({ length: 8 }, (_, k) => ai('aldeano', 4.5 + k, 12.5)),
+          ...Array.from({ length: creatures }, (_, k) => ai(creature, 4.5 + 2 * k, 17.5)),
+        ],
+        buildings: [
+          { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+          { owner: 2, kind: 'templo', x: 12, y: 4 },
+        ],
+        fog: false,
+      },
+      rules,
+    );
+    const period = difficulty === 'dificil' ? 20 : 30;
+    world.tick = (period - (world.players[1]!.aiPhase! % period)) % period;
+    return aiCommands(world, rules).flatMap((c) =>
+      c.type === 'train' && rules.units[c.unit]?.classes?.includes('criatura') ? [c.unit] : [],
+    );
+  }
+
+  it('entrena la criatura de su raza en el templo desde la Etapa Serrana, hasta dos en normal y cuatro en difícil', () => {
+    expect(creaturesTrained('normal', 0)).toEqual(['quejo']);
+    expect(creaturesTrained('normal', 1)).toEqual(['quejo']);
+    expect(creaturesTrained('normal', 2)).toEqual([]);
+    expect(creaturesTrained('dificil', 2)).toEqual(['quejo']);
+    expect(creaturesTrained('dificil', 4)).toEqual([]);
+    expect(creaturesTrained('facil', 0)).toEqual([]);
+    expect(creaturesTrained('normal', 0, 'sergones', ['nueva-era'])).toEqual([]);
+    expect(creaturesTrained('normal', 0, 'lohloboh')).toEqual(['cerberin']);
+    expect(creaturesTrained('normal', 0, 'querberos')).toEqual(['sevillista']);
+    expect(creaturesTrained('normal', 0, 'sevix')).toEqual(['antropomorfo']);
+    // El templo sigue siendo el de los sanadores, no un cuartel más.
+    expect(aiBuildingRole(rules, 'templo', 'sergones')).toBe('sanadores');
+  });
+
   it('los sanadores van detrás del ejército que ha salido de casa y, si vuelve, vuelven', () => {
     const world = fight('sergones', [
       { owner: 2, kind: 'aldeano', x: 4.5, y: 4.5 },
@@ -749,7 +809,10 @@ describe('IA: usa todo lo que hay', () => {
     }
   });
 
-  it('entrena todo lo que sale de sus edificios: tropa de tierra, sanadores, aldeanos y héroes', () => {
+  const landArmy = (type: { attack?: unknown; gatherer?: unknown; domain: string }) =>
+    Boolean(type.attack && !type.gatherer && type.domain === 'land');
+
+  it('entrena todo lo que sale de sus edificios: tropa de tierra, sanadores, criaturas, aldeanos y héroes', () => {
     const unused: string[] = [];
     for (const race of CATALOG.races) {
       for (const kind of villager.builds ?? []) {
@@ -762,8 +825,8 @@ describe('IA: usa todo lo que hay', () => {
             role === 'centro'
               ? type === villager || Boolean(type.hero)
               : role === 'sanadores'
-                ? Boolean(type.heal)
-                : Boolean(type.attack && !type.gatherer && type.domain === 'land');
+                ? Boolean(type.heal) || landArmy(type)
+                : landArmy(type);
           if (!used) unused.push(`${race.name}: ${unit} (${kind})`);
         }
       }

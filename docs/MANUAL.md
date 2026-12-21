@@ -155,9 +155,18 @@ Todas las razas tienen los mismos cinco papeles, y cada uno gana a otro. Al eleg
 
 En resumen: **los lanceros paran a la caballería, la caballería arrolla a los de a distancia, los de a distancia acribillan a la infantería y la infantería deshace a los lanceros**. Un ejército de un solo tipo pierde contra el que le gana; mezclar es lo que funciona. La IA normal y la difícil entrenan lo que gana a las tropas tuyas que ven.
 
-La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo de tiro**, la caballería en el **establo**, los sanadores en el **templo**, el asedio en el **taller de asedio** y los barcos en el **muelle**. El campo de tiro, el establo, el templo y el barco de guerra piden la Nueva Era; el taller de asedio, la Etapa Serrana.
+La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo de tiro**, la caballería en el **establo**, los sanadores y las criaturas en el **templo**, el asedio en el **taller de asedio** y los barcos en el **muelle**. El campo de tiro, el establo, el templo y el barco de guerra piden la Nueva Era; el taller de asedio y las criaturas, la Etapa Serrana.
 
 **Los sanadores** (uno por raza: el Sanitas de los Sergones, el Üngüentista de los Lohloboh, el Matasanos de los Querberos y el Nebuloso de los Sevix; 40 de comida y 60 de oro) no pelean: curan solos, sin botón, **3 de vida cada segundo y medio** al más herido de los tuyos (o de tus aliados) que tengan a 3 casillas, también mientras andan. No se curan a sí mismos, ni al asedio, ni a los barcos, ni a los edificios. Si están parados y ven a un herido, van hasta él. Tienen poca vida (35): llévalos detrás del ejército. La IA normal y la difícil levantan el templo después del mercado y llevan un sanador por cada cinco militares (hasta dos en normal y cuatro en difícil); la fácil no.
+
+**Las criaturas del templo** (una por raza, desde la Etapa Serrana) son grandes, aguantan mucho y cuestan 150 de comida y 150 de oro y 3 de población. No mejoran con la herrería ni con las tecnologías de élite, y ninguna tropa tiene bonus contra ellas. Cada una tiene lo suyo:
+
+- **Quejo** (Sergones): un gigante con armadura y un martillo de guerra; cada tres golpes pega un 50 % más y aturde 2 segundos.
+- **Cerberin** (Lohloboh): un lobo de tres cabezas, rápido; cada mordisco hace la mitad del daño a los enemigos que haya a 1,2 casillas.
+- **Sevillista** (Querberos): un demonio rojo y blanco con alas; se cura la mitad del daño que hace.
+- **Antropomorfo** (Sevix): un ser de cristal que dispara rayos a 4 casillas.
+
+La IA normal lleva hasta dos y la difícil hasta cuatro.
 
 **El asedio** (las mismas armas para todas las razas) es lento y caro, pero tira edificios como nada:
 

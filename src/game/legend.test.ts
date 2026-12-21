@@ -52,15 +52,31 @@ describe('fichas de unidades, edificios y recursos', () => {
     expect(fact(pistol, 'Edad')).toBe('Nueva Era');
   });
 
-  it('el sanador no pelea, cura; el templo entrena el de cada raza', () => {
+  it('el sanador no pelea, cura; el templo entrena el sanador y la criatura de cada raza', () => {
     const healer = legendOf(CATALOG, 'sanitas');
     expect(healer?.summary).toMatch(/^No pelea: cura a los tuyos; débil contra/);
     expect(fact(healer, 'Cura')).toMatch(
       /^3 de vida cada 1,5 s al más herido de los tuyos a 3 casillas/,
     );
     expect(fact(healer, 'Se entrena en')).toBe('Templo');
-    expect(fact(legendOf(CATALOG, 'templo', 'querberos'), 'Entrena')).toBe('Matasanos');
-    expect(fact(legendOf(CATALOG, 'templo', 'lohloboh'), 'Entrena')).toBe('Üngüentista');
+    expect(fact(legendOf(CATALOG, 'templo', 'querberos'), 'Entrena')).toBe(
+      'Matasanos y Sevillista',
+    );
+    expect(fact(legendOf(CATALOG, 'templo', 'lohloboh'), 'Entrena')).toBe('Üngüentista y Cerberin');
+  });
+
+  it('las criaturas del templo: grandes, desde la Etapa Serrana y con lo suyo de cada raza', () => {
+    const quejo = legendOf(CATALOG, 'quejo');
+    expect(quejo?.role).toBe('Criatura de los Sergones');
+    expect(fact(quejo, 'Se entrena en')).toBe('Templo');
+    expect(fact(quejo, 'Edad')).toBe('Etapa Serrana');
+    expect(fact(quejo, 'Población')).toBe('3');
+    expect(fact(quejo, 'Especial')).toBe('cada 3 golpes, pega ×1,5 y aturde 2 s');
+    expect(fact(legendOf(CATALOG, 'cerberin'), 'En área')).toBe('50 % a 1,2 casillas');
+    expect(fact(legendOf(CATALOG, 'sevillista'), 'Roba vida')).toBe(
+      'se cura el 50 % del daño que hace',
+    );
+    expect(legendOf(CATALOG, 'antropomorfo')?.summary).toMatch(/^Ataca a distancia/);
   });
 
   it('el ariete solo ataca edificios; la catapulta, de lejos, en área y no a lo que tiene encima', () => {

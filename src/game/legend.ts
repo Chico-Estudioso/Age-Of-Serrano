@@ -154,6 +154,21 @@ function unitLegend(catalog: Catalog, unit: UnitType): Legend {
         value: `${Math.round(fraction * 100)} % a ${decimal.format(radius)} casillas`,
       });
     }
+    const strike = attack.strike;
+    if (strike) {
+      const what = [
+        strike.multiply ? `pega ×${decimal.format(strike.multiply)}` : '',
+        strike.push ? `empuja ${decimal.format(strike.push)} casillas` : '',
+        strike.stun ? `aturde ${decimal.format(strike.stun)} s` : '',
+      ].filter(Boolean);
+      facts.push({ label: 'Especial', value: `cada ${strike.every} golpes, ${andList(what)}` });
+    }
+    if (attack.lifesteal) {
+      facts.push({
+        label: 'Roba vida',
+        value: `se cura el ${Math.round(attack.lifesteal * 100)} % del daño que hace`,
+      });
+    }
     const bonus = Object.entries(attack.bonus ?? {}).sort((a, b) => b[1] - a[1]);
     const strongBonus = bonus.filter(([, times]) => times >= STRONG_BONUS);
     if (strongBonus.length > 0) {

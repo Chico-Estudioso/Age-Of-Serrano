@@ -59,6 +59,8 @@ interface Settings {
   heroes: number;
   /** Sanadores que tiene como mucho (uno por cada `HEALER_EVERY` militares); sin ellos, ni templo. */
   healers: number;
+  /** Criaturas del templo que tiene como mucho (de esos militares; son caras). */
+  creatures: number;
   /** ¿Entrena lo que gana a las tropas enemigas que ve (la tabla de contadores)? */
   counters: boolean;
   /** Centros urbanos de más que levanta en asentamientos abandonados, y desde qué tick. */
@@ -81,6 +83,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     siege: 0,
     heroes: 0,
     healers: 0,
+    creatures: 0,
     counters: false,
     towns: 0,
     expandAt: Infinity,
@@ -97,6 +100,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     siege: 2,
     heroes: 1,
     healers: 2,
+    creatures: 2,
     counters: true,
     towns: 1,
     expandAt: 12 * MINUTE,
@@ -113,6 +117,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     siege: 4,
     heroes: 2,
     healers: 4,
+    creatures: 4,
     counters: true,
     towns: 1,
     expandAt: 10 * MINUTE,
@@ -252,6 +257,19 @@ function isHealer(rules: Rules, kind: string): boolean {
   return Boolean(rules.units[kind]?.heal);
 }
 
+/**
+ * Las criaturas del templo: militares que salen de donde salen los sanadores. Son
+ * caras y ocupan mucho, así que van con tope, como el asedio.
+ */
+function isCreature(rules: Rules, kind: string): boolean {
+  return (
+    isMilitary(rules, kind) &&
+    Object.values(rules.buildings ?? {}).some(
+      (b) => b.trains?.includes(kind) && b.trains.some((u) => isHealer(rules, u)),
+    )
+  );
+}
+
 /** ¿Entrena sanadores de esa raza (el templo)? */
 function healerTrainer(rules: Rules, building: string, race: string): boolean {
   return (rules.buildings?.[building]?.trains ?? []).some(
@@ -275,11 +293,12 @@ function researchOnly(rules: Rules, building: string): boolean {
 
 /**
  * ¿Entrena tropa de tierra de esa raza (el cuartel, el campo de tiro, el establo)?
- * El muelle entrena barcos de guerra y el centro urbano, héroes: no valen.
+ * El muelle entrena barcos de guerra; el centro urbano, héroes, y el templo, criaturas:
+ * no valen.
  */
 function armyTrainer(rules: Rules, building: string, race: string): boolean {
   return (rules.buildings?.[building]?.trains ?? []).some(
-    (u) => landTroop(rules, u, race) && !isSiege(rules, u),
+    (u) => landTroop(rules, u, race) && !isSiege(rules, u) && !isCreature(rules, u),
   );
 }
 
@@ -998,8 +1017,9 @@ function visibleEnemyArmy(plan: Plan): Unit[] {
 }
 
 /**
- * Militares en los cuarteles, campos de tiro y establos: en cada uno, el tipo del
- * que menos tiene, si llega a la edad y puede pagarlo. Con `counters`, cuenta como
+ * Militares en los cuarteles, campos de tiro, establos, talleres y templos: en cada
+ * uno, el tipo del que menos tiene, si llega a la edad y puede pagarlo (el asedio y
+ * las criaturas, hasta su tope). Con `counters`, cuenta como
  * si tuviera menos de lo que gana al ejército enemigo que ve (y más de lo que pierde
  * contra él). Pide primero el edificio cuyo tipo más le hace falta: si no llega a
  * todos (el tope de militares), lo que gana al enemigo va antes.
@@ -1010,9 +1030,11 @@ function trainArmy(plan: Plan): void {
   const enemies = settings.counters ? visibleEnemyArmy(plan) : [];
   let army = plan.units.filter((u) => isMilitary(rules, u.kind)).length;
   let siege = plan.units.filter((u) => isSiege(rules, u.kind)).length;
+  let creatures = plan.units.filter((u) => isCreature(rules, u.kind)).length;
   for (const b of plan.buildings) {
     army += b.queue.filter((k) => isMilitary(rules, k)).length;
     siege += b.queue.filter((k) => isSiege(rules, k)).length;
+    creatures += b.queue.filter((k) => isCreature(rules, k)).length;
   }
   const choices: { building: Building; kind: string; want: number }[] = [];
   for (const b of plan.buildings) {
@@ -1022,6 +1044,7 @@ function trainArmy(plan: Plan): void {
         isMilitary(rules, k) &&
         rules.units[k]?.domain === 'land' &&
         (!isSiege(rules, k) || siege < settings.siege) &&
+        (!isCreature(rules, k) || creatures < settings.creatures) &&
         reachedAge(world, rules, player.id, rules.units[k]?.age) &&
         affordable(plan, rules.units[k]?.cost),
     );
@@ -1035,9 +1058,11 @@ function trainArmy(plan: Plan): void {
   for (const { building, kind } of choices.sort((a, b) => a.want - b.want)) {
     if (army >= settings.armyCap || trainProblem(world, rules, player.id, building, kind)) continue;
     if (isSiege(rules, kind) && siege >= settings.siege) continue;
+    if (isCreature(rules, kind) && creatures >= settings.creatures) continue;
     plan.out.push({ type: 'train', player: player.id, building: building.id, unit: kind });
     army++;
     if (isSiege(rules, kind)) siege++;
+    if (isCreature(rules, kind)) creatures++;
   }
 }
 

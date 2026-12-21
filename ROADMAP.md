@@ -248,7 +248,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Tecnologías de cada raza (dos por raza)
 - [x] La IA usa todo lo nuevo y el equilibrio IA contra IA: por decisión del autor, todo en cualquier dificultad (almacenes, granero, herrería, mercado, taller, una torre, tecnologías y, en el Futuro Arcano, la fortaleza); la dificultad cambia cuánto y cuándo. Un test avisa de lo que se le quede fuera. El Oficio de los Sergones baja a un 25 %; resultados en `docs/BALANCE.md`
 - [x] Templo y sanadores de cada raza (Sanitas, Üngüentista, Matasanos y Nebuloso): el templo (Nueva Era) con su modelo; los sanadores curan a los suyos cercanos, con su modelo y su gesto de curar; la IA normal y la difícil levantan el templo y llevan un sanador por cada cinco militares (hasta dos y cuatro), detrás del ejército
-- [ ] Criaturas del templo de cada raza (Quejo, Cerberin, Sevillista y Antropomorfo), desde la Etapa Serrana
+- [x] Criaturas del templo de cada raza (Quejo, Cerberin, Sevillista y Antropomorfo), desde la Etapa Serrana: grandes y caras (150 de comida y 150 de oro, 3 de población), cada una con lo suyo (aturdir, morder en área, robar vida y disparar rayos) y su modelo; la IA normal y la difícil llevan hasta dos y cuatro
 - [ ] Tropas de élite de cada raza en la fortaleza (Buen Bull, Carcelero de Bestias, Poseido y Phosmiko), desde el Futuro Arcano
 - [x] Misiones más largas: M03 El Puente del Cachorrillo (15–20 min): 12 minutos en el puente (con un ariete, la guardia de la ciudadela y otra carga), una torre de vigilancia secundaria en la boca del puente y, tras la huida, 3 minutos de asalto a la ciudadela; se pierde también si cae su centro urbano
 - [x] Misiones más largas: M06 El gran lanzallamas (20–30 min): el lanzallamas cuesta 800 de oro y 500 de madera; tras el fuego, el puesto repone a sus defensores (hasta seis) y cada 3 minutos manda una partida contra la base mientras le quede un cuartel; dos arboledas que no arden dan la madera de después
@@ -296,6 +296,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] «La colonia» (M19) más larga: que dure unos 40–60 minutos jugándola de verdad y que las torres de las puertas se vean y se entiendan antes de llegar
 - [ ] «El observatorio» (M20) más larga: que dure unos 20–30 minutos jugándola de verdad, que se entienda que la señal solo arde sin Sevix junto al observatorio (no hay barra: el objetivo y un aviso por minuto) y que los refuerzos del pie lleguen arriba a tiempo
 - [ ] Templo y sanadores: que se vea bien el gesto de curar de los cuatro sanadores, que se entienda que curan solos (sin botón) y que la ficha del templo y la de cada sanador se lean bien en la pantalla del iPad
+- [ ] Criaturas del templo: que se distingan bien en el iPad (sobre todo las tres cabezas del Cerberin y el rayo del Antropomorfo) y que su tamaño no tape a las tropas de alrededor
 - [ ] Audio tras el primer toque
 - [ ] Sonido y música: que se oigan bien por el altavoz del iPad con los volúmenes de siempre (general y efectos al 80 %, música al 60 %), que los deslizadores del menú funcionen con el dedo y que al volver a la app (o tras una llamada) el sonido siga
 - [ ] Gestos (arrastrar, pellizcar, caja de selección)
