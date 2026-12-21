@@ -167,6 +167,34 @@
     }
   },
   {
+    "id": "sanitas",
+    "name": "Sanitas",
+    "race": "sergones",
+    "domain": "land",
+    "speed": 1.0,
+    "sight": 6,
+    "radius": 0.3,
+    "sprite": "sanitas",
+    "commands": ["parar"],
+    "cost": {
+      "comida": 40,
+      "oro": 60
+    },
+    "trainTime": 30,
+    "age": "nueva-era",
+    "hp": 35,
+    "armor": {
+      "corte": 0.05,
+      "perforacion": 0.2
+    },
+    "classes": ["infanteria"],
+    "heal": {
+      "amount": 3,
+      "reload": 1.5,
+      "range": 3
+    }
+  },
+  {
     "id": "aldeano",
     "name": "Aldeano",
     "domain": "land",
@@ -187,6 +215,7 @@
       "establo",
       "herreria",
       "taller-de-asedio",
+      "templo",
       "fortaleza",
       "torre",
       "muralla",
@@ -482,6 +511,34 @@
     }
   },
   {
+    "id": "unguentista",
+    "name": "Üngüentista",
+    "race": "lohloboh",
+    "domain": "land",
+    "speed": 1.0,
+    "sight": 6,
+    "radius": 0.3,
+    "sprite": "unguentista",
+    "commands": ["parar"],
+    "cost": {
+      "comida": 40,
+      "oro": 60
+    },
+    "trainTime": 30,
+    "age": "nueva-era",
+    "hp": 35,
+    "armor": {
+      "corte": 0.05,
+      "perforacion": 0.2
+    },
+    "classes": ["infanteria"],
+    "heal": {
+      "amount": 3,
+      "reload": 1.5,
+      "range": 3
+    }
+  },
+  {
     "id": "barco-lohloboh",
     "name": "Barco Lohloboh",
     "race": "lohloboh",
@@ -648,6 +705,34 @@
         "arqueria": 2,
         "asedio": 2
       }
+    }
+  },
+  {
+    "id": "matasanos",
+    "name": "Matasanos",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.0,
+    "sight": 6,
+    "radius": 0.3,
+    "sprite": "matasanos",
+    "commands": ["parar"],
+    "cost": {
+      "comida": 40,
+      "oro": 60
+    },
+    "trainTime": 30,
+    "age": "nueva-era",
+    "hp": 35,
+    "armor": {
+      "corte": 0.05,
+      "perforacion": 0.2
+    },
+    "classes": ["infanteria"],
+    "heal": {
+      "amount": 3,
+      "reload": 1.5,
+      "range": 3
     }
   },
   {
@@ -835,6 +920,34 @@
         "arqueria": 2,
         "asedio": 2
       }
+    }
+  },
+  {
+    "id": "nebuloso",
+    "name": "Nebuloso",
+    "race": "sevix",
+    "domain": "land",
+    "speed": 1.0,
+    "sight": 6,
+    "radius": 0.3,
+    "sprite": "nebuloso",
+    "commands": ["parar"],
+    "cost": {
+      "comida": 40,
+      "oro": 60
+    },
+    "trainTime": 30,
+    "age": "nueva-era",
+    "hp": 35,
+    "armor": {
+      "corte": 0.05,
+      "perforacion": 0.2
+    },
+    "classes": ["infanteria"],
+    "heal": {
+      "amount": 3,
+      "reload": 1.5,
+      "range": 3
     }
   },
   {

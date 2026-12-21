@@ -94,6 +94,11 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Mercado | `mercado` | quieto (un edificio low poly) |
 | Taller de asedio | `taller-de-asedio` | quieto (un edificio low poly) |
 | Fortaleza | `fortaleza` | quieto (un edificio low poly de 4 x 4) |
+| Templo | `templo` | quieto (un edificio low poly de 3 x 3) |
+| Sanitas | `sanitas` | andar, reposo y atacar (curar: levanta las manos y se enciende la luz verde) |
+| Üngüentista | `unguentista` | andar, reposo y atacar (curar: el vaho verde del tarro) |
+| Matasanos | `matasanos` | andar, reposo y atacar (curar: el humo rojo del incensario) |
+| Nebuloso | `nebuloso` | andar, reposo y atacar (curar: el orbe crece entre las manos) |
 | Ariete | `ariete` | andar (giran las ruedas), reposo y atacar (el tronco va atrás y golpea) |
 | Catapulta | `catapulta` | andar (giran las ruedas), reposo y atacar (el brazo se carga y lanza) |
 | Carro del tótem | `carro-del-totem` | andar (giran las ruedas) y reposo |

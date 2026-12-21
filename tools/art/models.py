@@ -1797,13 +1797,14 @@ MODELS = {
     "settlement": settlement,
 }
 
-# Las tropas de las otras razas, el Pistolero, los héroes, Milo, las murallas y las mascotas, en sus
-# archivos (al final: usan lo de arriba).
+# Las tropas de las otras razas, el Pistolero, los héroes, Milo, las murallas, las mascotas, el
+# asedio, la fortaleza y el templo con sus sanadores, en sus archivos (al final: usan lo de arriba).
 import fortress_models  # noqa: E402
 import hero_models  # noqa: E402
 import pet_models  # noqa: E402
 import race_models  # noqa: E402
 import siege_models  # noqa: E402
+import temple_models  # noqa: E402
 import wall_models  # noqa: E402
 
 MODELS.update(race_models.MODELS)
@@ -1812,3 +1813,4 @@ MODELS.update(wall_models.MODELS)
 MODELS.update(pet_models.MODELS)
 MODELS.update(siege_models.MODELS)
 MODELS.update(fortress_models.MODELS)
+MODELS.update(temple_models.MODELS)

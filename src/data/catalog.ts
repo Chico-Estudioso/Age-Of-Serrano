@@ -188,6 +188,18 @@ export const UnitTypeSchema = z.object({
   attack: AttackSchema.optional(),
   /** Vida que recupera por segundo, sola. */
   regen: z.number().positive().max(100).optional(),
+  /**
+   * Si cura (los sanadores del templo): la vida que le devuelve al más herido de los
+   * suyos que tenga a `range` casillas, cada `reload` segundos.
+   */
+  heal: z
+    .object({
+      amount: z.number().positive().max(100),
+      reload: z.number().positive().max(30),
+      range: z.number().positive().max(10),
+    })
+    .strict()
+    .optional(),
   /** Habilidades que se usan con un botón (de la Q a la R), como mucho 4. */
   abilities: z.array(AbilitySchema).max(4).default([]),
   /** Héroe: único (uno a la vez por jugador); se entrena en su página de la botonera. */
@@ -1339,6 +1351,7 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.classes.length > 0 ? { classes: u.classes } : {}),
           ...(u.attack ? { attack: u.attack } : {}),
           ...(u.regen ? { regen: u.regen } : {}),
+          ...(u.heal ? { heal: u.heal } : {}),
           ...(u.hero ? { hero: true } : {}),
           ...(u.spawnCount > 1 ? { spawnCount: u.spawnCount } : {}),
           ...(u.companion ? { companion: u.companion } : {}),

@@ -1151,6 +1151,13 @@ function combatStats(
   }
   if (type.regen)
     stats.push({ label: 'Se cura', value: `${decimal.format(type.regen)} por segundo` });
+  if (type.heal) {
+    const { amount, reload, range } = type.heal;
+    stats.push({
+      label: 'Cura',
+      value: `${decimal.format(amount)} de vida cada ${decimal.format(reload)} s, a ${decimal.format(range)} casillas`,
+    });
+  }
   const bonus = armorBonus(world, rules, unit);
   const armor = catalog.combat.damageTypes
     .map((t): [string, number] => [t.id, Math.min(MAX_ARMOR, (type.armor?.[t.id] ?? 0) + bonus)])

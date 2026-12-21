@@ -763,7 +763,7 @@ function isEnemy(ctx: Context, owner: number, other: number): boolean {
  * jugador, si los dos entrenan en el mismo tick) miraría siempre un tick antes
  * y empezaría siempre a pegar primero.
  */
-function scanTurn(world: World, thing: { readonly id: number }): boolean {
+export function scanTurn(world: World, thing: { readonly id: number }): boolean {
   return (world.tick + (Math.imul(thing.id, 0x9e3779b1) >>> 16)) % SCAN_EVERY === 0;
 }
 

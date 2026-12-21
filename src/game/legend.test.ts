@@ -52,6 +52,17 @@ describe('fichas de unidades, edificios y recursos', () => {
     expect(fact(pistol, 'Edad')).toBe('Nueva Era');
   });
 
+  it('el sanador no pelea, cura; el templo entrena el de cada raza', () => {
+    const healer = legendOf(CATALOG, 'sanitas');
+    expect(healer?.summary).toMatch(/^No pelea: cura a los tuyos; débil contra/);
+    expect(fact(healer, 'Cura')).toMatch(
+      /^3 de vida cada 1,5 s al más herido de los tuyos a 3 casillas/,
+    );
+    expect(fact(healer, 'Se entrena en')).toBe('Templo');
+    expect(fact(legendOf(CATALOG, 'templo', 'querberos'), 'Entrena')).toBe('Matasanos');
+    expect(fact(legendOf(CATALOG, 'templo', 'lohloboh'), 'Entrena')).toBe('Üngüentista');
+  });
+
   it('el ariete solo ataca edificios; la catapulta, de lejos, en área y no a lo que tiene encima', () => {
     const ram = legendOf(CATALOG, 'ariete');
     expect(ram?.role).toBe('Asedio');

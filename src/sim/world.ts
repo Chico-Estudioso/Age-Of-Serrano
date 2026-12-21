@@ -2,6 +2,7 @@ import { useAbility } from './abilities';
 import { aiCommands, type Difficulty } from './ai';
 import { separateUnits } from './avoidance';
 import { orderAttack, orderAttackMove, updateCombat } from './combat';
+import { updateHealing } from './healing';
 import { createFog, type FogState, updateFog } from './fog';
 import { type MissionState, updateMission } from './mission';
 import {
@@ -471,6 +472,7 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   separateUnits(world, rules);
   detectStalls(world, rules);
   updateCombat(world, rules);
+  updateHealing(world, rules);
   updateStatus(world, rules);
   updateTraits(world, rules);
   updateCompanions(world, rules);

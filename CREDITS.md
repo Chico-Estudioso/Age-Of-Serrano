@@ -17,6 +17,7 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Modelos low poly (aldeano, soldado, lancero, arquero, jinete, ciervo, cabra, árbol, árbol seco, cristales del Yacimiento, mina, bayas, carne, barco pesquero, galera, muelle, cuartel, puertas malditas, gran lanzallamas, tótem del culto, teletransportador, observatorio, torre de vigilancia, campo de tiro, establo, herrería, mercado, peces y asentamiento abandonado) | `tools/art/models.py`, editables en `art/<id>/modelo/` | Sprites de unidades, animales y recursos |
 | Taller de asedio, ariete y catapulta | `tools/art/siege_models.py`, editables en `art/<id>/modelo/` | Sprites del asedio |
 | Fortaleza | `tools/art/fortress_models.py`, editable en `art/fortaleza/modelo/` | Sprite de la fortaleza |
+| Templo y los sanadores (Sanitas, Üngüentista, Matasanos y Nebuloso) | `tools/art/temple_models.py`, editables en `art/<id>/modelo/` | Sprites del templo y de los sanadores |
 | Tropas de los Lohloboh, los Querberos (con el carro del tótem) y los Sevix, y el Pistolero | `tools/art/race_models.py`, editables en `art/<id>/modelo/` | Sprites de sus tropas y barcos |
 | Los 16 héroes y Milo | `tools/art/hero_models.py`, editables en `art/<id>/modelo/` | Sprites de los héroes |
 | Muralla y puerta | `tools/art/wall_models.py`, editables en `art/<id>/modelo/` | Sprites de las murallas |

@@ -57,6 +57,8 @@ interface Settings {
   siege: number;
   /** Héroes que entrena como mucho: uno por cada edad a la que ha avanzado, hasta este. */
   heroes: number;
+  /** Sanadores que tiene como mucho (uno por cada `HEALER_EVERY` militares); sin ellos, ni templo. */
+  healers: number;
   /** ¿Entrena lo que gana a las tropas enemigas que ve (la tabla de contadores)? */
   counters: boolean;
   /** Centros urbanos de más que levanta en asentamientos abandonados, y desde qué tick. */
@@ -78,6 +80,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     armyCap: 10,
     siege: 0,
     heroes: 0,
+    healers: 0,
     counters: false,
     towns: 0,
     expandAt: Infinity,
@@ -93,6 +96,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     armyCap: 24,
     siege: 2,
     heroes: 1,
+    healers: 2,
     counters: true,
     towns: 1,
     expandAt: 12 * MINUTE,
@@ -108,6 +112,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     armyCap: 60,
     siege: 4,
     heroes: 2,
+    healers: 4,
     counters: true,
     towns: 1,
     expandAt: 10 * MINUTE,
@@ -136,6 +141,10 @@ const FIGHT_RADIUS = 6;
 const HURT = 0.25;
 /** Vida que tienen que necesitar los de alrededor para que un aldeano se sacrifique. */
 const SACRIFICE_WORTH = 150;
+/** Un sanador por cada tantos militares. */
+const HEALER_EVERY = 5;
+/** Un sanador más lejos que esto (casillas) del militar al que sigue se le acerca. */
+const ESCORT_GAP = 3;
 
 /** Las órdenes de los jugadores de la IA en este tick (cada uno piensa cada cierto tiempo). */
 export function aiCommands(world: World, rules: Rules): Command[] {
@@ -222,6 +231,8 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
   research(plan);
   trade(plan);
   trainArmy(plan);
+  trainHealers(plan);
+  escort(plan);
   gather(plan);
   return plan.out;
 }
@@ -234,6 +245,18 @@ function trains(world: World, rules: Rules, building: Building): readonly string
 function isMilitary(rules: Rules, kind: string): boolean {
   const t = rules.units[kind];
   return Boolean(t?.attack && !t.gatherer);
+}
+
+/** Los que curan (los sanadores del templo): no pelean, van con el ejército. */
+function isHealer(rules: Rules, kind: string): boolean {
+  return Boolean(rules.units[kind]?.heal);
+}
+
+/** ¿Entrena sanadores de esa raza (el templo)? */
+function healerTrainer(rules: Rules, building: string, race: string): boolean {
+  return (rules.buildings?.[building]?.trains ?? []).some(
+    (u) => isHealer(rules, u) && raceTrains(rules, race, u),
+  );
 }
 
 /** ¿Solo sirve para investigar (la herrería): no entrena, no recoge, no aloja? */
@@ -485,8 +508,8 @@ function build(plan: Plan): void {
     if (next) placeOrSave(plan, next.kind, 2);
   }
 
-  // Los que solo investigan (la herrería), el mercado, el taller de asedio y los que
-  // disparan (una torre y una fortaleza: con más, nadie derriba al otro): uno de cada,
+  // Los que solo investigan (la herrería), el mercado, el taller de asedio, el templo y
+  // los que disparan (una torre y una fortaleza: con más, nadie derriba al otro): uno de cada,
   // de uno en uno y desde su edad, cuando ya tiene los aldeanos con los que investiga
   // y donde entrenar. Si ya ahorra para uno de los de antes, espera.
   if (
@@ -502,6 +525,9 @@ function build(plan: Plan): void {
       buildable.find((k) => kinds[k]?.market && missing(k)) ??
       buildable.find(
         (k) => settings.siege > 0 && siegeTrainer(rules, k, player.race) && missing(k),
+      ) ??
+      buildable.find(
+        (k) => settings.healers > 0 && healerTrainer(rules, k, player.race) && missing(k),
       ) ??
       buildable.find((k) => aiBuildingRole(rules, k, player.race) === 'defensa' && missing(k));
     if (next) placeOrSave(plan, next, 2);
@@ -589,6 +615,7 @@ export type AiBuildingRole =
   | 'almacen'
   | 'tropa'
   | 'asedio'
+  | 'sanadores'
   | 'investigar'
   | 'mercado'
   | 'defensa';
@@ -605,6 +632,7 @@ export function aiBuildingRole(rules: Rules, kind: string, race: string): AiBuil
   if (type.farm) return 'granja';
   if (armyTrainer(rules, kind, race)) return 'tropa';
   if (siegeTrainer(rules, kind, race)) return 'asedio';
+  if (healerTrainer(rules, kind, race)) return 'sanadores';
   if (type.attack) return 'defensa';
   if (type.market) return 'mercado';
   if (type.trains?.length) return null;
@@ -1010,6 +1038,66 @@ function trainArmy(plan: Plan): void {
     plan.out.push({ type: 'train', player: player.id, building: building.id, unit: kind });
     army++;
     if (isSiege(rules, kind)) siege++;
+  }
+}
+
+/**
+ * Sanadores en el templo, uno por cada `HEALER_EVERY` militares y hasta `healers`,
+ * de uno en uno, si llega a su edad y puede pagarlo.
+ */
+function trainHealers(plan: Plan): void {
+  const { world, rules, player, settings } = plan;
+  if (settings.healers <= 0) return;
+  let army = plan.units.filter((u) => isMilitary(rules, u.kind)).length;
+  let healers = plan.units.filter((u) => isHealer(rules, u.kind)).length;
+  for (const b of plan.buildings) {
+    army += b.queue.filter((k) => isMilitary(rules, k)).length;
+    healers += b.queue.filter((k) => isHealer(rules, k)).length;
+  }
+  const wanted = Math.min(settings.healers, Math.floor(army / HEALER_EVERY));
+  for (const b of plan.buildings) {
+    if (healers >= wanted) return;
+    if (!b.built || b.queue.length > 0) continue;
+    const kind = trains(world, rules, b).find(
+      (k) =>
+        isHealer(rules, k) &&
+        reachedAge(world, rules, player.id, rules.units[k]?.age) &&
+        affordable(plan, rules.units[k]?.cost) &&
+        trainProblem(world, rules, player.id, b, k) === null,
+    );
+    if (!kind) continue;
+    plan.out.push({ type: 'train', player: player.id, building: b.id, unit: kind });
+    healers++;
+  }
+}
+
+/**
+ * Los sanadores van con el ejército: detrás del militar suyo más cercano de los que
+ * han salido de casa (curar ya lo hace la simulación). Si todos están en casa, vuelven.
+ */
+function escort(plan: Plan): void {
+  const { rules, player, home } = plan;
+  const away = plan.units.filter(
+    (u) => isMilitary(rules, u.kind) && distance(u.x, u.y, home.x, home.y) >= HOME_RADIUS,
+  );
+  for (const healer of plan.units) {
+    if (!isHealer(rules, healer.kind) || plan.busy.has(healer.id)) continue;
+    let goal: Point | null = null;
+    let best = Infinity;
+    for (const u of away) {
+      const d = distance(u.x, u.y, healer.x, healer.y);
+      if (d < best) {
+        best = d;
+        goal = u;
+      }
+    }
+    if (goal && best <= ESCORT_GAP) continue;
+    if (!goal) {
+      if (distance(healer.x, healer.y, home.x, home.y) < HOME_RADIUS) continue;
+      goal = home;
+    }
+    plan.out.push({ type: 'move', player: player.id, units: [healer.id], x: goal.x, y: goal.y });
+    plan.busy.add(healer.id);
   }
 }
 
