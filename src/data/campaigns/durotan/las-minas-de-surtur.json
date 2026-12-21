@@ -632,6 +632,7 @@
     { "owner": 2, "kind": "casa", "x": 104, "y": 30 },
     { "owner": 2, "kind": "casa", "x": 89, "y": 32 },
     { "owner": 2, "kind": "almacen", "x": 103, "y": 13 },
+    { "owner": 3, "kind": "fortaleza", "x": 97, "y": 26 },
     { "owner": 1, "kind": "centro-urbano", "x": 30, "y": 120 },
     { "owner": 1, "kind": "casa", "x": 24, "y": 115 },
     { "owner": 1, "kind": "casa", "x": 36, "y": 114 },
@@ -1213,9 +1214,19 @@
           "audio": "las-minas-de-surtur-objetivos-04"
         },
         {
+          "character": "sargento",
+          "text": "Y en la mina del este, junto a su centro urbano, la guarnición tiene una fortaleza. Sus flechas no perdonan.",
+          "audio": "las-minas-de-surtur-objetivos-05"
+        },
+        {
+          "character": "minero",
+          "text": "Contra esa piedra, arietes. Salen del taller de asedio, ya en la Etapa Serrana… y piden madera.",
+          "audio": "las-minas-de-surtur-objetivos-06"
+        },
+        {
           "character": "durotan",
           "text": "Primero, preparad el campamento. VINAGRE no tardará en venir a vernos.",
-          "audio": "las-minas-de-surtur-objetivos-05"
+          "audio": "las-minas-de-surtur-objetivos-07"
         }
       ]
     },
@@ -1397,6 +1408,22 @@
         {
           "type": "camera",
           "at": 20,
+          "duration": 3,
+          "x": 99,
+          "y": 28,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 20.4,
+          "duration": 4.2,
+          "character": "minero",
+          "text": "Eso sí: dentro les espera una fortaleza. Sin arietes, ni os acerquéis.",
+          "audio": "las-minas-de-surtur-entrada-05"
+        },
+        {
+          "type": "camera",
+          "at": 24.8,
           "duration": 4,
           "x": 34.5,
           "y": 121.5,
@@ -1404,44 +1431,44 @@
         },
         {
           "type": "show",
-          "at": 20.2,
+          "at": 25,
           "actor": "durotan"
         },
         {
           "type": "show",
-          "at": 20.2,
+          "at": 25,
           "actor": "minero"
         },
         {
           "type": "show",
-          "at": 20.2,
+          "at": 25,
           "actor": "sargento"
         },
         {
           "type": "line",
-          "at": 24.2,
+          "at": 29,
           "duration": 3.4,
           "character": "sargento",
           "text": "¿Y si nos ven llegar, mi señor?",
-          "audio": "las-minas-de-surtur-entrada-05"
-        },
-        {
-          "type": "line",
-          "at": 27.8,
-          "duration": 4.8,
-          "character": "durotan",
-          "text": "Que nos vean. Que VINAGRE mire a las puertas grandes mientras entramos por las pequeñas.",
           "audio": "las-minas-de-surtur-entrada-06"
         },
         {
+          "type": "line",
+          "at": 32.6,
+          "duration": 4.8,
+          "character": "durotan",
+          "text": "Que nos vean. Que VINAGRE mire a las puertas grandes mientras entramos por las pequeñas.",
+          "audio": "las-minas-de-surtur-entrada-07"
+        },
+        {
           "type": "fade",
-          "at": 33,
+          "at": 37.8,
           "duration": 1,
           "to": 1
         },
         {
           "type": "fade",
-          "at": 34,
+          "at": 38.8,
           "duration": 1,
           "to": 0
         }

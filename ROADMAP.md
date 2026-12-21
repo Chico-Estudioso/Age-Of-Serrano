@@ -246,12 +246,12 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Fortaleza: dispara varias flechas; sus tecnologías
 - [x] Tecnologías de economía, de edificios y de élite
 - [x] Tecnologías de cada raza (dos por raza)
-- [ ] La IA usa todo lo nuevo, según su dificultad, y el equilibrio IA contra IA
+- [x] La IA usa todo lo nuevo y el equilibrio IA contra IA: por decisión del autor, todo en cualquier dificultad (almacenes, granero, herrería, mercado, taller, una torre, tecnologías y, en el Futuro Arcano, la fortaleza); la dificultad cambia cuánto y cuándo. Un test avisa de lo que se le quede fuera. El Oficio de los Sergones baja a un 25 %; resultados en `docs/BALANCE.md`
 - [ ] Templo y las tropas de cada raza (sanador, criatura y tropa de élite): espera los nombres y el aspecto del autor
 - [x] Misiones más largas: M03 El Puente del Cachorrillo (15–20 min): 12 minutos en el puente (con un ariete, la guardia de la ciudadela y otra carga), una torre de vigilancia secundaria en la boca del puente y, tras la huida, 3 minutos de asalto a la ciudadela; se pierde también si cae su centro urbano
-- [ ] Misiones más largas: M06 El gran lanzallamas (20–30 min)
-- [ ] Misiones más largas: M07 Los miradores del volcán (20–30 min)
-- [ ] Misiones más largas: M09 Las minas de Surtur (45–60 min)
+- [x] Misiones más largas: M06 El gran lanzallamas (20–30 min): el lanzallamas cuesta 800 de oro y 500 de madera; tras el fuego, el puesto repone a sus defensores (hasta seis) y cada 3 minutos manda una partida contra la base mientras le quede un cuartel; dos arboledas que no arden dan la madera de después
+- [x] Misiones más largas: M07 Los miradores del volcán (20–30 min): hay que aguantar los tres miradores 5 minutos (antes 3) y, con el reloj en marcha, contraatacan cinco veces (tres nuevas: al alto, por los lados y una última carga por los tres sitios), cada una solo la primera vez
+- [x] Misiones más largas: M09 Las minas de Surtur (45–60 min): una fortaleza de la guarnición junto al centro urbano de la mina del este, que pide arietes (Etapa Serrana); la IA que usa todo ya la alargaba (VINAGRE investiga, comercia y levanta su taller)
 - [x] Misiones más largas: M10 Emboscada en el Yacimiento (20–25 min): aguantar 20 minutos en vez de 15, con diez oleadas de las 2:00 a las 18:00 y arietes en las dos últimas
 - [ ] Misiones más largas: M11 La linde del Khan (30–40 min)
 - [ ] Misiones más largas: M12 Los tótems de RolCa (30–40 min)
@@ -330,15 +330,16 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] «El Puente del Cachorrillo» en el iPad: la batalla en la boca del puente va fluida con las oleadas, se elige a Durotan aparte para dejarlo detrás, y la dificultad (oleadas y refuerzos) se siente justa jugando con el dedo
 - [ ] «El Puente del Cachorrillo» más larga en el iPad: dura unos 15–20 minutos la primera vez, la torre se levanta bien con el dedo en la boca del puente, y el asalto a la ciudadela se aguanta sin que se haga injusto (aldeanos dentro, soldados en las puertas)
 - [ ] Bosque quemado en el iPad: con muchos árboles ardiendo a la vez (un bosque entero) la partida sigue fluida, y el fuego se ve
-- [ ] «El gran lanzallamas» en el iPad: el bosque de casi 900 árboles se mueve fluido, la cinemática del fuego se ve arder de lado a lado y la misión se gana en 15 a 20 minutos
-- [ ] «Los miradores del volcán» en el iPad: las laderas y los miradores se distinguen bien, se manda a tres grupos a la vez sin perderse y los avisos del reloj se leen
+- [ ] «El gran lanzallamas» en el iPad: el bosque de casi 900 árboles se mueve fluido, la cinemática del fuego se ve arder de lado a lado y la misión se gana en 20 a 30 minutos (unos 10–12 para reunir el oro y la madera y otros tantos para el puesto)
+- [ ] «Los miradores del volcán» en el iPad: las laderas y los miradores se distinguen bien, se manda a tres grupos a la vez sin perderse, los avisos del reloj se leen y la misión dura unos 20–25 minutos
 - [ ] Explosiones en el iPad: varias seguidas en una cinemática (los barcos del M10) se ven bien y no tiran la fluidez
 - [ ] «Emboscada en el Yacimiento» en el iPad: con la última oleada (30 querberos y 3 arietes por los tres pasos) y tu ejército la partida va fluida, y la cresta de roca y los pasos se distinguen bien en la pantalla del iPad
 - [ ] «Emboscada en el Yacimiento» más larga en el iPad: dura unos 20–25 minutos la primera vez, y mandar los jinetes a por los arietes con el dedo, en medio de una oleada, no se hace imposible
 - [ ] «La linde del Khan» en el iPad: con el bosque profundo (unos 2900 árboles) la partida va fluida, y al pasarse los Lohloboh a los lobos (cambian de color de golpe) se entiende qué ha pasado
 - [ ] «Los claros de la manada» en el iPad: la cuenta de los 4 minutos se entiende con los avisos (no hay barra de progreso para un objetivo de variable) y defender dos claros a la vez con el dedo no se hace pesado
 - [ ] «Los tótems de RolCa» en el iPad: con el bosque del Khan (unos 4500 árboles en 128 × 128) la partida va fluida al mover la cámara por todo el mapa, y los caminos y los claros se distinguen del bosque
-- [ ] «Las minas de Surtur» en el iPad: la partida va fluida con las murallas de la fortaleza, dos jugadores querberos y un mapa de 160 × 160, y la puerta pequeña y el arroyo se ven en la cinemática de entrada
+- [ ] «Las minas de Surtur» en el iPad: la partida va fluida con las murallas de la fortaleza, dos jugadores querberos y un mapa de 160 × 160, y la puerta pequeña, el arroyo y la fortaleza del este se ven en la cinemática de entrada
+- [ ] «Las minas de Surtur» más larga en el iPad: dura unos 45–60 minutos la primera vez, y los arietes contra la fortaleza del este se mandan bien con el dedo (la fortaleza no se lleva por delante a la escolta sin dar tiempo a reaccionar)
 - [ ] «La mina aislada» en el iPad: las murallas y las puertas se distinguen en la meseta, se elige la puerta con el dedo para atacarla y los subtítulos de la cinemática del final se leen
 - [ ] Escenas de la campaña en el iPad: "Toca para ver la escena" suena (voces y música) y, al acabar o al saltarla, se pasa al paso siguiente sin que asome la partida
 - [ ] Puente en Safari: las tablas y la barandilla se ven nítidas sobre el río y, cuando cae, el agua aparece en su sitio sin parpadeos ni huecos en el terreno

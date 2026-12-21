@@ -12,8 +12,14 @@
  * sitio) guarda las murallas y las puertas. Cada mina tiene su punto débil, los
  * del final del M07: la del oeste, una puerta pequeña en el lado de poniente,
  * con poca guardia; la del este, el arroyo, que entra por donde no hay muralla.
- * Al caer una mina, VINAGRE manda a recuperarla desde la otra. Al ganar, Durotan
- * funda su aldea en las minas (la campaña pasa por la aldea).
+ * Pero junto al centro urbano del este la guarnición tiene una fortaleza: hacen
+ * falta arietes (Etapa Serrana), y la madera para el taller y los arietes es lo
+ * que escasea. Al caer una mina, VINAGRE manda a recuperarla desde la otra. Al
+ * ganar, Durotan funda su aldea en las minas (la campaña pasa por la aldea).
+ *
+ * Duración (fase 13, objetivo 45–60 min): jugando de Gonzard, la IA difícil del
+ * juego gana en 30–51 min (media ~41) y la normal pierde casi siempre. Una
+ * persona que conoce el juego, unos 45–55 min.
  */
 import { dialog, type Point, type Rect, Sketch, writeMap } from './sketch.ts';
 
@@ -127,6 +133,12 @@ for (const [x, y] of [
 s.forest(106, 39, 3, 3, 0.55, { kind: 'arbol-seco', on: 'c' });
 s.row(2, 'aldeano', 94.5, 27.5, 2);
 s.row(2, 'aldeano', 104.5, 15.5, 2);
+
+// La fortaleza de la mina del este (de la guarnición), junto a su centro urbano:
+// con sus flechas, hace falta asedio (arietes, en la Etapa Serrana) para tirarla.
+// Solo una: con otra en la mina del oeste, ni la IA difícil jugando de Gonzard
+// lograba ganar.
+const EAST_FORT = s.buildingNear(3, 'fortaleza', 95, 27);
 
 // La guarnición: mucha gente en las puertas grandes, poca en los puntos débiles.
 const guardGate = (x: number) => {
@@ -292,6 +304,14 @@ const dialogs = [
       'sargento',
       'En el centro hay un campo de oro con un puesto querbero. Si lo limpiamos, es nuestro.',
     ],
+    [
+      'sargento',
+      'Y en la mina del este, junto a su centro urbano, la guarnición tiene una fortaleza. Sus flechas no perdonan.',
+    ],
+    [
+      'minero',
+      'Contra esa piedra, arietes. Salen del taller de asedio, ya en la Etapa Serrana… y piden madera.',
+    ],
     ['durotan', 'Primero, preparad el campamento. VINAGRE no tardará en venir a vernos.'],
   ),
   dialog('ataque', 'Atacan el campamento', [
@@ -368,19 +388,26 @@ const cinematics = [
         'minero',
         'Y a la del este se entra por el arroyo. El agua no cubre y no hay muralla.',
       ),
-      { type: 'camera', at: 20, duration: 4, x: DUROTAN[0], y: DUROTAN[1], zoom: 2 },
-      { type: 'show', at: 20.2, actor: 'durotan' },
-      { type: 'show', at: 20.2, actor: 'minero' },
-      { type: 'show', at: 20.2, actor: 'sargento' },
-      line(24.2, 3.4, 'sargento', '¿Y si nos ven llegar, mi señor?'),
+      { type: 'camera', at: 20, duration: 3, x: EAST_FORT[0] + 2, y: EAST_FORT[1] + 2, zoom: 2 },
       line(
-        27.8,
+        20.4,
+        4.2,
+        'minero',
+        'Eso sí: dentro les espera una fortaleza. Sin arietes, ni os acerquéis.',
+      ),
+      { type: 'camera', at: 24.8, duration: 4, x: DUROTAN[0], y: DUROTAN[1], zoom: 2 },
+      { type: 'show', at: 25, actor: 'durotan' },
+      { type: 'show', at: 25, actor: 'minero' },
+      { type: 'show', at: 25, actor: 'sargento' },
+      line(29, 3.4, 'sargento', '¿Y si nos ven llegar, mi señor?'),
+      line(
+        32.6,
         4.8,
         'durotan',
         'Que nos vean. Que VINAGRE mire a las puertas grandes mientras entramos por las pequeñas.',
       ),
-      { type: 'fade', at: 33, duration: 1, to: 1 },
-      { type: 'fade', at: 34, duration: 1, to: 0 },
+      { type: 'fade', at: 37.8, duration: 1, to: 1 },
+      { type: 'fade', at: 38.8, duration: 1, to: 0 },
     ],
   },
   {

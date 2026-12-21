@@ -3,7 +3,8 @@ import { CATALOG, rulesFrom } from '../src/data/catalog';
 import { mapToWorldOptions, parseMap } from '../src/data/map-format';
 import prueba from '../src/data/maps/prueba.json';
 import valle from '../src/data/maps/valle.json';
-import { aiCommands, type Difficulty, techBuildingsOnly } from '../src/sim/ai';
+import { aiBuildingRole, aiCommands, type Difficulty, techBuildingsOnly } from '../src/sim/ai';
+import { raceTrains } from '../src/sim/production';
 import { hashWorld } from '../src/sim/snapshot';
 import { flatMap } from '../src/sim/terrain';
 import { type Command, createWorld, step, type UnitSpawn, type World } from '../src/sim/world';
@@ -33,13 +34,16 @@ const count = (world: World, player: number, kind: string) =>
   world.units.filter((u) => u.owner === player && u.kind === kind).length;
 
 describe('IA', () => {
-  it('desarrolla su economía: aldeanos, recoger, casas y un cuartel', () => {
+  it('desarrolla su economía: aldeanos, recoger, casas, un cuartel y almacenes', () => {
     const world = game(prueba, { 2: 'normal' });
-    play(world, 6 * MINUTE);
+    play(world, 8 * MINUTE);
     expect(count(world, 2, 'aldeano')).toBeGreaterThanOrEqual(12);
     const buildings = world.buildings.filter((b) => b.owner === 2).map((b) => b.kind);
     expect(buildings).toContain('casa');
     expect(buildings).toContain('cuartel');
+    // Un almacén para lo que recoge lejos y un granero para investigar en él.
+    expect(buildings).toContain('almacen');
+    expect(buildings).toContain('granero');
     const gathering = world.units.filter((u) => u.owner === 2 && u.task?.type === 'gather');
     expect(new Set(gathering.map((u) => (u.task as { resource: string }).resource)).size).toBe(3);
     // El jugador 1 no hace nada: sigue como empezó.
@@ -103,7 +107,7 @@ describe('IA: héroes y habilidades', () => {
     expect(new Set(heroes.map((u) => u.kind)).size).toBe(heroes.length);
   }, 60_000);
 
-  it('en normal investiga tecnologías (no solo las edades); en fácil, no', () => {
+  it('investiga tecnologías (no solo las edades), también en fácil', () => {
     const techs = (difficulty: Difficulty) => {
       // Las de la herrería, después de levantarla y de avanzar a la Etapa Serrana.
       const world = game(prueba, { 2: difficulty });
@@ -112,7 +116,7 @@ describe('IA: héroes y habilidades', () => {
       return world.players[1]!.techs.filter((t) => !ages.has(t));
     };
     expect(techs('normal').length).toBeGreaterThan(0);
-    expect(techs('facil')).toEqual([]);
+    expect(techs('facil').length).toBeGreaterThan(0);
   }, 60_000);
 
   it('en fácil no entrena héroes', () => {
@@ -272,7 +276,7 @@ describe('IA: héroes y habilidades', () => {
     expect(trainersBuilt([...all, 'cuartel', 'cuartel'], ['nueva-era'], 'dificil')).toEqual([]);
   });
 
-  it('con sus aldeanos de la edad y un cuartel, levanta una herrería para investigar; en fácil, no', () => {
+  it('con sus aldeanos de la edad y un cuartel, levanta una herrería para investigar, también en fácil', () => {
     // Normal investiga con 14 aldeanos.
     expect(trainersBuilt(['cuartel'], ['nueva-era'], 'normal', 13)).toEqual(['campo-de-tiro']);
     expect(trainersBuilt(['cuartel'], ['nueva-era'], 'normal', 14)).toEqual([
@@ -287,9 +291,13 @@ describe('IA: héroes y habilidades', () => {
     expect(trainersBuilt(['cuartel', 'herreria', 'mercado'], ['nueva-era'], 'normal', 14)).toEqual([
       'campo-de-tiro',
     ]);
-    // Sin la Nueva Era aún no se puede, y la fácil no investiga.
+    // Sin la Nueva Era aún no se puede; la fácil, con sus 10 aldeanos de la edad.
     expect(trainersBuilt(['cuartel'], [], 'normal', 14)).toEqual([]);
-    expect(trainersBuilt(['cuartel'], ['nueva-era'], 'facil', 14)).toEqual(['campo-de-tiro']);
+    expect(trainersBuilt(['cuartel'], ['nueva-era'], 'facil', 9)).toEqual(['campo-de-tiro']);
+    expect(trainersBuilt(['cuartel'], ['nueva-era'], 'facil', 10)).toEqual([
+      'campo-de-tiro',
+      'herreria',
+    ]);
   });
 
   it('no investiga mejoras de edificios que no tiene: las murallas de piedra, solo con murallas', () => {
@@ -475,7 +483,7 @@ describe('IA: héroes y habilidades', () => {
     expect(trades({ comida: 0, madera: 0, oro: 600 })).toEqual([]);
     expect(trades({ comida: 900, madera: 1000, oro: 0 }, 'normal', { madera: 50 })).toEqual([]);
     expect(trades({ comida: 0, madera: 0, oro: 1000 }, 'normal', { comida: 160 })).toEqual([]);
-    // Con todo lo que necesita, nada; y la fácil no usa el mercado.
+    // Con todo lo que necesita, nada.
     expect(trades({ comida: 2000, madera: 2000, oro: 2000 })).toEqual([]);
     // En su última edad no ahorra: cambia si se queda sin algo y le sobra mucho de otra cosa.
     const last = ['nueva-era', 'etapa-serrana'];
@@ -487,7 +495,8 @@ describe('IA: héroes y habilidades', () => {
       'compra comida',
     ]);
     expect(trades({ comida: 300, madera: 800, oro: 2000 }, 'normal', {}, last)).toEqual([]);
-    expect(trades({ comida: 900, madera: 1000, oro: 0 }, 'facil')).toEqual([]);
+    // La fácil también usa el mercado.
+    expect(trades({ comida: 900, madera: 1000, oro: 0 }, 'facil')).toEqual(['vende comida']);
   });
 
   it('usa las habilidades contra los enemigos de cerca, y no si no hay', () => {
@@ -613,5 +622,66 @@ describe('IA: asentamientos abandonados', () => {
       [4, 4],
     ]);
     expect(towns('dificil', { x: 44, y: 30 })).toEqual([[4, 4]]);
+  });
+});
+
+describe('IA: usa todo lo que hay', () => {
+  /**
+   * Lo que la IA deja fuera a propósito, con su porqué. Un edificio nuevo que no esté
+   * aquí tiene que tener un papel para la IA (si no, este test lo dice).
+   */
+  const NOT_FOR_AI: Readonly<Record<string, string>> = {
+    muralla: 'no amuralla su base',
+    puerta: 'no amuralla su base',
+    muelle: 'no juega en el agua',
+  };
+  const villager = Object.values(rules.units).find(
+    (u) => u.gatherer && u.builds?.length && u.domain === 'land',
+  )!;
+
+  it('cada edificio que levanta el aldeano de cada raza tiene un papel para la IA', () => {
+    const missing = CATALOG.races.flatMap((race) =>
+      (villager.builds ?? [])
+        .filter((kind) => !NOT_FOR_AI[kind] && aiBuildingRole(rules, kind, race.id) === null)
+        .map((kind) => `${race.name}: ${kind}`),
+    );
+    expect(missing).toEqual([]);
+    // Y los de la lista siguen sin papel: si se lo dan, sobran ahí.
+    for (const kind of Object.keys(NOT_FOR_AI)) {
+      expect(aiBuildingRole(rules, kind, 'sergones'), kind).toBeNull();
+    }
+  });
+
+  it('entrena todo lo que sale de sus edificios: tropa de tierra, aldeanos y héroes', () => {
+    const unused: string[] = [];
+    for (const race of CATALOG.races) {
+      for (const kind of villager.builds ?? []) {
+        const role = aiBuildingRole(rules, kind, race.id);
+        if (role === null) continue;
+        for (const unit of rules.buildings?.[kind]?.trains ?? []) {
+          const type = rules.units[unit];
+          if (!type || !raceTrains(rules, race.id, unit)) continue;
+          const used =
+            role === 'centro'
+              ? type === villager || Boolean(type.hero)
+              : Boolean(type.attack && !type.gatherer && type.domain === 'land');
+          if (!used) unused.push(`${race.name}: ${unit} (${kind})`);
+        }
+      }
+    }
+    expect(unused).toEqual([]);
+  });
+
+  it('cada tecnología se investiga en un edificio que la IA levanta', () => {
+    const ages = new Set(CATALOG.ages.map((a) => a.id));
+    const orphan = Object.values(rules.techs ?? {})
+      .filter((t) => !ages.has(t.id))
+      .flatMap((t) =>
+        CATALOG.races
+          .filter((race) => !t.race || t.race === race.id)
+          .filter((race) => aiBuildingRole(rules, t.building, race.id) === null)
+          .map((race) => `${race.name}: ${t.id} (${t.building})`),
+      );
+    expect(orphan).toEqual([]);
   });
 });

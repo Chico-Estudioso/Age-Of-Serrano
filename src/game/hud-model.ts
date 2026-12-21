@@ -703,7 +703,7 @@ function ageButton(
   const next = nextAge(world, rules, viewer);
   const age = catalog.ages.find((a) => a.id === next);
   if (!age || age.building !== building.kind) return null;
-  // Con lo que cambia su raza (los Sergones, a mitad de precio y de tiempo).
+  // Con lo que cambia su raza (los Sergones, más baratos y rápidos).
   const price = researchCost(world, rules, viewer, age.id);
   const cost = costText(price, catalog);
   const race = world.players.find((p) => p.id === viewer)?.race ?? '';

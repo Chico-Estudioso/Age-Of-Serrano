@@ -18,6 +18,17 @@ En la portada:
 | **Importar partida…** | Abre una partida exportada en otro aparato |
 | **Iniciar sesión con Google** | Opcional. Solo hace falta para el editor de niveles, que es del autor |
 
+**La IA** usa todo lo que tiene en cualquier dificultad, en las escaramuzas y en las misiones: almacenes y granero, herrería, mercado, una torre de vigilancia, tecnologías, asedio y, si empieza en el Futuro Arcano, una fortaleza y las tropas de élite. La dificultad cambia cuánto y cuándo:
+
+| | Fácil | Normal | Difícil |
+|---|---|---|---|
+| Aldeanos | 10 | 26 | 36 |
+| Hasta qué edad llega | Nueva Era | Etapa Serrana | Etapa Serrana |
+| Primer ataque | minuto 10, con 5 | minuto 7, con 9 | minuto 5, con 20 |
+| Militares como mucho | 10 | 24 | 60 |
+| Cuarteles, armas de asedio y héroes | 1, ninguna y ninguno | 1, 2 y 1 | 3, 4 y 2 |
+| Entrena lo que gana a tus tropas | no | sí | sí |
+
 ## 2. De qué va
 
 Cada jugador empieza con un **centro urbano**, unos aldeanos y algo de ejército. Los aldeanos recogen recursos y construyen; con los recursos se hacen más aldeanos, edificios, tropas y avances. **Se gana cuando el bando contrario se queda sin unidades ni edificios** (los animales y las mascotas no cuentan). En las misiones de campaña, en cambio, mandan sus **objetivos**: salen al empezar y en el menú de la partida, y un aviso arriba dice cuándo se cumple cada uno.
@@ -89,7 +100,7 @@ La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro
 
 Para construir: elige aldeanos, toca el edificio en la botonera (el cuartel, el campo de tiro, el establo, la herrería, el taller de asedio, la fortaleza, la torre y las murallas, en la página **Militares**) y lleva el fantasma (verde si se puede, rojo si no; arriba dice por qué) adonde quieras. Toca encima para poner los cimientos. Con varios aldeanos se construye antes.
 
-**El mercado** (tecla Z, desde la Nueva Era): con él elegido, arriba en la botonera se **compra** comida (Q) o madera (W) y se **vende** comida (E) o madera (R), de 100 en 100 y pagando o cobrando en oro. Al principio comprar 100 cuesta 130 de oro y vender 100 da 70: el mercado se queda con su parte. **Cada compra sube el precio** de lo comprado y **cada venta lo baja**, y los precios son los mismos para todos los jugadores; con el tiempo vuelven poco a poco al de partida. El panel del mercado dice los precios de ahora. Sirve cuando te sobra algo y te falta otra cosa, por ejemplo cuando se acaban las minas de oro. La IA normal y la difícil también lo usan.
+**El mercado** (tecla Z, desde la Nueva Era): con él elegido, arriba en la botonera se **compra** comida (Q) o madera (W) y se **vende** comida (E) o madera (R), de 100 en 100 y pagando o cobrando en oro. Al principio comprar 100 cuesta 130 de oro y vender 100 da 70: el mercado se queda con su parte. **Cada compra sube el precio** de lo comprado y **cada venta lo baja**, y los precios son los mismos para todos los jugadores; con el tiempo vuelven poco a poco al de partida. El panel del mercado dice los precios de ahora. Sirve cuando te sobra algo y te falta otra cosa, por ejemplo cuando se acaban las minas de oro. La IA también lo usa, en todas las dificultades.
 
 **Asentamientos abandonados:** son ruinas repartidas por el mapa (2, 4 o 6 según su tamaño, a la misma distancia de cada jugador). Solo en ellas se puede levantar otro centro urbano (tecla V), desde la Nueva Era. Al acercar el fantasma, se pega solo al asentamiento. Ningún otro edificio se puede poner encima. Si un centro urbano cae, también el del principio, el sitio vuelve a quedar libre para quien llegue antes. Un segundo centro urbano también entrena aldeanos, sirve para dejar recursos lejos de casa y te salva si cae el primero. La IA normal y la difícil también se expanden cuando llegan a su última edad.
 
@@ -121,7 +132,7 @@ Se avanza de edad en el centro urbano. Cada edad abre tropas y mejoras nuevas.
 | Munición de bronce, plata y oro | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 10 % más de ataque cada una para la tropa a distancia |
 | Peto de cuero, malla y escamas | Herrería | Nueva Era, Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada uno para la tropa a distancia |
 | Barda de cuero y malla | Herrería | Etapa Serrana, Futuro Arcano | Un 5 % más de armadura cada una para la caballería |
-| Saeteras | Fortaleza | Futuro Arcano | Una flecha más por andanada para las fortalezas y las torres de vigilancia |
+| Saeteras | Fortaleza | Futuro Arcano | Una flecha más por andanada para las fortalezas |
 | Muros de sillería | Fortaleza | Futuro Arcano | Un 40 % más de vida para las fortalezas |
 | Infantería, Lanceros, Tiradores y Caballería de élite | Fortaleza | Futuro Arcano | Cada una, para lo suyo (la infantería, los de contra caballería, la tropa a distancia o la caballería): un 15 % más de ataque y un 10 % más de armadura |
 
@@ -151,7 +162,7 @@ La infantería se entrena en el **cuartel**, la tropa a distancia en el **campo 
 - **Ariete** (160 de madera y 75 de oro): **solo ataca edificios**. Si lo mandas contra una tropa, solo va hasta ella, y si le pegan no contesta. Las flechas casi no le hacen nada (90 % de armadura contra perforación): protégelo de la infantería y, sobre todo, de la caballería.
 - **Catapulta** (200 de madera y 150 de oro): tira piedras a 7 casillas, que hacen daño **en área** (la mitad a lo que hay a 1,2 casillas), también a la tropa. Tiene un **alcance mínimo** de 2,5 casillas: no tira a lo que tiene encima, así que se aparta o cambia a otro enemigo más lejos. Sola es una presa fácil.
 
-La IA normal y la difícil levantan su taller en la Etapa Serrana, después de la herrería y el mercado, y llevan como mucho dos armas de asedio (cuatro en difícil).
+La IA normal y la difícil levantan su taller en la Etapa Serrana, después de la herrería y el mercado, y llevan como mucho dos armas de asedio (cuatro en difícil). La fácil no pasa de la Nueva Era, así que no llega al taller.
 
 - **Atacar y mover** (A): van hasta un punto peleando con lo que encuentren.
 - **Parar** (S): dejan lo que estén haciendo.
@@ -167,7 +178,7 @@ Cada raza tiene una característica desde el principio y otra desde la **Etapa S
 
 | Raza | Desde el principio | Desde la Etapa Serrana |
 |---|---|---|
-| **Sergones** (humanos) | **Oficio:** sus tecnologías y sus avances de edad cuestan la mitad y se investigan el doble de rápido | **Constructores:** sus edificios tienen un 50 % más de vida y sus murallas cuestan la mitad |
+| **Sergones** (humanos) | **Oficio:** sus tecnologías y sus avances de edad cuestan un 25 % menos y tardan un 25 % menos | **Constructores:** sus edificios tienen un 50 % más de vida y sus murallas cuestan la mitad |
 | **Lohloboh** (hombres lobo) | **Manada:** cada unidad pega un 6 % más por cada otra suya a 3 casillas o menos, hasta un 30 % más | **Regeneración:** sus unidades recuperan 1 de vida por segundo si no les pegan en 5 segundos |
 | **Querberos** (cultistas del infierno) | **Cosecha de almas:** cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 4 de oro | **Sacrificio:** un aldeano se puede sacrificar para curar 60 de vida a los suyos de alrededor |
 | **Sevix** (extraterrestres) | **Escudos:** cada unidad lleva, además de su vida, un escudo del 12 % de ella que se lleva el daño primero y se recarga si no le pegan en 10 segundos | **Teletransporte:** sus cimientos se construyen solos, sin aldeanos, aunque más despacio |
@@ -176,7 +187,7 @@ Cada raza tiene además **dos tecnologías propias** en el centro urbano, que me
 
 | Raza | Nueva Era | Etapa Serrana |
 |---|---|---|
-| **Sergones** | **Escuela de oficios:** sus tecnologías y avances de edad cuestan y tardan otro 20 % menos (del 50 % al 40 %) | **Cantería serrana:** Constructores da un 80 % más de vida a sus edificios, no un 50 % |
+| **Sergones** | **Escuela de oficios:** sus tecnologías y avances de edad cuestan y tardan otro 20 % menos (del 75 % al 60 %) | **Cantería serrana:** Constructores da un 80 % más de vida a sus edificios, no un 50 % |
 | **Lohloboh** | **Aullido de la manada:** Manada da un 9 % por cada una cerca, hasta un 45 % | **Sangre de lobo:** se regeneran 2 de vida por segundo, ya a los 3 segundos sin que les peguen |
 | **Querberos** | **Cosecha mayor:** 7 de oro por alma, no 4 | **Hambre de almas:** cosechan almas hasta a 10 casillas y media, no 7 |
 | **Sevix** | **Escudos mayores:** el escudo es del 18 % de la vida, no del 12 % | **Forja autónoma:** sus cimientos se levantan solos más deprisa (como ocho décimos de aldeano, no medio) |
