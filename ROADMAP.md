@@ -255,7 +255,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Misiones más largas: M10 Emboscada en el Yacimiento (20–25 min): aguantar 20 minutos en vez de 15, con diez oleadas de las 2:00 a las 18:00 y arietes en las dos últimas
 - [x] Misiones más largas: M11 La linde del Khan (30–40 min): seis incursiones querberas por las sendas en vez de tres, una cada 2 minutos y medio y cada vez más grandes (con portaplagas y aviso en la quinta)
 - [x] Misiones más largas: M12 Los tótems de RolCa (30–40 min): guardia más grande en cada claro (18, 23 y 26), que el tótem repone cada minuto mientras sigue en pie; portaplagas en las incursiones desde el minuto 20, y algo menos de tropa al empezar
-- [ ] Misiones más largas: M13 Los claros de la manada (20–30 min)
+- [x] Misiones más largas: M13 Los claros de la manada (20–30 min): hay que aguantar los dos claros 7 minutos (antes 4), con manadas que crecen más despacio y no pasan de 9 lobos
 - [ ] Misiones más largas: M16 Las Fauces del Lobo (50–60 min)
 - [ ] Misiones más largas: M17 Los escudos (20–30 min)
 - [ ] Misiones más largas: M19 La colonia (40–60 min)
@@ -337,7 +337,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] «Emboscada en el Yacimiento» más larga en el iPad: dura unos 20–25 minutos la primera vez, y mandar los jinetes a por los arietes con el dedo, en medio de una oleada, no se hace imposible
 - [ ] «La linde del Khan» en el iPad: con el bosque profundo (unos 2900 árboles) la partida va fluida, y al pasarse los Lohloboh a los lobos (cambian de color de golpe) se entiende qué ha pasado
 - [ ] «La linde del Khan» más larga en el iPad: dura unos 30–40 minutos la primera vez, y defender el campamento de las incursiones mientras se ataca el de los lobos, que está al lado, no se hace pesado con el dedo
-- [ ] «Los claros de la manada» en el iPad: la cuenta de los 4 minutos se entiende con los avisos (no hay barra de progreso para un objetivo de variable) y defender dos claros a la vez con el dedo no se hace pesado
+- [ ] «Los claros de la manada» en el iPad: la cuenta de los 7 minutos se entiende con los avisos (no hay barra de progreso para un objetivo de variable) y defender dos claros a la vez con el dedo no se hace pesado, ni siquiera en una partida de 20–30 minutos
 - [ ] «Los tótems de RolCa» en el iPad: con el bosque del Khan (unos 4500 árboles en 128 × 128) la partida va fluida al mover la cámara por todo el mapa, y los caminos y los claros se distinguen del bosque
 - [ ] «Los tótems de RolCa» más larga en el iPad: dura unos 30–40 minutos la primera vez, se entiende que el tótem repone su guardia (con el aviso) y juntar 25–30 unidades para un claro no se hace pesado con el dedo
 - [ ] «Las minas de Surtur» en el iPad: la partida va fluida con las murallas de la fortaleza, dos jugadores querberos y un mapa de 160 × 160, y la puerta pequeña, el arroyo y la fortaleza del este se ven en la cinemática de entrada

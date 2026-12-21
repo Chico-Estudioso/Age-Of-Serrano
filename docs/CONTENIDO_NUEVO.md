@@ -67,7 +67,7 @@ Tiempos para una persona que juega la misión por primera vez, en normal. Las no
 | M10 Emboscada en el Yacimiento | 16–17 | 20–25 (hecho: unos 21) |
 | M11 La linde del Khan | 20–30 | 30–40 (hecho: unos 30–35) |
 | M12 Los tótems de RolCa | 18–28 | 30–40 (hecho: unos 32–40) |
-| M13 Los claros de la manada | 12–18 | 20–30 |
+| M13 Los claros de la manada | 12–18 | 20–30 (hecho: unos 20–30) |
 | M16 Las Fauces del Lobo (la gran batalla) | 35–50 | 50–60 |
 | M17 Los escudos | 15–20 | 20–30 |
 | M19 La colonia | 25–40 | 40–60 |

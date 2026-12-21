@@ -11,13 +11,15 @@
  * - La gran manada (jugador 2, Lohloboh sin IA) está en la Etapa Serrana: sus
  *   lobos se curan solos si no les pegan en 5 segundos (la regeneración de la
  *   raza). Hay que acabar con ellos, no dejarlos a medias.
- * - Se gana teniendo dos de los tres claros a la vez durante 4 minutos: el
+ * - Se gana teniendo dos de los tres claros a la vez durante 7 minutos: el
  *   tiempo corre mientras haya tropas de Durotan en dos claros sin ningún lobo;
  *   se para mientras se lucha en ellos, y si os echan de uno vuelve al último
  *   minuto entero que llevabais.
  * - Mientras tengas tropas en un claro, cada WAVE segundos sale una manada de su
- *   guarida a por él, más grande cuanto más llevas aguantado. Se pierde si cae
- *   Durotan.
+ *   guarida a por él, más grande cuanto más llevas aguantado (de 4 lobos a 9,
+ *   que ya no crecen: los últimos minutos son largos, pero no imposibles). Se
+ *   pierde si cae Durotan.
+ * - Dura unos 20–30 minutos (se ajustó con un bot en los tres órdenes de claros).
  * - Final: las manadas huyen al norte y el rastro lleva a la guarida de Elma.
  */
 import { paintWoods, type Woods } from './forest.ts';
@@ -203,14 +205,15 @@ const regions = [
 ];
 
 /** Lo que hay que aguantar con dos claros (s). */
-const HOLD = 4 * 60;
+const HOLD_MIN = 7;
+const HOLD = HOLD_MIN * 60;
 /** Cada cuánto sale una manada de la guarida de cada claro donde haya tropas tuyas (s). */
 const WAVE = 60;
 
 const objectives = [
   {
     id: 'claros',
-    text: 'Ten dos de los tres claros a la vez durante 4 minutos (el tiempo solo corre si no queda ningún lobo en ellos)',
+    text: `Ten dos de los tres claros a la vez durante ${HOLD_MIN} minutos (el tiempo solo corre si no queda ningún lobo en ellos)`,
     type: 'variable',
     name: 'aguante',
     op: '>=',
@@ -250,7 +253,7 @@ const dialogs = [
   ),
   dialog('dos', 'Dos claros', [
     'rolca',
-    '¡Ya son dos! Ahora a aguantar: cuatro minutos sin que quede un lobo en ellos.',
+    '¡Ya son dos! Ahora a aguantar: siete minutos sin que quede un lobo en ellos.',
   ]),
   dialog('echados', 'Fuera de un claro', [
     'rolca',
@@ -359,9 +362,10 @@ const n = (claro: Claro) => CLAROS.indexOf(claro) + 1;
 const PACK: readonly { from: number; kind: string; count: number }[] = [
   { from: 0, kind: 'can', count: 3 },
   { from: 0, kind: 'colmillar', count: 1 },
-  { from: 60, kind: 'colmillo-alto', count: 2 },
-  { from: 120, kind: 'jinete-de-caos', count: 1 },
-  { from: 180, kind: 'can', count: 2 },
+  { from: 90, kind: 'colmillo-alto', count: 1 },
+  { from: 150, kind: 'colmillo-alto', count: 1 },
+  { from: 210, kind: 'jinete-de-caos', count: 1 },
+  { from: 270, kind: 'can', count: 2 },
 ];
 
 const triggers = [
@@ -413,7 +417,7 @@ const triggers = [
   },
   // Si os echan de un claro, el tiempo vuelve al último minuto entero aguantado
   // (`marca`), no a cero.
-  ...[0, 1, 2, 3].map((mark) => ({
+  ...Array.from({ length: HOLD_MIN }, (_, mark) => mark).map((mark) => ({
     id: mark === 0 ? 'echados' : `echados-${mark}`,
     name: mark === 0 ? 'Os echan de un claro' : `Os echan de un claro (tras ${mark} min)`,
     once: false,
@@ -431,7 +435,7 @@ const triggers = [
     event: { type: 'variable', name: 'aguante', op: '=', value: 1 },
     actions: [{ type: 'dialog', dialog: 'dos' }],
   },
-  ...[1, 2, 3].map((minutes) => ({
+  ...Array.from({ length: HOLD_MIN - 1 }, (_, k) => k + 1).map((minutes) => ({
     id: `minuto-${minutes}`,
     name: `${minutes} ${minutes === 1 ? 'minuto' : 'minutos'} con dos claros`,
     once: false,
@@ -440,7 +444,7 @@ const triggers = [
     actions: [
       set('marca', minutes),
       message(
-        `${minutes} de 4 minutos con dos claros. ${minutes === 3 ? '¡Solo queda uno!' : '¡Aguantad!'}`,
+        `${minutes} de ${HOLD_MIN} minutos con dos claros. ${minutes === HOLD_MIN - 1 ? '¡Solo queda uno!' : '¡Aguantad!'}`,
       ),
     ],
   })),
