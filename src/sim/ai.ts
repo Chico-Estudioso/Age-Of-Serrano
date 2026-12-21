@@ -234,6 +234,7 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
   expand(plan);
   build(plan);
   research(plan);
+  saveForCreature(plan);
   trade(plan);
   trainArmy(plan);
   trainHealers(plan);
@@ -1078,6 +1079,34 @@ function trainArmy(plan: Plan): void {
     army++;
     if (isSiege(rules, kind)) siege++;
     if (isCreature(rules, kind)) creatures++;
+  }
+}
+
+/**
+ * La criatura del templo es cara (150 de comida y 150 de oro): si puede entrenarla
+ * y no le llega, guarda para ella, como para la edad. Si no, se lo gasta siempre
+ * antes en tropa barata y casi nunca la saca. Va antes del mercado, que así vende
+ * lo que le sobra para juntarlo.
+ */
+function saveForCreature(plan: Plan): void {
+  const { world, rules, player, settings } = plan;
+  if (settings.creatures <= 0 || plan.villagers.length < 6) return;
+  let army = plan.units.filter((u) => isMilitary(rules, u.kind)).length;
+  let creatures = plan.units.filter((u) => isCreature(rules, u.kind)).length;
+  for (const b of plan.buildings) {
+    army += b.queue.filter((k) => isMilitary(rules, k)).length;
+    creatures += b.queue.filter((k) => isCreature(rules, k)).length;
+  }
+  if (army >= settings.armyCap || creatures >= settings.creatures) return;
+  for (const b of plan.buildings) {
+    if (!b.built || b.queue.length >= Math.min(2, MAX_QUEUE)) continue;
+    const kind = trains(world, rules, b).find(
+      (k) => isCreature(rules, k) && reachedAge(world, rules, player.id, rules.units[k]?.age),
+    );
+    if (!kind) continue;
+    const cost = rules.units[kind]?.cost ?? {};
+    if (!affordable(plan, cost)) save(plan, cost);
+    return;
   }
 }
 

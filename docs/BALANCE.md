@@ -293,3 +293,20 @@ Lo que sale:
 - Con 12 partidas por pareja, una diferencia de 2 o 3 victorias es ruido. Las de arriba son de 10 a 30 puntos y salen en todas las variantes.
 
 **Lo que queda:** los sanadores siguen iguales en las cuatro razas, y el templo, como estaba (en la Nueva Era, antes de la torre). No se ha encontrado un cambio pequeño que lo arregle sin dejar a los Sergones sin templo, que va contra la regla de que la IA usa todo. Las criaturas del templo y las tropas de élite van a mover el equilibrio otra vez, así que se reajusta todo junto cuando estén, con el informe oficial (`docs/balance/informe.md`, que es de antes del templo) generado de nuevo.
+
+## Las criaturas del templo (diciembre de 2026)
+
+Medido igual que el templo: 12 partidas por pareja de razas en Valle, normal contra normal. Porcentaje de victorias en las decididas:
+
+| Variante | Sergones | Lohloboh | Sevix | Querberos | Criaturas entrenadas | Partidas decididas | Duración media |
+|---|---|---|---|---|---|---|---|
+| Con las criaturas, sin ahorrar para ellas | 87 % | 50 % | 35 % | 26 % | 11 | 57 de 72 | 48,1 min |
+| **La IA ahorra para su criatura (lo que queda)** | **92 %** | **50 %** | **37 %** | **20 %** | **214** | **71 de 72** | **40,9 min** |
+
+Lo que sale:
+
+- Sin ahorrar, la IA casi nunca sacaba una criatura: siempre gastaba antes el oro en tropa barata y no llegaba a juntar 150. Ahora, si puede entrenarla, guarda para ella (como para la edad), y salen casi tres por partida y raza.
+- Con las criaturas, las partidas se deciden: el ejército que las lleva rompe la base contraria antes del minuto 60.
+- El Quejo de los Sergones es la criatura que menos muere (0,3 pérdidas por cada una entrenada; el Cerberin y el Antropomorfo, 0,6, y el Sevillista, 0,7). Su aturdimiento se suma a la ventaja que ya les daba el templo.
+
+**Lo que queda:** la IA ahorra para su criatura, y el equilibrio entre razas se reajusta todo junto en la siguiente tarea (los Sergones ganan demasiado y los Querberos, demasiado poco).

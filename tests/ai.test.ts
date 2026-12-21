@@ -586,6 +586,50 @@ describe('IA: héroes y habilidades', () => {
     expect(aiBuildingRole(rules, 'fortaleza', 'sergones')).toBe('defensa');
   });
 
+  it('guarda para la criatura: con poco oro no se lo gasta en tropa barata', () => {
+    /** Los militares que entrena con 400 de comida y 100 de oro, con templo o sin él. */
+    const trained = (temple: boolean, creatures = 0): string[] => {
+      const world = createWorld(
+        {
+          seed: 1,
+          map: flatMap(30, 30),
+          players: [
+            { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+            {
+              id: 2,
+              name: 'IA',
+              team: 'rojo',
+              race: 'sergones',
+              ai: 'normal',
+              techs: ['nueva-era', 'etapa-serrana'],
+              resources: { comida: 400, madera: 0, oro: 100 },
+            },
+          ],
+          units: [
+            ...Array.from({ length: 8 }, (_, k) => ai('aldeano', 4.5 + k, 12.5)),
+            ...Array.from({ length: creatures }, (_, k) => ai('quejo', 4.5 + 2 * k, 17.5)),
+          ],
+          buildings: [
+            { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+            { owner: 2, kind: 'cuartel', x: 20, y: 4 },
+            ...(temple ? [{ owner: 2, kind: 'templo', x: 12, y: 4 }] : []),
+          ],
+          fog: false,
+        },
+        rules,
+      );
+      world.tick = (30 - (world.players[1]!.aiPhase! % 30)) % 30;
+      return aiCommands(world, rules).flatMap((c) =>
+        c.type === 'train' && c.unit !== 'aldeano' ? [c.unit] : [],
+      );
+    };
+    expect(trained(false)).toEqual(['soldado']);
+    // Con templo, el oro es para el Quejo (150 de comida y 150 de oro).
+    expect(trained(true)).toEqual([]);
+    // Con sus dos criaturas ya hechas, vuelve a gastar en tropa.
+    expect(trained(true, 2)).toEqual(['soldado']);
+  });
+
   it('los sanadores van detrás del ejército que ha salido de casa y, si vuelve, vuelven', () => {
     const world = fight('sergones', [
       { owner: 2, kind: 'aldeano', x: 4.5, y: 4.5 },
