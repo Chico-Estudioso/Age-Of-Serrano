@@ -10,17 +10,22 @@ export interface MediaAccess {
 
 /**
  * Guarda en el navegador la voz de una línea con su ruta: el `.m4a` tal cual o,
- * en otro formato, convertida a WAV para que suene también en el iPad. Dice el
- * motivo si no se puede.
+ * en otro formato, convertida a WAV para que suene también en el iPad. `said`: lo
+ * que dice la línea, para avisar si después cambia. Dice el motivo si no se puede.
  */
-export async function saveVoice(form: MediaAccess, path: string, file: Blob): Promise<boolean> {
+export async function saveVoice(
+  form: MediaAccess,
+  path: string,
+  file: Blob,
+  said: string,
+): Promise<boolean> {
   const store = await form.media();
   if (!store) {
     alert('Este navegador no deja guardar archivos.');
     return false;
   }
   try {
-    await store.put(path, await voiceForStore(file));
+    await store.put(path, await voiceForStore(file), said);
     return true;
   } catch (error) {
     alert(`No se puede guardar la voz: ${error instanceof Error ? error.message : error}.`);
@@ -31,13 +36,14 @@ export async function saveVoice(form: MediaAccess, path: string, file: Blob): Pr
 /**
  * Botón para subir al navegador una voz (en cualquier formato de audio) o un
  * retrato (`.png`) con esa ruta: la partida y el paquete de la misión los toman
- * de ahí antes que de `public/`.
+ * de ahí antes que de `public/`. `said`: lo que dice la línea de esa voz.
  */
 export function uploadButton(
   form: MediaAccess,
   path: string,
   label: string,
   after: () => void = () => {},
+  said: () => string = () => '',
 ): HTMLElement {
   const png = path.endsWith('.png');
   const wrap = element('span');
@@ -56,7 +62,7 @@ export function uploadButton(
   });
   async function upload(file: File): Promise<void> {
     if (!png) {
-      if (await saveVoice(form, path, file)) after();
+      if (await saveVoice(form, path, file, said())) after();
       return;
     }
     const bytes = new Uint8Array(await file.arrayBuffer());

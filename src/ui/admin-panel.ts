@@ -7,7 +7,14 @@ import type { Published } from '../data/published';
 import type { AdminSection } from '../game/admin-link';
 import type { CampaignTest } from '../game/editor-test';
 import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
-import { BACKUP_FILE, backupSummary, buildBackup, mergeDrafts, readBackup } from '../editor/backup';
+import {
+  BACKUP_FILE,
+  type BackupContent,
+  backupSummary,
+  buildBackup,
+  mergeDrafts,
+  readBackup,
+} from '../editor/backup';
 import {
   addDraft,
   addMission,
@@ -49,6 +56,7 @@ import {
   mediaUsage,
   readLibraryMap,
   rejoinVoices,
+  sameWords,
   setLineAudio,
   setLineText,
   sizeText,
@@ -227,6 +235,8 @@ interface StoredFile {
   path: string;
   size: number;
   type: string;
+  /** Lo que decía la línea al grabar esa voz (null si no se sabe). */
+  said: string | null;
 }
 
 export class AdminPanel {
@@ -245,7 +255,7 @@ export class AdminPanel {
   private readonly keptOpen = { copies: false, trash: false };
   private loaded = false;
   private search = '';
-  private lineFilter: 'todas' | 'sin-voz' | 'con-voz' = 'todas';
+  private lineFilter: 'todas' | 'sin-voz' | 'con-voz' | 'otro-texto' = 'todas';
   private lineMap = '';
   private gamesOpen = false;
   private gameCampaignsOpen = false;
@@ -340,14 +350,14 @@ export class AdminPanel {
       }
     }
     this.library = library;
-    const files: StoredFile[] = [];
-    if (this.mediaStore) {
-      for (const path of await this.mediaStore.list()) {
-        const blob = await this.mediaStore.get(path);
-        if (blob) files.push({ path, size: blob.size, type: blob.type || mediaType(path) });
-      }
-    }
-    this.files = files;
+    const media = this.mediaStore;
+    const files = await Promise.all(
+      ((await media?.list()) ?? []).map(async (path): Promise<StoredFile[]> => {
+        const [blob, said] = await Promise.all([media!.get(path), media!.said(path)]);
+        return blob ? [{ path, size: blob.size, type: blob.type || mediaType(path), said }] : [];
+      }),
+    );
+    this.files = files.flat();
     this.settleDrafts();
     this.loaded = true;
     this.render();
@@ -437,6 +447,13 @@ export class AdminPanel {
     const h = el('h2', undefined, text);
     h.id = 'admin-section-title';
     return intro ? [h, el('p', 'admin-intro', intro)] : [h];
+  }
+
+  /** Lo que dice la voz de esa línea, si se grabó con otro texto que el de ahora; si no, null. */
+  private otherText(line: VoiceLine): string | null {
+    const path = voiceUrl(line.audio);
+    const said = this.files.find((f) => f.path === path)?.said;
+    return said && !sameWords(said, line.text) ? said : null;
   }
 
   private missingVoices(): VoiceLine[] {
@@ -533,6 +550,21 @@ export class AdminPanel {
         this.lineMap = this.library.find((m) => m.map?.name === name)?.id ?? '';
         this.go('audio');
       });
+    }
+    const changed = new Map<string, VoiceLine[]>();
+    for (const l of lines) {
+      if (this.otherText(l)) changed.set(l.mapId, [...(changed.get(l.mapId) ?? []), l]);
+    }
+    for (const [id, list] of changed) {
+      add(
+        `«${list[0]!.mapName}»: ${list.length === 1 ? '1 voz dice otro texto' : `${list.length} voces dicen otro texto`} que el de ahora`,
+        'Revisar',
+        () => {
+          this.lineFilter = 'otro-texto';
+          this.lineMap = id;
+          this.go('audio');
+        },
+      );
     }
     for (const c of cinematics.filter((c) => c.launchers.length === 0)) {
       add(`Cinemática «${c.name}» de «${c.mapName}»: ningún trigger la lanza`, 'Ver', () =>
@@ -689,7 +721,7 @@ export class AdminPanel {
       return `«${info.title}»`;
     }
     if (content?.kind === 'archivo' && this.mediaStore) {
-      await this.mediaStore.put(content.path, content.blob);
+      await this.mediaStore.put(content.path, content.blob, info.said);
       return info.title;
     }
     if (content?.kind === 'campana') {
@@ -716,7 +748,8 @@ export class AdminPanel {
           if (!info || !(await this.putBack(info))) continue;
           await this.safe?.store.remove([keptId]);
         } else if (m.from) {
-          const voiced = rejoinVoices(m.from.map, (path) => this.stored(path));
+          const recorded = new Map(this.files.map((f) => [f.path, f.said]));
+          const voiced = rejoinVoices(m.from.map, recorded);
           await this.store.put(m.mapId, applyTexts(voiced, draft.texts ?? {}), this.now());
         } else continue;
         names.push(`«${m.name}»`);
@@ -1110,11 +1143,11 @@ export class AdminPanel {
   }
 
   /** Guarda voces y retratos en el navegador; devuelve cuántos. */
-  private async saveMedia(files: readonly { path: string; data: Uint8Array }[]): Promise<number> {
+  private async saveMedia(files: readonly BackupContent['media'][number][]): Promise<number> {
     if (!this.mediaStore) return 0;
     for (const f of files) {
       const blob = new Blob([f.data as BlobPart], { type: mediaType(f.path) });
-      await this.mediaStore.put(mediaKey(f.path), blob);
+      await this.mediaStore.put(mediaKey(f.path), blob, f.said);
     }
     return files.length;
   }
@@ -1130,7 +1163,12 @@ export class AdminPanel {
     const media = [];
     for (const f of this.files) {
       const blob = await this.mediaStore?.get(f.path);
-      if (blob) media.push({ path: f.path, data: new Uint8Array(await blob.arrayBuffer()) });
+      if (!blob) continue;
+      media.push({
+        path: f.path,
+        data: new Uint8Array(await blob.arrayBuffer()),
+        said: f.said,
+      });
     }
     const now = this.now();
     const content = { maps, drafts: this.drafts, media };
@@ -1316,6 +1354,7 @@ export class AdminPanel {
           const blob = await this.mediaStore?.get(path);
           return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
         },
+        said: (path) => this.files.find((f) => f.path === path)?.said ?? null,
         now: this.now(),
         random: (this.options.random ?? Math.random)(),
       });
@@ -1329,12 +1368,20 @@ export class AdminPanel {
         return;
       }
       const size = plan.media.reduce((n, m) => n + m.data.length, 0);
+      const otherText = voiceLines(this.library).filter(
+        (l) => draft.missions.includes(l.mapId) && this.otherText(l) !== null,
+      ).length;
       const question = [
         `¿Publicar «${draft.name}» en el juego, para todo el mundo?`,
         '',
         ...planSummary(plan).map((line) => `• ${line}`),
         ...(plan.silent > 0
           ? [`• Sin voz todavía (salen con subtítulo): ${count(plan.silent, 'línea', 'líneas')}`]
+          : []),
+        ...(otherText > 0
+          ? [
+              `• Con una voz que dice otro texto (míralas en Audio): ${count(otherText, 'línea', 'líneas')}`,
+            ]
           : []),
         '',
         `Se suben ${sizeText(size + plan.zip.length)}. Lo publicado es público: cualquiera puede descargarlo.`,
@@ -1928,6 +1975,7 @@ export class AdminPanel {
       ['todas', 'Todas las líneas'],
       ['sin-voz', 'Las que no tienen voz'],
       ['con-voz', 'Las que tienen voz'],
+      ['otro-texto', 'Las que dicen otro texto'],
     ] as const) {
       const option = el('option', undefined, text);
       option.value = value;
@@ -1972,8 +2020,9 @@ export class AdminPanel {
 
     const shown = all.filter((l) => {
       if (this.lineMap && l.mapId !== this.lineMap) return false;
-      const has = this.available(voiceUrl(l.audio));
-      return this.lineFilter === 'todas' || (this.lineFilter === 'con-voz') === has;
+      if (this.lineFilter === 'todas') return true;
+      if (this.lineFilter === 'otro-texto') return this.otherText(l) !== null;
+      return (this.lineFilter === 'con-voz') === this.available(voiceUrl(l.audio));
     });
     const lines = el('ul', 'admin-list');
     lines.setAttribute('aria-label', 'Líneas');
@@ -2206,9 +2255,22 @@ export class AdminPanel {
         path,
         `Subir la voz de ${line.character}`,
         () => void this.saveLine({ ...line, text }, null),
+        () => text,
       ),
     );
-    const li = this.item(line.character, [`${line.place} · ${line.mapName}`], actions);
+    const said = this.otherText(line);
+    if (said) {
+      const fine = button('Vale así');
+      fine.setAttribute('aria-label', `La voz de ${line.character} vale para el texto de ahora`);
+      fine.title = 'La grabación sirve también para el texto de ahora: no avisa más';
+      fine.addEventListener('click', () => void this.acceptVoice({ ...line, text }));
+      actions.push(fine);
+    }
+    const li = this.item(
+      line.character,
+      [`${line.place} · ${line.mapName}`, ...(said ? [`La voz dice: «${said}»`] : [])],
+      actions,
+    );
     li.classList.add('admin-line');
     const box = lineTextBox(line.text, changeText);
     box.setAttribute('aria-label', `Texto de la línea de ${line.character}`);
@@ -2227,8 +2289,19 @@ export class AdminPanel {
         : line.audio
           ? chip('Falta la voz', 'warn')
           : chip('Solo subtítulo'),
+      ...(said ? [chip('Dice otro texto', 'warn')] : []),
     );
     return li;
+  }
+
+  /** La voz vale para el texto de ahora: se apunta que dice eso. */
+  private async acceptVoice(line: VoiceLine): Promise<void> {
+    const path = voiceUrl(line.audio)!;
+    const blob = await this.mediaStore?.get(path);
+    if (!blob) return;
+    await this.mediaStore!.put(path, blob, line.text);
+    await this.refresh();
+    this.say(`Vale así: ${line.character}, «${line.text}».`);
   }
 
   /**
@@ -2256,7 +2329,10 @@ export class AdminPanel {
     await this.store.put(entry.id, map, this.now());
     this.options.drafts.save(rememberText(this.options.drafts.load(), entry.id, audio, text));
     await this.refresh();
-    this.say(`Texto cambiado: ${line.character}, «${text}».`);
+    const said = this.otherText({ ...line, audio, text });
+    this.say(
+      `Texto cambiado: ${line.character}, «${text}».${said ? ' Su voz sigue diciendo lo de antes: grábala otra vez o pulsa «Vale así».' : ''}`,
+    );
     return true;
   }
 
@@ -2267,7 +2343,7 @@ export class AdminPanel {
    */
   private async saveLine(line: VoiceLine, blob: Blob | null): Promise<void> {
     const audio = line.audio ?? line.suggested;
-    if (blob && !(await saveVoice(this.form, voiceUrl(audio)!, blob))) return;
+    if (blob && !(await saveVoice(this.form, voiceUrl(audio)!, blob, line.text))) return;
     if (!line.audio) {
       const entry = this.library.find((m) => m.id === line.mapId);
       if (entry?.map && this.store) {
@@ -2342,6 +2418,7 @@ export class AdminPanel {
       [
         `${kind} · ${sizeText(file.size)}`,
         usedBy.length > 0 ? `La usa: ${usedBy.join(', ')}` : '',
+        usedBy.length === 0 && file.said ? `Dice: «${file.said}»` : '',
         usedBy.length === 0 && inGame.length > 0
           ? `Es de ${inGame.map((n) => `«${n}»`).join(', ')}, del juego: volverá a sonar cuando ese mapa esté en tus campañas y al día. No la borres.`
           : '',

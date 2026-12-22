@@ -2,7 +2,7 @@ import { CHARACTERS, type Character, findCharacter, voiceUrl } from '../data/cha
 import { type MapFile, MapError, parseMap, readMap } from '../data/map-format';
 import { cinematicLength } from '../sim/cinematics';
 import { launchersOf } from './cinematic-doc';
-import { fillAudioNames, lineNumberIn, suggestedAudio } from './dialog-doc';
+import { lineNumberIn, suggestedAudio } from './dialog-doc';
 import type { MapInfo } from './map-store';
 import { missionMediaPaths } from './mission-package';
 
@@ -256,32 +256,63 @@ export function applyTexts(map: MapFile, texts: Readonly<Record<string, string>>
 }
 
 /**
- * Vuelve a unir con sus líneas las voces que ya están guardadas: a cada línea sin
- * nombre de audio le pone el sugerido, si hay una voz con él. Para un mapa que
- * vuelve del juego (el de antes se borró y sus grabaciones siguen ahí).
+ * Vuelve a unir con sus líneas las voces que ya están guardadas, en un mapa que
+ * vuelve del juego (el de antes se borró y sus grabaciones siguen ahí). A cada
+ * línea sin nombre de audio le pone el de la voz que se grabó con esa frase o, si
+ * no hay, el sugerido, si hay una voz con él. `recorded`: las voces guardadas y
+ * lo que decía la línea al grabarlas (null si no se sabe).
  */
-export function rejoinVoices(map: MapFile, stored: (path: string) => boolean): MapFile {
-  const used = lineTexts(map);
-  const filled = fillAudioNames(map);
-  const pick = <T extends { audio: string | null }>(line: T, full: { audio: string | null }): T => {
-    const path = voiceUrl(full.audio);
-    if (line.audio || !full.audio || used.has(full.audio) || !path || !stored(path)) return line;
-    return { ...line, audio: full.audio };
+export function rejoinVoices(map: MapFile, recorded: ReadonlyMap<string, string | null>): MapFile {
+  const used = new Set(lineTexts(map).keys());
+  const names = [...recorded.keys()].flatMap((path) => /^voces\/(.+)\.m4a$/.exec(path)?.[1] ?? []);
+  const join = (id: string, k: number, line: { text: string; audio: string | null }) => {
+    if (line.audio) return line.audio;
+    const suggested = suggestedAudio(map, id, k, new Set());
+    const prefix = suggested.replace(/\d+$/, '');
+    const name = [suggested, ...names.filter((n) => n.startsWith(prefix))].find(
+      (n) => !used.has(n) && recorded.get(voiceUrl(n)!) === line.text,
+    );
+    if (name) used.add(name);
+    return name ?? null;
   };
-  return {
-    ...map,
-    dialogs: map.dialogs.map((d, i) => ({
+  // Primero, por lo que dicen; a las que quedan, por su sitio.
+  const place = (id: string, k: number, audio: string | null) => {
+    const name = suggestedAudio(map, id, k, new Set());
+    if (audio || used.has(name) || !recorded.has(voiceUrl(name)!)) return audio;
+    used.add(name);
+    return name;
+  };
+  const each = (
+    from: MapFile,
+    pick: (id: string, k: number, line: { text: string; audio: string | null }) => string | null,
+  ): MapFile => ({
+    ...from,
+    dialogs: from.dialogs.map((d) => ({
       ...d,
-      lines: d.lines.map((l, k) => pick(l, filled.dialogs[i]!.lines[k]!)),
+      lines: d.lines.map((l, k) => ({ ...l, audio: pick(d.id, k, l) })),
     })),
-    cinematics: map.cinematics.map((c, i) => ({
+    cinematics: from.cinematics.map((c) => ({
       ...c,
-      events: c.events.map((e, k) => {
-        const full = filled.cinematics[i]!.events[k]!;
-        return e.type === 'line' && full.type === 'line' ? pick(e, full) : e;
-      }),
+      events: c.events.map((e, k) =>
+        e.type === 'line' ? { ...e, audio: pick(c.id, lineNumberIn(c, k), e) } : e,
+      ),
     })),
-  };
+  });
+  return each(each(map, join), (id, k, line) => place(id, k, line.audio));
+}
+
+/**
+ * ¿Se leen igual? Sin contar mayúsculas, espacios ni signos (corregir una coma no
+ * obliga a grabar otra vez), salvo la interrogación, que cambia cómo se dice.
+ */
+export function sameWords(a: string, b: string): boolean {
+  const words = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}?]+/gu, ' ')
+      .replace(/ (?=\?)/g, '')
+      .trim();
+  return words(a) === words(b);
 }
 
 /** Para cada archivo (voz o retrato), los mapas que lo usan, por su nombre. */

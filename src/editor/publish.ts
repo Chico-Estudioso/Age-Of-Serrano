@@ -1,5 +1,6 @@
 import { parseCampaign } from '../data/campaign-format';
 import type { CampaignData } from '../data/campaigns';
+import { voiceUrl } from '../data/characters';
 import { type MapFile, readMap } from '../data/map-format';
 import type { Published } from '../data/published';
 import {
@@ -10,6 +11,7 @@ import {
   uniqueId,
 } from './campaign-doc';
 import { fillAudioNames } from './dialog-doc';
+import { lineTexts, sameWords } from './library';
 import { type PieceHashes, pieceHashes } from './map-merge';
 import { missionMediaPaths } from './mission-package';
 import { newPublicationId, type Publication, publicationBranch, sha256 } from './publication';
@@ -73,6 +75,25 @@ export function sharedVoice(maps: readonly MapFile[]): string | null {
   return null;
 }
 
+/**
+ * El mapa con un nombre de voz en cada línea. A la que no lo tenía no se le da el
+ * de una voz que dice otra frase: sonaría con ella. `said`: lo que dice la voz con
+ * ese nombre (null si no hay o no se sabe).
+ */
+export function nameVoices(map: MapFile, said: (name: string) => string | null): MapFile {
+  const own = lineTexts(map);
+  const taken = new Set<string>();
+  for (;;) {
+    const named = fillAudioNames(map, taken);
+    const before = taken.size;
+    for (const [name, text] of lineTexts(named)) {
+      const other = own.has(name) ? null : said(name);
+      if (other !== null && !sameWords(other, text)) taken.add(name);
+    }
+    if (taken.size === before) return named;
+  }
+}
+
 /** Publicaciones seguidas, sin recargar el juego, de las que se acuerda una copia. */
 const MAX_SENT = 20;
 
@@ -127,6 +148,8 @@ export async function planPublication(
     games: Readonly<Record<string, CampaignData>>;
     published: Published;
     stored: (path: string) => Promise<Uint8Array | null>;
+    /** Lo que dice una voz de este navegador (null si no está o no se sabe). */
+    said?: (path: string) => string | null;
     now: number;
     random: number;
   },
@@ -155,7 +178,14 @@ export async function planPublication(
     id,
     nodes: (built.campaign.nodes as object[]).map((node, k) => ({ ...node, map: ids[k] })),
   };
-  const maps = Object.fromEntries(ids.map((m, k) => [m, fillAudioNames(built.parsed[k]!)]));
+  const inGame = new Map(
+    Object.values(game?.maps ?? {}).flatMap((raw) => {
+      const map = canonical(raw);
+      return map ? [...lineTexts(map)] : [];
+    }),
+  );
+  const said = (name: string) => deps.said?.(voiceUrl(name)!) ?? inGame.get(name) ?? null;
+  const maps = Object.fromEntries(ids.map((m, k) => [m, nameVoices(built.parsed[k]!, said)]));
   const shared = sharedVoice(Object.values(maps));
   if (shared) return { kind: 'problem', problem: shared };
 

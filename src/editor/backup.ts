@@ -7,8 +7,8 @@ import { makeZip, readZip, type ZipEntry } from './zip';
  * lo que el autor tiene en este navegador (mapas, campañas, voces y retratos)
  * en un solo ZIP, para no perderlo o llevarlo a otro ordenador.
  *
- * Dentro: `copia.json` (qué es, cuándo se hizo, la ficha de cada mapa y las
- * campañas), `mapas/<id>.json` y las voces y retratos con sus rutas de siempre.
+ * Dentro: `copia.json` (qué es, cuándo se hizo, la ficha de cada mapa, las
+ * campañas y lo que dice cada voz), `mapas/<id>.json` y las voces y retratos con sus rutas de siempre.
  */
 export const BACKUP_FILE = 'copia.json';
 const BACKUP_FORMAT = 'copia-age-of-serrano';
@@ -25,8 +25,11 @@ export interface BackupMap {
 export interface BackupContent {
   maps: BackupMap[];
   drafts: CampaignDraft[];
-  /** Voces y retratos por su ruta en el navegador (`voces/<nombre>.m4a`, aunque sea WAV). */
-  media: { path: string; data: Uint8Array }[];
+  /**
+   * Voces y retratos por su ruta en el navegador (`voces/<nombre>.m4a`, aunque
+   * sea WAV), y lo que dice cada voz, si se sabe.
+   */
+  media: { path: string; data: Uint8Array; said?: string | null }[];
 }
 
 /** Hace la copia. Lo que no sea lo que dice su ruta (un archivo roto) no entra y se devuelve aparte. */
@@ -43,6 +46,7 @@ export function buildBackup(
     createdAt: now,
     maps: maps.map((m) => ({ id: m.id, savedAt: m.savedAt })),
     campaigns: content.drafts,
+    said: Object.fromEntries(content.media.flatMap((m) => (m.said ? [[m.path, m.said]] : []))),
   };
   const entries: ZipEntry[] = [{ name: BACKUP_FILE, data: json(manifest) }];
   for (const m of maps) entries.push({ name: `mapas/${m.id}.json`, data: json(m.map) });
@@ -81,6 +85,7 @@ export async function readBackup(bytes: Uint8Array): Promise<ReadBackup> {
     createdAt?: unknown;
     maps?: unknown;
     campaigns?: unknown;
+    said?: unknown;
   } | null;
   if (typeof manifest !== 'object' || manifest === null || manifest.format !== BACKUP_FORMAT) {
     throw new Error('no es una copia de seguridad del panel');
@@ -93,9 +98,13 @@ export async function readBackup(bytes: Uint8Array): Promise<ReadBackup> {
       }
     }
   }
+  const said = new Map<string, string>();
+  for (const [path, text] of Object.entries(manifest.said ?? {})) {
+    if (typeof text === 'string') said.set(path, text);
+  }
   const createdAt = typeof manifest.createdAt === 'number' ? manifest.createdAt : null;
   const maps: BackupMap[] = [];
-  const media: { path: string; data: Uint8Array }[] = [];
+  const media: BackupContent['media'] = [];
   const ignored: string[] = [];
   for (const entry of entries) {
     if (entry === main || entry.name.endsWith('/')) continue;
@@ -105,7 +114,8 @@ export async function readBackup(bytes: Uint8Array): Promise<ReadBackup> {
       const id = map[1]!;
       maps.push({ id, savedAt: savedAt.get(id) ?? createdAt ?? 0, map: parse(entry) });
     } else if (isMediaPath(path) && looksLike(path, entry.data)) {
-      media.push({ path: mediaKey(path), data: entry.data });
+      const key = mediaKey(path);
+      media.push({ path: key, data: entry.data, said: said.get(key) ?? null });
     } else {
       ignored.push(entry.name);
     }

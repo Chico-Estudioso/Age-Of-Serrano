@@ -7,7 +7,13 @@
  */
 export interface MediaStore {
   get(path: string): Promise<Blob | null>;
-  put(path: string, blob: Blob): Promise<void>;
+  /**
+   * Lo que decía la línea al grabar esa voz (null si no se sabe): si después
+   * cambia el texto, se puede avisar.
+   */
+  said(path: string): Promise<string | null>;
+  /** Guarda el archivo (y, de una voz, lo que dice). */
+  put(path: string, blob: Blob, said?: string | null): Promise<void>;
   /** Las rutas guardadas. */
   list(): Promise<string[]>;
   /** Lo borra (si no está, nada). */
@@ -47,13 +53,20 @@ export async function localMediaUrls(
 /** Almacén en memoria, para los tests. */
 export class MemoryMediaStore implements MediaStore {
   readonly files = new Map<string, Blob>();
+  readonly texts = new Map<string, string>();
 
   async get(path: string): Promise<Blob | null> {
     return this.files.get(path) ?? null;
   }
 
-  async put(path: string, blob: Blob): Promise<void> {
+  async said(path: string): Promise<string | null> {
+    return this.texts.get(path) ?? null;
+  }
+
+  async put(path: string, blob: Blob, said?: string | null): Promise<void> {
     this.files.set(path, blob);
+    if (said) this.texts.set(path, said);
+    else this.texts.delete(path);
   }
 
   async list(): Promise<string[]> {
@@ -62,6 +75,7 @@ export class MemoryMediaStore implements MediaStore {
 
   async remove(path: string): Promise<void> {
     this.files.delete(path);
+    this.texts.delete(path);
   }
 }
 
@@ -88,6 +102,12 @@ export function openIndexedDbMedia(
   });
 }
 
+interface StoredMedia {
+  path: string;
+  blob: Blob;
+  said?: string;
+}
+
 class IndexedDbMedia implements MediaStore {
   private readonly db: IDBDatabase;
 
@@ -96,17 +116,23 @@ class IndexedDbMedia implements MediaStore {
     db.onversionchange = () => db.close();
   }
 
-  async get(path: string): Promise<Blob | null> {
+  private read(path: string): Promise<StoredMedia | undefined> {
     const tx = this.db.transaction(FILES, 'readonly');
-    const stored = await request<{ path: string; blob: Blob } | undefined>(
-      tx.objectStore(FILES).get(path),
-    );
-    return stored?.blob ?? null;
+    return request<StoredMedia | undefined>(tx.objectStore(FILES).get(path));
   }
 
-  async put(path: string, blob: Blob): Promise<void> {
+  async get(path: string): Promise<Blob | null> {
+    return (await this.read(path))?.blob ?? null;
+  }
+
+  async said(path: string): Promise<string | null> {
+    return (await this.read(path))?.said ?? null;
+  }
+
+  async put(path: string, blob: Blob, said?: string | null): Promise<void> {
     const tx = this.db.transaction(FILES, 'readwrite');
-    tx.objectStore(FILES).put({ path, blob });
+    const stored: StoredMedia = { path, blob, ...(said ? { said } : {}) };
+    tx.objectStore(FILES).put(stored);
     await finished(tx, 'no se pudo guardar el archivo');
   }
 

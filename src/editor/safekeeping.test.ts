@@ -56,16 +56,19 @@ describe('papelera', () => {
   it('guarda la voz borrada y la toma que se cambia por otra, pero no la que es igual', async () => {
     const kept = new MemoryKeptStore();
     const media = mediaWithTrash(new MemoryMediaStore(), new Safekeeping(kept, () => 5000));
-    await media.put('voces/x.m4a', voice('una'));
-    await media.put('voces/x.m4a', voice('una'));
+    await media.put('voces/x.m4a', voice('una'), 'Hola');
+    // La misma grabación con otro texto («Vale así») no deja nada.
+    await media.put('voces/x.m4a', voice('una'), 'Hola a todos');
     expect(await kept.list()).toEqual([]);
-    await media.put('voces/x.m4a', voice('dos'));
+    await media.put('voces/x.m4a', voice('dos'), 'Buenas');
+    expect(await media.said('voces/x.m4a')).toBe('Buenas');
     await media.remove('voces/x.m4a');
     const list = await kept.list();
     expect(list.map((k) => [k.key, k.replaced ?? false])).toEqual([
       ['voces/x.m4a', false],
       ['voces/x.m4a', true],
     ]);
+    expect(list.map((k) => k.said)).toEqual(['Buenas', 'Hola a todos']);
     const texts = [];
     for (const k of list) {
       const content = await kept.get(k.id);

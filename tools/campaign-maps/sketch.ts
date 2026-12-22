@@ -6,8 +6,9 @@
  * borrador es determinista (el azar sale de una semilla). Si después se cambia
  * el mapa en el editor, manda el JSON: el script ya no se vuelve a pasar.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { carryNames, freeName } from '../../src/editor/voice-names.ts';
 
 export const ROOT = join(import.meta.dirname, '../..');
 
@@ -348,36 +349,61 @@ export function voiceName(mapName: string, id: string, k: number): string {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 40) || 'mapa';
-  return `${map}-${id}-${String(k + 1).padStart(2, '0')}`.slice(0, 60);
+  return `${map}-${id}-${String(k + 1).padStart(2, '0')}`;
 }
 
 interface Line {
   type?: string;
+  text: string;
   audio?: string | null;
 }
 
+interface Spoken {
+  dialogs?: { id: string; lines: Line[] }[];
+  cinematics?: { id: string; events: Line[] }[];
+}
+
+const spoken = (c: { events: Line[] } | undefined) =>
+  (c?.events ?? []).filter((e) => e.type === 'line');
+
 /**
  * Pone su nombre de voz fijo a cada línea (de diálogo y de cinemática) que no
- * lo tenga. Así, lo que se grabe en el panel sigue enganchado aunque el mapa
- * cambie después; si el archivo aún no está, la línea sale con su subtítulo.
+ * lo tenga; si el archivo aún no está, la línea sale con su subtítulo. `before`:
+ * el mapa como estaba. Lo que se grabó con él sigue enganchado aunque se metan
+ * líneas en medio: cada frase conserva su nombre, y una frase nueva nunca lleva
+ * el de otra, ni el de una que ya no está.
  */
-export function withVoices(map: Record<string, unknown>): Record<string, unknown> {
+export function withVoices(
+  map: Record<string, unknown>,
+  before: Record<string, unknown> = {},
+): Record<string, unknown> {
   const name = String(map.name);
-  const dialogs = (map.dialogs ?? []) as { id: string; lines: Line[] }[];
-  const cinematics = (map.cinematics ?? []) as { id: string; events: Line[] }[];
+  const { dialogs = [], cinematics = [] } = map as Spoken;
+  const old = before as Spoken;
+  const taken = new Set<string>();
+  for (const { dialogs = [], cinematics = [] } of [old, map as Spoken]) {
+    for (const line of [...dialogs.flatMap((d) => d.lines), ...cinematics.flatMap(spoken)]) {
+      if (line.audio) taken.add(line.audio);
+    }
+  }
+  const named = (id: string, lines: Line[], was: Line[]) =>
+    carryNames(lines, was).map((audio, k) => {
+      const own = audio ?? freeName(voiceName(name, id, k), taken);
+      taken.add(own);
+      return own;
+    });
   return {
     ...map,
-    dialogs: dialogs.map((d) => ({
-      ...d,
-      lines: d.lines.map((line, k) => ({ ...line, audio: line.audio ?? voiceName(name, d.id, k) })),
-    })),
+    dialogs: dialogs.map((d) => {
+      const names = named(d.id, d.lines, old.dialogs?.find((x) => x.id === d.id)?.lines ?? []);
+      return { ...d, lines: d.lines.map((line, k) => ({ ...line, audio: names[k] })) };
+    }),
     cinematics: cinematics.map((c) => {
+      const names = named(c.id, spoken(c), spoken(old.cinematics?.find((x) => x.id === c.id)));
       let n = 0;
       return {
         ...c,
-        events: c.events.map((e) =>
-          e.type === 'line' ? { ...e, audio: e.audio ?? voiceName(name, c.id, n++) } : e,
-        ),
+        events: c.events.map((e) => (e.type === 'line' ? { ...e, audio: names[n++] } : e)),
       };
     }),
   };
@@ -396,12 +422,14 @@ export function writeMap(file: string, raw: Record<string, unknown>): void {
   if (published.maps.includes(id)) {
     throw new Error(`${id} está cambiado desde el panel: este script borraría esos cambios`);
   }
-  const map = withVoices(raw);
+  const path = join(ROOT, file);
+  const before = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
+  const map = withVoices(raw, before as Record<string, unknown>);
   const text = JSON.stringify(map, null, 2).replace(
     /\{\s+("(?:owner|kind)"[^{}]*?)\s+\}/g,
     (_, body: string) => `{ ${body.replace(/\s*\n\s*/g, ' ')} }`,
   );
-  writeFileSync(join(ROOT, file), `${text}\n`);
+  writeFileSync(path, `${text}\n`);
   const count = (key: string) => (map[key] as unknown[]).length;
   console.log(
     `${file}: ${String(map.width)} x ${String(map.height)}, ${count('units')} unidades, ${count('buildings')} edificios, ${count('nodes')} recursos`,

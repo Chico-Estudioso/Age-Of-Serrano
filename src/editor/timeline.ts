@@ -841,7 +841,7 @@ export class Timeline {
         const record = recordButton(
           voice,
           (blob) => {
-            void saveVoice(this.callbacks, voiceUrl(voice)!, blob).then((saved) => {
+            void saveVoice(this.callbacks, voiceUrl(voice)!, blob, e.text).then((saved) => {
               if (saved) named();
             });
           },
@@ -852,6 +852,7 @@ export class Timeline {
           voiceUrl(voice)!,
           `Subir la voz de la línea del segundo ${e.at}`,
           named,
+          () => e.text,
         );
         const listen = button('▶');
         listen.title = 'Escuchar la voz';
