@@ -15,10 +15,9 @@ import {
   testUrl,
 } from '../game/editor-test';
 import { loadMenuMusic, saveMenuMusic } from '../audio/menu-music';
-import { openIndexedDbMedia } from '../game/media-store';
+import { askToKeepStorage, openAuthorStores } from '../editor/author-stores';
 import { loadDrafts, saveDrafts } from '../editor/campaign-doc';
 import { download } from '../editor/dom';
-import { openIndexedDbMaps } from '../editor/map-store';
 import { publicationQuery, publicationState } from '../editor/publish';
 import { uploadPublication } from '../team/publications';
 import { rulesConsoleUrl } from '../team/team';
@@ -48,8 +47,8 @@ export function startAdmin(
   if (session && readEditorTest(session)?.origin === 'admin') clearEditorTest(session);
   if (session && readCampaignTest(session)?.origin === 'admin') clearCampaignTest(session);
   let section = options.section;
-  const maps = openIndexedDbMaps().catch(() => null);
-  const media = openIndexedDbMedia().catch(() => null);
+  const { maps, media, safe } = openAuthorStores();
+  const persisted = askToKeepStorage();
   const editorHref = (kind: 'libre' | 'campana') => {
     const url = new URL(location.href);
     url.searchParams.delete('admin');
@@ -60,6 +59,8 @@ export function startAdmin(
     section,
     maps: () => maps,
     media: () => media,
+    safe: () => safe,
+    persisted: () => persisted,
     drafts: {
       load: () => loadDrafts(options.storage),
       save: (drafts) => {

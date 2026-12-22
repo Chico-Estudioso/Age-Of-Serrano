@@ -2,7 +2,7 @@ import { MapError, type MapFile, readMap } from '../data/map-format';
 import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
 import { addDraft, type CampaignDraft, updateDraft } from './campaign-doc';
 import { lineNumberIn } from './dialog-doc';
-import { applyTexts, lineTexts } from './library';
+import { applyTexts, lineTexts, rejoinVoices } from './library';
 import {
   type MergeConflict,
   type MergePlan,
@@ -87,7 +87,7 @@ export type RefreshChoices = Record<string, Record<string, Side>>;
  * paquete se junta con el nuevo y se queda con el mismo id (así no se repite
  * en Niveles), los que faltan se añaden, y el orden, las escenas y la aldea
  * pasan a ser los del paquete. Los pasos que añadiste tú se quedan al final,
- * como estaban.
+ * como estaban, menos los de mapas que ya no están guardados (no llevan a nada).
  *
  * Los mapas se juntan parte por parte (`planMerge`), con las huellas de la
  * última vez (`bases`, por id): lo que solo cambió el juego entra, lo que solo
@@ -97,7 +97,8 @@ export type RefreshChoices = Record<string, Record<string, Side>>;
  *
  * Las voces grabadas no se pierden: van por el nombre de audio de cada línea, y
  * si una línea nueva no lo trae pero la de antes (el mismo diálogo y la misma
- * posición) sí, se queda con el de antes. Los textos que cambiaste en el panel
+ * posición) sí, se queda con el de antes. Un mapa que entra nuevo (el tuyo se
+ * borró) se une con las voces guardadas que lleven sus nombres. Los textos que cambiaste en el panel
  * (`texts` de la campaña) se vuelven a poner; los que el juego ya trae igual
  * se dejan de apuntar, para que los cambios que lleguen después se vean.
  */
@@ -113,6 +114,8 @@ export async function refreshCampaignPackage(
     /** Las huellas de la última vez, por id del mapa (las de `source.game`). */
     bases?: Readonly<Record<string, PieceHashes>>;
     resolve?: (maps: RefreshConflicts[]) => Promise<RefreshChoices | null>;
+    /** Justo antes de guardar el primer mapa: si devuelve false, no se cambia nada. */
+    beforeSave?: () => Promise<boolean>;
   },
 ): Promise<{
   drafts: CampaignDraft[];
@@ -132,11 +135,17 @@ export async function refreshCampaignPackage(
   };
   // Los mapas de tu campaña, por su nombre (los que ya no se pueden leer, fuera).
   const mine: { id: string; map: MapFile }[] = [];
+  const gone = new Set<string>();
   for (const id of old.missions) {
+    const raw = await deps.maps.get(id);
+    if (raw === null) {
+      gone.add(id);
+      continue;
+    }
     try {
-      mine.push({ id, map: readMap(await deps.maps.get(id)) });
+      mine.push({ id, map: readMap(raw) });
     } catch {
-      // Un mapa borrado o roto: si el paquete trae uno con su nombre, se añade como nuevo.
+      // Un mapa roto: si el paquete trae uno con su nombre, se añade como nuevo.
     }
   }
   const used = new Set<string>();
@@ -144,6 +153,7 @@ export async function refreshCampaignPackage(
   const village: string[] = [];
   const scenes: string[] = [];
   const texts = { ...old.texts };
+  const files = new Set((await deps.media?.list()) ?? []);
   // Primero se mira todo (sin guardar nada), por si hay que elegir.
   const steps: { id: string; before?: MapFile; theirs: MapFile; plan?: MergePlan }[] = [];
   for (const node of campaign.nodes) {
@@ -151,7 +161,9 @@ export async function refreshCampaignPackage(
     const before = mine.find((m) => !used.has(m.id) && m.map.name === fresh.name);
     const id = before?.id ?? newMapId(deps.now(), deps.random());
     used.add(id);
-    const voiced = before ? keepVoices(fresh, before.map) : fresh;
+    const voiced = before
+      ? keepVoices(fresh, before.map)
+      : rejoinVoices(fresh, (path) => files.has(path));
     for (const [audio, text] of lineTexts(voiced)) {
       if (texts[audio] === text) delete texts[audio];
     }
@@ -202,6 +214,7 @@ export async function refreshCampaignPackage(
     results.push({ id: step.id, map, theirs: step.theirs });
     if (JSON.stringify(pieceHashes(map)) !== JSON.stringify(pieceHashes(step.before))) updated++;
   }
+  if (deps.beforeSave && !(await deps.beforeSave())) return null;
   const bases: Record<string, PieceHashes> = {};
   for (const r of results) {
     await deps.maps.put(r.id, r.map, deps.now());
@@ -210,7 +223,7 @@ export async function refreshCampaignPackage(
   }
   // Lo que añadiste tú, detrás y con sus marcas.
   for (const id of old.missions) {
-    if (used.has(id)) continue;
+    if (used.has(id) || gone.has(id)) continue;
     used.add(id);
     missions.push(id);
     if (old.village.includes(id)) village.push(id);

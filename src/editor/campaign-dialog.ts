@@ -22,6 +22,7 @@ import { saveCampaignPackage } from './campaign-import';
 import { missionMediaPaths } from './mission-package';
 import { button, download, element } from './dom';
 import { fileSlug, type MapInfo, type MapStore } from './map-store';
+import type { Safekeeping } from './safekeeping';
 
 /** Lo que el diálogo de campañas necesita del editor. */
 export interface CampaignDeps {
@@ -31,6 +32,8 @@ export interface CampaignDeps {
   maps: Promise<MapStore | null>;
   /** Las voces y retratos subidos o importados. */
   media: Promise<MediaStore | null>;
+  /** La papelera: ahí va la campaña que se borra. */
+  safe: Promise<Safekeeping | null>;
   /** Jugar la campaña en la partida, desde la misión `index` (y volver al editor). */
   play(test: CampaignTest, index: number): void;
   /** Una voz o un retrato, del navegador o del juego, para el paquete. */
@@ -480,14 +483,22 @@ export class CampaignDialog {
     exportButton.addEventListener('click', () => void this.exportPackage());
     const remove = button('Borrar campaña');
     remove.className = 'menu-remove';
-    remove.addEventListener('click', () => {
-      if (!confirm(`¿Borrar la campaña "${draft.name}"? Sus mapas no se borran.`)) return;
-      const next = removeDraft(this.drafts, draft.id);
-      this.select(next[0]?.id ?? null);
-      this.change(next);
-    });
+    remove.addEventListener('click', () => void this.removeCampaign(draft));
     actions.append(play, exportButton, remove);
     return actions;
+  }
+
+  private async removeCampaign(draft: CampaignDraft): Promise<void> {
+    if (!confirm(`¿Borrar la campaña "${draft.name}"? Sus mapas no se borran.`)) return;
+    try {
+      await (await this.deps.safe)?.keepDraft(draft);
+    } catch (error) {
+      this.say(`No se ha borrado: ${error instanceof Error ? error.message : String(error)}.`);
+      return;
+    }
+    const next = removeDraft(this.drafts, draft.id);
+    this.select(next[0]?.id ?? null);
+    this.change(next);
   }
 
   /** Añade el mapa abierto (guardándolo antes si hace falta). */

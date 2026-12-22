@@ -3754,6 +3754,13 @@ body.in-cinematic .top-messages {
   font-size: 0.92rem;
 }
 
+/* Lo que puede perderse: que se lea antes que el resto de la ayuda. */
+.admin-main .admin-safety {
+  padding-left: 10px;
+  border-left: 3px solid var(--gold-dark);
+  color: var(--ink);
+}
+
 .admin-toolbar,
 .admin-row {
   display: flex;

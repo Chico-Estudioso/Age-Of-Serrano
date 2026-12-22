@@ -271,12 +271,12 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 ## Fase 14: Voces seguras, cambio de era y frases de las unidades (antes de la 1.0)
 Pedido del autor el 2026-12-22, para apuntarlo y no empezarlo todavía. Una PR por casilla.
 
-- [ ] Que no se pierdan voces al poner al día la copia, o gestionarlas de otra manera. Al autor le salió que varios mapas ya no existían y se quedó sin muchas voces. Con copias de versiones anteriores no se ha podido repetir: poner al día no borra ninguna grabación, tampoco si faltan mapas. Lo visto y lo que se propone (a decidir con el autor antes de empezar):
+- [ ] Que no se pierdan voces al poner al día la copia, o gestionarlas de otra manera. Al autor le salió que varios mapas ya no existían y se quedó sin muchas voces. Con copias de versiones anteriores no se ha podido repetir: poner al día no borra ninguna grabación, tampoco si faltan mapas; se pierden al borrar mapas y archivos a mano. El autor dio el visto bueno el 2026-12-22:
   - [x] Arreglado: a la segunda puesta al día se perdía sin avisar lo que el autor había cambiado en sus mapas (textos, triggers, diálogos)
-  - Los mapas y las voces solo están en el navegador, y ni el panel ni el editor le piden que no los borre (solo se pide al guardar una partida): pedirlo también ahí
-  - Copia de seguridad automática antes de poner al día, y poder volver a ella
-  - Si falta un mapa, decirlo antes de poner al día y ofrecer recuperarlo, y volver a unir con sus líneas las voces que quedan como «Sin usar»
-  - No volver a usar el nombre de una voz para otra frase, y avisar si cambia el texto de una línea ya grabada. Al alargar misiones pasó: en M09 (`objetivos-05`, `oeste-02`, `oeste-03`, `entrada-05` y `entrada-06`) y en M16 (`titoh-02` y `capital-02`) una grabación anterior sonaría con otra frase
+  - [x] El panel y el editor piden al navegador que no borre los mapas ni las voces (antes solo se pedía al guardar una partida), y Inicio avisa si no lo asegura y de cuántas voces no están publicadas
+  - [x] Copia automática antes de poner al día, y poder volver a ella; y una papelera de 30 días para lo que se borra y las tomas que se cambian (`docs/PANEL_ADMIN.md`, sección 9)
+  - [x] Si falta un mapa, se dice antes de poner al día y vuelve (de la papelera o del juego), y las voces grabadas se unen otra vez con sus líneas: ya no salen como «Sin usar»
+  - [ ] No volver a usar el nombre de una voz para otra frase, y avisar si cambia el texto de una línea ya grabada. Al alargar misiones pasó: en M09 (`objetivos-05`, `oeste-02`, `oeste-03`, `entrada-05` y `entrada-06`) y en M16 (`titoh-02` y `capital-02`) una grabación anterior sonaría con otra frase
   - [x] Guardar las voces fuera del navegador: **Publicar en el juego**, en el panel, sube los mapas y las voces a la nube y un robot los mete en el repositorio y los publica (pedido del autor el 2026-12-22; `docs/PUBLICAR.md`)
 - [ ] Cambio de era con su propia pantalla, como en Age of Mythology: enseña lo que se consigue en la era nueva (edificios, unidades y mejoras) antes de confirmarla. De momento hay una sola opción; que esté preparada para elegir entre varias más adelante
 - [ ] Frases de los héroes, como en los clásicos: una distinta al elegirlos, al darles una orden y al mandarlos atacar
@@ -381,6 +381,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
 ## Pendiente de validar en un ordenador real
 - [ ] **Publicar en el juego** de principio a fin con la cuenta del autor (`docs/PUBLICAR.md`): poner las reglas nuevas, publicar una voz, ver en el panel cómo va y oírla en el juego en otro aparato. Aquí se ha probado con una nube de mentira y con el emulador de las reglas; el robot de GitHub, solo por partes. Mirar también si llega a pasar solo: en las dos primeras horas no lo hizo ninguna vez
+- [ ] Papelera del panel en el iPad: borrar una voz y recuperarla funciona en Safari (guarda y devuelve la grabación, que se oye), y si Safari dice que conserva lo guardado, en **Inicio** no sale el aviso
 - [ ] Pantalla completa con la tecla del navegador (F11 en Chrome, Edge y Firefox; ⌃⌘F en Safari): el consejo de la portada se esconde y vuelve al salir; con el botón, Esc llega a la partida (en Chrome y Edge se sale manteniéndolo pulsado) y, en Firefox y Safari, Esc la quita
 - [ ] Con dos pantallas, a pantalla completa: el ratón en el borde que da a la otra pantalla sigue moviendo la cámara (la ventana no lo suelta) y, en una ventana normal, al salir del navegador la cámara se para
 

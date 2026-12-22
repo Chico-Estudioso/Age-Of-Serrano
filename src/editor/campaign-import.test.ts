@@ -317,4 +317,69 @@ describe('importar una campaña', () => {
     delete stored.b;
     expect(await assembleCampaign(draft, get)).toEqual({ kind: 'missing', mapId: 'b' });
   });
+
+  it('al ponerla al día, un paso cuyo mapa ya no está se quita, y se puede parar antes de guardar', async () => {
+    const maps = new MemoryMapStore();
+    let n = 0;
+    const deps = { maps, media: null, now: () => 1000 + n++, random: () => n / 100 };
+    const pack = {
+      campaign: { name: 'La saga', nodes: [{ map: 'uno' }, { map: 'dos' }] },
+      maps: { uno: map('Uno'), dos: map('Dos') },
+      media: [],
+    };
+    const first = await saveCampaignPackage(pack, { ...deps, drafts: [] });
+    const [uno, dos] = first.draft.missions as [string, string];
+    await maps.put('mapa-mio', map('Mío'), 1);
+    const drafts = first.drafts.map((d) => ({ ...d, missions: [...d.missions, 'mapa-mio'] }));
+    await maps.remove(dos);
+
+    // Si lo de antes de guardar dice que no, todo se queda como estaba.
+    const before = await maps.list();
+    const stopped = await refreshCampaignPackage(pack, first.draft.id, {
+      ...deps,
+      drafts,
+      beforeSave: () => Promise.resolve(false),
+    });
+    expect(stopped).toBeNull();
+    expect(await maps.list()).toEqual(before);
+
+    const fresh = await refreshCampaignPackage(pack, first.draft.id, { ...deps, drafts });
+    expect(fresh).toMatchObject({ added: 1, updated: 0 });
+    // «Dos» vuelve con otro id en su sitio; el paso que no llevaba a nada no se queda detrás.
+    expect(fresh!.draft.missions).toHaveLength(3);
+    expect(fresh!.draft.missions[0]).toBe(uno);
+    expect(fresh!.draft.missions).not.toContain(dos);
+    expect(fresh!.draft.missions[2]).toBe('mapa-mio');
+  });
+
+  it('un mapa que se borró vuelve unido con las voces que se habían grabado', async () => {
+    const maps = new MemoryMapStore();
+    const media = new MemoryMediaStore();
+    let n = 0;
+    const deps = { maps, media, now: () => 1000 + n++, random: () => n / 100 };
+    const line = (text: string, audio: string | null = null) => ({
+      character: 'narrador',
+      text,
+      audio,
+    });
+    const uno = readMap({
+      ...map('Uno'),
+      dialogs: [{ id: 'hola', name: 'Hola', lines: [line('Hola'), line('Adiós')] }],
+    });
+    const pack = {
+      campaign: { name: 'La saga', nodes: [{ map: 'uno' }] },
+      maps: { uno },
+      media: [],
+    };
+    const first = await saveCampaignPackage(pack, { ...deps, drafts: [] });
+    // Se grabó la segunda línea (con el nombre sugerido) y luego se borró el mapa.
+    await media.put('voces/uno-hola-02.m4a', new Blob(['adiós']));
+    await maps.remove(first.draft.missions[0]!);
+    const fresh = await refreshCampaignPackage(pack, first.draft.id, {
+      ...deps,
+      drafts: first.drafts,
+    });
+    const back = readMap(await maps.get(fresh!.draft.missions[0]!));
+    expect(back.dialogs[0]!.lines.map((l) => l.audio)).toEqual([null, 'uno-hola-02']);
+  });
 });

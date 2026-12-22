@@ -2,7 +2,7 @@ import { CHARACTERS, type Character, findCharacter, voiceUrl } from '../data/cha
 import { type MapFile, MapError, parseMap, readMap } from '../data/map-format';
 import { cinematicLength } from '../sim/cinematics';
 import { launchersOf } from './cinematic-doc';
-import { lineNumberIn, suggestedAudio } from './dialog-doc';
+import { fillAudioNames, lineNumberIn, suggestedAudio } from './dialog-doc';
 import type { MapInfo } from './map-store';
 import { missionMediaPaths } from './mission-package';
 
@@ -251,6 +251,35 @@ export function applyTexts(map: MapFile, texts: Readonly<Record<string, string>>
     cinematics: map.cinematics.map((c) => ({
       ...c,
       events: c.events.map((e) => (e.type === 'line' ? pick(e) : e)),
+    })),
+  };
+}
+
+/**
+ * Vuelve a unir con sus líneas las voces que ya están guardadas: a cada línea sin
+ * nombre de audio le pone el sugerido, si hay una voz con él. Para un mapa que
+ * vuelve del juego (el de antes se borró y sus grabaciones siguen ahí).
+ */
+export function rejoinVoices(map: MapFile, stored: (path: string) => boolean): MapFile {
+  const used = lineTexts(map);
+  const filled = fillAudioNames(map);
+  const pick = <T extends { audio: string | null }>(line: T, full: { audio: string | null }): T => {
+    const path = voiceUrl(full.audio);
+    if (line.audio || !full.audio || used.has(full.audio) || !path || !stored(path)) return line;
+    return { ...line, audio: full.audio };
+  };
+  return {
+    ...map,
+    dialogs: map.dialogs.map((d, i) => ({
+      ...d,
+      lines: d.lines.map((l, k) => pick(l, filled.dialogs[i]!.lines[k]!)),
+    })),
+    cinematics: map.cinematics.map((c, i) => ({
+      ...c,
+      events: c.events.map((e, k) => {
+        const full = filled.cinematics[i]!.events[k]!;
+        return e.type === 'line' && full.type === 'line' ? pick(e, full) : e;
+      }),
     })),
   };
 }
