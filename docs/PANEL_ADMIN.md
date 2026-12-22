@@ -26,7 +26,7 @@ Hasta ahora, cada cosa estaba en un sitio distinto: los mapas en **Archivo → A
 
 ## 4. Dónde se guarda
 
-Lo mismo que el editor: los mapas en IndexedDB (`age-of-serrano-mapas`), las voces, retratos, música e ilustraciones en IndexedDB (`age-of-serrano-archivos`, la música en `musica/<pista>.m4a` y las ilustraciones en `ilustraciones/<nombre>.jpg`) y las campañas y la música de la portada en `localStorage`. Todo en este navegador. Por eso la **copia de seguridad**: un ZIP con `copia.json` (qué es, cuándo se hizo, la ficha de cada mapa y las campañas), `mapas/<id>.json` y las voces, retratos, música e ilustraciones con sus rutas de siempre. Al importarla, lo que tenga el mismo id se sustituye y lo demás se queda. Lo del equipo sigue en la nube (Firestore), como hasta ahora.
+Lo mismo que el editor: los mapas en IndexedDB (`age-of-serrano-mapas`), las voces, retratos, música e ilustraciones en IndexedDB (`age-of-serrano-archivos`, la música en `musica/<pista>.m4a` y las ilustraciones en `ilustraciones/<nombre>.jpg`) y las campañas y la música de la portada en `localStorage`. Todo en este navegador, menos lo que publiques en el juego ([PUBLICAR.md](PUBLICAR.md)). Por eso la **copia de seguridad**: un ZIP con `copia.json` (qué es, cuándo se hizo, la ficha de cada mapa y las campañas), `mapas/<id>.json` y las voces, retratos, música e ilustraciones con sus rutas de siempre. Al importarla, lo que tenga el mismo id se sustituye y lo demás se queda. Lo del equipo sigue en la nube (Firestore), como hasta ahora.
 
 ## 5. Fases
 
@@ -66,11 +66,11 @@ En **Campañas** está todo lo de una campaña sin abrir el editor (también en 
 1. **Nueva campaña** (o **Copiar a mis campañas** una del juego, o **Importar paquete…**).
 2. **Añadir** sus mapas guardados, en el orden que sea; luego **↑** y **↓** los colocan. Un mapa va una vez por campaña. Los mapas llegan a **Niveles** como siempre: hechos en el editor, importados (un `.json` o el paquete de quien lo haya hecho) o copiados del juego.
 3. Marcar las **escenas** (pasos que no se juegan: solo su primera cinemática) y las misiones que llevan a la **aldea**. Las escenas no cuentan como misión: «Misión 1, Escena, Misión 2».
-4. Mirar el **audio** de cada paso: «Voces: 3 de 8 líneas» son las que tienen voz guardada en este navegador; **Más → Grabar sus voces** lleva a **Audio** con las que faltan de ese mapa. Una línea sin voz sale con subtítulo.
+4. Mirar el **audio** de cada paso: «Voces: 3 de 8 líneas» son las que tienen voz, guardada en este navegador o publicada en el juego; **Más → Grabar sus voces** lleva a **Audio** con las que faltan de ese mapa. Una línea sin voz sale con subtítulo.
 5. **▶ Jugar** (o **Más → Jugar desde aquí** en un paso) la prueba en la partida; **Volver al panel** (en la pausa o al acabar) vuelve aquí.
-6. **Exportar paquete (ZIP)** y meterla en el juego con `node tools/campaigns/install.ts` ([EDITOR.md](EDITOR.md#meter-una-campaña-en-el-juego)).
+6. **Publicar en el juego** la lleva al juego para todo el mundo ([PUBLICAR.md](PUBLICAR.md)). **Exportar paquete (ZIP)** la descarga entera, para pasársela a alguien o guardarla.
 
-Para cambiar una campaña que ya está en el juego (meter un mapa que ha hecho otra persona, cambiar el orden): **Campañas del juego → Copiar a mis campañas**, cambiarla, exportarla e instalarla con `--force`. Su id sale del nombre de la campaña y el de cada paso del nombre de su mapa: con los mismos nombres, el progreso de quien la juega se mantiene.
+Para cambiar una campaña que ya está en el juego (meter un mapa que ha hecho otra persona, cambiar el orden): **Campañas del juego → Copiar a mis campañas**, cambiarla y **Publicar en el juego**. El progreso de quien la juega se mantiene, aunque cambies los títulos.
 
 ### Poner voz a una campaña que todavía crece
 
@@ -79,9 +79,9 @@ La copia es una foto: cuando el juego amplía la campaña (misiones nuevas, diá
 1. **Campañas del juego → Poner al día mi copia** (sale en lugar de **Copiar a mis campañas** cuando ya tienes una campaña con ese nombre). Si sale **✓ Al día**, no hay nada nuevo que traer: la copia recuerda la versión del juego de la que salió.
 2. Cada mapa tuyo que se llama como uno del juego se **junta** con el del juego (en el mismo sitio de **Niveles**: no se repite); los nuevos se añaden; el orden, las escenas y la aldea pasan a ser los del juego, y los pasos que añadiste tú se quedan al final.
    - Se junta **parte por parte**, como una pull request: el terreno, las tropas, los edificios, los recursos, los jugadores, la música, el nombre y la descripción, las variables, cuándo se pierde y, una a una, cada región, objetivo, trigger, personaje, diálogo y cinemática.
-   - La copia recuerda cómo quedó cada parte la última vez. Lo que solo ha cambiado el juego entra; lo que solo has cambiado tú se queda.
+   - La copia recuerda cómo venía cada parte en el juego la última vez. Lo que solo ha cambiado el juego entra; lo que solo has cambiado tú se queda.
    - Lo que **habéis cambiado los dos** sale en una ventana: cada parte con **Lo tuyo** y **Lo del juego** en pocas palabras, qué cambia («Cambia: nombre, acciones») y **Ver entero**. Eliges una en cada parte (o **Todo: lo tuyo** / **Todo: lo del juego**) y **Poner al día**. Empieza con lo del juego elegido. **Cancelar** (o Esc) lo deja todo como estaba.
-   - Una copia de antes de esto no recuerda cómo quedó: la primera vez salen todas las partes distintas.
+   - Una copia puesta al día antes del 22 de diciembre de 2026 no lo recuerda bien: la primera vez salen todas las partes distintas, y después ya solo las que habéis cambiado los dos.
    - **Volver a traerla del juego** (en el **Más** de una copia al día) también lo compara todo: sirve para volver a lo del juego en lo que quieras.
 3. Las **voces grabadas se quedan**: cada línea de la campaña del juego trae su nombre de voz fijo (`<mapa>-<diálogo>-<número>`, como `el-puente-del-cachorrillo-objetivos-01`) y la grabación va por ese nombre. En **Audio**, lo que falta sale como «Falta la voz».
 
@@ -89,4 +89,4 @@ Si una línea ya grabada cambia de texto en el juego, la grabación sigue dicien
 
 ### Cambiar lo que dicen las líneas
 
-Para retocar una frase mientras grabas no hace falta ir al editor: en **Audio** (o en el estudio) se cambia en su cuadro y se guarda en su mapa. El cambio se apunta en tus campañas que llevan ese mapa, por el nombre de voz de la línea, así que **Poner al día mi copia** lo vuelve a poner aunque el mapa venga nuevo del juego. Cuando el juego ya trae ese mismo texto, se deja de apuntar, y lo que cambie después en el juego se ve. Para que tus textos lleguen al juego, **Copiar los textos cambiados** y pásalos.
+Para retocar una frase mientras grabas no hace falta ir al editor: en **Audio** (o en el estudio) se cambia en su cuadro y se guarda en su mapa. El cambio se apunta en tus campañas que llevan ese mapa, por el nombre de voz de la línea, así que **Poner al día mi copia** lo vuelve a poner aunque el mapa venga nuevo del juego. Cuando el juego ya trae ese mismo texto, se deja de apuntar, y lo que cambie después en el juego se ve. Para que tus textos lleguen al juego, **Publicar en el juego** ([PUBLICAR.md](PUBLICAR.md)).

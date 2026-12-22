@@ -89,7 +89,10 @@ export function openIndexedDbMedia(
 }
 
 class IndexedDbMedia implements MediaStore {
-  constructor(private readonly db: IDBDatabase) {
+  private readonly db: IDBDatabase;
+
+  constructor(db: IDBDatabase) {
+    this.db = db;
     db.onversionchange = () => db.close();
   }
 

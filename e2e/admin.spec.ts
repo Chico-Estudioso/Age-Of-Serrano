@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { readZip } from '../src/editor/zip';
-import { skipCinematic } from './helpers';
+import { beep, skipCinematic } from './helpers';
 
 /**
  * El panel de administrador (`?admin`, docs/PANEL_ADMIN.md), en el propio
@@ -11,29 +11,6 @@ import { skipCinematic } from './helpers';
 const ALDEA = readFileSync(
   new URL('../src/data/campaigns/durotan/la-aldea-tomada.json', import.meta.url),
 );
-
-/** Medio segundo de pitido en WAV mono (una voz cualquiera para subir). */
-function beep(): Buffer {
-  const rate = 22_050;
-  const frames = rate / 2;
-  const wav = Buffer.alloc(44 + frames * 2);
-  wav.write('RIFF', 0);
-  wav.writeUInt32LE(36 + frames * 2, 4);
-  wav.write('WAVEfmt ', 8);
-  wav.writeUInt32LE(16, 16);
-  wav.writeUInt16LE(1, 20);
-  wav.writeUInt16LE(1, 22);
-  wav.writeUInt32LE(rate, 24);
-  wav.writeUInt32LE(rate * 2, 28);
-  wav.writeUInt16LE(2, 32);
-  wav.writeUInt16LE(16, 34);
-  wav.write('data', 36);
-  wav.writeUInt32LE(frames * 2, 40);
-  for (let k = 0; k < frames; k++) {
-    wav.writeInt16LE(Math.round(8000 * Math.sin((2 * Math.PI * 440 * k) / rate)), 44 + k * 2);
-  }
-  return wav;
-}
 
 /**
  * Un micrófono de mentira (un tono, para que el medidor se mueva) y dos en la
@@ -489,12 +466,12 @@ test.describe('panel de administrador', () => {
         const key = 'age-of-serrano/editor-campanas';
         const drafts = JSON.parse(localStorage.getItem(key)!) as {
           missions: string[];
-          source: { version: string; maps: Record<string, Record<string, string>> };
+          source: { version: string; game: Record<string, Record<string, string>> };
         }[];
         const draft = drafts[0]!;
         const id = draft.missions[0]!;
         draft.source.version = 'antigua';
-        draft.source.maps[id]!['trigger:bienvenida'] = '00000000';
+        draft.source.game[id]!['trigger:bienvenida'] = '00000000';
         localStorage.setItem(key, JSON.stringify(drafts));
         const db = await new Promise<IDBDatabase>((resolve, reject) => {
           const req = indexedDB.open('age-of-serrano-mapas');

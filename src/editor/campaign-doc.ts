@@ -3,6 +3,8 @@ import { MapError, type MapFile } from '../data/map-format';
 import type { PieceHashes } from './map-merge';
 import { fileSlug } from './map-store';
 
+export { campaignVersion } from './campaign-version';
+
 /**
  * Una campaña a medio hacer en el editor: su nombre y sus misiones (y escenas)
  * en orden, que son mapas guardados en el navegador (por su id del editor).
@@ -29,6 +31,22 @@ export interface CampaignDraft {
    * ponerla al día la última vez, para saber si el juego trae algo nuevo.
    */
   source?: CampaignSource;
+  /** Lo último que has publicado en el juego y aún no ha llegado a este navegador (`publish.ts`). */
+  published?: PublishedDraft;
+}
+
+/** Una publicación enviada al juego: lo que hace falta para reconocerla cuando salga. */
+export interface PublishedDraft {
+  id: string;
+  /** Cuándo se envió (ms desde 1970). */
+  date: number;
+  /** La campaña del juego, y la huella que tendrá con lo publicado (`campaignVersion`). */
+  campaign: string;
+  version: string;
+  /** Las huellas de cada mapa (por su id del editor) tal como se publicó. */
+  maps: Record<string, PieceHashes>;
+  /** Las que se enviaron antes sin que este navegador las viera llegar al juego. */
+  previous?: string[];
 }
 
 /** De qué campaña del juego es la copia (su id) y con qué versión (`campaignVersion`). */
@@ -37,10 +55,12 @@ export interface CampaignSource {
   version: string;
   /**
    * Las huellas de cada parte de cada mapa (por su id del editor) tal y como
-   * quedaron la última vez: al ponerla al día dicen qué cambiaste tú y qué el
-   * juego, para juntar solo lo que no choca (`planMerge`).
+   * venían en el juego la última vez: al ponerla al día dicen qué cambiaste tú
+   * y qué el juego, para juntar solo lo que no choca (`planMerge`). Antes se
+   * guardaban en `maps` las del mapa ya juntado, y a la siguiente lo tuyo
+   * parecía del juego y se perdía: esas no se leen.
    */
-  maps?: Record<string, PieceHashes>;
+  game?: Record<string, PieceHashes>;
 }
 
 /** Dónde guarda el editor las campañas (localStorage: son pocas y pequeñas). */
@@ -78,6 +98,7 @@ export function parseDrafts(text: string | null): CampaignDraft[] {
           : [],
         ...parseTexts(d.texts),
         ...parseSource(d.source),
+        ...parsePublished(d.published),
       },
     ];
   });
@@ -89,9 +110,39 @@ function parseSource(value: unknown): Pick<CampaignDraft, 'source'> {
   const s = value as Partial<CampaignSource>;
   if (typeof s.campaign !== 'string' || typeof s.version !== 'string') return {};
   const source: CampaignSource = { campaign: s.campaign, version: s.version };
-  const maps = parseHashes(s.maps);
-  if (maps) source.maps = maps;
+  const game = parseHashes(s.game);
+  if (game) source.game = game;
   return { source };
+}
+
+/** Lo último publicado, si se entiende; si no, nada. */
+function parsePublished(value: unknown): Pick<CampaignDraft, 'published'> {
+  if (typeof value !== 'object' || value === null) return {};
+  const p = value as Partial<PublishedDraft>;
+  const maps = parseHashes(p.maps);
+  if (
+    typeof p.id !== 'string' ||
+    typeof p.date !== 'number' ||
+    typeof p.campaign !== 'string' ||
+    typeof p.version !== 'string' ||
+    !maps
+  ) {
+    return {};
+  }
+  const { id, date, campaign, version } = p;
+  const previous = Array.isArray(p.previous)
+    ? p.previous.filter((x): x is string => typeof x === 'string')
+    : [];
+  return {
+    published: {
+      id,
+      date,
+      campaign,
+      version,
+      maps,
+      ...(previous.length > 0 ? { previous } : {}),
+    },
+  };
 }
 
 /** Las huellas de los mapas que se entienden (id → parte → huella), o nada. */
@@ -107,37 +158,6 @@ function parseHashes(value: unknown): Record<string, PieceHashes> | undefined {
     );
   }
   return Object.keys(maps).length > 0 ? maps : undefined;
-}
-
-const versions = new WeakMap<object, string>();
-
-/**
- * La huella de una campaña del juego (la campaña y todos sus mapas): cambia
- * en cuanto cambia cualquier cosa de ella, y es la misma en cada carga del
- * juego. Se calcula una vez por campaña.
- */
-export function campaignVersion(data: {
-  campaign: unknown;
-  maps: Readonly<Record<string, unknown>>;
-}): string {
-  const known = versions.get(data);
-  if (known) return known;
-  // FNV-1a de 32 bits, sobre el JSON de la campaña y de cada mapa por orden de id.
-  let hash = 0x811c9dc5;
-  const feed = (text: string) => {
-    for (let k = 0; k < text.length; k++) {
-      hash ^= text.charCodeAt(k);
-      hash = Math.imul(hash, 0x01000193);
-    }
-  };
-  feed(JSON.stringify(data.campaign));
-  for (const id of Object.keys(data.maps).sort()) {
-    feed(id);
-    feed(JSON.stringify(data.maps[id]));
-  }
-  const version = (hash >>> 0).toString(16).padStart(8, '0');
-  versions.set(data, version);
-  return version;
 }
 
 /** Los textos cambiados que se entienden (nombre de audio → texto), o nada. */

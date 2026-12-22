@@ -107,3 +107,26 @@ export async function pickObject(page: Page, name: string) {
     .getByRole('button', { name, exact: true })
     .click();
 }
+
+/** Medio segundo de pitido en WAV mono (una voz cualquiera para subir). */
+export function beep(): Buffer {
+  const rate = 22_050;
+  const frames = rate / 2;
+  const wav = Buffer.alloc(44 + frames * 2);
+  wav.write('RIFF', 0);
+  wav.writeUInt32LE(36 + frames * 2, 4);
+  wav.write('WAVEfmt ', 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate * 2, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write('data', 36);
+  wav.writeUInt32LE(frames * 2, 40);
+  for (let k = 0; k < frames; k++) {
+    wav.writeInt16LE(Math.round(8000 * Math.sin((2 * Math.PI * 440 * k) / rate)), 44 + k * 2);
+  }
+  return wav;
+}

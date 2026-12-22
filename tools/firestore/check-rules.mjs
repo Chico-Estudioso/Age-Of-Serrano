@@ -267,6 +267,20 @@ await yes('Carla la ve', get(CARLA, 'campanas/c1/partes/0'));
 await no('Ana (sin ver la campaña) no', get(ANA, 'campanas/c1'));
 await no('ni quien no está en el equipo', get(NADIE, 'campanas/c1'));
 
+console.log('— Publicar en el juego');
+const huella = 'a'.repeat(64);
+await yes('el autor sube una voz', set(OWNER, `medios/${huella}/partes/0`, { datos: '{}' }));
+await yes('y la da por subida', set(OWNER, `medios/${huella}`, { partes: 1 }));
+await yes('publica la ficha', set(OWNER, 'publicaciones/juego', { id: 'p1', partes: 1 }));
+await yes('y sus trozos', set(OWNER, 'publicaciones/juego/partes/0', { datos: '{}' }));
+await yes('el robot la lee sin cuenta', get(null, 'publicaciones/juego'));
+await yes('y sus trozos y las voces', get(null, `medios/${huella}/partes/0`));
+await no('pero no puede listarlas', get(null, 'medios'));
+await no('ni escribir', set(null, 'publicaciones/juego', { id: 'p2' }));
+await no('un colaborador no publica', set(CARLA, 'publicaciones/juego', { id: 'p2' }));
+await no('ni sube archivos', set(CARLA, `medios/${huella}`, { partes: 1 }));
+await no('el autor, solo con una huella', set(OWNER, 'medios/otra-cosa', { partes: 1 }));
+
 console.log('— Aldea y lo demás');
 await yes('cada cuenta escribe su aldea', set(NADIE, `aldeas/u-${NADIE}`, { estado: '{}' }));
 await no('no la de otro', get(ANA, `aldeas/u-${NADIE}`));

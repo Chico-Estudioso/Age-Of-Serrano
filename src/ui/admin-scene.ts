@@ -1,5 +1,7 @@
 import { CAMPAIGNS } from '../data/campaigns';
 import { MAPS } from '../data/maps';
+import { PUBLISHED } from '../data/published';
+import type { Firestore } from '../cloud/firestore';
 import { type AdminSection, adminUrl, markFromAdmin } from '../game/admin-link';
 import { campaignUrl } from '../game/campaign';
 import {
@@ -17,6 +19,10 @@ import { openIndexedDbMedia } from '../game/media-store';
 import { loadDrafts, saveDrafts } from '../editor/campaign-doc';
 import { download } from '../editor/dom';
 import { openIndexedDbMaps } from '../editor/map-store';
+import { publicationQuery, publicationState } from '../editor/publish';
+import { uploadPublication } from '../team/publications';
+import { rulesConsoleUrl } from '../team/team';
+import rulesText from '../../firestore.rules?raw';
 import { AdminPanel } from './admin-panel';
 
 /**
@@ -31,6 +37,10 @@ export function startAdmin(
     storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null;
     desktop: boolean;
     onExit: () => void;
+    /** La nube, para publicar en el juego; null si (todavía) no hay sesión. */
+    db: () => Firestore | null;
+    /** El proyecto de Firebase (null en el propio ordenador, donde nadie recoge lo publicado). */
+    projectId: string | null;
   },
 ): AdminPanel {
   const session = sessionStore();
@@ -114,6 +124,20 @@ export function startAdmin(
     },
     onExit: options.onExit,
     download,
+    published: PUBLISHED,
+    publishing: {
+      upload: async (plan, progress) => {
+        const db = options.db();
+        if (!db) throw new Error('inicia sesión con tu cuenta de Google en la portada');
+        await uploadPublication(db, plan, progress);
+      },
+      state: async (id) => {
+        if (!options.projectId) return { kind: 'cola' };
+        const response = await fetch(publicationQuery(id));
+        return response.ok ? publicationState(await response.json()) : { kind: 'cola' };
+      },
+      rules: { text: rulesText, consoleUrl: rulesConsoleUrl(options.projectId) },
+    },
     menuMusic: {
       load: () => loadMenuMusic(options.storage),
       save: (music) => saveMenuMusic(options.storage, music),

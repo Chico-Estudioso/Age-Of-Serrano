@@ -110,7 +110,7 @@ export async function refreshCampaignPackage(
     drafts: readonly CampaignDraft[];
     now: () => number;
     random: () => number;
-    /** Las huellas de la última vez, por id del mapa (las de `source.maps`). */
+    /** Las huellas de la última vez, por id del mapa (las de `source.game`). */
     bases?: Readonly<Record<string, PieceHashes>>;
     resolve?: (maps: RefreshConflicts[]) => Promise<RefreshChoices | null>;
   },
@@ -122,6 +122,7 @@ export async function refreshCampaignPackage(
   added: number;
   /** Cambios tuyos que se quedan (solos o porque los has elegido). */
   kept: number;
+  /** Las huellas de cada mapa como viene ahora en el juego, para la próxima vez. */
   bases: Record<string, PieceHashes>;
 } | null> {
   const old = deps.drafts.find((d) => d.id === draftId);
@@ -179,10 +180,10 @@ export async function refreshCampaignPackage(
   let updated = 0;
   let added = 0;
   let kept = 0;
-  const results: { id: string; map: MapFile }[] = [];
+  const results: { id: string; map: MapFile; theirs: MapFile }[] = [];
   for (const step of steps) {
     if (!step.before || !step.plan) {
-      results.push({ id: step.id, map: step.theirs });
+      results.push({ id: step.id, map: step.theirs, theirs: step.theirs });
       added++;
       continue;
     }
@@ -198,13 +199,14 @@ export async function refreshCampaignPackage(
         { cause: error },
       );
     }
-    results.push({ id: step.id, map });
+    results.push({ id: step.id, map, theirs: step.theirs });
     if (JSON.stringify(pieceHashes(map)) !== JSON.stringify(pieceHashes(step.before))) updated++;
   }
   const bases: Record<string, PieceHashes> = {};
   for (const r of results) {
     await deps.maps.put(r.id, r.map, deps.now());
-    bases[r.id] = pieceHashes(r.map);
+    // Las del juego, no las del mapa juntado: lo tuyo tiene que seguir contando como tuyo.
+    bases[r.id] = pieceHashes(r.theirs);
   }
   // Lo que añadiste tú, detrás y con sus marcas.
   for (const id of old.missions) {

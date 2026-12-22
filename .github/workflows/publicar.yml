@@ -1,0 +1,163 @@
+name: Publicar desde el panel
+
+# El robot de «Publicar en el juego» (docs/PUBLICAR.md). Cada cuarto de hora mira si el
+# autor ha publicado algo desde el panel; si lo hay, lo mete en el repositorio, abre su PR,
+# pasa las comprobaciones, la fusiona y lanza el despliegue. A mano, con «Run workflow».
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publicar-panel
+  cancel-in-progress: false
+
+jobs:
+  # Casi siempre no hay nada: esto tarda unos segundos y no puede tocar el repositorio.
+  mirar:
+    name: ¿Hay algo que publicar?
+    if: github.repository == 'Chico-Estudioso/Age-Of-Serrano'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      id: ${{ steps.mirar.outputs.id }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - id: mirar
+        run: |
+          linea=$(node tools/campaigns/publish.ts pendiente)
+          id=${linea#id=}
+          # Si ya tiene rama, otra pasada la cogió: publicada, a medias o no se pudo.
+          if [ -n "$id" ] && git ls-remote --exit-code origin "refs/heads/feat/publicacion-$id" >/dev/null; then
+            echo "La publicación $id ya tiene su rama."
+            id=
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "${id:-Nada que publicar.}"
+
+  publicar:
+    name: Meterla, probarla y publicarla
+    needs: mirar
+    if: needs.mirar.outputs.id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # lanzar el despliegue
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ID: ${{ needs.mirar.outputs.id }}
+      RAMA: feat/publicacion-${{ needs.mirar.outputs.id }}
+      TITULO: 'feat(campana): publica lo cambiado desde el panel'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Lo primero, su rama: así la siguiente pasada sabe que ya está cogida.
+      - name: Apartarla
+        run: |
+          git config user.name 'Mauro Serrano Hevia'
+          git config user.email '144903323+Chico-Estudioso@users.noreply.github.com'
+          git switch -c "$RAMA"
+          git push origin "$RAMA"
+
+      - run: npm ci
+      - name: ffmpeg (para pasar las voces a AAC)
+        run: command -v ffmpeg || { sudo apt-get update -q && sudo apt-get install -y -q ffmpeg; }
+
+      - name: Meterla en el repositorio
+        run: |
+          node tools/campaigns/publish.ts instalar "$ID" "$RUNNER_TEMP/resumen.md" 2>"$RUNNER_TEMP/error.txt" || {
+            cat "$RUNNER_TEMP/error.txt"
+            tail -n 1 "$RUNNER_TEMP/error.txt" > "$RUNNER_TEMP/motivo.txt"
+            exit 1
+          }
+          npx prettier --write src/data/campaigns > /dev/null
+          git add src/data/campaigns public
+          git commit -m "$TITULO"
+          git push origin "$RAMA"
+
+      # Si falla aquí: Settings → Actions → General → «Allow GitHub Actions to create and
+      # approve pull requests» (docs/PUBLICAR.md, «Una sola vez»).
+      - name: Abrir su PR
+        run: gh pr create --base main --head "$RAMA" --title "$TITULO" --body-file "$RUNNER_TEMP/resumen.md"
+
+      - name: Lint, tipos, build y tamaño
+        run: |
+          echo 'el juego no se construye con estos cambios' > "$RUNNER_TEMP/motivo.txt"
+          npm run lint
+          npm run typecheck
+          npm run build
+          echo 'el juego pesaría demasiado con estas voces' > "$RUNNER_TEMP/motivo.txt"
+          npm run check:size
+          rm "$RUNNER_TEMP/motivo.txt"
+
+      # Una misión puede haber dejado de ser como decían sus pruebas de diseño: eso no la
+      # para, queda apuntado para ponerlas al día. Cualquier otro fallo, sí.
+      - name: Pruebas
+        run: |
+          npx vitest run --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/informe.json" || true
+          node tools/campaigns/publish.ts revisar "$RUNNER_TEMP/informe.json" "$RUNNER_TEMP/resumen.md" 2>"$RUNNER_TEMP/error.txt" || {
+            cat "$RUNNER_TEMP/error.txt"
+            tail -n 1 "$RUNNER_TEMP/error.txt" > "$RUNNER_TEMP/motivo.txt"
+            exit 1
+          }
+          if ! git diff --quiet; then
+            echo 'no pasa las pruebas de la campaña' > "$RUNNER_TEMP/motivo.txt"
+            npx prettier --write src/data/campaigns/published.json
+            npx vitest run src/data/campaigns
+            rm "$RUNNER_TEMP/motivo.txt"
+            git commit -a --amend --no-edit
+            git push --force-with-lease origin "$RAMA"
+            gh pr edit "$RAMA" --body-file "$RUNNER_TEMP/resumen.md"
+          fi
+
+      - name: Fusionarla y desplegar
+        run: |
+          echo 'el juego ha cambiado mientras se publicaba: publica otra vez' > "$RUNNER_TEMP/motivo.txt"
+          # GitHub tarda unos segundos en saber si se puede fusionar.
+          for espera in 5 10 20 40 0; do
+            gh pr merge "$RAMA" --rebase --delete-branch && break
+            [ "$espera" = 0 ] && exit 1
+            sleep "$espera"
+          done
+          rm "$RUNNER_TEMP/motivo.txt"
+          # Lo que se fusiona con este permiso no lanza el despliegue solo.
+          gh workflow run deploy.yml --ref main
+          # Las que no se pudieron publicar antes ya no hacen falta: esta trae lo último.
+          gh pr list --state open --json number,headRefName \
+            --jq '.[] | select(.headRefName | startswith("feat/publicacion-")) | .number' |
+            while read -r vieja; do gh pr close "$vieja" --delete-branch; done
+
+      # El panel enseña el motivo: lo lee del título de la PR.
+      - name: Decir por qué no se ha podido
+        if: failure()
+        run: |
+          motivo=$(head -c 180 "$RUNNER_TEMP/motivo.txt" 2>/dev/null || true)
+          motivo=${motivo:-ha fallado el robot}
+          if [ "$(gh pr view "$RAMA" --json state --jq .state 2>/dev/null)" = OPEN ]; then
+            gh pr edit "$RAMA" --title "No publicado: $motivo"
+          elif git ls-remote --exit-code origin "refs/heads/$RAMA" >/dev/null; then
+            git reset --hard
+            git commit --allow-empty -m 'chore(campana): publicación que no se ha podido meter'
+            git push origin "$RAMA"
+            printf 'La ejecución: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" |
+              gh pr create --base main --head "$RAMA" --title "No publicado: $motivo" --body-file -
+          fi
