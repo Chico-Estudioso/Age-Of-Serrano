@@ -167,7 +167,7 @@ Pedido del autor el 2026-11-08: trabajo en equipo para la campaña (`docs/TEAM_D
 - [x] Equipo (3/4): niveles: el autor encarga una misión (nueva o de un mapa suyo) con notas, el colaborador la abre en su editor, la hace, la guarda en la nube y la envía con un mensaje; el autor la prueba en su editor y la acepta (queda en su editor) o pide cambios
 - [x] Equipo (4/4): campaña en desarrollo: el autor publica una campaña de su editor (con sus voces, también las aceptadas del equipo) y quien puede verla la juega desde **Equipo**, desde la misión que quiera, y vuelve a **Equipo** al salir
 - [x] El jugador 1 (arriba a la izquierda en Valle) ganaba el 63 % de las partidas decididas entre razas: la IA no usaba el azar y cada semilla daba casi la misma partida, decidida por un detalle de orden. Ahora cada IA piensa en una fase que sale de la semilla: 55 % (dentro del ruido) y cada semilla es una partida distinta (`docs/BALANCE.md`)
-- [ ] Con los lados de Valle cambiados (el jugador 1 abajo a la derecha), en el espejo de Sergones gana el jugador 1 15 de 19: mirar qué queda de sesgo por lado
+- [x] Ventaja de un lado en Valle: en las partidas de IA contra IA entre razas, el de arriba a la izquierda ganaba 98-39 (con cuatro giros del mapa) porque las unidades salían siempre por la misma esquina del edificio, hacia el centro del mapa en un lado y hacia el borde en el otro. La IA las saca ahora hacia el centro en los dos: 70-72 (`docs/BALANCE.md`, «La ventaja de un lado en Valle»)
 
 Pedido del autor el 2026-11-13: orientar la campaña como las de los RTS clásicos (actos, misiones variadas, cinemáticas):
 
@@ -265,6 +265,20 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 - [x] Manual y ayudas al día con todo lo nuevo: el manual (`docs/MANUAL.md`) y los controles (`docs/CONTROLS.md`) con el templo, sus sanadores y criaturas, la tropa de élite y todas las teclas de la página Militares; la guía, las fichas y la ayuda de los botones ya salen de los datos
 - [x] Equilibrio entre razas con el templo, las criaturas y la élite: los Sergones ganaban el 92 % de las partidas de IA contra IA y los Querberos el 20 %; con el Oficio al 10 %, Constructores al 25 %, el Pistolero con 6 de daño, el Quejo con 1 s de aturdimiento, 6 de oro por alma y escudos del 15 %, los Sergones ganan el 55 %, los Lohloboh el 58 %, los Sevix el 51 % y los Querberos el 37 % (`docs/BALANCE.md`)
 - [x] Equilibrio: subir a los Querberos (ganaban el 36 % de las partidas de IA contra IA). El autor eligió que Hambre de almas cure en la pelea; como la tecnología llega tarde, cada alma cura ya 10 de vida a los suyos de alrededor desde el principio, y 15 con ella. VINAGRE, 11 de daño (antes 9), también pedido del autor. Con 24 partidas por pareja ganan el 54 %, los Lohloboh el 51 %, los Sergones el 50 % y los Sevix el 46 % (`docs/BALANCE.md`, «Las almas curan»)
+- [ ] Repasar el equilibrio entre razas: la ventaja de un lado en Valle lo tapaba. Sin ella, en las partidas de IA contra IA los Sergones ganan el 68 %, los Querberos el 51 %, los Lohloboh el 44 % y los Sevix el 37 % (`docs/BALANCE.md`, «La ventaja de un lado en Valle»)
+
+## Fase 14: Voces seguras, cambio de era y frases de las unidades (antes de la 1.0)
+Pedido del autor el 2026-12-22, para apuntarlo y no empezarlo todavía. Una PR por casilla.
+
+- [ ] Que no se pierdan voces al poner al día la copia, o gestionarlas de otra manera. Al autor le salió que varios mapas ya no existían y se quedó sin muchas voces. Con copias de versiones anteriores no se ha podido repetir: poner al día no borra ninguna grabación, tampoco si faltan mapas. Lo visto y lo que se propone (a decidir con el autor antes de empezar):
+  - Los mapas y las voces solo están en el navegador, y ni el panel ni el editor le piden que no los borre (solo se pide al guardar una partida): pedirlo también ahí
+  - Copia de seguridad automática antes de poner al día, y poder volver a ella
+  - Si falta un mapa, decirlo antes de poner al día y ofrecer recuperarlo, y volver a unir con sus líneas las voces que quedan como «Sin usar»
+  - No volver a usar el nombre de una voz para otra frase, y avisar si cambia el texto de una línea ya grabada. Al alargar misiones pasó: en M09 (`objetivos-05`, `oeste-02`, `oeste-03`, `entrada-05` y `entrada-06`) y en M16 (`titoh-02` y `capital-02`) una grabación anterior sonaría con otra frase
+  - Guardar las voces fuera del navegador (en la nube del equipo o en el repositorio)
+- [ ] Cambio de era con su propia pantalla, como en Age of Mythology: enseña lo que se consigue en la era nueva (edificios, unidades y mejoras) antes de confirmarla. De momento hay una sola opción; que esté preparada para elegir entre varias más adelante
+- [ ] Frases de los héroes, como en los clásicos: una distinta al elegirlos, al darles una orden y al mandarlos atacar
+- [ ] Frases de las tropas normales de cada raza (al elegirlas, al darles una orden y al atacar), después de las de los héroes y antes de la 1.0
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista

@@ -10,7 +10,7 @@ Cómo se equilibra el juego con partidas IA contra IA sin pantalla, qué se ha e
   - espejo normal contra normal en Valle;
   - espejo normal en mapas aleatorios del generador (96 y 64);
   - difícil contra normal, normal contra fácil y difícil contra fácil, la mitad de las partidas con cada uno en cada lado;
-  - cada pareja de razas en Valle, normal contra normal, la mitad con cada raza en cada lado.
+  - cada pareja de razas en Valle, normal contra normal: cada semilla dos veces, con las razas cambiadas de lado, y repartidas entre cuatro giros del mapa (`tools/balance/turned.ts`).
 - Cada partida dura como mucho 60 minutos de juego (45 hasta diciembre de 2026); si nadie ha ganado, cuenta como "sin ganador".
 - Opciones (variables de entorno):
   - `BALANCE_GAMES`: partidas por grupo (6);
@@ -204,7 +204,7 @@ Con 24 partidas por pareja de razas, el jugador 1 (arriba a la izquierda en Vall
 
 Las dificultades siguen en orden (difícil contra normal 4-2, normal contra fácil 6-0, difícil contra fácil 3-0) y el informe ([`docs/balance/informe.md`](balance/informe.md)) se ha vuelto a generar entero. Las razas quedan así (porcentaje de victorias en las decididas): Lohloboh 44 %, Querberos 48 %, Sergones 53 % y Sevix 55 %. Los Querberos siguen perdiendo contra los Sevix (5-13) y ganando a los Lohloboh (14-8).
 
-**Queda por mirar:** con los lados de Valle cambiados (el jugador 1 abajo a la derecha), en el espejo de Sergones el jugador 1 gana 15 de 19. En la orientación de siempre está igualado, así que hay algo pequeño del lado y algo del orden que, con los lados cambiados, se suman. Antes no se veía porque todas esas partidas eran la misma.
+**Queda por mirar** (visto en diciembre: «La ventaja de un lado en Valle», al final)**:** con los lados de Valle cambiados (el jugador 1 abajo a la derecha), en el espejo de Sergones el jugador 1 gana 15 de 19. En la orientación de siempre está igualado, así que hay algo pequeño del lado y algo del orden que, con los lados cambiados, se suman. Antes no se veía porque todas esas partidas eran la misma.
 
 
 ## La IA usa todo (diciembre de 2026)
@@ -439,4 +439,27 @@ Con las dos cosas, el informe oficial (`docs/balance/informe.md`, 24 partidas po
 - Llegan a tener casi tanta tropa como los demás (19,6 militares a la vez, antes 16,9), pierden menos aldeanos (36, antes 41,3) e investigan más (16,3 tecnologías, antes 14).
 - Los otros grupos salen igual que antes: difícil gana a normal 3-0 (otras 3 sin ganador), normal a fácil 6-0 y difícil a fácil 3-0.
 
-**Lo que queda:** nada pendiente entre razas. Todas están entre el 46 % y el 54 %, dentro de los 6 puntos que se mueven por azar.
+**Lo que queda:** nada pendiente entre razas. Todas están entre el 46 % y el 54 %, dentro de los 6 puntos que se mueven por azar. (Con la ventaja de un lado quitada ya no es así: ver el apartado siguiente.)
+
+## La ventaja de un lado en Valle (diciembre de 2026)
+
+En las 144 partidas entre razas del informe, el jugador 1 (arriba a la izquierda) ganaba 83 y el 2, 58, con cada raza la mitad de las veces en cada lado. En otras 144, con cuatro giros de Valle, 98 y 39.
+
+**Cómo se buscó.** Espejos de la misma raza, mirando la economía por minuto en cada lado: el de arriba a la izquierda recogía un 6 % más en el minuto 12, en todas las semillas y también con los jugadores cambiados de sitio. Con los dos pensando a la vez, se buscó el primer tick en que un lado deja de ser el reflejo del otro: el del primer aldeano que sale del centro urbano.
+
+**La causa.** Las unidades salían siempre por la esquina de abajo en pantalla del edificio. Para el de arriba a la izquierda, eso es hacia el centro del mapa; para el de abajo a la derecha, hacia el borde. Además, de las tres casillas de esa esquina que están a la misma distancia se quedaba con la primera de la rejilla, que tampoco es la reflejada.
+
+**El arreglo.** La IA saca sus unidades por la esquina que mira al centro del mapa, y los empates se resuelven igual en los dos lados. Las de una persona siguen saliendo por abajo en pantalla, donde el edificio no las tapa.
+
+| Medida | Antes | Después |
+|---|---|---|
+| Lo que recoge de más el de arriba a la izquierda en el minuto 12 (espejos) | 201 de 3000 | 17 de 3175 |
+| Razas en cuatro giros de Valle, 144 partidas: gana el jugador 1 / el 2 | 98 / 39 | 70 / 72 |
+| Más militares a la vez, jugador 1 / jugador 2 | 22,0 / 18,1 | 19,7 / 19,8 |
+| Razas en Valle sin girar, 144 partidas: gana el jugador 1 / el 2 | 83 / 58 | 79 / 62 |
+
+- **Por qué se gira el mapa.** En un solo mapa, las partidas de la IA contra la IA empiezan casi calcadas (cambia solo la fase en la que piensa cada una), así que un detalle mínimo las inclina todas igual: sin girar salió un 12-0 y un 2-9 entre parejas de razas parecidas. Las 24 partidas por pareja valían por muchas menos. Desde ahora el informe reparte las semillas entre cuatro giros.
+- **Lo que queda en cada mapa.** Un giro suelto puede seguir inclinado (de 10-26 a 25-11 según cuál), pero no siempre hacia el mismo jugador. También se probó a reflejar el orden en que se miran las casillas alrededor de un sitio y los empates de los caminos: los dos lados dan entonces las mismas órdenes hasta el minuto 6 y después se separan por el redondeo de los decimales. Lo que recoge cada uno no se acerca más que con el arreglo solo, así que no se ha puesto.
+- **La difícil** gana ahora a la normal las 6 partidas (antes 3 y otras 3 sin ganador). Los demás grupos, igual.
+
+**Lo que ha salido a la luz.** La ventaja del lado decidía tantas partidas que tapaba la de las razas. En el informe nuevo, los Sergones ganan el 68 %, los Querberos el 51 %, los Lohloboh el 44 % y los Sevix el 37 %; sumando las 144 partidas de Valle sin girar, el 66 %, el 56 %, el 38 % y el 40 %. Los reajustes de diciembre se midieron con la ventaja puesta, así que hay que repasarlos con la medida nueva.

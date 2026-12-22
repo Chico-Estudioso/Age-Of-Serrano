@@ -7,6 +7,7 @@ import type { Difficulty } from '../../src/sim/ai';
 import { catalogSizes } from '../../src/game/skirmish';
 import { type MatchResult, type MatchSetup, playMatch } from './match';
 import { balanceReport, type MatchGroup } from './report';
+import { TURNS, turnedMap } from './turned';
 
 /**
  * Simulaciones de equilibrio: partidas IA contra IA sin pantalla. Se lanzan con
@@ -54,8 +55,12 @@ function versus(a: Difficulty, b: Difficulty, count: number): MatchSetup[] {
   });
 }
 
-/** Cada pareja de razas en Valle, normal contra normal, la mitad con cada una en cada lado. */
+/**
+ * Cada pareja de razas en Valle, normal contra normal. Cada semilla se juega dos veces, con
+ * las razas cambiadas de lado, y cada semilla en un giro del mapa (`turnedMap`).
+ */
 function racePairs(count: number): MatchSetup[] {
+  const maps = Array.from({ length: TURNS }, (_, turn) => turnedMap(valle, rules, turn));
   const ids = CATALOG.races.map((r) => r.id);
   const pairs = ids.flatMap((a, k) => ids.slice(k + 1).map((b): [string, string] => [a, b]));
   return pairs.flatMap(([a, b]) =>
@@ -63,12 +68,14 @@ function racePairs(count: number): MatchSetup[] {
       const swap = k % 2 === 1;
       const one = swap ? b : a;
       const two = swap ? a : b;
+      const seed = Math.floor(k / 2) + 1;
+      const turn = (seed - 1) % TURNS;
       return {
-        label: `Valle, ${names[one]} contra ${names[two]} (semilla ${k + 1})`,
-        map: valle,
+        label: `Valle${turn ? ` girado (${turn})` : ''}, ${names[one]} contra ${names[two]} (semilla ${seed})`,
+        map: maps[turn],
         ai: { 1: 'normal', 2: 'normal' },
         races: { 1: one, 2: two },
-        seed: k + 1,
+        seed,
         maxMinutes: MINUTES,
       };
     }),

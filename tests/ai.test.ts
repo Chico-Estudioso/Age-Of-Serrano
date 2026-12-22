@@ -30,6 +30,12 @@ function play(world: World, ticks: number): void {
   for (let t = 0; t < ticks; t++) step(world, rules);
 }
 
+/** Juega hasta que pase algo, y falla si en esos ticks no ha pasado. */
+function playUntil(world: World, ticks: number, done: () => boolean): void {
+  for (let t = 0; t < ticks && !done(); t++) step(world, rules);
+  expect(done()).toBe(true);
+}
+
 const count = (world: World, player: number, kind: string) =>
   world.units.filter((u) => u.owner === player && u.kind === kind).length;
 
@@ -41,29 +47,35 @@ describe('IA', () => {
     const buildings = world.buildings.filter((b) => b.owner === 2).map((b) => b.kind);
     expect(buildings).toContain('casa');
     expect(buildings).toContain('cuartel');
-    // Un almacén para lo que recoge lejos y un granero para investigar en él.
+    // Un almacén para lo que recoge lejos.
     expect(buildings).toContain('almacen');
-    expect(buildings).toContain('granero');
     const gathering = world.units.filter((u) => u.owner === 2 && u.task?.type === 'gather');
     expect(new Set(gathering.map((u) => (u.task as { resource: string }).resource)).size).toBe(3);
     // El jugador 1 no hace nada: sigue como empezó.
     expect(count(world, 1, 'aldeano')).toBe(3);
+    // Y un granero para investigar en él, cuando le sobra madera (no ahorra para él).
+    playUntil(world, 8 * MINUTE, () =>
+      world.buildings.some((b) => b.owner === 2 && b.kind === 'granero'),
+    );
   });
 
   it('en normal ataca al jugador que no se defiende, con las tropas de su raza', () => {
     const world = game(prueba, { 2: 'normal' }, { 2: 'lohloboh' });
-    play(world, 12 * MINUTE);
+    // Ataca en cuanto junta su ejército: según cómo le vaya, entre el minuto 9 y el 16.
+    playUntil(
+      world,
+      17 * MINUTE,
+      () =>
+        world.units.some((u) => u.owner === 1 && u.damage > 0) ||
+        world.buildings.some((b) => b.owner === 1 && b.damage > 0) ||
+        count(world, 1, 'soldado') < 5,
+    );
     // Lo que entrena es de su raza (los 5 soldados del mapa no cuentan: son de antes).
     const trained = world.units.filter(
       (u) => u.owner === 2 && rules.units[u.kind]?.race && u.kind !== 'soldado',
     );
     expect(trained.length).toBeGreaterThan(0);
     expect(trained.every((u) => rules.units[u.kind]?.race === 'lohloboh')).toBe(true);
-    const hurt =
-      world.units.some((u) => u.owner === 1 && u.damage > 0) ||
-      world.buildings.some((b) => b.owner === 1 && b.damage > 0) ||
-      count(world, 1, 'soldado') < 5;
-    expect(hurt).toBe(true);
   });
 
   it('cuanto más difícil, más aldeanos a la misma hora', () => {

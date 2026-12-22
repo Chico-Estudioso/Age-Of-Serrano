@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasRoomFor, MAX_QUEUE, trainable, trainProblem } from './production';
+import { hasRoomFor, MAX_QUEUE, trainable, trainProblem, updateProduction } from './production';
 import type { Rules } from './rules';
 import { placeNode } from './structures';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
@@ -135,6 +135,38 @@ describe('producción con cola', () => {
     // Por el frente: la esquina de abajo en pantalla (x e y mayores), fuera de sus casillas.
     expect(unit.x + unit.y).toBeGreaterThan(4 + 4 + 3 + 3 - 1);
     expect(world.buildings[0]!.queue).toEqual([]);
+  });
+
+  it('la IA saca las unidades hacia el centro del mapa: los dos lados, igual', () => {
+    const exits = (ai: 'normal' | null) => {
+      const world = createWorld(
+        {
+          seed: 1,
+          map: flatMap(20, 20),
+          players: [
+            { id: 1, name: 'Jugador', team: 'azul', ai },
+            { id: 2, name: 'Rival', team: 'rojo', ai },
+          ],
+          // Simétricos respecto al centro del mapa.
+          buildings: [
+            { owner: 1, kind: 'centro-urbano', x: 3, y: 5 },
+            { owner: 2, kind: 'centro-urbano', x: 14, y: 12 },
+          ],
+          fog: false,
+        },
+        RULES,
+      );
+      for (const b of world.buildings) b.queue = ['aldeano'];
+      for (let t = 0; t < 40; t++) updateProduction(world, RULES);
+      expect(world.units.map((u) => u.owner)).toEqual([1, 2]);
+      return world.units.map(({ x, y }) => ({ x, y }));
+    };
+    const [one, two] = exits('normal');
+    expect(one!.x + one!.y).toBeGreaterThan(3 + 5 + 3 + 3 - 1);
+    expect(two).toEqual({ x: 20 - one!.x, y: 20 - one!.y });
+    // Las de una persona, siempre por la esquina de abajo en pantalla: ahí se ven.
+    const [, seen] = exits(null);
+    expect(seen!.x + seen!.y).toBeGreaterThan(14 + 12 + 3 + 3 - 1);
   });
 
   it('entrena una detrás de otra y no deja pasar de la cola máxima ni sin recursos', () => {
