@@ -1026,15 +1026,15 @@ export class AdminPanel {
     if (state.kind === 'cola' && this.now() - draft.published.date > STUCK_MS) {
       note.classList.add('admin-problem');
       note.append(
-        'Enviada hace más de dos horas y sigue sin publicarse: algo no va. ',
+        'Enviada hace más de dos horas y sigue sin publicarse. ',
         link('Mira el robot', `https://github.com/${REPO}/actions/workflows/publicar.yml`),
-        ' y, cuando esté arreglado, vuelve a pulsar «Publicar en el juego».',
+        ': si no ha pasado desde entonces, pulsa allí «Run workflow» dos veces. Si su última pasada está en rojo, dentro dice por qué: arréglalo y vuelve a pulsar «Publicar en el juego».',
       );
     } else if (state.kind === 'cola') {
       note.append(
-        'Enviada al juego. Se publica sola: el robot la recoge en unos 15 o 30 minutos y tarda unos 10 en probarla. ',
+        'Enviada al juego. Falta que el robot la recoja: pulsa ',
         link('Que la recoja ya', `https://github.com/${REPO}/actions/workflows/publicar.yml`),
-        ' (Run workflow).',
+        ' y, en GitHub, «Run workflow» dos veces. Así sale en unos 15 minutos. Si no, saldrá sola cuando GitHub ponga en marcha al robot, y eso puede tardar horas.',
       );
     } else if (state.kind === 'probando') {
       note.append('El robot la está probando: en unos minutos estará. ', link('Verla', state.url));
@@ -1127,7 +1127,9 @@ export class AdminPanel {
           .load()
           .map((d) => (d.id === draft.id ? { ...d, published: plan.record } : d)),
       );
-      this.say(`Enviado: «${draft.name}» se publica sola en un rato. Ya puedes cerrar el panel.`);
+      this.say(
+        `Enviada: «${draft.name}». Pulsa «Que la recoja ya», en la campaña, para que salga en unos 15 minutos.`,
+      );
     } catch (error) {
       this.rulesMissing = missingRules(error);
       this.say(

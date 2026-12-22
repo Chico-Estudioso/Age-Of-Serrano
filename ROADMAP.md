@@ -377,7 +377,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Una voz más larga que su línea en el iPad: la cinemática va más despacio hasta que acaba la voz, sin cortes, y con el volumen de las voces a cero no espera
 
 ## Pendiente de validar en un ordenador real
-- [ ] **Publicar en el juego** de principio a fin con la cuenta del autor (`docs/PUBLICAR.md`): poner las reglas nuevas, publicar una voz, ver en el panel cómo va y oírla en el juego en otro aparato. Aquí se ha probado con una nube de mentira y con el emulador de las reglas; el robot de GitHub, solo por partes
+- [ ] **Publicar en el juego** de principio a fin con la cuenta del autor (`docs/PUBLICAR.md`): poner las reglas nuevas, publicar una voz, ver en el panel cómo va y oírla en el juego en otro aparato. Aquí se ha probado con una nube de mentira y con el emulador de las reglas; el robot de GitHub, solo por partes. Mirar también si llega a pasar solo: en las dos primeras horas no lo hizo ninguna vez
 - [ ] Pantalla completa con la tecla del navegador (F11 en Chrome, Edge y Firefox; ⌃⌘F en Safari): el consejo de la portada se esconde y vuelve al salir; con el botón, Esc llega a la partida (en Chrome y Edge se sale manteniéndolo pulsado) y, en Firefox y Safari, Esc la quita
 - [ ] Con dos pantallas, a pantalla completa: el ratón en el borde que da a la otra pantalla sigue moviendo la cámara (la ventana no lo suelta) y, en una ventana normal, al salir del navegador la cámara se para
 
