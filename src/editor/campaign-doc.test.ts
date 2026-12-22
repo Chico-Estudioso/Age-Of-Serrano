@@ -85,13 +85,15 @@ describe('campañas del editor', () => {
     const source = {
       campaign: 'durotan',
       version: 'abc',
-      maps: { m1: { terreno: '0a1b2c3d', 'trigger:a': 5 }, m2: 'mal', m3: ['x'] },
+      game: { m1: { terreno: '0a1b2c3d', 'trigger:a': 5 }, m2: 'mal', m3: ['x'] },
+      // Las de antes no valen: al poner al día se perdía lo tuyo.
+      maps: { m1: { terreno: '0a1b2c3d' } },
     };
     const [c] = parseDrafts(JSON.stringify([{ id: 'c', name: 'C', missions: [], source }]));
     expect(c!.source).toEqual({
       campaign: 'durotan',
       version: 'abc',
-      maps: { m1: { terreno: '0a1b2c3d' } },
+      game: { m1: { terreno: '0a1b2c3d' } },
     });
   });
 
