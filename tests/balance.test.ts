@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, rulesFrom } from '../src/data/catalog';
+import { parseMap } from '../src/data/map-format';
 import prueba from '../src/data/maps/prueba.json';
+import valle from '../src/data/maps/valle.json';
 import { playMatch } from '../tools/balance/match';
 import { balanceReport } from '../tools/balance/report';
+import { TURNS, turnedMap } from '../tools/balance/turned';
 
 const rules = rulesFrom(CATALOG);
 
@@ -23,6 +26,29 @@ describe('simulaciones de equilibrio', () => {
     expect(result.players[1]?.trained.aldeano).toBeGreaterThan(0);
     expect(result.players[2]?.peakVillagers).toBeGreaterThanOrEqual(3);
     expect(playMatch(setup, rules)).toEqual(result);
+  });
+
+  it('gira Valle sin cambiar lo que hay: válido, con cada cosa en su terreno y distinto', () => {
+    expect(turnedMap(valle, rules, 0)).toEqual(valle);
+    // El terreno que pisan los árboles (de una casilla), en su orden.
+    const ground = (map: typeof valle) =>
+      map.nodes.filter((n) => n.kind === 'arbol').map((n) => map.terrain[n.y]![n.x]);
+    const layouts = new Set<string>();
+    for (let turn = 0; turn < TURNS; turn++) {
+      const map = turnedMap(valle, rules, turn);
+      expect(() => parseMap(map)).not.toThrow();
+      expect(ground(map)).toEqual(ground(valle));
+      layouts.add(map.nodes.map((n) => `${n.x},${n.y}`).join(' '));
+    }
+    expect(layouts.size).toBe(TURNS);
+    // Dos veces el mismo reflejo deja el terreno y los edificios como estaban.
+    for (const turn of [1, 2]) {
+      const back = turnedMap(turnedMap(valle, rules, turn), rules, turn);
+      expect(back.terrain).toEqual(valle.terrain);
+      expect(back.heights).toEqual(valle.heights);
+      expect(back.nodes).toEqual(valle.nodes);
+      expect(back.buildings).toEqual(valle.buildings);
+    }
   });
 
   it('acaba en cuanto alguien gana', () => {

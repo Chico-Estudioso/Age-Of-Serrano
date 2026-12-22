@@ -234,7 +234,13 @@ export function updateProduction(world: World, rules: Rules): void {
   }
 }
 
-/** Casilla libre junto al edificio más cercana a su frente (abajo en pantalla), o null. */
+/**
+ * Casilla libre junto al edificio más cercana a su frente, o null. El frente de una
+ * persona es la esquina de abajo en pantalla, donde el edificio no tapa la unidad; el
+ * de la IA, la que mira al centro del mapa. Si fuera siempre la misma esquina, en un
+ * mapa simétrico un lado sacaría su tropa y sus aldeanos hacia el centro y el otro
+ * hacia el borde, con más camino a todo.
+ */
 function exitPoint(
   world: World,
   rules: Rules,
@@ -243,17 +249,22 @@ function exitPoint(
 ): { x: number; y: number } | null {
   const f = buildingFootprint(rules, building);
   const grid = navGrid(world, rules, domain, building.owner);
-  const front = footprintCenter(f);
-  front.x += f.w / 2;
-  front.y += f.h / 2;
+  const center = footprintCenter(f);
+  const ai = Boolean(world.players.find((p) => p.id === building.owner)?.ai);
+  const toX = ai && center.x > world.map.width / 2 ? -1 : 1;
+  const toY = ai && center.y > world.map.height / 2 ? -1 : 1;
   let best: { x: number; y: number } | null = null;
   let bestDistance = Infinity;
-  for (let j = f.y - 1; j <= f.y + f.h; j++) {
-    for (let i = f.x - 1; i <= f.x + f.w; i++) {
-      const inside = i >= f.x && i < f.x + f.w && j >= f.y && j < f.y + f.h;
-      if (inside || !passableTile(grid, i, j)) continue;
-      const dx = i + 0.5 - front.x;
-      const dy = j + 0.5 - front.y;
+  // Se recorre desde la esquina contraria al frente: así los empates (hay tres casillas
+  // a la misma distancia) también se resuelven igual en los dos lados.
+  for (let b = -1; b <= f.h; b++) {
+    for (let a = -1; a <= f.w; a++) {
+      if (a >= 0 && a < f.w && b >= 0 && b < f.h) continue;
+      const i = toX > 0 ? f.x + a : f.x + f.w - 1 - a;
+      const j = toY > 0 ? f.y + b : f.y + f.h - 1 - b;
+      if (!passableTile(grid, i, j)) continue;
+      const dx = a + 0.5 - f.w;
+      const dy = b + 0.5 - f.h;
       const d = dx * dx + dy * dy;
       if (d < bestDistance) {
         bestDistance = d;
