@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import type { CampaignDraft } from './campaign-doc';
 import { campaignVersion } from './campaign-doc';
 import { publicationBranch } from './publication';
-import { FAILED_TITLE, publicationQuery, publicationState, settlePublished } from './publish';
+import { addDialog, addLine, updateLine } from './dialog-doc';
+import { blankMap } from './map-doc';
+import {
+  FAILED_TITLE,
+  nameVoices,
+  publicationQuery,
+  publicationState,
+  settlePublished,
+} from './publish';
 
 describe('cómo va una publicación', () => {
   const url = 'https://github.com/x/y/pull/1';
@@ -73,5 +81,26 @@ describe('al recargar el juego', () => {
     const next = settlePublished(mine, { id: 'p2', date: 200 }, { c: data });
     expect(next.published).toBeUndefined();
     expect(next.source).toEqual({ campaign: 'c', version: 'vieja' });
+  });
+});
+
+describe('nombres de las voces al publicar', () => {
+  it('una línea sin nombre no se lleva el de una voz que dice otra frase', () => {
+    let map = blankMap({ name: 'Uno', width: 16, height: 16, terrain: 'h', level: 1 });
+    map = addLine(addLine(addDialog(map), 0), 0);
+    const texts = ['Hola', 'Espera', 'Adiós'];
+    texts.forEach((text, k) => {
+      map = updateLine(map, 0, k, { character: 'narrador', text, audio: null });
+    });
+    const said: Record<string, string> = {
+      'uno-dialogo-1-01': '¡Hola!',
+      'uno-dialogo-1-02': 'Adiós',
+    };
+    const named = nameVoices(map, (name) => said[name] ?? null);
+    expect(named.dialogs[0]!.lines.map((l) => l.audio)).toEqual([
+      'uno-dialogo-1-01',
+      'uno-dialogo-1-02-2',
+      'uno-dialogo-1-03',
+    ]);
   });
 });

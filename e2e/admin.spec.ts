@@ -449,6 +449,49 @@ test.describe('panel de administrador', () => {
       await expect(text).toHaveValue('Bienvenida, Durotan, a la campaña de ejemplo.');
     });
 
+    test('si cambia el texto de una línea ya grabada, avisa de que su voz dice otra cosa', async ({
+      page,
+    }) => {
+      const status = page.getByRole('status');
+      await page.goto('/?admin');
+      await importAldea(page);
+      await section(page, 'Audio').click();
+      const lines = page.getByRole('list', { name: 'Líneas' }).getByRole('listitem');
+      const first = lines.first();
+      const text = first.getByRole('textbox');
+      const said = await text.inputValue();
+      await first.getByLabel(/^Subir la voz de/).setInputFiles({
+        name: 'voz.wav',
+        mimeType: 'audio/wav',
+        buffer: beep(),
+      });
+      await expect(status).toContainText('Voz guardada');
+      await expect(first).not.toContainText('Dice otro texto');
+
+      // Con otro texto, lo dice la línea, el estado y «Lo que falta».
+      await text.fill('Aquí ya no queda nadie.');
+      await text.press('Enter');
+      await expect(status).toContainText('Su voz sigue diciendo lo de antes');
+      await expect(first).toContainText('Dice otro texto');
+      await expect(first).toContainText(`La voz dice: «${said}»`);
+      await section(page, 'Inicio').click();
+      const todo = page.getByRole('listitem').filter({ hasText: '1 voz dice otro texto' });
+      await todo.getByRole('button', { name: 'Revisar' }).click();
+      await expect(page.getByLabel('Qué líneas')).toHaveValue('otro-texto');
+      await expect(lines).toHaveCount(1);
+
+      // Se acuerda al volver a abrir el panel, y «Vale así» lo da por bueno.
+      await page.reload();
+      await page.getByLabel('Qué líneas').selectOption('otro-texto');
+      await expect(lines).toHaveCount(1);
+      await first.getByRole('button', { name: /vale para el texto de ahora$/ }).click();
+      await expect(status).toContainText('Vale así');
+      await expect(page.getByText('Ninguna línea es así.')).toBeVisible();
+      await page.getByLabel('Qué líneas').selectOption('con-voz');
+      await expect(lines).toHaveCount(1);
+      await expect(first).not.toContainText('Dice otro texto');
+    });
+
     test('poner al día junta tus cambios con los del juego y pregunta lo que cambiasteis los dos', async ({
       page,
     }) => {

@@ -1,6 +1,7 @@
 import { CHARACTERS } from '../data/characters';
 import type { MapFile } from '../data/map-format';
 import { variableName } from './trigger-doc';
+import { freeName } from './voice-names';
 
 export type MapCharacter = MapFile['characters'][number];
 export type MapDialog = MapFile['dialogs'][number];
@@ -81,13 +82,29 @@ export function removeLine(doc: MapFile, index: number, k: number): MapFile {
   return updateDialog(doc, index, { ...dialog, lines: dialog.lines.filter((_, j) => j !== k) });
 }
 
+/** Los nombres de audio que ya usa alguna línea del mapa. */
+function audioNames(doc: MapFile): Set<string> {
+  const names = new Set<string>();
+  for (const d of doc.dialogs) for (const l of d.lines) if (l.audio) names.add(l.audio);
+  for (const c of doc.cinematics) {
+    for (const e of c.events) if (e.type === 'line' && e.audio) names.add(e.audio);
+  }
+  return names;
+}
+
 /**
- * Nombre estable que se sugiere para el audio de una línea:
- * `<mapa>-<diálogo>-<número>`, para que no se pisen entre misiones.
+ * Nombre estable que se sugiere para el audio de una línea que no lo tiene:
+ * `<mapa>-<diálogo>-<número>`, para que no se pisen entre misiones. Si ya es de
+ * otra línea (se ha metido una en medio), otro: su voz no puede sonar aquí.
  */
-export function suggestedAudio(doc: MapFile, dialogId: string, k: number): string {
+export function suggestedAudio(
+  doc: MapFile,
+  dialogId: string,
+  k: number,
+  taken: ReadonlySet<string> = audioNames(doc),
+): string {
   const map = variableName(doc.name) || 'mapa';
-  return `${map}-${dialogId}-${String(k + 1).padStart(2, '0')}`.slice(0, 60);
+  return freeName(`${map}-${dialogId}-${String(k + 1).padStart(2, '0')}`, taken);
 }
 
 /**
@@ -98,23 +115,30 @@ export function lineNumberIn(c: { events: readonly { type: string }[] }, k: numb
   return c.events.slice(0, k).filter((e) => e.type === 'line').length;
 }
 
-/** Pone el nombre sugerido a las líneas sin audio, de diálogos y de cinemáticas (las que ya tienen, igual). */
-export function fillAudioNames(doc: MapFile): MapFile {
+/**
+ * Pone el nombre sugerido a las líneas sin audio, de diálogos y de cinemáticas
+ * (las que ya tienen, igual). `taken`: otros nombres que no se pueden usar.
+ */
+export function fillAudioNames(doc: MapFile, taken: Iterable<string> = []): MapFile {
+  const used = new Set([...audioNames(doc), ...taken]);
+  const suggest = (id: string, k: number): string => {
+    const name = suggestedAudio(doc, id, k, used);
+    used.add(name);
+    return name;
+  };
   return {
     ...doc,
     dialogs: doc.dialogs.map((dialog) => ({
       ...dialog,
       lines: dialog.lines.map((line, k) => ({
         ...line,
-        audio: line.audio ?? suggestedAudio(doc, dialog.id, k),
+        audio: line.audio ?? suggest(dialog.id, k),
       })),
     })),
     cinematics: doc.cinematics.map((c) => ({
       ...c,
       events: c.events.map((e, k) =>
-        e.type === 'line'
-          ? { ...e, audio: e.audio ?? suggestedAudio(doc, c.id, lineNumberIn(c, k)) }
-          : e,
+        e.type === 'line' ? { ...e, audio: e.audio ?? suggest(c.id, lineNumberIn(c, k)) } : e,
       ),
     })),
   };

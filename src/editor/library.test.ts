@@ -12,6 +12,8 @@ import {
   mediaUsage,
   lineTexts,
   readLibraryMap,
+  rejoinVoices,
+  sameWords,
   setLineAudio,
   setLineText,
   sizeText,
@@ -146,5 +148,47 @@ describe('lo que el panel sabe de los mapas guardados', () => {
     expect(sizeText(300)).toBe('1 KB');
     expect(sizeText(450 * 1024)).toBe('450 KB');
     expect(sizeText(1.4 * 1024 * 1024)).toBe('1,4 MB');
+  });
+});
+
+describe('voces que ya estaban grabadas', () => {
+  const said = (...texts: string[]) => {
+    let map = blankMap({ name: 'Uno', width: 16, height: 16, terrain: 'h', level: 1 });
+    map = addDialog(map);
+    const dialog = map.dialogs[0]!;
+    const lines = texts.map((text) => ({ character: 'narrador', text, audio: null }));
+    return { ...map, dialogs: [{ ...dialog, id: 'hola', lines }] };
+  };
+  const audios = (map: MapFile) => map.dialogs[0]!.lines.map((l) => l.audio);
+
+  it('vuelven a su frase aunque se haya movido, y nunca a dos', () => {
+    const recorded = new Map([
+      ['voces/uno-hola-01.m4a', 'Hola'],
+      ['voces/uno-hola-02.m4a', 'Adiós'],
+      ['voces/otro-hola-03.m4a', 'Espera'],
+    ]);
+    expect(audios(rejoinVoices(said('Hola', 'Espera', 'Adiós'), recorded))).toEqual([
+      'uno-hola-01',
+      null,
+      'uno-hola-02',
+    ]);
+  });
+
+  it('si no se sabe lo que dicen, o han corregido la frase, van por su sitio', () => {
+    const recorded = new Map([
+      ['voces/uno-hola-01.m4a', null],
+      ['voces/uno-hola-02.m4a', 'Adios'],
+    ]);
+    expect(audios(rejoinVoices(said('Hola', 'Adiós'), recorded))).toEqual([
+      'uno-hola-01',
+      'uno-hola-02',
+    ]);
+  });
+
+  it('dos textos se leen igual aunque cambien las comas o las mayúsculas', () => {
+    expect(sameWords('¡A las armas, hermanos!', 'A las armas hermanos.')).toBe(true);
+    expect(sameWords('Vienes', '¿Vienes ?')).toBe(false);
+    expect(sameWords('¿Vienes?', '¿ Vienes ?')).toBe(true);
+    expect(sameWords('Esta torre', 'Está, torre')).toBe(false);
   });
 });

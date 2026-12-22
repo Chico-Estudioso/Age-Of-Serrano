@@ -3,6 +3,7 @@ import { readMap } from '../data/map-format';
 import { MemoryMediaStore } from '../game/media-store';
 import { assembleCampaign, type CampaignDraft } from './campaign-doc';
 import { refreshCampaignPackage, saveCampaignPackage } from './campaign-import';
+import { fillAudioNames } from './dialog-doc';
 import { blankMap } from './map-doc';
 import { pieceHashes } from './map-merge';
 import { MemoryMapStore } from './map-store';
@@ -381,5 +382,43 @@ describe('importar una campaña', () => {
     });
     const back = readMap(await maps.get(fresh!.draft.missions[0]!));
     expect(back.dialogs[0]!.lines.map((l) => l.audio)).toEqual([null, 'uno-hola-02']);
+  });
+
+  it('si el juego mete una línea en medio, cada frase conserva su voz', async () => {
+    const maps = new MemoryMapStore();
+    let n = 0;
+    const deps = { maps, media: null, now: () => 1000 + n++, random: () => n / 100 };
+    const uno = (...texts: string[]) =>
+      readMap({
+        ...map('Uno'),
+        dialogs: [
+          {
+            id: 'hola',
+            name: 'Hola',
+            lines: texts.map((text) => ({ character: 'narrador', text, audio: null })),
+          },
+        ],
+      });
+    const pack = (m: unknown) => ({
+      campaign: { name: 'La saga', nodes: [{ map: 'uno' }] },
+      maps: { uno: m },
+      media: [],
+    });
+    const first = await saveCampaignPackage(pack(uno('Hola', 'Adiós')), { ...deps, drafts: [] });
+    const id = first.draft.missions[0]!;
+    await maps.put(id, fillAudioNames(readMap(await maps.get(id))), 2);
+    await refreshCampaignPackage(pack(uno('Hola', 'Espera', 'Adiós')), first.draft.id, {
+      ...deps,
+      drafts: first.drafts,
+      bases: first.bases,
+    });
+    const fresh = readMap(await maps.get(id));
+    expect(fresh.dialogs[0]!.lines.map((l) => [l.text, l.audio])).toEqual([
+      ['Hola', 'uno-hola-01'],
+      ['Espera', null],
+      ['Adiós', 'uno-hola-02'],
+    ]);
+    // Y la nueva no se graba encima de la otra.
+    expect(fillAudioNames(fresh).dialogs[0]!.lines[1]!.audio).toBe('uno-hola-02-2');
   });
 });

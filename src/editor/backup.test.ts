@@ -29,7 +29,7 @@ describe('copia de seguridad del panel', () => {
         maps: [{ id: 'mapa-1', savedAt: 123, map }],
         drafts: [draft],
         media: [
-          { path: 'voces/aldea-01.m4a', data: m4a },
+          { path: 'voces/aldea-01.m4a', data: m4a, said: '¡A las armas!' },
           // Una voz convertida en el editor: se guarda como .m4a pero es un WAV.
           { path: 'voces/aldea-02.m4a', data: wav },
           { path: 'retratos/abuela.png', data: png },
@@ -56,6 +56,8 @@ describe('copia de seguridad del panel', () => {
     expect(back.createdAt).toBe(1000);
     expect(back.maps).toEqual([{ id: 'mapa-1', savedAt: 123, map }]);
     expect(back.drafts).toEqual([draft]);
+    // Y lo que dice cada voz, si se sabe.
+    expect(back.media.map((m) => m.said)).toEqual(['¡A las armas!', null, null, null]);
     expect(back.media.map((m) => m.path)).toEqual([
       'voces/aldea-01.m4a',
       'voces/aldea-02.m4a',

@@ -301,6 +301,7 @@ export class OwnerVoices {
       await media.put(
         `voces/${voice.ruta}.m4a`,
         new Blob([bytes as BlobPart], { type: voice.tipo || 'audio/wav' }),
+        voice.texto,
       );
       // Por si la línea perdió su nombre de audio en el editor mientras tanto.
       const store = await this.options.maps();

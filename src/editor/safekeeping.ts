@@ -28,6 +28,8 @@ export interface KeptInfo {
   size: number;
   /** Es un archivo que se cambió por otro (no se borró). */
   replaced?: boolean;
+  /** Lo que dice, si es una voz y se sabe. */
+  said?: string;
 }
 
 export type KeptContent =
@@ -106,8 +108,12 @@ export class Safekeeping {
     );
   }
 
-  /** Un archivo que se va a borrar (o, con `replaced`, a cambiar por otro). */
-  async keepFile(path: string, blob: Blob, replaced = false): Promise<void> {
+  /** Un archivo que se va a borrar (o, con `replaced`, a cambiar por otro); de una voz, lo que dice. */
+  async keepFile(
+    path: string,
+    blob: Blob,
+    { replaced = false, said = null }: { replaced?: boolean; said?: string | null } = {},
+  ): Promise<void> {
     await this.keep(
       {
         kind: 'archivo',
@@ -115,6 +121,7 @@ export class Safekeeping {
         title: path,
         size: blob.size,
         ...(replaced ? { replaced } : {}),
+        ...(said ? { said } : {}),
       },
       { kind: 'archivo', path, blob },
     );
@@ -177,17 +184,19 @@ export function mapsWithTrash(maps: MapStore, safe: Safekeeping): MapStore {
 export function mediaWithTrash(media: MediaStore, safe: Safekeeping): MediaStore {
   return {
     get: (path) => media.get(path),
+    said: (path) => media.said(path),
     list: () => media.list(),
-    put: async (path, blob) => {
+    put: async (path, blob, said) => {
       const before = await media.get(path);
       if (before && !(await sameBytes(before, blob))) {
-        await safe.keepFile(path, before, true).catch(() => {});
+        const old = { replaced: true, said: await media.said(path) };
+        await safe.keepFile(path, before, old).catch(() => {});
       }
-      await media.put(path, blob);
+      await media.put(path, blob, said);
     },
     remove: async (path) => {
       const before = await media.get(path);
-      if (before) await safe.keepFile(path, before);
+      if (before) await safe.keepFile(path, before, { said: await media.said(path) });
       await media.remove(path);
     },
   };

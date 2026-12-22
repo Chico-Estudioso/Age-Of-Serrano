@@ -110,7 +110,7 @@ export function keptBlocks(
     trashList.append(
       row(
         info.title,
-        `${KIND[info.kind]} · ${verb} ${keptDate(info)} · ${sizeText(info.size)}`,
+        `${KIND[info.kind]} · ${verb} ${keptDate(info)} · ${sizeText(info.size)}${info.said ? ` · «${info.said}»` : ''}`,
         button('Recuperar', `Recuperar ${info.title}`, () => actions.recover(info)),
       ),
     );

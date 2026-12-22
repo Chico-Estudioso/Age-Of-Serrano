@@ -206,7 +206,7 @@ function dialogBox(
     const record = recordButton(
       voice,
       (blob) => {
-        void saveVoice(form, voiceUrl(voice)!, blob).then((saved) => {
+        void saveVoice(form, voiceUrl(voice)!, blob, line.text).then((saved) => {
           if (saved && line.audio === null) {
             form.update((d) => {
               const current = d.dialogs[index]?.lines[k];
@@ -233,6 +233,7 @@ function dialogBox(
           });
         }
       },
+      () => line.text,
     );
     const listen = button('▶');
     listen.title = 'Escuchar la voz';

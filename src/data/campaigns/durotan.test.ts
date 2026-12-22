@@ -5,7 +5,8 @@ import { parseCampaign } from '../campaign-format';
 import { mapToWorldOptions, parseMap } from '../map-format';
 import { PUBLISHED } from '../published';
 import { CAMPAIGNS } from '.';
-import { fillAudioNames, lineNumberIn, suggestedAudio } from '../../editor/dialog-doc';
+import { fillAudioNames } from '../../editor/dialog-doc';
+import { sharedVoice } from '../../editor/publish';
 import { removeDestroyed } from '../../sim/combat';
 import { navGrid, zoneAt } from '../../sim/nav';
 import { SIM_TICKS_PER_SECOND } from '../../sim/constants';
@@ -84,25 +85,11 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  it('cada línea trae su nombre de voz fijo, el que sugiere el editor (lo grabado sigue enganchado)', () => {
-    for (const [id, raw] of Object.entries(durotan.maps)) {
-      // Los que el autor ha cambiado desde el panel pueden tener líneas nuevas en medio.
-      if (PUBLISHED.maps.includes(`durotan/${id}`)) continue;
-      const map = parseMap(raw);
-      // Los que ya tienen nombre lo conservan: si están todos, no cambia nada.
-      expect(fillAudioNames(map), id).toEqual(map);
-      for (const d of map.dialogs) {
-        d.lines.forEach((line, k) => {
-          expect(line.audio, `${id} ${d.id} ${k}`).toBe(suggestedAudio(map, d.id, k));
-        });
-      }
-      for (const c of map.cinematics) {
-        c.events.forEach((e, k) => {
-          if (e.type !== 'line') return;
-          expect(e.audio, `${id} ${c.id} ${k}`).toBe(suggestedAudio(map, c.id, lineNumberIn(c, k)));
-        });
-      }
-    }
+  it('cada línea trae su nombre de voz fijo, y ninguno es de dos frases (lo grabado sigue enganchado)', () => {
+    // No tiene por qué ser el de su número: al meter una línea en medio, las demás conservan el suyo.
+    const maps = Object.values(durotan.maps).map((raw) => parseMap(raw));
+    for (const map of maps) expect(fillAudioNames(map), map.name).toEqual(map);
+    expect(sharedVoice(maps)).toBeNull();
   });
 
   mission('lecciones-en-la-granja', 'Lecciones en la granja (M01, misión P1)', () => {

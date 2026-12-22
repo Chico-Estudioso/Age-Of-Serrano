@@ -14,6 +14,7 @@ import {
   type Side,
 } from './map-merge';
 import { type MapStore, newMapId } from './map-store';
+import { carryNames } from './voice-names';
 import type { ZipEntry } from './zip';
 
 /**
@@ -96,8 +97,8 @@ export type RefreshChoices = Record<string, Record<string, Side>>;
  * `resolve` devuelve null, no se cambia nada y devuelve null.
  *
  * Las voces grabadas no se pierden: van por el nombre de audio de cada línea, y
- * si una línea nueva no lo trae pero la de antes (el mismo diálogo y la misma
- * posición) sí, se queda con el de antes. Un mapa que entra nuevo (el tuyo se
+ * si una línea nueva no lo trae pero la de antes sí, se queda con el de antes
+ * (`carryNames`). Un mapa que entra nuevo (el tuyo se
  * borró) se une con las voces guardadas que lleven sus nombres. Los textos que cambiaste en el panel
  * (`texts` de la campaña) se vuelven a poner; los que el juego ya trae igual
  * se dejan de apuntar, para que los cambios que lleguen después se vean.
@@ -153,8 +154,8 @@ export async function refreshCampaignPackage(
   const village: string[] = [];
   const scenes: string[] = [];
   const texts = { ...old.texts };
-  const files = new Set((await deps.media?.list()) ?? []);
   // Primero se mira todo (sin guardar nada), por si hay que elegir.
+  let recorded: ReadonlyMap<string, string | null> | undefined;
   const steps: { id: string; before?: MapFile; theirs: MapFile; plan?: MergePlan }[] = [];
   for (const node of campaign.nodes) {
     const fresh = readMap(pack.maps[node.map]);
@@ -163,7 +164,7 @@ export async function refreshCampaignPackage(
     used.add(id);
     const voiced = before
       ? keepVoices(fresh, before.map)
-      : rejoinVoices(fresh, (path) => files.has(path));
+      : rejoinVoices(fresh, (recorded ??= await recordedTexts(deps.media)));
     for (const [audio, text] of lineTexts(voiced)) {
       if (texts[audio] === text) delete texts[audio];
     }
@@ -249,31 +250,35 @@ export async function refreshCampaignPackage(
   return { drafts, draft, updated, added, kept, bases };
 }
 
-/** El mapa nuevo con los nombres de audio del de antes en las líneas que no traen el suyo. */
+/**
+ * El mapa nuevo con los nombres de audio del de antes en las líneas que no traen
+ * el suyo: cada frase conserva su voz aunque haya cambiado de sitio (`carryNames`).
+ */
 function keepVoices(fresh: MapFile, before: MapFile): MapFile {
+  const linesOf = (c: MapFile['cinematics'][number]) => c.events.filter((e) => e.type === 'line');
   return {
     ...fresh,
     dialogs: fresh.dialogs.map((dialog) => {
       const was = before.dialogs.find((d) => d.id === dialog.id);
-      return {
-        ...dialog,
-        lines: dialog.lines.map((line, k) => ({
-          ...line,
-          audio: line.audio ?? was?.lines[k]?.audio ?? null,
-        })),
-      };
+      const names = carryNames(dialog.lines, was?.lines ?? []);
+      return { ...dialog, lines: dialog.lines.map((l, k) => ({ ...l, audio: names[k] ?? null })) };
     }),
     cinematics: fresh.cinematics.map((c) => {
       const was = before.cinematics.find((x) => x.id === c.id);
-      const oldLines = was?.events.filter((e) => e.type === 'line') ?? [];
+      const names = carryNames(linesOf(c), was ? linesOf(was) : []);
       return {
         ...c,
         events: c.events.map((e, k) =>
-          e.type === 'line'
-            ? { ...e, audio: e.audio ?? oldLines[lineNumberIn(c, k)]?.audio ?? null }
-            : e,
+          e.type === 'line' ? { ...e, audio: names[lineNumberIn(c, k)] ?? null } : e,
         ),
       };
     }),
   };
+}
+
+/** Las voces guardadas (sus rutas) y lo que decía la línea al grabar cada una, si se sabe. */
+async function recordedTexts(media: MediaStore | null): Promise<Map<string, string | null>> {
+  const texts = new Map<string, string | null>();
+  for (const path of (await media?.list()) ?? []) texts.set(path, await media!.said(path));
+  return texts;
 }
