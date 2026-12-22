@@ -1252,9 +1252,9 @@ export class AdminPanel {
     draftId: string,
     id: string,
     data: CampaignData,
-    maps: Record<string, PieceHashes>,
+    game: Record<string, PieceHashes>,
   ) {
-    const source = { campaign: id, version: campaignVersion(data), maps };
+    const source = { campaign: id, version: campaignVersion(data), game };
     return drafts.map((d) => (d.id === draftId ? { ...d, source } : d));
   }
 
@@ -1278,7 +1278,7 @@ export class AdminPanel {
     if (mine) {
       // Se junta parte por parte: lo que solo cambió uno, solo; lo que cambiasteis
       // los dos, se elige (como los conflictos de una pull request).
-      const bases = !everything && mine.source?.campaign === id ? mine.source.maps : undefined;
+      const bases = !everything && mine.source?.campaign === id ? mine.source.game : undefined;
       let fresh;
       try {
         fresh = await refreshCampaignPackage(
@@ -1300,7 +1300,7 @@ export class AdminPanel {
                     ? 'Estas partes las habéis cambiado los dos, tú y el juego. Elige con cuál te quedas en cada una; lo demás se junta solo.'
                     : everything
                       ? 'Estas son las partes en que tu copia es distinta de la del juego. Elige con cuál te quedas en cada una.'
-                      : 'Tu copia es de antes de que se pudiera juntar, así que no se sabe qué cambiaste tú y qué el juego: estas son las partes distintas. Elige con cuál te quedas en cada una.',
+                      : 'Esta vez no se sabe qué cambiaste tú y qué el juego, porque tu copia es de una versión anterior del panel: estas son las partes distintas. Elige con cuál te quedas en cada una. Las próximas veces solo se pregunta lo que hayáis cambiado los dos.',
                   mine: 'Lo tuyo',
                   theirs: 'Lo del juego',
                   confirm: 'Poner al día',

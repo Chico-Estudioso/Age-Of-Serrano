@@ -4,6 +4,7 @@ import { MemoryMediaStore } from '../game/media-store';
 import { assembleCampaign, type CampaignDraft } from './campaign-doc';
 import { refreshCampaignPackage, saveCampaignPackage } from './campaign-import';
 import { blankMap } from './map-doc';
+import { pieceHashes } from './map-merge';
 import { MemoryMapStore } from './map-store';
 
 const m4a = new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x4d, 0x34, 0x41, 0x20, 7]);
@@ -208,8 +209,24 @@ describe('importar una campaña', () => {
       const now = readMap(await maps.get(id));
       expect(now.description).toBe('La mía');
       expect(now.triggers.map((t) => t.name)).toEqual(['Primero nuevo', 'Segundo']);
-      // Las huellas nuevas son las del mapa juntado.
-      expect(fresh!.bases[id]).toBeDefined();
+      // Las huellas nuevas son las del mapa del juego: lo tuyo sigue contando como tuyo.
+      expect(fresh!.bases[id]).toEqual(pieceHashes({ ...now, description: '' }));
+    });
+
+    it('al ponerla al día otra vez, lo que era tuyo sigue siendo tuyo', async () => {
+      const { maps, deps, first, id } = await setup();
+      await maps.put(id, readMap(uno({ description: 'La mía' })), 5);
+      let last = first as Pick<typeof first, 'drafts' | 'bases'>;
+      for (const name of ['Primero 2', 'Primero 3']) {
+        last = (await refreshCampaignPackage(
+          pack(uno({ triggers: [trigger('a', name), trigger('b', 'Segundo')] })),
+          first.draft.id,
+          { ...deps, drafts: last.drafts, bases: last.bases, resolve: async () => ({}) },
+        ))!;
+        const now = readMap(await maps.get(id));
+        expect(now.triggers[0]!.name).toBe(name);
+        expect(now.description).toBe('La mía');
+      }
     });
 
     it('lo que cambiasteis los dos se pregunta, y se queda lo que eliges', async () => {

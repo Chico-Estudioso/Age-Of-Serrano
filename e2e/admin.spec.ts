@@ -489,12 +489,12 @@ test.describe('panel de administrador', () => {
         const key = 'age-of-serrano/editor-campanas';
         const drafts = JSON.parse(localStorage.getItem(key)!) as {
           missions: string[];
-          source: { version: string; maps: Record<string, Record<string, string>> };
+          source: { version: string; game: Record<string, Record<string, string>> };
         }[];
         const draft = drafts[0]!;
         const id = draft.missions[0]!;
         draft.source.version = 'antigua';
-        draft.source.maps[id]!['trigger:bienvenida'] = '00000000';
+        draft.source.game[id]!['trigger:bienvenida'] = '00000000';
         localStorage.setItem(key, JSON.stringify(drafts));
         const db = await new Promise<IDBDatabase>((resolve, reject) => {
           const req = indexedDB.open('age-of-serrano-mapas');

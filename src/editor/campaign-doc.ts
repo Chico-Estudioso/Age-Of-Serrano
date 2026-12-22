@@ -37,10 +37,12 @@ export interface CampaignSource {
   version: string;
   /**
    * Las huellas de cada parte de cada mapa (por su id del editor) tal y como
-   * quedaron la última vez: al ponerla al día dicen qué cambiaste tú y qué el
-   * juego, para juntar solo lo que no choca (`planMerge`).
+   * venían en el juego la última vez: al ponerla al día dicen qué cambiaste tú
+   * y qué el juego, para juntar solo lo que no choca (`planMerge`). Antes se
+   * guardaban en `maps` las del mapa ya juntado, y a la siguiente lo tuyo
+   * parecía del juego y se perdía: esas no se leen.
    */
-  maps?: Record<string, PieceHashes>;
+  game?: Record<string, PieceHashes>;
 }
 
 /** Dónde guarda el editor las campañas (localStorage: son pocas y pequeñas). */
@@ -89,8 +91,8 @@ function parseSource(value: unknown): Pick<CampaignDraft, 'source'> {
   const s = value as Partial<CampaignSource>;
   if (typeof s.campaign !== 'string' || typeof s.version !== 'string') return {};
   const source: CampaignSource = { campaign: s.campaign, version: s.version };
-  const maps = parseHashes(s.maps);
-  if (maps) source.maps = maps;
+  const game = parseHashes(s.game);
+  if (game) source.game = game;
   return { source };
 }
 

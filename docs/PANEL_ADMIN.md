@@ -79,9 +79,9 @@ La copia es una foto: cuando el juego amplía la campaña (misiones nuevas, diá
 1. **Campañas del juego → Poner al día mi copia** (sale en lugar de **Copiar a mis campañas** cuando ya tienes una campaña con ese nombre). Si sale **✓ Al día**, no hay nada nuevo que traer: la copia recuerda la versión del juego de la que salió.
 2. Cada mapa tuyo que se llama como uno del juego se **junta** con el del juego (en el mismo sitio de **Niveles**: no se repite); los nuevos se añaden; el orden, las escenas y la aldea pasan a ser los del juego, y los pasos que añadiste tú se quedan al final.
    - Se junta **parte por parte**, como una pull request: el terreno, las tropas, los edificios, los recursos, los jugadores, la música, el nombre y la descripción, las variables, cuándo se pierde y, una a una, cada región, objetivo, trigger, personaje, diálogo y cinemática.
-   - La copia recuerda cómo quedó cada parte la última vez. Lo que solo ha cambiado el juego entra; lo que solo has cambiado tú se queda.
+   - La copia recuerda cómo venía cada parte en el juego la última vez. Lo que solo ha cambiado el juego entra; lo que solo has cambiado tú se queda.
    - Lo que **habéis cambiado los dos** sale en una ventana: cada parte con **Lo tuyo** y **Lo del juego** en pocas palabras, qué cambia («Cambia: nombre, acciones») y **Ver entero**. Eliges una en cada parte (o **Todo: lo tuyo** / **Todo: lo del juego**) y **Poner al día**. Empieza con lo del juego elegido. **Cancelar** (o Esc) lo deja todo como estaba.
-   - Una copia de antes de esto no recuerda cómo quedó: la primera vez salen todas las partes distintas.
+   - Una copia puesta al día antes del 22 de diciembre de 2026 no lo recuerda bien: la primera vez salen todas las partes distintas, y después ya solo las que habéis cambiado los dos.
    - **Volver a traerla del juego** (en el **Más** de una copia al día) también lo compara todo: sirve para volver a lo del juego en lo que quieras.
 3. Las **voces grabadas se quedan**: cada línea de la campaña del juego trae su nombre de voz fijo (`<mapa>-<diálogo>-<número>`, como `el-puente-del-cachorrillo-objetivos-01`) y la grabación va por ese nombre. En **Audio**, lo que falta sale como «Falta la voz».
 

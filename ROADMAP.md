@@ -271,6 +271,7 @@ Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnología
 Pedido del autor el 2026-12-22, para apuntarlo y no empezarlo todavía. Una PR por casilla.
 
 - [ ] Que no se pierdan voces al poner al día la copia, o gestionarlas de otra manera. Al autor le salió que varios mapas ya no existían y se quedó sin muchas voces. Con copias de versiones anteriores no se ha podido repetir: poner al día no borra ninguna grabación, tampoco si faltan mapas. Lo visto y lo que se propone (a decidir con el autor antes de empezar):
+  - [x] Arreglado: a la segunda puesta al día se perdía sin avisar lo que el autor había cambiado en sus mapas (textos, triggers, diálogos)
   - Los mapas y las voces solo están en el navegador, y ni el panel ni el editor le piden que no los borre (solo se pide al guardar una partida): pedirlo también ahí
   - Copia de seguridad automática antes de poner al día, y poder volver a ella
   - Si falta un mapa, decirlo antes de poner al día y ofrecer recuperarlo, y volver a unir con sus líneas las voces que quedan como «Sin usar»
