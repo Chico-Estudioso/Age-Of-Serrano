@@ -29,8 +29,8 @@ Para todos los mapas:
 | M01 Granjas de Gonzard | P1 | Campaña del juego (`durotan/lecciones-en-la-granja`) | Hecho | |
 | M02 La aldea tomada | P2 | Campaña del juego (`durotan/la-aldea-tomada`) | Hecho | El señor feudal: personaje propio (de momento hace de él un lancero amarillo) |
 | M03 El Puente del Cachorrillo | 1 | Campaña del juego (`durotan/el-puente-del-cachorrillo`) | Hecho | |
-| M04 Costa de Surtur | 2 | El hermano del autor | En curso | |
-| M05 La aldea de ceniza | 3 | El hermano del autor | En curso | |
+| M04 Costa de Surtur | 2 | Campaña del juego (`durotan/aguas-hirvientes`); el mapa, del hermano del autor | Hecho | |
+| M05 La aldea de ceniza | 3 | Campaña del juego (`durotan/la-aldea-de-ceniza`); el mapa, del hermano del autor | Hecho | |
 | M06 El bosque que cierra el paso | 4 | Campaña del juego (`durotan/el-gran-lanzallamas`) | Hecho | |
 | M07 Los miradores del volcán | 5 | Campaña del juego (`durotan/los-miradores-del-volcan`) | Hecho | |
 | M08 La mina aislada | 6 | Campaña del juego (`durotan/la-mina-aislada`) | Hecho | |
@@ -90,16 +90,28 @@ Los tamaños van en casillas (ancho × alto).
 - Un asentamiento abandonado cerca de la playa (ahí se construye el centro urbano).
 - Mucho oro; madera y comida justas, a la vista de la base.
 - Un desfiladero por el que llega la patrulla querbera.
+- **Hecho**, con la misión entera («Aguas hirvientes»), en la campaña Durotan (`src/data/campaigns/durotan/aguas-hirvientes.json`), detrás del M03. El mapa lo dibujó el hermano del autor: su original está tal cual en `tools/campaign-maps/originales/costa-de-surtur.json`, y `node tools/campaign-maps/aguas-hirvientes.ts` lo retoca y le pone la misión.
+- Retoques al original: las casillas que suben 3 niveles o más son de roca (lo que corta el paso es el terreno, no la altura, y la tropa subía por los acantilados); un cerro nuevo junto a la playa deja un desfiladero al este del asentamiento, la única entrada por tierra; y las cabras y los ciervos son de la naturaleza.
+- En su mapa la playa queda al suroeste, no al este como decía la ficha: los barcos llegan por ahí y se deshacen en el agua hirviendo (cinemática de entrada). Se empieza con Durotan, Milo, 7 aldeanos, 4 soldados y 3 arqueros, sin centro urbano y con madera para un almacén. Hay que levantar el centro urbano en el asentamiento y juntar 300 de oro antes del minuto 10: con ese oro se arman los marineros (5 soldados y 4 pistoleros; el oro se gasta) y toca acabar con la patrulla, que sale en el minuto 9 de su puesto del noreste (13 querberos). Si en el minuto 10 no están armados, se pierde; también si cae Durotan. Por el camino vienen exploradores (a los 3:20 y a los 6:30).
+- Quien se gaste la madera sin hacer el almacén recibe 100 más a los 2:30, una vez. De secundario, encontrar el valle verde del norte: sus cabras se pueden llevar al campamento. En la playa del sur, los tres pastores alemanes de su mapa guardan la carne (un guiño a Karuna).
+- La dificultad se ajustó con un bot: haciendo las cosas deprisa arma a los marineros hacia el minuto 5 y medio, y tardando 15 segundos en cada decisión, hacia el 7. La patrulla le cuesta desde casi nada hasta algo más de la mitad de la tropa (con un sangriento más caía Durotan cuando iba delante de todos). Dura unos 10–12 minutos.
 
 **M05 La aldea de ceniza** (misión 3, conquistar una aldea). 96 × 96. Volcánico.
 - Una aldea minera con su guarnición querbera.
 - El camino por el que llega el capataz querbero.
+- **Hecho**, con la misión entera, en la campaña Durotan (`src/data/campaigns/durotan/la-aldea-de-ceniza.json`), detrás del M04. El mapa lo dibujó el hermano del autor: su original está en `tools/campaign-maps/originales/la-aldea-de-ceniza.json`, y `node tools/campaign-maps/la-aldea-de-ceniza.ts` lo retoca y le pone la aldea y la misión.
+- Retoques al original: las paredes de los montes, de roca (como en el M04); una rampa que sube de la aldea a las minas del monte del centro; un paso estrecho al valle verde del sureste, que estaba cerrado por todos lados; y los animales, de la naturaleza.
+- Campamento en marcha en el rincón verde del suroeste (centro urbano, cuartel, almacén, 8 aldeanos y 9 de tropa con Durotan). La aldea está en el codo del camino, entre los montes del norte y el de las minas, con una torre, 10 querberos (2 arriba, en la mina) y dos guardias por el camino. Por el sur se rodea el monte sin encontrar a nadie, con el doble de camino. Mientras la aldea sea querbera, bajan tres partidas al campamento (a los 3:30, 7:00 y 11:00).
+- Al caer la guarnición, la aldea entera (la torre también) y 8 mineros pasan a Durotan. Un querbero avisa al capataz y llegan tres oleadas por el noreste, a los 1:40, 3:10 y 4:40, la última con él. Se gana al acabar con el capataz (los suyos se van). Se pierde si cae Durotan o si la aldea se queda 40 segundos sin nadie y con querberos dentro (a los 10 avisan los mineros).
+- Secundarios: quemar el cuartel del capataz (la segunda oleada no sale) y encontrar el valle escondido.
+- Al final los mineros hablan del bosque seco que cierra el paso y el contramaestre saca los planos del gran lanzallamas, con los que empieza el M06.
+- La dificultad se ajustó con un bot: gana entre los minutos 17 y 23, aunque el primer ataque le salga mal. Con el doble de blodpums en la guarnición y en el camino (6 en vez de 3) perdía ejércitos de 24 sin tomar la aldea.
 
 **M06 El bosque que cierra el paso** (misión 4, economía bajo presión). 96 × 96. Volcánico, con un bosque.
 - Un bosque muy espeso de lado a lado del mapa (el que quema el gran lanzallamas).
 - Tu base delante del bosque y el puesto querbero detrás.
 - Los asaltos entran por los lados.
-- **Hecho**, con la misión entera, en la campaña Durotan (`src/data/campaigns/durotan/el-gran-lanzallamas.json`, sale de `tools/campaign-maps/el-gran-lanzallamas.ts`), detrás del M03; el M04 y el M05 se meten entre los dos desde el panel cuando estén.
+- **Hecho**, con la misión entera, en la campaña Durotan (`src/data/campaigns/durotan/el-gran-lanzallamas.json`, sale de `tools/campaign-maps/el-gran-lanzallamas.ts`), detrás del M05.
 - Un bosque seco de 12 filas cruza el mapa: las 6 del centro sin huecos (no se cruza), los bordes más claros (de ahí sale la madera). Al sur, la base con tres minas de oro y bayas justas; delante del bosque, el claro donde se monta el lanzallamas (no se construye nada ahí). Al norte, el puesto querbero amurallado, con dos cuarteles, y lagos de lava.
 - Hay que tener a la vez 800 de oro y 500 de madera. Cada 3 minutos asaltan por los dos flancos (2 acólitos y un sangriento por lado), con un blodpum más por lado desde las 9:00 y más fuertes (y un portaplagas) desde las 15:00. Al tenerlo todo, se paga, sale el gran lanzallamas (cinemática), el bosque arde entero y queda ceniza (cinemática del giro), se acaban los asaltos y sale el objetivo de destruir los dos cuarteles. El puesto contraataca contra la base y, mientras le quede un cuartel, repone a sus defensores (dos acólitos por minuto en el patio, mientras tenga menos de seis dentro) y cada 3 minutos manda una partida (2 acólitos y un sangriento) contra la base. Detrás de la base hay dos arboledas de árboles secos que no arden: después del fuego son la única madera. Se pierde si cae Durotan.
 - La dificultad se ajustó simulando la partida: sin tocar nada, los asaltos se comen a los aldeanos a los 7 minutos y a Durotan a los 15; con la tropa guardando la base, aguanta hasta los blodpums de las 9:00, así que hay que entrenar y darse prisa con el oro.

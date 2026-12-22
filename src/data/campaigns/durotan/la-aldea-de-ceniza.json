@@ -1,0 +1,2439 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "La aldea de ceniza",
+  "description": "Acto 1, misión 3. Una aldea entera pica oro para los Querberos al otro lado del volcán. Durotan sube por el camino de ceniza a liberarla, y después hay que aguantarla: su capataz viene a recuperarla.",
+  "author": "Age of Serrano",
+  "width": 96,
+  "height": 96,
+  "terrain": [
+    "cccccccccccrrccrcccrcccvvvvvvvvvvvvvvvvvchhcccccccccccccccccccccccccccccsssssshcchhhhhhhhhhhhhhh",
+    "cccccccccccrrrrrcrrrcccvvvvvvvvvvvvvvvvvvchhcccccccccccccccccccccccccccchssssshcchhhhhhhhhhhhhhh",
+    "clllllllllccrrcrrrcrcccvvvvvvvvvvvvvvvvvvvchhccccccccccccccccccccccccccchsssssshchhhhhhhhhhhhhhh",
+    "clllllllllcccrrcrrcccccvvvvvvvvvvvvvvvvvvvvhhcccccccccccccccccccccccccccchchsssshhhhhhhhhhhhhhhh",
+    "cllllllllllccrrcrrcccccvvvvvvvvvvvvvvvvvvvvhhccccccccccccccccccccccccccccccchhsshhhhhhhhhhhhhhhh",
+    "clllllllllcccrrcrrcccccvvvvvvvvvvvvvvvvvvvvhhhcccccccccccccccccccccccccccccchchhhhhhhhhhhhhhhhhh",
+    "clllllllllcccrrcrrccccccvvvvvvvvvvvvvvvvvvvchhcccccccccccccccccccccccccccccccchhhhhhhhhhhhhhhhhh",
+    "clllllllllcccrrcrrcccccccvvvvvvvvvvvvvvvvvvchhcccccccccccccccccccccccccccccccchhchhhhhhhhhhhhhhh",
+    "clllllllllcccrrrrrrccccccvvvvvvvvvvvvvvvvcchhcccccccccccccccccccccccccccccccccchthhhhhhhhhhhhhhh",
+    "cllllllllccccrrcrcrccccccvvvvvvvvvvvvvvccchhhccccccccccccccccccccccccccccccccctthththhhhhhhhhhhh",
+    "cllllllllcccrrrcrccrccccccvvvvvvvvvvvvchhhhhccccccccccccccccccccccccccccccccttttththhhhhhhhhhhhh",
+    "cccllccccccrrrccrrcrccccccvvvvvvvchhhhhhhccccccccccccccccccccccccccccccccccttttttthhhhhhhhhhhhhh",
+    "ccclllccccrccrccrrcrcccccccvvvvvvchhhhhcccccccccccccccrrrccccccccccccccccctttttttchhchhhhhhhhhhh",
+    "cccllccccccccrccrrrrrrcccccccccccccccccccccccccccccccrrrrrrrcccccccccccccttttttcccchhhchhhhhhhhh",
+    "ccclllcrccrccrccrrccccccccccccccccccccccccccccccccccrrrrrcrrccccccccccccttttttcccccccchhhhhhhhhh",
+    "rrrlllrccccccccccrcrrcrcccccccccccccccccccccccccccccccrrrrrrcccccccccccctttttcccccccchhhhhhhhhhh",
+    "rrrlllrcccccccccrrrrrrrcccccccccccccccccccccccccccccccrrrrrrrcccccccccctttttcccccccccchchhhhhhhh",
+    "cccllrrrrrrrcccccrrrrrcrcccccccccccccccccccccccccrcrcrrccccrrccccccccccttttcccccccccccchhhhhhhhh",
+    "cccllccccccccrrrrrrcccrccccccccccccccccccccccccrrrccccccrccrrcccccccccttttcccccccccccccccchhhhhh",
+    "cccllcccccccccccccccccccccccccccccccccccccrrcccccrrrrcccrccrrcccccccctttttccccccccccccccchchhhhh",
+    "cccllccccccccccccccccccccccccccccccccccccrrrrccccccrrcrrrrrrrcccccccctttttcccccccccccccccchchhcc",
+    "cccllccccccccccccccccccccccccccccccccccccrrcrccccrrrccrrrrcccccccccctttttccccccccccccccccccchhcc",
+    "cccllccccccccccccccccrrrrrrcccccccccrrrrcrrcrcccccccrcrrrcccccccccttttttcccccccccccccccccccchhhc",
+    "cccllccccccccccccccrrrrrrrrrccccccccrcrrrrrrrrccccccccccccccccccccttttttccccccccccccccccccccchhh",
+    "ccclllcccccccccrrrrrrcccccccccccccccrrccrrrrrrrrccccrcccccccccccttttttttcccccccccccccccccccccchc",
+    "ccclllcccccccccccrrcccccccccccccccccrrccrrccrcccccccrcccccccccctttttttcccccccccccccccccccccccccc",
+    "cccclllcccccccrrrrccccccrrrrccccccccccrcccccrcccrccrrccccccccttttttttccccccccccccccccccccccccccc",
+    "ccccccllccccccrrccccccrrrrrcccccccccccccccccrrrrcccrcccccccctttttttccccccccccccccccccccccccccccc",
+    "ccccccrrrcccccrccccccrrrctttttttttcccccccccccccrrcrrcccccctttttttccccccccccccccccccccccccccccccc",
+    "cccccrrrrrcrccrcccccrrrcttttttttttttttccccccccccrcrrcccccttttttccccccccccccccccccccccccccccccccc",
+    "cccccrrccrcrccrcccccrrctttttttttttttttttcccccrcccccrccccctttttcccccccccccccccccccccccccccccccccc",
+    "ccccccrrrrcrccrccccrrttttttttccctttttttttttcccccrrrrcccctttttccccccccccccccccccccccccccccccccccc",
+    "ccccccccrcccccccccrrttttttcccccccccctttttttttcccccccccccttttcccccccccccccccccccccccccccccccccccc",
+    "cccccvvvccccrccccrrrtttttccccccccccccctttttttttccccccccttttccccccccccccccccccccccccccccccccccccc",
+    "cccccvvvccccrccccrrtttttcccccccccccccccccttttttttccccccttttccccccccccccccccccccccccccccccccccccc",
+    "cccccvvcccccrccccrrttttccccccccccccccccccccttttttttcccttttcccccccccccccccccccccccccccccccccccccc",
+    "ccccvvvcccrcrccccrcttttcccccccccccccccccccccctttttttttttttcccccccccccccccccccccccccccccccccccccc",
+    "ccccvvvccrrrrccccrctttcccccccccccccccccccccccccttttttttttcccccrrcccccccccccccccccccccccccccccccc",
+    "ccccvvvcrrrccccccrctttcccclllllllcccccccccccccccctttttttttccccrrrrrccccccccccccccccccccccccccccc",
+    "ccccvvvcrccccccccrctttcccclllllllllcccccccccccccccctttttttcccrrcrrrccccccccccccccccccccccccccccc",
+    "ccccvvvcrrrccccccrctttcccclllllllllccccccccccrrrrrrcccctttrrrrccccrcccrccccccccccccccccccccccccc",
+    "ccccvvvcrrccccccrrctttccccllllllllllcccccccccrrccrrrccctttrcrrccccrrrrrrcccccccccccccccccccccccc",
+    "ccccccvcrrccccccrrctttcccclllllllllllccccccccrrcccrrrrrtttccrrcccrrrccrrcccccccccccccccccccccccc",
+    "ccccccvvrrccccccrrctttccccllllllllllllcccccccrrcccccrrrtttrrrccccrcrcccrrccccccccccccccccccccccc",
+    "ccccccvvvrrcccccrrcttttcccclllllllllllcccccccrrrrcccccrtttrccccccrrrcccrrccccccccccccccccccccccc",
+    "ccccccvvvrrcccccrrcttttcccclllllllllllcccccccccrrcccccrtttrcccccccrrcccrrccccccccccccccccccccccc",
+    "ccccccvvvcrrrrccrrcctttccccclllllllllccccccrrrrcrrccccctttccccccccrcccrrrrcccccccccccccccccccccc",
+    "ccccccvvvcrrrrcccrrcttttccccclllllllccccccccccrrrrrrrcccccccccccccccccccrrcccccccccccccccccccccc",
+    "cccccccvvvcrrrcccrrcttttcccccllllcccccccccccccccccccrrrcccccccccrcccccccrrrccccccccccccccccccccc",
+    "cccccccvvvvcrrrccrrccttttccccccccccccccccccrcccccccrrcrrrrrrrccrrrcccccccrrcrccccccccccccccccccc",
+    "ccccccccvvvvcrrrcrrccttttccccccccccccccccccrrrrccccrrrrrrrrrrccrcrccccccccrcrccccccccccccccccccc",
+    "ccccccccvvvvccrrccccctttttccccccccccccccccccccccrcrcccrrcccccccrcrccccccccrccrcccccccccccccccccc",
+    "cccccccccvvvcccccccccctttttcccccccccccccccccccccccrrcccrrrcccccrcccccccccccrcrcccccccccccccccccc",
+    "cccccccccvvvvccccccccctttttcccccccccccccccccccccrcrrcccrrccccccrcrcccccccccrcrcccccccccccccccccc",
+    "cccccccccccvvvcccccccccttttccccccccccccccccccccccccrccccccrrrccrcrcccccrrrcrrrcccccccccccccccccc",
+    "cccccccccccccvvcccccccccttttcccccccccccccccccrrrcrrcccccccrcccccccccrrrrrrcrrrcccccccccccccccccc",
+    "ccccccccccccccccccccccccttttccccccccccccccccccccccccccccccrrrcccccrrrrccrrrrrccccccccccccccccccc",
+    "ccccccccccccccccccccccccctttcccccccccccccccccccrrrccccrccccccccccccccccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccctttcccccccccccccccccccccrcrccccrcccccccrrcccrcrrrcccccccccccccccccccccc",
+    "cccccccccccccccccccccccccttttccccccccccccccccccccrrrrrcccrccccccrcccccrrrrcccccccccccccccccccccc",
+    "cccccccccccccccccccccccccttttcccccccccccccccccccccccccrrrrrccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccccccccttttccccccccccccccccccccccccccccrrcrrccccrrrrcccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccccctttcccccccccccccccccccccccccccccrrrrcrccrrccrrrrrrrcccccccccccccccccccc",
+    "ccccccccccccccccccccccccctttccccccccccccccccccccccccccccccccccrrrrrccccrrrcccccccccccccccccccccc",
+    "ccccccccccccccccccccccccttttcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccrrcccccccccccccccccccttttccccccccccccccccccccccccccccccccccrrcccccccccccccccccccccccccccccccc",
+    "ccccrccccccccccccccccccttttcccccccccccccccrccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccrrrrrrcrrrrcccccccctttttcccccccccccccccrccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccrrrrrrcccccccctttttcccccccccccccccrcccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "rcrcccccccccrrrccccttttttccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "rcrccccccccccrcccccttttttccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccrrrrcccccrrccccttttttccccccccccccccccccccccccccrccccccccrcccccccccccccccccccccccccccccccccccc",
+    "rrrcrrrrrcccrcccccttttccccccccccccccccccrccrrccccrcccccccccrcccccccccccccccccccccccccccccccccccc",
+    "ccrrrccrrrrrrcccccttttccccccccccccccccccrcccrcrccccrccccccrccccccccccccccccccccccccccrrrrrrccccc",
+    "ccccccccccccccccccctttcccccccccccccrrrrcccrrrcrcrrcrcccccccccccccccccccccccccccccccrrrrrrrrrrrcc",
+    "cccccccccccccccccccccccccccccccccccrrrrrccccccccccccccccccccccccccccccccccccccccccrrrrrrrrrrrrrc",
+    "chcccccccccccccccccccccccccccccccccrrrrrccccccccrccccccccccccccccccccccccccccccccrrrrrrrrrrrrrrc",
+    "cccccccccccccccccccccccccccccccccccrrrrcccccccccrrcccrccccccccccccccccccccccccccrrrrrrhhhrrrrrrc",
+    "hchhcccccccccccccccccccccccccccccccrrrcccccccccccrcrcccccccrcccccccccccccccccccrrrrrrhhhhhrrrrrr",
+    "chchccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccrrrrrhhhhhhrhrrrrr",
+    "hhhhhhcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccrrrrrhhhhhhhhhhrrrr",
+    "hhhchhccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccrrrrchhhhhhhhrhrhhhr",
+    "chhhhhhhhccccccccccccccccccccccccccccccccccccccccccccccrcccrccccccccccccccccrrccchhhhhhhhrhhhhhh",
+    "chhhhhhhhhccccccccccccccccccccccccrrrrrcccccccccccccccccccrrrccccccccccccccrccccchhhhhhhhhhhrhhh",
+    "chhhhchhchcccccccccccccccccccccrccrrrrrrcccccrrccccccccccrrrrccccccccccccccccccrhhhhhhhhhhhhrrhh",
+    "hhhhchhhhhhhcccccccccccccccccccrccccccrrccccrrcccccccrcrccrrrccccccccccccccccrhhhhhhhhhhhhhhrrhh",
+    "hhhhhhhhhhhhcccccccccccccccccccrrccccccrrcccccccccccrrcrccrcccccccccccccccrrrrhrrhhhhhhhhhhhrrhh",
+    "chhhhhhhhhhhchcccccccccccccccccrrccccccrrccccccccccrrrrcccccccccccccccccccrrrrhhrhhhhhhhhhhhrrrh",
+    "hhhhhhhhhhhchhhcccccccccccccccrrrcccccrrrcccccccccccrrrccccccccccccccccccccrrrhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhcccccccccccccrrrrcccccrrrccrccccrccccccccccccccccccccccccccrrrhrrhhrhrhhhhhhhhhh",
+    "hhhchhhhhhshhhhhhhcccccccccccrrcccccccrrrccccccrcccccccccccccccccccccccccccrrrhhhhhhhrhhhhhsshhh",
+    "hhhhhhhhhhsshhhhhhhcccccccccccccrrrrccrrrccrccccccccccccccccccccccccccccccccrrhrhhhhhhhhhhhsssss",
+    "hhhhhhhhhhsshhhhhhchhcccccccccccrcrrccrrccccccccccccccccccccccccccccccccccccrrrrhhhhhhhhhhhsssss",
+    "hhhhhhhhhhsshhhhhhcchcccccccccrccrrrcccrcccccrcrccccccccccccccccccccccccccccrrrrhhhhhhhhhhssssss",
+    "hhhhhssssssshhchhchhccccccccccrccrcccccrccccccccccccccccccccccccccccccccccccrrrrrhrhhhhhhhssssss",
+    "hhhhssssssshhhhchhchcccccccccccccrcrccrrcccccccccccccccccccccccccccccccccccccrrrrrrrrhhhhhssssss"
+  ],
+  "heights": [
+    "9999999999973111111111110000000000000000011111111111111111111111111111111111111111111111111111111",
+    "9999999999996311111111100000000000000000011111111111111111111111111111111111111111111111111111111",
+    "9999999999998511111111100000000000000000001111111111111111111111111111111111111111111111111111111",
+    "9988888888999731111111100000000000000000000111111111111111111111111111111111111111111111111111111",
+    "9988888888999841111111100000000000000000000111111111111111111111111111111111111111111111111111111",
+    "9988888888999841111111100000000000000000000111111111111111111111111111111111111111111111111111111",
+    "9988888888999841111111100000000000000000000111111111111111111111111111111111111111111111111111111",
+    "9988888888999941111111111000000000000000000111111111111111111111111111111111111111111111111111111",
+    "9988888888999941111111111000000000000000000111111111111111111111111111111111111111111111111111111",
+    "9988888888999841111111111000000000000000000111111111111111111111111111111111111111111111111111111",
+    "9988888888999741111111111000000000000011111111111111111111111111111111111111111111111111111111111",
+    "9998789999997521111111111110000000001111111111111111111111111111111111111111111111111111111111111",
+    "9997689999976411111111111111000000111111111111111111111221111111111111111111111111111111111111111",
+    "9998789988865411111111111111111111111111111111111111113643311111111111111111111111111111111111111",
+    "9999779988865411111111111111111111111111111111111111125747951111111111111111111111111111111111111",
+    "9998679766654311111111111111111111111111111111111111244337961111111111111111111111111111111111111",
+    "6666789666654311111111111111111111111111111111111123332146531111111111111111111111111111111111111",
+    "2222345444443211111111111111111111111111111111111134223468874111111111111111111111111111111111111",
+    "1110001111111111111111111111111111111111111112322355345668997111111111111111111111111111111111111",
+    "1110001111111111111111111111111111111111111223445675345448996111111111111111111111111111111111111",
+    "1110001111111111111111111111111111111111113533444453256469874111111111111111111111111111111111111",
+    "1110001111111111111111111111111111111111114863333333566775222111111111111111111111111111111111111",
+    "1110001111111111122221111111111111112222113873333566754641111111111111111111111111111111111111111",
+    "1110001111111111122233566643211111113564135994333577544321111111111111111111111111111111111111111",
+    "1110001111111111233469999975311111113675487697555556533211111111111111111111111111111111111111111",
+    "1110000111111112466999999975311111112455565358987657731111111111111111111111111111111111111111111",
+    "1111000011111112458999999975311111111234434557998656521111111111111111111111111111111111111111111",
+    "1111100001111236899999999543211111111112333347987545311111111111111111111111111111111111111111111",
+    "1111110001112347999999963111111111111111111234435654211111111111111111111111111111111111111111111",
+    "1111112332113459999999511111111111111111111233322563111111111111111111111111111111111111111111111",
+    "1111114666324569999996111111111111111111111123443464111111111111111111111111111111111111111111111",
+    "1111113567436669999972111111111111111111111111233464111111111111111111111111111111111111111111111",
+    "1111111123346789999931111111111111111111111111111232111111111111111111111111111111111111111111111",
+    "1111110001356899999521111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111100001345999995111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111100001333999994111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111100011233999993111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111000011254999982111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111000012597899992111111100000000011111111111111111111111112334322111111111111111111111111111111",
+    "1111000114689899991111111100000000001111111122221111111111112348765111111111111111111111111111111",
+    "1111000014689999981111111100000000001111111122332211111111112479998222211111111111111111111111111",
+    "1111000013899999971111111100011100000111111122699952111111145899999344421111111111111111111111111",
+    "1111000014889999961111111100001111000011111122699996321222244699998478852111111111111111111111111",
+    "1111110004999999951111111100001111100001111111599999844444444799995499993111111111111111111111111",
+    "1111110002798999951111111110001111110001111111489999997555578999995599996211111111111111111111111",
+    "1111110000388999951111111110001111110001111111126999999666699999999799997311111111111111111111111",
+    "1111110000289999961111111111000111100001111222213899999888899999999679996311111111111111111111111",
+    "1111110000056699983111111111100110000011111355531378999999999999999879866422111111111111111111111",
+    "1111111000023699994111111111100000000111111356765433599999999999999989877643211111111111111111111",
+    "1111111000002699984111111111100000001111111356765554356898889999957999999864311111111111111111111",
+    "1111111000000247775111111111111000111111111245665555654322226888337999999995421111111111111111111",
+    "1111111100000124554211111111111111111111111112345667998645679987458999999996531111111111111111111",
+    "1111111100000012333211111111111111111111111112333447999745679998456899999997542111111111111111111",
+    "1111111110000012333211111111111111111111111113444336999968889999557899999999652111111111111111111",
+    "1111111110000001222211111111111111111111111113566546999979879998668999998899752111111111111111111",
+    "1111111111100000111111111111111111111111111113567546667779746789879899875678642111111111111111111",
+    "1111111111110000111111111111111111111111111112345578876779855799999786332466531111111111111111111",
+    "1111111111111111111111111111111111111111111111234567877889988999997565431233321111111111111111111",
+    "1111111111111111111111111111111111111111111111112356765679999999987676421111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111244654567999999965677754433211111111111111111111",
+    "1111111111111111111111111111111111111111111111111111223466899999866677877754211111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111133577988766566777754211111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111122455668875223567754211111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111223458764111234432111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111223335443111111111111111111111111111111",
+    "2333211111111111111111111111111111111111232111111111111111112234332111111111111111111111111111111",
+    "3445433212222111111111111111111111111111243111111111111111111111111111111111111111111111111111111",
+    "3556644313333111111111111111111111111111244211111111111111111111111111111111111111111111111111111",
+    "3557999844466431111111111111111111122111245322111111111111111111111111111111111111111111111111111",
+    "3557999999998531111111111111111111133112223333222111111111111111111111111111111111111111111111111",
+    "2568999999999742111111111111111111133112211222223222111111111111111111111111111111111111111111111",
+    "2457999999999742111111111111111111122122122112212223333222221111111111111111111111111111111111111",
+    "2456655799999422111111111111111111111122133222211135544333441111111111111111111111111111111111111",
+    "1234432249999322111111111111111111112211144452233355333332342111111111111111111111111111111111111",
+    "1111111113333111111111111111111111112322233452255454223321122111111111111111111111111111111111111",
+    "1111111111111111111111111000111111124554211232133245434421112321111111111111111111111111111111111",
+    "1111111111111111111111110000111111126874122122111344433332112321111111111111111111111111111111111",
+    "1111111111111111111111000000111111115852123222222543421122111122111111111111111111111111111111111",
+    "1111111111111111111100000001111111114631123223323422442111221133111111111111111111111111111111221",
+    "1111111111111111111100000001111111112332123212323311233211342122111111111111111111111111113433541",
+    "1111111111111111111111100000111111111123212321233212212333332111111111111111111111111111113578741",
+    "1111111111111111111111100000111111111112321222223212211234311112211111111111111111111111113589994",
+    "1111111111111111111111100000111111111111232113312321111123321112211111111111111111111111114679998",
+    "1111111111111111111111100001111222211111123322222221111243441111111111111111111111111111113459999",
+    "1111111111111111111111110001111244444443112333222112212332474112211111111111111111111111112229999",
+    "1111111111111111111111110011111256677886311124531123213311254112211111111111111111111111111117999",
+    "1111111111111111111111111111111257789997311112431122114411122111111111111111111123332111111116999",
+    "1111111111111111111111111111111147799999411111221111245312343112211111111111111235543111111115888",
+    "1111111111111111111111111111111248999998511111223322474112332112211111111111111235543111111114555",
+    "1111111111111111111111111111112458878876411122234333343321111111111111111111111246775321111113444",
+    "1111111111111111111111111111124678778997511243342122222332111122111111111111111246898642111112222",
+    "1111111111111111111111111111135787678996411243221111221122111122111111111111111145999994111000111",
+    "1111111111111111111111111111135664369996311134332111112211111221111111111111111256999995111000000",
+    "1111111111111111111111111111134553469998211123442111112222233321111111111111111367999999110000000",
+    "1111111111111111111111111111122454789998311111221111111122233211111111111111111355999999110000000",
+    "1111111111111111111111111111111344779997311111111111111111111111111111111111111344699999110000000",
+    "1111111111111111111111111111111344657976311111111111111111111111111111111111111233469998111111111"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "resources": {
+        "comida": 250,
+        "madera": 200,
+        "oro": 150
+      },
+      "ai": null,
+      "age": "nueva-era"
+    },
+    {
+      "id": 2,
+      "name": "Querberos",
+      "team": "rojo",
+      "race": "querberos",
+      "side": 2,
+      "resources": {},
+      "ai": null,
+      "age": "nueva-era"
+    }
+  ],
+  "units": [
+    { "owner": 0, "kind": "ciervo", "x": 3.25, "y": 93.5 },
+    { "owner": 0, "kind": "ciervo", "x": 1, "y": 95.5 },
+    { "owner": 0, "kind": "ciervo", "x": 1.75, "y": 89.5 },
+    { "owner": 0, "kind": "ciervo", "x": 0, "y": 89.25 },
+    { "owner": 0, "kind": "ciervo", "x": 1, "y": 94 },
+    { "owner": 0, "kind": "ciervo", "x": 3.25, "y": 94.5 },
+    { "owner": 0, "kind": "cabra", "x": 85.5, "y": 94.5 },
+    { "owner": 0, "kind": "cabra", "x": 83.75, "y": 92.5 },
+    { "owner": 0, "kind": "cabra", "x": 85.5, "y": 93.25 },
+    { "owner": 0, "kind": "cabra", "x": 86, "y": 94 },
+    { "owner": 0, "kind": "cabra", "x": 84.25, "y": 94 },
+    { "owner": 0, "kind": "cabra", "x": 84.25, "y": 92.25 },
+    { "owner": 0, "kind": "cabra", "x": 95, "y": 82.75 },
+    { "owner": 0, "kind": "cabra", "x": 94.75, "y": 82.75 },
+    { "owner": 0, "kind": "cabra", "x": 94, "y": 82 },
+    { "owner": 0, "kind": "cabra", "x": 93.75, "y": 82 },
+    { "owner": 0, "kind": "cabra", "x": 93.5, "y": 83.25 },
+    { "owner": 0, "kind": "cabra", "x": 94, "y": 83.75 },
+    { "owner": 0, "kind": "cabra", "x": 94.25, "y": 84.25 },
+    { "owner": 0, "kind": "cabra", "x": 95, "y": 85 },
+    { "owner": 0, "kind": "ciervo", "x": 87.25, "y": 93 },
+    { "owner": 0, "kind": "ciervo", "x": 88.5, "y": 91.25 },
+    { "owner": 0, "kind": "ciervo", "x": 88.5, "y": 86.5 },
+    { "owner": 0, "kind": "ciervo", "x": 91.25, "y": 87.75 },
+    { "owner": 0, "kind": "ciervo", "x": 86.75, "y": 88.75 },
+    { "owner": 0, "kind": "ciervo", "x": 87.5, "y": 84 },
+    { "owner": 0, "kind": "ciervo", "x": 84, "y": 85.5 },
+    { "owner": 1, "kind": "durotan", "x": 15.5, "y": 82.5 },
+    { "owner": 1, "kind": "soldado", "x": 14.5, "y": 80.5 },
+    { "owner": 1, "kind": "soldado", "x": 15.5, "y": 80.5 },
+    { "owner": 1, "kind": "soldado", "x": 16.5, "y": 80.5 },
+    { "owner": 1, "kind": "soldado", "x": 17.5, "y": 80.5 },
+    { "owner": 1, "kind": "arquero", "x": 14.5, "y": 79.5 },
+    { "owner": 1, "kind": "arquero", "x": 15.5, "y": 79.5 },
+    { "owner": 1, "kind": "arquero", "x": 16.5, "y": 79.5 },
+    { "owner": 1, "kind": "pistolero", "x": 18.5, "y": 80.5 },
+    { "owner": 1, "kind": "pistolero", "x": 19.5, "y": 80.5 },
+    { "owner": 1, "kind": "aldeano", "x": 4.5, "y": 84.5 },
+    { "owner": 1, "kind": "aldeano", "x": 5.5, "y": 84.5 },
+    { "owner": 1, "kind": "aldeano", "x": 6.5, "y": 84.5 },
+    { "owner": 1, "kind": "aldeano", "x": 7.5, "y": 84.5 },
+    { "owner": 1, "kind": "aldeano", "x": 4.5, "y": 83.5 },
+    { "owner": 1, "kind": "aldeano", "x": 5.5, "y": 83.5 },
+    { "owner": 1, "kind": "aldeano", "x": 6.5, "y": 83.5 },
+    { "owner": 1, "kind": "aldeano", "x": 7.5, "y": 83.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 53.5, "y": 35.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 54.5, "y": 35.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 55.5, "y": 35.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 56.5, "y": 35.5 },
+    { "owner": 2, "kind": "blodpum", "x": 58.5, "y": 33.5 },
+    { "owner": 2, "kind": "blodpum", "x": 59.5, "y": 33.5 },
+    { "owner": 2, "kind": "sangriento", "x": 57.5, "y": 36.5 },
+    { "owner": 2, "kind": "sangriento", "x": 58.5, "y": 36.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 54.5, "y": 47.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 55.5, "y": 47.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 20.5, "y": 45.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 21.5, "y": 45.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 39.5, "y": 31.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 40.5, "y": 31.5 },
+    { "owner": 2, "kind": "blodpum", "x": 40.5, "y": 32.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 84.5, "y": 9.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 85.5, "y": 9.5 },
+    { "owner": 2, "kind": "acolito-despertado", "x": 86.5, "y": 9.5 },
+    { "owner": 2, "kind": "blodpum", "x": 85.5, "y": 10.5 }
+  ],
+  "buildings": [
+    { "owner": 1, "kind": "centro-urbano", "x": 4, "y": 87 },
+    { "owner": 1, "kind": "almacen", "x": 9, "y": 82 },
+    { "owner": 1, "kind": "casa", "x": 9, "y": 88 },
+    { "owner": 1, "kind": "casa", "x": 8, "y": 91 },
+    { "owner": 1, "kind": "cuartel", "x": 14, "y": 85 },
+    { "owner": 2, "kind": "almacen", "x": 58, "y": 38 },
+    { "owner": 2, "kind": "almacen", "x": 60, "y": 47 },
+    { "owner": 2, "kind": "torre", "x": 51, "y": 33 },
+    { "owner": 2, "kind": "granero", "x": 66, "y": 36 },
+    { "owner": 2, "kind": "granja", "x": 66, "y": 33 },
+    { "owner": 2, "kind": "granja", "x": 69, "y": 35 },
+    { "owner": 2, "kind": "casa", "x": 60, "y": 35 },
+    { "owner": 2, "kind": "casa", "x": 61, "y": 32 },
+    { "owner": 2, "kind": "casa", "x": 63, "y": 30 },
+    { "owner": 2, "kind": "casa", "x": 66, "y": 29 },
+    { "owner": 2, "kind": "casa", "x": 63, "y": 34 },
+    { "owner": 2, "kind": "casa", "x": 52, "y": 30 },
+    { "owner": 2, "kind": "cuartel", "x": 85, "y": 6 },
+    { "owner": 2, "kind": "casa", "x": 84, "y": 11 },
+    { "owner": 2, "kind": "casa", "x": 90, "y": 7 },
+    { "owner": 2, "kind": "casa", "x": 92, "y": 4 }
+  ],
+  "nodes": [
+    { "kind": "asentamiento", "x": 88, "y": 3 },
+    { "kind": "arbol-seco", "x": 2, "y": 78 },
+    { "kind": "arbol-seco", "x": 5, "y": 80 },
+    { "kind": "arbol-seco", "x": 8, "y": 82 },
+    { "kind": "arbol", "x": 13, "y": 92 },
+    { "kind": "arbol", "x": 7, "y": 85 },
+    { "kind": "arbol", "x": 2, "y": 84 },
+    { "kind": "arbol", "x": 0, "y": 88 },
+    { "kind": "arbol", "x": 0, "y": 93 },
+    { "kind": "arbol", "x": 1, "y": 93 },
+    { "kind": "arbol", "x": 2, "y": 93 },
+    { "kind": "arbol", "x": 0, "y": 94 },
+    { "kind": "arbol", "x": 2, "y": 94 },
+    { "kind": "arbol", "x": 0, "y": 95 },
+    { "kind": "arbol", "x": 2, "y": 95 },
+    { "kind": "arbol", "x": 3, "y": 95 },
+    { "kind": "arbol", "x": 1, "y": 90 },
+    { "kind": "arbol", "x": 0, "y": 91 },
+    { "kind": "arbol", "x": 1, "y": 91 },
+    { "kind": "arbol", "x": 2, "y": 91 },
+    { "kind": "arbol", "x": 0, "y": 92 },
+    { "kind": "arbol", "x": 1, "y": 92 },
+    { "kind": "arbol", "x": 2, "y": 92 },
+    { "kind": "mina-oro", "x": 16, "y": 94 },
+    { "kind": "mina-oro", "x": 18, "y": 89 },
+    { "kind": "mina-oro", "x": 11, "y": 84 },
+    { "kind": "mina-oro", "x": 1, "y": 79 },
+    { "kind": "arbol-seco", "x": 21, "y": 1 },
+    { "kind": "arbol-seco", "x": 22, "y": 9 },
+    { "kind": "arbol-seco", "x": 39, "y": 18 },
+    { "kind": "arbol-seco", "x": 48, "y": 8 },
+    { "kind": "arbol-seco", "x": 45, "y": 2 },
+    { "kind": "arbol-seco", "x": 27, "y": 15 },
+    { "kind": "arbol-seco", "x": 44, "y": 13 },
+    { "kind": "arbol-seco", "x": 33, "y": 15 },
+    { "kind": "arbol-seco", "x": 20, "y": 87 },
+    { "kind": "arbol-seco", "x": 12, "y": 79 },
+    { "kind": "arbol-seco", "x": 3, "y": 75 },
+    { "kind": "mina-oro", "x": 79, "y": 1 },
+    { "kind": "mina-oro", "x": 80, "y": 8 },
+    { "kind": "mina-oro", "x": 86, "y": 17 },
+    { "kind": "mina-oro", "x": 93, "y": 17 },
+    { "kind": "mina-oro", "x": 82, "y": 14 },
+    { "kind": "mina-oro", "x": 73, "y": 4 },
+    { "kind": "arbol", "x": 83, "y": 93 },
+    { "kind": "arbol", "x": 84, "y": 91 },
+    { "kind": "arbol", "x": 93, "y": 81 },
+    { "kind": "arbol", "x": 95, "y": 84 },
+    { "kind": "arbol", "x": 95, "y": 83 },
+    { "kind": "pez", "x": 92, "y": 94 },
+    { "kind": "pez", "x": 95, "y": 92 },
+    { "kind": "arbol", "x": 86, "y": 95 },
+    { "kind": "arbol", "x": 85, "y": 92 },
+    { "kind": "arbol", "x": 95, "y": 86 },
+    { "kind": "arbol", "x": 90, "y": 84 },
+    { "kind": "arbol", "x": 85, "y": 87 },
+    { "kind": "arbol", "x": 84, "y": 84 },
+    { "kind": "arbol", "x": 87, "y": 80 },
+    { "kind": "arbusto-bayas", "x": 89, "y": 89 },
+    { "kind": "arbusto-bayas", "x": 86, "y": 83 },
+    { "kind": "arbusto-bayas", "x": 82, "y": 84 },
+    { "kind": "arbusto-bayas", "x": 87, "y": 81 },
+    { "kind": "arbusto-bayas", "x": 90, "y": 85 },
+    { "kind": "arbusto-bayas", "x": 85, "y": 86 },
+    { "kind": "arbol", "x": 87, "y": 86 },
+    { "kind": "arbol-seco", "x": 27, "y": 73 },
+    { "kind": "arbol-seco", "x": 44, "y": 86 },
+    { "kind": "arbol-seco", "x": 45, "y": 86 },
+    { "kind": "arbol-seco", "x": 50, "y": 95 },
+    { "kind": "arbol-seco", "x": 52, "y": 77 },
+    { "kind": "arbol-seco", "x": 33, "y": 68 },
+    { "kind": "arbol-seco", "x": 38, "y": 78 },
+    { "kind": "arbol-seco", "x": 52, "y": 82 },
+    { "kind": "arbol-seco", "x": 38, "y": 60 },
+    { "kind": "arbol-seco", "x": 40, "y": 74 },
+    { "kind": "arbol-seco", "x": 51, "y": 72 },
+    { "kind": "arbol-seco", "x": 61, "y": 76 },
+    { "kind": "arbol-seco", "x": 60, "y": 76 },
+    { "kind": "arbol-seco", "x": 60, "y": 75 },
+    { "kind": "arbol-seco", "x": 41, "y": 66 },
+    { "kind": "arbol-seco", "x": 48, "y": 64 },
+    { "kind": "arbol-seco", "x": 49, "y": 65 },
+    { "kind": "arbol-seco", "x": 45, "y": 76 },
+    { "kind": "arbol-seco", "x": 65, "y": 92 },
+    { "kind": "arbol-seco", "x": 64, "y": 85 },
+    { "kind": "arbol-seco", "x": 57, "y": 88 },
+    { "kind": "arbol-seco", "x": 59, "y": 77 },
+    { "kind": "mina-oro", "x": 52, "y": 53 },
+    { "kind": "mina-oro", "x": 52, "y": 45 },
+    { "kind": "mina-oro", "x": 47, "y": 42 },
+    { "kind": "mina-oro", "x": 62, "y": 46 },
+    { "kind": "mina-oro", "x": 63, "y": 41 },
+    { "kind": "mina-oro", "x": 72, "y": 51 },
+    { "kind": "mina-oro", "x": 57, "y": 47 },
+    { "kind": "mina-oro", "x": 62, "y": 57 },
+    { "kind": "mina-oro", "x": 71, "y": 60 },
+    { "kind": "arbol-seco", "x": 48, "y": 49 },
+    { "kind": "arbol-seco", "x": 45, "y": 48 },
+    { "kind": "arbol-seco", "x": 52, "y": 58 },
+    { "kind": "arbol-seco", "x": 60, "y": 59 },
+    { "kind": "arbol-seco", "x": 53, "y": 47 },
+    { "kind": "arbol-seco", "x": 49, "y": 43 },
+    { "kind": "arbol-seco", "x": 56, "y": 46 },
+    { "kind": "arbol-seco", "x": 60, "y": 46 },
+    { "kind": "arbol-seco", "x": 66, "y": 51 },
+    { "kind": "arbol-seco", "x": 62, "y": 54 },
+    { "kind": "arbol-seco", "x": 61, "y": 52 },
+    { "kind": "arbol-seco", "x": 65, "y": 57 },
+    { "kind": "arbol-seco", "x": 70, "y": 58 },
+    { "kind": "arbol-seco", "x": 65, "y": 48 },
+    { "kind": "arbol-seco", "x": 69, "y": 48 },
+    { "kind": "arbol-seco", "x": 69, "y": 44 },
+    { "kind": "arbol-seco", "x": 63, "y": 43 },
+    { "kind": "arbol-seco", "x": 15, "y": 44 },
+    { "kind": "arbol-seco", "x": 15, "y": 36 },
+    { "kind": "arbol-seco", "x": 16, "y": 33 },
+    { "kind": "arbol-seco", "x": 21, "y": 25 },
+    { "kind": "arbol-seco", "x": 16, "y": 29 },
+    { "kind": "carne", "x": 57, "y": 83 },
+    { "kind": "carne", "x": 49, "y": 83 },
+    { "kind": "arbol-seco", "x": 13, "y": 59 },
+    { "kind": "arbol-seco", "x": 7, "y": 60 },
+    { "kind": "arbol-seco", "x": 4, "y": 46 },
+    { "kind": "arbol-seco", "x": 2, "y": 36 },
+    { "kind": "arbol-seco", "x": 3, "y": 55 },
+    { "kind": "arbol-seco", "x": 2, "y": 31 },
+    { "kind": "arbusto-bayas", "x": 16, "y": 90 },
+    { "kind": "arbusto-bayas", "x": 1, "y": 86 },
+    { "kind": "arbusto-bayas", "x": 3, "y": 92 },
+    { "kind": "arbusto-bayas", "x": 2, "y": 81 },
+    { "kind": "arbol-seco", "x": 85, "y": 19 },
+    { "kind": "arbol-seco", "x": 87, "y": 26 },
+    { "kind": "arbol-seco", "x": 80, "y": 21 },
+    { "kind": "arbol-seco", "x": 68, "y": 3 },
+    { "kind": "arbol-seco", "x": 70, "y": 11 },
+    { "kind": "arbol-seco", "x": 70, "y": 1 },
+    { "kind": "arbol-seco", "x": 73, "y": 8 },
+    { "kind": "arbol", "x": 93, "y": 11 },
+    { "kind": "arbol", "x": 94, "y": 11 },
+    { "kind": "arbol", "x": 95, "y": 11 },
+    { "kind": "arbol", "x": 94, "y": 12 },
+    { "kind": "arbol", "x": 95, "y": 12 },
+    { "kind": "arbol", "x": 92, "y": 13 },
+    { "kind": "arbol", "x": 94, "y": 13 },
+    { "kind": "arbol", "x": 95, "y": 13 },
+    { "kind": "arbol", "x": 93, "y": 14 },
+    { "kind": "arbol", "x": 94, "y": 14 },
+    { "kind": "arbol", "x": 93, "y": 15 },
+    { "kind": "arbol", "x": 94, "y": 15 },
+    { "kind": "arbol", "x": 95, "y": 15 },
+    { "kind": "arbol", "x": 89, "y": 12 },
+    { "kind": "arbol", "x": 90, "y": 12 },
+    { "kind": "arbol", "x": 91, "y": 12 },
+    { "kind": "arbol", "x": 89, "y": 13 },
+    { "kind": "arbol", "x": 90, "y": 13 },
+    { "kind": "arbol", "x": 91, "y": 13 },
+    { "kind": "arbol", "x": 90, "y": 14 },
+    { "kind": "arbol", "x": 91, "y": 14 },
+    { "kind": "arbol", "x": 92, "y": 14 },
+    { "kind": "arbol", "x": 89, "y": 15 },
+    { "kind": "arbol", "x": 90, "y": 15 },
+    { "kind": "arbol", "x": 91, "y": 15 },
+    { "kind": "arbol", "x": 92, "y": 15 },
+    { "kind": "arbol", "x": 89, "y": 16 },
+    { "kind": "arbol", "x": 90, "y": 16 },
+    { "kind": "arbol", "x": 91, "y": 16 },
+    { "kind": "arbol", "x": 91, "y": 17 },
+    { "kind": "arbol", "x": 91, "y": 10 },
+    { "kind": "arbol", "x": 92, "y": 10 },
+    { "kind": "arbol", "x": 90, "y": 11 },
+    { "kind": "arbol", "x": 91, "y": 11 },
+    { "kind": "arbol", "x": 92, "y": 11 },
+    { "kind": "pez", "x": 74, "y": 0 },
+    { "kind": "arbol", "x": 87, "y": 11 },
+    { "kind": "arbol", "x": 86, "y": 12 }
+  ],
+  "regions": [
+    {
+      "id": "campamento",
+      "name": "El campamento",
+      "x": 4,
+      "y": 80,
+      "width": 14,
+      "height": 13
+    },
+    {
+      "id": "aldea",
+      "name": "La aldea de ceniza",
+      "x": 48,
+      "y": 28,
+      "width": 25,
+      "height": 21
+    },
+    {
+      "id": "plaza",
+      "name": "La plaza de la aldea",
+      "x": 55,
+      "y": 34,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "id": "camino",
+      "name": "El camino del oeste",
+      "x": 40,
+      "y": 30,
+      "width": 8,
+      "height": 7
+    },
+    {
+      "id": "noreste",
+      "name": "El final del camino",
+      "x": 74,
+      "y": 10,
+      "width": 7,
+      "height": 6
+    },
+    {
+      "id": "valle",
+      "name": "El valle escondido",
+      "x": 81,
+      "y": 80,
+      "width": 10,
+      "height": 13
+    }
+  ],
+  "objectives": [
+    {
+      "id": "aldea",
+      "text": "Acaba con la guarnición querbera de la aldea minera, siguiendo el camino",
+      "type": "variable",
+      "name": "fase",
+      "op": ">=",
+      "value": 1
+    },
+    {
+      "id": "capataz",
+      "text": "Aguanta la aldea y acaba con el capataz: viene por el camino del noreste",
+      "type": "variable",
+      "name": "capataz",
+      "op": ">=",
+      "value": 5,
+      "hidden": true
+    },
+    {
+      "id": "cuartel",
+      "text": "Quema el cuartel del capataz, al final del camino: vendrá una oleada menos",
+      "type": "destroy",
+      "player": 2,
+      "kind": "cuartel",
+      "optional": true,
+      "hidden": true
+    },
+    {
+      "id": "valle",
+      "text": "Encuentra el valle escondido tras las rocas del sureste",
+      "type": "reach",
+      "region": "valle",
+      "optional": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "durotan"
+    }
+  ],
+  "variables": {
+    "fase": 0,
+    "reloj": 0,
+    "caida": 0,
+    "capataz": 0
+  },
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "entrada"
+        },
+        {
+          "type": "dialog",
+          "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "bajan-1",
+      "name": "Bajan querberos (1)",
+      "event": {
+        "type": "time",
+        "seconds": 210,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "camino"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "camino"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "camino",
+          "to": "campamento",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "bajan"
+        }
+      ]
+    },
+    {
+      "id": "bajan-2",
+      "name": "Bajan querberos (2)",
+      "event": {
+        "type": "time",
+        "seconds": 420,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "camino"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "camino"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "camino",
+          "to": "campamento",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Bajan querberos al campamento"
+        }
+      ]
+    },
+    {
+      "id": "bajan-3",
+      "name": "Bajan querberos (3)",
+      "event": {
+        "type": "time",
+        "seconds": 660,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "camino"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 2,
+          "region": "camino"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "camino"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "camino",
+          "to": "campamento",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Bajan querberos al campamento"
+        }
+      ]
+    },
+    {
+      "id": "aldea-a-la-vista",
+      "name": "La aldea, a la vista",
+      "event": {
+        "type": "enterRegion",
+        "region": "aldea",
+        "player": 1,
+        "kind": null
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "aldea-a-la-vista"
+        }
+      ]
+    },
+    {
+      "id": "quedan-pocos",
+      "name": "Quedan pocos: mirar en la mina",
+      "event": {
+        "type": "time",
+        "seconds": 5,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "aldea",
+          "op": "<=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "aldea",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "aldea",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "message",
+          "text": "Quedan pocos querberos: mira también en la mina, subiendo la rampa"
+        }
+      ]
+    },
+    {
+      "id": "liberada",
+      "name": "Fase 1: la guarnición cae y la aldea se une a Durotan",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "aldea",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "aldea",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "fase",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": null,
+          "region": "aldea",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "aldeano",
+          "count": 8,
+          "region": "plaza"
+        },
+        {
+          "type": "showObjective",
+          "objective": "capataz"
+        },
+        {
+          "type": "showObjective",
+          "objective": "cuartel"
+        },
+        {
+          "type": "cinematic",
+          "cinematic": "liberada"
+        },
+        {
+          "type": "dialog",
+          "dialog": "preparad"
+        }
+      ]
+    },
+    {
+      "id": "reloj",
+      "name": "Segundos desde que la aldea es libre",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "reloj",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "oleada-1",
+      "name": "Primera oleada",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": ">=",
+        "value": 100
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 6,
+          "region": "noreste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 3,
+          "region": "noreste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "noreste",
+          "to": "plaza",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Los hombres del capataz vienen por el camino del noreste"
+        }
+      ]
+    },
+    {
+      "id": "oleada-2",
+      "name": "Segunda oleada, si su cuartel sigue en pie",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": ">=",
+        "value": 190
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 5,
+          "region": "noreste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 3,
+          "region": "noreste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 4,
+          "region": "noreste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "noreste",
+          "to": "plaza",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "segunda-oleada"
+        }
+      ]
+    },
+    {
+      "id": "oleada-3",
+      "name": "Última oleada, con el capataz detrás",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": ">=",
+        "value": 280
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 7,
+          "region": "noreste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 4,
+          "region": "noreste"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 4,
+          "region": "noreste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "noreste",
+          "to": "plaza",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "viene"
+        }
+      ]
+    },
+    {
+      "id": "capataz",
+      "name": "El capataz",
+      "event": {
+        "type": "variable",
+        "name": "reloj",
+        "op": ">=",
+        "value": 288
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "noreste"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "noreste",
+          "to": "plaza",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "El capataz viene con los suyos"
+        }
+      ]
+    },
+    {
+      "id": "siguen",
+      "name": "Las oleadas siguen adelante",
+      "event": {
+        "type": "time",
+        "seconds": 20,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "reloj",
+          "op": ">=",
+          "value": 100
+        },
+        {
+          "type": "variable",
+          "name": "capataz",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "noreste",
+          "to": "plaza",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "aldea",
+          "to": "plaza",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "cuartel",
+      "name": "El cuartel del capataz, quemado",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "cuartel",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "sin-cuartel"
+        }
+      ]
+    },
+    {
+      "id": "cayendo",
+      "name": "La aldea, en manos querberas",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "aldea",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "aldea",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "caida",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "aguanta",
+      "name": "La aldea vuelve a tener defensa",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "caida",
+          "op": ">",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "aldea",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "caida",
+          "op": "set",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "peligro",
+      "name": "Aviso: la aldea se pierde",
+      "event": {
+        "type": "variable",
+        "name": "caida",
+        "op": ">=",
+        "value": 10
+      },
+      "once": false,
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "peligro"
+        },
+        {
+          "type": "message",
+          "text": "La aldea se pierde: vuelve con tropa"
+        }
+      ]
+    },
+    {
+      "id": "cae",
+      "name": "La aldea cae: derrota",
+      "event": {
+        "type": "variable",
+        "name": "caida",
+        "op": ">=",
+        "value": 40
+      },
+      "actions": [
+        {
+          "type": "defeat"
+        }
+      ]
+    },
+    {
+      "id": "muere-el-capataz",
+      "name": "El capataz cae y los suyos huyen",
+      "event": {
+        "type": "unitDies",
+        "player": 2,
+        "kind": "portaplagas"
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "fase",
+          "op": "set",
+          "value": 2
+        },
+        {
+          "type": "setVariable",
+          "name": "caida",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "setVariable",
+          "name": "capataz",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "aldea",
+          "to": "noreste",
+          "attack": false
+        },
+        {
+          "type": "dialog",
+          "dialog": "huyen"
+        }
+      ]
+    },
+    {
+      "id": "se-van",
+      "name": "Segundos desde que cae el capataz",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "capataz",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "capataz",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "valle",
+      "name": "El valle escondido",
+      "event": {
+        "type": "enterRegion",
+        "region": "valle",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "valle"
+        }
+      ]
+    },
+    {
+      "id": "final-cae",
+      "name": "Final: la aldea cae",
+      "event": {
+        "type": "missionEnd",
+        "result": "derrota"
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "caida",
+          "op": ">=",
+          "value": 40
+        }
+      ],
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "cae"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Final",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "final"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "durotan",
+      "name": "Durotan",
+      "portrait": {
+        "unit": "durotan",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "contramaestre",
+      "name": "Contramaestre",
+      "portrait": {
+        "unit": "pistolero",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "minero",
+      "name": "Minero",
+      "portrait": {
+        "unit": "aldeano",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "capataz",
+      "name": "El capataz",
+      "portrait": {
+        "unit": "portaplagas",
+        "team": "rojo"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "objetivos",
+      "name": "El camino de ceniza",
+      "lines": [
+        {
+          "character": "contramaestre",
+          "text": "El camino lleva derecho a la aldea, mi señor, y tiene dos guardias. En la entrada hay una torre.",
+          "audio": "la-aldea-de-ceniza-objetivos-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Pues antes de subir, más gente. El cuartel no está de adorno.",
+          "audio": "la-aldea-de-ceniza-objetivos-02"
+        },
+        {
+          "character": "contramaestre",
+          "text": "También se puede rodear el monte de las minas por el sur. No hay nadie, pero es el doble de camino.",
+          "audio": "la-aldea-de-ceniza-objetivos-03"
+        }
+      ]
+    },
+    {
+      "id": "bajan",
+      "name": "Bajan querberos",
+      "lines": [
+        {
+          "character": "contramaestre",
+          "text": "¡Bajan querberos por el camino! ¡Vienen al campamento!",
+          "audio": "la-aldea-de-ceniza-bajan-01"
+        }
+      ]
+    },
+    {
+      "id": "aldea-a-la-vista",
+      "name": "La aldea",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "Ahí está. Y ahí están los que pican, sin levantar la cabeza.",
+          "audio": "la-aldea-de-ceniza-aldea-a-la-vista-01"
+        },
+        {
+          "character": "durotan",
+          "text": "A los Querberos, todo. A la aldea, ni una ventana rota.",
+          "audio": "la-aldea-de-ceniza-aldea-a-la-vista-02"
+        }
+      ]
+    },
+    {
+      "id": "preparad",
+      "name": "La aldea es libre",
+      "lines": [
+        {
+          "character": "minero",
+          "text": "El capataz tarda poco, señor. Minuto y medio, o menos si se enfada.",
+          "audio": "la-aldea-de-ceniza-preparad-01"
+        },
+        {
+          "character": "minero",
+          "text": "La torre es vuestra, y nosotros también. Hay oro arriba, por la rampa: usadlo.",
+          "audio": "la-aldea-de-ceniza-preparad-02"
+        },
+        {
+          "character": "durotan",
+          "text": "Todos a la entrada del noreste. Y traed del campamento a los que queden.",
+          "audio": "la-aldea-de-ceniza-preparad-03"
+        },
+        {
+          "character": "minero",
+          "text": "Su cuartel está al final del camino. Si alguien lo quemara, vendrían menos.",
+          "audio": "la-aldea-de-ceniza-preparad-04"
+        }
+      ]
+    },
+    {
+      "id": "segunda-oleada",
+      "name": "Otra oleada",
+      "lines": [
+        {
+          "character": "minero",
+          "text": "¡Otra oleada del cuartel del capataz! ¡Y él, detrás, contando los muertos!",
+          "audio": "la-aldea-de-ceniza-segunda-oleada-01"
+        }
+      ]
+    },
+    {
+      "id": "sin-cuartel",
+      "name": "Sin cuartel",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "Su cuartel arde. De ahí ya no sale nadie más.",
+          "audio": "la-aldea-de-ceniza-sin-cuartel-01"
+        }
+      ]
+    },
+    {
+      "id": "viene",
+      "name": "El capataz",
+      "lines": [
+        {
+          "character": "capataz",
+          "text": "¡Mis minas! ¡Mi oro! ¡Y todos esos, a picar otra vez!",
+          "audio": "la-aldea-de-ceniza-viene-01"
+        },
+        {
+          "character": "durotan",
+          "text": "¡Ese es! ¡Sin él no hay quien los mande!",
+          "audio": "la-aldea-de-ceniza-viene-02"
+        }
+      ]
+    },
+    {
+      "id": "peligro",
+      "name": "La aldea, en peligro",
+      "lines": [
+        {
+          "character": "minero",
+          "text": "¡No queda nadie que nos defienda, señor! ¡Volved a la aldea o nos encadenan otra vez!",
+          "audio": "la-aldea-de-ceniza-peligro-01"
+        }
+      ]
+    },
+    {
+      "id": "huyen",
+      "name": "Se van",
+      "lines": [
+        {
+          "character": "minero",
+          "text": "¡El capataz ha caído! ¡Se van! ¡Se van todos!",
+          "audio": "la-aldea-de-ceniza-huyen-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Dejadlos correr. Que lo cuenten.",
+          "audio": "la-aldea-de-ceniza-huyen-02"
+        }
+      ]
+    },
+    {
+      "id": "valle",
+      "name": "El valle escondido",
+      "lines": [
+        {
+          "character": "contramaestre",
+          "text": "Otro valle verde, mi señor. Y este no lo había visto ni el vigía.",
+          "audio": "la-aldea-de-ceniza-valle-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Cabras, ciervos y bayas. Con esto comen el campamento y la aldea lo que queda de año.",
+          "audio": "la-aldea-de-ceniza-valle-02"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "entrada",
+      "name": "El camino de ceniza",
+      "actors": [
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 15.5,
+          "y": 82.5,
+          "fromMap": true
+        },
+        {
+          "id": "contramaestre",
+          "kind": "pistolero",
+          "team": "azul",
+          "x": 17.5,
+          "y": 82.5
+        },
+        {
+          "id": "minero-1",
+          "kind": "aldeano",
+          "team": "gris",
+          "x": 55.8,
+          "y": 44.1
+        },
+        {
+          "id": "minero-2",
+          "kind": "aldeano",
+          "team": "gris",
+          "x": 56.8,
+          "y": 44.9
+        },
+        {
+          "id": "minero-3",
+          "kind": "aldeano",
+          "team": "gris",
+          "x": 55.6,
+          "y": 45.5
+        },
+        {
+          "id": "minero-4",
+          "kind": "aldeano",
+          "team": "gris",
+          "x": 56.6,
+          "y": 46.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 2,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 20,
+          "y": 70,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 0.5,
+          "duration": 7,
+          "x": 21,
+          "y": 44,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 5.6,
+          "character": "narrador",
+          "text": "Al otro lado del volcán, un camino de ceniza sube entre el monte y la lava.",
+          "audio": "la-aldea-de-ceniza-entrada-01"
+        },
+        {
+          "type": "camera",
+          "at": 7.5,
+          "duration": 5.5,
+          "x": 44,
+          "y": 32,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 7.6,
+          "duration": 5.4,
+          "character": "narrador",
+          "text": "Arriba, en el codo del camino, hay una aldea que antes no tenía dueño.",
+          "audio": "la-aldea-de-ceniza-entrada-02"
+        },
+        {
+          "type": "show",
+          "at": 12,
+          "actor": "minero-1"
+        },
+        {
+          "type": "move",
+          "at": 13,
+          "duration": 8,
+          "actor": "minero-1",
+          "x": 54.4,
+          "y": 38.4
+        },
+        {
+          "type": "show",
+          "at": 12,
+          "actor": "minero-2"
+        },
+        {
+          "type": "move",
+          "at": 13.5,
+          "duration": 8,
+          "actor": "minero-2",
+          "x": 55.6,
+          "y": 38.9
+        },
+        {
+          "type": "show",
+          "at": 12,
+          "actor": "minero-3"
+        },
+        {
+          "type": "move",
+          "at": 14,
+          "duration": 8,
+          "actor": "minero-3",
+          "x": 53,
+          "y": 38.2
+        },
+        {
+          "type": "show",
+          "at": 12,
+          "actor": "minero-4"
+        },
+        {
+          "type": "move",
+          "at": 14.5,
+          "duration": 8,
+          "actor": "minero-4",
+          "x": 52.4,
+          "y": 36.9
+        },
+        {
+          "type": "camera",
+          "at": 13,
+          "duration": 7,
+          "x": 58,
+          "y": 40,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 14,
+          "duration": 6,
+          "character": "narrador",
+          "text": "Ahora tiene un capataz. Se pica de sol a sol, y el oro se va por el camino.",
+          "audio": "la-aldea-de-ceniza-entrada-03"
+        },
+        {
+          "type": "fade",
+          "at": 20.4,
+          "duration": 0.8,
+          "to": 1
+        },
+        {
+          "type": "camera",
+          "at": 21.3,
+          "duration": 0,
+          "x": 12,
+          "y": 83.5,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 24,
+          "duration": 4,
+          "x": 16.5,
+          "y": 82,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 21.3,
+          "actor": "durotan"
+        },
+        {
+          "type": "show",
+          "at": 21.3,
+          "actor": "contramaestre"
+        },
+        {
+          "type": "fade",
+          "at": 21.6,
+          "duration": 0.8,
+          "to": 0
+        },
+        {
+          "type": "line",
+          "at": 22.4,
+          "duration": 4.2,
+          "character": "contramaestre",
+          "text": "Media jornada de marcha y ni un árbol en condiciones. Esto sí es verde.",
+          "audio": "la-aldea-de-ceniza-entrada-04"
+        },
+        {
+          "type": "line",
+          "at": 27,
+          "duration": 4,
+          "character": "durotan",
+          "text": "Pues aquí se queda el campamento. Y allí arriba, los Querberos.",
+          "audio": "la-aldea-de-ceniza-entrada-05"
+        },
+        {
+          "type": "line",
+          "at": 31.4,
+          "duration": 4.6,
+          "character": "durotan",
+          "text": "Si esa aldea deja de picar para ellos, LaYahYah se entera hoy mismo.",
+          "audio": "la-aldea-de-ceniza-entrada-06"
+        },
+        {
+          "type": "fade",
+          "at": 36.2,
+          "duration": 1.2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "liberada",
+      "name": "La aldea es libre",
+      "actors": [
+        {
+          "id": "minero-1",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 55.8,
+          "y": 41.6
+        },
+        {
+          "id": "minero-2",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 56.8,
+          "y": 42.4
+        },
+        {
+          "id": "minero-3",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 55.6,
+          "y": 43
+        },
+        {
+          "id": "minero-4",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 56.6,
+          "y": 44
+        },
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 52.5,
+          "y": 35.2
+        },
+        {
+          "id": "huye",
+          "kind": "blodpum",
+          "team": "rojo",
+          "x": 60.5,
+          "y": 30.5
+        },
+        {
+          "id": "capataz",
+          "kind": "portaplagas",
+          "team": "rojo",
+          "x": 78.5,
+          "y": 11
+        },
+        {
+          "id": "q-1",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 80,
+          "y": 10.6
+        },
+        {
+          "id": "q-2",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 79.6,
+          "y": 12.2
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.2,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 54.6,
+          "y": 37.8,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "durotan"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 2.2,
+          "actor": "durotan",
+          "x": 54,
+          "y": 36.4
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-1"
+        },
+        {
+          "type": "move",
+          "at": 0.6,
+          "duration": 3,
+          "actor": "minero-1",
+          "x": 54.4,
+          "y": 38.4
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-2"
+        },
+        {
+          "type": "move",
+          "at": 0.8999999999999999,
+          "duration": 3,
+          "actor": "minero-2",
+          "x": 55.6,
+          "y": 38.9
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-3"
+        },
+        {
+          "type": "move",
+          "at": 1.2,
+          "duration": 3,
+          "actor": "minero-3",
+          "x": 53,
+          "y": 38.2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-4"
+        },
+        {
+          "type": "move",
+          "at": 1.5,
+          "duration": 3,
+          "actor": "minero-4",
+          "x": 52.4,
+          "y": 36.9
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 3.6,
+          "character": "minero",
+          "text": "¿Se han ido? ¿De verdad se han ido?",
+          "audio": "la-aldea-de-ceniza-liberada-01"
+        },
+        {
+          "type": "line",
+          "at": 5,
+          "duration": 3.4,
+          "character": "durotan",
+          "text": "Se han ido. Esta aldea vuelve a ser vuestra.",
+          "audio": "la-aldea-de-ceniza-liberada-02"
+        },
+        {
+          "type": "line",
+          "at": 8.8,
+          "duration": 4.2,
+          "character": "minero",
+          "text": "Pues con vos nos quedamos. Picar, sabemos. Pegar, aprenderemos.",
+          "audio": "la-aldea-de-ceniza-liberada-03"
+        },
+        {
+          "type": "show",
+          "at": 12.6,
+          "actor": "huye"
+        },
+        {
+          "type": "camera",
+          "at": 13.4,
+          "duration": 2.4,
+          "x": 66,
+          "y": 25,
+          "zoom": 1
+        },
+        {
+          "type": "move",
+          "at": 13,
+          "duration": 6.4,
+          "actor": "huye",
+          "x": 70,
+          "y": 20
+        },
+        {
+          "type": "line",
+          "at": 13.6,
+          "duration": 4.2,
+          "character": "minero",
+          "text": "¡Uno se escapa! ¡Va a avisar al capataz!",
+          "audio": "la-aldea-de-ceniza-liberada-04"
+        },
+        {
+          "type": "fade",
+          "at": 18.2,
+          "duration": 0.7,
+          "to": 1
+        },
+        {
+          "type": "camera",
+          "at": 19,
+          "duration": 0,
+          "x": 78,
+          "y": 12,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 19,
+          "actor": "capataz"
+        },
+        {
+          "type": "show",
+          "at": 19,
+          "actor": "q-1"
+        },
+        {
+          "type": "show",
+          "at": 19,
+          "actor": "q-2"
+        },
+        {
+          "type": "fade",
+          "at": 19.2,
+          "duration": 0.8,
+          "to": 0
+        },
+        {
+          "type": "line",
+          "at": 19.8,
+          "duration": 4.2,
+          "character": "capataz",
+          "text": "¿Que la aldea es de quién? ¡La aldea es mía!",
+          "audio": "la-aldea-de-ceniza-liberada-05"
+        },
+        {
+          "type": "line",
+          "at": 24.4,
+          "duration": 3.6,
+          "character": "capataz",
+          "text": "¡Todo el mundo al camino! ¡Y que alguien traiga cadenas!",
+          "audio": "la-aldea-de-ceniza-liberada-06"
+        },
+        {
+          "type": "move",
+          "at": 25,
+          "duration": 3.4,
+          "actor": "capataz",
+          "x": 73.5,
+          "y": 15.5
+        },
+        {
+          "type": "move",
+          "at": 25.3,
+          "duration": 4,
+          "actor": "q-1",
+          "x": 75.5,
+          "y": 14.6
+        },
+        {
+          "type": "move",
+          "at": 25.4,
+          "duration": 4,
+          "actor": "q-2",
+          "x": 75,
+          "y": 16.2
+        },
+        {
+          "type": "fade",
+          "at": 28,
+          "duration": 1,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "cae",
+      "name": "La aldea cae",
+      "actors": [
+        {
+          "id": "minero-1",
+          "kind": "aldeano",
+          "team": "gris",
+          "x": 54.4,
+          "y": 38.4
+        },
+        {
+          "id": "minero-2",
+          "kind": "aldeano",
+          "team": "gris",
+          "x": 55.6,
+          "y": 38.9
+        },
+        {
+          "id": "minero-3",
+          "kind": "aldeano",
+          "team": "gris",
+          "x": 53,
+          "y": 38.2
+        },
+        {
+          "id": "minero-4",
+          "kind": "aldeano",
+          "team": "gris",
+          "x": 52.4,
+          "y": 36.9
+        },
+        {
+          "id": "capataz",
+          "kind": "portaplagas",
+          "team": "rojo",
+          "x": 59.5,
+          "y": 33.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.2,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 57,
+          "y": 39,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 0.4,
+          "duration": 7,
+          "x": 57,
+          "y": 43,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "capataz"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 3,
+          "actor": "capataz",
+          "x": 57.5,
+          "y": 37.5
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-1"
+        },
+        {
+          "type": "move",
+          "at": 1.4,
+          "duration": 5.4,
+          "actor": "minero-1",
+          "x": 55.8,
+          "y": 43.6
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-2"
+        },
+        {
+          "type": "move",
+          "at": 1.7,
+          "duration": 5.4,
+          "actor": "minero-2",
+          "x": 56.8,
+          "y": 44.4
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-3"
+        },
+        {
+          "type": "move",
+          "at": 2,
+          "duration": 5.4,
+          "actor": "minero-3",
+          "x": 55.6,
+          "y": 45
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-4"
+        },
+        {
+          "type": "move",
+          "at": 2.3,
+          "duration": 5.4,
+          "actor": "minero-4",
+          "x": 56.6,
+          "y": 46
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 5.4,
+          "character": "narrador",
+          "text": "La aldea volvió a tener dueño. Y al día siguiente hubo que picar el doble.",
+          "audio": "la-aldea-de-ceniza-cae-01"
+        },
+        {
+          "type": "fade",
+          "at": 6.8,
+          "duration": 1.2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "El bosque que cierra el paso",
+      "actors": [
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 54,
+          "y": 36.4
+        },
+        {
+          "id": "contramaestre",
+          "kind": "pistolero",
+          "team": "azul",
+          "x": 55.6,
+          "y": 35.6
+        },
+        {
+          "id": "minero-1",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 54.4,
+          "y": 38.4
+        },
+        {
+          "id": "minero-2",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 55.6,
+          "y": 38.9
+        },
+        {
+          "id": "minero-3",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 53,
+          "y": 38.2
+        },
+        {
+          "id": "minero-4",
+          "kind": "aldeano",
+          "team": "azul",
+          "x": 52.4,
+          "y": 36.9
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.4,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 54.6,
+          "y": 37.4,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "durotan"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "contramaestre"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-1"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-2"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-3"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "minero-4"
+        },
+        {
+          "type": "line",
+          "at": 0.8,
+          "duration": 4.4,
+          "character": "minero",
+          "text": "Este era solo un capataz, señor. Las minas grandes están más allá, y son de VINAGRE.",
+          "audio": "la-aldea-de-ceniza-final-01"
+        },
+        {
+          "type": "line",
+          "at": 5.6,
+          "duration": 2.6,
+          "character": "durotan",
+          "text": "Pues dinos por dónde se va.",
+          "audio": "la-aldea-de-ceniza-final-02"
+        },
+        {
+          "type": "line",
+          "at": 8.6,
+          "duration": 5,
+          "character": "minero",
+          "text": "No se va. Un bosque seco cierra el paso, de lado a lado, y no cabe ni un gato.",
+          "audio": "la-aldea-de-ceniza-final-03"
+        },
+        {
+          "type": "line",
+          "at": 14,
+          "duration": 3,
+          "character": "durotan",
+          "text": "Seco, has dicho.",
+          "audio": "la-aldea-de-ceniza-final-04"
+        },
+        {
+          "type": "line",
+          "at": 17.4,
+          "duration": 2.4,
+          "character": "minero",
+          "text": "Como la paja, señor.",
+          "audio": "la-aldea-de-ceniza-final-05"
+        },
+        {
+          "type": "line",
+          "at": 20.2,
+          "duration": 5,
+          "character": "contramaestre",
+          "text": "Del barco no salvé los toneles, mi señor. Pero sí los planos del gran lanzallamas.",
+          "audio": "la-aldea-de-ceniza-final-06"
+        },
+        {
+          "type": "line",
+          "at": 25.6,
+          "duration": 3,
+          "character": "durotan",
+          "text": "Contramaestre, hoy cenáis doble.",
+          "audio": "la-aldea-de-ceniza-final-07"
+        },
+        {
+          "type": "fade",
+          "at": 28.8,
+          "duration": 1.5,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}
