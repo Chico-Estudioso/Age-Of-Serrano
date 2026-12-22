@@ -7,12 +7,12 @@
     "traits": [
       {
         "name": "Oficio",
-        "help": "Sus tecnologías y sus avances de edad cuestan un 10 % menos y tardan un 10 % menos.",
+        "help": "Sus tecnologías y sus avances de edad cuestan un 7 % menos y tardan un 7 % menos.",
         "effects": [
           {
             "type": "research",
-            "cost": 0.9,
-            "time": 0.9
+            "cost": 0.93,
+            "time": 0.93
           }
         ]
       },
@@ -74,14 +74,14 @@
     "traits": [
       {
         "name": "Cosecha de almas",
-        "help": "Cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 6 de oro y cura 10 de vida a las suyas que estén a esa distancia.",
+        "help": "Cada enemigo que muere a 7 casillas o menos de una de sus unidades les da 6 de oro y cura 8 de vida a las suyas que estén a esa distancia.",
         "effects": [
           {
             "type": "souls",
             "resource": "oro",
             "amount": 6,
             "radius": 7,
-            "heal": 10
+            "heal": 8
           }
         ]
       },
@@ -125,11 +125,11 @@
     "traits": [
       {
         "name": "Escudos",
-        "help": "Cada unidad lleva, además de su vida, un escudo del 15 % de ella, que se lleva el daño primero y se recarga solo si no le pegan en 10 segundos.",
+        "help": "Cada unidad lleva, además de su vida, un escudo del 20 % de ella, que se lleva el daño primero y se recarga solo si no le pegan en 10 segundos.",
         "effects": [
           {
             "type": "shield",
-            "fraction": 0.15,
+            "fraction": 0.2,
             "delay": 10,
             "recharge": 8
           }

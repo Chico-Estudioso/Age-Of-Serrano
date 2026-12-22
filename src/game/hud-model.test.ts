@@ -105,21 +105,21 @@ describe('modelo del HUD', () => {
     expect(model.commands.map((c) => c?.id ?? '·').join(',')).toBe(
       '·,·,·,·,investigar:equipo-bronce,investigar:municion-bronce,investigar:peto-cuero,investigar:barda-cuero,·,·,·,·',
     );
-    // Un 10 % más barata y rápida, por el Oficio de los Sergones.
+    // Un 7 % más barata y rápida, por el Oficio de los Sergones.
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       name: 'Equipo de bronce',
-      help: 'investigar (45 oro y 90 comida, 36 s): ataque +10 %, armadura +5 % y equipo de bronce (soldado, lancero y jinete)',
+      help: 'investigar (47 oro y 93 comida, 37,2 s): ataque +10 %, armadura +5 % y equipo de bronce (soldado, lancero y jinete)',
     });
     expect(model.commands[5]).toMatchObject({
       key: 'S',
       name: 'Munición de bronce',
-      help: 'investigar (45 oro y 90 comida, 36 s): ataque de pistolero +10 %',
+      help: 'investigar (47 oro y 93 comida, 37,2 s): ataque de pistolero +10 %',
     });
     expect(model.commands[6]).toMatchObject({
       key: 'D',
       name: 'Peto de cuero',
-      help: 'investigar (90 comida, 36 s): armadura de pistolero +5 %',
+      help: 'investigar (93 comida, 37,2 s): armadura de pistolero +5 %',
     });
     // La barda de la caballería, desde la Etapa Serrana.
     expect(model.commands[7]).toMatchObject({ key: 'F', name: 'Barda de cuero', enabled: false });
@@ -465,15 +465,15 @@ describe('modelo del HUD', () => {
     );
     expect(early.commands[4]).toMatchObject({
       enabled: false,
-      help: 'investigar (45 madera y 90 comida, 22,5 s): recoger madera +15 %; disponible desde la edad Nueva Era',
+      help: 'investigar (47 madera y 93 comida, 23,3 s): recoger madera +15 %; disponible desde la edad Nueva Era',
     });
     w.players[0]!.techs.push('nueva-era');
     const model = hudModel(w, CATALOG, rules, 1, [store], onlyStop);
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       name: 'Hacha de doble filo',
-      help: 'investigar (45 madera y 90 comida, 22,5 s): recoger madera +15 %',
-      detail: '45 madera y 90 comida',
+      help: 'investigar (47 madera y 93 comida, 23,3 s): recoger madera +15 %',
+      detail: '47 madera y 93 comida',
       enabled: true,
     });
     // La Sierra de arco pide el Hacha: va en su mismo hueco, detrás (una línea por hueco).
@@ -483,7 +483,7 @@ describe('modelo del HUD', () => {
       key: 'A',
       id: 'investigar:sierra-arco',
       enabled: false,
-      help: 'investigar (90 madera y 135 comida, 31,5 s): recoger madera +15 %; disponible desde la edad Etapa Serrana',
+      help: 'investigar (93 madera y 140 comida, 32,6 s): recoger madera +15 %; disponible desde la edad Etapa Serrana',
     });
     // Con la edad, ya se puede; las demás líneas no se mueven, y acabada la línea, su hueco queda vacío.
     w.players[0]!.techs.push('etapa-serrana');
@@ -508,11 +508,11 @@ describe('modelo del HUD', () => {
     expect(model.commands[4]).toMatchObject({
       key: 'A',
       id: 'investigar:carretilla',
-      help: 'investigar (45 madera y 158 comida, 40,5 s): velocidad +10 % y carga +3 (aldeano)',
+      help: 'investigar (47 madera y 163 comida, 41,9 s): velocidad +10 % y carga +3 (aldeano)',
     });
     const center = w.buildings[0]!;
     center.queue = ['carretilla', 'aldeano'];
-    center.progress = 16.5;
+    center.progress = 17;
     const view = hudModel(w, CATALOG, rules, 1, [5], onlyStop).selection;
     expect(view.type === 'single' ? view.queue : undefined).toEqual([
       {
@@ -575,14 +575,14 @@ describe('modelo del HUD', () => {
       key: 'R',
       id: 'investigar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad (360 comida, 54 s): llegan Pistolero, Jinete, Sanitas, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Templo, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce, Peto de cuero y Escuela de oficios',
+      help: 'avanzar de edad (372 comida, 55,8 s): llegan Pistolero, Jinete, Sanitas, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Templo, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce, Peto de cuero y Escuela de oficios',
       enabled: true,
     });
     // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
     w.buildings[0]!.queue = ['nueva-era'];
     expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[3]?.enabled).toBe(false);
-    // La cola va según los 54 s del avance (antes se llenaba en un segundo).
-    w.buildings[0]!.progress = 27;
+    // La cola va según los 55,8 s del avance (antes se llenaba en un segundo).
+    w.buildings[0]!.progress = 28;
     const advancing = hudModel(w, CATALOG, rules, 1, [5], onlyStop).selection;
     expect(advancing.type === 'single' && advancing.queue?.[0]?.progress).toBe(0.5);
     w.buildings[0]!.progress = 0;
@@ -594,7 +594,7 @@ describe('modelo del HUD', () => {
     expect(later.age).toBe('Nueva Era');
     expect(later.commands[3]).toMatchObject({
       id: 'investigar:etapa-serrana',
-      help: 'avanzar de edad (180 oro y 720 comida, 81 s): llegan Ariete, Catapulta, Quejo, Taller de asedio, Sierra de arco, Minería de vetas, Rotación de cultivos, Carro de mano, Mampostería, Murallas de piedra, Torres reforzadas, Equipo de plata, Munición de plata, Peto de malla, Barda de cuero y Cantería serrana',
+      help: 'avanzar de edad (186 oro y 744 comida, 83,7 s): llegan Ariete, Catapulta, Quejo, Taller de asedio, Sierra de arco, Minería de vetas, Rotación de cultivos, Carro de mano, Mampostería, Murallas de piedra, Torres reforzadas, Equipo de plata, Munición de plata, Peto de malla, Barda de cuero y Cantería serrana',
       enabled: false,
     });
     w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');
@@ -909,14 +909,14 @@ describe('modelo del HUD', () => {
       rules,
     );
     placeBuilding(w, rules, { owner: 3, kind: 'casa', x: 5, y: 5 });
-    // Los Sevix llevan un escudo del 15 % de su vida (60): 9.
+    // Los Sevix llevan un escudo del 20 % de su vida (60): 12.
     const alien = w.units[1]!;
     alien.shieldLost = 5;
     const stats = (id: number) => {
       const view = hudModel(w, CATALOG, rules, 1, [id], onlyStop).selection;
       return view.type === 'single' ? view.stats : [];
     };
-    expect(stats(alien.id)[1]).toEqual({ label: 'Escudo', value: '4/9' });
+    expect(stats(alien.id)[1]).toEqual({ label: 'Escudo', value: '7/12' });
     expect(stats(1).some((s) => s.label === 'Escudo')).toBe(false);
     // Los Sergones, desde la Etapa Serrana, tienen los edificios con un 25 % más de vida.
     const house = w.buildings[0]!;

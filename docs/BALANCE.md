@@ -463,3 +463,28 @@ En las 144 partidas entre razas del informe, el jugador 1 (arriba a la izquierda
 - **La difícil** gana ahora a la normal las 6 partidas (antes 3 y otras 3 sin ganador). Los demás grupos, igual.
 
 **Lo que ha salido a la luz.** La ventaja del lado decidía tantas partidas que tapaba la de las razas. En el informe nuevo, los Sergones ganan el 68 %, los Querberos el 51 %, los Lohloboh el 44 % y los Sevix el 37 %; sumando las 144 partidas de Valle sin girar, el 66 %, el 56 %, el 38 % y el 40 %. Los reajustes de diciembre se midieron con la ventaja puesta, así que hay que repasarlos con la medida nueva.
+
+## Reajuste de las razas sin la ventaja de un lado (diciembre de 2026)
+
+Con la ventaja de un lado quitada, los Sergones ganaban el 68 % y los Sevix el 37 %. Se probaron cuatro variantes, cada una con 24 partidas por pareja en los cuatro giros de Valle, normal contra normal (144 partidas; cada raza juega 72). Porcentaje de victorias en las decididas:
+
+| Variante | Sergones | Lohloboh | Sevix | Querberos |
+|---|---|---|---|---|
+| Punto de partida | 68 % | 44 % | 37 % | 51 % |
+| A. El Oficio, un 5 % (no 10 %), y los escudos sevix, del 20 % (no 15 %) | 43 % | 50 % | 49 % | 57 % |
+| B. El Oficio, un 5 %; Constructores, un 10 % (no 25 %), y los escudos, del 18 % | 44 % | 49 % | 48 % | 59 % |
+| C. El Oficio, un 8 %, y los escudos, del 20 % | 43 % | 49 % | 51 % | 58 % |
+| **D. El Oficio, un 7 %; los escudos, del 20 %, y cada alma cura 8 (no 10): lo elegido** | **54 %** | **51 %** | **50 %** | **46 %** |
+| D otra vez, con otras semillas (13 a 24) | 50 % | 47 % | 42 % | 60 % |
+| **D, las 288 partidas juntas** | **52 %** | **49 %** | **46 %** | **53 %** |
+
+Lo que sale:
+
+- El Oficio sigue siendo lo que más mueve a los Sergones, y los escudos, a los Sevix. Constructores apenas cuenta: la variante B sale como la A.
+- En A, B y C los Querberos se quedaban arriba (57 a 59 %), así que las almas curan un poco menos.
+- **Cuánto hay de azar.** La misma variante, con otras semillas, mueve a los Querberos del 46 % al 60 % y a los Sevix del 50 % al 42 %. Con 72 partidas por raza, 6 puntos es lo normal y de vez en cuando son 12. Por eso la variante elegida se ha jugado dos veces, y lo que vale es la suma. A, B y C se jugaron una sola vez, así que no es seguro que sean peores.
+- Por parejas, en las 288: Lohloboh contra Querberos, 25-20; contra Sergones, 22-26, y contra Sevix, 20-24; Querberos contra Sergones, 23-23, y contra Sevix, 30-17; y Sergones contra Sevix, 22-21. La única que se separa es Querberos contra Sevix.
+
+**Lo elegido:** el Oficio de los Sergones, un 7 % (con la Escuela de oficios, un 26 %); los escudos sevix, del 20 % de la vida (con Escudos mayores, del 30 %); y cada alma cura 8 (con Hambre de almas, 13). Las cuatro razas quedan entre el 46 % y el 53 %. El informe oficial (`docs/balance/informe.md`) lleva la primera tanda.
+
+**Lo que queda:** mirar Querberos contra Sevix si se vuelve a tocar alguna de las dos, y las partidas de personas de verdad: esto mide a la IA contra la IA.
