@@ -1,0 +1,1865 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "Aguas hirvientes",
+  "description": "Acto 1, misión 2. El agua hirviendo de Surtur deshace los barcos de Durotan. En la playa, sin nada, hay que fundar un campamento en un asentamiento abandonado y armar a los marineros antes de que llegue la patrulla querbera.",
+  "author": "Age of Serrano",
+  "width": 96,
+  "height": 96,
+  "terrain": [
+    "cccccccccccccccccccrhhhrrrrrrrrcccccccccccccccccccccccccccccccccccccccccccccccccccccccrrrrrrrrrr",
+    "cccccccccccccccccrrrrhhhrrrrrrrrccccccccccccccccccccccccccccccccccccccccccccccccccccccrcrrrrrrrr",
+    "cssssccccccccccrrrrrrrhhrrrhhrrrrccccccccccccccrrrcccccccccccccccccccccccccccccccccccrrccrcssscr",
+    "sssssscccccccccrrrrrrrhrhrrhhhrrrrccccccccccccccrrrrrrccccccccccccccccccccccccccccccrrcccccssssr",
+    "cssssscccccccccrrrrrhhrhhhrrhhhrrrrcccccccrrrcrcrcrrcrcccccccccccccccccccccccccccccccrrrrccssssr",
+    "csssssscccccccccrrrrhhrhhhrrrrrrrrrccccccrrrrrrcrcrrcrccccccccccccccccccccccccccccccccrrcccccrrc",
+    "cssssssscccccccccrrrrhhhhhhrrrrrrrrccccccccrrrrrccrrcrccccccccccccccccccccccccccccccccrrrrrrcccr",
+    "cssssssssccccccccrrrrrrhhhhrrrrrrrrcccccccrcrcrcccrrrccccccccccccccccccccccccccccccccccrrrrrrrrr",
+    "cccssssscccccccccrrrrrsrhhhrrrrrrrrcccccccccrcccrrcrcrrccccccccccccccccccccccccccccccccccccrcrcc",
+    "ccssssscccccccccccccrsssrhhrrrrrrrcccccccccrrcrcrrcrrcrccccccccccccccccccccccccccccccccccccccrrr",
+    "ccccsscccccccccccccrcsssssrrrrcccccccccccccrrrccrrcrrrrrrccccccccccccccccccccccccccccccccccccrcr",
+    "cccccccccccccccccccccrssssccrrrccccccccccccrrccccccrrccrrrccccccccccccccccccccccccccccccccccccrr",
+    "cccccccccccccccccccccrrsssccrrrrrcccccccrcccrccccccrrrrrrrrccccccccccccccccccccccccccccccccccccc",
+    "ccccccccccccccccccccccrrrrcrrrcrrcccccccccrrrrcccccrrrrrrrrcccccccccccccccccccccccccccccccccrrcc",
+    "ccccccccccccccccccccrccccrrrrrrrrcccccccccrcrrrrrrrrrrrrrccccccccccccccccccccccccccccrrrcccccrcc",
+    "cccccccccccccccccccccrrrrrccrrrrccccccccccrrrccrrrrrrcrrrccccccccccccccccccccccccccccrrrrrrccrcc",
+    "ccccccccccccccccccccccccccccrrccccccccccccrcccrrcrrcrcrccccccccccccccccccccccccccccccrrrrcrrrrcc",
+    "ccccccccccccccccccccccccccccccccccccccccccrrrrcccrccrrrrcccccccccccccccccccccccccccccrrccccrrrcc",
+    "ccccccccccccccccccccccccccccccccccccccccccccrrcrrrcccccrcccccccccccccccccccccccccccccccccccccccc",
+    "crccrcccrrccccccccccccccccccccccccccccccccccrrcrcccccccrcccccccccccccccccccccccccccccccccccccccc",
+    "rrccrcccrrccrccccrcccccccccccccccccccccccccccrcrrcccccrrccccccccccccccccccccccccccccccccccccrccc",
+    "rrccrccccrccrrcccccccccccccccccccccccccccccccrrcrrrrccccccccccccccccccccccccccccccccccccccrccrcc",
+    "rcccrrcrcrrrrrcccccccccccccccccccccccccccccccrrrrrrrcccccccccccccccccccccccccccccccccccccccrcccc",
+    "rcccrccrccccccrrcccccccrccccccccccccccccccccccccrrrccccccccccccccccccccccccccccccccccccccccccrcc",
+    "rccccccrcccccccrcccccccrcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "crcccrcrcccccccrrcrccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "crcccrcrcccccccrcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "crcccrcrcrrrrrrrccrrrrrccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "crrrcccccccrrrrcccrcccrrcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccrrrrccccrccccccrrcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cccccccccccccccccccrccccccccccccccccccccccccccccccccccccccccccccrrrccccccccccccccccccccccccccccc",
+    "rrrrrrrrccccccccrrrcccccccccrccccccccccccccccccccccccccccccccccrllrrcccccccccccccccccccccccccccc",
+    "rrcccrrrrrrrrrrrrcccrrrrcccccccccccccccccccccccccccccccccccccrcrrllrrccccccccccccccccccccccccccc",
+    "rrcccccccccccccccccccccrccccrccccccccccccccccccccccccccrccccccccrrllrrcccccccccccccccccccccccccc",
+    "rrccccccccccccccccccccccccrcrccccccccccccccccccccccccccccccccccccrrllrcccccccccccccccccccccccccc",
+    "rrcccrrcccccccccccccccccccccrccccccccccccccccccccccccccccccccccccrrllrrccccccccccccccccccccccccc",
+    "crrrrrrrrrcccccccccccccccccrrrccccccccccccccccccccccccclllllllcrrrrlrrrcccccccccccccccccccccrcrc",
+    "ccccccccrrrrrrrrccccccccccccrrcccccccccccccccccccccrcrrlllllllcrrcllrrccccccccccccccccrrrcccrcrc",
+    "ccccccccccccrrrrrccccccccccccrccccccccccccccccccccccrllllllllllrrllcrrcccccccccccccccrrcrcccrcrc",
+    "ccccccccccccccccrrrccccccccccrccccccccccccccccccccccrlllllllllllllccrrrccccccccrrrccrrccrrcccccc",
+    "ccccccccccccccccccrrrcccccccccccrcccccccccccccccccccrlllllllllllllrccrrcccccccccccrccccccccccccc",
+    "cccccccccccccccccccrrrccccccccrcrcccccccccccccccrcrcrllllllllllllllrccrccccccccrrrcccrrrccccccrc",
+    "ccccccccccccccccccccrrrcccccccrcrcccccccccccccccrrrcrllllllllllllllrrcccrcccccccrrcccrrrrcccrrrc",
+    "ccccccccccccttccccccccrrrcccccrrrcccccccccccccccrrrcrllllllllllllllcrcccccccccccccccccccrcrrrrrc",
+    "cccccccccccctttccccccccrrrcccccrrrccccccccccccccrrrrrllllllllllllllcrcrccrccccccrrrccrrrrcrrrcrc",
+    "cccccccttccccccttttcccccrrrcccccrrccccccccccccccccrrrllllllllllllllcccrccccccccccccrcrrrccrcrrcc",
+    "cccccccttcccccccccttttcccrrrcccccrccccccccccccccccrrcrrlllllllllllllcrrccccccccccccrccrrccrcrccc",
+    "ccccctttttccccccccccctttccrrrrcccrccccccccccccccccrrcrrllllllllllllllrrrrrccccccccccrrrrcrcrrccc",
+    "ccccttttttccccccccccccctttccrrrrrrccccccccccccccccrrcrrrllllllllllllllllrrrcccccccccccrrcrrrrrcc",
+    "ccccctttttccccccccccccccttcccrrrrrccccccccccccccccrrrrrrrccllllllllcrlllllrrcccccccccccccccrrrcc",
+    "ccccccttttccccccccccccccctccccccccccccccccccccccccrrccrrrrccccccccccrcrrlllrrccccccccccccccrrrcc",
+    "cccccccccccccccccccccccccccccccccccccccccccccccccccrrrrcrrrrcccccccrrcrrrlllrrccccccccccccrccccc",
+    "cccccccccccccccccctttcccccccccccccccccccccccccccccrrrrrrrrrrrrrrrrrrrcccrrlllrrccccccccccccccccc",
+    "ccccccccccccccccctcttcccccccccccccccccccccccccccccrlllrrrrccccrllrrccrrccrrrlrrccccccccccccccccc",
+    "ccccccccccccccccctttttccccccccccccccccccccccccccccrllllrrcrcccrrlrrcccrcccrrlrrccccccccccccccccc",
+    "aaaaaaacccccccccccttttcccccccccctttcccccccccccccccrrllrrrrrrccrrllrrccrccccrrrrccccccccccccccccc",
+    "aaaaaaaacccccccccccccttcccccccccttttcccccccccccccccrrrrccrcrcccrlllrrrrcccccrrrrcccccccccccccccc",
+    "aaaaaaaaaaaaaaaaaaaacccccccccccccrrrcccccccccccccccccrrcccrrcccrcllrrccccccccccccccccccccccccccc",
+    "vvvvvvaaaaaaaaaaaaaaaccccccccccrrrrrrrcccccccccccccccccccccccccrrllrrrcccccccccccccccccccccccccc",
+    "vvvvvvvvvvvaaaaaaaaaaaaccccccccrrrrrrrccccccccccccccccccccccccccrclrrrcccccccccccccccccccccccccc",
+    "vvvvvvvvvvvvvvvaaaaaaaaaacccccrrrrrrrcrcccccccccccccccccccccccccrrllrrcccccccccccccccccccccccccc",
+    "vvvvvvvvvvvvvvvvvvvaaaaaaaacccrrrrrrrrrccccccccccccccccccccccccccrrllrrccccccccccccccccccccccccc",
+    "vvvvvvvvvvvvvvvvvvvvvvaaaaaaaarrrrrrrrrcccccccccccccccccccccccccccrrllrrcccccccccccccccccccccccc",
+    "vvvvvvvvvvvvvvvvvvvvvvvaaaaaaarrrrrrrrrcccccccccccccccccccccccccccrrlllrrccccccccccccccccccccccc",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvaaaaarrrrrrrrrccccccccccccccccccccccccccccrrllrrccccccccccccccccccccccc",
+    "vvvvvvvvvvvvvvvvvvvvvvvvvvvaaarrrrrrrrrcccccccccccccccccccccccccccccrrrrcccccccccccccccccccccccc",
+    "pppppvvvvvvvvvvvvvvvvvvvvvvvvarrrrrrrrrccccccccccccccccccccccccccccccrcccccccccccccccccccccccccc",
+    "pppppvvvvvvvvvvvvvvvvvvvvvvvvvarrrrrrrcccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "ppppppppvvvvvvvvvvvvvvvvvvvvvvvrrrrrrraccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "pppppppppvvvvvvvvvvvvvvvvvvvvvvvarrraaacccccccccccccccccccccccccccccccccccccccvvvvcccccccccccccc",
+    "pppppppppppppvvvvvvvvvvvvvvvvvvvvaaaaaaaccccccccccccccccccccccccccccccccccccvvvvvvvccccccccccccc",
+    "pppppppppppppvvvvvvvvvvvvvvvvvvvvvvaaaaaaaccccccccccccccccccccccccccccccccvvvvvvvvvvvccccccccccc",
+    "pppppppppppppppvvvvvvvvvvvvvvvvvvvvvaaaaaaaaccccccccccccccccccccccccccccccvvvvvvvvvvvvcccccccccc",
+    "pppppppppppppppppvvvvvvvvvvvvvvvvvvvvvaaaaaaaccccccccccccccccccccccccccccvvvvcccccvvvvvccccccccc",
+    "pppppppppppppppppppppvvvvvvvvvvvvvvvvvvaaaaaaaaccccccccccccccccccccccccccvvvcccccccccvvvcccccccc",
+    "pppppppppppppppppppppppppvvvvvvvvvvvvvvvaaaaaaaaccccccccccccccccccccvvcccvvcccccccccccvvvccccccc",
+    "pppppppppppppppppppppppppppvvvvvvvvvvvvvvvaaaaaaaaacccccccccccccccccvvvvcvvccccccccccccvvvcccccc",
+    "ppppppppppppppppppppppppppppvvvvvvvvvvvvvvvvaaaaaaacccccccccccccccccvvvvvvvcccccccccccccvvvccccc",
+    "pppppppppppppppppppppppppppppvvvvvvvvvvvvvvvvvvaaaaccccccccrccccccccccvvvvvccccccccccccccvvvvccc",
+    "ppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvvaaaaccccccrrrrccccccccvvvvvcccccccccccccccvvvvcc",
+    "pppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvaaaaaaccrrrrrrccrccccccccvccccccccccccccccvvvvcc",
+    "ppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvvaaaaaaccrrrrccrrcccccccccccccccccccccccccvvvvc",
+    "ppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvvvaaaaaaccccrrcccrrcccccccccccccccccccccccvvvvc",
+    "pppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvvaaaaaacccrrrccrrcccccccccccccccccccccccvcvc",
+    "pppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvaaaaaaccccrrcccccccccccccccccccccccccccccc",
+    "ppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvvaaaaaaaccrrcrrcccccccccccccccccccccccccc",
+    "pppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvaaaaaaaccrrcrrccccccccccccccccccccccccc",
+    "ppppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvaaaaaaaacrrcrrcccccccccccccccccccccccr",
+    "ppppppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvaaaaaacrrrrrcrccccccccccccccrcrrcrr",
+    "pppppppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvaaaaaccrrcrrcrrccccccccccccrcccrrr",
+    "ppppppppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvaaaacrrcccrccrcccccccccccccrrcrrr",
+    "ppppppppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvvaaaccrcccrccrrrrcccccccccccccrrr",
+    "pppppppppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvvvaaccrcccrccrrcrccccrrrcccrccccr",
+    "pppppppppppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvaaacrrccrcrcrrcccccccccccrccrrr",
+    "ppppppppppppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvvaaarrrrrrrrrccccccrrrccrrrrrrr",
+    "pppppppppppppppppppppppppppppppppppppppppppppppppppppvvvvvvvvvvvvvaaacrrrrrrrccccccccccccccccrrr"
+  ],
+  "heights": [
+    "1111111111111111111111111111111111111111111122111111111111111111111111111111111111111222322332122",
+    "1111111111111111112322211133111111111111111122111111111111111111111111111111111111111235645655454",
+    "1111111111111111124642443236642111111111111123223211111111111111111111111111111111112225769978996",
+    "1111111111111111124776754326994211111111111134345532321111111111111111111111111111112455679757997",
+    "1111111111111111124799855435973431111111111232354873641111111111111111111111111111111367678746896",
+    "1111111111111111123699986433641573111111112464255982651111111111111111111111111111221127989988697",
+    "1111111111111111111499995443444796211111124586157971441111111111111111111111111111331114997999999",
+    "1111111111111111111279954555338996211111234556468884332111111111111111111111111111232111563589995",
+    "1111111111111111111136412454335653111111222336678688642111111111111111111111111111133111111145442",
+    "1111111111111111111232111244431111111111222225687599665211111111111111111111111111123211111133232",
+    "1111111111111111111243111123321111111111233456799699367311111111111111111111111111113311111111452",
+    "1111111111111111111133111111122111111111243368999799533343111111111111111111111111113311112211342",
+    "1111111111111111111134211112355211111111243139989999522476321111111111111111111111112321123321111",
+    "1111111111111111111135421112469951111111123339999998235545531111111111111111111111111331133331111",
+    "1111111111111111111135556521359961111111112665997798358632321111111111111111111111111331134454211",
+    "1111111111111111111123457743467510111111111574674686489641221111111111111111111111111255224577311",
+    "1111111111111111111111222333343100111111112456657853389531221111111111111111111111111169412477311",
+    "1111111111111111111111111111111100011000112567899964378532211111111111111111111111111146421244211",
+    "1233321112222111111111111111111110011000011345999955556632211001111111111111111111111134431111111",
+    "1244432223222122221111111111111111001000001224986656656631111000111111111111111111111123332111111",
+    "1366644446333133331222211111111111001000000113874565555421111000011111111111111111111111123321111",
+    "1588845568554234442233321111111111001000000111798555433211111000001111111111111111111111112442111",
+    "1466646677566555442244431111111111001000011111577896332111111000000111111111111111111111111244321",
+    "1566635588798876432244431111111111100100111111102563221111111000000011111111111111111111111123431",
+    "1456644387999997433244441111111111100000111111111111111111110000000001111111111111111111111111221",
+    "2466653398999999532344431111111111110000111111111111111111110010000000111111111111111111111111111",
+    "2477752299999999644554321111111111111000111111111111111111111111000000001111111111111111111111111",
+    "2367763277897998654565431111111111111111111111111111111111111111100000000111111111111111111111111",
+    "2355664465553576543687632222111111111111111111111111111111111111111000000111111111111111111111111",
+    "1123454444432234555687764432111111111111111111111111111111111111111000000111111111111111111111111",
+    "2222344433457665454576765554332211111111111111111111111111111111111100000111111111111111111111111",
+    "2221233433457654345687765665433322111111111111111111111111111111111111111111111111111111111111111",
+    "3689976655557655579786564566654433211111111111111111112333333211111111111111111111111111111111111",
+    "3799999999999999998799885566765533211111111111111111123344334432111111111111111111111111111111111",
+    "2699999999999999999999997776644433211111111111111112332123322333321111111111111111111111111111111",
+    "2699999999999999999999999997743322211111111111111112321112333322442111111111111111111111111123211",
+    "1279986799999999999999999997632211111111111111111123322222233432443211111111111111111111111124311",
+    "1000000004779999999999999999853322211111111111111233433334442333543321111111111111111111221114411",
+    "1000000000001356999999999998974433321111111111112321356789998654454332111111111111111124531114411",
+    "1111111000000001279999999997785543321111111111112321379999999999644433211111111111112346631123211",
+    "1111111100000000012999999999797653321111111111123431389866666667995555421111111244213566542123211",
+    "1111111111100000000149999999997662221111111111123431389832222222199767631111221244433567533322211",
+    "1111111111111100000014999999999551111111111111112541389834666666599966532111222211333434433334421",
+    "1111111111111111000000299999999541111111111111113971389834899999999985444211112224422211255358621",
+    "1111111111111111111000015999999951111111111111112761279834899999999996644311111124433233244699511",
+    "1111111111111111111110000699999994111111111111111234369834899999999997743421111111124357532896311",
+    "1111111111111111111111000069999999211111111111111127979834899999999997643431111111114568533882111",
+    "1111111111111111111111100003999999200011111111111226976834899999999997543221111111113457435762111",
+    "1111111111111111111111111000169999200011111111111236995864899999999995443111111111111124446642111",
+    "1111111111111111111111111000005654100011111111111136996699999999999994343111111111111111343574111",
+    "1111111111111111111111111110000000000011111111111124565359999999999994343111111111111111233465211",
+    "1111111111111111111111111111000000000011111111111112465225999999999973222111111111111111134212211",
+    "1111111111111111111111111111111100000111111111111111233432468999999752111111111111111111122111111",
+    "1111111111111111111111111111111110001111111111111111111562123444444442111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111354212321221344421111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111124422443455546621111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111112552233345446411111111111111111111111111",
+    "1111111111111111111111111111111111221111111111111111111111342111111123211111111111111111111111111",
+    "1111111111111111111111111111111123333211111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111234444321111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111344554431111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111112345555432111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111112455665542111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111113456666543111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111113456666543111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111112455665542111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111112345555432111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111344554431111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111234444321111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111123333211111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111221111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111221111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111233211111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111123332111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111124553221111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111124479632211111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111169744421111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111123346643211111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111125655421111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111112356542111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111136643211111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111113665311111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111367521111111111111111111112332",
+    "1111111111111111111111111111111111111111111111111111111111111111111137643221111111111111123333453",
+    "1111111111111111111111111111111111111111111111111111111111111111111124588443111111111111135564232",
+    "1111111111111111111111111111111111111111111111111111111111111111111124799845421111111111123465541",
+    "1111111111111111111111111111111111111111111111111111111111111111111135889934522211111111111354871",
+    "1111111111111111111111111111111111111111111111111111111111111111111134898743325411111111112333541",
+    "1111111111111111111111111111111111111111111111111111111111111111111123799954555311112453233543553",
+    "1111111111111111111111111111111111111111111111111111111111111111111111499946752111112453342554895",
+    "1111111111111111111111111111111111111111111111111111111111111111111111269668521111111111221223564",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111255211111111111111111122"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "resources": {
+        "comida": 100,
+        "madera": 150,
+        "oro": 50
+      },
+      "ai": null,
+      "age": "nueva-era"
+    },
+    {
+      "id": 2,
+      "name": "Querberos",
+      "team": "rojo",
+      "race": "querberos",
+      "side": 2,
+      "resources": {},
+      "ai": null,
+      "age": null
+    }
+  ],
+  "units": [
+    { "owner": 0, "kind": "cabra", "x": 22, "y": 6.25 },
+    { "owner": 0, "kind": "cabra", "x": 21.25, "y": 4.5 },
+    { "owner": 0, "kind": "cabra", "x": 20.5, "y": 5.25 },
+    { "owner": 0, "kind": "cabra", "x": 21.75, "y": 0.75 },
+    { "owner": 0, "kind": "cabra", "x": 22.25, "y": 0.5 },
+    { "owner": 0, "kind": "cabra", "x": 21, "y": 1 },
+    { "owner": 0, "kind": "cabra", "x": 29, "y": 3.25 },
+    { "owner": 0, "kind": "cabra", "x": 28.25, "y": 2.5 },
+    { "owner": 0, "kind": "cabra", "x": 27.75, "y": 3 },
+    { "owner": 0, "kind": "cabra", "x": 25.5, "y": 7 },
+    { "owner": 0, "kind": "cabra", "x": 26.25, "y": 9.75 },
+    { "owner": 0, "kind": "cabra", "x": 23.75, "y": 4.75 },
+    { "owner": 0, "kind": "cabra", "x": 22.75, "y": 6 },
+    { "owner": 0, "kind": "cabra", "x": 24, "y": 7.25 },
+    { "owner": 0, "kind": "cabra", "x": 25.25, "y": 4.5 },
+    { "owner": 0, "kind": "ciervo", "x": 5, "y": 47 },
+    { "owner": 0, "kind": "ciervo", "x": 13.75, "y": 45 },
+    { "owner": 0, "kind": "ciervo", "x": 3.25, "y": 53 },
+    { "owner": 0, "kind": "ciervo", "x": 18.25, "y": 51.5 },
+    { "owner": 0, "kind": "ciervo", "x": 19.75, "y": 50.75 },
+    { "owner": 0, "kind": "karuna", "x": 65, "y": 89 },
+    { "owner": 0, "kind": "karuna", "x": 67.25, "y": 94.5 },
+    { "owner": 0, "kind": "karuna", "x": 66.5, "y": 90.75 },
+    { "owner": 1, "kind": "durotan", "x": 12.5, "y": 58.5 },
+    { "owner": 1, "kind": "aldeano", "x": 9.5, "y": 56.5 },
+    { "owner": 1, "kind": "aldeano", "x": 10.5, "y": 56.5 },
+    { "owner": 1, "kind": "aldeano", "x": 11.5, "y": 56.5 },
+    { "owner": 1, "kind": "aldeano", "x": 12.5, "y": 56.5 },
+    { "owner": 1, "kind": "aldeano", "x": 13.5, "y": 56.5 },
+    { "owner": 1, "kind": "aldeano", "x": 14.5, "y": 56.5 },
+    { "owner": 1, "kind": "aldeano", "x": 15.5, "y": 56.5 },
+    { "owner": 1, "kind": "soldado", "x": 15.5, "y": 57.5 },
+    { "owner": 1, "kind": "soldado", "x": 16.5, "y": 57.5 },
+    { "owner": 1, "kind": "soldado", "x": 17.5, "y": 57.5 },
+    { "owner": 1, "kind": "soldado", "x": 18.5, "y": 57.5 },
+    { "owner": 1, "kind": "arquero", "x": 15.5, "y": 58.5 },
+    { "owner": 1, "kind": "arquero", "x": 16.5, "y": 58.5 },
+    { "owner": 1, "kind": "arquero", "x": 17.5, "y": 58.5 }
+  ],
+  "buildings": [
+    { "owner": 2, "kind": "cuartel", "x": 76, "y": 7 },
+    { "owner": 2, "kind": "casa", "x": 67, "y": 7 },
+    { "owner": 2, "kind": "casa", "x": 72, "y": 10 },
+    { "owner": 2, "kind": "casa", "x": 81, "y": 6 }
+  ],
+  "nodes": [
+    { "kind": "asentamiento", "x": 11, "y": 52 },
+    { "kind": "mina-oro", "x": 2, "y": 48 },
+    { "kind": "mina-oro", "x": 12, "y": 47 },
+    { "kind": "mina-oro", "x": 23, "y": 53 },
+    { "kind": "mina-oro", "x": 19, "y": 48 },
+    { "kind": "mina-oro", "x": 5, "y": 43 },
+    { "kind": "mina-oro", "x": 5, "y": 52 },
+    { "kind": "arbol", "x": 8, "y": 50 },
+    { "kind": "arbol", "x": 8, "y": 46 },
+    { "kind": "arbol", "x": 11, "y": 44 },
+    { "kind": "arbol", "x": 14, "y": 44 },
+    { "kind": "arbol", "x": 8, "y": 47 },
+    { "kind": "arbol", "x": 7, "y": 48 },
+    { "kind": "arbol", "x": 7, "y": 49 },
+    { "kind": "arbol", "x": 6, "y": 49 },
+    { "kind": "arbol", "x": 5, "y": 49 },
+    { "kind": "arbol", "x": 19, "y": 52 },
+    { "kind": "arbol", "x": 19, "y": 46 },
+    { "kind": "arbol", "x": 22, "y": 56 },
+    { "kind": "arbol", "x": 17, "y": 54 },
+    { "kind": "arbol", "x": 25, "y": 49 },
+    { "kind": "arbol", "x": 16, "y": 46 },
+    { "kind": "arbol", "x": 7, "y": 40 },
+    { "kind": "arbol", "x": 3, "y": 45 },
+    { "kind": "arbol", "x": 0, "y": 50 },
+    { "kind": "arbusto-bayas", "x": 22, "y": 55 },
+    { "kind": "arbusto-bayas", "x": 22, "y": 51 },
+    { "kind": "arbusto-bayas", "x": 21, "y": 56 },
+    { "kind": "arbol-seco", "x": 16, "y": 48 },
+    { "kind": "arbol-seco", "x": 10, "y": 46 },
+    { "kind": "arbol-seco", "x": 5, "y": 51 },
+    { "kind": "arbol-seco", "x": 2, "y": 52 },
+    { "kind": "arbol-seco", "x": 5, "y": 45 },
+    { "kind": "arbol-seco", "x": 8, "y": 42 },
+    { "kind": "arbol-seco", "x": 13, "y": 44 },
+    { "kind": "arbusto-bayas", "x": 6, "y": 55 },
+    { "kind": "arbusto-bayas", "x": 14, "y": 57 },
+    { "kind": "arbusto-bayas", "x": 4, "y": 54 },
+    { "kind": "arbol-seco", "x": 52, "y": 62 },
+    { "kind": "arbol-seco", "x": 64, "y": 67 },
+    { "kind": "arbol-seco", "x": 37, "y": 60 },
+    { "kind": "arbol-seco", "x": 45, "y": 53 },
+    { "kind": "arbol-seco", "x": 33, "y": 56 },
+    { "kind": "arbol-seco", "x": 41, "y": 43 },
+    { "kind": "arbol-seco", "x": 81, "y": 65 },
+    { "kind": "arbol-seco", "x": 57, "y": 61 },
+    { "kind": "arbol-seco", "x": 87, "y": 52 },
+    { "kind": "arbol-seco", "x": 79, "y": 77 },
+    { "kind": "arbol-seco", "x": 1, "y": 11 },
+    { "kind": "arbol-seco", "x": 0, "y": 0 },
+    { "kind": "arbol-seco", "x": 10, "y": 6 },
+    { "kind": "arbol-seco", "x": 8, "y": 2 },
+    { "kind": "arbol-seco", "x": 7, "y": 15 },
+    { "kind": "arbol-seco", "x": 1, "y": 30 },
+    { "kind": "arbol-seco", "x": 26, "y": 44 },
+    { "kind": "arbol-seco", "x": 12, "y": 36 },
+    { "kind": "arbol-seco", "x": 12, "y": 33 },
+    { "kind": "pez", "x": 4, "y": 77 },
+    { "kind": "pez", "x": 17, "y": 89 },
+    { "kind": "pez", "x": 4, "y": 86 },
+    { "kind": "pez", "x": 16, "y": 93 },
+    { "kind": "pez", "x": 7, "y": 92 },
+    { "kind": "asentamiento", "x": 71, "y": 5 },
+    { "kind": "mina-oro", "x": 76, "y": 16 },
+    { "kind": "mina-oro", "x": 68, "y": 11 },
+    { "kind": "mina-oro", "x": 62, "y": 4 },
+    { "kind": "mina-oro", "x": 79, "y": 11 },
+    { "kind": "mina-oro", "x": 76, "y": 1 },
+    { "kind": "mina-oro", "x": 72, "y": 22 },
+    { "kind": "mina-oro", "x": 91, "y": 14 },
+    { "kind": "arbol", "x": 60, "y": 8 },
+    { "kind": "arbol", "x": 64, "y": 15 },
+    { "kind": "arbol", "x": 65, "y": 15 },
+    { "kind": "arbol", "x": 69, "y": 20 },
+    { "kind": "arbol", "x": 75, "y": 19 },
+    { "kind": "arbol", "x": 81, "y": 24 },
+    { "kind": "arbol", "x": 81, "y": 25 },
+    { "kind": "arbol", "x": 82, "y": 23 },
+    { "kind": "arbol", "x": 81, "y": 23 },
+    { "kind": "arbol", "x": 80, "y": 23 },
+    { "kind": "arbol", "x": 79, "y": 23 },
+    { "kind": "arbol", "x": 78, "y": 23 },
+    { "kind": "arbol", "x": 77, "y": 23 },
+    { "kind": "arbol", "x": 63, "y": 9 },
+    { "kind": "arbol", "x": 61, "y": 10 },
+    { "kind": "arbol", "x": 66, "y": 0 },
+    { "kind": "arbol", "x": 88, "y": 22 },
+    { "kind": "arbol", "x": 70, "y": 16 },
+    { "kind": "arbol", "x": 74, "y": 20 },
+    { "kind": "arbol", "x": 65, "y": 12 },
+    { "kind": "arbol", "x": 69, "y": 17 },
+    { "kind": "arbol-seco", "x": 59, "y": 11 },
+    { "kind": "arbol-seco", "x": 63, "y": 17 },
+    { "kind": "arbol-seco", "x": 68, "y": 23 },
+    { "kind": "arbol-seco", "x": 78, "y": 30 },
+    { "kind": "arbol-seco", "x": 89, "y": 28 },
+    { "kind": "arbol-seco", "x": 81, "y": 27 },
+    { "kind": "arbol-seco", "x": 66, "y": 9 },
+    { "kind": "arbol-seco", "x": 59, "y": 1 },
+    { "kind": "arbol", "x": 21, "y": 5 },
+    { "kind": "arbol", "x": 22, "y": 1 },
+    { "kind": "arbol", "x": 29, "y": 4 },
+    { "kind": "arbol", "x": 28, "y": 3 },
+    { "kind": "arbol", "x": 28, "y": 4 },
+    { "kind": "arbol", "x": 21, "y": 6 },
+    { "kind": "arbol-seco", "x": 25, "y": 37 },
+    { "kind": "arbol-seco", "x": 20, "y": 37 },
+    { "kind": "arbol-seco", "x": 50, "y": 68 },
+    { "kind": "arbol-seco", "x": 68, "y": 82 },
+    { "kind": "carne", "x": 66, "y": 89 },
+    { "kind": "carne", "x": 65, "y": 90 },
+    { "kind": "carne", "x": 66, "y": 92 },
+    { "kind": "arbol-seco", "x": 88, "y": 82 },
+    { "kind": "arbol-seco", "x": 90, "y": 71 },
+    { "kind": "arbusto-bayas", "x": 83, "y": 12 },
+    { "kind": "arbusto-bayas", "x": 72, "y": 13 },
+    { "kind": "arbusto-bayas", "x": 67, "y": 5 },
+    { "kind": "arbusto-bayas", "x": 72, "y": 0 },
+    { "kind": "pez", "x": 3, "y": 8 },
+    { "kind": "pez", "x": 2, "y": 4 },
+    { "kind": "pez", "x": 5, "y": 6 },
+    { "kind": "arbol-seco", "x": 82, "y": 54 },
+    { "kind": "arbol-seco", "x": 91, "y": 59 },
+    { "kind": "arbol-seco", "x": 93, "y": 44 },
+    { "kind": "arbol-seco", "x": 52, "y": 48 },
+    { "kind": "arbol-seco", "x": 68, "y": 41 },
+    { "kind": "arbol-seco", "x": 81, "y": 43 },
+    { "kind": "arbol-seco", "x": 80, "y": 46 },
+    { "kind": "arbol-seco", "x": 75, "y": 33 },
+    { "kind": "arbol-seco", "x": 87, "y": 34 },
+    { "kind": "arbol-seco", "x": 51, "y": 26 },
+    { "kind": "carne", "x": 36, "y": 36 }
+  ],
+  "regions": [
+    {
+      "id": "asentamiento",
+      "name": "El asentamiento",
+      "x": 9,
+      "y": 50,
+      "width": 8,
+      "height": 8
+    },
+    {
+      "id": "playa",
+      "name": "La playa",
+      "x": 8,
+      "y": 57,
+      "width": 10,
+      "height": 2
+    },
+    {
+      "id": "desfiladero",
+      "name": "El desfiladero",
+      "x": 31,
+      "y": 51,
+      "width": 7,
+      "height": 6
+    },
+    {
+      "id": "boca",
+      "name": "La boca del desfiladero",
+      "x": 40,
+      "y": 48,
+      "width": 7,
+      "height": 9
+    },
+    {
+      "id": "puesto",
+      "name": "El puesto querbero",
+      "x": 68,
+      "y": 13,
+      "width": 11,
+      "height": 6
+    },
+    {
+      "id": "valle",
+      "name": "El valle verde",
+      "x": 21,
+      "y": 1,
+      "width": 6,
+      "height": 8
+    },
+    {
+      "id": "playa-sur",
+      "name": "La playa del sur",
+      "x": 62,
+      "y": 86,
+      "width": 7,
+      "height": 10
+    }
+  ],
+  "objectives": [
+    {
+      "id": "centro",
+      "text": "Levanta un centro urbano en el asentamiento abandonado (300 de madera y 200 de oro)",
+      "type": "build",
+      "kind": "centro-urbano",
+      "count": 1
+    },
+    {
+      "id": "oro",
+      "text": "Reúne 300 de oro para armar a los marineros antes del minuto 10, cuando llega la patrulla querbera",
+      "type": "variable",
+      "name": "fase",
+      "op": ">=",
+      "value": 2,
+      "hidden": true
+    },
+    {
+      "id": "patrulla",
+      "text": "Acaba con la patrulla querbera: llega en el minuto 10 por el desfiladero del este",
+      "type": "variable",
+      "name": "patrulla",
+      "op": ">=",
+      "value": 1,
+      "hidden": true
+    },
+    {
+      "id": "valle",
+      "text": "Encuentra el valle verde del norte: sus cabras se pueden llevar al campamento",
+      "type": "reach",
+      "region": "valle",
+      "optional": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "durotan"
+    }
+  ],
+  "variables": {
+    "fase": 0,
+    "salida": 0,
+    "patrulla": 0,
+    "tarde": 0
+  },
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "entrada"
+        },
+        {
+          "type": "dialog",
+          "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "almacen",
+      "name": "El almacén, listo",
+      "event": {
+        "type": "buildingBuilt",
+        "player": 1,
+        "kind": "almacen"
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "almacen"
+        }
+      ]
+    },
+    {
+      "id": "fundado",
+      "name": "Fase 1: el centro urbano, en pie",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "centro-urbano",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "fase",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "showObjective",
+          "objective": "oro"
+        },
+        {
+          "type": "dialog",
+          "dialog": "fundado"
+        }
+      ]
+    },
+    {
+      "id": "marineros",
+      "name": "Fase 2: 300 de oro, y los marineros armados",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "resource",
+          "player": 1,
+          "resource": "oro",
+          "op": ">=",
+          "value": 300
+        }
+      ],
+      "actions": [
+        {
+          "type": "resources",
+          "player": 1,
+          "resource": "oro",
+          "amount": -300
+        },
+        {
+          "type": "showObjective",
+          "objective": "patrulla"
+        },
+        {
+          "type": "setVariable",
+          "name": "fase",
+          "op": "set",
+          "value": 2
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 5,
+          "region": "playa"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "pistolero",
+          "count": 4,
+          "region": "playa"
+        },
+        {
+          "type": "dialog",
+          "dialog": "marineros"
+        }
+      ]
+    },
+    {
+      "id": "tablones",
+      "name": "Más tablones, si no le llega para el almacén",
+      "event": {
+        "type": "time",
+        "seconds": 150,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "almacen",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "resource",
+          "player": 1,
+          "resource": "madera",
+          "op": "<",
+          "value": 100
+        }
+      ],
+      "actions": [
+        {
+          "type": "resources",
+          "player": 1,
+          "resource": "madera",
+          "amount": 100
+        },
+        {
+          "type": "dialog",
+          "dialog": "tablones"
+        }
+      ]
+    },
+    {
+      "id": "exploradores-1",
+      "name": "Exploradores (1)",
+      "event": {
+        "type": "time",
+        "seconds": 200,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "boca"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "boca",
+          "to": "asentamiento",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "exploradores"
+        }
+      ]
+    },
+    {
+      "id": "exploradores-2",
+      "name": "Exploradores (2)",
+      "event": {
+        "type": "time",
+        "seconds": 390,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "boca"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "boca"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "boca",
+          "to": "asentamiento",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Más exploradores querberos"
+        }
+      ]
+    },
+    {
+      "id": "cinco-minutos",
+      "name": "Quedan 5 minutos",
+      "event": {
+        "type": "time",
+        "seconds": 300,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "La patrulla querbera llega en 5 minutos"
+        }
+      ]
+    },
+    {
+      "id": "dos-minutos",
+      "name": "Quedan 2 minutos",
+      "event": {
+        "type": "time",
+        "seconds": 480,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "<",
+          "value": 2
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "dos-minutos"
+        }
+      ]
+    },
+    {
+      "id": "sale-la-patrulla",
+      "name": "Sale la patrulla",
+      "event": {
+        "type": "time",
+        "seconds": 540,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "sale-la-patrulla"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "acolito-despertado",
+          "count": 6,
+          "region": "puesto"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sangriento",
+          "count": 3,
+          "region": "puesto"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "blodpum",
+          "count": 3,
+          "region": "puesto"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "portaplagas",
+          "count": 1,
+          "region": "puesto"
+        },
+        {
+          "type": "setVariable",
+          "name": "salida",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "to": "asentamiento",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "La patrulla querbera viene por el desfiladero"
+        }
+      ]
+    },
+    {
+      "id": "siguen",
+      "name": "La patrulla sigue adelante",
+      "event": {
+        "type": "time",
+        "seconds": 20,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "salida",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "to": "asentamiento",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "tarde",
+      "name": "Minuto 10 sin los marineros armados: derrota",
+      "event": {
+        "type": "time",
+        "seconds": 600,
+        "repeat": false
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "<",
+          "value": 2
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "tarde",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "defeat"
+        }
+      ]
+    },
+    {
+      "id": "vencida",
+      "name": "La patrulla, vencida",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "salida",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "patrulla",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "valle",
+      "name": "El valle verde",
+      "event": {
+        "type": "enterRegion",
+        "region": "valle",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "valle"
+        }
+      ]
+    },
+    {
+      "id": "karuna",
+      "name": "La playa del sur",
+      "event": {
+        "type": "enterRegion",
+        "region": "playa-sur",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "karuna"
+        }
+      ]
+    },
+    {
+      "id": "final-tarde",
+      "name": "Final: demasiado tarde",
+      "event": {
+        "type": "missionEnd",
+        "result": "derrota"
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "tarde",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "tarde"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Final",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "final"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "durotan",
+      "name": "Durotan",
+      "portrait": {
+        "unit": "durotan",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "contramaestre",
+      "name": "Contramaestre",
+      "portrait": {
+        "unit": "pistolero",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "patrullero",
+      "name": "Jefe de la patrulla",
+      "portrait": {
+        "unit": "sangriento",
+        "team": "rojo"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "objetivos",
+      "name": "Empezar de cero",
+      "lines": [
+        {
+          "character": "contramaestre",
+          "text": "Con los tablones que hemos salvado hay para un almacén, mi señor. Nada más.",
+          "audio": "aguas-hirvientes-objetivos-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Pues un almacén, entre los árboles y las minas. Y luego, a cortar y a picar para el centro urbano.",
+          "audio": "aguas-hirvientes-objetivos-02"
+        },
+        {
+          "character": "contramaestre",
+          "text": "El vigía ha visto una patrulla querbera tierra adentro. En diez minutos la tenemos aquí.",
+          "audio": "aguas-hirvientes-objetivos-03"
+        },
+        {
+          "character": "durotan",
+          "text": "Con 300 de oro armo a tus marineros. Sin ese oro, nos echan al agua. Y ya has visto cómo está el agua.",
+          "audio": "aguas-hirvientes-objetivos-04"
+        }
+      ]
+    },
+    {
+      "id": "almacen",
+      "name": "El almacén",
+      "lines": [
+        {
+          "character": "contramaestre",
+          "text": "¡El almacén está listo! Hacen falta 300 de madera y 200 de oro para el centro urbano.",
+          "audio": "aguas-hirvientes-almacen-01"
+        }
+      ]
+    },
+    {
+      "id": "tablones",
+      "name": "Más tablones",
+      "lines": [
+        {
+          "character": "contramaestre",
+          "text": "La marea ha traído más tablones, mi señor. Esta vez, para el almacén.",
+          "audio": "aguas-hirvientes-tablones-01"
+        }
+      ]
+    },
+    {
+      "id": "exploradores",
+      "name": "Exploradores",
+      "lines": [
+        {
+          "character": "contramaestre",
+          "text": "¡Exploradores querberos en el desfiladero, al este!",
+          "audio": "aguas-hirvientes-exploradores-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Que no vuelvan a contarlo.",
+          "audio": "aguas-hirvientes-exploradores-02"
+        }
+      ]
+    },
+    {
+      "id": "fundado",
+      "name": "El centro urbano",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¡Ya tenemos techo! Ahora, el oro: 300, y los marineros tendrán con qué pelear.",
+          "audio": "aguas-hirvientes-fundado-01"
+        },
+        {
+          "character": "contramaestre",
+          "text": "Si hay comida, el centro urbano entrena más aldeanos. Hay bayas junto a la playa, y ciervos.",
+          "audio": "aguas-hirvientes-fundado-02"
+        }
+      ]
+    },
+    {
+      "id": "dos-minutos",
+      "name": "Dos minutos",
+      "lines": [
+        {
+          "character": "contramaestre",
+          "text": "¡Dos minutos, mi señor, y la patrulla está aquí!",
+          "audio": "aguas-hirvientes-dos-minutos-01"
+        }
+      ]
+    },
+    {
+      "id": "marineros",
+      "name": "Los marineros",
+      "lines": [
+        {
+          "character": "contramaestre",
+          "text": "¡Trescientos justos! Mis marineros ya tienen espada y pistola.",
+          "audio": "aguas-hirvientes-marineros-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Al desfiladero todos. Es la única entrada por tierra: que la patrulla no pase de ahí.",
+          "audio": "aguas-hirvientes-marineros-02"
+        }
+      ]
+    },
+    {
+      "id": "valle",
+      "name": "El valle verde",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "Hierba, agua y cabras. En Surtur. Esto no me lo creo ni viéndolo.",
+          "audio": "aguas-hirvientes-valle-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Llevadlas al campamento: esta gente lleva dos días comiendo galletas.",
+          "audio": "aguas-hirvientes-valle-02"
+        }
+      ]
+    },
+    {
+      "id": "karuna",
+      "name": "La playa del sur",
+      "lines": [
+        {
+          "character": "durotan",
+          "text": "¿Tres pastores alemanes guardando la carne de una barbacoa?",
+          "audio": "aguas-hirvientes-karuna-01"
+        },
+        {
+          "character": "durotan",
+          "text": "Media vuelta. Contra los Querberos, lo que haga falta. Contra Karuna, no.",
+          "audio": "aguas-hirvientes-karuna-02"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "entrada",
+      "name": "El desembarco",
+      "actors": [
+        {
+          "id": "barco-1",
+          "kind": "galera",
+          "team": "azul",
+          "x": 3.5,
+          "y": 84.5
+        },
+        {
+          "id": "barco-2",
+          "kind": "galera",
+          "team": "azul",
+          "x": 10.5,
+          "y": 88.5
+        },
+        {
+          "id": "barco-3",
+          "kind": "galera",
+          "team": "azul",
+          "x": 1.5,
+          "y": 78.5
+        },
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 12.5,
+          "y": 58.5,
+          "fromMap": true
+        },
+        {
+          "id": "contramaestre",
+          "kind": "pistolero",
+          "team": "azul",
+          "x": 11.5,
+          "y": 57.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 2,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 6,
+          "y": 84,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 1,
+          "duration": 9,
+          "x": 11,
+          "y": 67,
+          "zoom": 1
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-1"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 8.2,
+          "actor": "barco-1",
+          "x": 7,
+          "y": 76
+        },
+        {
+          "type": "move",
+          "at": 8.6,
+          "duration": 5,
+          "actor": "barco-1",
+          "x": 10.5,
+          "y": 65.5
+        },
+        {
+          "type": "explosion",
+          "at": 12.2,
+          "x": 10.5,
+          "y": 64.9,
+          "size": 0.6
+        },
+        {
+          "type": "explosion",
+          "at": 13.6,
+          "x": 10.5,
+          "y": 65.5,
+          "size": 1.4
+        },
+        {
+          "type": "hide",
+          "at": 13.719999999999999,
+          "actor": "barco-1"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-2"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 8.2,
+          "actor": "barco-2",
+          "x": 13.5,
+          "y": 79
+        },
+        {
+          "type": "move",
+          "at": 8.6,
+          "duration": 3.8000000000000007,
+          "actor": "barco-2",
+          "x": 16.5,
+          "y": 67.5
+        },
+        {
+          "type": "explosion",
+          "at": 11,
+          "x": 16.5,
+          "y": 66.9,
+          "size": 0.6
+        },
+        {
+          "type": "explosion",
+          "at": 12.4,
+          "x": 16.5,
+          "y": 67.5,
+          "size": 1.4
+        },
+        {
+          "type": "hide",
+          "at": 12.52,
+          "actor": "barco-2"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-3"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 8.2,
+          "actor": "barco-3",
+          "x": 3,
+          "y": 72.5
+        },
+        {
+          "type": "move",
+          "at": 8.6,
+          "duration": 6,
+          "actor": "barco-3",
+          "x": 4.5,
+          "y": 64.5
+        },
+        {
+          "type": "explosion",
+          "at": 13.2,
+          "x": 4.5,
+          "y": 63.9,
+          "size": 0.6
+        },
+        {
+          "type": "explosion",
+          "at": 14.6,
+          "x": 4.5,
+          "y": 64.5,
+          "size": 1.4
+        },
+        {
+          "type": "hide",
+          "at": 14.719999999999999,
+          "actor": "barco-3"
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 5,
+          "character": "narrador",
+          "text": "La flota de Durotan navegó hacia el oeste, hasta donde el mar empieza a echar humo.",
+          "audio": "aguas-hirvientes-entrada-01"
+        },
+        {
+          "type": "line",
+          "at": 6.4,
+          "duration": 3.6,
+          "character": "contramaestre",
+          "text": "¡El agua hierve, mi señor! ¡Los cascos se deshacen!",
+          "audio": "aguas-hirvientes-entrada-02"
+        },
+        {
+          "type": "line",
+          "at": 10.4,
+          "duration": 3.4,
+          "character": "durotan",
+          "text": "¡A la playa! ¡Todos a la playa, y salvad lo que podáis!",
+          "audio": "aguas-hirvientes-entrada-03"
+        },
+        {
+          "type": "line",
+          "at": 16,
+          "duration": 4.2,
+          "character": "narrador",
+          "text": "Ningún barco llegó a la arena. Ya no había vuelta atrás.",
+          "audio": "aguas-hirvientes-entrada-04"
+        },
+        {
+          "type": "show",
+          "at": 17,
+          "actor": "durotan"
+        },
+        {
+          "type": "show",
+          "at": 17,
+          "actor": "contramaestre"
+        },
+        {
+          "type": "camera",
+          "at": 17,
+          "duration": 3.2,
+          "x": 12.5,
+          "y": 57.5,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 20.8,
+          "duration": 4.4,
+          "character": "contramaestre",
+          "text": "Estamos todos, mi señor. Los barcos, no: cuatro tablones y poco más.",
+          "audio": "aguas-hirvientes-entrada-05"
+        },
+        {
+          "type": "line",
+          "at": 25.6,
+          "duration": 2.8,
+          "character": "durotan",
+          "text": "Pues con cuatro tablones empezamos.",
+          "audio": "aguas-hirvientes-entrada-06"
+        },
+        {
+          "type": "camera",
+          "at": 28.4,
+          "duration": 2,
+          "x": 12.5,
+          "y": 53.5,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 29,
+          "duration": 4.6,
+          "character": "durotan",
+          "text": "Alguien vivió aquí antes. Encima de esas ruinas irá nuestro campamento.",
+          "audio": "aguas-hirvientes-entrada-07"
+        },
+        {
+          "type": "fade",
+          "at": 34,
+          "duration": 1.2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "sale-la-patrulla",
+      "name": "Humo en la costa",
+      "actors": [
+        {
+          "id": "jefe",
+          "kind": "sangriento",
+          "team": "rojo",
+          "x": 72.5,
+          "y": 14.5
+        },
+        {
+          "id": "q-1",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 74.5,
+          "y": 14.5
+        },
+        {
+          "id": "q-2",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 74.5,
+          "y": 15.8
+        },
+        {
+          "id": "q-3",
+          "kind": "blodpum",
+          "team": "rojo",
+          "x": 75.8,
+          "y": 15.2
+        },
+        {
+          "id": "q-4",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 75.8,
+          "y": 13.8
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 73,
+          "y": 14,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 0.2,
+          "duration": 8,
+          "x": 70,
+          "y": 17,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "jefe"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "q-1"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "q-2"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "q-3"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "q-4"
+        },
+        {
+          "type": "line",
+          "at": 0.8,
+          "duration": 4.2,
+          "character": "patrullero",
+          "text": "Hay humo en la costa. Y en esa costa no vive nadie.",
+          "audio": "aguas-hirvientes-sale-la-patrulla-01"
+        },
+        {
+          "type": "line",
+          "at": 5.4,
+          "duration": 3,
+          "character": "patrullero",
+          "text": "Vamos a ver quién es. Y que no lo sea mucho tiempo.",
+          "audio": "aguas-hirvientes-sale-la-patrulla-02"
+        },
+        {
+          "type": "move",
+          "at": 5.8,
+          "duration": 3.4,
+          "actor": "jefe",
+          "x": 68.5,
+          "y": 18.5
+        },
+        {
+          "type": "move",
+          "at": 6,
+          "duration": 3.4,
+          "actor": "q-1",
+          "x": 70,
+          "y": 18.5
+        },
+        {
+          "type": "move",
+          "at": 6.1,
+          "duration": 3.4,
+          "actor": "q-2",
+          "x": 70,
+          "y": 19.8
+        },
+        {
+          "type": "move",
+          "at": 6.2,
+          "duration": 3.4,
+          "actor": "q-3",
+          "x": 71.5,
+          "y": 19.2
+        },
+        {
+          "type": "move",
+          "at": 6.2,
+          "duration": 3.4,
+          "actor": "q-4",
+          "x": 71.5,
+          "y": 17.8
+        },
+        {
+          "type": "fade",
+          "at": 8.8,
+          "duration": 0.9,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "tarde",
+      "name": "Demasiado tarde",
+      "actors": [
+        {
+          "id": "jefe",
+          "kind": "sangriento",
+          "team": "rojo",
+          "x": 38.5,
+          "y": 53.5
+        },
+        {
+          "id": "q-1",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 40,
+          "y": 52.5
+        },
+        {
+          "id": "q-2",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 40,
+          "y": 54.5
+        },
+        {
+          "id": "q-3",
+          "kind": "blodpum",
+          "team": "rojo",
+          "x": 41.5,
+          "y": 53.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 36,
+          "y": 53.5,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 0.2,
+          "duration": 6,
+          "x": 28,
+          "y": 53.5,
+          "zoom": 1
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "jefe"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 6.4,
+          "actor": "jefe",
+          "x": 28,
+          "y": 53.5
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "q-1"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 6.4,
+          "actor": "q-1",
+          "x": 29.5,
+          "y": 52.5
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "q-2"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 6.4,
+          "actor": "q-2",
+          "x": 29.5,
+          "y": 54.5
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "q-3"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 6.4,
+          "actor": "q-3",
+          "x": 31,
+          "y": 53.5
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 5,
+          "character": "narrador",
+          "text": "La patrulla cruzó el desfiladero antes que el oro. En la playa no quedaba con qué pararla.",
+          "audio": "aguas-hirvientes-tarde-01"
+        },
+        {
+          "type": "fade",
+          "at": 6.4,
+          "duration": 1.2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "El campamento de la costa",
+      "actors": [
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 16.5,
+          "y": 55.5
+        },
+        {
+          "id": "contramaestre",
+          "kind": "pistolero",
+          "team": "azul",
+          "x": 18.5,
+          "y": 55.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.4,
+          "to": 0
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 15.5,
+          "y": 54.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "durotan"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "contramaestre"
+        },
+        {
+          "type": "line",
+          "at": 0.8,
+          "duration": 4.4,
+          "character": "contramaestre",
+          "text": "La patrulla no vuelve a su puesto. El campamento es nuestro, mi señor.",
+          "audio": "aguas-hirvientes-final-01"
+        },
+        {
+          "type": "line",
+          "at": 5.6,
+          "duration": 4,
+          "character": "durotan",
+          "text": "Los echarán de menos. ¿De dónde venían?",
+          "audio": "aguas-hirvientes-final-02"
+        },
+        {
+          "type": "line",
+          "at": 10,
+          "duration": 4.8,
+          "character": "contramaestre",
+          "text": "De una aldea minera, al otro lado del volcán. La tienen presa.",
+          "audio": "aguas-hirvientes-final-03"
+        },
+        {
+          "type": "camera",
+          "at": 15,
+          "duration": 6,
+          "x": 60,
+          "y": 44,
+          "zoom": 0.5
+        },
+        {
+          "type": "line",
+          "at": 15.4,
+          "duration": 5.4,
+          "character": "narrador",
+          "text": "Allí, entre montes de ceniza, una aldea entera picaba oro para los Querberos.",
+          "audio": "aguas-hirvientes-final-04"
+        },
+        {
+          "type": "line",
+          "at": 21.2,
+          "duration": 3.6,
+          "character": "durotan",
+          "text": "Pues mañana esa aldea va a tener visita. De la buena.",
+          "audio": "aguas-hirvientes-final-05"
+        },
+        {
+          "type": "fade",
+          "at": 24.8,
+          "duration": 1.5,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}

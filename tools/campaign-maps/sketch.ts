@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOT = join(import.meta.dirname, '../..');
+export const ROOT = join(import.meta.dirname, '../..');
 
 /** Casillas que ocupa cada edificio y cada nodo, de los datos del juego. */
 export function gameSizes(): Record<string, readonly [number, number]> {
