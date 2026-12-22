@@ -1,7 +1,6 @@
 import type { Firestore } from '../cloud/firestore';
 import { DRAFTS_KEY, parseDrafts } from '../editor/campaign-doc';
-import { openIndexedDbMaps } from '../editor/map-store';
-import { openIndexedDbMedia } from '../game/media-store';
+import { openAuthorStores } from '../editor/author-stores';
 import { firestoreTeamStore } from '../team/team-store';
 import { firestoreVoiceStore } from '../team/voice-store';
 import { firestoreLevelStore } from '../team/levels';
@@ -30,8 +29,10 @@ export function startTeam(
     projectId: string | null;
   },
 ): TeamPanel {
-  const maps = () => openIndexedDbMaps().catch(() => null);
-  const media = () => openIndexedDbMedia().catch(() => null);
+  // Con papelera: la voz que sustituya la de alguien del equipo se puede recuperar en el panel.
+  const author = openAuthorStores();
+  const maps = () => author.maps;
+  const media = () => author.media;
   const drafts = () => {
     try {
       return parseDrafts(options.storage?.getItem(DRAFTS_KEY) ?? null);

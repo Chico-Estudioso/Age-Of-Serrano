@@ -20,6 +20,7 @@ import {
   setMissions,
   setScene,
   setVillage,
+  uniqueId,
   updateDraft,
 } from '../editor/campaign-doc';
 import { refreshCampaignPackage, saveCampaignPackage } from '../editor/campaign-import';
@@ -40,12 +41,14 @@ import {
 import {
   cinematicRows,
   clock,
+  applyTexts,
   copyName,
   type LibraryMap,
   MAX_LINE_TEXT,
   mapStats,
   mediaUsage,
   readLibraryMap,
+  rejoinVoices,
   setLineAudio,
   setLineText,
   sizeText,
@@ -67,7 +70,9 @@ import {
   PACKAGE_MAP,
   readPackage,
 } from '../editor/mission-package';
+import { type MissingMap, missingMaps, missingQuestion } from '../editor/missing-maps';
 import { MUSIC_FOLDER, saveTrack, trackIdFrom, trackOfPath } from '../editor/music-library';
+import { type KeptInfo, recoverableFiles, type Safekeeping } from '../editor/safekeeping';
 import { recordButton } from '../editor/voice-recorder';
 import { lineTextBox } from '../editor/voice-studio';
 import { type MediaAccess, saveVoice, uploadButton } from '../editor/voice-tools';
@@ -82,7 +87,9 @@ import {
   REPO,
   settlePublished,
 } from '../editor/publish';
+import { fillAudioNames } from '../editor/dialog-doc';
 import { missingRules } from '../team/team';
+import { keptBlocks, keptDate } from './kept-block';
 import { type RulesHelp, rulesSteps } from './rules-help';
 import { chooseChanges } from './merge-dialog';
 
@@ -97,6 +104,10 @@ export interface AdminPanelOptions {
   section: AdminSection;
   maps: () => Promise<MapStore | null>;
   media: () => Promise<MediaStore | null>;
+  /** La papelera y las copias automáticas (null si el navegador no las deja). */
+  safe: () => Promise<Safekeeping | null>;
+  /** ¿Va a respetar el navegador lo guardado aunque le falte sitio? null si no lo dice. */
+  persisted: () => Promise<boolean | null>;
   /** Las campañas del editor (en localStorage). */
   drafts: { load(): CampaignDraft[]; save(drafts: CampaignDraft[]): void };
   /** Los mapas que trae el juego (se copian para hacer uno a partir de ellos). */
@@ -228,6 +239,10 @@ export class AdminPanel {
   private library: LibraryMap[] = [];
   private files: StoredFile[] = [];
   private drafts: CampaignDraft[] = [];
+  private safe: Safekeeping | null = null;
+  private kept: KeptInfo[] = [];
+  private persisted: boolean | null = null;
+  private readonly keptOpen = { copies: false, trash: false };
   private loaded = false;
   private search = '';
   private lineFilter: 'todas' | 'sin-voz' | 'con-voz' = 'todas';
@@ -240,6 +255,7 @@ export class AdminPanel {
   private publishing = false;
   /** Firebase no deja publicar: faltan las reglas nuevas. */
   private rulesMissing = false;
+  private gameFiles: Map<string, string[]> | null = null;
   private readonly player = new Audio();
   private playing: string | null = null;
   private readonly form: MediaAccess;
@@ -283,6 +299,10 @@ export class AdminPanel {
     root.append(bar, nav, this.main, this.status);
     this.player.addEventListener('ended', () => this.stopPlaying());
     void this.refresh();
+    void options.persisted().then((persisted) => {
+      this.persisted = persisted;
+      if (this.loaded && this.section === 'inicio') this.render();
+    });
   }
 
   /** Cambia de apartado. */
@@ -311,6 +331,8 @@ export class AdminPanel {
   private async refresh(): Promise<void> {
     this.store = await this.options.maps();
     this.mediaStore = await this.options.media();
+    this.safe = await this.options.safe();
+    this.kept = (await this.safe?.store.list()) ?? [];
     const library: LibraryMap[] = [];
     if (this.store) {
       for (const info of await this.store.list()) {
@@ -493,6 +515,16 @@ export class AdminPanel {
     for (const m of broken) {
       add(`«${m.name}» no se puede jugar: ${m.problems[0] ?? ''}`, 'Ver', () => this.go('niveles'));
     }
+    for (const draft of this.drafts) {
+      const gone = this.missing(draft).filter((m) => m.from);
+      if (gone.length === 0) continue;
+      const names = gone.map((m) => `«${m.name}»`).join(', ');
+      add(
+        `A «${draft.name}» ${gone.length === 1 ? 'le falta un mapa' : `le faltan ${gone.length} mapas`}: ${names}`,
+        'Recuperar',
+        () => void this.recoverMissing(draft, gone),
+      );
+    }
     const byMap = new Map<string, number>();
     for (const l of missing) byMap.set(l.mapName, (byMap.get(l.mapName) ?? 0) + 1);
     for (const [name, n] of byMap) {
@@ -522,10 +554,24 @@ export class AdminPanel {
       el(
         'p',
         'admin-help',
-        'Todo lo de este navegador en un solo ZIP: mapas, campañas, voces y retratos. Para no perderlo si se borran los datos del navegador, o para llevarlo a otro ordenador. Al importarla, lo que tenga el mismo id se sustituye.',
+        'Todo lo de este navegador en un solo ZIP: mapas, campañas, voces y retratos. Para no perderlo si se borran los datos del navegador, o para llevarlo a otro ordenador. Al importarla, lo que tenga el mismo id se sustituye (antes se hace una copia automática).',
       ),
       row,
+      ...this.safetyNotes(),
     );
+    const kept = this.safe
+      ? keptBlocks(
+          this.kept,
+          recoverableFiles(this.kept, (path) => this.stored(path)),
+          this.keptOpen,
+          {
+            back: (info) => void this.backToCopy(info),
+            recover: (info) => void this.recover([info]),
+            recoverFiles: (files) => void this.recover(files),
+            empty: () => void this.emptyTrash(),
+          },
+        )
+      : [];
 
     return [
       ...this.heading(
@@ -536,7 +582,170 @@ export class AdminPanel {
       el('h3', undefined, 'Lo que falta'),
       todo,
       backup,
+      ...kept,
     ];
+  }
+
+  /** Lo que puede perderse: las voces que solo están aquí y si el navegador guarda bien. */
+  private safetyNotes(): HTMLElement[] {
+    const notes: HTMLElement[] = [];
+    const only = this.files.filter(
+      (f) => f.path.startsWith('voces/') && !(f.path in this.options.published.media),
+    ).length;
+    if (only > 0) {
+      notes.push(
+        el(
+          'p',
+          'admin-help admin-safety',
+          `${only === 1 ? '1 voz no está' : `${only} voces no están`} todavía en el juego: solo ${only === 1 ? 'existe' : 'existen'} en este navegador y en las copias que hayas exportado. «Publicar en el juego» (en Campañas) las guarda también fuera.`,
+        ),
+      );
+    }
+    if (this.persisted === false) {
+      notes.push(
+        el(
+          'p',
+          'admin-help admin-safety',
+          'Este navegador no asegura que vaya a conservar lo guardado si le falta sitio: exporta una copia o publica a menudo.',
+        ),
+      );
+    }
+    return notes;
+  }
+
+  // --- Papelera y copias automáticas ------------------------------------------
+
+  /** Los pasos de esa campaña cuyo mapa ya no está, y de dónde pueden volver. */
+  private missing(draft: CampaignDraft): MissingMap[] {
+    const stored = new Set(this.library.map((m) => m.id));
+    return missingMaps(draft, stored, this.kept, this.options.gameCampaigns);
+  }
+
+  /** Hace la copia automática; si no se puede, pregunta si seguir sin ella. */
+  private async copyBefore(what: string): Promise<boolean> {
+    try {
+      if (this.safe && this.store) {
+        await this.safe.snapshot(what, this.store, this.options.drafts.load());
+      }
+      return true;
+    } catch (error) {
+      return confirm(
+        `No se ha podido hacer la copia automática (${message(error)}). ¿Seguir sin ella?`,
+      );
+    }
+  }
+
+  /** Vuelve a cómo estaban los mapas y las campañas en esa copia. */
+  private async backToCopy(info: KeptInfo): Promise<void> {
+    const content = await this.safe?.store.get(info.id);
+    if (content?.kind !== 'copia' || !this.store) return;
+    const date = keptDate(info);
+    const question = `¿Volver a cómo estaba todo el ${date}? Trae ${count(content.maps.length, 'mapa', 'mapas')} y ${count(content.drafts.length, 'campaña', 'campañas')}: lo que hayas cambiado desde entonces en ellos se sustituye (antes se guarda otra copia). Los mapas nuevos y las voces se quedan.`;
+    if (!confirm(question)) return;
+    if (!(await this.copyBefore(`Antes de volver a la copia del ${date}`))) return;
+    try {
+      for (const m of content.maps) await this.store.put(m.id, m.map as MapFile, m.savedAt);
+      this.options.drafts.save(mergeDrafts(this.options.drafts.load(), content.drafts));
+    } catch (error) {
+      this.say(`No se ha podido volver a la copia: ${message(error)}`, true);
+      return;
+    }
+    await this.refresh();
+    this.say(`Todo vuelve a estar como el ${date}.`);
+  }
+
+  /** Saca eso de la papelera y lo deja donde estaba. */
+  private async recover(items: readonly KeptInfo[]): Promise<void> {
+    if (!this.safe) return;
+    const done: string[] = [];
+    try {
+      for (const info of items) {
+        const name = await this.putBack(info);
+        if (!name) continue;
+        done.push(name);
+        await this.safe.store.remove([info.id]);
+      }
+    } catch (error) {
+      await this.refresh();
+      this.say(`No se ha podido recuperar todo: ${message(error)}`, true);
+      return;
+    }
+    await this.refresh();
+    this.say(
+      done.length === 1
+        ? `Recuperado: ${done[0]}.`
+        : `Recuperados ${count(done.length, 'archivo', 'archivos')}.`,
+    );
+  }
+
+  /** Deja en su sitio algo de la papelera (sin sacarlo de ella) y dice cómo se llama. */
+  private async putBack(info: KeptInfo): Promise<string | null> {
+    const content = await this.safe?.store.get(info.id);
+    if (content?.kind === 'mapa' && this.store) {
+      const { id, map, savedAt } = content.map;
+      // Si mientras tanto hay otro con su id (de una copia importada), entra aparte.
+      const taken = (await this.store.get(id)) !== null;
+      await this.store.put(taken ? this.newId() : id, map as MapFile, savedAt);
+      return `«${info.title}»`;
+    }
+    if (content?.kind === 'archivo' && this.mediaStore) {
+      await this.mediaStore.put(content.path, content.blob);
+      return info.title;
+    }
+    if (content?.kind === 'campana') {
+      const drafts = this.options.drafts.load();
+      const id = uniqueId(content.draft.id, new Set(drafts.map((d) => d.id)), 'campana');
+      this.options.drafts.save([...drafts, { ...content.draft, id }]);
+      return `la campaña «${info.title}»`;
+    }
+    return null;
+  }
+
+  /** Devuelve a su campaña los mapas que le faltan: de la papelera o, si no, del juego. */
+  private async recoverMissing(
+    draft: CampaignDraft,
+    missing: readonly MissingMap[],
+  ): Promise<void> {
+    if (!this.store) return;
+    const names: string[] = [];
+    try {
+      for (const m of missing) {
+        if (m.from?.kind === 'papelera') {
+          const { keptId } = m.from;
+          const info = this.kept.find((k) => k.id === keptId);
+          if (!info || !(await this.putBack(info))) continue;
+          await this.safe?.store.remove([keptId]);
+        } else if (m.from) {
+          const voiced = rejoinVoices(m.from.map, (path) => this.stored(path));
+          await this.store.put(m.mapId, applyTexts(voiced, draft.texts ?? {}), this.now());
+        } else continue;
+        names.push(`«${m.name}»`);
+      }
+    } catch (error) {
+      await this.refresh();
+      this.say(`No se ha podido recuperar todo: ${message(error)}`, true);
+      return;
+    }
+    await this.refresh();
+    this.say(`De vuelta en «${draft.name}»: ${names.join(', ')}.`);
+  }
+
+  private async emptyTrash(): Promise<void> {
+    const trash = this.kept.filter((k) => k.kind !== 'copia');
+    if (
+      !confirm(
+        `¿Vaciar la papelera? ${trash.length === 1 ? 'Se borra 1 cosa' : `Se borran ${trash.length} cosas`} para siempre. Las copias automáticas se quedan.`,
+      )
+    )
+      return;
+    await this.safe?.store.remove(trash.map((k) => k.id));
+    await this.refresh();
+    this.say('Papelera vacía.');
+  }
+
+  /** Lo que se dice al borrar: dónde queda. */
+  private afterRemoving(): string {
+    return this.safe ? 'Se queda 30 días en la papelera (en Inicio).' : 'No se puede deshacer.';
   }
 
   // --- Niveles --------------------------------------------------------------
@@ -762,8 +971,13 @@ export class AdminPanel {
     if (!this.store) return;
     const campaigns = this.drafts.filter((d) => d.missions.includes(entry.id)).map((d) => d.name);
     const warning = campaigns.length > 0 ? ` Es una misión de: ${campaigns.join(', ')}.` : '';
-    if (!confirm(`¿Borrar «${entry.name}»? No se puede deshacer.${warning}`)) return;
-    await this.store.remove(entry.id);
+    if (!confirm(`¿Borrar «${entry.name}»? ${this.afterRemoving()}${warning}`)) return;
+    try {
+      await this.store.remove(entry.id);
+    } catch (error) {
+      this.say(`No se ha borrado «${entry.name}»: ${message(error)}`, true);
+      return;
+    }
     await this.refresh();
     this.say(`«${entry.name}» borrado.`);
   }
@@ -877,6 +1091,9 @@ export class AdminPanel {
     ) {
       return 'Copia sin importar.';
     }
+    if (!(await this.copyBefore('Antes de importar una copia de seguridad'))) {
+      return 'Copia sin importar.';
+    }
     const skipped: string[] = [];
     for (const m of backup.maps) {
       try {
@@ -980,7 +1197,7 @@ export class AdminPanel {
       ['Renombrar…', () => this.editCampaign(draft, 'name')],
       ['Cambiar la descripción…', () => this.editCampaign(draft, 'description')],
       ['Cambiar el autor…', () => this.editCampaign(draft, 'author')],
-      ['Borrar…', () => this.removeCampaign(draft), true],
+      ['Borrar…', () => void this.removeCampaign(draft), true],
     ]);
     const publish = button('Publicar en el juego');
     publish.setAttribute('aria-label', `Publicar «${draft.name}» en el juego`);
@@ -1004,7 +1221,18 @@ export class AdminPanel {
     );
     const ol = el('ol', 'admin-steps');
     ol.setAttribute('aria-label', `Pasos de «${draft.name}»`);
-    steps.forEach((step, k) => ol.append(this.stepItem(draft, step, k, steps.length)));
+    const gone = this.missing(draft);
+    steps.forEach((step, k) =>
+      ol.append(
+        this.stepItem(
+          draft,
+          step,
+          k,
+          steps.length,
+          gone.find((m) => m.mapId === step.mapId),
+        ),
+      ),
+    );
     li.append(ol, this.addStepRow(draft));
     return li;
   }
@@ -1171,8 +1399,9 @@ export class AdminPanel {
     step: CampaignStep,
     index: number,
     total: number,
+    gone: MissingMap | undefined,
   ): HTMLElement {
-    const name = step.name ?? 'Un mapa que ya no está';
+    const name = step.name ?? gone?.name ?? 'Un mapa que ya no está';
     const li = el('li', `admin-step${step.scene ? ' admin-step-scene' : ''}`);
     const main = el('div', 'admin-step-main');
     const head = el('div', 'admin-item-title');
@@ -1181,6 +1410,7 @@ export class AdminPanel {
       el('span', `admin-chip admin-step-kind${step.scene ? ' admin-chip-scene' : ''}`, step.label),
     );
     if (step.name && step.problems.length > 0) head.append(chip('con problemas', 'warn'));
+    if (gone?.name) head.append(chip('ya no está en Niveles', 'warn'));
     if (step.sceneWithoutCinematic) head.append(chip('sin cinemática', 'warn'));
     if (step.village) head.append(chip('lleva a la aldea', 'ok'));
     main.append(head);
@@ -1221,6 +1451,16 @@ export class AdminPanel {
       ),
     );
     side.append(up, down);
+    if (gone?.from) {
+      const back = button('Recuperar');
+      back.setAttribute('aria-label', `Recuperar «${name}»`);
+      back.title =
+        gone.from.kind === 'papelera'
+          ? 'Vuelve de la papelera, tal como lo tenías'
+          : 'Vuelve como está en el juego, con los textos que cambiaste';
+      back.addEventListener('click', () => void this.recoverMissing(draft, [gone]));
+      side.append(back);
+    }
     if (step.name) {
       side.append(
         this.check('Escena', `«${name}» es una escena`, step.scene, key('escena'), (on) =>
@@ -1489,6 +1729,16 @@ export class AdminPanel {
       // Se junta parte por parte: lo que solo cambió uno, solo; lo que cambiasteis
       // los dos, se elige (como los conflictos de una pull request).
       const bases = !everything && mine.source?.campaign === id ? mine.source.game : undefined;
+      // Si le faltan mapas, se dice; los de la papelera vuelven antes de juntar nada.
+      const missing = this.missing(mine);
+      if (missing.length > 0) {
+        if (!confirm(missingQuestion(name, missing))) {
+          this.say(`«${name}» sigue como estaba: no se ha puesto al día.`);
+          return;
+        }
+        const trashed = missing.filter((m) => m.from?.kind === 'papelera');
+        if (trashed.length > 0) await this.recoverMissing(mine, trashed);
+      }
       let fresh;
       try {
         fresh = await refreshCampaignPackage(
@@ -1501,6 +1751,7 @@ export class AdminPanel {
             now: () => this.now(),
             random: this.options.random ?? Math.random,
             ...(bases ? { bases } : {}),
+            beforeSave: () => this.copyBefore(`Antes de poner al día «${name}»`),
             resolve: (maps) =>
               chooseChanges(
                 maps.map((m) => ({ id: m.mapId, name: m.name, conflicts: m.conflicts })),
@@ -1531,7 +1782,7 @@ export class AdminPanel {
       const kept =
         fresh.kept > 0 ? `; se quedan ${count(fresh.kept, 'cambio tuyo', 'cambios tuyos')}` : '';
       this.say(
-        `Puesta al día: «${name}» (${count(fresh.updated, 'mapa cambiado', 'mapas cambiados')} y ${count(fresh.added, 'nuevo', 'nuevos')}${kept}). Ya está al día con la del juego; las voces y tus textos siguen ahí.`,
+        `Puesta al día: «${name}» (${count(fresh.updated, 'mapa cambiado', 'mapas cambiados')} y ${count(fresh.added, 'nuevo', 'nuevos')}${kept}). Ya está al día con la del juego; las voces y tus textos siguen ahí.${this.safe ? ' En Inicio hay una copia de cómo estaba.' : ''}`,
       );
       return;
     }
@@ -1598,9 +1849,19 @@ export class AdminPanel {
     );
   }
 
-  private removeCampaign(draft: CampaignDraft): void {
-    if (!confirm(`¿Borrar la campaña «${draft.name}»? Sus mapas se quedan.`)) return;
-    this.changeDrafts(removeDraft(this.options.drafts.load(), draft.id));
+  private async removeCampaign(draft: CampaignDraft): Promise<void> {
+    if (
+      !confirm(`¿Borrar la campaña «${draft.name}»? Sus mapas se quedan. ${this.afterRemoving()}`)
+    )
+      return;
+    try {
+      await this.safe?.keepDraft(draft);
+    } catch (error) {
+      this.say(`No se ha borrado «${draft.name}»: ${message(error)}`, true);
+      return;
+    }
+    this.options.drafts.save(removeDraft(this.options.drafts.load(), draft.id));
+    await this.refresh();
     this.say(`Campaña «${draft.name}» borrada.`);
   }
 
@@ -1687,7 +1948,9 @@ export class AdminPanel {
       option.value = m.id;
       mapPick.append(option);
     }
-    mapPick.value = this.library.some((m) => m.id === this.lineMap) ? this.lineMap : '';
+    // Si el mapa elegido ya no está, todas: no una lista vacía que parece que se ha perdido todo.
+    if (!this.library.some((m) => m.id === this.lineMap)) this.lineMap = '';
+    mapPick.value = this.lineMap;
     mapPick.addEventListener('change', () => {
       this.lineMap = mapPick.value;
       this.render();
@@ -1736,7 +1999,10 @@ export class AdminPanel {
         ),
       );
     }
-    for (const f of others) files.append(this.fileItem(f, usage.get(f.path) ?? []));
+    const inGame = this.gameUsage();
+    for (const f of others) {
+      files.append(this.fileItem(f, usage.get(f.path) ?? [], inGame.get(f.path) ?? []));
+    }
     const total = others.reduce((n, f) => n + f.size, 0);
 
     return [
@@ -2029,7 +2295,31 @@ export class AdminPanel {
     return out.join('\n');
   }
 
-  private fileItem(file: StoredFile, usedBy: readonly string[]): HTMLElement {
+  /** Para cada archivo, los mapas de las campañas del juego que lo usan (aunque no los tengas). */
+  private gameUsage(): Map<string, string[]> {
+    this.gameFiles ??= mediaUsage(
+      Object.values(this.options.gameCampaigns).flatMap((game) =>
+        Object.entries(game.maps).flatMap(([id, raw]) => {
+          try {
+            // Con el nombre que se les pone al grabarlas, a las líneas que no lo traen.
+            const map = fillAudioNames(readMap(raw));
+            const { name, width, height } = map;
+            return [{ id, name, width, height, savedAt: 0, map, problems: [] }];
+          } catch {
+            return [];
+          }
+        }),
+      ),
+    );
+    return this.gameFiles;
+  }
+
+  /** `inGame`: los mapas del juego que lo usan, por si ninguno de los tuyos lo hace. */
+  private fileItem(
+    file: StoredFile,
+    usedBy: readonly string[],
+    inGame: readonly string[],
+  ): HTMLElement {
     const portrait = file.path.endsWith('.png');
     const illustration = file.path.endsWith('.jpg');
     const actions: HTMLElement[] = [];
@@ -2052,11 +2342,17 @@ export class AdminPanel {
       [
         `${kind} · ${sizeText(file.size)}`,
         usedBy.length > 0 ? `La usa: ${usedBy.join(', ')}` : '',
+        usedBy.length === 0 && inGame.length > 0
+          ? `Es de ${inGame.map((n) => `«${n}»`).join(', ')}, del juego: volverá a sonar cuando ese mapa esté en tus campañas y al día. No la borres.`
+          : '',
       ].filter(Boolean),
       actions,
     );
-    if (usedBy.length === 0)
-      li.querySelector('.admin-item-title')!.append(chip('Sin usar', 'warn'));
+    if (usedBy.length === 0) {
+      li.querySelector('.admin-item-title')!.append(
+        inGame.length > 0 ? chip('Falta su mapa', 'warn') : chip('Sin usar', 'warn'),
+      );
+    }
     return li;
   }
 
@@ -2110,9 +2406,15 @@ export class AdminPanel {
 
   private async removeFile(file: StoredFile, usedBy: readonly string[]): Promise<void> {
     const warning = usedBy.length > 0 ? ` Lo usa: ${usedBy.join(', ')}.` : '';
-    if (!confirm(`¿Borrar ${file.path} de este navegador?${warning}`)) return;
+    if (!confirm(`¿Borrar ${file.path} de este navegador?${warning} ${this.afterRemoving()}`))
+      return;
     if (this.playing === file.path) this.stopPlaying();
-    await this.mediaStore?.remove(file.path);
+    try {
+      await this.mediaStore?.remove(file.path);
+    } catch (error) {
+      this.say(`No se ha borrado ${file.path}: ${message(error)}`, true);
+      return;
+    }
     await this.refresh();
     this.say(`${file.path} borrado.`);
   }

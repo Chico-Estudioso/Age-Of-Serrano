@@ -516,7 +516,7 @@ test.describe('panel de administrador', () => {
       await dialog.getByRole('button', { name: 'Poner al día' }).click();
       await expect(dialog).toHaveCount(0);
       await expect(page.getByRole('status')).toHaveText(
-        'Puesta al día: «Campaña de ejemplo» (0 mapas cambiados y 0 nuevos; se quedan 2 cambios tuyos). Ya está al día con la del juego; las voces y tus textos siguen ahí.',
+        'Puesta al día: «Campaña de ejemplo» (0 mapas cambiados y 0 nuevos; se quedan 2 cambios tuyos). Ya está al día con la del juego; las voces y tus textos siguen ahí. En Inicio hay una copia de cómo estaba.',
       );
       await expect(page.getByLabel('Tu copia de «Campaña de ejemplo» está al día')).toBeVisible();
 
@@ -548,6 +548,106 @@ test.describe('panel de administrador', () => {
       await expect(page.getByRole('status')).toHaveText(
         '«Campaña de ejemplo» sigue como estaba: no se ha puesto al día.',
       );
+    });
+
+    test('nada se pierde: papelera, copias automáticas y mapas que faltan al poner al día', async ({
+      page,
+    }) => {
+      const status = page.getByRole('status');
+      const voices = page.getByRole('list', { name: 'Archivos en este navegador' });
+      await page.goto('/?admin=campanas');
+      await page.getByText('Campañas del juego').click();
+      await page
+        .getByRole('button', { name: 'Copiar «Campaña de ejemplo» a mis campañas' })
+        .click();
+      await expect(status).toContainText('Copiada a tus campañas');
+
+      // Una voz grabada para «La llegada» y un texto cambiado.
+      await section(page, 'Audio').click();
+      await page.getByLabel('De qué mapa').selectOption({ label: 'La llegada' });
+      const line = page.getByRole('list', { name: 'Líneas' }).getByRole('listitem').first();
+      await line.getByLabel(/^Subir la voz de/).setInputFiles({
+        name: 'voz.wav',
+        mimeType: 'audio/wav',
+        buffer: beep(),
+      });
+      await expect(status).toContainText('Voz guardada');
+      await expect(voices).toContainText('La usa: La llegada');
+
+      // Se borra el mapa: la voz se queda, y dice de quién es.
+      const removeMap = async (name: string) => {
+        await section(page, 'Niveles').click();
+        await page.getByLabel(`Más acciones de ${name}`, { exact: true }).click();
+        await page.getByRole('button', { name: 'Borrar…' }).click();
+        await expect(status).toHaveText(`«${name}» borrado.`);
+      };
+      await removeMap('La llegada');
+      await section(page, 'Audio').click();
+      await expect(voices).toContainText('Falta su mapa');
+      // El mapa que estaba elegido ya no está: salen las líneas de todos.
+      await expect(page.getByLabel('De qué mapa')).toHaveValue('');
+      await expect(page.getByRole('heading', { name: 'Líneas (5 de 5)' })).toBeVisible();
+      await expect(voices).toContainText('Es de «La llegada», del juego');
+
+      // Y se borra también la voz: las dos cosas, a la papelera.
+      await voices.getByRole('button', { name: 'Borrar…' }).click();
+      await expect(status).toContainText('.m4a borrado.');
+      await section(page, 'Inicio').click();
+      await page.getByText(/^Papelera \(2/).click();
+      const trash = page.getByRole('list', { name: 'Papelera' });
+      await expect(trash.getByRole('listitem')).toHaveCount(2);
+      await page.getByRole('button', { name: 'Recuperar el archivo que falta' }).click();
+      await expect(status).toContainText('Recuperado: voces/');
+      await expect(trash.getByRole('listitem')).toHaveCount(1);
+
+      // La campaña dice qué mapa le falta y lo recupera de la papelera.
+      await section(page, 'Campañas').click();
+      const steps = page.getByRole('list', { name: 'Pasos de «Campaña de ejemplo»' });
+      await expect(steps.getByRole('listitem').first()).toContainText('ya no está en Niveles');
+      await steps.getByRole('button', { name: 'Recuperar «La llegada»' }).click();
+      await expect(status).toHaveText('De vuelta en «Campaña de ejemplo»: «La llegada».');
+      await expect(steps.getByRole('listitem').first()).toContainText('Voces: 1 de');
+
+      // Al poner al día con dos mapas borrados, avisa y vuelven los dos: uno de la
+      // papelera y el otro (con la papelera vacía) del juego.
+      await removeMap('El cuartel');
+      await section(page, 'Inicio').click();
+      await page.getByRole('button', { name: 'Vaciar la papelera' }).click();
+      await expect(status).toHaveText('Papelera vacía.');
+      await removeMap('El asalto');
+      await page.evaluate(() => {
+        const key = 'age-of-serrano/editor-campanas';
+        const drafts = JSON.parse(localStorage.getItem(key)!) as { source?: { version: string } }[];
+        for (const d of drafts) if (d.source) d.source.version = 'antigua';
+        localStorage.setItem(key, JSON.stringify(drafts));
+      });
+      await page.reload();
+      await section(page, 'Campañas').click();
+      await page.getByText('Campañas del juego').click();
+      const asked = page.waitForEvent('dialog');
+      await page
+        .getByRole('button', { name: 'Poner al día mi copia de «Campaña de ejemplo»' })
+        .click();
+      const question = (await asked).message();
+      expect(question).toContain('le faltan 2 mapas');
+      expect(question).toContain('«El cuartel»: vuelve como está en el juego');
+      expect(question).toContain('«El asalto»: vuelve de la papelera');
+      await expect(status).toContainText('Puesta al día: «Campaña de ejemplo»');
+      await expect(steps.getByRole('listitem')).toHaveText([
+        /La llegada\s*Misión 1/,
+        /El cuartel\s*Misión 2/,
+        /El asalto\s*Misión 3/,
+      ]);
+
+      // Y hay una copia de cómo estaba antes: se vuelve a ella.
+      await section(page, 'Inicio').click();
+      await page.getByText('Copias automáticas (1)').click();
+      const copies = page.getByRole('list', { name: 'Copias automáticas' });
+      await expect(copies).toContainText('Antes de poner al día «Campaña de ejemplo»');
+      await copies.getByRole('button', { name: /^Volver a la copia/ }).click();
+      await expect(status).toContainText('Todo vuelve a estar como el');
+      await section(page, 'Campañas').click();
+      await expect(steps.getByRole('listitem').nth(1)).toContainText('ya no está en Niveles');
     });
 
     test('las campañas se montan en el panel: copiar, ordenar, escenas, añadir y jugar', async ({
@@ -595,7 +695,7 @@ test.describe('panel de administrador', () => {
       ).toBeVisible();
       await refresh.click();
       await expect(page.getByRole('status')).toHaveText(
-        'Puesta al día: «Campaña de ejemplo» (0 mapas cambiados y 0 nuevos). Ya está al día con la del juego; las voces y tus textos siguen ahí.',
+        'Puesta al día: «Campaña de ejemplo» (0 mapas cambiados y 0 nuevos). Ya está al día con la del juego; las voces y tus textos siguen ahí. En Inicio hay una copia de cómo estaba.',
       );
       await expect(upToDate).toBeVisible();
       await expect(refresh).toHaveCount(0);

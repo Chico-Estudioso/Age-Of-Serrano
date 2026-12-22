@@ -23,7 +23,7 @@ import {
   sessionStore,
   testUrl,
 } from '../game/editor-test';
-import { type MediaStore, mediaKey, mediaType, openIndexedDbMedia } from '../game/media-store';
+import { mediaKey, mediaType } from '../game/media-store';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
 import type { PointerInput, WheelInput } from '../input/types';
@@ -54,21 +54,14 @@ import {
   resizeMap,
   unitSpot,
 } from './map-doc';
+import { askToKeepStorage, openAuthorStores } from './author-stores';
 import { CampaignDialog } from './campaign-dialog';
 import type { EditorView } from './cinematic-doc';
 import { cinematicFromScreen } from './cinematic-panel';
 import { button, download, element, field, radio, select } from './dom';
 import { History } from './history';
 import { addRegion } from './mission-doc';
-import {
-  type MapInfo,
-  type MapStore,
-  mapDetail,
-  mapFileName,
-  newMapId,
-  openIndexedDbMaps,
-  packageFileName,
-} from './map-store';
+import { type MapInfo, mapDetail, mapFileName, newMapId, packageFileName } from './map-store';
 import { buildPackage, readPackage } from './mission-package';
 import { MissionPanel } from './mission-panel';
 import { ObjectCatalog } from './object-catalog';
@@ -206,9 +199,12 @@ export async function startEditor(
   /** Saliendo a propósito (a la portada o a probar): el navegador no tiene que preguntar. */
   let leaving = false;
   // Si el navegador no deja guardar (modo privado de algunos), el resto del editor sigue.
-  const store: Promise<MapStore | null> = openIndexedDbMaps().catch(() => null);
+  // Lo que se borra o se sustituye va a la papelera (se recupera en el panel).
+  const author = openAuthorStores();
+  const store = author.maps;
   // Y las voces y retratos que se suben o llegan en un paquete.
-  const media: Promise<MediaStore | null> = openIndexedDbMedia().catch(() => null);
+  const media = author.media;
+  void askToKeepStorage();
 
   const app = new Application();
   await app.init({
@@ -425,6 +421,7 @@ export async function startEditor(
     storage: browserStorage(),
     maps: store,
     media,
+    safe: author.safe,
     play: playCampaign,
     find: findMedia,
     closed: () => showCampaign(),
@@ -827,9 +824,16 @@ export async function startEditor(
   }
 
   async function removeSaved(info: MapInfo): Promise<void> {
-    if (!confirm(`¿Borrar "${info.name}"? No se puede deshacer.`)) return;
-    const maps = await store;
-    await maps?.remove(info.id);
+    const after = (await author.safe)
+      ? 'Se queda 30 días en la papelera del panel de administrador.'
+      : 'No se puede deshacer.';
+    if (!confirm(`¿Borrar "${info.name}"? ${after}`)) return;
+    try {
+      await (await store)?.remove(info.id);
+    } catch (error) {
+      alert(`No se ha borrado: ${(error as Error).message}`);
+      return;
+    }
     if (mapId === info.id) mapId = null;
     await showOpen();
   }

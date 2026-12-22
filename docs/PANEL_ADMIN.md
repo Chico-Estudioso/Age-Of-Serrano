@@ -17,7 +17,7 @@ Hasta ahora, cada cosa estaba en un sitio distinto: los mapas en **Archivo → A
 
 | Apartado | Qué hay |
 |---|---|
-| **Inicio** | Cuántos mapas, campañas, cinemáticas y líneas con voz hay; **Lo que falta** (mapas que el juego no acepta, líneas sin voz por mapa, cinemáticas sin trigger), con un botón que lleva a arreglarlo; y la **copia de seguridad**. |
+| **Inicio** | Cuántos mapas, campañas, cinemáticas y líneas con voz hay; **Lo que falta** (mapas que el juego no acepta, líneas sin voz por mapa, cinemáticas sin trigger), con un botón que lleva a arreglarlo; la **copia de seguridad**, y debajo las **copias automáticas** y la **papelera** (sección 9). |
 | **Niveles** | Tus mapas guardados con su tamaño, cuándo se guardaron, qué tienen (misión, cinemáticas, diálogos, líneas, triggers) y si se pueden jugar (y si no, por qué). **Editar**, **Probar** y, en **Más**, **Duplicar**, **Renombrar…**, **Exportar JSON**, **Exportar paquete (ZIP)** y **Borrar…**. Un buscador. **Importar…** acepta varios archivos a la vez y reconoce cada uno: mapa (`.json`), paquete de misión, paquete de campaña o copia de seguridad (`.zip`). Debajo, los **mapas del juego**, para copiarlos a los tuyos o exportarlos. |
 | **Campañas** | Tus campañas, cada una con sus **pasos en orden** (misiones y escenas). **Nueva campaña**; en cada paso, **↑** y **↓** para cambiar el orden, la casilla **Escena** y, en las misiones, **Aldea al ganarla**; en su **Más**, **Jugar desde aquí**, **Editar en el editor**, **Grabar sus voces** (lleva a Audio con sus líneas sin voz) y **Quitar de la campaña**. Debajo, **Añadir** cualquier mapa guardado (también desde **Niveles → Más → Añadir a la campaña…**). Cada paso dice si es «Misión N» o «Escena», si tiene problemas y cómo va su audio (voces grabadas de las que tiene, músicas e ilustraciones), y la campaña, si **se puede jugar**. **▶ Jugar** la prueba y vuelve al panel; **Exportar paquete (ZIP)** lleva mapas, voces, retratos, música e ilustraciones; en su **Más**, **Renombrar…**, **Cambiar la descripción…**, **Cambiar el autor…** y **Borrar…**. Abajo, las **campañas del juego**: **Copiar a mis campañas** guarda sus mapas en Niveles y la campaña aquí, para cambiarla (meter mapas nuevos, reordenar) y volver a meterla en el juego con su paquete; si ya la tienes, el botón es **Poner al día mi copia**: trae lo nuevo del juego sin repetir mapas ni perder las voces grabadas. Lo que habéis cambiado los dos, tú y el juego, en una misma parte de un mapa (un trigger, un diálogo, el terreno…) se elige en una ventana, como los conflictos de una pull request; lo demás se junta solo. Cuando tu copia ya está al día con la del juego, en vez del botón sale **✓ Al día** (y, en su **Más**, **Volver a traerla del juego**, que lo compara todo, por si quieres volver a lo del juego en algo que cambiaste); si el juego cambia la campaña, vuelve el botón con el aviso «El juego trae cambios desde tu última puesta al día». También **Importar paquete…** y **Abrir el editor de campaña**. |
 | **Cinemáticas** | Las de todos tus mapas, por mapa: cuánto duran, actores, líneas (y cuántas con voz) y qué trigger las lanza. **Ver** (se juega el mapa empezando por ella) y **Editar**. |
@@ -26,7 +26,7 @@ Hasta ahora, cada cosa estaba en un sitio distinto: los mapas en **Archivo → A
 
 ## 4. Dónde se guarda
 
-Lo mismo que el editor: los mapas en IndexedDB (`age-of-serrano-mapas`), las voces, retratos, música e ilustraciones en IndexedDB (`age-of-serrano-archivos`, la música en `musica/<pista>.m4a` y las ilustraciones en `ilustraciones/<nombre>.jpg`) y las campañas y la música de la portada en `localStorage`. Todo en este navegador, menos lo que publiques en el juego ([PUBLICAR.md](PUBLICAR.md)). Por eso la **copia de seguridad**: un ZIP con `copia.json` (qué es, cuándo se hizo, la ficha de cada mapa y las campañas), `mapas/<id>.json` y las voces, retratos, música e ilustraciones con sus rutas de siempre. Al importarla, lo que tenga el mismo id se sustituye y lo demás se queda. Lo del equipo sigue en la nube (Firestore), como hasta ahora.
+Lo mismo que el editor: los mapas en IndexedDB (`age-of-serrano-mapas`), las voces, retratos, música e ilustraciones en IndexedDB (`age-of-serrano-archivos`, la música en `musica/<pista>.m4a` y las ilustraciones en `ilustraciones/<nombre>.jpg`) y las campañas y la música de la portada en `localStorage`. Todo en este navegador, menos lo que publiques en el juego ([PUBLICAR.md](PUBLICAR.md)). Por eso la **copia de seguridad**: un ZIP con `copia.json` (qué es, cuándo se hizo, la ficha de cada mapa y las campañas), `mapas/<id>.json` y las voces, retratos, música e ilustraciones con sus rutas de siempre. Al importarla, lo que tenga el mismo id se sustituye (antes se hace una copia automática, y las voces sustituidas van a la papelera) y lo demás se queda. Lo del equipo sigue en la nube (Firestore), como hasta ahora.
 
 ## 5. Fases
 
@@ -83,6 +83,8 @@ La copia es una foto: cuando el juego amplía la campaña (misiones nuevas, diá
    - Lo que **habéis cambiado los dos** sale en una ventana: cada parte con **Lo tuyo** y **Lo del juego** en pocas palabras, qué cambia («Cambia: nombre, acciones») y **Ver entero**. Eliges una en cada parte (o **Todo: lo tuyo** / **Todo: lo del juego**) y **Poner al día**. Empieza con lo del juego elegido. **Cancelar** (o Esc) lo deja todo como estaba.
    - Una copia puesta al día antes del 22 de diciembre de 2026 no lo recuerda bien: la primera vez salen todas las partes distintas, y después ya solo las que habéis cambiado los dos.
    - **Volver a traerla del juego** (en el **Más** de una copia al día) también lo compara todo: sirve para volver a lo del juego en lo que quieras.
+   - Antes de tocar nada se guarda una **copia automática**: en **Inicio** se puede volver a ella.
+   - Si a tu copia le **falta un mapa** (lo borraste de **Niveles**), lo dice antes, con su nombre, y vuelve: de la papelera, tal como lo tenías, o como está en el juego. El que no está en ningún sitio se quita de la campaña.
 3. Las **voces grabadas se quedan**: cada línea de la campaña del juego trae su nombre de voz fijo (`<mapa>-<diálogo>-<número>`, como `el-puente-del-cachorrillo-objetivos-01`) y la grabación va por ese nombre. En **Audio**, lo que falta sale como «Falta la voz».
 
 Si una línea ya grabada cambia de texto en el juego, la grabación sigue diciendo el texto viejo: se vuelve a grabar desde **Audio**.
@@ -90,3 +92,18 @@ Si una línea ya grabada cambia de texto en el juego, la grabación sigue dicien
 ### Cambiar lo que dicen las líneas
 
 Para retocar una frase mientras grabas no hace falta ir al editor: en **Audio** (o en el estudio) se cambia en su cuadro y se guarda en su mapa. El cambio se apunta en tus campañas que llevan ese mapa, por el nombre de voz de la línea, así que **Poner al día mi copia** lo vuelve a poner aunque el mapa venga nuevo del juego. Cuando el juego ya trae ese mismo texto, se deja de apuntar, y lo que cambie después en el juego se ve. Para que tus textos lleguen al juego, **Publicar en el juego** ([PUBLICAR.md](PUBLICAR.md)).
+
+## 9. Que no se pierda nada
+
+Todo lo que haces vive en este navegador hasta que lo publicas o lo exportas. Para que un descuido no se lleve horas de grabación (pedido del autor el 2026-12-22):
+
+- **Papelera** (en **Inicio**): lo que borras (mapas, campañas, voces, música, imágenes), en el panel o en el editor, se queda 30 días, y también la toma que cambias por otra. **Recuperar** lo deja en su sitio; si allí hay otra voz, esa pasa a la papelera. **Recuperar los archivos que faltan** devuelve de una vez el último de cada uno. Como mucho ocupa 500 MB: si se pasa, sale lo más viejo.
+- **Copias automáticas** (en **Inicio**): antes de poner al día una campaña, de importar una copia o de volver a una anterior, se guarda cómo estaban todos los mapas y las campañas. Quedan las 5 últimas. Las voces no van dentro porque nada de eso las borra.
+- **Mapas que faltan:** si una campaña lleva un mapa que ya no está en **Niveles**, su paso dice cuál es y tiene **Recuperar**; también sale en **Lo que falta** y al poner al día.
+- **Voces sin su mapa:** borrar un mapa no borra sus voces. En **Audio**, las de un mapa del juego que ahora no tienes salen como **Falta su mapa** (no «Sin usar»): vuelven a sonar solas en cuanto el mapa vuelve.
+- **Voces que solo están aquí:** **Inicio** dice cuántas no están todavía en el juego.
+- Al abrir el panel o el editor se pide al navegador que **no borre lo guardado** si le falta sitio. Firefox pregunta; los demás deciden solos. Si dice que no, **Inicio** lo avisa.
+
+La papelera y las copias automáticas también están en este navegador: si se borran sus datos, se van con ellos. Lo único que está a salvo de eso es lo **publicado** y las copias **exportadas**.
+
+Por dentro: `src/editor/safekeeping.ts` (IndexedDB `age-of-serrano-papelera`), `src/editor/missing-maps.ts` y `src/editor/author-stores.ts`, que abre los mapas y las voces ya con su papelera para el panel, el editor y el equipo.
