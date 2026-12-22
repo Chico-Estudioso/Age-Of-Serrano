@@ -64,7 +64,7 @@ test.describe('publicar en el juego', () => {
     answer = true;
     await publish.click();
     await expect(page.getByRole('status')).toContainText(
-      'Enviado: «Campaña de ejemplo» se publica sola en un rato.',
+      'Enviada: «Campaña de ejemplo». Pulsa «Que la recoja ya»',
     );
     const docs = await cloud(page);
     const sheet = docs['publicaciones/juego']!;

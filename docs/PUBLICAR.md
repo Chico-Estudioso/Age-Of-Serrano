@@ -14,8 +14,9 @@ Sin estos dos pasos el botón no llega al final:
 1. Si el juego trae cambios que tu copia no tiene, pulsa antes **Campañas del juego → Poner al día mi copia** ([PANEL_ADMIN.md](PANEL_ADMIN.md#poner-voz-a-una-campaña-que-todavía-crece)). Si se te olvida, el botón lo dice.
 2. **Publicar en el juego** compara tu copia con el juego y enseña lo que va a cambiar: qué mapas, cuántas voces nuevas y cuántas cambiadas. **Lo publicado es público**: cualquiera puede descargarlo.
 3. Al aceptar, lo sube. Si se corta, vuelve a pulsar: lo que ya se había subido no se repite.
-4. Debajo de la campaña sale cómo va: **enviada**, **probando**, **publicada** o **no se ha publicado** y por qué. Puedes cerrar el panel: sigue solo. Tarda entre media hora y una hora; con **Que la recoja ya** (**Run workflow** en GitHub), unos 15 minutos.
-5. Cuando sale, recarga el juego. Tu copia queda al día con lo publicado y sigues editando desde ahí.
+4. Pulsa **Que la recoja ya** y, en GitHub, **Run workflow** dos veces (la primera abre un cuadro; la segunda, la verde, lo lanza). En unos 15 minutos está en el juego. Si no lo pulsas, saldrá sola cuando GitHub ponga en marcha al robot, y eso puede tardar horas.
+5. Debajo de la campaña sale cómo va: **enviada**, **probando**, **publicada** o **no se ha publicado** y por qué. Puedes cerrar el panel: sigue solo.
+6. Cuando sale, recarga el juego. Tu copia queda al día con lo publicado y sigues editando desde ahí.
 
 Se puede volver a publicar antes de que salga lo anterior: la última lleva todo.
 
@@ -32,7 +33,7 @@ Las voces publicadas no dependen ya de tu navegador: están en el repositorio y 
 | Lo que dice | Qué hacer |
 |---|---|
 | Faltan las reglas nuevas | El paso 1 de **Una sola vez** |
-| Lleva más de dos horas sin publicarse | El paso 2 de **Una sola vez**, y vuelve a pulsar. Si ya estaba, **Mira el robot** enseña el error |
+| Lleva más de dos horas sin publicarse | Abre **Mira el robot**. Si no ha pasado desde que la enviaste, **Run workflow** dos veces. Si su última pasada está en rojo, dentro dice por qué: casi siempre es el paso 2 de **Una sola vez**. Arréglalo y vuelve a publicar |
 | El juego ha cambiado desde que se hizo tu copia | Recarga el juego, **Poner al día mi copia** y publica otra vez |
 | Dos líneas distintas usan la misma voz | Cambia el **nombre de audio** de una en el editor |
 | No pasa las pruebas del juego | Algo de la campaña no funciona (un mapa que no se puede empezar, por ejemplo). El juego sigue como estaba |
@@ -46,7 +47,7 @@ GitHub apaga las tareas programadas si el repositorio pasa 60 días sin cambios.
    - `medios/{sha256}` y sus trozos: cada grabación una vez, por su contenido.
    - `publicaciones/juego/partes/{n}`: un ZIP con el guion y los mapas que cambian.
    - `publicaciones/juego`: la ficha, lo último. Hasta que no está, no hay nada publicado.
-2. **El robot** (`.github/workflows/publicar.yml` y `tools/campaigns/publish.ts`) mira cada cuarto de hora si hay una ficha nueva. Lee Firestore sin cuenta: las reglas dejan leer lo publicado a cualquiera y escribirlo solo al autor. No hay ningún secreto nuevo.
+2. **El robot** (`.github/workflows/publicar.yml` y `tools/campaigns/publish.ts`) mira si hay una ficha nueva cuando se lanza a mano y, además, cada cuarto de hora. Lo segundo no es de fiar: GitHub avisa de que sus tareas programadas se pueden retrasar o saltar, y en las dos primeras horas no pasó ninguna vez. Lee Firestore sin cuenta: las reglas dejan leer lo publicado a cualquiera y escribirlo solo al autor. No hay ningún secreto nuevo.
 3. Comprueba las huellas de todo, que sale de la versión que hay en `main` y que lo que queda es lo que vio el panel. Pasa las voces a AAC con ffmpeg.
 4. Abre su PR (rama `feat/publicacion-<id>`), pasa lint, tipos, build, tamaño y todas las pruebas de `npm test`, la fusiona y lanza el despliegue. Los e2e no se pasan: tardan más de 20 minutos y prueban el programa, no la campaña. Si uno se queda viejo por un texto cambiado, lo dice la siguiente PR.
 5. Si algo falla, el título de la PR pasa a ser `No publicado: <motivo>`: es lo que enseña el panel, que lo lee de la API pública de GitHub. La siguiente publicación cierra las que se quedaron así.

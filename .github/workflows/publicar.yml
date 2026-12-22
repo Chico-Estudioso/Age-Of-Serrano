@@ -1,8 +1,9 @@
 name: Publicar desde el panel
 
-# El robot de «Publicar en el juego» (docs/PUBLICAR.md). Cada cuarto de hora mira si el
-# autor ha publicado algo desde el panel; si lo hay, lo mete en el repositorio, abre su PR,
-# pasa las comprobaciones, la fusiona y lanza el despliegue. A mano, con «Run workflow».
+# El robot de «Publicar en el juego» (docs/PUBLICAR.md). Mira si el autor ha publicado algo
+# desde el panel; si lo hay, lo mete en el repositorio, abre su PR, pasa las comprobaciones,
+# la fusiona y lanza el despliegue. El autor lo lanza con «Run workflow»; la hora programada
+# es de reserva, porque GitHub se la puede saltar o retrasar horas.
 on:
   schedule:
     - cron: '7,22,37,52 * * * *'
