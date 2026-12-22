@@ -534,7 +534,7 @@ describe('catálogo', () => {
       .find((r) => r.id === 'querberos')!
       .traits.flatMap((t) => t.effects)
       .find((e) => e.type === 'souls');
-    expect(souls).toMatchObject({ amount: 6, radius: 7, heal: 10 });
+    expect(souls).toMatchObject({ amount: 6, radius: 7, heal: 8 });
     expect(CATALOG.techs['hambre-de-almas']!.effects).toEqual([
       { type: 'trait', trait: 'souls', multiply: { radius: 1.5 }, add: { heal: 5 } },
     ]);
