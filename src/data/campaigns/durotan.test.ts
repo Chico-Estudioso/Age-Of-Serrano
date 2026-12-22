@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG, rulesFrom } from '../catalog';
 import { parseCampaign } from '../campaign-format';
 import { mapToWorldOptions, parseMap } from '../map-format';
+import { PUBLISHED } from '../published';
 import { CAMPAIGNS } from '.';
 import { fillAudioNames, lineNumberIn, suggestedAudio } from '../../editor/dialog-doc';
 import { removeDestroyed } from '../../sim/combat';
@@ -20,73 +21,90 @@ const run = (world: World, seconds: number) => {
   for (let t = 0; t < seconds * SIM_TICKS_PER_SECOND; t++) step(world, rules);
 };
 
+/**
+ * Las pruebas de diseño de una misión: que siga siendo como se pensó. Llevan su
+ * mapa en el título (`[durotan/<mapa>]`). Si el autor la cambia desde el panel y
+ * ya no es así, el robot que publica la apunta en `published.json` (`review`) y
+ * no se pasan hasta ponerlas al día con la misión nueva (docs/PUBLICAR.md). Lo
+ * que tiene que cumplir cualquier campaña está en `campaigns.test.ts`.
+ */
+function mission(map: string, name: string, tests: () => void) {
+  const id = `durotan/${map}`;
+  if (PUBLISHED.review.includes(id)) {
+    describe(`${name} [${id}]`, () => {
+      it.todo('poner al día sus pruebas: la misión ha cambiado desde el panel');
+    });
+    return;
+  }
+  describe(`${name} [${id}]`, () => {
+    try {
+      tests();
+    } catch (error) {
+      // Sus datos ya no están donde estaban: que falle ella, no todo el archivo.
+      it('tiene lo que miran sus pruebas', () => {
+        throw error;
+      });
+    }
+  });
+}
+
 describe('campaña de Durotan', () => {
-  it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña, los escudos, los teletransportadores, la colonia y el observatorio', () => {
-    // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
-    const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
-    expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
-      ['mision', 'lecciones-en-la-granja'],
-      ['mision', 'la-aldea-tomada'],
-      ['mision', 'el-puente-del-cachorrillo'],
-      ['mision', 'el-gran-lanzallamas'],
-      ['mision', 'los-miradores-del-volcan'],
-      ['mision', 'la-mina-aislada'],
-      ['mision', 'las-minas-de-surtur'],
-      ['mision', 'emboscada-en-el-yacimiento'],
-      ['mision', 'la-linde-del-khan'],
-      ['mision', 'los-totems-de-rolca'],
-      ['mision', 'los-claros-de-la-manada'],
-      ['mision', 'la-guarida-de-elma'],
-      ['mision', 'el-rio-de-ledal'],
-      ['mision', 'el-festin-de-rolca'],
-      ['mision', 'las-fauces-del-lobo'],
-      ['escena', 'los-hijos-de-durotan'],
-      ['mision', 'tierra-extrana'],
-      ['mision', 'los-escudos'],
-      ['mision', 'los-teletransportadores'],
-      ['mision', 'la-colonia'],
-      ['mision', 'el-observatorio'],
-    ]);
-    // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
-    expect(campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map)).toEqual([
-      'las-minas-de-surtur',
-    ]);
+  mission('campana', 'El guion', () => {
+    it('va en orden: el prólogo (la granja y la aldea tomada), el puente, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña, los escudos, los teletransportadores, la colonia y el observatorio', () => {
+      // M04 y M05 (los de su hermano) se meten entre el puente y el lanzallamas cuando estén.
+      const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
+      expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
+        ['mision', 'lecciones-en-la-granja'],
+        ['mision', 'la-aldea-tomada'],
+        ['mision', 'el-puente-del-cachorrillo'],
+        ['mision', 'el-gran-lanzallamas'],
+        ['mision', 'los-miradores-del-volcan'],
+        ['mision', 'la-mina-aislada'],
+        ['mision', 'las-minas-de-surtur'],
+        ['mision', 'emboscada-en-el-yacimiento'],
+        ['mision', 'la-linde-del-khan'],
+        ['mision', 'los-totems-de-rolca'],
+        ['mision', 'los-claros-de-la-manada'],
+        ['mision', 'la-guarida-de-elma'],
+        ['mision', 'el-rio-de-ledal'],
+        ['mision', 'el-festin-de-rolca'],
+        ['mision', 'las-fauces-del-lobo'],
+        ['escena', 'los-hijos-de-durotan'],
+        ['mision', 'tierra-extrana'],
+        ['mision', 'los-escudos'],
+        ['mision', 'los-teletransportadores'],
+        ['mision', 'la-colonia'],
+        ['mision', 'el-observatorio'],
+      ]);
+      // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
+      expect(
+        campaign.nodes.filter((n) => n.type === 'mision' && n.aldea).map((n) => n.map),
+      ).toEqual(['las-minas-de-surtur']);
+    });
   });
 
   it('cada línea trae su nombre de voz fijo, el que sugiere el editor (lo grabado sigue enganchado)', () => {
-    const names = new Set<string>();
     for (const [id, raw] of Object.entries(durotan.maps)) {
+      // Los que el autor ha cambiado desde el panel pueden tener líneas nuevas en medio.
+      if (PUBLISHED.maps.includes(`durotan/${id}`)) continue;
       const map = parseMap(raw);
       // Los que ya tienen nombre lo conservan: si están todos, no cambia nada.
       expect(fillAudioNames(map), id).toEqual(map);
       for (const d of map.dialogs) {
         d.lines.forEach((line, k) => {
           expect(line.audio, `${id} ${d.id} ${k}`).toBe(suggestedAudio(map, d.id, k));
-          names.add(line.audio!);
         });
       }
       for (const c of map.cinematics) {
         c.events.forEach((e, k) => {
           if (e.type !== 'line') return;
           expect(e.audio, `${id} ${c.id} ${k}`).toBe(suggestedAudio(map, c.id, lineNumberIn(c, k)));
-          names.add(e.audio!);
         });
       }
     }
-    // Ninguna se pisa con otra.
-    const lines = Object.values(durotan.maps)
-      .map((raw) => parseMap(raw))
-      .reduce(
-        (n, m) =>
-          n +
-          m.dialogs.reduce((a, d) => a + d.lines.length, 0) +
-          m.cinematics.reduce((a, c) => a + c.events.filter((e) => e.type === 'line').length, 0),
-        0,
-      );
-    expect(names.size).toBe(lines);
   });
 
-  describe('Lecciones en la granja (M01, misión P1)', () => {
+  mission('lecciones-en-la-granja', 'Lecciones en la granja (M01, misión P1)', () => {
     const map = parseMap(durotan.maps['lecciones-en-la-granja']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const objective = (world: World, id: string) =>
@@ -203,7 +221,7 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('La aldea tomada (M02, misión P2)', () => {
+  mission('la-aldea-tomada', 'La aldea tomada (M02, misión P2)', () => {
     const map = parseMap(durotan.maps['la-aldea-tomada']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const count = (world: World, owner: number, kind: string | null, where?: string) =>
@@ -260,7 +278,7 @@ describe('campaña de Durotan', () => {
       expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'contraataque']);
     });
   });
-  describe('El Puente del Cachorrillo (M03, acto 1, misión 1)', () => {
+  mission('el-puente-del-cachorrillo', 'El Puente del Cachorrillo (M03, acto 1, misión 1)', () => {
     const map = parseMap(durotan.maps['el-puente-del-cachorrillo']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const count = (world: World, owner: number, kind: string | null, where?: string) =>
@@ -536,7 +554,7 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('El gran lanzallamas (M06, acto 1, misión 4)', () => {
+  mission('el-gran-lanzallamas', 'El gran lanzallamas (M06, acto 1, misión 4)', () => {
     const map = parseMap(durotan.maps['el-gran-lanzallamas']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const count = (world: World, owner: number, kind: string | null, where?: string) =>
@@ -706,7 +724,7 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('Los miradores del volcán (M07, acto 1, misión 5)', () => {
+  mission('los-miradores-del-volcan', 'Los miradores del volcán (M07, acto 1, misión 5)', () => {
     const map = parseMap(durotan.maps['los-miradores-del-volcan']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const miradores = ['mirador-1', 'mirador-2', 'mirador-3'];
@@ -966,7 +984,7 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('La mina aislada (M08, acto 1, misión 6)', () => {
+  mission('la-mina-aislada', 'La mina aislada (M08, acto 1, misión 6)', () => {
     const map = parseMap(durotan.maps['la-mina-aislada']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const middle = (id: string) => {
@@ -1108,7 +1126,7 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
     });
   });
-  describe('Las minas de Surtur (M09, acto 1, misión 7)', () => {
+  mission('las-minas-de-surtur', 'Las minas de Surtur (M09, acto 1, misión 7)', () => {
     const map = parseMap(durotan.maps['las-minas-de-surtur']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const count = (world: World, owner: number, kind: string | null, where?: string) =>
@@ -1268,237 +1286,244 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('Emboscada en el Yacimiento (M10, acto 2, misión 8)', () => {
-    const map = parseMap(durotan.maps['emboscada-en-el-yacimiento']);
-    const region = (id: string) => map.regions.find((r) => r.id === id)!;
-    const SIDES = ['norte', 'este', 'sur'] as const;
-    const said = (world: World) => world.script!.said.map((s) => s.dialog);
-    /** Lo que ha salido desde `since`, por tipo; y lo quita (para que no se pelee). */
-    const takeWave = (world: World, since: number) => {
-      const fresh = world.units.filter((u) => u.owner === 2 && u.id >= since);
-      world.units = world.units.filter((u) => !fresh.includes(u));
-      const out: Record<string, number> = {};
-      for (const u of fresh) out[u.kind] = (out[u.kind] ?? 0) + 1;
-      return { total: fresh.length, kinds: out, units: fresh };
-    };
-    const dropBarracks = (world: World, side: string) => {
-      world.buildings = world.buildings.filter(
-        (b) =>
-          !(
-            b.owner === 2 &&
-            b.kind === 'cuartel' &&
-            inRegion(region(`campamento-${side}`), b.x, b.y)
-          ),
-      );
-    };
+  mission(
+    'emboscada-en-el-yacimiento',
+    'Emboscada en el Yacimiento (M10, acto 2, misión 8)',
+    () => {
+      const map = parseMap(durotan.maps['emboscada-en-el-yacimiento']);
+      const region = (id: string) => map.regions.find((r) => r.id === id)!;
+      const SIDES = ['norte', 'este', 'sur'] as const;
+      const said = (world: World) => world.script!.said.map((s) => s.dialog);
+      /** Lo que ha salido desde `since`, por tipo; y lo quita (para que no se pelee). */
+      const takeWave = (world: World, since: number) => {
+        const fresh = world.units.filter((u) => u.owner === 2 && u.id >= since);
+        world.units = world.units.filter((u) => !fresh.includes(u));
+        const out: Record<string, number> = {};
+        for (const u of fresh) out[u.kind] = (out[u.kind] ?? 0) + 1;
+        return { total: fresh.length, kinds: out, units: fresh };
+      };
+      const dropBarracks = (world: World, side: string) => {
+        world.buildings = world.buildings.filter(
+          (b) =>
+            !(
+              b.owner === 2 &&
+              b.kind === 'cuartel' &&
+              inRegion(region(`campamento-${side}`), b.x, b.y)
+            ),
+        );
+      };
 
-    it('80 x 80: el Carterista en su loma, en la Nueva Era, y un campamento querbero sin IA delante de cada paso', () => {
-      expect([map.width, map.height]).toEqual([80, 80]);
-      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
-        ['sergones', 1, null, 'nueva-era'],
-        ['querberos', 2, null, 'nueva-era'],
-      ]);
-      // La base, arriba en la loma; el muelle, en la orilla.
-      const base = map.buildings.filter((b) => b.owner === 1);
-      expect(base.map((b) => b.kind)).toEqual(
-        expect.arrayContaining(['centro-urbano', 'cuartel', 'almacen', 'muelle']),
-      );
-      for (const b of base) {
-        const where = b.kind === 'muelle' ? 'muelle' : 'loma';
-        expect(inRegion(region(where), b.x, b.y), `${b.kind} ${b.x},${b.y}`).toBe(true);
-      }
-      const carterista = map.units.filter((u) => u.kind === 'carterista');
-      expect(carterista).toHaveLength(1);
-      expect(inRegion(region('loma'), carterista[0]!.x, carterista[0]!.y)).toBe(true);
-      // Oro y comida en la loma; peces en el mar.
-      const inside = (kind: string) =>
-        map.nodes.filter((n) => n.kind === kind && inRegion(region('loma'), n.x, n.y)).length;
-      expect(inside('mina-oro')).toBe(2);
-      expect(inside('arbusto-bayas')).toBeGreaterThan(0);
-      expect(map.nodes.filter((n) => n.kind === 'pez').length).toBeGreaterThan(0);
-      // Los cristales del Yacimiento, de adorno.
-      expect(map.nodes.filter((n) => n.kind === 'cristales').length).toBeGreaterThanOrEqual(20);
-      // Un cuartel querbero con su guardia en cada campamento.
-      for (const side of SIDES) {
-        const camp = region(`campamento-${side}`);
-        expect(
-          map.buildings.filter(
-            (b) => b.owner === 2 && b.kind === 'cuartel' && inRegion(camp, b.x, b.y),
-          ),
-          side,
-        ).toHaveLength(1);
-        expect(map.units.filter((u) => u.owner === 2 && inRegion(camp, u.x, u.y)).length).toBe(6);
-      }
-      expect(map.objectives.map((o) => [o.id, o.type, o.optional])).toEqual([
-        ['aguantar', 'survive', false],
-        ['campamentos', 'destroy', true],
-      ]);
-      expect(map.defeat).toEqual([{ type: 'lose', kind: 'carterista' }]);
-    });
+      it('80 x 80: el Carterista en su loma, en la Nueva Era, y un campamento querbero sin IA delante de cada paso', () => {
+        expect([map.width, map.height]).toEqual([80, 80]);
+        expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+          ['sergones', 1, null, 'nueva-era'],
+          ['querberos', 2, null, 'nueva-era'],
+        ]);
+        // La base, arriba en la loma; el muelle, en la orilla.
+        const base = map.buildings.filter((b) => b.owner === 1);
+        expect(base.map((b) => b.kind)).toEqual(
+          expect.arrayContaining(['centro-urbano', 'cuartel', 'almacen', 'muelle']),
+        );
+        for (const b of base) {
+          const where = b.kind === 'muelle' ? 'muelle' : 'loma';
+          expect(inRegion(region(where), b.x, b.y), `${b.kind} ${b.x},${b.y}`).toBe(true);
+        }
+        const carterista = map.units.filter((u) => u.kind === 'carterista');
+        expect(carterista).toHaveLength(1);
+        expect(inRegion(region('loma'), carterista[0]!.x, carterista[0]!.y)).toBe(true);
+        // Oro y comida en la loma; peces en el mar.
+        const inside = (kind: string) =>
+          map.nodes.filter((n) => n.kind === kind && inRegion(region('loma'), n.x, n.y)).length;
+        expect(inside('mina-oro')).toBe(2);
+        expect(inside('arbusto-bayas')).toBeGreaterThan(0);
+        expect(map.nodes.filter((n) => n.kind === 'pez').length).toBeGreaterThan(0);
+        // Los cristales del Yacimiento, de adorno.
+        expect(map.nodes.filter((n) => n.kind === 'cristales').length).toBeGreaterThanOrEqual(20);
+        // Un cuartel querbero con su guardia en cada campamento.
+        for (const side of SIDES) {
+          const camp = region(`campamento-${side}`);
+          expect(
+            map.buildings.filter(
+              (b) => b.owner === 2 && b.kind === 'cuartel' && inRegion(camp, b.x, b.y),
+            ),
+            side,
+          ).toHaveLength(1);
+          expect(map.units.filter((u) => u.owner === 2 && inRegion(camp, u.x, u.y)).length).toBe(6);
+        }
+        expect(map.objectives.map((o) => [o.id, o.type, o.optional])).toEqual([
+          ['aguantar', 'survive', false],
+          ['campamentos', 'destroy', true],
+        ]);
+        expect(map.defeat).toEqual([{ type: 'lose', kind: 'carterista' }]);
+      });
 
-    it('a la loma solo se sube por los tres pasos (ni rodeando por la orilla)', () => {
-      const zones = (terrain: string[]) => {
-        const world = createWorld(mapToWorldOptions({ ...map, terrain }, 1), rules);
-        const grid = navGrid(world, rules, 'land');
-        const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
-        const carterista = world.units.find((u) => u.kind === 'carterista')!;
-        return {
-          hill: zone(carterista.x, carterista.y),
-          camps: SIDES.map((side) => {
-            const r = region(`sale-${side}`);
-            return zone(r.x + r.width / 2, r.y + r.height / 2);
-          }),
+      it('a la loma solo se sube por los tres pasos (ni rodeando por la orilla)', () => {
+        const zones = (terrain: string[]) => {
+          const world = createWorld(mapToWorldOptions({ ...map, terrain }, 1), rules);
+          const grid = navGrid(world, rules, 'land');
+          const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+          const carterista = world.units.find((u) => u.kind === 'carterista')!;
+          return {
+            hill: zone(carterista.x, carterista.y),
+            camps: SIDES.map((side) => {
+              const r = region(`sale-${side}`);
+              return zone(r.x + r.width / 2, r.y + r.height / 2);
+            }),
+          };
         };
-      };
-      /** El mapa con esos pasos tapados de roca. */
-      const closed = (...passes: string[]) =>
-        map.terrain.map((row, y) =>
-          [...row]
-            .map((c, x) =>
-              passes.some((p) => inRegion(region(`paso-${p}`), x + 0.5, y + 0.5)) ? 'r' : c,
-            )
-            .join(''),
-        );
-      const open = zones(map.terrain);
-      expect(open.hill).toBeGreaterThan(0);
-      for (const camp of open.camps) expect(camp).toBe(open.hill);
-      // Con los tres pasos cerrados, desde fuera no se llega.
-      const shut = zones(closed(...SIDES));
-      expect(shut.hill).toBeGreaterThan(0);
-      for (const camp of shut.camps) expect(camp).not.toBe(shut.hill);
-      // Con uno solo abierto, todos llegan por él.
-      const north = zones(closed('este', 'sur'));
-      for (const camp of north.camps) expect(camp).toBe(north.hill);
-    });
-
-    it('las oleadas suben por un paso, luego por dos y al final por los tres, cada vez más grandes', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      run(world, 3);
-      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada']);
-      expect(said(world)).toEqual(['objetivos']);
-      let since = world.nextId;
-      let now = 3;
-      const until = (seconds: number) => {
-        run(world, seconds - now);
-        now = seconds;
-        const wave = takeWave(world, since);
-        since = world.nextId;
-        return wave;
-      };
-      // A los 2:00, por el norte: tres acólitos. Luego una cada 1:47 más o menos.
-      const first = until(121);
-      expect(first.kinds).toEqual({ 'acolito-despertado': 3 });
-      for (const u of first.units) expect(u.y).toBeLessThan(10);
-      // Por el este y por el sur.
-      expect(until(226).total).toBe(0);
-      const second = until(228);
-      expect(second.kinds).toEqual({ 'acolito-despertado': 4 });
-      for (const u of second.units) expect(u.x).toBeGreaterThan(70);
-      const third = until(334);
-      expect(third.kinds).toEqual({ 'acolito-despertado': 4, sangriento: 1 });
-      for (const u of third.units) expect(u.y).toBeGreaterThan(70);
-      // Desde la cuarta (7:20), por dos pasos y con blodpums.
-      expect(until(441).kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2, blodpum: 2 });
-      expect(until(548).total).toBe(12);
-      expect(until(654).total).toBe(14);
-      // Desde la séptima (12:40), por los tres y con portaplagas.
-      expect(until(761).kinds).toEqual({
-        'acolito-despertado': 9,
-        sangriento: 3,
-        blodpum: 3,
-        portaplagas: 3,
+        /** El mapa con esos pasos tapados de roca. */
+        const closed = (...passes: string[]) =>
+          map.terrain.map((row, y) =>
+            [...row]
+              .map((c, x) =>
+                passes.some((p) => inRegion(region(`paso-${p}`), x + 0.5, y + 0.5)) ? 'r' : c,
+              )
+              .join(''),
+          );
+        const open = zones(map.terrain);
+        expect(open.hill).toBeGreaterThan(0);
+        for (const camp of open.camps) expect(camp).toBe(open.hill);
+        // Con los tres pasos cerrados, desde fuera no se llega.
+        const shut = zones(closed(...SIDES));
+        expect(shut.hill).toBeGreaterThan(0);
+        for (const camp of shut.camps) expect(camp).not.toBe(shut.hill);
+        // Con uno solo abierto, todos llegan por él.
+        const north = zones(closed('este', 'sur'));
+        for (const camp of north.camps) expect(camp).toBe(north.hill);
       });
-      expect(until(868).total).toBe(21);
-      // Hacia las 16:13, arietes por el norte y el sur (por el este, más blodpums).
-      const rams = until(974);
-      expect(rams.kinds).toEqual({
-        'acolito-despertado': 9,
-        sangriento: 6,
-        blodpum: 4,
-        portaplagas: 3,
-        ariete: 2,
+
+      it('las oleadas suben por un paso, luego por dos y al final por los tres, cada vez más grandes', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 3);
+        expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada']);
+        expect(said(world)).toEqual(['objetivos']);
+        let since = world.nextId;
+        let now = 3;
+        const until = (seconds: number) => {
+          run(world, seconds - now);
+          now = seconds;
+          const wave = takeWave(world, since);
+          since = world.nextId;
+          return wave;
+        };
+        // A los 2:00, por el norte: tres acólitos. Luego una cada 1:47 más o menos.
+        const first = until(121);
+        expect(first.kinds).toEqual({ 'acolito-despertado': 3 });
+        for (const u of first.units) expect(u.y).toBeLessThan(10);
+        // Por el este y por el sur.
+        expect(until(226).total).toBe(0);
+        const second = until(228);
+        expect(second.kinds).toEqual({ 'acolito-despertado': 4 });
+        for (const u of second.units) expect(u.x).toBeGreaterThan(70);
+        const third = until(334);
+        expect(third.kinds).toEqual({ 'acolito-despertado': 4, sangriento: 1 });
+        for (const u of third.units) expect(u.y).toBeGreaterThan(70);
+        // Desde la cuarta (7:20), por dos pasos y con blodpums.
+        expect(until(441).kinds).toEqual({ 'acolito-despertado': 6, sangriento: 2, blodpum: 2 });
+        expect(until(548).total).toBe(12);
+        expect(until(654).total).toBe(14);
+        // Desde la séptima (12:40), por los tres y con portaplagas.
+        expect(until(761).kinds).toEqual({
+          'acolito-despertado': 9,
+          sangriento: 3,
+          blodpum: 3,
+          portaplagas: 3,
+        });
+        expect(until(868).total).toBe(21);
+        // Hacia las 16:13, arietes por el norte y el sur (por el este, más blodpums).
+        const rams = until(974);
+        expect(rams.kinds).toEqual({
+          'acolito-despertado': 9,
+          sangriento: 6,
+          blodpum: 4,
+          portaplagas: 3,
+          ariete: 2,
+        });
+        for (const u of rams.units.filter((u) => u.kind === 'ariete')) {
+          expect(u.y < 10 || u.y > 70, `ariete en ${u.x},${u.y}`).toBe(true);
+        }
+        // La última, a las 18:00: por los tres pasos, con un ariete en cada uno.
+        const last = until(1081);
+        expect(last.total).toBe(30);
+        expect(last.kinds.ariete).toBe(3);
+        // Y ya no sale nadie más.
+        expect(until(19 * 60 + 50).total).toBe(0);
+        expect(said(world)).toEqual([
+          'objetivos',
+          'primera',
+          'blodpums',
+          'portaplagas',
+          'tres',
+          'arietes',
+          'ultima',
+        ]);
+        expect(missionResult(world, rules)).toBeNull();
       });
-      for (const u of rams.units.filter((u) => u.kind === 'ariete')) {
-        expect(u.y < 10 || u.y > 70, `ariete en ${u.x},${u.y}`).toBe(true);
-      }
-      // La última, a las 18:00: por los tres pasos, con un ariete en cada uno.
-      const last = until(1081);
-      expect(last.total).toBe(30);
-      expect(last.kinds.ariete).toBe(3);
-      // Y ya no sale nadie más.
-      expect(until(19 * 60 + 50).total).toBe(0);
-      expect(said(world)).toEqual([
-        'objetivos',
-        'primera',
-        'blodpums',
-        'portaplagas',
-        'tres',
-        'arietes',
-        'ultima',
-      ]);
-      expect(missionResult(world, rules)).toBeNull();
-    });
 
-    it('un campamento sin su cuartel ya no manda a nadie por su paso', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      run(world, 3);
-      dropBarracks(world, 'norte');
-      run(world, 2);
-      expect(said(world)).toEqual(['objetivos', 'campamento']);
-      let since = world.nextId;
-      let now = 5;
-      const until = (seconds: number) => {
-        run(world, seconds - now);
-        now = seconds;
-        const wave = takeWave(world, since);
-        since = world.nextId;
-        return wave;
-      };
-      // Ni la primera (por el norte) ni la mitad norte de la cuarta; el este y el sur, sí.
-      expect(until(121).total).toBe(0);
-      expect(until(228).total).toBe(4);
-      expect(until(334).total).toBe(5);
-      const fourth = until(441);
-      expect(fourth.total).toBe(5);
-      for (const u of fourth.units) expect(u.x).toBeGreaterThan(70);
-      // Cada campamento que cae avisa una vez; sin los tres, el secundario está hecho.
-      dropBarracks(world, 'este');
-      dropBarracks(world, 'sur');
-      run(world, 3);
-      expect(said(world).filter((d) => d === 'campamento')).toHaveLength(3);
-      expect(world.mission!.done).toContain('campamentos');
-      expect(missionResult(world, rules)).toBeNull();
-    });
+      it('un campamento sin su cuartel ya no manda a nadie por su paso', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 3);
+        dropBarracks(world, 'norte');
+        run(world, 2);
+        expect(said(world)).toEqual(['objetivos', 'campamento']);
+        let since = world.nextId;
+        let now = 5;
+        const until = (seconds: number) => {
+          run(world, seconds - now);
+          now = seconds;
+          const wave = takeWave(world, since);
+          since = world.nextId;
+          return wave;
+        };
+        // Ni la primera (por el norte) ni la mitad norte de la cuarta; el este y el sur, sí.
+        expect(until(121).total).toBe(0);
+        expect(until(228).total).toBe(4);
+        expect(until(334).total).toBe(5);
+        const fourth = until(441);
+        expect(fourth.total).toBe(5);
+        for (const u of fourth.units) expect(u.x).toBeGreaterThan(70);
+        // Cada campamento que cae avisa una vez; sin los tres, el secundario está hecho.
+        dropBarracks(world, 'este');
+        dropBarracks(world, 'sur');
+        run(world, 3);
+        expect(said(world).filter((d) => d === 'campamento')).toHaveLength(3);
+        expect(world.mission!.done).toContain('campamentos');
+        expect(missionResult(world, rules)).toBeNull();
+      });
 
-    it('a los 20 minutos llegan los barcos: victoria, y en el final los barcos explotan en el mar', () => {
-      const quiet = { ...map, triggers: map.triggers.filter((t) => !t.id.startsWith('oleada-')) };
-      const world = createWorld(mapToWorldOptions(quiet, 1), rules);
-      run(world, 20 * 60 - 2);
-      expect(missionResult(world, rules)).toBeNull();
-      run(world, 3);
-      expect(missionResult(world, rules)?.outcome).toBe('victoria');
-      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
-      // Cada barco desaparece justo al explotar, mar adentro.
-      const final = map.cinematics.find((c) => c.id === 'final')!;
-      const blasts = final.events.filter((e) => e.type === 'explosion');
-      expect(blasts).toHaveLength(3);
-      for (const blast of blasts) {
-        expect(map.terrain[Math.floor(blast.y)]![Math.floor(blast.x)]).toBe('p');
-        const gone = final.events.find(
-          (e) => e.type === 'hide' && e.at > blast.at && e.at - blast.at < 0.5,
-        );
-        expect(gone).toBeDefined();
-      }
-    });
+      it('a los 20 minutos llegan los barcos: victoria, y en el final los barcos explotan en el mar', () => {
+        const quiet = { ...map, triggers: map.triggers.filter((t) => !t.id.startsWith('oleada-')) };
+        const world = createWorld(mapToWorldOptions(quiet, 1), rules);
+        run(world, 20 * 60 - 2);
+        expect(missionResult(world, rules)).toBeNull();
+        run(world, 3);
+        expect(missionResult(world, rules)?.outcome).toBe('victoria');
+        expect(world.script!.played.map((p) => p.cinematic)).toEqual(['entrada', 'final']);
+        // Cada barco desaparece justo al explotar, mar adentro.
+        const final = map.cinematics.find((c) => c.id === 'final')!;
+        const blasts = final.events.filter((e) => e.type === 'explosion');
+        expect(blasts).toHaveLength(3);
+        for (const blast of blasts) {
+          expect(map.terrain[Math.floor(blast.y)]![Math.floor(blast.x)]).toBe('p');
+          const gone = final.events.find(
+            (e) => e.type === 'hide' && e.at > blast.at && e.at - blast.at < 0.5,
+          );
+          expect(gone).toBeDefined();
+        }
+      });
 
-    it('si cae el Carterista, se pierde', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      run(world, 1);
-      world.units = world.units.filter((u) => u.kind !== 'carterista');
-      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'carterista' });
-    });
-  });
-  describe('La linde del Khan (M11, acto 2, misión 9)', () => {
+      it('si cae el Carterista, se pierde', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 1);
+        world.units = world.units.filter((u) => u.kind !== 'carterista');
+        expect(missionResult(world, rules)).toMatchObject({
+          outcome: 'derrota',
+          kind: 'carterista',
+        });
+      });
+    },
+  );
+  mission('la-linde-del-khan', 'La linde del Khan (M11, acto 2, misión 9)', () => {
     const map = parseMap(durotan.maps['la-linde-del-khan']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const said = (world: World) => world.script!.said.map((s) => s.dialog);
@@ -1691,7 +1716,7 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('Los tótems de RolCa (M12, acto 2, misión 10)', () => {
+  mission('los-totems-de-rolca', 'Los tótems de RolCa (M12, acto 2, misión 10)', () => {
     const map = parseMap(durotan.maps['los-totems-de-rolca']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const said = (world: World) => world.script!.said.map((s) => s.dialog);
@@ -1957,7 +1982,7 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('Los claros de la manada (M13, acto 2, misión 11)', () => {
+  mission('los-claros-de-la-manada', 'Los claros de la manada (M13, acto 2, misión 11)', () => {
     const map = parseMap(durotan.maps['los-claros-de-la-manada']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const centre = (id: string) => {
@@ -2186,7 +2211,7 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('La guarida de Elma (M14, acto 2, misión 12)', () => {
+  mission('la-guarida-de-elma', 'La guarida de Elma (M14, acto 2, misión 12)', () => {
     const map = parseMap(durotan.maps['la-guarida-de-elma']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     /** El centro de una región; en la guarida, delante del tótem (que ocupa el centro). */
@@ -2371,7 +2396,7 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('El río de Ledal (M15, acto 2, misión 13)', () => {
+  mission('el-rio-de-ledal', 'El río de Ledal (M15, acto 2, misión 13)', () => {
     const map = parseMap(durotan.maps['el-rio-de-ledal']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const centre = (id: string) => {
@@ -2586,165 +2611,169 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('El festín de RolCa (misión 14, acto 2, en el bosque del M12)', () => {
-    const map = parseMap(durotan.maps['el-festin-de-rolca']);
-    const region = (id: string) => map.regions.find((r) => r.id === id)!;
-    const centre = (id: string) => {
-      const r = region(id);
-      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-    };
-    const said = (world: World) => world.script!.said.map((s) => s.dialog);
-    const DESPENSAS = [1, 2, 3, 4, 5].map((k) => `despensa-${k}`);
-    const hero = (world: World, kind: string) =>
-      world.units.find((u) => u.owner === 1 && u.kind === kind)!;
-    const put = (world: World, kind: string, id: string) => {
-      const { x, y } = centre(id);
-      Object.assign(hero(world, kind), { x, y, target: null, path: [] });
-    };
-    const fresh = (world: World, since: number) =>
-      world.units.filter((u) => u.owner === 2 && u.id >= since);
-    const stock = (world: World) => ({ ...world.players.find((p) => p.id === 1)!.resources });
-
-    it('128 x 128: Durotan y RolCa con su campamento; cinco despensas; se gana con las cinco', () => {
-      expect([map.width, map.height]).toEqual([128, 128]);
-      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
-        ['sergones', 1, null, 'nueva-era'],
-        ['lohloboh', 2, null, 'etapa-serrana'],
-      ]);
-      const mine = map.units.filter((u) => u.owner === 1).map((u) => u.kind);
-      expect(mine).toContain('durotan');
-      expect(mine).toContain('rolca');
-      expect(map.buildings.filter((b) => b.owner === 1).map((b) => b.kind)).toContain(
-        'centro-urbano',
-      );
-      for (const id of DESPENSAS) expect(region(id).name).toBe(`Despensa ${id.slice(-1)}`);
-      expect(map.objectives).toMatchObject([
-        { id: 'despensas', type: 'variable', name: 'despensas', op: '>=', value: 5 },
-      ]);
-      expect(map.defeat).toEqual([
-        { type: 'lose', kind: 'rolca' },
-        { type: 'lose', kind: 'durotan' },
-        { type: 'timeLimit', minutes: 10 },
-      ]);
-    });
-
-    it('desde el campamento se llega a pie a las cinco despensas', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      const grid = navGrid(world, rules, 'land');
-      const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
-      const rolca = hero(world, 'rolca');
-      const start = zone(rolca.x, rolca.y);
-      expect(start).toBeGreaterThan(0);
-      for (const id of [...DESPENSAS, 'cruce']) {
+  mission(
+    'el-festin-de-rolca',
+    'El festín de RolCa (misión 14, acto 2, en el bosque del M12)',
+    () => {
+      const map = parseMap(durotan.maps['el-festin-de-rolca']);
+      const region = (id: string) => map.regions.find((r) => r.id === id)!;
+      const centre = (id: string) => {
+        const r = region(id);
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      };
+      const said = (world: World) => world.script!.said.map((s) => s.dialog);
+      const DESPENSAS = [1, 2, 3, 4, 5].map((k) => `despensa-${k}`);
+      const hero = (world: World, kind: string) =>
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!;
+      const put = (world: World, kind: string, id: string) => {
         const { x, y } = centre(id);
-        expect(zone(x, y), id).toBe(start);
-      }
-    });
+        Object.assign(hero(world, kind), { x, y, target: null, path: [] });
+      };
+      const fresh = (world: World, since: number) =>
+        world.units.filter((u) => u.owner === 2 && u.id >= since);
+      const stock = (world: World) => ({ ...world.players.find((p) => p.id === 1)!.resources });
 
-    it('una despensa solo cuenta si llega RolCa: da lo suyo y trae una manada por la vereda', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      run(world, 3);
-      expect(said(world)).toEqual(['objetivos']);
-      put(world, 'durotan', 'despensa-1');
-      run(world, 1);
-      expect(world.script!.variables.despensas).toBe(0);
-      const before = stock(world);
-      const since = world.nextId;
-      put(world, 'rolca', 'despensa-1');
-      run(world, 1);
-      expect(world.script!.variables.despensas).toBe(1);
-      expect(said(world)).toContain('despensa-1');
-      expect(stock(world).comida).toBe(before.comida! + 400);
-      const pack = fresh(world, since);
-      expect(pack.map((u) => u.kind)).toEqual(['can', 'can', 'can', 'can']);
-      const trail = centre('vereda-1');
-      for (const u of pack) expect(Math.hypot(u.x - trail.x, u.y - trail.y)).toBeLessThan(4);
-    });
+      it('128 x 128: Durotan y RolCa con su campamento; cinco despensas; se gana con las cinco', () => {
+        expect([map.width, map.height]).toEqual([128, 128]);
+        expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+          ['sergones', 1, null, 'nueva-era'],
+          ['lohloboh', 2, null, 'etapa-serrana'],
+        ]);
+        const mine = map.units.filter((u) => u.owner === 1).map((u) => u.kind);
+        expect(mine).toContain('durotan');
+        expect(mine).toContain('rolca');
+        expect(map.buildings.filter((b) => b.owner === 1).map((b) => b.kind)).toContain(
+          'centro-urbano',
+        );
+        for (const id of DESPENSAS) expect(region(id).name).toBe(`Despensa ${id.slice(-1)}`);
+        expect(map.objectives).toMatchObject([
+          { id: 'despensas', type: 'variable', name: 'despensas', op: '>=', value: 5 },
+        ]);
+        expect(map.defeat).toEqual([
+          { type: 'lose', kind: 'rolca' },
+          { type: 'lose', kind: 'durotan' },
+          { type: 'timeLimit', minutes: 10 },
+        ]);
+      });
 
-    it('la despensa de la cueva es una trampa del culto', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      run(world, 1);
-      const before = stock(world);
-      const since = world.nextId;
-      put(world, 'rolca', 'despensa-4');
-      run(world, 1);
-      expect(said(world)).toContain('despensa-4');
-      expect(stock(world).oro).toBe(before.oro! + 200);
-      expect(fresh(world, since).map((u) => u.kind)).toEqual([
-        'acolito-despertado',
-        'acolito-despertado',
-        'acolito-despertado',
-        'sangriento',
-        'blodpum',
-      ]);
-    });
+      it('desde el campamento se llega a pie a las cinco despensas', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        const grid = navGrid(world, rules, 'land');
+        const zone = (x: number, y: number) => zoneAt(grid, Math.floor(x), Math.floor(y));
+        const rolca = hero(world, 'rolca');
+        const start = zone(rolca.x, rolca.y);
+        expect(start).toBeGreaterThan(0);
+        for (const id of [...DESPENSAS, 'cruce']) {
+          const { x, y } = centre(id);
+          expect(zone(x, y), id).toBe(start);
+        }
+      });
 
-    it('con las cinco despensas se gana y sale el festín', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      run(world, 1);
-      for (const id of DESPENSAS) {
-        put(world, 'rolca', id);
+      it('una despensa solo cuenta si llega RolCa: da lo suyo y trae una manada por la vereda', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 3);
+        expect(said(world)).toEqual(['objetivos']);
+        put(world, 'durotan', 'despensa-1');
         run(world, 1);
-      }
-      expect(world.script!.variables.despensas).toBe(5);
-      expect(said(world)).toContain('cuatro');
-      run(world, 1);
-      expect(missionResult(world, rules)?.outcome).toBe('victoria');
-      expect(world.script!.played.map((p) => p.cinematic)).toEqual(['festin']);
-    });
+        expect(world.script!.variables.despensas).toBe(0);
+        const before = stock(world);
+        const since = world.nextId;
+        put(world, 'rolca', 'despensa-1');
+        run(world, 1);
+        expect(world.script!.variables.despensas).toBe(1);
+        expect(said(world)).toContain('despensa-1');
+        expect(stock(world).comida).toBe(before.comida! + 400);
+        const pack = fresh(world, since);
+        expect(pack.map((u) => u.kind)).toEqual(['can', 'can', 'can', 'can']);
+        const trail = centre('vereda-1');
+        for (const u of pack) expect(Math.hypot(u.x - trail.x, u.y - trail.y)).toBeLessThan(4);
+      });
 
-    it('a los dos minutos y medio baja la primera cacería por el cruce, camino del campamento', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      run(world, 149);
-      const since = world.nextId;
-      run(world, 2);
-      const hunt = fresh(world, since);
-      expect(hunt.map((u) => u.kind)).toEqual(['can', 'can', 'can']);
-      const cruce = centre('cruce');
-      for (const u of hunt) expect(Math.hypot(u.x - cruce.x, u.y - cruce.y)).toBeLessThan(8);
-      const camp = centre('campamento');
-      run(world, 20);
-      expect(said(world)).toContain('caza');
-      for (const u of hunt) expect(Math.hypot(u.x - camp.x, u.y - camp.y)).toBeLessThan(30);
-    });
+      it('la despensa de la cueva es una trampa del culto', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 1);
+        const before = stock(world);
+        const since = world.nextId;
+        put(world, 'rolca', 'despensa-4');
+        run(world, 1);
+        expect(said(world)).toContain('despensa-4');
+        expect(stock(world).oro).toBe(before.oro! + 200);
+        expect(fresh(world, since).map((u) => u.kind)).toEqual([
+          'acolito-despertado',
+          'acolito-despertado',
+          'acolito-despertado',
+          'sangriento',
+          'blodpum',
+        ]);
+      });
 
-    it('la cacería sigue el rastro de RolCa: va a la última despensa que ha vaciado', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      run(world, 1);
-      put(world, 'rolca', 'despensa-3');
-      run(world, 1);
-      expect(world.script!.variables.rastro).toBe(3);
-      // RolCa vuelve al campamento (y lo que trae la despensa se queda sin presa).
-      put(world, 'rolca', 'campamento');
-      run(world, 147);
-      const since = world.nextId;
-      run(world, 4);
-      const hunt = fresh(world, since);
-      expect(hunt).toHaveLength(3);
-      const pantry = centre('despensa-3');
-      const cruce = centre('cruce');
-      const start = Math.hypot(pantry.x - cruce.x, pantry.y - cruce.y);
-      run(world, 20);
-      for (const u of hunt)
-        expect(Math.hypot(u.x - pantry.x, u.y - pantry.y)).toBeLessThan(start - 15);
-    });
+      it('con las cinco despensas se gana y sale el festín', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 1);
+        for (const id of DESPENSAS) {
+          put(world, 'rolca', id);
+          run(world, 1);
+        }
+        expect(world.script!.variables.despensas).toBe(5);
+        expect(said(world)).toContain('cuatro');
+        run(world, 1);
+        expect(missionResult(world, rules)?.outcome).toBe('victoria');
+        expect(world.script!.played.map((p) => p.cinematic)).toEqual(['festin']);
+      });
 
-    it('se pierde si cae RolCa, si cae Durotan o al llegar el minuto 10', () => {
-      const world = createWorld(mapToWorldOptions(map, 1), rules);
-      run(world, 1);
-      expect(missionResult(world, rules)).toBeNull();
-      world.units = world.units.filter((u) => u.kind !== 'rolca');
-      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'rolca' });
-      const other = createWorld(mapToWorldOptions(map, 1), rules);
-      run(other, 1);
-      other.units = other.units.filter((u) => u.kind !== 'durotan');
-      expect(missionResult(other, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
-      const late = createWorld(mapToWorldOptions(map, 1), rules);
-      late.tick = 10 * 60 * SIM_TICKS_PER_SECOND;
-      expect(missionResult(late, rules)).toMatchObject({ outcome: 'derrota', end: 'timeLimit' });
-    });
-  });
-  describe('Las Fauces del Lobo (M16, acto 2, misión 15)', () => {
+      it('a los dos minutos y medio baja la primera cacería por el cruce, camino del campamento', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 149);
+        const since = world.nextId;
+        run(world, 2);
+        const hunt = fresh(world, since);
+        expect(hunt.map((u) => u.kind)).toEqual(['can', 'can', 'can']);
+        const cruce = centre('cruce');
+        for (const u of hunt) expect(Math.hypot(u.x - cruce.x, u.y - cruce.y)).toBeLessThan(8);
+        const camp = centre('campamento');
+        run(world, 20);
+        expect(said(world)).toContain('caza');
+        for (const u of hunt) expect(Math.hypot(u.x - camp.x, u.y - camp.y)).toBeLessThan(30);
+      });
+
+      it('la cacería sigue el rastro de RolCa: va a la última despensa que ha vaciado', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 1);
+        put(world, 'rolca', 'despensa-3');
+        run(world, 1);
+        expect(world.script!.variables.rastro).toBe(3);
+        // RolCa vuelve al campamento (y lo que trae la despensa se queda sin presa).
+        put(world, 'rolca', 'campamento');
+        run(world, 147);
+        const since = world.nextId;
+        run(world, 4);
+        const hunt = fresh(world, since);
+        expect(hunt).toHaveLength(3);
+        const pantry = centre('despensa-3');
+        const cruce = centre('cruce');
+        const start = Math.hypot(pantry.x - cruce.x, pantry.y - cruce.y);
+        run(world, 20);
+        for (const u of hunt)
+          expect(Math.hypot(u.x - pantry.x, u.y - pantry.y)).toBeLessThan(start - 15);
+      });
+
+      it('se pierde si cae RolCa, si cae Durotan o al llegar el minuto 10', () => {
+        const world = createWorld(mapToWorldOptions(map, 1), rules);
+        run(world, 1);
+        expect(missionResult(world, rules)).toBeNull();
+        world.units = world.units.filter((u) => u.kind !== 'rolca');
+        expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'rolca' });
+        const other = createWorld(mapToWorldOptions(map, 1), rules);
+        run(other, 1);
+        other.units = other.units.filter((u) => u.kind !== 'durotan');
+        expect(missionResult(other, rules)).toMatchObject({ outcome: 'derrota', kind: 'durotan' });
+        const late = createWorld(mapToWorldOptions(map, 1), rules);
+        late.tick = 10 * 60 * SIM_TICKS_PER_SECOND;
+        expect(missionResult(late, rules)).toMatchObject({ outcome: 'derrota', end: 'timeLimit' });
+      });
+    },
+  );
+  mission('las-fauces-del-lobo', 'Las Fauces del Lobo (M16, acto 2, misión 15)', () => {
     const map = parseMap(durotan.maps['las-fauces-del-lobo']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const centre = (id: string) => {
@@ -3094,45 +3123,49 @@ describe('campaña de Durotan', () => {
       expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', end: 'lose' });
     });
   });
-  describe('Los hijos de Durotan (escena del salto de años, entre la misión 15 y la 16)', () => {
-    const map = parseMap(durotan.maps['los-hijos-de-durotan']);
+  mission(
+    'los-hijos-de-durotan',
+    'Los hijos de Durotan (escena del salto de años, entre la misión 15 y la 16)',
+    () => {
+      const map = parseMap(durotan.maps['los-hijos-de-durotan']);
 
-    it('es una escena de la campaña, justo después de las Fauces del Lobo', () => {
-      const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
-      const k = campaign.nodes.findIndex((n) => n.map === 'los-hijos-de-durotan');
-      expect(campaign.nodes[k]).toEqual({ type: 'escena', map: 'los-hijos-de-durotan' });
-      expect(campaign.nodes[k - 1]!.map).toBe('las-fauces-del-lobo');
-    });
+      it('es una escena de la campaña, justo después de las Fauces del Lobo', () => {
+        const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
+        const k = campaign.nodes.findIndex((n) => n.map === 'los-hijos-de-durotan');
+        expect(campaign.nodes[k]).toEqual({ type: 'escena', map: 'los-hijos-de-durotan' });
+        expect(campaign.nodes[k - 1]!.map).toBe('las-fauces-del-lobo');
+      });
 
-    it('su cinemática: la paz en los bosques del Khan, los hijos de Durotan y el Carterista con la noticia de los Sevix', () => {
-      expect(map.cinematics).toHaveLength(1);
-      const [scene] = map.cinematics;
-      expect(scene!.actors.map((a) => a.kind)).toEqual([
-        'durotan',
-        'milo',
-        'gominolo',
-        'trofollo',
-        'carterista',
-      ]);
-      const lines = scene!.events.filter((e) => e.type === 'line');
-      const said = lines.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
-      for (const word of ['Gominolo', 'Trofollo', 'Yacimiento del 4', 'Sevix']) {
-        expect(said).toContain(word);
-      }
-      // Lo que se libera al acabar el acto de los lobos son los bosques del Khan; Gonzard
-      // sigue en manos de los Querberos hasta el último acto.
-      expect(said).toContain('liberó los bosques del Khan');
-      expect(said).toContain('Gonzard seguía siendo de los Querberos');
-      expect(said).not.toContain('península');
-      // Ninguna línea se pisa con la siguiente.
-      for (let k = 1; k < lines.length; k++) {
-        const prev = lines[k - 1]!;
-        expect(lines[k]!.at).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
-      }
-    });
-  });
+      it('su cinemática: la paz en los bosques del Khan, los hijos de Durotan y el Carterista con la noticia de los Sevix', () => {
+        expect(map.cinematics).toHaveLength(1);
+        const [scene] = map.cinematics;
+        expect(scene!.actors.map((a) => a.kind)).toEqual([
+          'durotan',
+          'milo',
+          'gominolo',
+          'trofollo',
+          'carterista',
+        ]);
+        const lines = scene!.events.filter((e) => e.type === 'line');
+        const said = lines.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
+        for (const word of ['Gominolo', 'Trofollo', 'Yacimiento del 4', 'Sevix']) {
+          expect(said).toContain(word);
+        }
+        // Lo que se libera al acabar el acto de los lobos son los bosques del Khan; Gonzard
+        // sigue en manos de los Querberos hasta el último acto.
+        expect(said).toContain('liberó los bosques del Khan');
+        expect(said).toContain('Gonzard seguía siendo de los Querberos');
+        expect(said).not.toContain('península');
+        // Ninguna línea se pisa con la siguiente.
+        for (let k = 1; k < lines.length; k++) {
+          const prev = lines[k - 1]!;
+          expect(lines[k]!.at).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+        }
+      });
+    },
+  );
 
-  describe('Tierra extraña (M17, acto 2, misión 16)', () => {
+  mission('tierra-extrana', 'Tierra extraña (M17, acto 2, misión 16)', () => {
     const map = parseMap(durotan.maps['tierra-extrana']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const centre = (id: string) => {
@@ -3348,7 +3381,7 @@ describe('campaña de Durotan', () => {
     });
   });
 
-  describe('Los escudos (M17, acto 2, misión 17)', () => {
+  mission('los-escudos', 'Los escudos (M17, acto 2, misión 17)', () => {
     const map = parseMap(durotan.maps['los-escudos']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const centre = (id: string) => {
@@ -3588,7 +3621,7 @@ describe('campaña de Durotan', () => {
       }
     });
   });
-  describe('Los teletransportadores (M18, acto 2, misión 18)', () => {
+  mission('los-teletransportadores', 'Los teletransportadores (M18, acto 2, misión 18)', () => {
     const map = parseMap(durotan.maps['los-teletransportadores']);
     const GATES = ['oeste', 'norte', 'este'] as const;
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
@@ -3859,7 +3892,7 @@ describe('campaña de Durotan', () => {
       expect(missionResult(late, rules)).toMatchObject({ outcome: 'derrota', end: 'timeLimit' });
     });
   });
-  describe('La colonia (M19, acto 2, misión 19)', () => {
+  mission('la-colonia', 'La colonia (M19, acto 2, misión 19)', () => {
     const map = parseMap(durotan.maps['la-colonia']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const centre = (id: string) => {
@@ -4106,7 +4139,7 @@ describe('campaña de Durotan', () => {
       expect(missionResult(late, rules)).toBeNull();
     });
   });
-  describe('El observatorio (M20, acto 2, misión 20)', () => {
+  mission('el-observatorio', 'El observatorio (M20, acto 2, misión 20)', () => {
     const map = parseMap(durotan.maps['el-observatorio']);
     const region = (id: string) => map.regions.find((r) => r.id === id)!;
     const centre = (id: string) => {

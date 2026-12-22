@@ -383,8 +383,19 @@ export function withVoices(map: Record<string, unknown>): Record<string, unknown
   };
 }
 
-/** Escribe el mapa con una línea por unidad, edificio y nodo (se lee y se compara mejor). */
+/**
+ * Escribe el mapa con una línea por unidad, edificio y nodo (se lee y se compara
+ * mejor). Si el autor lo ha cambiado desde el panel, no: su JSON es ya el
+ * original y se retoca a mano (docs/PUBLICAR.md).
+ */
 export function writeMap(file: string, raw: Record<string, unknown>): void {
+  const published = JSON.parse(
+    readFileSync(join(ROOT, 'src/data/campaigns/published.json'), 'utf8'),
+  ) as { maps: string[] };
+  const id = file.replace(/^src\/data\/campaigns\//, '').replace(/\.json$/, '');
+  if (published.maps.includes(id)) {
+    throw new Error(`${id} está cambiado desde el panel: este script borraría esos cambios`);
+  }
   const map = withVoices(raw);
   const text = JSON.stringify(map, null, 2).replace(
     /\{\s+("(?:owner|kind)"[^{}]*?)\s+\}/g,

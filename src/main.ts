@@ -488,6 +488,8 @@ if (adminSection) {
     }
     const { startAdmin } = await import('./ui/admin-scene');
     startAdmin(byId('admin'), {
+      db: teamDb,
+      projectId: accounts.projectId,
       section: adminSection,
       storage: browserStorage(),
       desktop,

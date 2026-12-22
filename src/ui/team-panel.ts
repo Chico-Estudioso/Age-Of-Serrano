@@ -18,6 +18,7 @@ import type { LevelStore } from '../team/levels';
 import { MemberLevels, OwnerLevels } from './team-levels';
 import type { CampaignStore } from '../team/campaigns';
 import type { CampaignTest } from '../game/editor-test';
+import { type RulesHelp, rulesSteps } from './rules-help';
 import { MemberCampaign, OwnerCampaign } from './team-campaign';
 
 /**
@@ -53,7 +54,7 @@ export interface TeamPanelOptions {
    * Las reglas de Firestore (el texto de firestore.rules) y dónde se pegan, para
    * explicar qué hacer si Firebase aún tiene las de antes.
    */
-  rules?: { text: string; consoleUrl: string | null };
+  rules?: RulesHelp;
   /** La campaña en desarrollo (fase 4): dónde se publica y cómo se juega. */
   campaigns?: {
     store: CampaignStore;
@@ -196,46 +197,8 @@ export class TeamPanel {
         'Tu cuenta es la del autor, pero Firebase todavía tiene las reglas de antes (solo la aldea) y no deja leer ni guardar el equipo. Se arregla una vez, en dos minutos:',
       ),
     );
-    const steps = el('ol', 'team-steps');
-    const copy = button('Copiar las reglas');
-    const rules = this.options.rules?.text ?? '';
-    copy.addEventListener('click', () => {
-      void navigator.clipboard
-        .writeText(rules)
-        .then(() => this.say('Reglas copiadas: pégalas en la consola de Firebase.'))
-        .catch(() => {
-          // Sin portapapeles: el texto, seleccionado, para copiarlo a mano.
-          text.hidden = false;
-          text.select();
-          this.say('Cópialas a mano: están seleccionadas abajo.');
-        });
-    });
-    const text = el('textarea', 'team-rules-text');
-    text.readOnly = true;
-    text.rows = 8;
-    text.value = rules;
-    text.hidden = true;
-    text.setAttribute('aria-label', 'Reglas de Firestore');
-    const first = el('li');
-    first.append(copy);
-    const second = el('li');
-    const url = this.options.rules?.consoleUrl;
-    if (url) {
-      const link = el('a', undefined, 'Abre las reglas de Firestore en la consola de Firebase');
-      link.href = url;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      second.append(link, document.createTextNode(' (Firestore Database → Reglas).'));
-    } else {
-      second.textContent = 'Abre la consola de Firebase: Firestore Database → Reglas.';
-    }
-    steps.append(
-      first,
-      second,
-      el('li', undefined, 'Borra lo que haya, pega las reglas y pulsa Publicar.'),
-      el('li', undefined, 'Espera un minuto y pulsa Probar otra vez.'),
-    );
-    box.append(steps, text, retry);
+    const rules = this.options.rules ?? { text: '', consoleUrl: null };
+    box.append(...rulesSteps(rules, 'Probar otra vez', (text) => this.say(text)), retry);
     this.body.replaceChildren(box);
     this.say('Firebase no deja leer el equipo: faltan las reglas nuevas.', true);
   }

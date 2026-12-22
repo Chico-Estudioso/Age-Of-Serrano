@@ -116,7 +116,10 @@ export function openIndexedDbMaps(
 }
 
 class IndexedDbMaps implements MapStore {
-  constructor(private readonly db: IDBDatabase) {
+  private readonly db: IDBDatabase;
+
+  constructor(db: IDBDatabase) {
+    this.db = db;
     db.onversionchange = () => db.close();
   }
 
