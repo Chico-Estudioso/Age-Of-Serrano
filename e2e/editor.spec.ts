@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PNG } from 'pngjs';
 import { pickObject } from './helpers';
 import { readZip } from '../src/editor/zip';
 
@@ -153,6 +154,41 @@ test.describe('editor de niveles', () => {
 
     await page.getByRole('button', { name: 'Salir' }).click();
     await expect(page.getByRole('button', { name: 'Toca para empezar' })).toBeVisible();
+  });
+
+  test('el agua profunda, el agua hirviendo y la lava se ven de su color, no en negro', async ({
+    page,
+  }) => {
+    test.skip(Boolean(test.info().project.use.hasTouch), 'el editor es de escritorio');
+    await page.goto('/?editor');
+    const editor = page.locator('#editor');
+    await expect(editor).toHaveAttribute('data-terrain', 'h:2304');
+    const vp = page.viewportSize()!;
+    // El color medio de un trozo del centro de la pantalla.
+    const middle = async () => {
+      const clip = { x: vp.width / 2 - 60, y: vp.height / 2 - 40, width: 120, height: 80 };
+      const { data } = PNG.sync.read(await page.screenshot({ clip }));
+      const sum = [0, 0, 0];
+      for (let k = 0; k < data.length; k += 4) for (const c of [0, 1, 2]) sum[c]! += data[k + c]!;
+      return sum.map((v) => v / (data.length / 4)) as [number, number, number];
+    };
+    for (const [name, char, strongest] of [
+      ['Agua profunda', 'p', 2],
+      ['Agua hirviendo', 'v', 1],
+      ['Lava', 'l', 0],
+    ] as const) {
+      await page.locator('.editor-menu summary').click();
+      await page.getByRole('button', { name: 'Mapa nuevo' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Mapa nuevo' });
+      await dialog.getByLabel('Ancho').selectOption('32');
+      await dialog.getByLabel('Alto').selectOption('32');
+      await dialog.getByLabel('Terreno').selectOption({ label: name });
+      await dialog.getByRole('button', { name: 'Crear' }).click();
+      await expect(editor).toHaveAttribute('data-terrain', `${char}:1024`);
+      const color = await middle();
+      expect(Math.max(...color), `${name}: ${color.join(', ')}`).toBeGreaterThan(80);
+      expect(color.indexOf(Math.max(...color)), `${name}: ${color.join(', ')}`).toBe(strongest);
+    }
   });
 
   test('pone, mueve y borra unidades, edificios y recursos', async ({ page }) => {

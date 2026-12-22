@@ -26,6 +26,12 @@ const NOISE_SIZE = 64;
 const EDGE_WARP = 0.55;
 /** Cuánto sube y baja el brillo de la tierra firme con su grano (en fracción de su color). */
 const GRAIN = 0.11;
+/**
+ * En estas texturas el alfa es un dato más (el grano de la casilla, otro número al
+ * azar), no una transparencia. Por defecto Pixi multiplica el color por el alfa al
+ * subirlas, y el agua profunda y la lava, que lo llevan a 0, saldrían negras.
+ */
+const RAW = 'no-premultiply-alpha';
 
 /**
  * El agua brilla con dos ondas lentas que se cruzan (de varias casillas de largo:
@@ -147,6 +153,7 @@ export class TerrainView extends Container {
       scaleMode: 'nearest',
       addressMode: 'clamp-to-edge',
       autoGenerateMipmaps: false,
+      alphaMode: RAW,
     });
     this.shader = Shader.from({
       gl: { vertex: VERTEX, fragment: FRAGMENT, preferredFragmentPrecision: 'highp' },
@@ -296,6 +303,7 @@ function noiseSource(): BufferImageSource {
     scaleMode: 'linear',
     addressMode: 'repeat',
     autoGenerateMipmaps: false,
+    alphaMode: RAW,
   });
   return noise;
 }
