@@ -312,11 +312,11 @@ Una **campaña** son tus misiones en orden: en el juego, cada una se abre al gan
 4. **Pruébala y compártela.** **▶ Jugar la campaña** la juega en la partida desde la primera. Al ganar, "Siguiente misión" sigue con la próxima; "Volver al editor" (en la pausa o en el final) vuelve con el mapa que tenías abierto, tal como estaba. Si algún mapa tiene problemas, dice cuáles y en qué misión antes de jugar. **Exportar paquete (ZIP)** descarga la campaña entera: `campana.json`, sus mapas en `mapas/` y las voces y retratos de todos (de este navegador o del juego; si falta alguno, lo dice). Importado en otro navegador, sus mapas se guardan como tuyos y sus voces y retratos en el navegador.
 
 - El id de la campaña (el que va en la dirección y en el progreso) sale de su nombre, y el de cada misión del nombre de su mapa: si cambias un nombre, el progreso de esa campaña o misión empieza de cero.
-- Las campañas se guardan en este navegador. Para que salgan en el juego para todos (también en el iPad y sin conexión), el paquete se mete en el repositorio con la herramienta de campañas (abajo).
+- Las campañas se guardan en este navegador. Para que salgan en el juego para todos (también en el iPad y sin conexión), en el panel de administrador, **Campañas → Publicar en el juego** ([PUBLICAR.md](PUBLICAR.md)). A mano, con la herramienta de campañas (abajo).
 
 ### Meter una campaña en el juego
 
-Con el paquete exportado (`mi-campana.zip`), en el repositorio:
+Lo normal es **Publicar en el juego**, en el panel ([PUBLICAR.md](PUBLICAR.md)). A mano, con el paquete exportado (`mi-campana.zip`), en el repositorio:
 
 ```
 node tools/campaigns/install.ts mi-campana.zip
@@ -328,7 +328,7 @@ npm test
 - Las voces en `.wav` (las convertidas en el editor) se pasan a `.m4a` con ffmpeg, como hace `tools/voices/compress.ts`: en el juego todas van en AAC. La música en `.mp3` o `.wav`, también: a AAC estéreo de 128 kbps (unos 1 MB por minuto).
 - `npm test` comprueba que la campaña y todos sus mapas son válidos. Después, con una PR como siempre, sale en el menú de campaña del juego publicado.
 - Borrar una campaña no borra sus mapas.
-- Para cambiar una que ya está en el juego (meter un mapa nuevo, cambiar el orden): en el **panel de administrador**, **Campañas → Campañas del juego → Copiar a mis campañas**, cámbiala allí, exporta el paquete y vuelve a meterlo con `--force` ([PANEL_ADMIN.md](PANEL_ADMIN.md#8-montar-una-campaña-en-el-panel)).
+- Para cambiar una que ya está en el juego (meter un mapa nuevo, cambiar el orden): en el **panel de administrador**, **Campañas → Campañas del juego → Copiar a mis campañas**, cámbiala allí y **Publicar en el juego** ([PANEL_ADMIN.md](PANEL_ADMIN.md#8-montar-una-campaña-en-el-panel)).
 
 ## Editor de campaña
 

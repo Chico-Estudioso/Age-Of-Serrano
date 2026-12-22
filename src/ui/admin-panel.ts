@@ -3,6 +3,7 @@ import type { CampaignData } from '../data/campaigns';
 import { voiceUrl } from '../data/characters';
 import { type MapFile, MapError, readMap } from '../data/map-format';
 import { type MenuMusic, SOUNDTRACK, trackName } from '../data/soundtrack';
+import type { Published } from '../data/published';
 import type { AdminSection } from '../game/admin-link';
 import type { CampaignTest } from '../game/editor-test';
 import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
@@ -72,6 +73,17 @@ import { lineTextBox } from '../editor/voice-studio';
 import { type MediaAccess, saveVoice, uploadButton } from '../editor/voice-tools';
 import { isZip, readZip } from '../editor/zip';
 import type { PieceHashes } from '../editor/map-merge';
+import {
+  planEmpty,
+  planPublication,
+  planSummary,
+  type PublicationState,
+  type PublishPlan,
+  REPO,
+  settlePublished,
+} from '../editor/publish';
+import { missingRules } from '../team/team';
+import { type RulesHelp, rulesSteps } from './rules-help';
 import { chooseChanges } from './merge-dialog';
 
 /**
@@ -117,9 +129,21 @@ export interface AdminPanelOptions {
     load(): MenuMusic | null | undefined;
     save(music: MenuMusic | null | undefined): void;
   };
+  /** Lo que ha llegado al juego desde el panel (src/data/published.ts). */
+  published: Published;
+  /** «Publicar en el juego» (docs/PUBLICAR.md). */
+  publishing: {
+    upload(plan: PublishPlan, progress: (done: number, total: number) => void): Promise<void>;
+    /** Cómo va una publicación, por su id. */
+    state(id: string): Promise<PublicationState>;
+    rules: RulesHelp;
+  };
   now?: () => number;
   random?: () => number;
 }
+
+/** Una publicación que lleva más que esto en la cola se ha quedado parada. */
+const STUCK_MS = 2 * 60 * 60 * 1000;
 
 const SECTIONS: readonly { id: AdminSection; name: string; icon: string }[] = [
   { id: 'inicio', name: 'Inicio', icon: '<path d="M3 10 10 4l7 6v7h-4.5v-4.5h-5V17H3z"/>' },
@@ -210,6 +234,12 @@ export class AdminPanel {
   private lineMap = '';
   private gamesOpen = false;
   private gameCampaignsOpen = false;
+  /** Cómo va cada publicación enviada, por su id. */
+  private readonly publications = new Map<string, PublicationState>();
+  /** Se está preparando o subiendo una. */
+  private publishing = false;
+  /** Firebase no deja publicar: faltan las reglas nuevas. */
+  private rulesMissing = false;
   private readonly player = new Audio();
   private playing: string | null = null;
   private readonly form: MediaAccess;
@@ -296,13 +326,29 @@ export class AdminPanel {
       }
     }
     this.files = files;
-    this.drafts = this.options.drafts.load();
+    this.settleDrafts();
     this.loaded = true;
     this.render();
+    void this.checkPublications();
+  }
+
+  /** Lee las campañas y, si ya ha llegado lo que publicaste, lo apunta (`settlePublished`). */
+  private settleDrafts(): void {
+    const before = this.options.drafts.load();
+    const drafts = before.map((d) =>
+      settlePublished(d, this.options.published, this.options.gameCampaigns),
+    );
+    if (drafts.some((d, k) => d !== before[k])) this.options.drafts.save(drafts);
+    this.drafts = drafts;
   }
 
   private stored(path: string | null): boolean {
     return path !== null && this.files.some((f) => f.path === path);
+  }
+
+  /** ¿Se oye (o se ve) en la partida? Está en este navegador o va con el juego. */
+  private available(path: string | null): boolean {
+    return this.stored(path) || (path !== null && path in this.options.published.media);
   }
 
   private render(): void {
@@ -372,7 +418,7 @@ export class AdminPanel {
   }
 
   private missingVoices(): VoiceLine[] {
-    return voiceLines(this.library).filter((l) => !this.stored(voiceUrl(l.audio)));
+    return voiceLines(this.library).filter((l) => !this.available(voiceUrl(l.audio)));
   }
 
   // --- Inicio ---------------------------------------------------------------
@@ -910,16 +956,17 @@ export class AdminPanel {
     return [
       ...this.heading(
         'Campañas',
-        'Tus campañas con sus pasos en orden: misiones y escenas (solo su cinemática, entre misiones). Añade tus mapas guardados, súbelos o bájalos y pruébala desde el paso que quieras. Su paquete (ZIP) lleva los mapas, las voces, los retratos, la música y las ilustraciones; con él se mete en el juego (docs/EDITOR.md).',
+        'Tus campañas con sus pasos en orden: misiones y escenas (solo su cinemática, entre misiones). Añade tus mapas guardados, súbelos o bájalos y pruébala desde el paso que quieras. «Publicar en el juego» lleva a todo el mundo lo que hayas cambiado y las voces que hayas grabado. Su paquete (ZIP) lleva los mapas, las voces, los retratos, la música y las ilustraciones.',
       ),
       tools,
+      ...this.rulesBox(),
       list,
       this.gameCampaignsBlock(),
     ];
   }
 
   private campaignItem(draft: CampaignDraft): HTMLElement {
-    const steps = campaignSteps(draft, this.library, (path) => this.stored(path));
+    const steps = campaignSteps(draft, this.library, (path) => this.available(path));
     const ready = stepsReady(steps);
     const play = button('▶ Jugar');
     play.setAttribute('aria-label', `Jugar «${draft.name}»`);
@@ -935,12 +982,19 @@ export class AdminPanel {
       ['Cambiar el autor…', () => this.editCampaign(draft, 'author')],
       ['Borrar…', () => this.removeCampaign(draft), true],
     ]);
+    const publish = button('Publicar en el juego');
+    publish.setAttribute('aria-label', `Publicar «${draft.name}» en el juego`);
+    publish.dataset.focus = `publicar:${draft.id}`;
+    publish.disabled = !ready || this.publishing;
+    publish.addEventListener('click', () => void this.publishCampaign(draft));
     const details = [stepsText(steps)];
     if (draft.author) details.push(`De ${draft.author}`);
     if (draft.description) details.push(draft.description);
     if (steps.length > 0) details.push(audioText(steps));
-    const li = this.item(draft.name, details, [play, exportButton, more]);
+    const li = this.item(draft.name, details, [play, publish, exportButton, more]);
     li.classList.add('admin-campaign');
+    const sent = this.publicationNote(draft);
+    if (sent) li.querySelector('.admin-item-main')!.append(sent);
     li.querySelector('.admin-item-title')!.append(
       steps.length === 0
         ? chip('Vacía')
@@ -953,6 +1007,160 @@ export class AdminPanel {
     steps.forEach((step, k) => ol.append(this.stepItem(draft, step, k, steps.length)));
     li.append(ol, this.addStepRow(draft));
     return li;
+  }
+
+  // --- Publicar en el juego (docs/PUBLICAR.md) -------------------------------
+
+  /** Cómo va lo último que se ha publicado de esa campaña, o null si no hay nada en camino. */
+  private publicationNote(draft: CampaignDraft): HTMLElement | null {
+    if (!draft.published) return null;
+    const state = this.publications.get(draft.published.id) ?? { kind: 'cola' };
+    const note = el('p', `admin-publication${state.kind === 'fallo' ? ' admin-problem' : ''}`);
+    const link = (text: string, href: string) => {
+      const a = el('a', undefined, text);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      return a;
+    };
+    if (state.kind === 'cola' && this.now() - draft.published.date > STUCK_MS) {
+      note.classList.add('admin-problem');
+      note.append(
+        'Enviada hace más de dos horas y sigue sin publicarse: algo no va. ',
+        link('Mira el robot', `https://github.com/${REPO}/actions/workflows/publicar.yml`),
+        ' y, cuando esté arreglado, vuelve a pulsar «Publicar en el juego».',
+      );
+    } else if (state.kind === 'cola') {
+      note.append(
+        'Enviada al juego. Se publica sola: el robot la recoge en unos 15 o 30 minutos y tarda unos 10 en probarla. ',
+        link('Que la recoja ya', `https://github.com/${REPO}/actions/workflows/publicar.yml`),
+        ' (Run workflow).',
+      );
+    } else if (state.kind === 'probando') {
+      note.append('El robot la está probando: en unos minutos estará. ', link('Verla', state.url));
+    } else if (state.kind === 'publicada') {
+      note.append(
+        'Publicada. Sale en unos minutos: recarga el juego para verla. ',
+        link('Ver los cambios', state.url),
+      );
+    } else {
+      note.append(`No se ha publicado: ${state.reason}. `, link('Ver por qué', state.url));
+    }
+    const again = button('Mirar cómo va');
+    again.setAttribute('aria-label', `Mirar cómo va la publicación de «${draft.name}»`);
+    again.addEventListener('click', () => void this.checkPublications());
+    note.append(' ', again);
+    return note;
+  }
+
+  /** Pregunta cómo van las publicaciones enviadas y, si algo ha cambiado, redibuja. */
+  private async checkPublications(): Promise<void> {
+    const { publishing } = this.options;
+    let changed = false;
+    for (const id of this.drafts.flatMap((d) => d.published?.id ?? [])) {
+      const state = await publishing.state(id).catch((): PublicationState => ({ kind: 'cola' }));
+      if (JSON.stringify(this.publications.get(id)) !== JSON.stringify(state)) changed = true;
+      this.publications.set(id, state);
+    }
+    // Sin quitar de las manos lo que se esté escribiendo.
+    if (changed && this.section === 'campanas') this.render();
+  }
+
+  private async publishCampaign(draft: CampaignDraft): Promise<void> {
+    const { publishing, published, gameCampaigns } = this.options;
+    if (this.publishing) return;
+    const busy = (on: boolean) => {
+      this.publishing = on;
+      for (const b of this.main.querySelectorAll<HTMLButtonElement>('[data-focus^="publicar:"]')) {
+        b.disabled = on;
+      }
+    };
+    busy(true);
+    this.rulesMissing = false;
+    try {
+      this.say('Mirando qué ha cambiado…');
+      const built = await this.assemble(draft);
+      if (!built) return;
+      const result = await planPublication(draft, built, {
+        games: gameCampaigns,
+        published,
+        stored: async (path) => {
+          const blob = await this.mediaStore?.get(path);
+          return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+        },
+        now: this.now(),
+        random: (this.options.random ?? Math.random)(),
+      });
+      if (result.kind === 'problem') {
+        this.say(`No se puede publicar todavía: ${result.problem}.`, true);
+        return;
+      }
+      const { plan } = result;
+      if (planEmpty(plan)) {
+        this.say(`No hay nada que publicar: el juego ya está igual que «${draft.name}».`);
+        return;
+      }
+      const size = plan.media.reduce((n, m) => n + m.data.length, 0);
+      const question = [
+        `¿Publicar «${draft.name}» en el juego, para todo el mundo?`,
+        '',
+        ...planSummary(plan).map((line) => `• ${line}`),
+        ...(plan.silent > 0
+          ? [`• Sin voz todavía (salen con subtítulo): ${count(plan.silent, 'línea', 'líneas')}`]
+          : []),
+        '',
+        `Se suben ${sizeText(size + plan.zip.length)}. Lo publicado es público: cualquiera puede descargarlo.`,
+        ...(plan.media.some((m) => !m.path.startsWith('voces/'))
+          ? ['La música y las imágenes que no sean tuyas necesitan una licencia que lo permita.']
+          : []),
+      ];
+      if (!confirm(question.join('\n'))) {
+        this.say('No se ha publicado nada.');
+        return;
+      }
+      this.say('Subiendo los mapas…');
+      await publishing.upload(plan, (done, total) => {
+        if (total > 0) this.say(`Subiendo: ${done} de ${count(total, 'archivo', 'archivos')}…`);
+      });
+      this.options.drafts.save(
+        this.options.drafts
+          .load()
+          .map((d) => (d.id === draft.id ? { ...d, published: plan.record } : d)),
+      );
+      this.say(`Enviado: «${draft.name}» se publica sola en un rato. Ya puedes cerrar el panel.`);
+    } catch (error) {
+      this.rulesMissing = missingRules(error);
+      this.say(
+        this.rulesMissing
+          ? 'Firebase no deja publicar: faltan las reglas nuevas (arriba dice cómo ponerlas).'
+          : `No se ha podido publicar: ${message(error)}. Pulsa otra vez: lo que ya se ha subido no se repite.`,
+        true,
+      );
+    } finally {
+      busy(false);
+      this.drafts = this.options.drafts.load();
+      this.render();
+    }
+  }
+
+  /** Cómo poner las reglas nuevas en Firebase, si al publicar ha dicho que no. */
+  private rulesBox(): HTMLElement[] {
+    if (!this.rulesMissing) return [];
+    const box = el('div', 'team-rules admin-rules');
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-label', 'Faltan las reglas nuevas');
+    box.append(
+      el('h3', undefined, 'Falta un paso en Firebase'),
+      el(
+        'p',
+        'admin-help',
+        'Firebase todavía tiene las reglas de antes de este botón. Se arregla una vez, en dos minutos:',
+      ),
+      ...rulesSteps(this.options.publishing.rules, 'Publicar en el juego', (text) =>
+        this.say(text),
+      ),
+    );
+    return [box];
   }
 
   /** Un paso de la campaña: qué es, cómo va su audio y sus botones (subir, bajar, escena, aldea…). */
@@ -1124,7 +1332,7 @@ export class AdminPanel {
       el(
         'p',
         'admin-help',
-        'Cópiala a tus campañas para cambiarla: sus mapas se guardan en Niveles y la campaña sale arriba, para añadirle mapas o cambiar el orden. Cuando el juego la amplíe, «Poner al día mi copia» trae lo nuevo sin perder las voces que hayas grabado. Para que el cambio llegue al juego, exporta su paquete y mételo con tools/campaigns/install.ts.',
+        'Cópiala a tus campañas para cambiarla: sus mapas se guardan en Niveles y la campaña sale arriba, para añadirle mapas o cambiar el orden. Cuando el juego la amplíe, «Poner al día mi copia» trae lo nuevo sin perder las voces que hayas grabado. Para que tus cambios lleguen al juego, «Publicar en el juego», en tu copia.',
       ),
     );
     const list = el('ul', 'admin-list');
@@ -1414,7 +1622,7 @@ export class AdminPanel {
       const ul = el('ul', 'admin-list');
       ul.setAttribute('aria-label', `Cinemáticas de ${map.name}`);
       for (const r of list) {
-        const voiced = r.voices.filter((p) => this.stored(p)).length;
+        const voiced = r.voices.filter((p) => this.available(p)).length;
         const actions: HTMLElement[] = [];
         if (entry.problems.length === 0) {
           const see = button('Ver');
@@ -1499,7 +1707,7 @@ export class AdminPanel {
 
     const shown = all.filter((l) => {
       if (this.lineMap && l.mapId !== this.lineMap) return false;
-      const has = this.stored(voiceUrl(l.audio));
+      const has = this.available(voiceUrl(l.audio));
       return this.lineFilter === 'todas' || (this.lineFilter === 'con-voz') === has;
     });
     const lines = el('ul', 'admin-list');
@@ -1708,7 +1916,7 @@ export class AdminPanel {
   private lineItem(line: VoiceLine): HTMLElement {
     const name = line.audio ?? line.suggested;
     const path = voiceUrl(name)!;
-    const has = this.stored(voiceUrl(line.audio));
+    const has = this.available(voiceUrl(line.audio));
     // Lo que dice ahora (cambia si lo editas en el estudio).
     let text = line.text;
     const changeText = async (next: string) => {
@@ -1747,7 +1955,7 @@ export class AdminPanel {
     li.querySelector('.admin-item-title')!.after(box);
     li.querySelector('.admin-item-title')!.append(
       has
-        ? chip('Con voz', 'ok')
+        ? chip(this.stored(voiceUrl(line.audio)) ? 'Con voz' : 'Con voz (la del juego)', 'ok')
         : line.audio
           ? chip('Falta la voz', 'warn')
           : chip('Solo subtítulo'),
@@ -1865,8 +2073,9 @@ export class AdminPanel {
     }
     this.stopPlaying();
     const blob = await this.mediaStore?.get(path);
-    if (!blob) return;
-    this.player.src = URL.createObjectURL(blob);
+    // La de este navegador o, si no está, la que va con el juego.
+    if (!blob && !this.available(path)) return;
+    this.player.src = blob ? URL.createObjectURL(blob) : path;
     this.playing = path;
     this.updatePlayButtons();
     await this.player.play().catch(() => {
@@ -1877,7 +2086,7 @@ export class AdminPanel {
 
   private stopPlaying(): void {
     this.player.pause();
-    if (this.player.src) URL.revokeObjectURL(this.player.src);
+    if (this.player.src.startsWith('blob:')) URL.revokeObjectURL(this.player.src);
     this.player.removeAttribute('src');
     this.playing = null;
     this.updatePlayButtons();

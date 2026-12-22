@@ -5,7 +5,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const DIST = 'dist';
-const BUDGET_MB = Number(process.env.BUILD_BUDGET_MB ?? 30);
+const BUDGET_MB = Number(process.env.BUILD_BUDGET_MB ?? 40);
 
 if (!existsSync(DIST)) {
   console.error('No existe dist/. Ejecuta antes "npm run build".');

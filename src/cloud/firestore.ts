@@ -34,11 +34,11 @@ interface RestDoc {
 
 /** Falla con lo que ha respondido Firestore (o sin conexión). */
 export class FirestoreError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
     this.name = 'FirestoreError';
   }
 }
@@ -250,11 +250,13 @@ type Store = Pick<Storage, 'getItem' | 'setItem'>;
  * Sin reglas: quien ejecuta el juego en su ordenador ya tiene el código.
  */
 export class StoredFirestore extends MemoryFirestore {
-  constructor(
-    private readonly storage: Store | null,
-    private readonly key: string,
-  ) {
+  private readonly storage: Store | null;
+  private readonly key: string;
+
+  constructor(storage: Store | null, key: string) {
     super();
+    this.storage = storage;
+    this.key = key;
     try {
       const saved = JSON.parse(storage?.getItem(key) ?? '{}') as Record<
         string,

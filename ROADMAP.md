@@ -276,7 +276,7 @@ Pedido del autor el 2026-12-22, para apuntarlo y no empezarlo todavía. Una PR p
   - Copia de seguridad automática antes de poner al día, y poder volver a ella
   - Si falta un mapa, decirlo antes de poner al día y ofrecer recuperarlo, y volver a unir con sus líneas las voces que quedan como «Sin usar»
   - No volver a usar el nombre de una voz para otra frase, y avisar si cambia el texto de una línea ya grabada. Al alargar misiones pasó: en M09 (`objetivos-05`, `oeste-02`, `oeste-03`, `entrada-05` y `entrada-06`) y en M16 (`titoh-02` y `capital-02`) una grabación anterior sonaría con otra frase
-  - Guardar las voces fuera del navegador (en la nube del equipo o en el repositorio)
+  - [x] Guardar las voces fuera del navegador: **Publicar en el juego**, en el panel, sube los mapas y las voces a la nube y un robot los mete en el repositorio y los publica (pedido del autor el 2026-12-22; `docs/PUBLICAR.md`)
 - [ ] Cambio de era con su propia pantalla, como en Age of Mythology: enseña lo que se consigue en la era nueva (edificios, unidades y mejoras) antes de confirmarla. De momento hay una sola opción; que esté preparada para elegir entre varias más adelante
 - [ ] Frases de los héroes, como en los clásicos: una distinta al elegirlos, al darles una orden y al mandarlos atacar
 - [ ] Frases de las tropas normales de cada raza (al elegirlas, al darles una orden y al atacar), después de las de los héroes y antes de la 1.0
@@ -377,6 +377,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Una voz más larga que su línea en el iPad: la cinemática va más despacio hasta que acaba la voz, sin cortes, y con el volumen de las voces a cero no espera
 
 ## Pendiente de validar en un ordenador real
+- [ ] **Publicar en el juego** de principio a fin con la cuenta del autor (`docs/PUBLICAR.md`): poner las reglas nuevas, publicar una voz, ver en el panel cómo va y oírla en el juego en otro aparato. Aquí se ha probado con una nube de mentira y con el emulador de las reglas; el robot de GitHub, solo por partes
 - [ ] Pantalla completa con la tecla del navegador (F11 en Chrome, Edge y Firefox; ⌃⌘F en Safari): el consejo de la portada se esconde y vuelve al salir; con el botón, Esc llega a la partida (en Chrome y Edge se sale manteniéndolo pulsado) y, en Firefox y Safari, Esc la quita
 - [ ] Con dos pantallas, a pantalla completa: el ratón en el borde que da a la otra pantalla sigue moviendo la cámara (la ventana no lo suelta) y, en una ventana normal, al salir del navegador la cámara se para
 

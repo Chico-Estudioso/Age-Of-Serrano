@@ -39,9 +39,9 @@ El juego tiene "Iniciar sesión con Google" en la portada, y el editor de nivele
 La aldea de cada cuenta se guarda en Firestore (gratis en el plan Spark dentro de sus límites). Hasta que se haga esto, la aldea se guarda solo en el aparato y el juego funciona igual:
 
 1. **Firestore Database → Crear base de datos**: edición **Standard**, id `(default)`, ubicación `eur3 (Europa)` o la más cercana, y **modo de producción**.
-2. **Firestore Database → Reglas**: pega el contenido de `firestore.rules` y **Publicar**. Dejan a cada cuenta leer y escribir solo su aldea (`aldeas/{uid}`) y, para el equipo (`docs/TEAM_DESIGN.md`), al autor gestionarlo todo y a cada colaborador ver y enviar solo lo suyo. Con la CLI de Firebase también vale: `firebase deploy --only firestore:rules`. Antes de publicarlas, `npm run test:reglas` las comprueba contra el emulador (hace falta Java).
+2. **Firestore Database → Reglas**: pega el contenido de `firestore.rules` y **Publicar**. Dejan a cada cuenta leer y escribir solo su aldea (`aldeas/{uid}`) y, para el equipo (`docs/TEAM_DESIGN.md`), al autor gestionarlo todo y a cada colaborador ver y enviar solo lo suyo; lo que el autor publica en el juego desde el panel (`docs/PUBLICAR.md`), que lo lea cualquiera y lo escriba solo él. Con la CLI de Firebase también vale: `firebase deploy --only firestore:rules`. Antes de publicarlas, `npm run test:reglas` las comprueba contra el emulador (hace falta Java).
 
-El despliegue de GitHub Actions solo publica Hosting: si cambian las reglas, hay que volver a publicarlas así. Si faltan, el panel **Equipo** lo dice y tiene un botón para copiarlas.
+El despliegue de GitHub Actions solo publica Hosting: si cambian las reglas, hay que volver a publicarlas así. Si faltan, lo dicen el panel **Equipo** y **Publicar en el juego**, con un botón para copiarlas.
 
 La cuenta del autor va en `src/auth/owner.ts` como huella (SHA-256 del correo), no el correo. Para cambiarla: `node -e "console.log(require('crypto').createHash('sha256').update('correo@ejemplo.com').digest('hex'))"`.
 

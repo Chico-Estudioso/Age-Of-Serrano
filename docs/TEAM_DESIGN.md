@@ -44,7 +44,7 @@ Todo va en Firestore, la base de datos que ya usa la aldea, por su API REST con 
 
 ## 5. Seguridad: las reglas de Firestore
 
-Lo que decide quién puede hacer qué son las reglas (`firestore.rules`), en el servidor de Firebase; el juego solo enseña lo que cada uno puede hacer. El autor se reconoce por la huella (SHA-256) de su correo verificado, la misma que usa el juego: su correo no está en el repositorio. Cada colaborador, por su correo verificado, que es el id de su ficha en `equipo`.
+Lo que decide quién puede hacer qué son las reglas (`firestore.rules`), en el servidor de Firebase; el juego solo enseña lo que cada uno puede hacer. El autor se reconoce por la huella (SHA-256) de su correo verificado, la misma que usa el juego: su correo no está en el repositorio. Cada colaborador, por su correo verificado, que es el id de su ficha en `equipo`. Lo que el autor publica en el juego (`publicaciones` y `medios`, [PUBLICAR.md](PUBLICAR.md)) lo puede leer cualquiera, documento a documento, y solo lo escribe él.
 
 `npm run test:reglas` comprueba las reglas contra el emulador de Firestore (hace falta Java): el autor puede todo; cada colaborador solo lee su ficha y lo que tiene asignado, solo envía lo suyo y solo con el permiso que toca; sin correo verificado o fuera del equipo, nada.
 

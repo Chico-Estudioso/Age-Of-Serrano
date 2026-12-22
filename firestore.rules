@@ -7,6 +7,10 @@ rules_version = '2';
 //   que se le piden a cada uno (voces), los niveles que hace cada uno (niveles) y la campaña
 //   en desarrollo (campanas). El autor lo gestiona todo; cada colaborador ve y toca solo lo
 //   suyo, y solo con el permiso que le toca.
+// - Lo que el autor publica en el juego desde su panel (docs/PUBLICAR.md): la ficha y los
+//   mapas (publicaciones) y las voces y demás archivos (medios). Solo él escribe; leerlo, cada
+//   documento por su ruta, cualquiera: lo recoge el robot de GitHub sin cuenta y al rato está
+//   en el juego y en el repositorio, que son públicos.
 // El autor se reconoce por la huella (SHA-256) de su correo verificado, la misma que usa el
 // juego (src/auth/owner.ts): el correo no está aquí. Nada más se puede leer ni escribir.
 service cloud.firestore {
@@ -158,6 +162,24 @@ service cloud.firestore {
       match /partes/{n} {
         allow read: if isOwner() || can('ver');
         allow write: if isOwner() && isPart(n, 64);
+      }
+    }
+
+    // Lo publicado en el juego. Se lee documento a documento (`get`), sin listar.
+    match /publicaciones/{id} {
+      allow get: if true;
+      allow write: if isOwner() && id == 'juego';
+      match /partes/{n} {
+        allow get: if true;
+        allow write: if isOwner() && id == 'juego' && isPart(n, 64);
+      }
+    }
+    match /medios/{huella} {
+      allow get: if true;
+      allow write: if isOwner() && huella.matches('[0-9a-f]{64}');
+      match /partes/{n} {
+        allow get: if true;
+        allow write: if isOwner() && huella.matches('[0-9a-f]{64}') && isPart(n, 64);
       }
     }
   }
