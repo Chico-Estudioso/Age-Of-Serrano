@@ -15,6 +15,8 @@ import math
 import bmesh
 import bpy
 
+import rig
+
 _materials: dict[str, bpy.types.Material] = {}
 
 
@@ -139,36 +141,7 @@ def soldier(root):
     box("hoja", (0.025, 0.025, 0.26), (0, -0.03, -0.38), metal, arms[1], offset=(0, -0.08, 0))
     box("guarda", (0.09, 0.03, 0.025), (0, -0.03, -0.26), gold, arms[1], offset=(0, -0.08, 0))
 
-    def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        if anim == "andar":
-            swing = math.radians(28) * math.sin(phase)
-            legs[0].rotation_euler = (swing, 0, 0)
-            legs[1].rotation_euler = (-swing, 0, 0)
-            arms[0].rotation_euler = (-swing * 0.4, 0, 0)
-            arms[1].rotation_euler = (swing * 0.8, 0, 0)
-            hips.location.z = 0.40 + 0.02 * abs(math.sin(phase))
-        elif anim == "atacar":
-            # Levanta la espada por encima de la cabeza despacio y la baja de golpe,
-            # con el escudo por delante y un pie adelantado.
-            u = frame / total
-            raise_, strike = math.radians(-150), math.radians(-35)
-            if u < 0.6:
-                sword = raise_ + (strike - raise_) * (1 - u / 0.6)
-            else:
-                sword = strike + (raise_ - strike) * (1 - (u - 0.6) / 0.4)
-            legs[0].rotation_euler = (math.radians(14), 0, 0)
-            legs[1].rotation_euler = (math.radians(-14), 0, 0)
-            arms[0].rotation_euler = (math.radians(-40), 0, math.radians(-10))
-            arms[1].rotation_euler = (sword, 0, math.radians(8))
-            hips.location.z = 0.39
-        else:
-            for limb in (*legs, *arms):
-                limb.rotation_euler = (0, 0, 0)
-            arms[1].rotation_euler = (math.radians(4) * math.sin(phase), 0, 0)
-            hips.location.z = 0.40 + 0.006 * math.sin(phase)
-
-    return pose
+    return rig.swing_pose(rig.Body(hips, legs, arms, 0.40))
 
 
 def _footman(root, tunic, trousers, skin, boots, helmet, crest=None, body=None, nasal=False, cross=True):
@@ -203,13 +176,14 @@ def _footman(root, tunic, trousers, skin, boots, helmet, crest=None, body=None, 
         box("cruz_h", (0.09, 0.024, 0.03), (0, -0.089, 0.185), gold, hips)
     box("cinturon", (0.28, 0.2, 0.04), (0, 0, 0.02), belt, hips)
     box("hebilla", (0.05, 0.02, 0.045), (0, -0.105, 0.02), gold, hips)
-    ico("cabeza", 0.085, (0, 0, 0.39), skin, hips)
-    cylinder("casco", 0.095, 0.08, (0, 0, 0.45), helmet, hips, segments=8, radius_top=0.05)
+    head = empty("cabeza", (0, 0, 0.34), hips)
+    ico("cara", 0.085, (0, 0, 0.05), skin, head)
+    cylinder("casco", 0.095, 0.08, (0, 0, 0.11), helmet, head, segments=8, radius_top=0.05)
     if nasal:
-        cylinder("aro_casco", 0.1, 0.022, (0, 0, 0.415), helmet, hips, segments=8)
-        box("nasal", (0.022, 0.02, 0.075), (0, -0.095, 0.385), helmet, hips)
+        cylinder("aro_casco", 0.1, 0.022, (0, 0, 0.075), helmet, head, segments=8)
+        box("nasal", (0.022, 0.02, 0.075), (0, -0.095, 0.045), helmet, head)
     if crest:
-        box("cresta", (0.025, 0.16, 0.05), (0, 0.01, 0.51), crest, hips)
+        box("cresta", (0.025, 0.16, 0.05), (0, 0.01, 0.17), crest, head)
     arms = []
     # Mira hacia -Y, así que su izquierda queda en +X.
     for side, x in (("izq", 0.165), ("der", -0.165)):
@@ -226,21 +200,6 @@ def _painted_shield(arm, radius, wood, paint, metal):
     cylinder("escudo", radius, 0.03, (0.03, -0.07, -0.15), wood, arm, axis="Y", segments=8)
     cylinder("cara_escudo", radius * 0.8, 0.035, (0.03, -0.075, -0.15), paint, arm, axis="Y", segments=8)
     cylinder("umbo", radius * 0.3, 0.035, (0.03, -0.095, -0.15), metal, arm, axis="Y", segments=6)
-
-
-def _walk(hips, legs, arms, phase, arm_swing=(0.4, 0.8)):
-    swing = math.radians(28) * math.sin(phase)
-    legs[0].rotation_euler = (swing, 0, 0)
-    legs[1].rotation_euler = (-swing, 0, 0)
-    arms[0].rotation_euler = (-swing * arm_swing[0], 0, 0)
-    arms[1].rotation_euler = (swing * arm_swing[1], 0, 0)
-    hips.location.z = 0.40 + 0.02 * abs(math.sin(phase))
-
-
-def _stand(hips, legs, arms, phase):
-    for limb in (*legs, *arms):
-        limb.rotation_euler = (0, 0, 0)
-    hips.location.z = 0.40 + 0.006 * math.sin(phase)
 
 
 def spearman(root):
@@ -264,27 +223,7 @@ def spearman(root):
     cylinder("asta", 0.014, 0.85, (0, 0, 0.02), wood, spear, segments=5)
     cylinder("punta", 0.03, 0.1, (0, 0, 0.49), metal, spear, segments=4, radius_top=0.0)
 
-    def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        if anim == "andar":
-            _walk(hips, legs, arms, phase, arm_swing=(0.4, 0.25))
-            spear.rotation_euler = (-arms[1].rotation_euler[0], 0, 0)
-        elif anim == "atacar":
-            # Lanza al frente, en horizontal: el brazo la empuja hacia delante de golpe y la recoge.
-            u = frame / total
-            push = math.sin(math.pi * min(1.0, u / 0.5)) if u < 0.5 else 0.0
-            arm = math.radians(-20 - 30 * push)
-            legs[0].rotation_euler = (math.radians(16), 0, 0)
-            legs[1].rotation_euler = (math.radians(-14), 0, 0)
-            arms[0].rotation_euler = (math.radians(-35), 0, math.radians(-10))
-            arms[1].rotation_euler = (arm, 0, 0)
-            spear.rotation_euler = (math.radians(90) - arm, 0, 0)
-            hips.location.z = 0.39
-        else:
-            _stand(hips, legs, arms, phase)
-            spear.rotation_euler = (0, 0, 0)
-
-    return pose
+    return rig.spear_pose(rig.Body(hips, legs, arms, 0.40), spear)
 
 
 def archer(root):
@@ -317,28 +256,7 @@ def archer(root):
     box("flecha_asta", (0.012, 0.3, 0.012), (0, -0.12, 0), wood, arrow)
     box("flecha_pluma", (0.03, 0.05, 0.03), (0, 0.02, 0), feather, arrow)
 
-    def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        arrow.scale = (1, 1, 1) if anim == "atacar" else (0, 0, 0)
-        if anim == "andar":
-            _walk(hips, legs, arms, phase)
-            bow.rotation_euler = (-arms[0].rotation_euler[0], 0, 0)
-        elif anim == "atacar":
-            # Levanta el arco, tensa la cuerda con la derecha hacia atrás y suelta.
-            u = frame / total
-            draw = min(1.0, u / 0.7)
-            legs[0].rotation_euler = (math.radians(10), 0, 0)
-            legs[1].rotation_euler = (math.radians(-10), 0, 0)
-            arms[0].rotation_euler = (math.radians(-85), 0, math.radians(-15))
-            arms[1].rotation_euler = (math.radians(-85 + 25 * draw), 0, math.radians(30 - 20 * draw))
-            bow.rotation_euler = (math.radians(85), 0, 0)
-            arrow.scale = (1, 1, 1) if u < 0.75 else (0, 0, 0)
-            hips.location.z = 0.40
-        else:
-            _stand(hips, legs, arms, phase)
-            bow.rotation_euler = (0, 0, 0)
-
-    return pose
+    return rig.bow_pose(rig.Body(hips, legs, arms, 0.40), bow, arrow)
 
 
 def horseman(root):
@@ -394,10 +312,11 @@ def horseman(root):
     box("tabardo_hombros", (0.16, 0.16, 0.02), (0, 0, 0.27), tunic, rider)
     box("cinturon_jinete", (0.22, 0.15, 0.035), (0, 0, 0.06), belt, rider)
     box("hebilla", (0.04, 0.02, 0.04), (0, -0.085, 0.06), gold, rider)
-    ico("cabeza_jinete", 0.075, (0, 0, 0.35), skin, rider)
-    cylinder("casco_jinete", 0.083, 0.07, (0, 0, 0.41), metal, rider, segments=8, radius_top=0.042)
-    cylinder("aro_casco", 0.088, 0.02, (0, 0, 0.38), metal, rider, segments=8)
-    box("nasal", (0.02, 0.02, 0.065), (0, -0.083, 0.355), metal, rider)
+    head_r = empty("cabeza_jinete", (0, 0, 0.3), rider)
+    ico("cara_jinete", 0.075, (0, 0, 0.05), skin, head_r)
+    cylinder("casco_jinete", 0.083, 0.07, (0, 0, 0.11), metal, head_r, segments=8, radius_top=0.042)
+    cylinder("aro_casco", 0.088, 0.02, (0, 0, 0.08), metal, head_r, segments=8)
+    box("nasal", (0.02, 0.02, 0.065), (0, -0.083, 0.055), metal, head_r)
     arms = []
     for side, x in (("izq", 0.14), ("der", -0.14)):
         pivot = empty(f"brazo_{side}", (x, 0, 0.25), rider)
@@ -408,35 +327,8 @@ def horseman(root):
     box("hoja", (0.02, 0.02, 0.24), (0, -0.03, -0.33), metal, arms[1], offset=(0, -0.07, 0))
     box("guarda", (0.075, 0.03, 0.02), (0, -0.03, -0.23), gold, arms[1], offset=(0, -0.07, 0))
 
-    def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        arms[0].rotation_euler = (math.radians(-40), 0, 0)
-        if anim == "andar":
-            # Al trote: patas en diagonal, el cuello cabecea y el jinete bota.
-            _walk_legs(legs, phase, 26)
-            neck.rotation_euler = (math.radians(6) * math.sin(phase * 2), 0, 0)
-            tail.rotation_euler = (math.radians(12) * math.sin(phase), 0, 0)
-            rider.location.z = 0.8 + 0.02 * abs(math.sin(phase))
-            arms[1].rotation_euler = (math.radians(-20), 0, 0)
-        elif anim == "atacar":
-            # Tajo de lado: la espada barre por delante a la altura del hombro.
-            u = frame / total
-            sweep = (1 - u / 0.6) if u < 0.6 else (u - 0.6) / 0.4
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            neck.rotation_euler = (math.radians(-4), 0, 0)
-            tail.rotation_euler = (0, 0, 0)
-            rider.location.z = 0.8
-            arms[1].rotation_euler = (math.radians(-80), 0, math.radians(-40 + 90 * sweep))
-        else:
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            neck.rotation_euler = (math.radians(5) * (1 - math.cos(phase)) / 2, 0, 0)
-            tail.rotation_euler = (math.radians(8) * math.sin(phase), 0, 0)
-            rider.location.z = 0.8
-            arms[1].rotation_euler = (math.radians(-20), 0, 0)
-
-    return pose
+    mount = rig.Beast(root, legs, neck, tail)
+    return rig.rider_pose(rig.Rider(rider, arms, root, mount))
 
 
 def villager(root):
@@ -493,35 +385,40 @@ def villager(root):
     cylinder("mango", 0.018, 0.34, (0, 0, -0.04), wood, tool, segments=5)
     box("hoja_azada", (0.05, 0.11, 0.03), (0, -0.055, -0.2), metal, tool)
 
+    body = rig.Body(hips, legs, arms, 0.36)
+
     def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
+        u = frame / total
         tool.scale = (1, 1, 1) if anim == "trabajar" else (0, 0, 0)
-        head.rotation_euler = (0, 0, 0)
         if anim == "andar":
-            swing = math.radians(26) * math.sin(phase)
-            legs[0].rotation_euler = (swing, 0, 0)
-            legs[1].rotation_euler = (-swing, 0, 0)
-            arms[0].rotation_euler = (-swing * 0.7, 0, math.radians(-6))
-            arms[1].rotation_euler = (swing * 0.7, 0, math.radians(6))
-            hips.location.z = 0.36 + 0.015 * abs(math.sin(phase))
+            body.walk(u, stride=0.13, twist=8)
         elif anim == "trabajar":
-            # Los dos brazos levantan la azada por delante y la bajan de golpe.
-            t = (math.cos(phase) + 1) / 2
-            lift = -math.radians(25 + 80 * t)
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            arms[0].rotation_euler = (lift, 0, math.radians(-25))
-            arms[1].rotation_euler = (lift, 0, math.radians(25))
-            head.rotation_euler = (math.radians(8 + 6 * (1 - t)), 0, 0)
-            hips.location.z = 0.36
+            # Levanta la azada por encima del hombro con las dos manos, la clava doblando la
+            # espalda y las rodillas, y tira de ella hacia sí.
+            hit = 0.5
+            lean, z, twist = rig.key(
+                u,
+                (0.0, (14.0, -0.025, -6.0)),
+                (0.3, (-9.0, -0.008, -16.0)),
+                (hit, (36.0, -0.055, 6.0), "golpe"),
+                (0.66, (38.0, -0.06, 6.0)),
+                (0.84, (26.0, -0.05, 0.0)),
+            )
+            body.torso(z=z, y=-0.0008 * lean, lean=lean, twist=twist, nod=6)
+            body.stance(left=(0.02, 0.09), right=(0.03, -0.08))
+            forward, up = rig.key(
+                u,
+                (0.0, (0.72, -0.25)),
+                (0.3, (0.3, 0.72)),
+                (hit, (0.88, -0.28), "golpe"),
+                (0.66, (0.86, -0.32)),
+                (0.84, (0.66, -0.42)),
+            )
+            body.hand(1, -0.3, forward, up, pole=(0.9, 0.2, -0.4))
+            body.hand(0, -0.42, forward * 0.8 + 0.06, up - 0.16, pole=(0.9, 0.2, -0.4))
+            body.aim(tool, rig.key(u, (0.0, -80.0), (0.3, -205.0), (hit, -48.0, "golpe"), (0.66, -42.0), (0.84, -52.0)))
         else:
-            for limb in legs:
-                limb.rotation_euler = (0, 0, 0)
-            breath = math.radians(4) * math.sin(phase)
-            arms[0].rotation_euler = (breath, 0, math.radians(-6))
-            arms[1].rotation_euler = (breath, 0, math.radians(6))
-            head.rotation_euler = (math.radians(3) * max(0.0, math.sin(phase)), 0, 0)
-            hips.location.z = 0.36 + 0.004 * math.sin(phase)
+            body.idle(u)
 
     return pose
 
@@ -536,15 +433,6 @@ def _quadruped_legs(root, hip_z, length, spread, front, back, mat, hoof):
             box(f"pezuna_{name}_{side}", (0.035, 0.04, 0.03), (0, -0.005, -length), hoof, pivot)
             pivots.append(pivot)
     return pivots
-
-
-def _walk_legs(legs, phase, angle):
-    swing = math.radians(angle) * math.sin(phase)
-    fr, fl, br, bl = legs
-    fr.rotation_euler = (swing, 0, 0)
-    bl.rotation_euler = (swing, 0, 0)
-    fl.rotation_euler = (-swing, 0, 0)
-    br.rotation_euler = (-swing, 0, 0)
 
 
 def deer(root):
@@ -578,17 +466,22 @@ def deer(root):
     tail = empty("cola", (0, 0.21, 0.42), root)
     ico("cola_m", 0.03, (0, 0.02, -0.01), light, tail)
 
+    beast = rig.Beast(root, legs, neck, tail)
+
     def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
+        u = frame / total
         if anim == "andar":
-            _walk_legs(legs, phase, 28)
-            neck.rotation_euler = (math.radians(4) * math.sin(phase * 2), 0, 0)
-            tail.rotation_euler = (0, 0, 0)
+            beast.go(u, "trote", stride=0.11, lift=0.07)
+            neck.rotation_euler = (math.radians(7) * rig.wave(u, 2), 0, 0)
+            tail.rotation_euler = (math.radians(-25), 0, 0)
         else:
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            neck.rotation_euler = (math.radians(6) * (1 - math.cos(phase)) / 2, 0, 0)
-            tail.rotation_euler = (math.radians(-20) * (1 - math.cos(phase)) / 2, 0, 0)
+            beast.stand(u)
+            # Baja la cabeza a pastar, la sube de golpe y mira alrededor.
+            graze = rig.key(u, (0.0, 0.0), (0.25, 1.0), (0.5, 1.0), (0.62, 0.0), (0.9, 0.0))
+            look = rig.key(u, (0.0, 0.0), (0.6, 0.0), (0.72, 24.0), (0.86, 24.0))
+            neck.rotation_euler = (math.radians(88) * graze, 0, math.radians(look))
+            head.rotation_euler = (math.radians(-22) * graze, 0, math.radians(look * 0.5))
+            tail.rotation_euler = (math.radians(-30) * max(0.0, rig.wave(u, 3)), 0, 0)
 
     return pose
 
@@ -618,17 +511,20 @@ def goat(root):
     tail = empty("cola", (0, 0.16, 0.3), root)
     ico("cola_m", 0.022, (0, 0.01, 0.0), wool, tail)
 
+    beast = rig.Beast(root, legs, tail=tail)
+
     def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
+        u = frame / total
         if anim == "andar":
-            _walk_legs(legs, phase, 25)
-            head.rotation_euler = (math.radians(3) * math.sin(phase * 2), 0, 0)
+            beast.go(u, "trote", stride=0.075, lift=0.045)
+            head.rotation_euler = (math.radians(6) * rig.wave(u, 2), 0, 0)
         else:
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            # Pasta: baja la cabeza y la vuelve a subir.
-            graze = (1 - math.cos(phase)) / 2
-            head.rotation_euler = (math.radians(35) * graze, 0, 0)
+            beast.stand(u)
+            # Pasta masticando y levanta la cabeza a mirar.
+            graze = rig.key(u, (0.0, 0.0), (0.2, 1.0), (0.55, 1.0), (0.7, 0.0))
+            look = rig.key(u, (0.0, 0.0), (0.68, 0.0), (0.8, -26.0), (0.9, -26.0))
+            head.rotation_euler = (math.radians(48 + 5 * rig.wave(u, 4)) * graze, 0, math.radians(look))
+            tail.rotation_euler = (0, 0, math.radians(30) * rig.wave(u, 3))
 
     return pose
 

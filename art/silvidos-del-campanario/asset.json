@@ -9,11 +9,11 @@
     "rotation": 180,
     "model": "silvidos_del_campanario"
   },
-  "cell": [120, 120],
-  "anchor": [0.5, 0.9],
+  "cell": [128, 140],
+  "anchor": [0.5, 0.75],
   "animations": {
-    "andar": { "frames": 8, "fps": 10 },
-    "reposo": { "frames": 4, "fps": 4 },
-    "atacar": { "frames": 8, "fps": 8 }
+    "andar": { "frames": 12, "fps": 19 },
+    "reposo": { "frames": 12, "fps": 4 },
+    "atacar": { "frames": 12, "fps": 12, "hit": 0.54 }
   }
 }

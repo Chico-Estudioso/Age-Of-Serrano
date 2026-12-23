@@ -9,7 +9,7 @@
     "rotation": 180,
     "model": "carro_del_totem"
   },
-  "cell": [144, 144],
-  "anchor": [0.5, 0.72],
+  "cell": [128, 120],
+  "anchor": [0.5, 0.7],
   "animations": { "andar": { "frames": 8, "fps": 10 }, "reposo": { "frames": 4, "fps": 4 } }
 }

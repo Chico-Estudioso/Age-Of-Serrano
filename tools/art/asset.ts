@@ -64,6 +64,8 @@ export const AssetSchema = z
         z.object({
           frames: z.number().int().positive().max(64),
           fps: z.number().positive().max(60),
+          /** En qué parte de la animación (de 0 a 1) cae el golpe: el juego lo casa con el daño. */
+          hit: z.number().positive().lt(1).optional(),
         }),
       )
       .refine((a) => Object.keys(a).length > 0, 'Hace falta al menos una animación'),

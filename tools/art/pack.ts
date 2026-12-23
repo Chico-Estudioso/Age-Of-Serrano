@@ -248,6 +248,9 @@ export function packAsset(
         bounds,
         restTop,
         fps: Object.fromEntries(Object.entries(asset.animations).map(([a, s]) => [a, s.fps])),
+        hits: Object.fromEntries(
+          Object.entries(asset.animations).flatMap(([a, s]) => (s.hit ? [[a, s.hit]] : [])),
+        ),
       },
     },
   };

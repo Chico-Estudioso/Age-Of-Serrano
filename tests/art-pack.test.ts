@@ -33,7 +33,7 @@ const ASSET: Asset = {
   source: { kind: 'procedural', model: 'soldier' },
   cell: [2, 2],
   anchor: [0.5, 1],
-  animations: { andar: { frames: 3, fps: 8 } },
+  animations: { andar: { frames: 3, fps: 8, hit: 0.5 } },
 };
 
 /** Carpeta de arte temporal; las claves son rutas dentro de art/prueba/ (por defecto, render/). */
@@ -130,6 +130,7 @@ describe('empaquetado de un asset', () => {
       directions: ['S', 'N'],
       mirrored: { NE: 'N', SE: 'S' },
       fps: { andar: 8 },
+      hits: { andar: 0.5 },
       size: { w: image.width, h: image.height },
     });
   });

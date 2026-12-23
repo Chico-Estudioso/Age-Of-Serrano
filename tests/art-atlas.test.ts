@@ -34,6 +34,7 @@ interface Atlas {
     directions: string[];
     mirrored: Record<string, string>;
     fps: Record<string, number>;
+    hits: Record<string, number>;
   };
 }
 
@@ -61,6 +62,7 @@ describe.each(assets)('atlas $id', (asset) => {
     expect(atlas.meta.directions).toEqual(directions);
     for (const [anim, spec] of Object.entries(asset.animations)) {
       expect(atlas.meta.fps[anim]).toBe(spec.fps);
+      expect(atlas.meta.hits[anim]).toBe(spec.hit);
       for (const dir of directions) {
         const key = `${asset.id}/${anim}/${dir}`;
         expect(atlas.animations[key], key).toHaveLength(spec.frames);

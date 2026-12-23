@@ -7,7 +7,8 @@ son de la naturaleza.
 
 import math
 
-from models import _quadruped_legs, _walk_legs, box, cylinder, empty, ico, material, srgb
+import rig
+from models import _quadruped_legs, box, cylinder, empty, ico, material, srgb
 
 
 def _tilted(obj, x=0.0, y=0.0, z=0.0):
@@ -36,18 +37,20 @@ def karuna(root):
     tail = empty("cola", (0, 0.19, 0.33), root)
     _tilted(cylinder("cola_m", 0.03, 0.18, (0, 0.06, -0.06), tan, tail, segments=5, radius_top=0.012), x=-125)
 
+    beast = rig.Beast(root, legs, tail=tail)
+
     def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
+        u = frame / total
         if anim == "andar":
-            _walk_legs(legs, phase, 30)
-            head.rotation_euler = (math.radians(4) * math.sin(phase * 2), 0, 0)
-            tail.rotation_euler = (0, math.radians(15) * math.sin(phase), 0)
+            beast.go(u, "trote", stride=0.1, lift=0.05)
+            head.rotation_euler = (math.radians(6) * rig.wave(u, 2), 0, 0)
+            tail.rotation_euler = (math.radians(-15), math.radians(20) * rig.wave(u), 0)
         else:
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
+            beast.stand(u)
             # Atenta: mira a un lado y a otro, y mueve la cola.
-            head.rotation_euler = (0, 0, math.radians(18) * math.sin(phase))
-            tail.rotation_euler = (0, math.radians(25) * math.sin(phase * 2), 0)
+            look = rig.key(u, (0.0, 0.0), (0.18, 30.0), (0.42, 30.0), (0.62, -28.0), (0.86, -28.0))
+            head.rotation_euler = (math.radians(4) * rig.wave(u), 0, math.radians(look))
+            tail.rotation_euler = (0, math.radians(32) * rig.wave(u, 3), 0)
 
     return pose
 
@@ -72,17 +75,22 @@ def nero(root):
     _tilted(cylinder("cola_m", 0.012, 0.16, (0, 0.03, 0.07), fur, tail, segments=5, radius_top=0.009), x=-20)
     _tilted(cylinder("cola_punta", 0.01, 0.06, (0, 0.0, 0.17), shade, tail, segments=5, radius_top=0.006), x=30)
 
+    beast = rig.Beast(root, legs, tail=tail)
+
     def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
+        u = frame / total
         if anim == "andar":
-            _walk_legs(legs, phase, 28)
-            tail.rotation_euler = (0, math.radians(10) * math.sin(phase), 0)
-            head.rotation_euler = (0, 0, 0)
+            beast.go(u, "paso", stride=0.055, lift=0.03)
+            tail.rotation_euler = (0, math.radians(16) * rig.wave(u), 0)
+            head.rotation_euler = (math.radians(3) * rig.wave(u, 2), 0, 0)
         else:
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            tail.rotation_euler = (0, math.radians(30) * math.sin(phase), 0)
-            head.rotation_euler = (math.radians(8) * max(0.0, math.sin(phase)), 0, 0)
+            beast.stand(u)
+            tail.rotation_euler = (0, math.radians(34) * rig.wave(u), math.radians(10) * rig.wave(u, 2))
+            # Mira a un lado y se lame una pata.
+            lick = rig.key(u, (0.0, 0.0), (0.5, 0.0), (0.62, 1.0), (0.88, 1.0))
+            look = rig.key(u, (0.0, 0.0), (0.15, 28.0), (0.35, 28.0), (0.5, 0.0))
+            beast.paw(1, y=0.03 * lick, z=0.055 * lick)
+            head.rotation_euler = (math.radians(26 + 7 * rig.wave(u, 6)) * lick, 0, math.radians(look + 12 * lick))
 
     return pose
 

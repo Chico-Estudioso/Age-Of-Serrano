@@ -14,6 +14,7 @@ Al curar (la animación "atacar") levantan las manos y se enciende el brillo de 
 
 import math
 
+import rig
 from models import _still, box, cylinder, empty, ico, material, poly, srgb
 from race_models import (
     _alien,
@@ -24,42 +25,12 @@ from race_models import (
     _cult_vestments,
     _cultist,
     _fx,
-    _stand_at,
     _tail_wag,
     _tilted,
-    _walk_at,
     _werewolf,
     _wolf_gear,
     _wolf_palette,
 )
-
-
-def _heal_pose(hips, legs, arms, glow, base, idle_glow=0.0, extra=None):
-    """Curando: levanta las dos manos hacia delante y el brillo crece y se apaga; andando o
-    parado, el brillo queda en `idle_glow` (0: escondido)."""
-
-    def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        glow.scale = (idle_glow, idle_glow, idle_glow)
-        if anim == "andar":
-            _walk_at(hips, legs, arms, phase, base)
-        elif anim == "atacar":
-            u = frame / total
-            lift = math.sin(math.pi * u)
-            legs[0].rotation_euler = (math.radians(8), 0, 0)
-            legs[1].rotation_euler = (math.radians(-8), 0, 0)
-            arms[0].rotation_euler = (math.radians(-45 - 55 * lift), 0, math.radians(-12))
-            arms[1].rotation_euler = (math.radians(-35 - 50 * lift), 0, math.radians(12))
-            grow = max(idle_glow, 0.5 + 0.8 * lift)
-            glow.scale = (grow, grow, grow)
-            hips.location.z = base + 0.01 * lift
-        else:
-            _stand_at(hips, legs, arms, phase, base)
-            arms[0].rotation_euler = (math.radians(3) * math.sin(phase), 0, 0)
-        if extra:
-            extra(anim, frame, total)
-
-    return pose
 
 
 def sanitas(root):
@@ -95,8 +66,9 @@ def sanitas(root):
     # La bolsa de vendas a la cadera, con un rollo de venda asomando.
     box("bolsa_m", (0.07, 0.12, 0.11), (-0.15, 0.0, -0.02), leather, hips)
     cylinder("rollo_venda", 0.025, 0.08, (-0.15, -0.02, 0.06), bandage, hips, segments=6, axis="X")
-    ico("cabeza", 0.085, (0, 0, 0.39), skin, hips)
-    cap = ico("pelo_m", 1.0, (0, 0.02, 0.43), hair, hips)
+    head = empty("cabeza", (0, 0, 0.34), hips)
+    ico("cara", 0.085, (0, 0, 0.05), skin, head)
+    cap = ico("pelo_m", 1.0, (0, 0.02, 0.09), hair, head)
     cap.scale = (0.088, 0.088, 0.06)
     arms = []
     for side, x in (("izq", 0.16), ("der", -0.16)):
@@ -116,7 +88,7 @@ def sanitas(root):
         ico("luz_centro", 0.035, (0, -0.02, 0), light_core, bone)
 
     glow = _fx("luz", arms[0], (0, -0.04, -0.34), make_glow)
-    return _heal_pose(hips, legs, arms, glow, base)
+    return rig.heal_pose(rig.Body(hips, legs, arms, base), glow, staff=staff)
 
 
 def unguentista(root):
@@ -149,7 +121,7 @@ def unguentista(root):
         ico("vaho_alto", 0.045, (0.02, 0, 0.07), ointment, bone)
 
     glow = _fx("vaho_cura", arms[0], (0, -0.05, -0.2), make_glow)
-    return _heal_pose(hips, legs, arms, glow, 0.42, extra=_tail_wag(tail))
+    return rig.heal_pose(rig.Body(hips, legs, arms, 0.42), glow, extra=_tail_wag(tail))
 
 
 def matasanos(root):
@@ -182,7 +154,14 @@ def matasanos(root):
             ico(f"humo_{k}", r, (x, 0, z), smoke, bone_)
 
     glow = _fx("humo_cura", censer, (0, 0, -0.08), make_glow)
-    return _heal_pose(hips, legs, arms, glow, 0.40)
+    body = rig.Body(hips, legs, arms, 0.40)
+
+    def dangle(anim: str, frame: int, total: int) -> None:
+        # El incensario cuelga de su cadena y se balancea.
+        u = frame / total
+        body.aim(censer, 14 * rig.wave(u), roll=10 * rig.wave(u, shift=0.25))
+
+    return rig.heal_pose(body, glow, extra=dangle)
 
 
 def nebuloso(root):
@@ -206,7 +185,19 @@ def nebuloso(root):
             ico(f"chispa_{k}", 0.022, (x, y, z), spark, bone)
 
     orb = _fx("orbe_nebulosa", hips, (0, -0.26, 0.2), make_orb)
-    return _heal_pose(hips, legs, arms, orb, 0.40, idle_glow=0.75, extra=_antenna_bob(head))
+    orb_z = orb.location.z
+    body = rig.Body(hips, legs, arms, 0.40)
+
+    def around(anim: str, frame: int, total: int) -> None:
+        # Las manos rodean el orbe, que flota delante.
+        u = frame / total
+        _antenna_bob(head)(anim, frame, total)
+        if anim in ("andar", "reposo"):
+            for side in (0, 1):
+                body.hand(side, 0.05, 0.62 + 0.05 * rig.wave(u, shift=0.5 * side), -0.35 + 0.08 * rig.wave(u, shift=0.5 * side))
+        orb.location.z = orb_z + 0.018 * rig.wave(u)
+
+    return rig.heal_pose(body, orb, idle_glow=0.75, extra=around)
 
 
 def temple(root):

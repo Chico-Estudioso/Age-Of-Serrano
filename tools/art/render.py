@@ -46,10 +46,13 @@ def reset_scene() -> bpy.types.Scene:
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    # Sin ruido: si no, la cuantización a paleta convierte el grano en moteado.
-    scene.cycles.samples = 32
-    scene.cycles.use_denoising = True
-    scene.cycles.denoiser = "OPENIMAGEDENOISE"
+    # Solo hay luz directa y cada píxel sale de 16 (supersample): con 8 muestras no queda grano que
+    # la cuantización a paleta convierta en moteado, y va unas cuatro veces más rápido.
+    scene.cycles.samples = 8
+    scene.cycles.use_denoising = False
+    scene.cycles.use_adaptive_sampling = False
+    # Entre fotogramas solo se mueven los huesos: lo demás de la escena se aprovecha.
+    scene.render.use_persistent_data = True
     scene.cycles.max_bounces = 2
     scene.cycles.filter_width = 1.0
     scene.render.film_transparent = True

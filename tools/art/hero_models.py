@@ -7,7 +7,8 @@ units.json), así el sprite sale nítido y el juego no tiene que agrandarlo.
 
 import math
 
-from models import _quadruped_legs, _walk_legs, box, cylinder, empty, ico, material, poly, srgb
+import rig
+from models import _quadruped_legs, box, cylinder, empty, ico, material, poly, srgb
 from race_models import (
     _alien,
     _alien_head,
@@ -16,13 +17,9 @@ from race_models import (
     _cult_palette,
     _cultist,
     _fx,
-    _gun_pose,
     _horns,
-    _melee_pose,
-    _stand_at,
     _tail_wag,
     _tilted,
-    _walk_at,
     _werewolf,
     _wolf_palette,
 )
@@ -93,7 +90,8 @@ def durotan(root):
         box(f"hombrera_{k}", (0.12, 0.12, 0.06), (0, 0, 0.02), steel, arm)
     _cape(hips, team)
     _blade("espadon", arms[1], steel, gold, length=0.36, width=0.04)
-    return _melee_pose(hips, legs, arms, 0.40)
+    # Espadón a dos manos.
+    return rig.swing_pose(rig.Body(hips, legs, arms, 0.40), two_hands=True, heavy=True)
 
 
 def carterista(root):
@@ -116,14 +114,7 @@ def carterista(root):
     for k, arm in enumerate(arms):
         box(f"daga_{k}", (0.02, 0.02, 0.15), (0, -0.04, -0.36), steel, arm, offset=(0, -0.04, 0))
 
-    def stab(anim: str, frame: int, total: int) -> None:
-        if anim == "atacar":
-            u = frame / total
-            # Las dos dagas a la vez, de frente y rápido.
-            thrust = math.sin(math.pi * min(1.0, u / 0.5)) if u < 0.5 else 0.0
-            arms[0].rotation_euler = (math.radians(-40 - 50 * thrust), 0, math.radians(-10))
-
-    return _melee_pose(hips, legs, arms, 0.40, stab)
+    return rig.claws_pose(rig.Body(hips, legs, arms, 0.40))
 
 
 def gominolo(root):
@@ -151,12 +142,7 @@ def gominolo(root):
     flash = _fx("fogonazo", gun, (0, -0.02, -0.27), lambda b: ico("fogonazo_m", 0.06, (0, 0, 0), fire, b))
     smoke = _fx("humo", gun, (0, -0.02, -0.33), lambda b: ico("humo_m", 0.065, (0, 0, 0), smoke_mat, b))
 
-    def two_hands(anim: str, frame: int, total: int) -> None:
-        if anim == "atacar":
-            # La izquierda sujeta el cañón.
-            arms[0].rotation_euler = (math.radians(-70), 0, math.radians(35))
-
-    return _gun_pose(hips, legs, arms, flash, 0.40, smoke=smoke, extra=two_hands)
+    return rig.gun_pose(rig.Body(hips, legs, arms, 0.40), flash, smoke=smoke, two_hands=True, gun=gun)
 
 
 def trofollo(root):
@@ -185,7 +171,7 @@ def trofollo(root):
     for k, (x, z) in enumerate(((0.06, -0.52), (-0.06, -0.52), (0, -0.6))):
         cylinder(f"pincho_maza_{k}", 0.018, 0.06, (x, -0.03, z), steel_light, arms[1], segments=4, radius_top=0.0)
     ico("frasco", 0.04, (0.1, -0.12, 0.0), potion, hips)
-    return _melee_pose(hips, legs, arms, 0.40)
+    return rig.swing_pose(rig.Body(hips, legs, arms, 0.40), heavy=True)
 
 
 # --- Lohloboh -------------------------------------------------------------------------------
@@ -205,15 +191,7 @@ def titoh(root):
             cylinder(f"garra_{k}_{j}", 0.012, 0.08, (x, -0.05, -0.34), c["claw"], arm, segments=4, radius_top=0.0
                      ).rotation_euler = (math.radians(160), 0, 0)
 
-    def claws(anim: str, frame: int, total: int) -> None:
-        _tail_wag(tail)(anim, frame, total)
-        if anim == "atacar":
-            # Zarpazo con las dos manos, una tras otra.
-            u = frame / total
-            arms[0].rotation_euler = (math.radians(-130 + 100 * min(1.0, max(0.0, (u - 0.3) / 0.3))), 0,
-                                      math.radians(-15))
-
-    return _melee_pose(hips, legs, arms, 0.42, claws)
+    return rig.claws_pose(rig.Body(hips, legs, arms, 0.42), _tail_wag(tail))
 
 
 def rolca(root):
@@ -238,11 +216,16 @@ def rolca(root):
     box("mango_pala", (0.03, 0.03, 0.26), (0, -0.04, -0.38), wood, arms[1])
     box("pala", (0.03, 0.15, 0.11), (0, -0.04, -0.56), wood, arms[1])
 
-    def keep_flat(anim: str, frame: int, total: int) -> None:
-        _tail_wag(tail)(anim, frame, total)
-        pizza.rotation_euler = (math.radians(90) - arms[0].rotation_euler[0], 0, 0)
+    body = rig.Body(hips, legs, arms, 0.42)
 
-    return _melee_pose(hips, legs, arms, 0.42, keep_flat)
+    def serve(anim: str, frame: int, total: int) -> None:
+        _tail_wag(tail)(anim, frame, total)
+        # La pizza, siempre de plano, en la palma como un camarero.
+        if anim != "atacar":
+            body.hand(0, 0.2, 0.5, 0.05 + 0.04 * rig.wave(frame / total), pole=(0.6, 0.2, -0.9))
+        body.aim(pizza, 0)
+
+    return rig.swing_pose(body, serve, heavy=True)
 
 
 def elma(root):
@@ -265,15 +248,8 @@ def elma(root):
     ico("gema", 0.05, (0, 0, 0.6), gem, staff)
     ico("gema_luz", 0.025, (0, -0.03, 0.62), gem_light, staff)
 
-    def staff_pose(anim: str, frame: int, total: int) -> None:
-        _tail_wag(tail)(anim, frame, total)
-        if anim == "atacar":
-            # Golpea con el bastón de arriba abajo.
-            staff.rotation_euler = (math.radians(-90), 0, 0)
-        else:
-            staff.rotation_euler = (-arms[1].rotation_euler[0], 0, 0)
-
-    return _melee_pose(hips, legs, arms, 0.42, staff_pose)
+    # El bastón va de pie en la derecha y golpea con la gema.
+    return rig.swing_pose(rig.Body(hips, legs, arms, 0.42), _tail_wag(tail), guard=-176, tool=staff, flip=180)
 
 
 def ledal(root):
@@ -294,7 +270,7 @@ def ledal(root):
                 y=math.copysign(40, -x))
     box("mango", (0.03, 0.03, 0.28), (0, -0.04, -0.4), wood, arms[1])
     box("martillo", (0.08, 0.16, 0.1), (0, -0.04, -0.56), iron, arms[1])
-    return _melee_pose(hips, legs, arms, 0.42, _tail_wag(tail))
+    return rig.swing_pose(rig.Body(hips, legs, arms, 0.42), _tail_wag(tail), two_hands=True, heavy=True)
 
 
 # --- Querberos ------------------------------------------------------------------------------
@@ -314,27 +290,30 @@ def vinagre(root):
     cylinder("tapon", 0.018, 0.04, (0, 0, 0.06), cork, bottle, segments=5)
     spit = _fx("escupitajo", head, (0, -0.16, 0.0), lambda b: ico("escupitajo_m", 0.05, (0, 0, 0), glass, b))
 
+    body = rig.Body(hips, legs, arms, 0.40)
+
     def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
+        u = frame / total
         spit.scale = (0, 0, 0)
-        head.rotation_euler = (0, 0, 0)
         if anim == "andar":
-            _walk_at(hips, legs, arms, phase, 0.40)
+            body.walk(u)
+            body.aim(bottle, 6)
         elif anim == "atacar":
-            # Bebe (la botella a la boca) y escupe hacia delante.
-            u = frame / total
-            drink = u < 0.5
-            arms[1].rotation_euler = (math.radians(-140 if drink else -40), 0, math.radians(25 if drink else 5))
-            arms[0].rotation_euler = (math.radians(-10), 0, math.radians(-10))
-            head.rotation_euler = (math.radians(-20 if drink else 25), 0, 0)
-            if 0.55 <= u < 0.8:
-                grow = 0.6 + 2.0 * (u - 0.55)
+            # Bebe echándose atrás, se le hinchan los carrillos y escupe doblándose hacia delante.
+            drink = rig.key(u, (0.0, 0.0), (0.18, 1.0), (0.36, 1.0), (0.5, 0.0))
+            blow = rig.key(u, (0.0, 0.0), (0.42, 0.0), (0.54, 1.0, "golpe"), (0.74, 0.9))
+            body.torso(y=0.02 * drink - 0.05 * blow, z=-0.02 - 0.03 * blow, lean=-14 * drink + 26 * blow,
+                       twist=8 * blow, nod=-24 * drink + 10 * blow)
+            body.stance(left=(0.02, 0.08), right=(0.03, -0.07))
+            body.hand(1, 0.25 - 0.85 * drink, 0.3 + 0.3 * drink, -0.7 + 1.0 * drink, pole=(0.9, 0.1, -0.2))
+            body.hand(0, 0.35 + 0.2 * blow, 0.1 - 0.5 * blow, -0.7 + 0.2 * blow)
+            body.aim(bottle, 6 - 116 * drink)
+            if 0.5 <= u < 0.8:
+                grow = 0.7 + 2.4 * (u - 0.5)
                 spit.scale = (grow, grow * 1.6, grow)
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            hips.location.z = 0.40
         else:
-            _stand_at(hips, legs, arms, phase, 0.40)
+            body.talk(u) if anim == "hablar" else body.idle(u)
+            body.aim(bottle, 6)
 
     return pose
 
@@ -359,17 +338,19 @@ def layahyah(root):
                  radius_top=0.012)
     box("travesano", (0.16, 0.02, 0.02), (0, 0, 0.45), gold, sceptre)
 
-    def chant(anim: str, frame: int, total: int) -> None:
-        if anim == "atacar":
-            sceptre.rotation_euler = (math.radians(90), 0, 0)
-        else:
-            sceptre.rotation_euler = (-arms[1].rotation_euler[0], 0, 0)
-            if anim == "reposo":
-                # Canta: la cabeza hacia atrás y el cetro en alto.
-                arms[1].rotation_euler = (math.radians(-25), 0, 0)
-                sceptre.rotation_euler = (math.radians(25), 0, 0)
+    body = rig.Body(hips, legs, arms, 0.40)
 
-    return _melee_pose(hips, legs, arms, 0.40, chant)
+    def chant(anim: str, frame: int, total: int) -> None:
+        if anim == "reposo":
+            # Canta: se mece con la cabeza hacia atrás y el cetro en alto.
+            u = frame / total
+            body.torso(x=0.014 * rig.wave(u), z=-0.014, lean=-5, side=4 * rig.wave(u), nod=-12 - 5 * rig.wave(u, 2))
+            body.stance(left=(0.01, 0.03), right=(0.02, -0.02))
+            body.hand(1, 0.35, 0.45, 0.2 + 0.05 * rig.wave(u, 2))
+            body.hand(0, 0.45, 0.35, -0.1 + 0.1 * rig.wave(u))
+            body.aim(sceptre, 6 * rig.wave(u))
+
+    return rig.swing_pose(body, chant, guard=-176, tool=sceptre, flip=180)
 
 
 def optimus_teeth(root):
@@ -395,27 +376,30 @@ def optimus_teeth(root):
             cylinder(f"garra_{k}_{j}", 0.01, 0.06, (x, -0.04, -0.32), teeth, arm, segments=4,
                      radius_top=0.0).rotation_euler = (math.radians(160), 0, 0)
 
+    body = rig.Body(hips, legs, arms, 0.40)
+    # Jorobado: siempre echado hacia delante, con los brazos colgando.
+    body.stoop = 14
+
     def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
+        u = frame / total
         jaw.rotation_euler = (0, 0, 0)
-        hips.rotation_euler = (0, 0, 0)
         if anim == "andar":
-            _walk_at(hips, legs, arms, phase, 0.40)
-            jaw.rotation_euler = (math.radians(10) * max(0.0, math.sin(phase * 2)), 0, 0)
+            body.walk(u, stride=0.14, lean=8, bounce=0.022)
+            jaw.rotation_euler = (math.radians(12) * max(0.0, rig.wave(u, 2)), 0, 0)
         elif anim == "atacar":
-            # Abre la boca, se lanza hacia delante y cierra de golpe.
-            u = frame / total
-            lunge = math.sin(math.pi * min(1.0, u / 0.6)) if u < 0.6 else 0.0
-            hips.rotation_euler = (math.radians(25 * lunge), 0, 0)
-            jaw.rotation_euler = (math.radians(40 if u < 0.45 else 0), 0, 0)
-            legs[0].rotation_euler = (math.radians(20 * lunge), 0, 0)
-            legs[1].rotation_euler = (math.radians(-15 * lunge), 0, 0)
-            for arm in arms:
-                arm.rotation_euler = (math.radians(-50 * lunge), 0, 0)
-            hips.location.z = 0.40 - 0.03 * lunge
+            # Se agacha abriendo la boca, se lanza hacia delante y cierra de golpe.
+            lunge = rig.key(u, (0.0, 0.0), (0.3, -0.45), (0.46, 1.0, "golpe"), (0.62, 0.95))
+            bite = rig.key(u, (0.0, 6.0), (0.3, 48.0), (0.45, 50.0), (0.52, 0.0, "golpe"), (0.8, 0.0))
+            body.torso(y=-0.075 * lunge, z=-0.03 - 0.02 * abs(lunge), lean=20 * lunge, nod=-10 * lunge)
+            body.foot(1, x=0.02, y=0.06 + 0.07 * max(0.0, lunge))
+            body.foot(0, x=0.03, y=-0.07)
+            for side in (0, 1):
+                body.hand(side, 0.4, 0.25 - 0.55 * lunge, -0.5 + 0.1 * lunge)
+            jaw.rotation_euler = (math.radians(bite), 0, 0)
         else:
-            _stand_at(hips, legs, arms, phase, 0.40)
-            jaw.rotation_euler = (math.radians(6) * (1 - math.cos(phase)) / 2, 0, 0)
+            body.talk(u) if anim == "hablar" else body.idle(u)
+            jaw.rotation_euler = (math.radians(8) * (1 - math.cos(2 * math.pi * u * (3 if anim == "hablar" else 1))) / 2,
+                                  0, 0)
 
     return pose
 
@@ -445,10 +429,12 @@ def silvidos_del_campanario(root):
 
     def ring(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
-        bell.rotation_euler = (math.radians(12 if anim == "andar" else 5) * math.sin(phase), 0, 0)
+        bell.rotation_euler = (math.radians(20 if anim == "andar" else 8) * math.sin(phase * 2), 0, 0)
         whistle.scale = (1, 1, 1) if anim == "reposo" else (0, 0, 0)
 
-    return _melee_pose(hips, legs, arms, 0.40, ring)
+    body = rig.Body(hips, legs, arms, 0.40)
+    body.stoop = 9
+    return rig.swing_pose(body, ring, heavy=True)
 
 
 # --- Sevix ----------------------------------------------------------------------------------
@@ -478,25 +464,7 @@ def yeti(root):
         ico(f"puno_{side}", 0.075, (0, 0, -0.32), c["skin"], pivot)
         arms.append(pivot)
 
-    def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        head.rotation_euler = (0, 0, 0)
-        if anim == "andar":
-            _walk_at(hips, legs, arms, phase, 0.38, arm_swing=(0.6, 0.6), stride=22)
-        elif anim == "atacar":
-            # Levanta los dos puños y los baja de golpe.
-            u = frame / total
-            lift = math.radians(-160) if u < 0.55 else math.radians(-160 + 140 * min(1.0, (u - 0.55) / 0.2))
-            for arm in arms:
-                arm.rotation_euler = (lift, 0, 0)
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            hips.location.z = 0.38 - (0.03 if u >= 0.7 else 0.0)
-        else:
-            _stand_at(hips, legs, arms, phase, 0.38)
-            head.rotation_euler = (math.radians(3) * math.sin(phase), 0, 0)
-
-    return pose
+    return rig.slam_pose(rig.Body(hips, legs, arms, 0.38))
 
 
 def perla(root):
@@ -515,14 +483,18 @@ def perla(root):
     cylinder("garra_baculo", 0.06, 0.06, (0, 0, 0.46), silver, staff, segments=6, radius_top=0.03)
     ico("perla_m", 0.06, (0, 0, 0.52), pearl, staff)
     flash = _fx("luz_cura", staff, (0, 0, 0.52), lambda b: ico("luz_cura_m", 0.09, (0, 0, 0), glow, b))
-    _cast = _gun_pose(hips, legs, arms, flash, 0.40, extra=_antenna_bob(head))
+    body = rig.Body(hips, legs, arms, 0.40)
 
-    def pose(anim: str, frame: int, total: int) -> None:
-        _cast(anim, frame, total)
-        # El báculo, de pie al andar y apuntando al frente al lanzar.
-        staff.rotation_euler = (math.radians(90) if anim == "atacar" else -arms[1].rotation_euler[0], 0, 0)
+    def keep_up(anim: str, frame: int, total: int) -> None:
+        # El báculo, de pie al andar; al lanzar, apunta con la perla.
+        u = frame / total
+        _antenna_bob(head)(anim, frame, total)
+        aimed = rig.key(u, (0.0, 0.2), (0.22, 1.0), (0.78, 1.0), (0.95, 0.2)) if anim == "atacar" else 0.0
+        if anim != "atacar":
+            body.hand(1, 0.3, 0.42, -0.6)
+        body.aim(staff, 5 + 3 * rig.wave(u) + 58 * aimed)
 
-    return pose
+    return rig.gun_pose(body, flash, extra=keep_up)
 
 
 def thehitano(root):
@@ -541,15 +513,10 @@ def thehitano(root):
         box(f"empunadura_{k}", (0.025, 0.025, 0.06), (0, -0.03, -0.3), hilt, arm)
         box(f"daga_{k}", (0.025, 0.025, 0.16), (0, -0.03, -0.41), c["energy"], arm)
 
-    def twin(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        cape.rotation_euler = (math.radians(-15 if anim == "andar" else -4) - math.radians(4) * math.sin(phase), 0, 0)
-        if anim == "atacar":
-            u = frame / total
-            arms[0].rotation_euler = (math.radians(-150 + 115 * min(1.0, max(0.0, (u - 0.3) / 0.3))), 0,
-                                      math.radians(-8))
-
-    return _melee_pose(hips, legs, arms, 0.40, twin)
+    body = rig.Body(hips, legs, arms, 0.40)
+    # Sigiloso: agachado.
+    body.stoop = 7
+    return rig.claws_pose(body)
 
 
 def habitacion(root):
@@ -567,12 +534,7 @@ def habitacion(root):
     box("pilon", (0.11, 0.2, 0.12), (0, -0.04, -0.56), iron, arms[1])
     box("pilon_franja", (0.115, 0.205, 0.03), (0, -0.04, -0.56), stripe, arms[1])
 
-    def two_hands(anim: str, frame: int, total: int) -> None:
-        _antenna_bob(head)(anim, frame, total)
-        if anim == "atacar":
-            arms[0].rotation_euler = arms[1].rotation_euler.copy()
-
-    return _melee_pose(hips, legs, arms, 0.40, two_hands)
+    return rig.swing_pose(rig.Body(hips, legs, arms, 0.40), _antenna_bob(head), two_hands=True, heavy=True)
 
 
 # --- Milo -----------------------------------------------------------------------------------
@@ -603,18 +565,22 @@ def milo(root):
     tail = empty("cola", (0, 0.15, 0.27), root)
     _tilted(cylinder("cola_m", 0.012, 0.06, (0, 0.01, 0.03), pepper, tail, segments=4, radius_top=0.008), x=-20)
 
+    beast = rig.Beast(root, legs, tail=tail)
+
     def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
+        u = frame / total
         if anim == "andar":
-            _walk_legs(legs, phase, 30)
-            head.rotation_euler = (math.radians(4) * math.sin(phase * 2), 0, 0)
-            tail.rotation_euler = (0, math.radians(25) * math.sin(phase * 2), 0)
+            beast.go(u, "trote", stride=0.075, lift=0.04)
+            head.rotation_euler = (math.radians(6) * rig.wave(u, 2), 0, 0)
+            tail.rotation_euler = (0, math.radians(35) * rig.wave(u, 2), 0)
         else:
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            # Mira alrededor y mueve la cola.
-            head.rotation_euler = (0, 0, math.radians(15) * math.sin(phase))
-            tail.rotation_euler = (0, math.radians(30) * math.sin(phase * 2), 0)
+            beast.stand(u)
+            # Mira alrededor, ladea la cabeza y mueve la cola.
+            head.rotation_euler = (
+                math.radians(4) * rig.wave(u), math.radians(rig.key(u, (0.0, 0), (0.3, 14), (0.5, 14), (0.7, 0))),
+                math.radians(26) * rig.wave(u),
+            )
+            tail.rotation_euler = (0, math.radians(38) * rig.wave(u, 3), 0)
 
     return pose
 

@@ -9,7 +9,7 @@
     "rotation": 180,
     "model": "deer"
   },
-  "cell": [72, 84],
-  "anchor": [0.5, 0.85],
+  "cell": [88, 80],
+  "anchor": [0.5, 0.8],
   "animations": { "andar": { "frames": 8, "fps": 10 }, "reposo": { "frames": 4, "fps": 4 } }
 }

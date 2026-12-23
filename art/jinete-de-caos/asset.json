@@ -9,12 +9,12 @@
     "rotation": 180,
     "model": "jinete_de_caos"
   },
-  "cell": [112, 112],
-  "anchor": [0.5, 0.86],
+  "cell": [100, 120],
+  "anchor": [0.5, 0.8],
   "metal": ["#737a8c", "#a3a9b8", "#d5d9e0"],
   "animations": {
-    "andar": { "frames": 8, "fps": 10 },
-    "reposo": { "frames": 4, "fps": 4 },
-    "atacar": { "frames": 8, "fps": 8 }
+    "andar": { "frames": 12, "fps": 22 },
+    "reposo": { "frames": 12, "fps": 4 },
+    "atacar": { "frames": 12, "fps": 12, "hit": 0.48 }
   }
 }

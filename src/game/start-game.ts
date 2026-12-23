@@ -333,6 +333,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   };
   const scaleOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.scale]));
   const radiusOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.radius]));
+  // Cada cuánto golpea cada unidad, para que el golpe del dibujo caiga con el daño.
+  const reloadOf = Object.fromEntries(
+    Object.values(CATALOG.units).flatMap((u) => (u.attack ? [[u.id, u.attack.reload]] : [])),
+  );
   // El escudo de las razas que lo llevan (los Sevix), debajo de la barra de vida.
   const shieldOf = (unit: Unit): number => shieldMax(session.world, rules, unit);
   const units = new UnitsView(
@@ -347,6 +351,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       shieldOf,
       maxHpOf: (unit) => unitMaxHp(rules, unit),
       rankOf: (unit) => veteranRank(rules, unit),
+      reloadOf,
       request: requestSheet,
     },
     objects,

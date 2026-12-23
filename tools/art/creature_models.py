@@ -13,15 +13,14 @@ y su izquierda queda en +X. Son grandes: se modelan a su tamaño de verdad, con 
 
 import math
 
+import rig
 from hero_models import _grow, _human
-from models import _walk_legs, box, cylinder, empty, ico, material, srgb
+from models import box, cylinder, empty, ico, material, srgb
 from race_models import (
     _alien_palette,
     _cult_palette,
     _fx,
-    _gun_pose,
     _horns,
-    _melee_pose,
     _tilted,
     _wolf_head,
     _wolf_palette,
@@ -66,7 +65,7 @@ def quejo(root):
     box("cabeza_martillo", (0.12, 0.24, 0.13), (0, 0, -0.21), iron, hammer)
     for k, y in enumerate((-0.125, 0.125)):
         box(f"boca_martillo_{k}", (0.13, 0.02, 0.14), (0, y, -0.21), gold, hammer)
-    return _melee_pose(hips, legs, arms, 0.40)
+    return rig.swing_pose(rig.Body(hips, legs, arms, 0.40), two_hands=True, heavy=True, tool=hammer)
 
 
 def cerberin(root):
@@ -120,39 +119,33 @@ def cerberin(root):
     _tilted(tail_m, x=-70)
     ico("punta_cola", 0.035, (0, 0.27, 0.1), c["fur_dark"], tail)
 
-    def bite(u, start):
-        """Lo que se adelanta una cabeza al morder: arranca en `start` y dura 0,35 del ciclo."""
-        t = (u - start) / 0.35
-        return math.sin(math.pi * t) if 0 <= t < 1 else 0.0
+    beast = rig.Beast(root, legs, tail=tail)
 
     def pose(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        tail.rotation_euler = (0, 0, math.radians(8) * math.sin(phase))
-        root_z = 0.0
+        u = frame / total
+        tail.rotation_euler = (0, 0, math.radians(14) * rig.wave(u))
         if anim == "andar":
-            _walk_legs(legs, phase, 30)
+            beast.go(u, "trote", stride=0.13, lift=0.08)
             for k, (neck, yaw) in enumerate(necks):
-                neck.rotation_euler = (math.radians(5) * math.sin(phase * 2 + k), 0, math.radians(yaw))
-            tail.rotation_euler = (0, 0, math.radians(18) * math.sin(phase))
+                neck.rotation_euler = (math.radians(9) * rig.wave(u, 2, 0.15 * k), 0, math.radians(yaw))
+            tail.rotation_euler = (math.radians(-10), 0, math.radians(24) * rig.wave(u))
         elif anim == "atacar":
-            u = frame / total
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
-            fr.rotation_euler = (math.radians(-10), 0, 0)
-            fl.rotation_euler = (math.radians(-10), 0, 0)
-            for k, (neck, yaw) in enumerate(necks):
-                lunge = bite(u, (0.0, 0.25, 0.45)[k])
-                neck.rotation_euler = (math.radians(-35) * lunge + math.radians(10) * (1 - lunge), 0,
-                                       math.radians(yaw * (1 - 0.4 * lunge)))
-            root_z = -0.01
+            # Muerden las tres, una tras otra, y el cuerpo se echa encima con cada mordisco.
+            bites = [
+                rig.key(u, (at - 0.2, 0.0), (at - 0.08, -0.4), (at, 1.0, "golpe"), (at + 0.12, 0.8), (at + 0.24, 0.0))
+                for at in (0.24, 0.5, 0.74)
+            ]
+            push = max(0.0, *bites)
+            beast.body(y=0.05 * push, z=-0.02 - 0.015 * push, pitch=5 * push - 2)
+            for k in range(4):
+                beast.paw(k, y=(0.07, 0.04, -0.03, -0.05)[k])
+            for bite, (neck, yaw) in zip(bites, necks):
+                neck.rotation_euler = (math.radians(14 - 46 * bite), 0, math.radians(yaw * (1 - 0.5 * max(0.0, bite))))
         else:
-            for leg in legs:
-                leg.rotation_euler = (0, 0, 0)
+            beast.stand(u, breath=0.01)
             for k, (neck, yaw) in enumerate(necks):
-                neck.rotation_euler = (math.radians(4) * math.sin(phase + 2 * k), 0,
-                                       math.radians(yaw + 6 * math.sin(phase + k)))
-        br.location.z = hip_z + root_z
-        bl.location.z = hip_z + root_z
+                neck.rotation_euler = (math.radians(7) * rig.wave(u, 1, 0.3 * k), 0,
+                                       math.radians(yaw + 13 * rig.wave(u, 1, 0.21 * k)))
 
     return pose
 
@@ -229,7 +222,7 @@ def sevillista(root):
 
     def extra(anim: str, frame: int, total: int) -> None:
         phase = 2 * math.pi * frame / total
-        flap = math.radians(18 if anim == "andar" else 8) * math.sin(phase)
+        flap = math.radians(26 if anim == "andar" else 13) * math.sin(phase)
         for wing, x in wings:
             wing.rotation_euler = (0, 0, x * (math.radians(20) + flap))
         glow.scale = (0, 0, 0)
@@ -239,7 +232,7 @@ def sevillista(root):
                 grow = math.sin(math.pi * (u - 0.5) / 0.4)
                 glow.scale = (grow, grow, grow)
 
-    return _melee_pose(hips, legs, arms, base, extra=extra)
+    return rig.claws_pose(rig.Body(hips, legs, arms, base), extra)
 
 
 def antropomorfo(root):
@@ -306,11 +299,7 @@ def antropomorfo(root):
 
     ray = _fx("rayo_m", arms[1], (0, 0, -0.33), make_ray)
 
-    def bob(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        head.rotation_euler = (0, 0, math.radians(10) * math.sin(phase))
-
-    return _gun_pose(hips, legs, arms, ray, base, extra=bob)
+    return rig.gun_pose(rig.Body(hips, legs, arms, base), ray)
 
 
 MODELS = {
