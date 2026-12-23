@@ -33,6 +33,7 @@ import { CinematicActors } from '../render/cinematic-actors';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
 import { flatKinds, makeShadowLayer } from '../render/shadows';
 import { StructuresView } from '../render/structures-view';
+import { SCATTER_SPRITE } from '../render/scatter-mesh';
 import { hexToRgb, type TerrainLook, terrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import { UnitsView } from '../render/units-view';
@@ -300,7 +301,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     loadSheet(id).catch(() => requested.delete(id));
   };
   // A la vez y no uno detrás de otro: son unos cuarenta y en fila tardaban segundos.
-  await Promise.all(spritesFor(created, CATALOG, CHARACTERS).map(loadSheet));
+  await Promise.all([...spritesFor(created, CATALOG, CHARACTERS), SCATTER_SPRITE].map(loadSheet));
 
   const looks: Record<string, TerrainLook> = Object.fromEntries(
     Object.values(CATALOG.terrains).map((t) => [t.char, terrainLook(t)]),
@@ -318,7 +319,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   );
 
   const world = new Container();
-  const terrain = new TerrainView(session.world.map, looks);
+  const terrain = new TerrainView(session.world.map, looks, sheets[SCATTER_SPRITE]);
   // Unidades, edificios y recursos en la misma capa, ordenados por profundidad; sus
   // sombras, en otra justo debajo (la de uno nunca tapa al de detrás).
   const objects = new Container({ sortableChildren: true });

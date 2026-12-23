@@ -1,5 +1,6 @@
 import { type MapState, tileAt, vertexHeight } from '../sim/terrain';
 import { mapToWorld } from './iso';
+import type { ScatterRule } from './scatter';
 
 /** Casillas por lado de cada trozo de terreno (una malla por trozo). */
 export const CHUNK_SIZE = 32;
@@ -30,6 +31,8 @@ export interface TerrainLook {
   shimmer?: number;
   /** Matas, piedras… en algunas casillas; sin él, ninguno. */
   detail?: TerrainDetail;
+  /** Matas, flores, matorrales… dibujados, repartidos por sus casillas. */
+  scatter?: readonly ScatterRule[];
   /** Agua hirviendo o lava: no saltan peces. */
   hot?: boolean;
   /** Lava: late con fuerza y su orilla no hace espuma. */
@@ -53,11 +56,13 @@ export function terrainLook(terrain: {
   land: boolean;
   water: boolean;
   detail?: TerrainDetail | undefined;
+  scatter?: readonly ScatterRule[] | undefined;
   liquid?: 'hirviendo' | 'lava' | undefined;
 }): TerrainLook {
   const base = {
     color: hexToRgb(terrain.color),
     ...(terrain.detail ? { detail: terrain.detail } : {}),
+    ...(terrain.scatter ? { scatter: terrain.scatter } : {}),
   };
   if (terrain.liquid === 'lava') {
     return { ...base, water: true, shimmer: LAVA_PULSE, hot: true, glow: true };
@@ -720,7 +725,7 @@ function clamp(value: number): number {
 }
 
 /** Ruido suave entre 0 y 1 (de valor, interpolado): manchas que abarcan varias casillas. */
-function smoothNoise(x: number, y: number): number {
+export function smoothNoise(x: number, y: number): number {
   const xi = Math.floor(x);
   const yi = Math.floor(y);
   const sx = smooth(x - xi);
@@ -736,7 +741,7 @@ function smooth(t: number): number {
 }
 
 /** Ruido estable por casilla (y por uso, con `salt`) para que el suelo no sea liso. */
-function hash(i: number, j: number, salt: number): number {
+export function hash(i: number, j: number, salt: number): number {
   let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263) ^ Math.imul(salt, 2246822519);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return (h ^ (h >>> 16)) >>> 0;

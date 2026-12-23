@@ -16,6 +16,7 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Paleta "Serrano 32" | `tools/art/palette.json` | Todos los sprites |
 | Modelos low poly (aldeano, soldado, lancero, arquero, jinete, ciervo, cabra, árbol, árbol seco, cristales del Yacimiento, mina, bayas, carne, barco pesquero, galera, muelle, cuartel, puertas malditas, gran lanzallamas, tótem del culto, teletransportador, observatorio, torre de vigilancia, campo de tiro, establo, herrería, mercado, peces y asentamiento abandonado) | `tools/art/models.py`, editables en `art/<id>/modelo/` | Sprites de unidades, animales y recursos |
 | Taller de asedio, ariete y catapulta | `tools/art/siege_models.py`, editables en `art/<id>/modelo/` | Sprites del asedio |
+| Detalles del suelo (matas, helechos, flores, matorrales, piedras, ramas, escoria y tocones) | `tools/art/ground_models.py` | Sprites del suelo |
 | Fortaleza | `tools/art/fortress_models.py`, editable en `art/fortaleza/modelo/` | Sprite de la fortaleza |
 | Templo y los sanadores (Sanitas, Üngüentista, Matasanos y Nebuloso) | `tools/art/temple_models.py`, editables en `art/<id>/modelo/` | Sprites del templo y de los sanadores |
 | Criaturas del templo (Quejo, Cerberin, Sevillista y Antropomorfo) | `tools/art/creature_models.py`, editables en `art/<id>/modelo/` | Sprites de las criaturas |

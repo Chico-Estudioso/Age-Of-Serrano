@@ -1,6 +1,16 @@
-import { BufferImageSource, Container, Geometry, Mesh, Shader } from 'pixi.js';
+import {
+  BufferImageSource,
+  Container,
+  Geometry,
+  Mesh,
+  Shader,
+  type Spritesheet,
+  type UniformGroup,
+} from 'pixi.js';
 import { VIGNETTE_INNER, VIGNETTE_OUTER, WARM } from './light';
 import type { MapState } from '../sim/terrain';
+import { scatterChunk } from './scatter';
+import { ScatterMesh, scatterShader } from './scatter-mesh';
 import {
   buildTerrainChunk,
   CHUNK_SIZE,
@@ -123,11 +133,15 @@ interface Chunk {
   /** Brillo de la niebla de cada vértice (1 sin niebla); lo multiplica el shader. */
   fog: Float32Array;
   mesh: Mesh<Geometry, Shader>;
+  /** Matas, flores, piedras…; null si no hay hoja con que dibujarlas. */
+  scatter: ScatterMesh | null;
 }
 
 /**
  * Terreno con relieve: una malla de color por vértice por cada trozo de 32 x 32
  * casillas. La niebla va aparte, un brillo por vértice: cambiarla solo sube eso.
+ * Encima del suelo de todos los trozos, los detalles dibujados (`scatter`), por
+ * debajo de unidades y edificios: nunca tapan a nadie.
  */
 export class TerrainView extends Container {
   private readonly chunks: Chunk[] = [];
@@ -135,6 +149,8 @@ export class TerrainView extends Container {
   private readonly albedo: Uint8Array<ArrayBuffer>;
   private readonly tiles: BufferImageSource;
   private readonly shader: Shader;
+  private readonly details = new Container();
+  private readonly detailShader: Shader | null;
   /** La niebla en cada esquina del trozo que se está poniendo al día. */
   private readonly cornerFog = new Float32Array(CORNERS * CORNERS);
   private previous: Uint8Array | null = null;
@@ -142,6 +158,8 @@ export class TerrainView extends Container {
   constructor(
     private map: MapState,
     private readonly looks: Readonly<Record<string, TerrainLook>>,
+    /** La hoja `detalles-suelo`; sin ella, el suelo sale sin matas ni piedras dibujadas. */
+    private readonly detailSheet: Spritesheet | null = null,
   ) {
     super();
     this.albedo = tileAlbedo(map, looks);
@@ -167,15 +185,19 @@ export class TerrainView extends Container {
         uNoise: noiseSource(),
       },
     });
+    this.detailShader = detailSheet
+      ? scatterShader(detailSheet, this.shader.resources.frame as UniformGroup)
+      : null;
     for (let j0 = 0; j0 < map.height; j0 += CHUNK_SIZE) {
       for (let i0 = 0; i0 < map.width; i0 += CHUNK_SIZE) {
         const data = buildTerrainChunk(map, looks, i0, j0);
         const fog = new Float32Array(data.tile.length).fill(1);
         const mesh = new Mesh({ geometry: geometryOf(data, fog), shader: this.shader });
-        this.chunks.push({ i0, j0, data, fog, mesh });
+        this.chunks.push({ i0, j0, data, fog, mesh, scatter: this.scatterOf(i0, j0) });
         this.addChild(mesh);
       }
     }
+    this.addChild(this.details);
   }
 
   /**
@@ -207,6 +229,10 @@ export class TerrainView extends Container {
           : grid[k]!;
       }
       chunk.mesh.geometry.getAttribute('aFog').buffer.update();
+      chunk.scatter?.applyFog((i, j) => {
+        const k = (j - chunk.j0) * CORNERS + (i - chunk.i0);
+        return (grid[k]! + grid[k + 1]! + grid[k + CORNERS]! + grid[k + CORNERS + 1]!) / 4;
+      });
     }
     this.previous = levels.slice();
   }
@@ -246,8 +272,17 @@ export class TerrainView extends Container {
       // Los detalles cambian con el terreno: el número de vértices también.
       chunk.mesh.geometry = geometryOf(data, chunk.fog);
       old.destroy();
+      chunk.scatter?.destroy();
+      chunk.scatter = this.scatterOf(chunk.i0, chunk.j0);
     }
     this.previous = null;
+  }
+
+  /** Los detalles dibujados del trozo que empieza en (i0, j0). */
+  private scatterOf(i0: number, j0: number): ScatterMesh | null {
+    if (!this.detailSheet || !this.detailShader) return null;
+    const items = scatterChunk(this.map, this.looks, i0, j0);
+    return new ScatterMesh(this.detailSheet, this.detailShader, items, this.details);
   }
 
   /** ¿Ha cambiado alguna casilla del trozo o de su borde (las esquinas mezclan vecinas)? */

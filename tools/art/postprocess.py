@@ -206,7 +206,8 @@ def main() -> None:
     for asset in load_assets():
         if asset["source"]["kind"] == "sprites" or (args.only and asset["id"] != args.only):
             continue
-        info = build_asset(asset, Path(args.renders), Path(args.out), args.scale, args.outline)
+        outline = asset.get("outline", args.outline)
+        info = build_asset(asset, Path(args.renders), Path(args.out), args.scale, outline)
         print(f"{info['id']}: {info['sheets']} hojas en {info['dir']}")
 
 

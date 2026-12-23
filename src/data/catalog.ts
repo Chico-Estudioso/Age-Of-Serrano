@@ -388,6 +388,25 @@ export const TerrainTypeSchema = z.object({
     .enum(['matas', 'piedras', 'grietas', 'olas', 'brasas', 'costra', 'burbujas', 'tablas'])
     .optional(),
   /**
+   * Detalles dibujados (hoja `detalles-suelo`: matas, flores, matorrales…) que se
+   * reparten por sus casillas, como mucho uno en cada una. Solo se ven.
+   */
+  scatter: z
+    .array(
+      z
+        .object({
+          /** Animación de la hoja; cada fotograma es una variante. */
+          sprite: z.string().min(1),
+          /** En qué parte de las casillas sale, de media (0-1). */
+          chance: z.number().positive().max(1),
+          /** Sale a rodales: mucho en unas zonas y nada en otras. */
+          patchy: z.boolean().optional(),
+        })
+        .strict(),
+    )
+    .min(1)
+    .optional(),
+  /**
    * Se dibuja como un líquido aunque no se pueda navegar (solo se ve): agua que
    * hierve o lava. Sin él, se ve como agua si `water` lo dice.
    */

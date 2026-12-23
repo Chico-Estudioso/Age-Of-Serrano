@@ -294,7 +294,7 @@ Pedido del autor el 2026-12-23: que el mundo no se vea tan low poly (la referenc
 - [ ] Modelos menos low poly: formas redondeadas, telas y metales con textura, más tonos y un contorno más suave, en unidades, héroes y animales
 - [x] Edificios, árboles y recursos con textura, tejas, sillares, hojas y sombras en los rincones; los dibujos ocupan la cuarta parte
 - [ ] Los cinco edificios de cajas (centro urbano, casa, almacén, granero y granja), rehechos: a la espera de que el autor elija, porque el 2026-10-15 decidió dejarlos de cajas
-- [ ] El mundo con más detalle: hierba, matorrales, flores y piedras que llenen el suelo sin tapar las unidades
+- [x] El mundo con más detalle: hierba, matorrales, flores y piedras que llenan el suelo sin tapar las unidades
 - [x] Iconos donde solo hay texto (órdenes, tecnologías, habilidades, edades, datos de lo elegido y botones rápidos), con una tarjeta que lo explica al pasar el ratón o al mantener pulsado
 - [ ] Validar en iPad real que todo lo nuevo va a 30 FPS o más y cabe en memoria
 
