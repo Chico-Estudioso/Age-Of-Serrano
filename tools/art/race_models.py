@@ -13,7 +13,7 @@ y su izquierda queda en +X. Las armas, cascos y escudos de las que mejoran con e
 import math
 
 import rig
-from models import _prism, box, cylinder, empty, ico, material, poly, srgb
+from models import _prism, box, cylinder, empty, horse_shape, ico, material, poly, srgb
 
 
 # --- Barcos y piezas comunes ---------------------------------------------------------------
@@ -490,14 +490,10 @@ def portaplagas(root):
     hoof = material("cascos_brasa", srgb("#5a1a1e"))
     plague = material("humo_peste", srgb("#a5d16e"))
     legs, neck, head, tail = _mount(root, coat, hoof, 0.6, 0.36, 0.15, 0.46, c["robe"], c["hood"])
-    cylinder("cuello_m", 0.075, 0.32, (0, -0.07, 0.12), coat, neck, segments=6, radius_top=0.06)
-    box("crin_m", (0.035, 0.1, 0.3), (0, 0.0, 0.14), fire, neck)
-    skull = ico("craneo", 1.0, (0, -0.09, 0.04), coat, head)
-    skull.scale = (0.07, 0.15, 0.075)
-    for side, x in (("der", -0.035), ("izq", 0.035)):
-        ico(f"ojo_caballo_{side}", 0.014, (x * 1.4, -0.1, 0.07), c["eye"], head)
+    horse_shape(root, neck, head, tail, coat, fire)
+    for side, x in (("der", -0.05), ("izq", 0.05)):
+        ico(f"ojo_caballo_{side}", 0.014, (x, -0.1, 0.075), c["eye"], head)
     _horns(head, c, 0.1, 0.035, size=0.7, up=10)
-    _tilted(box("cola_m", (0.04, 0.05, 0.3), (0, 0.06, -0.12), fire, tail), x=25)
 
     rider, arms = _seated_rider(root, 0.8, c["robe"], c["under"], c["under"])
     box("estola_jinete", (0.06, 0.016, 0.25), (0, -0.072, 0.15), c["hood"], rider)

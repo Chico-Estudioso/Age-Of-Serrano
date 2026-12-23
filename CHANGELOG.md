@@ -316,3 +316,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Las 62 figuras (tropas, héroes, animales, barcos y máquinas), redibujadas con mucho más detalle: formas redondeadas en vez de cajas, telas, metal con brillo, cuero, pelo y madera, sombras en los pliegues y un contorno más suave. Los modelos son los mismos, así que nadie cambia de cara.
 - Los 26 personajes que hablan en las cinemáticas tienen una animación nueva, hablar.
 - Arreglado: los cuernos de los Querberos estaban torcidos hacia dentro y las puntas flotaban.
+- Los caballos, con cuello, crin, hocico y cola de caballo (el del jinete y el del PortaPlagas): de lejos parecían un camello.
