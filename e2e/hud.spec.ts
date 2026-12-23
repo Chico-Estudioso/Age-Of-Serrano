@@ -44,6 +44,27 @@ test.describe('HUD', () => {
     await expect(game).toHaveAttribute('data-moving', '0', { timeout: 1500 });
   });
 
+  test('al pasar el ratón por un icono sale su tarjeta, y al quitarlo se va', async ({ page }) => {
+    test.skip(!!test.info().project.use.hasTouch, 'con el dedo, en tactil.spec.ts');
+    await startGame(page);
+    const vp = page.viewportSize()!;
+    await fingerDrag(page, vp.width * 0.2, vp.height * 0.2, vp.width * 0.8, vp.height * 0.6);
+    const card = page.getByRole('tooltip');
+    await expect(card).toBeHidden();
+    const stop = page
+      .getByRole('toolbar', { name: 'Órdenes' })
+      .getByRole('button', { name: 'Parar' });
+    // El botón es un dibujo: su nombre y lo que hace están en la tarjeta.
+    await expect(stop.locator('img')).toHaveAttribute('src', 'art/iconos/parar.png');
+    await stop.hover();
+    await expect(card).toContainText('Parar');
+    await expect(card).toContainText('Detener lo que esté haciendo');
+    await page.getByRole('button', { name: 'Ejército' }).hover();
+    await expect(card).toContainText('Seleccionar todo el ejército');
+    await page.mouse.move(vp.width / 2, vp.height / 2);
+    await expect(card).toBeHidden();
+  });
+
   test('con teclado, la letra de la botonera ejecuta la orden', async ({ page }) => {
     test.skip(!!test.info().project.use.isMobile, 'El perfil de iPad no tiene teclado');
     await startGame(page);

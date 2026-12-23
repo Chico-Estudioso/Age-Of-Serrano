@@ -1,7 +1,8 @@
-"""Genera los iconos de los recursos y la población: art/iconos/<id>.png (24 x 24).
+"""Genera los iconos del panel: art/iconos/<id>.png.
 
-Cada icono es un modelo pequeño renderizado con la misma luz, paleta y contorno
-que los sprites del juego. Solo escribe los que faltan, para no pisar los que se
+Los de los recursos y la población son de 24 x 24; los de los botones y los datos
+(icon_models.py), de 40 x 40. Cada icono es un modelo pequeño renderizado con la misma
+luz, paleta y contorno que los sprites del juego. Solo escribe los que faltan, para no pisar los que se
 hayan retocado a mano (con --force, los rehace todos).
 
 Uso (con bpy instalado, ver docs/ART_PIPELINE.md):
@@ -19,6 +20,7 @@ from mathutils import Euler, Vector
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import icon_models  # noqa: E402
 import models  # noqa: E402
 import postprocess  # noqa: E402
 import render  # noqa: E402
@@ -27,6 +29,8 @@ from models import box, cylinder, ico, material, srgb  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "art" / "iconos"
 SIZE = 24
+# Los de icon_models.py: se dibujan en un plano y se ponen de cara a la cámara.
+BUTTON_SIZE = 40
 
 
 def gold(root):
@@ -78,7 +82,7 @@ def people(root):
 ICONS = {"oro": gold, "madera": wood, "comida": food, "poblacion": people}
 
 
-def fit_camera(scene, ss: int) -> None:
+def fit_camera(scene, ss: int, size: int) -> None:
     """Cámara isométrica del juego, encuadrando todo lo que hay en la escena."""
     cam = bpy.data.objects.new("camara", bpy.data.cameras.new("camara"))
     scene.collection.objects.link(cam)
@@ -101,22 +105,31 @@ def fit_camera(scene, ss: int) -> None:
     cam.location = center - forward * 20
     cam.data.clip_end = 100
     # Un píxel de margen por lado para el contorno.
-    cam.data.ortho_scale = max(max(xs) - min(xs), max(ys) - min(ys)) * SIZE / (SIZE - 3)
-    scene.render.resolution_x = SIZE * ss
-    scene.render.resolution_y = SIZE * ss
+    margin = 3 if size == SIZE else 6
+    cam.data.ortho_scale = max(max(xs) - min(xs), max(ys) - min(ys)) * size / (size - margin)
+    scene.render.resolution_x = size * ss
+    scene.render.resolution_y = size * ss
     scene.render.resolution_percentage = 100
 
 
-def make(icon_id: str, build, target: Path) -> None:
+def make(icon_id: str, build, target: Path, size: int = SIZE) -> None:
     scene = render.reset_scene()
     root = models.empty("root", (0, 0, 0), None)
-    build(root)
+    if size == BUTTON_SIZE:
+        build(icon_models.Kit(root))
+        # De cara a la cámara y algo ladeado, para que se vea el canto.
+        root.rotation_euler = (
+            Euler((math.radians(60), 0, math.radians(45))).to_matrix()
+            @ Euler((math.radians(-12), math.radians(14), 0)).to_matrix()
+        ).to_euler()
+    else:
+        build(root)
     # El hueso va a lo largo de X: models.cylinder solo sabe tumbarlo en Y.
     for obj in scene.objects:
         if obj.name.startswith("hueso"):
             obj.rotation_euler = (0, 0, math.radians(90))
     ss = render.CONFIG["supersample"]
-    fit_camera(scene, ss)
+    fit_camera(scene, ss, size)
     with tempfile.TemporaryDirectory() as tmp:
         color = Path(tmp) / "color.png"
         scene.render.filepath = str(color)
@@ -142,14 +155,16 @@ def main() -> None:
     parser.add_argument("--force", action="store_true", help="rehace también los que ya existen")
     parser.add_argument("--only", default=None, help="id de un único icono")
     args = parser.parse_args(argv)
-    for icon_id, build in ICONS.items():
+    icons = [(i, build, SIZE) for i, build in ICONS.items()]
+    icons += [(i, build, BUTTON_SIZE) for i, build in icon_models.ICONS.items()]
+    for icon_id, build, size in icons:
         if args.only and icon_id != args.only:
             continue
         target = OUT / f"{icon_id}.png"
         if target.exists() and not args.force:
             print(f"{icon_id}: ya existe (con --force se rehace)")
             continue
-        make(icon_id, build, target)
+        make(icon_id, build, target, size)
 
 
 if __name__ == "__main__":

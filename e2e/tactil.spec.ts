@@ -61,7 +61,7 @@ test.describe('táctil', () => {
 
     await finger(villager, 'down');
     await expect(help).toBeVisible();
-    await expect(help).toContainText('Aldeano (Q)');
+    await expect(help).toContainText('Aldeano');
     await finger(villager, 'up');
     // No ha entrenado nada: sigue la comida de antes.
     await expect(resources.getByLabel('Comida: 200')).toBeVisible();
@@ -71,7 +71,7 @@ test.describe('táctil', () => {
     const cart = toolbar.getByRole('button', { name: /Carretilla/ });
     await expect(cart).toBeDisabled();
     await finger(cart, 'down');
-    await expect(help).toContainText('todavía no disponible');
+    await expect(help).toContainText('Disponible desde la edad Nueva Era');
     await finger(cart, 'up');
 
     // Y un toque corto sigue pulsando.

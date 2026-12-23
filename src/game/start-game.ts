@@ -19,6 +19,7 @@ import { edgePan, GestureRecognizer } from '../input/gestures';
 import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
+import { cropToContent } from '../render/portrait';
 import { changedArea } from './terrain-changes';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
@@ -447,8 +448,9 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // Retratos del HUD: el propio sprite en reposo, con el color del dueño, pintado una vez.
   const portraits = new Map<string, string | null>();
   // También los de los personajes de los diálogos que llevan el retrato de una unidad.
-  const spritePortrait = (kind: string, color: string): string | null => {
-    const key = `${kind}/${color}`;
+  // `cropped`, sin el margen de su celda: en los botones se ve más grande.
+  const spritePortrait = (kind: string, color: string, cropped = false): string | null => {
+    const key = `${kind}/${color}/${cropped}`;
     if (!portraits.has(key)) {
       const spriteId = spriteOf[kind] ?? kind;
       const sheet = sheets[spriteId];
@@ -463,7 +465,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         const anims = Object.keys(atlasMeta(sheet).fps);
         sprite.play(anims.includes('reposo') ? 'reposo' : (anims[0] ?? 'reposo'), 'S');
         const canvas = app.renderer.extract.canvas(sprite) as HTMLCanvasElement;
-        url = canvas.toDataURL();
+        url = (cropped ? cropToContent(canvas) : canvas).toDataURL();
         sprite.destroy({ children: true });
       }
       portraits.set(key, url);
@@ -472,6 +474,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   };
   const portraitOf = (kind: string, owner: number): string | null =>
     spritePortrait(kind, colorOf[owner] ?? '#ffffff');
+  const hudPortraitOf = (kind: string, owner: number): string | null =>
+    spritePortrait(kind, colorOf[owner] ?? '#ffffff', true);
   const hud = new Hud(
     byIdOrThrow('hud'),
     {
@@ -488,7 +492,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         controller.cancelTrain(index);
       },
     },
-    portraitOf,
+    hudPortraitOf,
+    viewer,
   );
   hud.visible = true;
 
@@ -745,12 +750,16 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       controller.orderMoveTo({ x: clampToMap(p.x, map.width), y: clampToMap(p.y, map.height) });
     },
   });
-  const quick = new QuickBar(byIdOrThrow('hud'), {
-    onSaveGroup: (n) => controller.saveGroup(n),
-    onRecallGroup: (n) => controller.recallGroup(n, performance.now()),
-    onArmy: () => controller.selectArmy(),
-    onIdle: () => controller.selectIdle(),
-  });
+  const quick = new QuickBar(
+    byIdOrThrow('hud'),
+    {
+      onSaveGroup: (n) => controller.saveGroup(n),
+      onRecallGroup: (n) => controller.recallGroup(n, performance.now()),
+      onArmy: () => controller.selectArmy(),
+      onIdle: () => controller.selectIdle(),
+    },
+    hud.help,
+  );
   const groupSizes = new Map<number, number>();
   const terrainRgb = Object.fromEntries(
     Object.values(CATALOG.terrains).map((t) => [

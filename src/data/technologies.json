@@ -4,7 +4,6 @@
     "name": "Hacha de doble filo",
     "building": "almacen",
     "age": "nueva-era",
-    "icon": "madera",
     "cost": {
       "comida": 100,
       "madera": 50
@@ -23,7 +22,6 @@
     "name": "Sierra de arco",
     "building": "almacen",
     "age": "etapa-serrana",
-    "icon": "madera",
     "requires": ["hacha-doble"],
     "cost": {
       "comida": 150,
@@ -62,7 +60,6 @@
     "name": "Pico de minero",
     "building": "almacen",
     "age": "nueva-era",
-    "icon": "oro",
     "cost": {
       "comida": 100,
       "madera": 75
@@ -119,7 +116,6 @@
     "name": "Arado",
     "building": "granero",
     "age": "nueva-era",
-    "icon": "comida",
     "cost": {
       "comida": 75,
       "madera": 100
@@ -192,7 +188,6 @@
     "name": "Carretilla",
     "building": "centro-urbano",
     "age": "nueva-era",
-    "icon": "poblacion",
     "cost": {
       "comida": 175,
       "madera": 50

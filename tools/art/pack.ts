@@ -402,12 +402,14 @@ export function packRacePortraits(root: string, outDir: string, ramp: readonly n
   return done;
 }
 
-/** Lado de los iconos del HUD, en píxeles. */
+/** Lado de los iconos de los recursos y la población, en píxeles. */
 export const ICON_SIZE = 24;
+/** Lado de los iconos de los botones y de los datos del panel, en píxeles. */
+export const BUTTON_ICON_SIZE = 40;
 
 /**
- * Comprueba los iconos del HUD (`art/iconos/<id>.png`, de ICON_SIZE x ICON_SIZE)
- * y los copia a `outDir`. Devuelve sus ids.
+ * Comprueba los iconos del HUD (`art/iconos/<id>.png`, cuadrados de ICON_SIZE o de
+ * BUTTON_ICON_SIZE) y los copia a `outDir`. Devuelve sus ids.
  */
 export function packIcons(
   iconsDir: string,
@@ -421,13 +423,9 @@ export function packIcons(
   for (const name of readdirSync(iconsDir).sort()) {
     if (!name.endsWith('.png')) continue;
     const file = join(iconsDir, name);
-    const report = checkSheet(
-      readPng(file),
-      relative(process.cwd(), file),
-      [ICON_SIZE, ICON_SIZE],
-      1,
-      palette,
-    );
+    const image = readPng(file);
+    const size = image.height === BUTTON_ICON_SIZE ? BUTTON_ICON_SIZE : ICON_SIZE;
+    const report = checkSheet(image, relative(process.cwd(), file), [size, size], 1, palette);
     if (report.errors.length > 0) throw new Error(report.errors.join('\n'));
     for (const message of report.warnings) warn(message);
     copyFileSync(file, join(outDir, name));

@@ -51,7 +51,7 @@
 .dialog-box,
 .notice,
 .hud-hint,
-.touch-help,
+.help-card,
 .update,
 .editor-tools,
 .editor-mission,
@@ -1343,19 +1343,77 @@ body.in-cinematic .top-messages {
   display: none;
 }
 
-/* Ayuda al mantener pulsado (src/ui/touch-help.ts): encima del botón, sin salirse. */
-.touch-help {
+/* La tarjeta de cada icono (src/ui/help-card.ts): encima del panel, sin salirse. */
+.help-card {
   position: fixed;
   z-index: 30;
-  max-width: min(24rem, calc(100vw - 16px));
-  padding: 8px 12px;
-  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: max-content;
+  max-width: min(21rem, calc(100vw - 16px));
+  padding: 8px 12px 9px;
+  font-size: 0.88rem;
   line-height: 1.3;
   pointer-events: none;
 }
 
-.touch-help[hidden] {
+.help-card[hidden] {
   display: none;
+}
+
+.help-card-title {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--gold-light);
+  font-family: var(--display);
+  font-size: 1rem;
+}
+
+.help-card-title kbd {
+  min-width: 1.6em;
+  padding: 1px 4px;
+  border: 1px solid var(--gold-dark);
+  border-radius: 2px;
+  background: rgb(0 0 0 / 45%);
+  color: var(--ink);
+  font:
+    0.75rem/1.3 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  text-align: center;
+}
+
+.help-card-costs {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.help-card-cost {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.help-card-cost img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.help-card-time {
+  color: var(--ink-dim);
+}
+
+.help-card-short,
+.help-card-needs {
+  color: var(--danger);
 }
 
 .hud-hint-reason {
@@ -1378,10 +1436,18 @@ body.in-cinematic .top-messages {
 
 /* Edad del jugador, al final de la barra de recursos. */
 .hud-age {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
   padding-left: 14px;
   border-left: 1px solid var(--gold-dark);
   font-size: 0.9rem;
   white-space: nowrap;
+}
+
+.hud-age-icon {
+  width: 32px;
+  height: 32px;
 }
 
 /* Población al máximo: no se pueden entrenar más unidades. */
@@ -1448,18 +1514,42 @@ body.in-cinematic .top-messages {
   align-items: center;
 }
 
+/* Los datos, uno detrás de otro: el icono y su valor (el nombre, en la tarjeta). */
 .hud-stats {
-  display: grid;
-  grid-template-columns: auto auto;
-  gap: 2px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
   margin: 0;
   color: var(--ink-dim);
   line-height: 1.1;
 }
 
+.hud-stat {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
 .hud-stats dd {
   margin: 0;
   color: var(--ink);
+}
+
+/* A 20 puntos el icono de 40 px se reduce a la mitad: en el iPad (x2) sale a su tamaño real. */
+.hud-stat-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* Solo para los lectores de pantalla. */
+.hud-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Huecos de la botonera, la cola y los grupos: piedra hundida con borde de bronce. */
@@ -1494,8 +1584,8 @@ body.in-cinematic .top-messages {
   place-items: center;
   width: 64px;
   height: 64px;
-  object-fit: contain;
-  image-rendering: pixelated;
+  /* A su tamaño si cabe, y si no, más pequeño: nunca estirado. */
+  object-fit: scale-down;
   font-size: 1.6rem;
 }
 
@@ -1570,7 +1660,13 @@ body.in-cinematic .top-messages {
 }
 
 .hud-quick-army {
-  font-size: 0.85rem;
+  padding: 0 2px;
+}
+
+.hud-quick-icon {
+  display: block;
+  width: 40px;
+  height: 40px;
 }
 
 .hud-commands {
@@ -1587,17 +1683,40 @@ body.in-cinematic .top-messages {
   position: relative;
   display: grid;
   place-items: center;
-  padding: 4px;
+  padding: 0;
   font: inherit;
-  font-size: 0.72rem;
-  line-height: 1.1;
   text-align: center;
   cursor: pointer;
+}
+
+/* El dibujo, arriba si debajo va lo que cuesta y en el centro si no. */
+.hud-command-icon,
+.hud-command .hud-portrait {
+  width: 40px;
+  height: 40px;
+}
+
+.hud-command .hud-portrait {
+  width: 50px;
+  height: 42px;
+}
+
+.hud-command:has(.hud-cost) {
+  align-content: start;
 }
 
 .hud-command:disabled,
 .hud-command[aria-disabled='true'] {
   cursor: default;
+}
+
+/* Lo que no se puede usar, con el dibujo apagado; lo que cuesta se sigue leyendo. */
+.hud-command[aria-disabled='true'] {
+  border-color: #3a2d16;
+}
+
+.hud-command[aria-disabled='true'] > :is(.hud-command-icon, .hud-portrait) {
+  filter: saturate(0.5);
   opacity: 0.45;
 }
 
@@ -1645,13 +1764,17 @@ body.in-cinematic .top-messages {
 .hud-command kbd {
   position: absolute;
   top: 2px;
-  right: 4px;
-  color: var(--ink-dim);
+  right: 3px;
+  color: var(--ink);
   font:
     0.7rem/1 ui-monospace,
     Menlo,
     Consolas,
     monospace;
+  text-shadow:
+    0 0 2px #000,
+    0 0 2px #000,
+    0 1px 1px #000;
 }
 
 .hud-command-detail {
@@ -1660,10 +1783,24 @@ body.in-cinematic .top-messages {
   left: 0;
   right: 0;
   display: flex;
-  gap: 4px;
+  gap: 3px;
   justify-content: center;
-  color: var(--ink-dim);
+  color: var(--ink);
   font-size: 0.6rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* Lo que le falta para recargarse, encima del dibujo. */
+.hud-command-wait {
+  inset: 0;
+  align-items: center;
+  background: rgb(0 0 0 / 45%);
+  font-size: 1rem;
+}
+
+.hud-cost-short {
+  color: #f08a70;
 }
 
 .hud-cost {
@@ -1676,6 +1813,7 @@ body.in-cinematic .top-messages {
 .hud-cost-icon {
   width: 12px;
   height: 12px;
+  margin-inline: -1px 0;
 }
 
 .hud-queue {
@@ -1700,14 +1838,6 @@ body.in-cinematic .top-messages {
 .hud-queue-item .hud-portrait {
   width: 100%;
   height: 100%;
-}
-
-/* Tecnología en la cola: el icono de lo que mejora, a escala entera y nítido. */
-.hud-queue-item .hud-portrait-icon {
-  object-fit: contain;
-  padding: 18%;
-  box-sizing: border-box;
-  image-rendering: pixelated;
 }
 
 /* Barra de progreso de la primera de la cola; en rojo si falta población. */

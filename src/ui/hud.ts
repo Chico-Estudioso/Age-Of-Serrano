@@ -1,12 +1,14 @@
+import { commandPicture, statIcon } from '../game/hud-icons';
 import {
   type CommandView,
   type HudModel,
   iconUrl,
   type PlacementHint,
   type QueueItemView,
+  type ResourceView,
   type SelectionView,
 } from '../game/hud-model';
-import { TouchHelp } from './touch-help';
+import { HelpCard } from './help-card';
 
 export interface HudCallbacks {
   /** Se ha pulsado un botón de la botonera. */
@@ -22,10 +24,13 @@ export type PortraitSource = (kind: string, owner: number) => string | null;
 
 /**
  * HUD en HTML sobre el lienzo: barra de recursos arriba, panel de selección
- * abajo en el centro y botonera de 4 x 3 abajo a la derecha. Solo toca el DOM
- * cuando cambia lo que muestra.
+ * abajo en el centro y botonera de 4 x 3 abajo a la derecha. Los botones y los
+ * datos son dibujos; su nombre y lo que hacen, en la tarjeta de `help`. Solo toca
+ * el DOM cuando cambia lo que muestra.
  */
 export class Hud {
+  /** La tarjeta que explica cada icono (también la usan los botones rápidos). */
+  readonly help = new HelpCard();
   private readonly resources: HTMLElement;
   private readonly selection: HTMLElement;
   private readonly hint: HTMLElement;
@@ -38,6 +43,8 @@ export class Hud {
     private readonly root: HTMLElement,
     private readonly callbacks: HudCallbacks,
     private readonly portrait: PortraitSource,
+    /** De quién son los botones: los retratos salen con su color. */
+    private readonly viewer: number,
   ) {
     root.replaceChildren();
     this.resources = element('div', 'hud-resources');
@@ -71,11 +78,9 @@ export class Hud {
     idle.textContent = 'Elige una unidad o un edificio para darle órdenes';
     grid.append(idle);
     root.append(this.resources, this.selection, this.hint, grid);
-    // Con el dedo, mantener pulsado enseña la ayuda (lo que cuesta, por qué no se puede…).
-    const help = new TouchHelp();
-    help.watch(this.resources);
-    help.watch(this.selection);
-    help.watch(grid);
+    this.help.watch(this.resources);
+    this.help.watch(this.selection);
+    this.help.watch(grid);
   }
 
   /** Lleva las instrucciones al colocar un edificio a otro sitio (con los avisos de arriba). */
@@ -98,22 +103,37 @@ export class Hud {
     if (resources !== this.shown.resources) {
       this.shown.resources = resources;
       this.renderResources(model);
+      this.help.refresh();
     }
-    const selection = JSON.stringify(model.selection);
+    // Con los retratos que faltan por cargar: al llegar su dibujo, se pone.
+    const selection = JSON.stringify([
+      model.selection,
+      portraitKinds(model.selection).map(([kind, owner]) => this.portrait(kind, owner) !== null),
+    ]);
     if (selection !== this.shown.selection) {
       this.shown.selection = selection;
-      this.renderSelection(model.selection);
+      this.renderSelection(model.selection, model.resources);
+      this.help.refresh();
     }
     const hint = JSON.stringify(model.placement);
     if (hint !== this.shown.hint) {
       this.shown.hint = hint;
       this.renderHint(model.placement);
     }
-    const commands = JSON.stringify(model.commands);
+    const commands = JSON.stringify([
+      model.commands,
+      model.commands.map((c) => {
+        const picture = c && commandPicture(c.id);
+        return (
+          !picture || 'icon' in picture || this.portrait(picture.portrait, this.viewer) !== null
+        );
+      }),
+    ]);
     if (commands !== this.shown.commands) {
       this.shown.commands = commands;
       this.commands = model.commands;
       this.renderCommands(model.commands);
+      this.help.refresh();
     }
     this.grid.classList.toggle(
       'hud-commands-idle',
@@ -143,7 +163,7 @@ export class Hud {
     const items = model.resources.map((r) => {
       const item = element('span', 'hud-resource');
       item.dataset.resource = r.id;
-      item.title = r.name;
+      this.help.set(item, { title: r.name });
       item.setAttribute('aria-label', `${r.name}: ${r.amount}`);
       const amount = element('b');
       amount.textContent = String(r.amount);
@@ -153,7 +173,10 @@ export class Hud {
     const { used, cap } = model.population;
     const limited = Number.isFinite(cap);
     const population = element('span', 'hud-resource hud-population');
-    population.title = 'Población (ocupada / máxima)';
+    this.help.set(population, {
+      title: 'Población',
+      lines: limited ? ['ocupada / máxima', 'más casas, más sitio'] : [],
+    });
     population.classList.toggle('hud-population-full', limited && used >= cap);
     population.setAttribute(
       'aria-label',
@@ -168,13 +191,14 @@ export class Hud {
       return;
     }
     const age = element('span', 'hud-age');
-    age.title = 'Edad';
+    this.help.set(age, { title: model.age, lines: ['la edad en la que estás'] });
     age.setAttribute('aria-label', `Edad: ${model.age}`);
-    age.textContent = model.age;
+    if (model.ageId) age.append(icon(iconUrl(model.ageId), 'hud-age-icon'));
+    age.append(model.age);
     this.resources.replaceChildren(...items, population, age);
   }
 
-  private renderSelection(view: SelectionView): void {
+  private renderSelection(view: SelectionView, resources: readonly ResourceView[]): void {
     this.selection.hidden = view.type === 'none';
     if (view.type === 'none') {
       this.selection.replaceChildren();
@@ -202,11 +226,17 @@ export class Hud {
       }
       const stats = element('dl', 'hud-stats');
       for (const stat of view.stats) {
-        const dt = element('dt');
+        const url = statIcon(stat.label, resources);
+        const item = element('div', 'hud-stat');
+        // Con icono, el nombre se queda para la tarjeta y los lectores de pantalla.
+        const dt = element('dt', url ? 'hud-hidden' : undefined);
         dt.textContent = stat.label;
         const dd = element('dd');
         dd.textContent = stat.value;
-        stats.append(dt, dd);
+        if (url) item.append(icon(url, 'hud-stat-icon'));
+        item.append(dt, dd);
+        this.help.set(item, { title: stat.label, lines: [stat.value] });
+        stats.append(item);
       }
       info.append(stats);
       header.append(info);
@@ -220,7 +250,10 @@ export class Hud {
     for (const group of view.groups) {
       const button = element('button', 'hud-group');
       button.type = 'button';
-      button.title = `${group.name}: tocar para dejar solo estas (con mayúsculas, quitarlas)`;
+      this.help.set(button, {
+        title: `${group.name} ×${group.count}`,
+        lines: ['tocar para dejar solo estas (con mayúsculas, quitarlas)'],
+      });
       button.setAttribute('aria-label', `${group.name}, ${group.count}`);
       button.addEventListener('mousedown', (e) => e.preventDefault());
       button.addEventListener('click', (e) => this.callbacks.onSelectKind(group.kind, e.shiftKey));
@@ -240,8 +273,10 @@ export class Hud {
       button.disabled = !command;
       button.classList.toggle('hud-command-empty', !command);
       if (!command) {
-        button.removeAttribute('title');
-        button.removeAttribute('aria-keyshortcuts');
+        this.help.set(button, null);
+        for (const name of ['aria-label', 'aria-description', 'aria-keyshortcuts']) {
+          button.removeAttribute(name);
+        }
         button.removeAttribute('aria-disabled');
         button.setAttribute('aria-hidden', 'true');
         return;
@@ -249,19 +284,35 @@ export class Hud {
       button.setAttribute('aria-disabled', String(!command.enabled));
       button.removeAttribute('aria-hidden');
       button.setAttribute('aria-keyshortcuts', command.key);
-      const state = command.enabled ? '' : ' (todavía no disponible)';
-      button.title = `${command.name} (${command.key})${state}${command.help ? `: ${command.help}` : ''}`;
-      const name = element('span', 'hud-command-name');
-      name.textContent = command.name;
+      // El dibujo no se lee: el nombre y lo que hace, para los lectores de pantalla.
+      const lines = command.help.split('; ');
+      button.setAttribute(
+        'aria-label',
+        command.detail ? `${command.name} (${command.detail})` : command.name,
+      );
+      button.setAttribute('aria-description', [...lines, ...(command.needs ?? [])].join('. '));
+      this.help.set(button, {
+        title: command.name,
+        key: command.key,
+        costs: command.costs,
+        time: command.time,
+        lines,
+        needs: command.needs,
+      });
+      const picture = commandPicture(command.id);
       const key = element('kbd');
       key.textContent = command.key;
-      button.append(name, key);
+      button.append(
+        'icon' in picture
+          ? icon(picture.icon, 'hud-command-icon')
+          : this.portraitImage(picture.portrait, this.viewer, command.name),
+        key,
+      );
       if (command.costs && command.costs.length > 0) {
-        // Lo que cuesta, con el icono de cada recurso; el texto queda para los lectores de pantalla.
+        // Lo que cuesta, con el icono de cada recurso y en rojo lo que no se tiene.
         const detail = element('small', 'hud-command-detail');
-        detail.setAttribute('aria-label', command.detail ?? '');
         for (const cost of command.costs) {
-          const part = element('span', 'hud-cost');
+          const part = element('span', cost.short ? 'hud-cost hud-cost-short' : 'hud-cost');
           const amount = element('span');
           amount.textContent = String(cost.amount);
           part.append(icon(cost.icon, 'hud-cost-icon'), amount);
@@ -269,7 +320,7 @@ export class Hud {
         }
         button.append(detail);
       } else if (command.detail) {
-        const detail = element('small', 'hud-command-detail');
+        const detail = element('small', 'hud-command-detail hud-command-wait');
         detail.textContent = command.detail;
         button.append(detail);
       }
@@ -295,7 +346,7 @@ export class Hud {
           : item.waiting
             ? 'falta población'
             : `${Math.round(item.progress * 100)} %`;
-      button.title = `${item.name} (${state}): tocar para quitarlo de la cola`;
+      this.help.set(button, { title: item.name, lines: [state, 'tocar para quitarlo de la cola'] });
       button.setAttribute('aria-label', `${item.name}, ${state}`);
       button.addEventListener('mousedown', (e) => e.preventDefault());
       button.addEventListener('click', () => this.callbacks.onCancelTrain(index));
@@ -328,6 +379,14 @@ export class Hud {
     img.draggable = false;
     return img;
   }
+}
+
+/** Los retratos que lleva el panel de selección: tipo y dueño. */
+function portraitKinds(view: SelectionView): [string, number][] {
+  if (view.type === 'group') return view.groups.map((g) => [g.kind, g.owner]);
+  if (view.type !== 'single') return [];
+  const queue = (view.queue ?? []).filter((item) => !item.icon);
+  return [[view.kind, view.owner], ...queue.map((q): [string, number] => [q.kind, view.owner])];
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(
