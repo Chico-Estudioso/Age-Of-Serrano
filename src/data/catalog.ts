@@ -598,8 +598,6 @@ export const TechTypeSchema = z.object({
   name: z.string().min(1),
   /** Edificio donde se investiga. */
   building: z.string().min(1),
-  /** Icono del botón y de la cola: el de un recurso o `poblacion` (art/iconos). */
-  icon: z.string().min(1).optional(),
   /** Lo que cuesta, por id de recurso. */
   cost: z.record(z.string(), z.number().int().min(0)).optional(),
   /** Segundos que tarda. */
@@ -1206,9 +1204,6 @@ function checkTechs(
     const unknownCost = Object.keys(tech.cost ?? {}).filter((id) => !isResource(id));
     if (unknownCost.length > 0) {
       throw new Error(`${where} cuesta recursos que no existen: ${unknownCost.join(', ')}`);
-    }
-    if (tech.icon && tech.icon !== 'poblacion' && !isResource(tech.icon)) {
-      throw new Error(`${where} usa un icono que no existe: ${tech.icon} (un recurso o poblacion)`);
     }
     if (tech.race && !races.some((r) => r.id === tech.race)) {
       throw new Error(`${where} es de una raza que no existe: ${tech.race}`);

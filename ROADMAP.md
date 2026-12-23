@@ -294,7 +294,7 @@ Pedido del autor el 2026-12-23: que el mundo no se vea tan low poly (la referenc
 - [ ] Modelos menos low poly: formas redondeadas, telas y metales con textura, más tonos y un contorno más suave, en unidades, héroes y animales
 - [ ] Edificios, árboles y recursos con el mismo detalle, y los cinco edificios de cajas, rehechos
 - [ ] El mundo con más detalle: hierba, matorrales, flores y piedras que llenen el suelo sin tapar las unidades
-- [ ] Iconos donde solo hay texto (órdenes, grupos, menús), con una tarjeta que lo explica al pasar el ratón o al mantener pulsado
+- [x] Iconos donde solo hay texto (órdenes, tecnologías, habilidades, edades, datos de lo elegido y botones rápidos), con una tarjeta que lo explica al pasar el ratón o al mantener pulsado
 - [ ] Validar en iPad real que todo lo nuevo va a 30 FPS o más y cabe en memoria
 
 ## Fase 16: Acto 3, la reconquista de Gonzard (antes de la 1.0)
@@ -332,6 +332,7 @@ Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema
 ## Pendiente de validar en iPad real
 Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
+- [ ] Iconos del panel: que se distingan a su tamaño real en la mano y que la tarjeta al mantener pulsado se lea sin que la tape el dedo
 - [ ] Aldea en la nube (con Firestore ya activado): cambiar la aldea en el iPad y verla igual en el ordenador; sin conexión, cambiarla en el iPad y que suba al volver la conexión
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
 - [ ] «Aguas hirvientes» (M04) y «La aldea de ceniza» (M05): que los 10 minutos de la M04 aprieten sin agobiar jugándola por primera vez, que se entienda que el desfiladero es la única entrada, y que la M05 dure unos 15–25 minutos y la aldea se pueda aguantar

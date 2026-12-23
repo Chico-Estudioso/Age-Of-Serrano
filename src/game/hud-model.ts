@@ -63,6 +63,8 @@ export interface CostView {
   name: string;
   amount: number;
   icon: string;
+  /** El jugador no tiene tanto. */
+  short?: true;
 }
 
 export interface StatView {
@@ -99,10 +101,15 @@ export interface CommandView {
   key: CommandKey;
   id: string;
   name: string;
+  /** Lo que hace, para su tarjeta (`; ` separa los renglones). */
   help: string;
   enabled: boolean;
-  /** Texto pequeño bajo el nombre (lo que cuesta), si hace falta. */
+  /** Por qué no se puede usar ahora, si se sabe. */
+  needs?: string[];
+  /** Texto pequeño del botón (lo que cuesta o lo que le falta), si hace falta. */
   detail?: string;
+  /** Segundos que tarda. */
+  time?: number;
   /** Lo que cuesta, recurso a recurso, para dibujarlo con iconos. */
   costs?: CostView[];
 }
@@ -111,7 +118,7 @@ export interface CommandView {
 export interface QueueItemView {
   kind: string;
   name: string;
-  /** Las tecnologías no tienen retrato: llevan el icono de lo que mejoran. */
+  /** Las tecnologías y las edades no tienen retrato: llevan su icono. */
   icon?: string;
   /** De 0 a 1, solo la primera (las demás esperan). */
   progress: number;
@@ -183,6 +190,8 @@ export interface HudModel {
   population: { used: number; cap: number };
   /** Edad en la que está el jugador (nombre), o null si el juego no tiene edades. */
   age: string | null;
+  /** Su id, que es el de su icono; null si no hay edades. */
+  ageId: string | null;
   selection: SelectionView;
   /** Los 12 huecos de la botonera en orden de lectura (Q W E R / A S D F / Z X C V). */
   commands: (CommandView | null)[];
@@ -214,6 +223,7 @@ export function hudModel(
   // Solo se manda a las unidades propias (un enemigo elegido solo se mira).
   const own = units.filter((u) => u.owner === viewer);
   const player = world.players.find((p) => p.id === viewer);
+  const age = currentAge(world, rules, viewer);
   return {
     resources: catalog.resources.map((r) => ({
       ...r,
@@ -224,7 +234,8 @@ export function hudModel(
       used: populationUsed(world, rules, viewer),
       cap: populationCap(world, rules, viewer),
     },
-    age: ageName(catalog, currentAge(world, rules, viewer)),
+    age: ageName(catalog, age),
+    ageId: age ?? null,
     selection: selectionView(world, rules, viewer, units, buildings, nodes, catalog),
     commands: targeting
       ? cancelOnlySlots()
@@ -254,17 +265,23 @@ function ageName(catalog: Catalog, age: string | undefined): string | null {
   return age ? kindName(catalog, age) : null;
 }
 
-/** "; disponible desde la edad Nueva Era", si al jugador aún le falta esa edad; si no, nada. */
-function ageNote(
+/** "Disponible desde la edad Nueva Era", si al jugador aún le falta esa edad; si no, nada. */
+function ageNeeded(
   world: World,
   rules: Rules,
   catalog: Catalog,
   viewer: number,
   age: string | undefined,
-): string {
+): string[] {
   return reachedAge(world, rules, viewer, age)
-    ? ''
-    : `; disponible desde la edad ${kindName(catalog, age!)}`;
+    ? []
+    : [`Disponible desde la edad ${kindName(catalog, age!)}`];
+}
+
+/** Lo que falta para poder pulsar un botón: lo que ya se sabe o, si no, el motivo de la simulación. */
+function needsOf(known: readonly string[], problem: string | null): { needs?: string[] } {
+  if (known.length > 0) return { needs: [...known] };
+  return problem ? { needs: [problem.charAt(0).toUpperCase() + problem.slice(1)] } : {};
 }
 
 function targetingHint(
@@ -379,18 +396,18 @@ function buildButton(
   const player = world.players.find((p) => p.id === viewer);
   // Con lo que cambia su raza (las murallas de los Constructores, a mitad de precio).
   const price = buildingCost(world, rules, viewer, kind);
-  const cost = costText(price, catalog);
+  const age = ageNeeded(world, rules, catalog, viewer, building.age);
+  const affordable = player !== undefined && canAfford(player, price);
   return {
     key: building.key,
     id: `${BUILD_PREFIX}${kind}`,
     name: building.name,
-    help: `construir (${cost}, ${decimal.format(building.buildTime ?? 0)} s)${ageNote(world, rules, catalog, viewer, building.age)}`,
-    detail: cost,
-    costs: costViews(price, catalog),
-    enabled:
-      player !== undefined &&
-      canAfford(player, price) &&
-      reachedAge(world, rules, viewer, building.age),
+    help: `construir; ${legendOf(catalog, kind, player?.race)?.summary.replace(/\.$/, '') ?? ''}`,
+    ...needsOf(age, affordable ? null : 'faltan recursos'),
+    detail: costText(price, catalog),
+    costs: costViews(price, catalog, player),
+    time: building.buildTime ?? 0,
+    enabled: affordable && age.length === 0,
   };
 }
 
@@ -515,7 +532,8 @@ function withAbilitySlots(
       key: COMMAND_KEYS[slot]!,
       id: `${ABILITY_PREFIX}${ability.id}`,
       name: ability.name,
-      help: `${ability.help} (se recarga en ${decimal.format(ability.cooldown)} s)${wait > 0 ? `; lista en ${Math.ceil(wait)} s` : ''}`,
+      help: `${ability.help} (se recarga en ${decimal.format(ability.cooldown)} s)`,
+      ...needsOf(wait > 0 ? [`Lista en ${Math.ceil(wait)} s`] : [], able ? null : 'ahora no puede'),
       detail: wait > 0 ? `${Math.ceil(wait)} s` : undefined,
       enabled: wait === 0 && able,
     };
@@ -551,7 +569,8 @@ function buildingSlots(
   // Los héroes tienen su página: en la fila de arriba, un botón que la abre.
   const trains = all.filter((k) => !rules.units[k]?.hero);
   const heroSlot = heroes.length > 0 ? trains.length : -1;
-  const race = world.players.find((p) => p.id === viewer)?.race ?? '';
+  const player = world.players.find((p) => p.id === viewer);
+  const race = player?.race ?? '';
   const lines = building
     ? techLines(techsOfRace(Object.values(catalog.techs), race), building.kind)
     : [];
@@ -587,35 +606,40 @@ function buildingSlots(
       if (!tech) return null;
       // Con lo que cambia su raza (los Sergones, más baratas y rápidas).
       const price = researchCost(world, rules, viewer, tech.id);
-      const cost = costText(price, catalog);
       const missing = missingRequirements(world, rules, viewer, tech.id).map((id) =>
         kindName(catalog, id),
       );
-      const before =
-        (missing.length > 0 ? `; antes hace falta ${missing.join(' y ')}` : '') +
-        ageNote(world, rules, catalog, viewer, tech.age);
+      const known = [
+        ...(missing.length > 0 ? [`Antes hace falta ${andList(missing)}`] : []),
+        ...ageNeeded(world, rules, catalog, viewer, tech.age),
+      ];
+      const problem = researchProblem(world, rules, viewer, building, tech.id);
       return {
         key,
         id: `${RESEARCH_PREFIX}${tech.id}`,
         name: tech.name,
-        help: `investigar (${cost}, ${decimal.format(researchTime(world, rules, viewer, tech.id))} s): ${effectsText(tech.effects, catalog, world.players.find((p) => p.id === viewer)?.race)}${before}`,
-        detail: cost,
-        costs: costViews(price, catalog),
-        enabled: researchProblem(world, rules, viewer, building, tech.id) === null,
+        help: effectsText(tech.effects, catalog, race),
+        ...needsOf(known, problem),
+        detail: costText(price, catalog),
+        costs: costViews(price, catalog, player),
+        time: researchTime(world, rules, viewer, tech.id),
+        enabled: problem === null,
       };
     }
     const kind = trains[slot];
     const unit = kind ? catalog.units[kind] : undefined;
     if (!kind || !unit) return null;
-    const cost = costText(unit.cost ?? {}, catalog);
+    const problem = trainProblem(world, rules, viewer, building, kind);
     return {
       key,
       id: `${TRAIN_PREFIX}${kind}`,
       name: unit.name,
-      help: `entrenar (${cost}, ${decimal.format(unit.trainTime ?? 0)} s)${countersNote(catalog, kind)}${ageNote(world, rules, catalog, viewer, unit.age)}`,
-      detail: cost,
-      costs: costViews(unit.cost ?? {}, catalog),
-      enabled: trainProblem(world, rules, viewer, building, kind) === null,
+      help: `entrenar${countersNote(catalog, kind)}`,
+      ...needsOf(ageNeeded(world, rules, catalog, viewer, unit.age), problem),
+      detail: costText(unit.cost ?? {}, catalog),
+      costs: costViews(unit.cost ?? {}, catalog, player),
+      time: unit.trainTime ?? 0,
+      enabled: problem === null,
     };
   });
 }
@@ -645,13 +669,19 @@ function tradeButton(
   const help = sell
     ? `vender ${market.lot} de ${name.toLowerCase()} por ${price} de ${currency.toLowerCase()} (cada venta la abarata)`
     : `comprar ${market.lot} de ${name.toLowerCase()} por ${price} de ${currency.toLowerCase()} (cada compra la encarece)`;
+  const problem = tradeProblem(world, rules, viewer, building, good, sell);
   return {
     id: `${sell ? SELL_PREFIX : BUY_PREFIX}${good}`,
     name: `${sell ? 'Vender' : 'Comprar'} ${name.toLowerCase()}`,
     help,
+    ...needsOf([], problem),
     detail: costText(pay, catalog),
-    costs: costViews(pay, catalog),
-    enabled: tradeProblem(world, rules, viewer, building, good, sell) === null,
+    costs: costViews(
+      pay,
+      catalog,
+      world.players.find((p) => p.id === viewer),
+    ),
+    enabled: problem === null,
   };
 }
 
@@ -664,6 +694,7 @@ function heroSlots(
   catalog: Catalog,
   heroes: readonly string[],
 ): (CommandView | null)[] {
+  const player = world.players.find((p) => p.id === viewer);
   return COMMAND_KEYS.map((key, slot) => {
     if (slot === COMMAND_KEYS.length - 1) {
       return {
@@ -677,16 +708,17 @@ function heroSlots(
     const kind = heroes[slot];
     const unit = kind ? catalog.units[kind] : undefined;
     if (!kind || !unit) return null;
-    const cost = costText(unit.cost ?? {}, catalog);
     const problem = trainProblem(world, rules, viewer, building, kind);
     const abilities = unit.abilities.map((a) => a.name);
     return {
       key,
       id: `${TRAIN_PREFIX}${kind}`,
       name: unit.name,
-      help: `entrenar al héroe (${cost}, ${decimal.format(unit.trainTime ?? 0)} s)${abilities.length > 0 ? `; habilidad: ${andList(abilities)}` : ''}${problem === 'ya lo tienes' ? '; ya lo tienes' : ''}${ageNote(world, rules, catalog, viewer, unit.age)}`,
-      detail: cost,
-      costs: costViews(unit.cost ?? {}, catalog),
+      help: `entrenar al héroe${abilities.length > 0 ? `; habilidad: ${andList(abilities)}` : ''}`,
+      ...needsOf(ageNeeded(world, rules, catalog, viewer, unit.age), problem),
+      detail: costText(unit.cost ?? {}, catalog),
+      costs: costViews(unit.cost ?? {}, catalog, player),
+      time: unit.trainTime ?? 0,
       enabled: problem === null,
     };
   });
@@ -705,8 +737,9 @@ function ageButton(
   if (!age || age.building !== building.kind) return null;
   // Con lo que cambia su raza (los Sergones, más baratos y rápidos).
   const price = researchCost(world, rules, viewer, age.id);
-  const cost = costText(price, catalog);
-  const race = world.players.find((p) => p.id === viewer)?.race ?? '';
+  const player = world.players.find((p) => p.id === viewer);
+  const race = player?.race ?? '';
+  const problem = researchProblem(world, rules, viewer, building, age.id);
   const unlocks = [
     // Las unidades que se entrenan en algún edificio, de su raza.
     ...Object.values(catalog.units).filter(
@@ -723,10 +756,12 @@ function ageButton(
   return {
     id: `${RESEARCH_PREFIX}${age.id}`,
     name: age.name,
-    help: `avanzar de edad (${cost}, ${decimal.format(researchTime(world, rules, viewer, age.id))} s)${list ? `: llegan ${list}` : ''}`,
-    detail: cost,
-    costs: costViews(price, catalog),
-    enabled: researchProblem(world, rules, viewer, building, age.id) === null,
+    help: `avanzar de edad${list ? `; llegan ${list}` : ''}`,
+    ...needsOf([], problem),
+    detail: costText(price, catalog),
+    costs: costViews(price, catalog, player),
+    time: researchTime(world, rules, viewer, age.id),
+    enabled: problem === null,
   };
 }
 
@@ -857,8 +892,6 @@ function andList(items: readonly string[]): string {
   return items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items.at(-1)}` : (items[0] ?? '');
 }
 
-/** "50 comida", "60 comida y 20 oro"… */
-/** Lo que cuesta, recurso a recurso en el orden de la barra de recursos. */
 /** Los precios del mercado, un renglón por recurso: lo que cuesta comprar y lo que da vender. */
 function marketStats(world: World, rules: Rules, catalog: Catalog): StatView[] {
   const market = rules.economy?.market;
@@ -870,12 +903,24 @@ function marketStats(world: World, rules: Rules, catalog: Catalog): StatView[] {
   }));
 }
 
-function costViews(cost: Readonly<Record<string, number>>, catalog: Catalog): CostView[] {
+/** Lo que cuesta, recurso a recurso en el orden de la barra de recursos, con lo que no tiene `payer`. */
+function costViews(
+  cost: Readonly<Record<string, number>>,
+  catalog: Catalog,
+  payer: World['players'][number] | undefined,
+): CostView[] {
   return catalog.resources
     .filter((r) => (cost[r.id] ?? 0) > 0)
-    .map((r) => ({ id: r.id, name: r.name, amount: cost[r.id]!, icon: iconUrl(r.id) }));
+    .map((r) => ({
+      id: r.id,
+      name: r.name,
+      amount: cost[r.id]!,
+      icon: iconUrl(r.id),
+      ...(payer && stock(payer, r.id) < cost[r.id]! ? { short: true as const } : {}),
+    }));
 }
 
+/** "50 comida", "60 comida y 20 oro"… */
 function costText(cost: Readonly<Record<string, number>>, catalog: Catalog): string {
   const parts = catalog.resources
     .filter((r) => (cost[r.id] ?? 0) > 0)
@@ -1036,16 +1081,16 @@ function queueView(
   catalog: Catalog,
 ): QueueItemView[] {
   return building.queue.map((kind, index) => {
-    const tech = catalog.techs[kind];
     // Las edades también se investigan (están en las reglas, no entre las tecnologías del catálogo).
+    const research = rules.techs?.[kind] !== undefined;
     const time =
-      (rules.techs?.[kind]
+      (research
         ? researchTime(world, rules, building.owner, kind)
         : catalog.units[kind]?.trainTime) || 1;
     return {
       kind,
       name: kindName(catalog, kind),
-      ...(tech?.icon ? { icon: iconUrl(tech.icon) } : {}),
+      ...(research ? { icon: iconUrl(kind) } : {}),
       // A décimas: el panel no tiene que redibujarse en cada tick.
       progress: index === 0 ? Math.floor((building.progress / time) * 10) / 10 : 0,
       waiting: index === 0 && !hasRoomFor(world, rules, building),
@@ -1120,9 +1165,9 @@ function combatStats(
       .map(([id, amount]) => `${decimal.format(amount * multiply)} de ${typeName(id)}`)
       .join(' y ');
     stats.push({ label: 'Ataque', value: damage });
-    if (attack.range >= 2) stats.push({ label: 'Alcance', value: decimal.format(attack.range) });
-    if (attack.minRange !== undefined) {
-      stats.push({ label: 'Alcance mínimo', value: decimal.format(attack.minRange) });
+    if (attack.range >= 2) {
+      const from = attack.minRange === undefined ? '' : `de ${decimal.format(attack.minRange)} a `;
+      stats.push({ label: 'Alcance', value: `${from}${decimal.format(attack.range)}` });
     }
     if (attack.buildingsOnly) stats.push({ label: 'Objetivos', value: 'Solo edificios' });
     // Lo que hace ×1,5 o más va en "Fuerte contra"; un bonus menor, aparte.

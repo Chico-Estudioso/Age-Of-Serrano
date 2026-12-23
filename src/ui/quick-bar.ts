@@ -1,3 +1,6 @@
+import { iconUrl } from '../game/hud-model';
+import type { HelpCard } from './help-card';
+
 export interface QuickBarCallbacks {
   /** Guardar la selección en el grupo `n` (mantener pulsado el botón). */
   onSaveGroup(n: number): void;
@@ -24,7 +27,7 @@ export class QuickBar {
   private readonly idleCount: HTMLElement;
   private shown = '';
 
-  constructor(parent: HTMLElement, callbacks: QuickBarCallbacks) {
+  constructor(parent: HTMLElement, callbacks: QuickBarCallbacks, help: HelpCard) {
     const bar = document.createElement('div');
     bar.className = 'hud-quick';
     bar.setAttribute('role', 'toolbar');
@@ -33,7 +36,10 @@ export class QuickBar {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'hud-quick-button hud-quick-empty';
-      button.title = `Grupo ${n}: mantener pulsado para guardar la selección, tocar para elegirlo (dos veces: ir a él)`;
+      help.set(button, {
+        title: `Grupo ${n}`,
+        lines: ['mantener pulsado: guardar la selección', 'tocar: elegirlo (dos veces: ir a él)'],
+      });
       button.setAttribute('aria-label', `Grupo ${n}`);
       const label = document.createElement('span');
       label.textContent = String(n);
@@ -52,26 +58,31 @@ export class QuickBar {
     const army = document.createElement('button');
     army.type = 'button';
     army.className = 'hud-quick-button hud-quick-army';
-    army.textContent = 'Ejército';
-    army.title = 'Seleccionar todo el ejército (,)';
+    army.append(picture('militares'));
+    army.setAttribute('aria-label', 'Ejército');
+    help.set(army, { title: 'Ejército', key: ',', lines: ['seleccionar todo el ejército'] });
     army.setAttribute('aria-keyshortcuts', ',');
     army.addEventListener('mousedown', (e) => e.preventDefault());
     army.addEventListener('click', () => callbacks.onArmy());
     const idle = document.createElement('button');
     idle.type = 'button';
     idle.className = 'hud-quick-button hud-quick-army hud-quick-empty';
-    idle.title = 'Siguiente aldeano sin trabajo (.)';
+    help.set(idle, {
+      title: 'Aldeanos sin trabajo',
+      key: '.',
+      lines: ['ir al siguiente que no hace nada'],
+    });
     idle.setAttribute('aria-keyshortcuts', '.');
-    const idleLabel = document.createElement('span');
-    idleLabel.textContent = 'Ocioso';
     this.idleCount = document.createElement('span');
     this.idleCount.className = 'hud-quick-count';
-    idle.append(idleLabel, this.idleCount);
+    idle.append(picture('ocioso'), this.idleCount);
     idle.addEventListener('mousedown', (e) => e.preventDefault());
     idle.addEventListener('click', () => callbacks.onIdle());
     this.idle = idle;
     bar.append(army, idle);
     parent.append(bar);
+    // Con el dedo, mantener pulsado guarda el grupo: la tarjeta, solo con el ratón.
+    help.watch(bar, { hold: false });
   }
 
   /** Número de unidades de cada grupo y de aldeanos sin trabajo (para mostrarlo en sus botones). */
@@ -121,4 +132,13 @@ function onPress(button: HTMLButtonElement, tap: () => void, hold: () => void): 
     }
     tap();
   });
+}
+
+function picture(id: string): HTMLImageElement {
+  const img = document.createElement('img');
+  img.className = 'hud-quick-icon';
+  img.src = iconUrl(id);
+  img.alt = '';
+  img.draggable = false;
+  return img;
 }

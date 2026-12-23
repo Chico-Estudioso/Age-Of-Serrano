@@ -647,7 +647,6 @@ describe('catálogo', () => {
     expect(bad({ building: 'catedral' })).toThrow(/edificio que no existe: catedral/);
     expect(bad({ cost: { piedra: 5 } })).toThrow(/recursos que no existen: piedra/);
     expect(bad({ requires: ['nada'] })).toThrow(/tecnologías que no existen: nada/);
-    expect(bad({ icon: 'estrella' })).toThrow(/icono que no existe: estrella/);
     expect(bad({ effects: [{ type: 'gatherRate', resource: 'piedra', multiply: 2 }] })).toThrow(
       /recurso que no existe: piedra/,
     );

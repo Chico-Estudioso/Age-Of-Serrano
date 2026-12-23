@@ -25,7 +25,7 @@ No hace falta saber Blender ni tenerlo instalado para hacer arte. Tampoco se mod
 | Hacer algo nuevo en low poly: un edificio, una unidad… | [2. Un modelo low poly nuevo](#camino-2-un-modelo-low-poly-nuevo) |
 | Repintar uno de los cinco edificios de cajas | [3. Pintar la skin de un edificio de cajas](#camino-3-pintar-la-skin-de-un-edificio-de-cajas) |
 | Retocar a mano un dibujo tal como sale en el juego | [4. Retocar una hoja de sprites](#camino-4-retocar-una-hoja-de-sprites) |
-| Cambiar los iconos de los recursos | [5. Los iconos](#camino-5-los-iconos-de-los-recursos) |
+| Cambiar los iconos de los recursos o de los botones | [5. Los iconos](#camino-5-los-iconos) |
 
 ## Lo que necesitas
 
@@ -288,15 +288,18 @@ Reglas de las hojas:
 
 - Las direcciones SE, E y NE no hace falta dibujarlas: el juego refleja SO, O y NO. Pero si dibujas por ejemplo `andar-E.png`, se usa la tuya.
 
-## Camino 5: los iconos de los recursos
+## Camino 5: los iconos
 
-Los iconos de la barra de recursos y de los costes de los botones son PNG sueltos en `art/iconos/`: `oro.png`, `madera.png`, `comida.png` y `poblacion.png`.
+Son PNG sueltos en `art/iconos/`:
+
+- Los de la barra de recursos y los costes, de **24 x 24** píxeles: `oro.png`, `madera.png`, `comida.png` y `poblacion.png`.
+- Los de los botones y los datos del panel, de **40 x 40**: uno por orden, tecnología, edad, habilidad y dato, con el mismo nombre que su id (`parar.png`, `carretilla.png`, `nueva-era.png`, `pizza.png`, `vida.png`…). Entrenar y construir no llevan icono: usan el dibujo de la unidad o del edificio.
 
 1. Abre el icono en Piskel, LibreSprite o Aseprite y retócalo, o dibuja uno nuevo.
-2. Tiene que medir **24 x 24** píxeles, con la paleta (`art/paleta.gpl`) y sin semitransparencias. Deja un píxel libre alrededor para el contorno negro.
+2. Tiene que seguir midiendo lo mismo, con la paleta (`art/paleta.gpl`) y sin semitransparencias. Deja un píxel libre alrededor para el contorno negro.
 3. Guárdalo con el mismo nombre y `npm run dev`: el juego lo usa.
 
-Si hay un recurso nuevo, su icono se llama como el id del recurso (`src/data/resources.json`). Un test avisa si falta alguno.
+Si hay un recurso, una tecnología o una habilidad nueva, su icono se llama como su id. Un test avisa si falta alguno.
 
 ## Lo que falta por dibujar
 
