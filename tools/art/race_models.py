@@ -351,13 +351,19 @@ def _cult_palette():
 
 
 def _horns(parent, c, z, spread, size=1.0, up=30, y=0.0):
+    """Dos cuernos que se abren hacia fuera y se enderezan: la punta sale de donde acaba la base."""
     for side, x in (("der", -spread), ("izq", spread)):
-        base = cylinder(f"cuerno_{side}", 0.025 * size, 0.09 * size, (x, y, z), c["horn"], parent, segments=5,
-                        radius_top=0.012 * size)
-        _tilted(base, x=-10, y=math.copysign(up + 25, -x))
-        tip = cylinder(f"cuerno_punta_{side}", 0.012 * size, 0.07 * size, (x * 1.55, y, z + 0.07 * size), c["horn"],
-                       parent, segments=4, radius_top=0.0)
-        _tilted(tip, x=-10, y=math.copysign(up - 20, -x))
+        out = math.copysign(1.0, x)
+        height, point = 0.09 * size, 0.07 * size
+        lean, rise = math.radians(up + 25), math.radians(up - 20)
+        base = cylinder(f"cuerno_{side}", 0.025 * size, height, (x, y, z), c["horn"], parent, segments=5,
+                        radius_top=0.014 * size)
+        _tilted(base, y=out * (up + 25))
+        end_x, end_z = x + out * math.sin(lean) * height * 0.45, z + math.cos(lean) * height * 0.45
+        tip = cylinder(f"cuerno_punta_{side}", 0.0145 * size, point,
+                       (end_x + out * math.sin(rise) * point / 2, y, end_z + math.cos(rise) * point / 2), c["horn"],
+                       parent, segments=5, radius_top=0.0)
+        _tilted(tip, y=out * (up - 20))
 
 
 def _cultist(root, c, hooded=True, base=0.40):

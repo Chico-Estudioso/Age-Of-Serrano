@@ -313,3 +313,6 @@ Formato: Keep a Changelog. Versionado semántico.
 - Los edificios, los árboles y los recursos se ven con más detalle: tejas, sillares, vetas de madera, hojas, rocas talladas, sombras en los rincones, muchos más tonos y un contorno más suave. La mina de oro es nueva.
 - El juego pesa menos de la mitad (de 29 a 14 MB): los dibujos se guardan con paleta, sin perder nada.
 - El suelo ya no está vacío: matas altas, helechos, flores, matorrales y piedras en la hierba; hierba seca, ramas y guijarros en la tierra y la arena; escoria y tocones quemados en la ceniza. Salen a rodales, siempre en el mismo sitio, y quedan por debajo de unidades y edificios: no tapan a nadie ni estorban el paso.
+- Las 62 figuras (tropas, héroes, animales, barcos y máquinas), redibujadas con mucho más detalle: formas redondeadas en vez de cajas, telas, metal con brillo, cuero, pelo y madera, sombras en los pliegues y un contorno más suave. Los modelos son los mismos, así que nadie cambia de cara.
+- Los 26 personajes que hablan en las cinemáticas tienen una animación nueva, hablar.
+- Arreglado: los cuernos de los Querberos estaban torcidos hacia dentro y las puntas flotaban.
