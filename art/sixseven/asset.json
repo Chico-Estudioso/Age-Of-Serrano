@@ -9,12 +9,12 @@
     "rotation": 180,
     "model": "sixseven"
   },
-  "cell": [96, 96],
-  "anchor": [0.5, 0.9],
+  "cell": [100, 100],
+  "anchor": [0.5, 0.85],
   "metal": ["#737a8c", "#a3a9b8", "#d5d9e0"],
   "animations": {
-    "andar": { "frames": 8, "fps": 10 },
-    "reposo": { "frames": 4, "fps": 4 },
-    "atacar": { "frames": 8, "fps": 8 }
+    "andar": { "frames": 12, "fps": 19 },
+    "reposo": { "frames": 12, "fps": 4 },
+    "atacar": { "frames": 12, "fps": 12, "hit": 0.46 }
   }
 }

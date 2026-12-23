@@ -15,8 +15,9 @@ mejoran con el equipo: no llevan "metal".
 
 import math
 
+import rig
 from hero_models import HERO, _grow
-from models import _walk_legs, box, cylinder, empty, ico, material, srgb
+from models import box, cylinder, empty, ico, material, srgb
 from race_models import (
     _alien,
     _alien_palette,
@@ -25,10 +26,7 @@ from race_models import (
     _cult_palette,
     _cultist,
     _fx,
-    _gun_pose,
     _horns,
-    _melee_pose,
-    _rider_pose,
     _seated_rider,
     _tail_wag,
     _tilted,
@@ -92,10 +90,11 @@ def buen_bull(root):
     box("peto_dorado", (0.17, 0.03, 0.16), (0, -0.075, 0.17), gold, rider)
     box("faja_equipo", (0.22, 0.14, 0.04), (0, 0, 0.06), team, rider)
     _tilted(box("capa", (0.22, 0.02, 0.3), (0, 0.08, 0.1), team, rider), x=-8)
-    ico("cara", 0.07, (0, 0, 0.34), skin, rider)
-    box("yelmo", (0.15, 0.15, 0.15), (0, 0, 0.37), gold, rider)
-    box("visera", (0.12, 0.02, 0.03), (0, -0.076, 0.36), gold_dark, rider)
-    box("penacho", (0.03, 0.14, 0.1), (0, 0.02, 0.48), team, rider)
+    head_r = empty("cabeza_jinete", (0, 0, 0.3), rider)
+    ico("cara", 0.07, (0, 0, 0.04), skin, head_r)
+    box("yelmo", (0.15, 0.15, 0.15), (0, 0, 0.07), gold, head_r)
+    box("visera", (0.12, 0.02, 0.03), (0, -0.076, 0.06), gold_dark, head_r)
+    box("penacho", (0.03, 0.14, 0.1), (0, 0.02, 0.18), team, head_r)
     for k, arm in enumerate(arms):
         ico(f"hombrera_{k}", 0.055, (0, 0, 0.0), gold, arm).scale = (1.0, 1.0, 0.7)
         ico(f"guantelete_{k}", 0.035, (0, 0, -0.22), gold_dark, arm)
@@ -105,7 +104,8 @@ def buen_bull(root):
     tip = cylinder("punta", 0.03, 0.1, (0, 0, -0.35), steel, lance, segments=4, radius_top=0.0)
     _tilted(tip, x=180)
     box("banderola", (0.02, 0.08, 0.06), (0, 0.04, -0.26), team, lance)
-    return _rider_pose(legs, neck, tail, rider, arms, 0.72)
+    mount = rig.Beast(root, legs, neck, tail)
+    return rig.rider_pose(rig.Rider(rider, arms, root, mount), lance=lance, stride=0.17)
 
 
 def carcelero_de_bestias(root):
@@ -143,7 +143,8 @@ def carcelero_de_bestias(root):
     # Una cadena suelta con un grillete en la izquierda.
     box("cadena_mano", (0.02, 0.02, 0.16), (0, -0.02, -0.36), iron, arms[0])
     cylinder("grillete_mano", 0.035, 0.02, (0, -0.02, -0.45), iron_light, arms[0], segments=6, axis="Y")
-    return _melee_pose(hips, legs, arms, 0.42, extra=_tail_wag(tail))
+    # El mangual cuelga de su cadena.
+    return rig.swing_pose(rig.Body(hips, legs, arms, 0.42), _tail_wag(tail), heavy=True, guard=-20, tool=flail)
 
 
 def poseido(root):
@@ -173,10 +174,8 @@ def poseido(root):
     glow = _fx("aura", hips, (0, -0.05, 0.2), make_aura)
 
     def extra(anim: str, frame: int, total: int) -> None:
-        phase = 2 * math.pi * frame / total
-        # Encorvado hacia delante, con la cabeza levantada mirando al frente.
-        hips.rotation_euler = (math.radians(12), 0, 0)
-        head.rotation_euler = (math.radians(-10) + math.radians(4) * math.sin(phase * 2), 0, 0)
+        # La cabeza le tiembla.
+        head.rotation_euler.y += math.radians(6) * rig.wave(frame / total, 3)
         glow.scale = (0, 0, 0)
         if anim == "atacar":
             u = frame / total
@@ -184,7 +183,10 @@ def poseido(root):
                 grow = math.sin(math.pi * (u - 0.5) / 0.45) * 1.2
                 glow.scale = (grow, grow, grow)
 
-    return _melee_pose(hips, legs, arms, 0.40, extra=extra)
+    body = rig.Body(hips, legs, arms, 0.40)
+    # Encorvado hacia delante.
+    body.stoop = 14
+    return rig.claws_pose(body, extra)
 
 
 def phosmiko(root):
@@ -216,7 +218,16 @@ def phosmiko(root):
         ico("bola_centro", 0.04, (0, -0.03, 0), phosphor_core, bone)
 
     bolt = _fx("bola_fosforo", arms[1], (0, 0, -0.33), make_bolt)
-    return _gun_pose(hips, legs, arms, bolt, 0.40, extra=_antenna_bob(head))
+    body = rig.Body(hips, legs, arms, 0.40)
+
+    def keep_up(anim: str, frame: int, total: int) -> None:
+        # El bastón, de pie en la izquierda.
+        u = frame / total
+        _antenna_bob(head)(anim, frame, total)
+        body.hand(0, 0.3, 0.42, -0.58 + 0.04 * rig.wave(u, 2 if anim == "andar" else 1))
+        body.aim(staff, 5 + 3 * rig.wave(u))
+
+    return rig.gun_pose(body, bolt, extra=keep_up)
 
 
 MODELS = {

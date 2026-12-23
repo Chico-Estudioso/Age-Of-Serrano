@@ -6,6 +6,8 @@ export interface AtlasMeta {
   directions: string[];
   mirrored: Record<string, string>;
   fps: Record<string, number>;
+  /** En qué parte (de 0 a 1) de cada animación de golpear cae el golpe. */
+  hits?: Record<string, number>;
   /** Lo que se ve en algún fotograma, respecto al punto de apoyo (px). */
   bounds?: { x: number; y: number; w: number; h: number };
   /** Arriba de lo que se ve en reposo (px desde el punto de apoyo, negativo hacia arriba). */
@@ -23,11 +25,18 @@ export function atlasMeta(sheet: Spritesheet): AtlasMeta {
  * Elige dirección y refleja si hace falta.
  */
 export class LayeredSprite extends Container {
+  /** Sprites creados: reparte por dónde empieza cada uno sus animaciones. */
+  private static created = 0;
   private readonly base: AnimatedSprite;
   private readonly team: AnimatedSprite;
   private readonly metal: AnimatedSprite | null;
   private readonly meta: AtlasMeta;
   private current = '';
+  private anim = '';
+  /** Parada en el fotograma que se le pide (`pose`), en vez de reproduciéndose. */
+  private posed = false;
+  /** Por dónde empieza (0 a 1) lo que se repite: si no, todas irían al mismo paso. */
+  private readonly offset = (LayeredSprite.created++ * 0.618) % 1;
   private metalColor: string | null = null;
   private baseTint = 0xffffff;
 
@@ -82,26 +91,61 @@ export class LayeredSprite extends Container {
     return anim in this.meta.fps;
   }
 
-  /** Reproduce una animación mirando hacia `direction` (8 direcciones de pantalla). */
+  /** Lo que dura una animación, en segundos. */
+  lengthOf(anim: string): number {
+    const frames = this.texturesFor(anim, this.meta.directions[0] ?? '').base.length;
+    return frames / (this.meta.fps[anim] ?? 8);
+  }
+
+  /** En qué parte (de 0 a 1) de una animación cae el golpe; undefined si no lo dice. */
+  hitOf(anim: string): number | undefined {
+    return this.meta.hits?.[anim];
+  }
+
+  /**
+   * Reproduce una animación mirando hacia `direction` (8 direcciones de
+   * pantalla). Al girar sin cambiar de animación sigue por el fotograma que iba.
+   */
   play(anim: string, direction: Direction): void {
+    const same = anim === this.anim;
+    const frame = this.base.currentFrame;
+    if (!this.show(anim, direction) && !this.posed) return;
+    this.posed = false;
+    // El gesto de golpear empieza por el principio; lo demás, cada una por un sitio.
+    const from = anim === 'atacar' ? 0 : Math.floor(this.offset * this.base.totalFrames);
+    const speed = (this.meta.fps[anim] ?? 8) / 60;
+    for (const sprite of this.layers()) {
+      sprite.animationSpeed = speed;
+      sprite.gotoAndPlay(same ? frame : from);
+    }
+  }
+
+  /** Enseña un momento (de 0 a 1) de una animación, sin reproducirla. */
+  pose(anim: string, direction: Direction, phase: number): void {
+    this.show(anim, direction);
+    this.posed = true;
+    const total = this.base.totalFrames;
+    const frame = Math.min(total - 1, Math.max(0, Math.floor(phase * total)));
+    for (const sprite of this.layers()) sprite.gotoAndStop(frame);
+  }
+
+  /** Pone los fotogramas de una animación y una dirección; false si ya los tenía. */
+  private show(anim: string, direction: Direction): boolean {
     const resolved = resolveDirection(direction, this.meta.directions, this.meta.mirrored);
     this.scale.set(resolved.flip ? -this.size : this.size, this.size);
     const key = `${anim}/${resolved.direction}`;
-    if (key === this.current) return;
+    if (key === this.current) return false;
     this.current = key;
-
+    this.anim = anim;
     const textures = this.texturesFor(anim, resolved.direction);
-    const speed = (this.meta.fps[anim] ?? 8) / 60;
-    const layers: [AnimatedSprite, Texture[]][] = [
-      [this.base, textures.base],
-      [this.team, textures.team],
-    ];
-    if (this.metal && textures.metal) layers.push([this.metal, textures.metal]);
-    for (const [sprite, frames] of layers) {
-      sprite.textures = frames;
-      sprite.animationSpeed = speed;
-      sprite.gotoAndPlay(0);
-    }
+    this.base.textures = textures.base;
+    this.team.textures = textures.team;
+    if (this.metal && textures.metal) this.metal.textures = textures.metal;
+    return true;
+  }
+
+  private layers(): AnimatedSprite[] {
+    return this.metal ? [this.base, this.team, this.metal] : [this.base, this.team];
   }
 
   private texturesFor(

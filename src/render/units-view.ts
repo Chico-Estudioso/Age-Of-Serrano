@@ -1,4 +1,5 @@
 import { Container, Graphics, type Spritesheet } from 'pixi.js';
+import { SIM_TICKS_PER_SECOND } from '../sim/constants';
 import { isVisibleTo } from '../sim/fog';
 import { HEAL_COOLDOWN } from '../sim/healing';
 import { isHidden } from '../sim/status';
@@ -10,6 +11,7 @@ import { depthOf, mapToWorld } from './iso';
 import { atlasMeta, LayeredSprite } from './layered-sprite';
 import { selectionPulse, WARM_TINT } from './light';
 import { SHADOW_ALPHA, UnitShadow } from './shadows';
+import { strikePhase } from './strike';
 
 export interface UnitLooks {
   /** Atlas por id de sprite. */
@@ -35,6 +37,11 @@ export interface UnitLooks {
   maxHpOf?: (unit: Unit) => number;
   /** Rango de veteranía de una unidad (sus galones); sin él, ninguno. */
   rankOf?: (unit: Unit) => number;
+  /**
+   * Segundos de un golpe al siguiente por tipo de unidad: con ellos, el golpe
+   * del dibujo cae cuando la simulación hace el daño.
+   */
+  reloadOf?: Readonly<Record<string, number>>;
   /** Pide un dibujo que aún no está cargado (la unidad sale cuando llegue). */
   request?: (spriteId: string) => void;
 }
@@ -230,7 +237,15 @@ export class UnitsView {
         const screen = mapToWorld(unit.task!.x - unit.x, unit.task!.y - unit.y);
         entry.facing = directionFromVector(screen.x, screen.y);
         const anim = ['atacar', 'trabajar'].find((a) => entry.sprite.has(a)) ?? 'reposo';
-        entry.sprite.play(anim, entry.facing);
+        const hit = entry.sprite.hitOf(anim);
+        const reload = this.looks.reloadOf?.[unit.kind];
+        if (hit === undefined || reload === undefined) {
+          entry.sprite.play(anim, entry.facing);
+        } else {
+          const toHit = (attackCooldown(unit) - alpha) / SIM_TICKS_PER_SECOND;
+          const length = entry.sprite.lengthOf(anim);
+          entry.sprite.pose(anim, entry.facing, strikePhase(toHit, reload, length, hit));
+        }
       } else if (healing(unit) && entry.sprite.has('atacar')) {
         // Curando (el sanador entre cura y cura): el gesto de atacar, mirando adonde miraba.
         entry.sprite.play('atacar', entry.facing);
@@ -259,6 +274,11 @@ export class UnitsView {
 /** ¿Está golpeando a su objetivo? */
 function attacking(unit: Unit): boolean {
   return unit.task?.type === 'attack' && unit.task.phase === 'attacking';
+}
+
+/** Ticks que le faltan para su siguiente golpe. */
+function attackCooldown(unit: Unit): number {
+  return unit.task?.type === 'attack' ? unit.task.cooldown : 0;
 }
 
 /** ¿Acaba de curar a alguien (le queda recarga)? */
