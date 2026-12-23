@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { readZip } from '../src/editor/zip';
-import { beep, skipCinematic } from './helpers';
+import { beep, phrases, skipCinematic } from './helpers';
 
 /**
  * El panel de administrador (`?admin`, docs/PANEL_ADMIN.md), en el propio
@@ -230,6 +230,106 @@ test.describe('panel de administrador', () => {
       expect(await page.evaluate(() => localStorage.getItem('age-of-serrano/microfono'))).toBe(
         'cascos',
       );
+    });
+
+    test('una voz ya grabada se edita: silencios, trozos, ruido y volumen, y se puede deshacer', async ({
+      page,
+    }) => {
+      const status = page.getByRole('status');
+      await page.goto('/?admin');
+      await importAldea(page);
+      await section(page, 'Audio').click();
+      const first = page.getByRole('list', { name: 'Líneas' }).getByRole('listitem').first();
+      const text = first.getByRole('textbox');
+      await expect(first.getByRole('button', { name: /^Editar la voz de/ })).toHaveCount(0);
+      // Dos frases con ruido de fondo y casi dos segundos entre ellas.
+      await first.getByLabel(/^Subir la voz de/).setInputFiles({
+        name: 'voz.wav',
+        mimeType: 'audio/wav',
+        buffer: phrases(),
+      });
+      await expect(status).toContainText('Voz guardada');
+
+      const studio = page.getByRole('dialog', { name: 'Estudio de grabación' });
+      const edit = first.getByRole('button', { name: /^Editar la voz de/ });
+      const said = studio.getByRole('status');
+      const press = (name: string) => studio.getByRole('button', { name, exact: true }).click();
+      const length = async () => {
+        const range = await studio.getByText(/^De 0:/).textContent();
+        const [, minutes, seconds] = /dura (\d+):([\d,]+)$/.exec(range!)!;
+        return Number(minutes) * 60 + Number(seconds!.replace(',', '.'));
+      };
+
+      // Se abre tal como está, sin pedir el micrófono y sin nada que guardar.
+      await edit.click();
+      await expect(said).toContainText('La voz guardada');
+      const whole = await length();
+      expect(whole).toBeCloseTo(5, 0);
+      await expect(studio.getByRole('button', { name: 'Guardar' })).toBeDisabled();
+      await expect(studio.getByRole('button', { name: '↶ Deshacer' })).toBeDisabled();
+
+      // Quitar silencios quita de verdad la pausa larga, y se puede deshacer.
+      await press('Quitar silencios');
+      await expect(said).toContainText(
+        /^Silencios quitados: 2,\d s menos \(y una pausa larga, más corta\)/,
+      );
+      const short = await length();
+      expect(short).toBeLessThan(whole - 2);
+      await press('Quitar silencios');
+      await expect(said).toHaveText('No hay silencios que quitar.');
+      await press('↶ Deshacer');
+      expect(await length()).toBe(whole);
+      await press('Quitar silencios');
+
+      // Un trozo elegido en la onda se escucha, se silencia o se corta.
+      const wave = studio.locator('.voice-wave');
+      const box = (await wave.boundingBox())!;
+      const drag = async (from: number, to: number) => {
+        await page.mouse.move(box.x + box.width * from, box.y + 50);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * to, box.y + 50, { steps: 4 });
+        await page.mouse.up();
+      };
+      await expect(studio.getByRole('button', { name: 'Cortar' })).toBeDisabled();
+      await drag(0.6, 0.8);
+      await expect(studio.getByText(/^Trozo de 0:/)).toBeVisible();
+      await expect(studio.getByRole('button', { name: '▶ Escuchar el trozo' })).toBeVisible();
+      await press('Silenciar');
+      await expect(said).toContainText('En silencio: ');
+      expect(await length()).toBe(short);
+      await drag(0.6, 0.8);
+      await press('Cortar');
+      await expect(said).toContainText(/^Cortado: 0,\d s menos/);
+      const cut = await length();
+      expect(cut).toBeLessThan(short - 0.3);
+
+      // El ruido y el volumen.
+      await studio.getByLabel('Quitar el ruido de fondo').selectOption('Normal');
+      await expect(said).toContainText('Ruido de fondo quitado');
+      await studio.getByLabel('Volumen').fill('-12');
+      await expect(studio.locator('output')).toHaveText('−12 dB');
+      await press('Igualar volumen');
+      await expect(said).toContainText('Volumen igualado al de las demás voces');
+      await expect(studio.locator('output')).not.toHaveText('−12 dB');
+      await press('Guardar');
+      await expect(studio).toHaveCount(0);
+      await expect(status).toContainText('Voz cambiada');
+      await expect(status).toContainText('La de antes está en la papelera');
+
+      // Al volver a abrirla está como se guardó; y si se cambió el texto, sigue avisando.
+      await edit.click();
+      await expect(said).toContainText('La voz guardada');
+      expect(await length()).toBeCloseTo(cut, 0);
+      await press('Cancelar');
+      await text.fill('Otra frase distinta.');
+      await text.press('Enter');
+      await expect(first).toContainText('Dice otro texto');
+      await edit.click();
+      await expect(said).toContainText('La voz guardada');
+      await studio.getByLabel('Volumen').fill('3');
+      await press('Guardar');
+      await expect(status).toContainText('Voz cambiada');
+      await expect(first).toContainText('Dice otro texto');
     });
 
     test('la copia de seguridad se lleva todo a otro navegador', async ({ page, browser }) => {

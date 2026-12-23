@@ -1,4 +1,5 @@
 import { looksLike } from '../game/media-paths.ts';
+import { applyEdit, suggestedEdit } from './audio-edit.ts';
 
 /**
  * Voces subidas o grabadas en el editor en cualquier formato que lea el
@@ -10,33 +11,14 @@ import { looksLike } from '../game/media-paths.ts';
 
 /** Muestras por segundo: de sobra para una voz (unos 44 KB por segundo). */
 export const VOICE_RATE = 22_050;
-/** Por debajo de esto (unos -40 dB) es silencio. */
-const SILENCE = 0.01;
-/** Lo que se deja antes y después de la voz, en segundos. */
-const MARGIN = 0.1;
-/** El pico más alto queda aquí (-1 dB). */
-const PEAK = 0.89;
-
 /**
  * Quita el silencio del principio y del final (dejando un poco) y sube o baja
- * el volumen para que el pico quede en PEAK. Si todo es silencio, lo deja igual.
+ * el volumen para que se oiga como las demás. Si no se oye nada, la deja igual.
  */
 export function prepareVoice(samples: Float32Array, rate: number): Float32Array {
-  let first = 0;
-  while (first < samples.length && Math.abs(samples[first]!) < SILENCE) first++;
-  if (first === samples.length) return samples;
-  let last = samples.length - 1;
-  while (last > first && Math.abs(samples[last]!) < SILENCE) last--;
-  const margin = Math.round(MARGIN * rate);
-  const voice = samples.slice(
-    Math.max(0, first - margin),
-    Math.min(samples.length, last + margin + 1),
-  );
-  let peak = 0;
-  for (const s of voice) peak = Math.max(peak, Math.abs(s));
-  const gain = PEAK / peak;
-  for (let k = 0; k < voice.length; k++) voice[k]! *= gain;
-  return voice;
+  const edit = suggestedEdit(samples, rate);
+  if (edit.start === 0 && edit.end === samples.length / rate && edit.gainDb === 0) return samples;
+  return applyEdit(samples, rate, edit);
 }
 
 /** WAV PCM de 16 bits, mono. */

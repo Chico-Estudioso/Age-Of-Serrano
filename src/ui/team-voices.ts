@@ -1,7 +1,7 @@
 import { parseMap } from '../data/map-format';
 import type { CampaignDraft } from '../editor/campaign-doc';
 import type { MapStore } from '../editor/map-store';
-import { recordButton } from '../editor/voice-recorder';
+import { editButton, recordButton } from '../editor/voice-recorder';
 import { voiceForStore } from '../editor/voice-file';
 import type { MediaStore } from '../game/media-store';
 import type { Member } from '../team/team';
@@ -486,7 +486,16 @@ export class MemberVoices {
           send.disabled = false;
         });
       });
-      row.append(audio, send);
+      const edit = editButton(
+        voice.id,
+        () => Promise.resolve(take),
+        (blob) => {
+          this.takes.set(voice.id, blob);
+          this.render();
+        },
+        { download: false, who: voice.personaje, text: voice.texto },
+      );
+      row.append(audio, edit, send);
     }
     card.append(row);
     return card;

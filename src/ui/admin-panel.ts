@@ -81,9 +81,15 @@ import {
 import { type MissingMap, missingMaps, missingQuestion } from '../editor/missing-maps';
 import { MUSIC_FOLDER, saveTrack, trackIdFrom, trackOfPath } from '../editor/music-library';
 import { type KeptInfo, recoverableFiles, type Safekeeping } from '../editor/safekeeping';
-import { recordButton } from '../editor/voice-recorder';
+import { editButton, recordButton } from '../editor/voice-recorder';
 import { lineTextBox } from '../editor/voice-studio';
-import { type MediaAccess, saveVoice, uploadButton } from '../editor/voice-tools';
+import {
+  loadVoice,
+  type MediaAccess,
+  saveEdited,
+  saveVoice,
+  uploadButton,
+} from '../editor/voice-tools';
 import { isZip, readZip } from '../editor/zip';
 import type { PieceHashes } from '../editor/map-merge';
 import {
@@ -2242,7 +2248,17 @@ export class AdminPanel {
       return ok;
     };
     const actions: HTMLElement[] = [];
-    if (has) actions.push(this.playButton(path, `Escuchar la línea de ${line.character}`));
+    if (has) {
+      actions.push(
+        this.playButton(path, `Escuchar la línea de ${line.character}`),
+        editButton(
+          name,
+          () => loadVoice(this.form, path),
+          (blob) => void this.saveEdit({ ...line, text }, path, blob),
+          { download: false, who: line.character, text: () => text, onText: changeText },
+        ),
+      );
+    }
     actions.push(
       recordButton(name, (blob) => void this.saveLine({ ...line, text }, blob), {
         download: false,
@@ -2352,6 +2368,13 @@ export class AdminPanel {
     }
     await this.refresh();
     this.say(`Voz guardada: ${line.character}, «${line.text}».`);
+  }
+
+  /** Guarda la voz de una línea editada en el estudio (la de antes queda en la papelera). */
+  private async saveEdit(line: VoiceLine, path: string, blob: Blob): Promise<void> {
+    if (!(await saveEdited(this.form, path, blob))) return;
+    await this.refresh();
+    this.say(`Voz cambiada: ${line.character}, «${line.text}». La de antes está en la papelera.`);
   }
 
   /** Los textos que has cambiado (en tus campañas), para pasárselos a quien hace el juego. */

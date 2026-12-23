@@ -48,8 +48,8 @@ import {
   zoomed,
 } from './timeline-audio';
 import { AudioLibrary, TimelinePlayer } from './timeline-player';
-import { recordButton } from './voice-recorder';
-import { playVoice, saveVoice, uploadButton } from './voice-tools';
+import { editButton, recordButton } from './voice-recorder';
+import { loadVoice, playVoice, saveEdited, saveVoice, uploadButton } from './voice-tools';
 
 export interface TimelineCallbacks {
   /** El mapa tal como está ahora. */
@@ -838,6 +838,7 @@ export class Timeline {
             this.render();
           }
         };
+        const who = findCharacter(e.character, doc.characters)?.name ?? e.character;
         const record = recordButton(
           voice,
           (blob) => {
@@ -845,7 +846,7 @@ export class Timeline {
               if (saved) named();
             });
           },
-          { who: findCharacter(e.character, doc.characters)?.name ?? e.character, text: e.text },
+          { who, text: e.text },
         );
         const upload = uploadButton(
           this.callbacks,
@@ -861,8 +862,22 @@ export class Timeline {
         listen.addEventListener('click', () => {
           if (e.audio) void playVoice(this.callbacks, voiceUrl(e.audio)!);
         });
+        const edit = editButton(
+          voice,
+          () => loadVoice(this.callbacks, voiceUrl(voice)!),
+          (blob) => {
+            void saveEdited(this.callbacks, voiceUrl(voice)!, blob).then((saved) => {
+              if (!saved) return;
+              this.audio.forget(voiceUrl(voice)!);
+              this.render();
+            });
+          },
+          { who, text: e.text },
+        );
+        edit.setAttribute('aria-label', `Editar la voz de la línea del segundo ${e.at}`);
+        edit.disabled = e.audio === null;
         const voices = element('div', 'editor-line');
-        voices.append(record, upload, listen);
+        voices.append(record, upload, listen, edit);
         box.append(voices);
         // Lo que dura la voz: si es más larga que la línea, en la partida la cinemática va más despacio hasta que acaba.
         const buffer = e.audio ? this.audio.peek(voiceUrl(e.audio)!) : null;

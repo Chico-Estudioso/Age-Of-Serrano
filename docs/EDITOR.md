@@ -207,11 +207,18 @@ Las voces son opcionales: se puede escribir toda la misión y grabar después. E
 1. **Nombres:** **"Poner nombres de voz"** (debajo de los diálogos) pone a cada línea sin voz, de los diálogos y de las cinemáticas, el nombre sugerido, `<mapa>-<diálogo o cinemática>-<número>` (por ejemplo `mision-1-intro-01`), para que no se pisen entre misiones.
 2. **Guion:** **"Guion para grabar"** descarga un texto con cada línea (también las de las cinemáticas, al final), quién la dice y el archivo que le toca. Sirve para leerlo mientras se graba.
 3. **Grabar:** **● Grabar** en una línea abre el **estudio de grabación** (el mismo en el editor, en el panel de administrador y en las voces del equipo), con el texto de la línea para leerlo:
-   - **Micrófono:** la lista de los que tiene el ordenador (el navegador pide permiso la primera vez); se recuerda el elegido. **Quitar el ruido de fondo** usa el filtro del navegador (viene apagado: suena más natural).
+   - **Micrófono:** la lista de los que tiene el ordenador (el navegador pide permiso la primera vez); se recuerda el elegido.
    - **Nivel:** la barra se mueve mientras se habla: verde está bien, amarilla es fuerte y, si se pone roja (se marca un momento), satura y se oirá roto: aléjate un poco o habla más bajo.
    - **● Grabar**, **❚❚ Pausar** y **▶ Seguir** (para respirar o pasar la página: es la misma toma) y **■ Parar**.
-   - **Al acabar:** la forma de onda, con el principio y el final ya recortados (sin el silencio de los extremos) y el volumen igualado al de las demás voces. Se recorta arrastrando las marcas (o con **Empieza en** y **Acaba en**), se sube o baja el **Volumen** (de −24 a +24 dB; en rojo lo que saturaría, con aviso), **Quitar silencios** e **Igualar volumen** lo vuelven a calcular, **▶ Escuchar** la oye tal como quedará y **↺ Grabar otra vez** tira la toma.
+   - **Al acabar:** la forma de onda, con el principio y el final ya recortados (sin el silencio de los extremos) y el volumen igualado al de las demás voces. Para arreglarla:
+     - **Recortar:** arrastra las marcas de los lados (o **Empieza en** y **Acaba en**).
+     - **Un trozo:** arrastra por la onda para elegirlo (sale en azul) y **Cortar** lo quita y junta los lados, o **Silenciar** lo deja callado sin cambiar lo que dura (una respiración, un golpe). Con un trozo elegido, **▶ Escuchar el trozo** oye solo ese.
+     - **Quitar silencios:** recorta el principio y el final, y las pausas de más de 0,6 s se quedan en un tercio de segundo. Sabe cuándo hablas aunque haya ruido de fondo o se oiga el clic del ratón, y dice cuánto ha quitado.
+     - **Quitar el ruido de fondo:** **No**, **Normal** o **Mucho**. Aprende cómo suena el sitio cuando no hablas y lo baja en toda la toma, así que deja medio segundo callado al empezar. Se recuerda para las siguientes; si la voz suena rara, quita menos.
+     - **Igualar volumen:** la deja igual de fuerte que las demás voces como las oye una persona, no por su punto más alto (un golpe ya no deja la voz baja). **Volumen** la sube o la baja a mano (de −24 a +24 dB); los picos no se rompen, pero avisa si es tanto que suena aplastada.
+     - **↶ Deshacer** vuelve atrás, cambio a cambio; **▶ Escuchar** la oye tal como quedará y **↺ Grabar otra vez** tira la toma.
    - **Guardar:** la voz queda guardada en este navegador, lista para la partida y el paquete, tal como se ha dejado (WAV mono, sin volver a igualarla), y además se descarga como `<nombre>.wav`. También vale grabar con otro programa (Audacity, el móvil…) y subirla con **Subir** (esas sí se recortan y se igualan solas).
+   - **Editar una voz ya guardada:** **Editar**, al lado de **▶**, la abre en el mismo estudio tal como está (también la de un `.m4a` y las que vienen con el juego), para arreglarla sin volver a grabar. La de antes va a la papelera del panel 30 días.
    - Consejos: un sitio sin eco, a un palmo del micrófono, y la barra de nivel en verde o amarillo.
 4. **Comprimir:** se dejan las grabaciones en `art-source/voces/` (no se sube a git) y se ejecuta:
 
