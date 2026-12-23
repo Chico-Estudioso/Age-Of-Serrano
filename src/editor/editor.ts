@@ -29,6 +29,7 @@ import { attachDomInput } from '../input/dom-input';
 import type { PointerInput, WheelInput } from '../input/types';
 import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld, pickMap } from '../render/iso';
+import { SCATTER_SPRITE } from '../render/scatter-mesh';
 import { type TerrainLook, terrainLook } from '../render/terrain-geometry';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
 import { TerrainView } from '../render/terrain-view';
@@ -230,6 +231,7 @@ export async function startEditor(
         ...Object.values(CATALOG.nodes),
       ].map((k) => k.sprite),
     ),
+    SCATTER_SPRITE,
   ];
   const sheets: Record<string, Spritesheet> = {};
   await Promise.all(
@@ -473,7 +475,7 @@ export async function startEditor(
     history.reset(next);
     ui.showHistory(false, false);
     world.removeChildren();
-    terrain = new TerrainView(toMapState(doc), looks);
+    terrain = new TerrainView(toMapState(doc), looks, sheets[SCATTER_SPRITE]);
     objects.show(doc);
     regions.show(doc);
     regions.showDraft(doc, null);
@@ -516,7 +518,7 @@ export async function startEditor(
   /** Rehace el terreno y la cámara para el tamaño de ahora, con el mismo zoom. */
   function showSize(): void {
     const old = terrain;
-    terrain = new TerrainView(toMapState(doc), looks);
+    terrain = new TerrainView(toMapState(doc), looks, sheets[SCATTER_SPRITE]);
     world.addChildAt(terrain, world.getChildIndex(old));
     world.removeChild(old);
     old.destroy({ children: true });

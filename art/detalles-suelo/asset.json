@@ -1,0 +1,23 @@
+{
+  "id": "detalles-suelo",
+  "name": "Detalles del suelo",
+  "type": "prop",
+  "source": { "kind": "procedural", "model": "ground_details" },
+  "cell": [72, 60],
+  "anchor": [0.5, 0.74],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "outline": "ninguno",
+  "animations": {
+    "hierba": { "frames": 4, "fps": 1 },
+    "helecho": { "frames": 2, "fps": 1 },
+    "flores": { "frames": 4, "fps": 1 },
+    "arbusto": { "frames": 3, "fps": 1 },
+    "piedras": { "frames": 4, "fps": 1 },
+    "hierba-seca": { "frames": 3, "fps": 1 },
+    "ramas": { "frames": 2, "fps": 1 },
+    "guijarros": { "frames": 4, "fps": 1 },
+    "escoria": { "frames": 4, "fps": 1 },
+    "tocon": { "frames": 2, "fps": 1 }
+  }
+}

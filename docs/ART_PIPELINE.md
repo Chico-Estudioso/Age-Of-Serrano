@@ -55,7 +55,8 @@ Por partes:
   - `tools/art/make_icons.py` (con bpy; `--only oro` para uno, `--force` para rehacerlos) renderiza un modelo pequeño por icono con la misma luz, paleta y contorno que los sprites (los de los botones, dibujados con piezas en un plano de cara a la cámara). Solo escribe los que faltan, para no pisar los retocados a mano.
   - `npm run art` los comprueba como una hoja de un fotograma (tamaño, paleta, semitransparencias) y los copia a `public/art/iconos/`. La carpeta `iconos` no lleva `asset.json`.
 - `tools/art/preview.py`: compone una escena de muestra con un atlas (después de `npm run art`), para comparar estilos sin abrir el juego.
-- Opciones de estilo: `--scale` (multiplica la resolución: 1 = casilla de 96 px) y `--outline negro|sombra|ninguno` (el del juego es `sombra`: el color de cada zona, muy oscurecido).
+- Detalles del suelo (`art/detalles-suelo`, modelo en `tools/art/ground_models.py`): cada "animación" es una clase (hierba, flores, piedras…) y cada fotograma, una variante. `src/render/scatter.ts` los reparte según el `scatter` de cada terreno.
+- Opciones de estilo: `--scale` (multiplica la resolución: 1 = casilla de 96 px) y `--outline negro|sombra|ninguno` (el del juego es `sombra`: el color de cada zona, muy oscurecido). Un asset puede llevar el suyo con `"outline"` en `asset.json`: los detalles del suelo van sin contorno para no competir con las unidades.
 
 ## Convenciones
 

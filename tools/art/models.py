@@ -1702,6 +1702,7 @@ MODELS = {
 import creature_models  # noqa: E402
 import elite_models  # noqa: E402
 import fortress_models  # noqa: E402
+import ground_models  # noqa: E402
 import hero_models  # noqa: E402
 import pet_models  # noqa: E402
 import race_models  # noqa: E402
@@ -1718,3 +1719,4 @@ MODELS.update(fortress_models.MODELS)
 MODELS.update(temple_models.MODELS)
 MODELS.update(creature_models.MODELS)
 MODELS.update(elite_models.MODELS)
+MODELS.update(ground_models.MODELS)

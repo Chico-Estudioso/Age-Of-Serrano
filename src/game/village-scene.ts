@@ -4,6 +4,7 @@ import { VILLAGE, type VillageData } from '../data/village';
 import { Camera, mapBounds } from '../render/camera';
 import { depthOf, mapToWorld, worldToMap } from '../render/iso';
 import { atlasMeta, LayeredSprite } from '../render/layered-sprite';
+import { SCATTER_SPRITE } from '../render/scatter-mesh';
 import { type TerrainLook, terrainLook } from '../render/terrain-geometry';
 import { TerrainView } from '../render/terrain-view';
 import type { MapState } from '../sim/terrain';
@@ -76,7 +77,7 @@ export async function startVillage(
 
   const sheets: Record<string, Spritesheet> = {};
   await Promise.all(
-    [...new Set(data.buildings.map((b) => b.sprite))].map(async (id) => {
+    [...new Set([...data.buildings.map((b) => b.sprite), SCATTER_SPRITE])].map(async (id) => {
       try {
         const sheet = await Assets.load<Spritesheet>(`art/${id}.json`);
         sheet.textureSource.scaleMode = 'nearest';
@@ -92,7 +93,7 @@ export async function startVillage(
     Object.values(CATALOG.terrains).map((t) => [t.char, terrainLook(t)]),
   );
   const world = new Container();
-  const terrain = new TerrainView(map, looks);
+  const terrain = new TerrainView(map, looks, sheets[SCATTER_SPRITE]);
   const marks = new Graphics();
   const objects = new Container({ sortableChildren: true });
   world.addChild(terrain, marks, objects);
