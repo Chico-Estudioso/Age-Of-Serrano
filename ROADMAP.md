@@ -286,6 +286,7 @@ Pedido del autor el 2026-12-22. La primera casilla, hecha; las demás, apuntadas
 ## Fase 15: Mejoras visuales (antes del acto 3)
 Pedido del autor el 2026-12-23: que el mundo no se vea tan low poly (la referencia es el Age of Mythology antiguo), que las animaciones no sean rígidas, que los personajes se muevan al hablar en las cinemáticas y que haya iconos donde solo hay texto. Una PR por casilla.
 
+- [x] Sitio para más fotogramas: los dibujos se guardan recortados y sin repetir (de 520 a 91 MB de memoria gráfica con todos cargados)
 - [ ] Animaciones con más vida (lo más importante para el autor): rodillas, codos y cintura en todas las figuras, más fotogramas, y andar, reposo y ataque con peso y con impulso
 - [ ] Cinemáticas: los personajes gesticulan mientras dicen su línea y miran a quien hablan
 - [ ] Modelos menos low poly: formas redondeadas, telas y metales con textura, más tonos y un contorno más suave, en unidades, héroes y animales

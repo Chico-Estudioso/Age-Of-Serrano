@@ -24,15 +24,20 @@ def load(atlas_dir: Path, asset: str):
 
 
 def frame(data, image, name, team_rgb=None, flip=False):
-    rect = data["frames"][name]["frame"]
-    sprite = image.crop((rect["x"], rect["y"], rect["x"] + rect["w"], rect["y"] + rect["h"]))
+    info = data["frames"][name]
+    rect, place, cell = info["frame"], info["spriteSourceSize"], info["sourceSize"]
+    # El atlas lleva el fotograma recortado: se vuelve a poner en su celda.
+    sprite = Image.new("RGBA", (cell["w"], cell["h"]))
+    sprite.paste(
+        image.crop((rect["x"], rect["y"], rect["x"] + rect["w"], rect["y"] + rect["h"])), (place["x"], place["y"])
+    )
     if team_rgb is not None:
         r, g, b, a = sprite.split()
         tint = [Image.eval(c, lambda v, k=k: v * k // 255) for c, k in zip((r, g, b), team_rgb)]
         sprite = Image.merge("RGBA", (*tint, a))
     if flip:
         sprite = sprite.transpose(Image.FLIP_LEFT_RIGHT)
-    return sprite, data["frames"][name]["anchor"]
+    return sprite, info["anchor"]
 
 
 def draw_layered(canvas, data, image, key, team_rgb, pos, flip=False):

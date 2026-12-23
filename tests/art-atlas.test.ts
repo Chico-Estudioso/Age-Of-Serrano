@@ -18,7 +18,15 @@ interface Rect {
 }
 
 interface Atlas {
-  frames: Record<string, { frame: Rect; anchor: { x: number; y: number } }>;
+  frames: Record<
+    string,
+    {
+      frame: Rect;
+      spriteSourceSize: Rect;
+      sourceSize: { w: number; h: number };
+      anchor: { x: number; y: number };
+    }
+  >;
   animations: Record<string, string[]>;
   meta: {
     image: string;
@@ -70,13 +78,15 @@ describe.each(assets)('atlas $id', (asset) => {
     expect(metal).toHaveLength(expected);
   });
 
-  it('cada fotograma cabe en la imagen, mide una celda y lleva el ancla', () => {
+  it('cada fotograma cabe en la imagen y en su celda, y lleva el ancla de la celda', () => {
     const [w, h] = asset.cell;
-    for (const [name, { frame, anchor }] of Object.entries(atlas.frames)) {
-      expect(frame.x + frame.w, name).toBeLessThanOrEqual(atlas.meta.size.w);
-      expect(frame.y + frame.h, name).toBeLessThanOrEqual(atlas.meta.size.h);
-      expect(frame.w / w).toBeCloseTo(frame.h / h);
-      expect(anchor).toEqual({ x: asset.anchor[0], y: asset.anchor[1] });
+    for (const [name, f] of Object.entries(atlas.frames)) {
+      expect(f.frame.x + f.frame.w, name).toBeLessThanOrEqual(atlas.meta.size.w);
+      expect(f.frame.y + f.frame.h, name).toBeLessThanOrEqual(atlas.meta.size.h);
+      expect(f.sourceSize, name).toEqual({ w, h });
+      expect(f.spriteSourceSize.x + f.frame.w, name).toBeLessThanOrEqual(w);
+      expect(f.spriteSourceSize.y + f.frame.h, name).toBeLessThanOrEqual(h);
+      expect(f.anchor).toEqual({ x: asset.anchor[0], y: asset.anchor[1] });
     }
   });
 
