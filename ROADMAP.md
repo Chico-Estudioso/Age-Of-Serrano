@@ -233,7 +233,7 @@ Pedido del autor el 2026-12-11: empezar la campaña de Durotan (el autor da el v
 - [x] Acto 2, M19 misión 19 «La colonia»: construir y conquistar en el Yacimiento, ya en la Etapa Serrana; el campamento en la esquina del suroeste y la colonia sevix (con IA y sus cimientos que se levantan solos) detrás de su muralla en la del noreste, con dos puertas muy guardadas; hay que destruir todos sus centros urbanos, y al caer el primero salen del otro a recuperarlo; TheHitano la manda (derrotarlo, secundario); al ganar, los que quedan huyen hacia el observatorio
 - [x] Pieza del M20: el **observatorio**, un edificio low poly (una torre redonda de piedra con cúpula de cobre, telescopio y un mástil con la bandera del equipo) que no se construye ni se puede atacar; al cambiar de dueño, cambia el color de la bandera
 - [x] Acto 2, M20 misión 20 «El observatorio»: subida a la cima del monte del norte del Yacimiento, de terraza en terraza por una rampa en cada risco, con guardia sevix en cada terraza y Sevix que bajan de la cima cada minuto y medio hasta que llegan a la cuarta; se gana con Gominolo y Trofollo arriba, junto al observatorio, que toman (cambia su bandera); al final, la señal, Durotan parte con un ejército y «Próximamente: Acto 3»
-- [ ] Acto 3, el último del juego base: reconquistar Gonzard, en manos de los Querberos y los Sevix (falta su guion: el del autor acaba en la misión 20)
+- [ ] Acto 3, el último del juego base: reconquistar Gonzard, en manos de los Querberos y los Sevix. Ya tiene guion: va en la fase 16
 
 ## Fase 13: Profundidad de contenido y misiones más largas (antes de la 1.0)
 Pedido del autor el 2026-12-17: más profundidad (tropas, edificios, tecnologías) y las misiones importantes más largas, de 15 a 60 minutos según su importancia, con más dificultad si hace falta. El diseño está en `docs/CONTENIDO_NUEVO.md`. Una PR por casilla.
@@ -282,6 +282,28 @@ Pedido del autor el 2026-12-22. La primera casilla, hecha; las demás, apuntadas
 - [ ] Frases de los héroes, como en los clásicos: una distinta al elegirlos, al darles una orden y al mandarlos atacar
 - [ ] Frases de las tropas normales de cada raza (al elegirlas, al darles una orden y al atacar), después de las de los héroes y antes de la 1.0
 - [x] Arreglado: el agua profunda, el agua hirviendo y la lava salían en negro (lo vieron el autor y su hermano)
+
+## Fase 15: Mejoras visuales (antes del acto 3)
+Pedido del autor el 2026-12-23: que el mundo no se vea tan low poly (la referencia es el Age of Mythology antiguo), que las animaciones no sean rígidas, que los personajes se muevan al hablar en las cinemáticas y que haya iconos donde solo hay texto. Una PR por casilla.
+
+- [ ] Animaciones con más vida (lo más importante para el autor): rodillas, codos y cintura en todas las figuras, más fotogramas, y andar, reposo y ataque con peso y con impulso
+- [ ] Cinemáticas: los personajes gesticulan mientras dicen su línea y miran a quien hablan
+- [ ] Modelos menos low poly: formas redondeadas, telas y metales con textura, más tonos y un contorno más suave, en unidades, héroes y animales
+- [ ] Edificios, árboles y recursos con el mismo detalle, y los cinco edificios de cajas, rehechos
+- [ ] El mundo con más detalle: hierba, matorrales, flores y piedras que llenen el suelo sin tapar las unidades
+- [ ] Iconos donde solo hay texto (órdenes, grupos, menús), con una tarjeta que lo explica al pasar el ratón o al mantener pulsado
+- [ ] Validar en iPad real que todo lo nuevo va a 30 FPS o más y cabe en memoria
+
+## Fase 16: Acto 3, la reconquista de Gonzard (antes de la 1.0)
+Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empieza al acabar la fase 15. Una PR por misión.
+
+- [ ] Visto bueno del autor a la lista de misiones, y qué pasa con el Carterista al final
+- [ ] Aviso al empezar el acto: es el más difícil del juego
+- [ ] Las misiones de los dos frentes, la emboscada del Carterista y el campamento base
+- [ ] El asedio de la capital (primera parte), con cuatro bases y la traición
+- [ ] Las misiones de los lobos desde el sur
+- [ ] El asedio de la capital (segunda parte) y el «Continuará…»
+- [ ] Si da tiempo, y para desbloquear después de la 1.0: dos o tres misiones de la resistencia sevix
 
 ## Fase 10: Endurecimiento para 1.0
 - [x] Auditoría de tests, rendimiento, guardado, licencias: resumen en `docs/TESTING.md` ("Auditoría para la 1.0"). CI vuelve a estar en verde (#103), un fallo táctil de verdad arreglado (#102), empezar una partida de 5,4 a 1,5 s (#101), test de la partida guardada más vieja y `CREDITS.md` al día. Lo del iPad real sigue en su lista

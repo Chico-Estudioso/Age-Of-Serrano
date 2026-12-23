@@ -1,6 +1,6 @@
 # Mapas de la campaña
 
-Los 20 mapas que necesitan las 22 misiones del prólogo y de los actos 1 y 2, para repartirlos entre quienes hacen mapas. Aquí se apunta quién hace cada uno, si está hecho y lo que le falte. La historia de cada misión está en el guion de la campaña (un documento aparte); cómo se monta una misión, en [`GUIA_CAMPANA.md`](GUIA_CAMPANA.md).
+Los 20 mapas que necesitan las 22 misiones del prólogo y de los actos 1 y 2, para repartirlos entre quienes hacen mapas. Los del acto 3 aún no tienen ficha: su guion y la propuesta de misiones están en [`ACTO_3.md`](ACTO_3.md). Aquí se apunta quién hace cada uno, si está hecho y lo que le falte. La historia de cada misión está en el guion de la campaña (un documento aparte); cómo se monta una misión, en [`GUIA_CAMPANA.md`](GUIA_CAMPANA.md).
 
 ## Cómo se usa
 
