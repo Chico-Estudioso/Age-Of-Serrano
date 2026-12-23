@@ -6,7 +6,7 @@
 export const CINEMATIC_ZOOMS = [0.5, 1, 2, 3, 4] as const;
 
 /** Animaciones que se pueden pedir a un actor; si su sprite no la tiene, se queda en reposo. */
-export const CINEMATIC_ANIMS = ['andar', 'trabajar', 'atacar'] as const;
+export const CINEMATIC_ANIMS = ['andar', 'trabajar', 'atacar', 'hablar'] as const;
 
 /**
  * Cómo se mueve una ilustración mientras se ve (despacio): quieta, acercándose,

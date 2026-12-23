@@ -223,7 +223,7 @@ Escenas con la partida parada: franjas negras arriba y abajo, la cámara que se 
 | `camera` | Lleva la cámara a un punto del mapa, despacio al empezar y al acabar (la primera vez, de golpe) | `x`, `y`, `duration` (0 si no se pone), `zoom` (0,5, 1, 2, 3 o 4; 1 si no se pone) |
 | `show`, `hide` | Enseña o esconde un actor | `actor` |
 | `move` | Lleva a un actor andando hasta un punto, en línea recta | `actor`, `x`, `y`, `duration` |
-| `animate` | Una animación del actor durante un rato: `andar`, `trabajar` o `atacar` (si su sprite no la tiene, se queda quieto) | `actor`, `anim`, `duration` |
+| `animate` | Una animación del actor durante un rato: `andar`, `trabajar`, `atacar` o `hablar` (si su sprite no la tiene, se queda quieto) | `actor`, `anim`, `duration` |
 | `line` | Una línea de diálogo como subtítulo, con su voz si la tiene (como en los diálogos) | `character`, `text`, `audio` (opcional), `duration` |
 | `fade` | Fundido a negro (`to` 1) o desde negro (`to` 0) | `to`, `duration` |
 | `sound` | Un efecto de sonido del juego (`src/data/sounds.json`) | `sound` |
