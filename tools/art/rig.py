@@ -944,6 +944,29 @@ def rider_pose(rider: Rider, extra=None, reins=True, lance=None, gait="galope", 
                 )
                 rider.aim(tool, pitch, yaw=yaw)
             rider.cloak(back=key(u, (0.0, 6.0), (0.32, 2.0), (0.48, 34.0, "golpe"), (0.7, 14.0)))
+        elif anim == "hablar":
+            # La montura espera quieta; él se inclina hacia quien escucha y gesticula con la
+            # mano de las riendas, que en la otra lleva el arma.
+            beat = max(0.0, wave(u, 3))
+            if mount:
+                mount.stand(u)
+                if mount.tail:
+                    mount.tail.rotation_euler = (0, 0, math.radians(14 * wave(u, 2)))
+            rider.torso(
+                z=0.004 * wave(u, 3), lean=6 + 4 * beat, nod=7 * beat - 2,
+                twist=key(u, (0.0, -8.0), (0.3, 10.0), (0.55, 4.0), (0.8, -12.0)),
+            )
+            rider.hand(0, *key(
+                u,
+                (0.0, (0.25, 0.5, -0.5)),
+                (0.16, (0.3, 0.74, -0.05)),
+                (0.34, (0.6, 0.66, -0.2)),
+                (0.55, (0.2, 0.78, -0.02)),
+                (0.78, (0.5, 0.6, -0.35)),
+            ), pole=(0.5, 0.5, -0.8))
+            rider.hand(1, 0.28, 0.34 + 0.05 * beat, -0.6 + 0.06 * beat)
+            rider.aim(tool, rest)
+            rider.cloak(back=6 + 3 * beat)
         else:
             if mount:
                 mount.stand(u)

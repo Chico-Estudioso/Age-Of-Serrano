@@ -3,7 +3,9 @@
 Cámara ortográfica fija en isométrica 2:1 (inclinación 60°, giro 45°). Para cada
 fotograma saca dos imágenes a resolución x`supersample`:
   - <n>.color.png: color con luz y fondo transparente.
-  - <n>.mask.png: máscara del equipo (blanco donde va el color del equipo).
+  - <n>.mask.png: máscaras: en rojo, el color del equipo; en verde, el metal de las armas y la armadura.
+
+Antes de dibujar, viste cada modelo (finish.py): formas redondeadas, texturas y luz.
 
 Uso (con bpy instalado, ver docs/ART_PIPELINE.md):
   python tools/art/render.py [--out art-source/renders] [--scale 1] [--only soldado]
@@ -20,6 +22,7 @@ import bpy
 from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import finish  # noqa: E402
 import gltf  # noqa: E402
 import models  # noqa: E402
 from assets import ART, load_assets  # noqa: E402
@@ -107,15 +110,16 @@ def setup_camera(scene, cell_w: int, cell_h: int, anchor, ss: int, scale: float)
 def mask_materials():
     on = bpy.data.materials.new("mascara_on")
     off = bpy.data.materials.new("mascara_off")
-    for mat, value in ((on, 1.0), (off, 0.0)):
+    metal = bpy.data.materials.new("mascara_metal")
+    for mat, value in ((on, (1, 0, 0, 1)), (off, (0, 0, 0, 1)), (metal, (0, 1, 0, 1))):
         mat.use_nodes = True
         nodes = mat.node_tree.nodes
         nodes.clear()
         emission = nodes.new("ShaderNodeEmission")
-        emission.inputs["Color"].default_value = (value, value, value, 1)
+        emission.inputs["Color"].default_value = value
         output = nodes.new("ShaderNodeOutputMaterial")
         mat.node_tree.links.new(emission.outputs["Emission"], output.inputs["Surface"])
-    return on, off
+    return on, off, metal
 
 
 def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
@@ -132,6 +136,14 @@ def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
         scene.cycles.max_bounces = 0
     else:
         pose = models.MODELS[source["model"]](root)
+    is_gltf = source["kind"] == "gltf"
+    finish.finish_scene(
+        scene,
+        root,
+        front=1 if is_gltf else -1,
+        unit=source.get("scale", 1.0) if is_gltf else 1.0,
+        still=asset["type"] != "unit",
+    )
     directions = asset.get("directions", CONFIG["directions"])
 
     jobs = []
@@ -152,8 +164,8 @@ def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
 
     run("color")
 
-    # Segunda pasada: máscara del equipo con materiales emisivos y sin luz.
-    on, off = mask_materials()
+    # Segunda pasada: máscaras del equipo y del metal, con materiales emisivos y sin luz.
+    on, off, metal = mask_materials()
     for obj in scene.objects:
         if obj.type != "MESH":
             continue
@@ -161,7 +173,8 @@ def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
             if mat is not None and mat.get("team_mask"):
                 obj.data.materials[slot] = gltf.mask_material(mat, off)
             else:
-                obj.data.materials[slot] = on if mat is not None and mat.get("team") else off
+                shiny = mat is not None and mat.get("acero")
+                obj.data.materials[slot] = on if mat is not None and mat.get("team") else metal if shiny else off
     scene.cycles.samples = 4
     scene.cycles.use_denoising = False
     run("mask")

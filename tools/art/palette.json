@@ -2,6 +2,8 @@
   "name": "Serrano 32",
   "outline": "#0f1218",
   "teamRamp": [0.42, 0.62, 0.82, 1.0],
+  "teamShades": [0.24, 0.33, 0.42, 0.52, 0.62, 0.72, 0.82, 0.91, 1.0],
+  "renderColors": 96,
   "colors": [
     "#0f1218",
     "#1b1f2a",

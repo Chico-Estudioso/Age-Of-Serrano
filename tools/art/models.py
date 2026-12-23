@@ -635,27 +635,30 @@ def crystals(root):
 
 
 def gold_mine(root):
-    """Mina de oro de 2 x 2: un montón de rocas con pepitas de oro."""
+    """Mina de oro de 2 x 2: un montón de rocas grandes y pequeñas con vetas y pepitas de oro."""
     # Grises neutros: con la luz, uno azulado acabaría en el azul claro de la paleta.
-    rock = material("roca", srgb("#787878"))
-    rock_light = material("roca_clara", srgb("#9a9a9a"))
-    rock_dark = material("roca_oscura", srgb("#555555"))
+    rock = material("roca", srgb("#7e7a74"))
+    rock_light = material("roca_clara", srgb("#9c968c"))
+    rock_dark = material("roca_oscura", srgb("#5c5954"))
     gold = material("oro", srgb("#f0d870"))
     gold_dark = material("oro_oscuro", srgb("#c9a032"))
     rocks = [
-        (0.42, -0.35, -0.3, 0.2, rock), (0.38, 0.4, -0.25, 0.18, rock_dark), (0.4, -0.3, 0.4, 0.2, rock_dark),
-        (0.36, 0.35, 0.38, 0.18, rock), (0.45, 0.0, 0.05, 0.38, rock_light), (0.3, -0.05, -0.5, 0.12, rock_light),
+        (0.44, 0.02, 0.14, 0.34, (1.0, 0.95, 1.25), rock_light), (0.38, -0.42, 0.28, 0.2, (1.0, 0.9, 1.05), rock_dark),
+        (0.38, 0.42, 0.3, 0.22, (1.0, 0.9, 1.0), rock), (0.34, -0.36, -0.3, 0.16, (1.1, 0.9, 0.85), rock),
+        (0.32, 0.4, -0.26, 0.16, (1.0, 1.0, 0.95), rock_dark), (0.26, 0.02, -0.46, 0.1, (1.2, 0.9, 0.75), rock_light),
+        (0.15, -0.74, -0.06, 0.07, (1.1, 1.0, 0.8), rock_light), (0.13, 0.74, 0.02, 0.06, (1.0, 1.0, 0.8), rock),
+        (0.11, -0.2, -0.76, 0.05, (1.0, 1.0, 0.8), rock_dark), (0.09, 0.36, -0.68, 0.04, (1.2, 1.0, 0.8), rock_light),
+        (0.08, -0.66, -0.52, 0.04, (1.0, 1.1, 0.8), rock),
     ]
-    for k, (r, x, y, z, mat) in enumerate(rocks):
+    for k, (r, x, y, z, scale, mat) in enumerate(rocks):
         obj = ico(f"roca_{k}", r, (x, y, z), mat, root)
-        obj.scale = (1.0, 0.9, 0.65)
-        obj.rotation_euler = (k * 0.6, k * 0.9, k * 0.3)
-    nuggets = [
-        (0.1, -0.25, -0.55, 0.32), (0.09, 0.3, -0.48, 0.28), (0.11, -0.05, -0.2, 0.62), (0.08, -0.55, -0.1, 0.35),
-        (0.09, 0.15, 0.1, 0.66), (0.08, 0.55, 0.05, 0.3),
-    ]
-    for k, (r, x, y, z) in enumerate(nuggets):
-        ico(f"pepita_{k}", r, (x, y, z), gold if k % 2 == 0 else gold_dark, root)
+        obj.scale = scale
+        obj.rotation_euler = (0, 0, k * 0.8)
+    # Las pepitas, a puñados donde aflora la veta.
+    veins = [(-0.28, -0.56, 0.27), (0.3, -0.5, 0.33), (0.02, -0.2, 0.6), (-0.52, 0.0, 0.34), (0.24, 0.02, 0.62), (0.68, 0.1, 0.27)]
+    for k, (x, y, z) in enumerate(veins):
+        for j, (dx, dy, dz, r) in enumerate(((0, 0, 0, 0.085), (0.1, 0.03, -0.05, 0.055), (-0.08, 0.02, 0.05, 0.05), (0.04, 0.06, 0.08, 0.04))):
+            ico(f"pepita_{k}_{j}", r, (x + dx, y + dy, z + dz), gold if (k + j) % 2 == 0 else gold_dark, root)
     return _still
 
 

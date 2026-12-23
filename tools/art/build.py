@@ -18,7 +18,7 @@ ROOT = HERE.parents[1]
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--scale", default="1")
-    parser.add_argument("--outline", default="negro")
+    parser.add_argument("--outline", default="sombra")
     parser.add_argument("--renders", default=str(ROOT / "art-source/renders"))
     parser.add_argument("--out", default=str(ROOT / "art"))
     parser.add_argument("--only", default=None, help="id de un único asset")

@@ -167,7 +167,8 @@ export function packAsset(
         relative(process.cwd(), file),
         asset.cell,
         spec.frames,
-        palette,
+        // Los del render salen con los colores que mejor los pintan; los dibujados, con la paleta.
+        byHand ? palette : undefined,
       );
       if (report.errors.length > 0) throw new Error(report.errors.join('\n'));
       warnings.push(...report.warnings);
@@ -365,7 +366,7 @@ export function packAll(
 ): string[] {
   const config = JSON.parse(readFileSync(join(root, 'tools/art/config.json'), 'utf8')) as ArtConfig;
   const palette = JSON.parse(readFileSync(join(root, 'tools/art/palette.json'), 'utf8')) as {
-    teamRamp: number[];
+    teamShades: number[];
     colors: string[];
     outline: string;
   };
@@ -377,7 +378,7 @@ export function packAll(
     const { image, json, drawn, warnings } = packAsset(
       asset,
       config,
-      palette.teamRamp,
+      palette.teamShades,
       artDir,
       allowed,
     );
@@ -390,7 +391,7 @@ export function packAll(
     return `${asset.id}: ${count} sprites en un atlas de ${image.width}x${image.height}${hand}`;
   });
   if (icons.length > 0) lines.push(`iconos: ${icons.join(', ')}`);
-  const portraits = packRacePortraits(root, join(outDir, PORTRAITS_FOLDER), palette.teamRamp);
+  const portraits = packRacePortraits(root, join(outDir, PORTRAITS_FOLDER), palette.teamShades);
   if (portraits.length > 0) lines.push(`retratos de raza: ${portraits.join(', ')}`);
   return lines;
 }

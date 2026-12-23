@@ -8,6 +8,7 @@ import {
   isTeamColor,
   metalShades,
   packAsset,
+  readPng,
   type Rgba,
   splitFrame,
   teamShade,
@@ -85,6 +86,36 @@ describe('color de equipo en magenta', () => {
     expect([...base.data.slice(4, 8)]).toEqual([0, 0, 0, 0]);
     expect([...team.data.slice(4, 8)]).toEqual([209, 209, 209, 255]);
     expect(base.data[8 + 3]).toBe(0);
+  });
+});
+
+describe('PNG', () => {
+  /** Imagen de 32 x 16 con `colors` colores distintos, algunos semitransparentes. */
+  function many(colors: number): Rgba {
+    const image: Rgba = { width: 32, height: 16, data: new Uint8Array(32 * 16 * 4) };
+    for (let i = 0; i < 32 * 16; i++) {
+      const c = i % colors;
+      image.data.set([c & 255, 255 - (c & 255), c >> 8, c % 5 === 0 ? 128 : 255], i * 4);
+    }
+    return image;
+  }
+
+  /** Lo guarda, lo vuelve a leer y dice de qué tipo es (3, con paleta; 6, RGBA). */
+  function roundTrip(image: Rgba): { read: Rgba; type: number | undefined } {
+    const file = join(mkdtempSync(join(tmpdir(), 'png-')), 'imagen.png');
+    const bytes = encodePng(image);
+    writeFileSync(file, bytes);
+    return { read: readPng(file), type: bytes[25] };
+  }
+
+  it('con 256 colores o menos va con paleta, y se lee idéntico', () => {
+    for (const image of [many(1), many(256), sheet(3)]) {
+      expect(roundTrip(image)).toEqual({ read: image, type: 3 });
+    }
+  });
+
+  it('con más de 256 colores va entero, sin perder ninguno', () => {
+    expect(roundTrip(many(257))).toEqual({ read: many(257), type: 6 });
   });
 });
 

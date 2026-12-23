@@ -1,10 +1,11 @@
 """Convierte los renders en sprites retro: una hoja por animación y dirección.
 
-Por fotograma: reduce la resolución (media por bloques), cuantiza a la paleta
-fija, marca el color de equipo en magenta (rampa de 4 tonos) y añade un contorno
-de 1 px. Guarda art/<asset>/render/<animación>-<dirección>.png, una tira con los
-fotogramas de izquierda a derecha. Los atlas del juego los hace después
-`npm run art` (tools/art/pack.ts), que no necesita Python.
+Por fotograma: reduce la resolución (media por bloques), lleva los colores a los
+que mejor pintan ese asset, marca el color de equipo en magenta (una rampa de
+tonos) y el metal en los suyos, y añade un contorno de 1 px. Guarda
+art/<asset>/render/<animación>-<dirección>.png, una tira con los fotogramas de
+izquierda a derecha. Los atlas del juego los hace después `npm run art`
+(tools/art/pack.ts), que no necesita Python.
 
 Uso: python tools/art/postprocess.py [--renders art-source/renders] [--out art]
        [--scale 1] [--outline negro|sombra|ninguno] [--only soldado]
@@ -51,67 +52,12 @@ def to_oklab(rgb: np.ndarray) -> np.ndarray:
     return np.cbrt(lin @ m1.T) @ m2.T
 
 
-PAL_RGB = np.stack([hex_rgb(c) for c in PALETTE["colors"]])
-PAL_LAB = to_oklab(PAL_RGB)
 OUTLINE = hex_rgb(PALETTE["outline"])
-TEAM_RAMP = np.array(PALETTE["teamRamp"])
+TEAM_RAMP = np.array(PALETTE["teamShades"])
 
 
-def nearest_palette(rgb: np.ndarray) -> np.ndarray:
-    lab = to_oklab(rgb.reshape(-1, 3))
-    dist = ((lab[:, None, :] - PAL_LAB[None, :, :]) ** 2).sum(axis=2)
-    return PAL_RGB[dist.argmin(axis=1)].reshape(rgb.shape)
-
-
-# Diferencia de distancias (OKLab) por debajo de la cual un color está "a medias" entre dos.
-AMBIGUITY = 0.015
-# Dos píxeles vecinos cuyo color difiere menos que esto (0-255 por canal) son la misma cara.
-SAME_FACE = 6.0
-
-
-def smooth_faces(rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """Media 3x3 solo entre vecinos de casi el mismo color: quita el ruido del render
-    dentro de cada cara sin mezclar caras distintas ni bordes."""
-    h, w, _ = rgb.shape
-    padded = np.pad(rgb, ((1, 1), (1, 1), (0, 0)))
-    padded_mask = np.pad(mask, 1)
-    total = np.zeros_like(rgb)
-    count = np.zeros((h, w, 1))
-    for dy in range(3):
-        for dx in range(3):
-            neighbour = padded[dy : dy + h, dx : dx + w]
-            near = padded_mask[dy : dy + h, dx : dx + w] & (np.abs(neighbour - rgb).max(axis=2) <= SAME_FACE)
-            total += neighbour * near[..., None]
-            count += near[..., None]
-    return np.divide(total, count, out=rgb.copy(), where=count > 0)
-
-
-def coherent_palette(rgb: np.ndarray, mask: np.ndarray, passes: int = 3) -> np.ndarray:
-    """Cuantiza a la paleta sin moteado. Una cara lisa cuyo tono cae casi a medias entre
-    dos colores de la paleta no debe alternarlos al azar por el ruido del render: se
-    decide con el color medio de la cara y, si aún queda a medias, por mayoría de vecinos."""
-    h, w, _ = rgb.shape
-    lab = to_oklab(smooth_faces(rgb, mask).reshape(-1, 3))
-    dist = np.sqrt(((lab[:, None, :] - PAL_LAB[None, :, :]) ** 2).sum(axis=2))
-    order = np.argsort(dist, axis=1)
-    rows = np.arange(len(order))
-    first = order[:, 0].reshape(h, w)
-    second = order[:, 1].reshape(h, w)
-    ambiguous = ((dist[rows, order[:, 1]] - dist[rows, order[:, 0]]) < AMBIGUITY).reshape(h, w) & mask
-    chosen = first.copy()
-    for _ in range(passes):
-        padded = np.pad(np.where(mask, chosen, -1), 1, constant_values=-1)
-        votes_first = np.zeros((h, w), dtype=int)
-        votes_second = np.zeros((h, w), dtype=int)
-        for dy in range(3):
-            for dx in range(3):
-                if dy == 1 and dx == 1:
-                    continue
-                neighbour = padded[dy : dy + h, dx : dx + w]
-                votes_first += neighbour == first
-                votes_second += neighbour == second
-        chosen = np.where(ambiguous & (votes_second > votes_first), second, np.where(ambiguous, first, chosen))
-    return PAL_RGB[chosen]
+def nearest_ramp(luma: np.ndarray, ramp: np.ndarray) -> np.ndarray:
+    return np.abs(luma[:, None] - ramp[None, :]).argmin(axis=1)
 
 
 def downsample(img: np.ndarray, ss: int) -> np.ndarray:
@@ -119,51 +65,94 @@ def downsample(img: np.ndarray, ss: int) -> np.ndarray:
     return img[: h * ss, : w * ss].reshape(h, ss, w, ss, -1).mean(axis=(1, 3))
 
 
-def process_frame(color_png: Path, mask_png: Path, ss: int, outline: str):
-    color = np.asarray(Image.open(color_png).convert("RGBA"), dtype=np.float64)
-    mask = np.asarray(Image.open(mask_png).convert("RGBA"), dtype=np.float64)
+class Frame:
+    """Un fotograma reducido a su tamaño: color y qué píxeles son figura, equipo, metal y contorno."""
 
-    alpha = downsample(color[..., 3:4], ss)[..., 0] / 255.0
-    premult = downsample(color[..., :3] * color[..., 3:4] / 255.0, ss)
-    rgb = np.divide(premult, alpha[..., None], out=np.zeros_like(premult), where=alpha[..., None] > 0)
-    team_cov = downsample(mask[..., 0:1] * mask[..., 3:4] / 255.0, ss)[..., 0] / 255.0
+    def __init__(self, color_png: Path, mask_png: Path, ss: int):
+        color = np.asarray(Image.open(color_png).convert("RGBA"), dtype=np.float64)
+        mask = np.asarray(Image.open(mask_png).convert("RGBA"), dtype=np.float64)
+        alpha = downsample(color[..., 3:4], ss)[..., 0] / 255.0
+        premult = downsample(color[..., :3] * color[..., 3:4] / 255.0, ss)
+        self.rgb = np.divide(premult, alpha[..., None], out=np.zeros_like(premult), where=alpha[..., None] > 0)
+        cover = downsample(mask[..., :2] * mask[..., 3:4] / 255.0, ss) / 255.0
+        half = 0.5 * np.maximum(alpha, 1e-6)
+        self.solid = alpha > 0.5
+        self.team = self.solid & (cover[..., 0] > half)
+        self.metal = self.solid & ~self.team & (cover[..., 1] > half)
+        padded = np.pad(self.solid, 1)
+        around = padded[:-2, 1:-1] | padded[2:, 1:-1] | padded[1:-1, :-2] | padded[1:-1, 2:]
+        self.edge = around & ~self.solid
 
-    solid = alpha > 0.5
-    team = solid & (team_cov > 0.5 * np.maximum(alpha, 1e-6))
-    base = solid & ~team
-    h, w = alpha.shape
+    def outline(self, mode: str) -> np.ndarray:
+        """Color del contorno: negro o una sombra del color de al lado."""
+        if mode == "negro":
+            return np.broadcast_to(OUTLINE, self.rgb.shape)
+        h, w = self.solid.shape
+        src = np.where(self.team[..., None], 90.0, self.rgb)
+        pad_rgb = np.pad(src, ((1, 1), (1, 1), (0, 0)))
+        pad_solid = np.pad(self.solid, 1)[..., None]
+        total, count = np.zeros_like(src), np.zeros((h, w, 1))
+        for dy, dx in ((0, 1), (2, 1), (1, 0), (1, 2)):
+            total += pad_rgb[dy : dy + h, dx : dx + w] * pad_solid[dy : dy + h, dx : dx + w]
+            count += pad_solid[dy : dy + h, dx : dx + w]
+        shade = np.divide(total, count, out=np.zeros_like(total), where=count > 0)
+        return shade * SHADOW + OUTLINE * 0.25
 
+
+# Cuánto queda del color de al lado en el contorno.
+SHADOW = 0.28
+
+
+def own_palette(frames: list[Frame], outline: str, colors: int) -> np.ndarray:
+    """Los `colors` colores que mejor pintan un asset, con todos sus fotogramas a la vista."""
+    samples = [f.rgb[f.solid & ~f.team] for f in frames]
+    if outline != "ninguno":
+        samples += [f.outline(outline)[f.edge] for f in frames]
+    pixels = np.clip(np.concatenate(samples), 0, 255).astype(np.uint8)
+    if len(pixels) == 0:
+        return np.zeros((1, 3))
+    # Con una muestra repartida basta, y así tarda lo mismo una casa que un héroe.
+    pixels = pixels[:: max(1, len(pixels) // 200_000)]
+    image = Image.fromarray(pixels[None], "RGB").quantize(colors, method=Image.Quantize.MEDIANCUT, kmeans=2)
+    return np.array(image.getpalette()[: colors * 3], dtype=np.float64).reshape(-1, 3)
+
+
+def nearest(rgb: np.ndarray, palette: np.ndarray) -> np.ndarray:
+    """El color de `palette` que más se parece a cada uno de `rgb`, como los ve el ojo."""
+    lab, own = to_oklab(rgb), to_oklab(palette)
+    out = np.empty(len(rgb), dtype=int)
+    for k in range(0, len(rgb), 20_000):
+        out[k : k + 20_000] = ((lab[k : k + 20_000, None] - own[None]) ** 2).sum(axis=2).argmin(axis=1)
+    return palette[out]
+
+
+LUMA = np.array([0.299, 0.587, 0.114])
+
+
+def paint(frame: Frame, palette: np.ndarray, metal: np.ndarray | None, outline: str):
+    """El fotograma con sus colores definitivos: base y capa del equipo."""
+    h, w = frame.solid.shape
     base_img = np.zeros((h, w, 4), dtype=np.uint8)
     team_img = np.zeros((h, w, 4), dtype=np.uint8)
-    base_img[base, :3] = coherent_palette(rgb, base)[base].astype(np.uint8)
+    base = frame.solid & ~frame.team
+    base_img[base, :3] = nearest(frame.rgb[base], palette).round().astype(np.uint8)
     base_img[base, 3] = 255
+    if metal is not None:
+        # El metal usa solo los tonos de su rampa (asset.json): así el juego sabe qué teñir con las mejoras.
+        shine = np.isin(base_img[..., :3] @ [65536, 256, 1], metal @ [65536, 256, 1]) & base & ~frame.metal
+        base_img[shine, 2] ^= 1
+        tones = metal @ LUMA
+        base_img[frame.metal, :3] = metal[nearest_ramp(frame.rgb[frame.metal] @ LUMA, tones)].astype(np.uint8)
 
     # Capa de equipo: luminancia cuantizada a una rampa de grises que el juego tiñe.
-    luma = (rgb[team] @ np.array([0.299, 0.587, 0.114])) / 255.0
-    ramp = TEAM_RAMP[np.abs(luma[:, None] - TEAM_RAMP[None, :]).argmin(axis=1)]
-    gray = (ramp * 255).astype(np.uint8)
-    team_img[team, 0] = team_img[team, 1] = team_img[team, 2] = gray
-    team_img[team, 3] = 255
+    luma = (frame.rgb[frame.team] @ LUMA) / 255.0
+    gray = (TEAM_RAMP[nearest_ramp(luma, TEAM_RAMP)] * 255).astype(np.uint8)
+    team_img[frame.team, 0] = team_img[frame.team, 1] = team_img[frame.team, 2] = gray
+    team_img[frame.team, 3] = 255
 
     if outline != "ninguno":
-        padded = np.pad(solid, 1)
-        neighbours = padded[:-2, 1:-1] | padded[2:, 1:-1] | padded[1:-1, :-2] | padded[1:-1, 2:]
-        edge = neighbours & ~solid
-        if outline == "negro":
-            base_img[edge, :3] = OUTLINE.astype(np.uint8)
-        else:
-            # "sombra": versión oscura del color vecino, cuantizada a la paleta.
-            src = np.where(team[..., None], 110, rgb)
-            pad_rgb = np.pad(src, ((1, 1), (1, 1), (0, 0)))
-            pad_solid = np.pad(solid, 1)[..., None]
-            acc = np.zeros_like(src)
-            cnt = np.zeros((h, w, 1))
-            for dy, dx in ((0, 1), (2, 1), (1, 0), (1, 2)):
-                acc += pad_rgb[dy : dy + h, dx : dx + w] * pad_solid[dy : dy + h, dx : dx + w]
-                cnt += pad_solid[dy : dy + h, dx : dx + w]
-            dark = np.divide(acc, cnt, out=np.zeros_like(acc), where=cnt > 0) * 0.4
-            base_img[edge, :3] = nearest_palette(dark[edge]).astype(np.uint8)
-        base_img[edge, 3] = 255
+        base_img[frame.edge, :3] = nearest(frame.outline(outline)[frame.edge], palette).round().astype(np.uint8)
+        base_img[frame.edge, 3] = 255
     return base_img, team_img
 
 
@@ -184,18 +173,25 @@ def build_asset(asset: dict, renders: Path, out_root: Path, scale: float, outlin
     directions = asset.get("directions", CONFIG["directions"])
     out_dir = out_root / asset["id"] / "render"
     out_dir.mkdir(parents=True, exist_ok=True)
-    sheets = 0
-    for anim, spec in asset["animations"].items():
-        for direction in directions:
-            key = f"{asset['id']}/{anim}/{direction}"
-            sheet = np.zeros((cell_h, cell_w * spec["frames"], 4), dtype=np.uint8)
-            for frame in range(spec["frames"]):
-                folder = renders / asset["id"] / anim / direction
-                base, team = process_frame(folder / f"{frame}.color.png", folder / f"{frame}.mask.png", ss, outline)
-                assert base.shape[:2] == (cell_h, cell_w), f"{key}: celda {base.shape} != {(cell_h, cell_w)}"
-                sheet[:, frame * cell_w : (frame + 1) * cell_w] = to_sheet_pixels(base, team)
-            Image.fromarray(sheet, "RGBA").save(out_dir / f"{anim}-{direction}.png", optimize=True)
-            sheets += 1
+    folder = renders / asset["id"]
+    frames = {
+        (anim, direction): [
+            Frame(folder / anim / direction / f"{n}.color.png", folder / anim / direction / f"{n}.mask.png", ss)
+            for n in range(spec["frames"])
+        ]
+        for anim, spec in asset["animations"].items()
+        for direction in directions
+    }
+    palette = own_palette([f for group in frames.values() for f in group], outline, PALETTE["renderColors"])
+    metal = np.stack([hex_rgb(c) for c in asset["metal"]]) if "metal" in asset else None
+    for (anim, direction), group in frames.items():
+        sheet = np.zeros((cell_h, cell_w * len(group), 4), dtype=np.uint8)
+        for n, frame in enumerate(group):
+            shape = frame.solid.shape
+            assert shape == (cell_h, cell_w), f"{asset['id']}/{anim}/{direction}: celda {shape} != {(cell_h, cell_w)}"
+            sheet[:, n * cell_w : (n + 1) * cell_w] = to_sheet_pixels(*paint(frame, palette, metal, outline))
+        Image.fromarray(sheet, "RGBA").save(out_dir / f"{anim}-{direction}.png", optimize=True)
+    sheets = len(frames)
     return {"id": asset["id"], "sheets": sheets, "dir": out_dir}
 
 
@@ -204,7 +200,7 @@ def main() -> None:
     parser.add_argument("--renders", default=str(ROOT / "art-source/renders"))
     parser.add_argument("--out", default=str(ROOT / "art"))
     parser.add_argument("--scale", type=float, default=1.0)
-    parser.add_argument("--outline", choices=["negro", "sombra", "ninguno"], default="negro")
+    parser.add_argument("--outline", choices=["negro", "sombra", "ninguno"], default="sombra")
     parser.add_argument("--only", default=None, help="id de un único asset")
     args = parser.parse_args()
     for asset in load_assets():

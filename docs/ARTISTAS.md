@@ -296,7 +296,7 @@ Son PNG sueltos en `art/iconos/`:
 - Los de los botones y los datos del panel, de **40 x 40**: uno por orden, tecnología, edad, habilidad y dato, con el mismo nombre que su id (`parar.png`, `carretilla.png`, `nueva-era.png`, `pizza.png`, `vida.png`…). Entrenar y construir no llevan icono: usan el dibujo de la unidad o del edificio.
 
 1. Abre el icono en Piskel, LibreSprite o Aseprite y retócalo, o dibuja uno nuevo.
-2. Tiene que seguir midiendo lo mismo, con la paleta (`art/paleta.gpl`) y sin semitransparencias. Deja un píxel libre alrededor para el contorno negro.
+2. Tiene que seguir midiendo lo mismo, con la paleta (`art/paleta.gpl`) y sin semitransparencias. Deja un píxel libre alrededor para el contorno.
 3. Guárdalo con el mismo nombre y `npm run dev`: el juego lo usa.
 
 Si hay un recurso, una tecnología o una habilidad nueva, su icono se llama como su id. Un test avisa si falta alguno.
