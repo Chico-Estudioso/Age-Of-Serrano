@@ -169,11 +169,13 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
 
   it('avisa si el glTF no está al día con el .bbmodel (guardado pero sin exportar)', () => {
     const copy = villagerCopy();
+    let pieces = 0;
     edit<Project>(copy.project, (project) => {
+      pieces = project.elements.length;
       project.elements.pop();
     });
-    expect(checkModel(copy.asset, copy.art).join('\n')).toMatch(
-      /aldeano\.gltf: no coincide con aldeano\.bbmodel \(24 piezas frente a 23\)\. ¿Has vuelto a exportar/,
+    expect(checkModel(copy.asset, copy.art).join('\n')).toContain(
+      `aldeano.gltf: no coincide con aldeano.bbmodel (${pieces} piezas frente a ${pieces - 1}). ¿Has vuelto a exportar`,
     );
   });
 
