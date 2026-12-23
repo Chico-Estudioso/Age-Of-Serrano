@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isWav } from '../game/media-paths';
+import { loudness, TARGET_LOUDNESS } from './audio-edit';
 import { encodeWav, isGameWav, prepareVoice, VOICE_RATE } from './voice-file';
 
 describe('voces subidas en cualquier formato', () => {
@@ -19,15 +20,14 @@ describe('voces subidas en cualquier formato', () => {
   });
 
   it('quita el silencio de los extremos (dejando un poco) e iguala el volumen', () => {
-    const rate = 100; // 10 muestras de margen
-    const samples = new Float32Array(100);
-    samples.fill(0.2, 40, 60);
-    samples[50] = -0.4;
-    const voice = prepareVoice(samples, rate);
-    // De la 30 a la 69: la voz y el margen de cada lado.
-    expect(voice.length).toBe(40);
-    expect(Math.min(...voice)).toBeCloseTo(-0.89);
-    expect(voice[10]).toBeCloseTo(0.445);
+    const samples = new Float32Array(VOICE_RATE * 3);
+    for (let k = VOICE_RATE; k < VOICE_RATE * 2; k++) {
+      samples[k] = 0.05 * Math.sin((2 * Math.PI * 440 * k) / VOICE_RATE);
+    }
+    const voice = prepareVoice(samples, VOICE_RATE);
+    // Un segundo de voz y un cuarto de segundo de aire, repartido.
+    expect(voice.length / VOICE_RATE).toBeCloseTo(1.25, 1);
+    expect(loudness(voice, VOICE_RATE)).toBeCloseTo(TARGET_LOUDNESS, 0);
     expect(voice[0]).toBe(0);
   });
 

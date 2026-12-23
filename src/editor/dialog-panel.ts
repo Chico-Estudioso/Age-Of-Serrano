@@ -21,8 +21,8 @@ import {
 } from './dialog-doc';
 import type { PanelForm } from './mission-panel';
 import { variableName } from './trigger-doc';
-import { recordButton } from './voice-recorder';
-import { playVoice, saveVoice, uploadButton } from './voice-tools';
+import { editButton, recordButton } from './voice-recorder';
+import { loadVoice, playVoice, saveEdited, saveVoice, uploadButton } from './voice-tools';
 
 /** El retrato como valor de la lista: '' sin retrato, `unidad:<tipo>` o `imagen`. */
 function portraitValue(c: MapCharacter): string {
@@ -203,6 +203,7 @@ function dialogBox(
     const actions = element('div', 'editor-line');
     // Graba y sube con el nombre que tenga (o el sugerido, que es el que se pondrá).
     const voice = line.audio ?? suggestedAudio(doc, dialog.id, k);
+    const who = findCharacter(line.character, doc.characters)?.name ?? line.character;
     const record = recordButton(
       voice,
       (blob) => {
@@ -215,10 +216,7 @@ function dialogBox(
           }
         });
       },
-      {
-        who: findCharacter(line.character, doc.characters)?.name ?? line.character,
-        text: line.text,
-      },
+      { who, text: line.text },
     );
     const upload = uploadButton(
       form,
@@ -242,11 +240,19 @@ function dialogBox(
     listen.addEventListener('click', () => {
       if (line.audio) void playVoice(form, voiceUrl(line.audio)!);
     });
+    const edit = editButton(
+      voice,
+      () => loadVoice(form, voiceUrl(voice)!),
+      (blob) => void saveEdited(form, voiceUrl(voice)!, blob),
+      { who, text: line.text },
+    );
+    edit.setAttribute('aria-label', `Editar la voz de la línea ${k + 1} del diálogo ${index + 1}`);
+    edit.disabled = line.audio === null;
     const removeLineButton = button('Quitar línea');
     removeLineButton.dataset.key = `${lkey}-quitar`;
     removeLineButton.disabled = dialog.lines.length <= 1;
     removeLineButton.addEventListener('click', () => form.update((d) => removeLine(d, index, k)));
-    actions.append(record, upload, listen, removeLineButton);
+    actions.append(record, upload, listen, edit, removeLineButton);
     row.append(actions);
     box.append(row);
   });

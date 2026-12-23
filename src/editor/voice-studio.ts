@@ -1,30 +1,41 @@
+import { type CleanLevel, cleanNoise } from './audio-clean';
 import {
+  afterCut,
   applyEdit,
-  clips,
+  CEILING,
+  cutOut,
   dbText,
-  findVoice,
+  dbToGain,
+  findSilences,
   lengthOf,
   levelingDb,
   MAX_GAIN_DB,
   meterFill,
-  takeTime,
-  type VoiceEdit,
+  muteOut,
+  SQUASHED_DB,
   suggestedEdit,
+  takeTime,
+  tooLoud,
+  type VoiceEdit,
   waveform,
 } from './audio-edit';
 import { button, download, element } from './dom';
 import { decodeVoice, encodeWav, VOICE_RATE } from './voice-file';
 
 /**
- * El estudio de grabación (docs/PANEL_ADMIN.md, fase 2): se elige el
- * micrófono, se ve el nivel mientras se habla, se graba con pausa, y al
- * acabar se ve la forma de onda, se recorta, se sube o baja el volumen y se
- * escucha antes de guardarla. Lo guardado es un WAV como los del juego (mono,
- * 22 050 Hz), que ya no se vuelve a tocar.
+ * El estudio de grabación (docs/EDITOR.md, «Grabar las voces»): se elige el
+ * micrófono, se ve el nivel mientras se habla, se graba con pausa, y al acabar
+ * se recorta, se cortan o silencian trozos, se quitan los silencios y el ruido
+ * de fondo, se ajusta el volumen (todo se puede deshacer) y se escucha antes de
+ * guardarla. Con una voz ya guardada (`take`) se abre directamente para editarla.
+ * Lo guardado es un WAV como los del juego (mono, 22 050 Hz), que ya no se
+ * vuelve a tocar.
  */
 export interface StudioOptions {
   /** El nombre de la línea (el del archivo). */
   name: string;
+  /** La voz ya guardada que se va a editar; sin ella, se graba una nueva. */
+  take?: Blob;
   /** Quién la dice y qué dice, para leerla mientras se graba. */
   who?: string;
   text?: string;
@@ -50,10 +61,30 @@ export function canRecord(): boolean {
 
 const MIC_KEY = 'age-of-serrano/microfono';
 const CLEAN_KEY = 'age-of-serrano/microfono-sin-ruido';
-/** Lo mínimo que puede durar lo que se guarda (s). */
+/** Lo mínimo que puede durar lo que se guarda, y un trozo elegido (s). */
 const MIN_LENGTH = 0.05;
+/** A cuánto de una marca se coge (px), con el ratón y con el dedo. */
+const GRAB = { mouse: 9, touch: 20 } as const;
 
 type Phase = 'listo' | 'grabando' | 'pausa' | 'editar';
+
+/** Lo que se está editando. No se cambia: cada cambio es otro, y así se deshace. */
+interface Take {
+  /** La toma con sus cortes, pero con su ruido, para poder quitarlo más o menos. */
+  raw: Float32Array;
+  /** La misma sin el ruido: es la que se ve, se escucha y se guarda. */
+  samples: Float32Array;
+  clean: CleanLevel;
+  edit: VoiceEdit;
+}
+
+interface Part {
+  start: number;
+  end: number;
+}
+
+/** Una duración para leerla: "0,8 s". */
+const secondsText = (s: number): string => `${s.toFixed(1).replace('.', ',')} s`;
 
 /** Abre el estudio; `saved` recibe la voz al pulsar Guardar. */
 export function openStudio(options: StudioOptions, saved: (voice: Blob) => void): VoiceStudio {
@@ -112,19 +143,32 @@ export class VoiceStudio {
   private frame = 0;
   private recorder: MediaRecorder | null = null;
   private chunks: Blob[] = [];
-  private samples: Float32Array | null = null;
-  private edit: VoiceEdit = { start: 0, end: 0, gainDb: 0 };
+  private take: Take | null = null;
+  /** La voz guardada tal como se abrió: sin cambios no hay nada que guardar. */
+  private opened: Take | null = null;
+  /** Lo de antes de cada cambio, para deshacerlo. */
+  private history: Take[] = [];
+  /** Lo de antes de mover una marca o un deslizador (es un solo cambio, aunque avise muchas veces). */
+  private moving: Take | null = null;
+  /** El trozo elegido en la forma de onda, y dónde se empezó a arrastrar. */
+  private part: Part | null = null;
+  private partFrom = 0;
+  private wave: {
+    samples: Float32Array;
+    width: number;
+    shape: ReturnType<typeof waveform>;
+  } | null = null;
   /** Lo grabado antes de la última pausa (s) y cuándo se siguió (ms, reloj del navegador). */
   private recorded = 0;
   private since = 0;
   private hot = -Infinity;
   private peakHold = 0;
-  private playing: { source: AudioBufferSourceNode; started: number } | null = null;
-  private dragging: 'start' | 'end' | null = null;
+  private playing: { source: AudioBufferSourceNode; started: number; from: number } | null = null;
+  private dragging: 'start' | 'end' | 'part' | null = null;
   private closed = false;
 
   private readonly mic: HTMLSelectElement;
-  private readonly clean: HTMLInputElement;
+  private readonly clean: HTMLSelectElement;
   private readonly meterBar: HTMLElement;
   private readonly meterPeak: HTMLElement;
   private readonly meter: HTMLElement;
@@ -142,6 +186,9 @@ export class VoiceStudio {
   private readonly rangeText: HTMLElement;
   private readonly warning: HTMLElement;
   private readonly listenButton: HTMLButtonElement;
+  private readonly undoButton: HTMLButtonElement;
+  private readonly partText: HTMLElement;
+  private readonly partButtons: readonly HTMLButtonElement[];
   private readonly saveButton: HTMLButtonElement;
   private readonly textBox: HTMLTextAreaElement | null = null;
 
@@ -165,7 +212,7 @@ export class VoiceStudio {
       line.append(options.text ? `«${options.text}»` : `Voz ${options.name}`);
     }
 
-    // Micrófono y si se quita el ruido de fondo.
+    // Qué micrófono.
     const setup = element('div', 'voice-studio-setup');
     const micLabel = element('label');
     micLabel.append(Object.assign(element('span'), { textContent: 'Micrófono' }));
@@ -176,16 +223,7 @@ export class VoiceStudio {
       void this.openMic();
     });
     micLabel.append(this.mic);
-    const cleanLabel = element('label', 'voice-studio-check');
-    this.clean = element('input');
-    this.clean.type = 'checkbox';
-    this.clean.checked = this.read(CLEAN_KEY) === '1';
-    this.clean.addEventListener('change', () => {
-      this.remember(CLEAN_KEY, this.clean.checked ? '1' : '0');
-      void this.openMic();
-    });
-    cleanLabel.append(this.clean, ' Quitar el ruido de fondo');
-    setup.append(micLabel, cleanLabel);
+    setup.append(micLabel);
 
     // El nivel del micrófono: verde, amarillo cerca de -6 dB y rojo al saturar.
     this.meter = element('div', 'voice-meter');
@@ -213,15 +251,26 @@ export class VoiceStudio {
     this.status = element('p', 'voice-studio-status');
     this.status.setAttribute('role', 'status');
 
-    // Al acabar: forma de onda, recorte y volumen.
+    // Al acabar (o con una voz ya guardada): forma de onda, cortes, ruido y volumen.
     this.editor = element('div', 'voice-studio-edit');
     this.canvas = element('canvas', 'voice-wave');
     this.canvas.height = 120;
     this.canvas.setAttribute('aria-hidden', 'true');
     this.canvas.addEventListener('pointerdown', (e) => this.grab(e));
     this.canvas.addEventListener('pointermove', (e) => this.drag(e));
-    this.canvas.addEventListener('pointerup', () => (this.dragging = null));
-    this.canvas.addEventListener('pointercancel', () => (this.dragging = null));
+    this.canvas.addEventListener('pointerup', () => this.drop());
+    this.canvas.addEventListener('pointercancel', () => this.drop());
+    // El trozo elegido con el ratón o el dedo, y qué hacer con él.
+    const part = element('div', 'voice-studio-controls voice-studio-part');
+    this.partText = element('span');
+    const cut = button('Cortar');
+    cut.title = 'Quita el trozo elegido y junta lo de antes con lo de después';
+    cut.addEventListener('click', () => this.cutPart());
+    const mute = button('Silenciar');
+    mute.title = 'Deja el trozo elegido en silencio, sin cambiar lo que dura la voz';
+    mute.addEventListener('click', () => this.mutePart());
+    this.partButtons = [cut, mute];
+    part.append(this.partText, cut, mute);
     const ranges = element('div', 'voice-studio-ranges');
     const slider = (label: string) => {
       const wrap = element('label');
@@ -229,6 +278,7 @@ export class VoiceStudio {
       const input = element('input');
       input.type = 'range';
       input.step = '0.01';
+      input.addEventListener('change', () => this.settle());
       wrap.append(input);
       ranges.append(wrap);
       return input;
@@ -247,41 +297,42 @@ export class VoiceStudio {
     this.gainInput.min = String(-MAX_GAIN_DB);
     this.gainInput.max = String(MAX_GAIN_DB);
     this.gainInput.step = '0.5';
-    this.gainInput.addEventListener('input', () => {
-      this.edit = { ...this.edit, gainDb: Number(this.gainInput.value) };
-      this.showEdit();
-    });
+    this.gainInput.addEventListener('input', () =>
+      this.adjust({ gainDb: Number(this.gainInput.value) }),
+    );
+    this.gainInput.addEventListener('change', () => this.settle());
     this.gainText = element('output');
     // El valor ya lo dice el deslizador (aria-valuetext): que no se anuncie dos veces.
     this.gainText.setAttribute('aria-hidden', 'true');
     gainLabel.append(this.gainInput, this.gainText);
     this.warning = element('p', 'voice-studio-warning');
-    this.warning.textContent = 'Satura: se oirá roto. Baja el volumen o pulsa «Igualar volumen».';
+    this.warning.textContent =
+      'Demasiado alto: la voz sonará aplastada. Baja el volumen o pulsa «Igualar volumen».';
+    const noiseLabel = element('label', 'voice-studio-noise');
+    noiseLabel.append(Object.assign(element('span'), { textContent: 'Quitar el ruido de fondo' }));
+    this.clean = element('select');
+    this.clean.append(new Option('No', '0'), new Option('Normal', '1'), new Option('Mucho', '2'));
+    this.clean.addEventListener('change', () => void this.setClean());
+    noiseLabel.append(this.clean);
     const tools = element('div', 'voice-studio-controls');
     this.listenButton = button('▶ Escuchar');
     this.listenButton.addEventListener('click', () => this.togglePlay());
+    this.undoButton = button('↶ Deshacer');
+    this.undoButton.title = 'Vuelve a como estaba antes del último cambio';
+    this.undoButton.addEventListener('click', () => this.undo());
     const trim = button('Quitar silencios');
-    trim.title = 'Deja la voz sin el silencio del principio y del final';
-    trim.addEventListener('click', () => {
-      if (!this.samples) return;
-      const { start, end } = findVoice(this.samples, VOICE_RATE);
-      this.edit = { ...this.edit, start, end };
-      this.showEdit();
-    });
+    trim.title = 'Quita el silencio del principio y del final, y acorta las pausas largas';
+    trim.addEventListener('click', () => this.removeSilences());
     const level = button('Igualar volumen');
-    level.title = 'Sube o baja el volumen para que el pico quede a -1 dB, como las demás voces';
-    level.addEventListener('click', () => {
-      if (!this.samples) return;
-      this.edit = {
-        ...this.edit,
-        gainDb: levelingDb(this.samples, VOICE_RATE, this.edit.start, this.edit.end),
-      };
-      this.showEdit();
-    });
+    level.title = 'Sube o baja el volumen para que se oiga tan fuerte como las demás voces';
+    level.addEventListener('click', () => this.level());
     const again = button('↺ Grabar otra vez');
+    again.hidden = !canRecord();
     again.addEventListener('click', () => this.reset());
-    tools.append(this.listenButton, trim, level, again);
-    this.editor.append(this.canvas, ranges, this.rangeText, gainLabel, this.warning, tools);
+    tools.append(this.listenButton, this.undoButton, trim, level, again);
+    const sound = element('div', 'voice-studio-sound');
+    sound.append(gainLabel, noiseLabel);
+    this.editor.append(this.canvas, part, ranges, this.rangeText, sound, this.warning, tools);
 
     const actions = element('div', 'menu-actions');
     this.saveButton = button('Guardar');
@@ -294,8 +345,12 @@ export class VoiceStudio {
     dialog.addEventListener('close', () => this.cleanup());
     document.body.append(dialog);
     dialog.showModal();
-    this.show();
-    void this.openMic();
+    if (options.take) {
+      void this.open(options.take);
+    } else {
+      this.show();
+      void this.openMic();
+    }
   }
 
   private read(key: string): string | null {
@@ -318,6 +373,12 @@ export class VoiceStudio {
     this.status.textContent = text;
   }
 
+  private sound(): AudioContext {
+    this.context ??= new AudioContext();
+    void this.context.resume();
+    return this.context;
+  }
+
   /** Abre el micrófono elegido (o el del sistema) y pone en marcha el medidor. */
   private async openMic(): Promise<void> {
     this.closeMic();
@@ -326,7 +387,8 @@ export class VoiceStudio {
       ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
       echoCancellation: false,
       autoGainControl: false,
-      noiseSuppression: this.clean.checked,
+      // Como suena: el ruido se quita después, igual en todos los navegadores y con vuelta atrás.
+      noiseSuppression: false,
     });
     let stream: MediaStream;
     try {
@@ -346,11 +408,10 @@ export class VoiceStudio {
       return;
     }
     this.stream = stream;
-    this.context ??= new AudioContext();
-    void this.context.resume();
-    this.analyser = this.context.createAnalyser();
+    const context = this.sound();
+    this.analyser = context.createAnalyser();
     this.analyser.fftSize = 2048;
-    this.context.createMediaStreamSource(stream).connect(this.analyser);
+    context.createMediaStreamSource(stream).connect(this.analyser);
     await this.listDevices(stream.getAudioTracks()[0]?.getSettings().deviceId ?? '');
     this.recordButton.disabled = false;
     if (this.phase === 'listo') this.say('Listo: habla para ver el nivel y pulsa «● Grabar».');
@@ -456,27 +517,182 @@ export class VoiceStudio {
 
   /** La toma ya está: se decodifica y se propone sin silencios y con el volumen igualado. */
   private async finish(type: string): Promise<void> {
-    const take = new Blob(this.chunks, { type });
+    let raw: Float32Array;
     try {
-      this.samples = await decodeVoice(take);
+      raw = await decodeVoice(new Blob(this.chunks, { type }));
     } catch (error) {
       if (this.closed) return;
       this.reset();
-      this.say(
-        `No se puede leer la toma (${error instanceof Error ? error.message : error}): graba otra vez.`,
-      );
+      this.say(`No se puede leer la toma (${problem(error)}): graba otra vez.`);
       return;
     }
     if (this.closed) return;
-    this.edit = suggestedEdit(this.samples, VOICE_RATE);
-    const length = lengthOf(this.samples, VOICE_RATE);
-    for (const input of [this.startInput, this.endInput]) {
-      input.min = '0';
-      input.max = length.toFixed(2);
+    const clean = cleanLevel(this.read(CLEAN_KEY));
+    const samples = cleanNoise(raw, VOICE_RATE, clean);
+    this.start({ raw, samples, clean, edit: suggestedEdit(samples, VOICE_RATE) });
+    this.say('Ya está. Arréglala si hace falta, escúchala y «Guardar».');
+  }
+
+  /** Una voz ya guardada: se abre tal como está, sin cambiarle nada. */
+  private async open(voice: Blob): Promise<void> {
+    this.phase = 'editar';
+    this.say('Abriendo la voz…');
+    this.show();
+    let samples: Float32Array;
+    try {
+      samples = await decodeVoice(voice);
+    } catch (error) {
+      if (!this.closed) this.say(`No se puede abrir la voz: ${problem(error)}.`);
+      return;
     }
-    this.say('Ya está. Recorta arrastrando las marcas, ajusta el volumen, escúchala y «Guardar».');
+    if (this.closed) return;
+    const edit = { start: 0, end: lengthOf(samples, VOICE_RATE), gainDb: 0 };
+    this.opened = { raw: samples, samples, clean: 0, edit };
+    this.start(this.opened);
+    this.say('La voz guardada. Cambia lo que quieras, escúchala y «Guardar».');
+  }
+
+  private start(take: Take): void {
+    this.take = take;
+    this.history = [];
+    this.moving = null;
+    this.part = null;
     this.show();
     this.showEdit();
+  }
+
+  /** Un cambio que se puede deshacer. */
+  private change(next: Take): void {
+    this.settle();
+    if (this.take) this.history.push(this.take);
+    this.take = next;
+    this.stopPlaying();
+    this.showEdit();
+  }
+
+  /** Mover una marca o un deslizador: hasta que se suelta (`settle`) es un solo cambio. */
+  private adjust(edit: Partial<VoiceEdit>): void {
+    const take = this.take;
+    if (!take) return;
+    this.moving ??= take;
+    this.take = { ...take, edit: { ...take.edit, ...edit } };
+    this.showEdit();
+  }
+
+  private settle(): void {
+    const before = this.moving;
+    this.moving = null;
+    if (!before || !this.take) return;
+    const [a, b] = [before.edit, this.take.edit];
+    if (a.start === b.start && a.end === b.end && a.gainDb === b.gainDb) this.take = before;
+    else this.history.push(before);
+    this.showEdit();
+  }
+
+  private undo(): void {
+    this.settle();
+    const before = this.history.pop();
+    if (!before) return;
+    this.take = before;
+    this.part = null;
+    this.stopPlaying();
+    this.showEdit();
+    this.say('Deshecho.');
+  }
+
+  /** Lo mismo en la toma con ruido y sin él, para que sigan siendo la misma. */
+  private both(take: Take, work: (samples: Float32Array) => Float32Array): Take {
+    const samples = work(take.samples);
+    return { ...take, samples, raw: take.raw === take.samples ? samples : work(take.raw) };
+  }
+
+  private cutPart(): void {
+    const [take, part] = [this.take, this.part];
+    if (!take || !part) return;
+    const { start, end } = part;
+    if (take.edit.end - take.edit.start - (end - start) < MIN_LENGTH) {
+      this.say('No se puede cortar todo: no quedaría voz.');
+      return;
+    }
+    this.part = null;
+    this.change({
+      ...this.both(take, (s) => cutOut(s, VOICE_RATE, start, end)),
+      edit: {
+        ...take.edit,
+        start: afterCut(take.edit.start, start, end),
+        end: afterCut(take.edit.end, start, end),
+      },
+    });
+    this.say(`Cortado: ${secondsText(end - start)} menos.`);
+  }
+
+  private mutePart(): void {
+    const [take, part] = [this.take, this.part];
+    if (!take || !part) return;
+    this.part = null;
+    this.change(this.both(take, (s) => muteOut(s, VOICE_RATE, part.start, part.end)));
+    this.say(`En silencio: ${secondsText(part.end - part.start)}.`);
+  }
+
+  private removeSilences(): void {
+    const take = this.take;
+    if (!take) return;
+    const { start, end, cuts } = findSilences(take.samples, VOICE_RATE, take.edit);
+    const cutTime = cuts.reduce((sum, c) => sum + c.end - c.start, 0);
+    const less = take.edit.end - take.edit.start - (end - start - cutTime);
+    if (less < MIN_LENGTH) {
+      this.say('No hay silencios que quitar.');
+      return;
+    }
+    let next = take;
+    for (const c of cuts) next = this.both(next, (s) => cutOut(s, VOICE_RATE, c.start, c.end));
+    this.part = null;
+    this.change({ ...next, edit: { ...take.edit, start, end: end - cutTime } });
+    const pauses =
+      cuts.length === 0
+        ? ''
+        : cuts.length === 1
+          ? ' (y una pausa larga, más corta)'
+          : ` (y ${cuts.length} pausas largas, más cortas)`;
+    this.say(`Silencios quitados: ${secondsText(less)} menos${pauses}.`);
+  }
+
+  private level(): void {
+    const take = this.take;
+    if (!take) return;
+    const { start, end, gainDb } = take.edit;
+    const next = levelingDb(take.samples, VOICE_RATE, start, end);
+    if (next === gainDb) {
+      this.say('Ya se oye como las demás voces.');
+      return;
+    }
+    this.change({ ...take, edit: { ...take.edit, gainDb: next } });
+    this.say(`Volumen igualado al de las demás voces: ${dbText(next)}.`);
+  }
+
+  /** Quita el ruido de fondo (más, menos o nada) y lo recuerda para las próximas tomas. */
+  private async setClean(): Promise<void> {
+    const take = this.take;
+    const clean = cleanLevel(this.clean.value);
+    if (!take || clean === take.clean) return;
+    this.remember(CLEAN_KEY, String(clean));
+    this.say(clean === 0 ? 'Como se grabó.' : 'Quitando el ruido de fondo…');
+    this.clean.disabled = true;
+    // Una toma larga tarda un poco: que antes se vea el aviso.
+    await new Promise((done) => setTimeout(done, 30));
+    this.clean.disabled = false;
+    if (this.closed || this.take !== take) {
+      this.showEdit();
+      return;
+    }
+    const samples = cleanNoise(take.raw, VOICE_RATE, clean);
+    this.change({ ...take, samples, clean });
+    if (clean === 0) return;
+    this.say(
+      samples === take.raw
+        ? 'No hay ruido que quitar, o la voz no tiene un silencio del que aprender cómo suena.'
+        : 'Ruido de fondo quitado. Escúchala: si la voz suena rara, quita menos.',
+    );
   }
 
   /** Vuelve a empezar: se tira la toma. */
@@ -484,12 +700,21 @@ export class VoiceStudio {
     this.stopPlaying();
     if (this.recorder && this.recorder.state !== 'inactive') this.recorder.stop();
     this.recorder = null;
-    this.samples = null;
+    this.take = null;
+    this.opened = null;
+    this.history = [];
     this.recorded = 0;
     this.clock.textContent = takeTime(0);
     this.phase = 'listo';
-    this.say('Listo: habla para ver el nivel y pulsa «● Grabar».');
     this.show();
+    if (this.stream) {
+      this.say('Listo: habla para ver el nivel y pulsa «● Grabar».');
+    } else {
+      // Se estaba editando una voz guardada: el micrófono aún no se había abierto.
+      this.recordButton.disabled = true;
+      this.say('Abriendo el micrófono…');
+      void this.openMic();
+    }
   }
 
   /** Qué se puede pulsar en cada momento. */
@@ -500,45 +725,71 @@ export class VoiceStudio {
     this.pauseButton.textContent = phase === 'pausa' ? '▶ Seguir' : '❚❚ Pausar';
     this.stopButton.hidden = phase !== 'grabando' && phase !== 'pausa';
     this.mic.disabled = phase === 'grabando' || phase === 'pausa';
-    this.clean.disabled = this.mic.disabled;
-    this.editor.hidden = phase !== 'editar' || !this.samples;
-    this.saveButton.disabled = phase !== 'editar' || !this.samples;
+    this.clock.hidden = phase === 'editar' && this.recorded === 0;
+    this.editor.hidden = phase !== 'editar' || !this.take;
+    this.saveButton.disabled = phase !== 'editar' || !this.take;
     this.dialog.dataset.phase = phase;
   }
 
   private setRange(start: number | null, end: number | null): void {
-    if (!this.samples) return;
-    const length = lengthOf(this.samples, VOICE_RATE);
-    let s = start ?? this.edit.start;
-    let e = end ?? this.edit.end;
+    const take = this.take;
+    if (!take) return;
+    const length = lengthOf(take.samples, VOICE_RATE);
+    let s = start ?? take.edit.start;
+    let e = end ?? take.edit.end;
     s = Math.max(0, Math.min(s, length - MIN_LENGTH));
     e = Math.max(s + MIN_LENGTH, Math.min(e, length));
     if (start !== null && s > e - MIN_LENGTH) s = e - MIN_LENGTH;
-    this.edit = { ...this.edit, start: s, end: e };
-    this.showEdit();
+    this.adjust({ start: s, end: e });
   }
 
   /** Pone los controles y la forma de onda como está la edición. */
   private showEdit(): void {
-    const samples = this.samples;
-    if (!samples) return;
-    this.startInput.value = this.edit.start.toFixed(2);
-    this.endInput.value = this.edit.end.toFixed(2);
-    this.startInput.setAttribute('aria-valuetext', takeTime(this.edit.start));
-    this.endInput.setAttribute('aria-valuetext', takeTime(this.edit.end));
-    this.gainInput.setAttribute('aria-valuetext', dbText(this.edit.gainDb));
-    this.gainInput.value = String(this.edit.gainDb);
-    this.gainText.textContent = dbText(this.edit.gainDb);
-    this.rangeText.textContent = `De ${takeTime(this.edit.start)} a ${takeTime(this.edit.end)}: dura ${takeTime(this.edit.end - this.edit.start)}`;
-    this.warning.hidden = !clips(samples, VOICE_RATE, this.edit);
+    const take = this.take;
+    if (!take) return;
+    const { start, end, gainDb } = take.edit;
+    const length = lengthOf(take.samples, VOICE_RATE);
+    for (const input of [this.startInput, this.endInput]) {
+      input.min = '0';
+      input.max = length.toFixed(2);
+    }
+    this.startInput.value = start.toFixed(2);
+    this.endInput.value = end.toFixed(2);
+    this.startInput.setAttribute('aria-valuetext', takeTime(start));
+    this.endInput.setAttribute('aria-valuetext', takeTime(end));
+    this.gainInput.setAttribute('aria-valuetext', dbText(gainDb));
+    this.gainInput.value = String(gainDb);
+    this.gainText.textContent = dbText(gainDb);
+    this.clean.value = String(take.clean);
+    this.rangeText.textContent = `De ${takeTime(start)} a ${takeTime(end)}: dura ${takeTime(end - start)}`;
+    this.warning.hidden = !tooLoud(take.samples, VOICE_RATE, take.edit);
+    this.undoButton.disabled = this.history.length === 0 && this.moving === null;
+    this.saveButton.disabled = take === this.opened;
+    this.saveButton.title = take === this.opened ? 'Aún no has cambiado nada' : '';
+    // El trozo elegido, si sigue dentro de lo que se queda.
+    if (this.part) {
+      const from = Math.max(this.part.start, start);
+      const to = Math.min(this.part.end, end);
+      this.part = to - from >= MIN_LENGTH ? { start: from, end: to } : null;
+    }
+    this.partText.textContent = this.part
+      ? `Trozo de ${takeTime(this.part.start)} a ${takeTime(this.part.end)}`
+      : 'Arrastra por la onda para elegir un trozo.';
+    for (const b of this.partButtons) b.disabled = !this.part;
+    if (!this.playing) this.listenButton.textContent = this.listenText();
     this.draw();
   }
 
-  /** La forma de onda: lo que se queda, en oro; lo recortado, apagado; y por dónde va al escucharla. */
+  private listenText(): string {
+    return this.part ? '▶ Escuchar el trozo' : '▶ Escuchar';
+  }
+
+  /** La forma de onda: lo que se queda, en oro; lo recortado, apagado; el trozo elegido, y por dónde va al escucharla. */
   private draw(at: number | null = null): void {
-    const samples = this.samples;
+    const take = this.take;
     const ctx = this.canvas.getContext('2d');
-    if (!samples || !ctx) return;
+    if (!take || !ctx) return;
+    const { samples, edit } = take;
     const ratio = window.devicePixelRatio || 1;
     const width = Math.max(200, Math.round((this.canvas.clientWidth || 560) * ratio));
     const height = Math.round(120 * ratio);
@@ -550,19 +801,27 @@ export class VoiceStudio {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
     ctx.fillRect(0, 0, width, height);
     ctx.fillStyle = 'rgba(217, 180, 74, 0.12)';
-    ctx.fillRect(x(this.edit.start), 0, x(this.edit.end) - x(this.edit.start), height);
-    const { min, max } = waveform(samples, width);
-    const gain = 10 ** (this.edit.gainDb / 20);
+    ctx.fillRect(x(edit.start), 0, x(edit.end) - x(edit.start), height);
+    if (this.part) {
+      ctx.fillStyle = 'rgba(120, 170, 220, 0.4)';
+      ctx.fillRect(x(this.part.start), 0, x(this.part.end) - x(this.part.start), height);
+    }
+    if (this.wave?.samples !== samples || this.wave.width !== width) {
+      this.wave = { samples, width, shape: waveform(samples, width) };
+    }
+    const { min, max } = this.wave.shape;
+    const gain = dbToGain(edit.gainDb);
+    const squashed = CEILING * dbToGain(SQUASHED_DB);
     const mid = height / 2;
     for (let c = 0; c < width; c++) {
       const t = ((c + 0.5) / width) * length;
-      const inside = t >= this.edit.start && t <= this.edit.end;
+      const inside = t >= edit.start && t <= edit.end;
       const g = inside ? gain : 1;
-      const top = Math.max(-1, Math.min(1, max[c]! * g));
-      const bottom = Math.max(-1, Math.min(1, min[c]! * g));
+      const top = Math.min(CEILING, max[c]! * g);
+      const bottom = Math.max(-CEILING, min[c]! * g);
       ctx.fillStyle = !inside
         ? 'rgba(179, 163, 126, 0.35)'
-        : Math.max(top, -bottom) >= 1
+        : Math.max(max[c]!, -min[c]!) * g > squashed
           ? '#f08a6c'
           : '#f6e08f';
       ctx.fillRect(c, mid - top * mid, 1, Math.max(1, (top - bottom) * mid));
@@ -571,8 +830,8 @@ export class VoiceStudio {
     ctx.fillStyle = '#d9b44a';
     const grip = 8 * ratio;
     for (const [t, inward] of [
-      [this.edit.start, 0],
-      [this.edit.end, -1],
+      [edit.start, 0],
+      [edit.end, -1],
     ] as const) {
       const mark = Math.min(width - ratio, Math.max(ratio, x(t)));
       ctx.fillRect(mark - ratio, 0, 2 * ratio, height);
@@ -585,37 +844,65 @@ export class VoiceStudio {
     }
   }
 
-  /** Arrastrar una marca (la más cercana) por la forma de onda. */
-  private grab(e: PointerEvent): void {
-    if (!this.samples) return;
+  /** Qué se coge al pulsar ahí: una marca de recorte, si está cerca, o nada (se elige un trozo). */
+  private markAt(e: PointerEvent): 'start' | 'end' | null {
+    if (!this.take) return null;
+    const { start, end } = this.take.edit;
     const t = this.timeAt(e);
-    this.dragging = Math.abs(t - this.edit.start) <= Math.abs(t - this.edit.end) ? 'start' : 'end';
+    const near = Math.abs(t - start) <= Math.abs(t - end) ? 'start' : 'end';
+    const length = lengthOf(this.take.samples, VOICE_RATE);
+    const pixels = (Math.abs(t - this.take.edit[near]) / length) * this.canvas.clientWidth;
+    return pixels <= (e.pointerType === 'mouse' ? GRAB.mouse : GRAB.touch) ? near : null;
+  }
+
+  private grab(e: PointerEvent): void {
+    if (!this.take) return;
+    this.settle();
     this.canvas.setPointerCapture(e.pointerId);
-    this.drag(e);
+    this.dragging = this.markAt(e) ?? 'part';
+    if (this.dragging === 'part') {
+      this.partFrom = this.timeAt(e);
+      this.part = null;
+      this.showEdit();
+    }
   }
 
   private drag(e: PointerEvent): void {
-    if (!this.dragging) return;
+    if (!this.dragging) {
+      this.canvas.style.cursor = this.markAt(e) ? 'ew-resize' : 'text';
+      return;
+    }
     const t = this.timeAt(e);
     if (this.dragging === 'start') this.setRange(t, null);
-    else this.setRange(null, t);
+    else if (this.dragging === 'end') this.setRange(null, t);
+    else {
+      this.part = { start: Math.min(t, this.partFrom), end: Math.max(t, this.partFrom) };
+      this.showEdit();
+    }
+  }
+
+  private drop(): void {
+    this.dragging = null;
+    this.settle();
   }
 
   private timeAt(e: PointerEvent): number {
     const box = this.canvas.getBoundingClientRect();
-    const length = this.samples ? lengthOf(this.samples, VOICE_RATE) : 0;
+    const length = this.take ? lengthOf(this.take.samples, VOICE_RATE) : 0;
     return Math.max(0, Math.min(1, (e.clientX - box.left) / Math.max(1, box.width))) * length;
   }
 
+  /** Escucha la voz como se guardará, o solo el trozo elegido. */
   private togglePlay(): void {
     if (this.playing) {
       this.stopPlaying();
       return;
     }
-    const samples = this.samples;
-    const context = this.context;
-    if (!samples || !context) return;
-    const voice = applyEdit(samples, VOICE_RATE, this.edit);
+    const take = this.take;
+    if (!take) return;
+    const context = this.sound();
+    const range = { ...take.edit, ...this.part };
+    const voice = applyEdit(take.samples, VOICE_RATE, range);
     const buffer = context.createBuffer(1, Math.max(1, voice.length), VOICE_RATE);
     buffer.getChannelData(0).set(voice);
     const source = context.createBufferSource();
@@ -624,13 +911,12 @@ export class VoiceStudio {
     source.addEventListener('ended', () => {
       if (this.playing?.source === source) this.stopPlaying();
     });
-    void context.resume();
     source.start();
-    this.playing = { source, started: context.currentTime };
+    this.playing = { source, started: context.currentTime, from: range.start };
     this.listenButton.textContent = '■ Parar';
     const follow = () => {
       if (this.playing?.source !== source) return;
-      this.draw(this.edit.start + (context.currentTime - this.playing.started));
+      this.draw(this.playing.from + (context.currentTime - this.playing.started));
       requestAnimationFrame(follow);
     };
     follow();
@@ -646,14 +932,14 @@ export class VoiceStudio {
         // Ya había acabado.
       }
     }
-    this.listenButton.textContent = '▶ Escuchar';
+    this.listenButton.textContent = this.listenText();
     this.draw();
   }
 
   private save(): void {
-    const samples = this.samples;
-    if (!samples) return;
-    const wav = encodeWav(applyEdit(samples, VOICE_RATE, this.edit), VOICE_RATE);
+    const take = this.take;
+    if (!take) return;
+    const wav = encodeWav(applyEdit(take.samples, VOICE_RATE, take.edit), VOICE_RATE);
     const voice = new Blob([wav as BlobPart], { type: 'audio/wav' });
     if (this.options.download) download(voice, `${this.options.name}.wav`);
     this.saved(voice);
@@ -669,4 +955,11 @@ export class VoiceStudio {
     void this.context?.close();
     this.dialog.remove();
   }
+}
+
+const problem = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
+function cleanLevel(text: string | null): CleanLevel {
+  return text === '1' ? 1 : text === '2' ? 2 : 0;
 }

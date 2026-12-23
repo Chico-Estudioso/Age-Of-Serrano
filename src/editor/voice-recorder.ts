@@ -47,18 +47,48 @@ export function recordButton(
     return b;
   }
   b.addEventListener('click', () => {
-    const text = typeof options.text === 'function' ? options.text() : options.text;
-    openStudio(
-      {
-        name,
-        download: keep,
-        ...(options.who ? { who: options.who } : {}),
-        ...(text ? { text } : {}),
-        ...(options.onText ? { onText: options.onText } : {}),
-        storage: options.storage === undefined ? defaultStorage() : options.storage,
-      },
-      recorded,
-    );
+    openStudio(studioOptions(name, options), recorded);
   });
   return b;
+}
+
+/**
+ * Botón para editar una voz ya grabada en el mismo estudio: cortar, quitar
+ * silencios o ruido, ajustar el volumen… `load` da la voz (null si no está; ya
+ * lo dice quien la busca) y `edited` recibe la cambiada al guardar.
+ */
+export function editButton(
+  name: string,
+  load: () => Promise<Blob | null>,
+  edited: (blob: Blob) => void,
+  options: RecordOptions = {},
+): HTMLButtonElement {
+  const b = button('Editar');
+  const label = options.who ? `Editar la voz de ${options.who}` : `Editar la voz ${name}`;
+  b.setAttribute('aria-label', label);
+  b.title =
+    'Abre la voz en el estudio: cortar trozos, quitar silencios o ruido y ajustar el volumen';
+  b.addEventListener('click', () => {
+    b.disabled = true;
+    void load()
+      .then((take) => {
+        if (take) openStudio({ ...studioOptions(name, options), take }, edited);
+      })
+      .finally(() => {
+        b.disabled = false;
+      });
+  });
+  return b;
+}
+
+function studioOptions(name: string, options: RecordOptions): StudioOptions {
+  const text = typeof options.text === 'function' ? options.text() : options.text;
+  return {
+    name,
+    download: options.download ?? true,
+    ...(options.who ? { who: options.who } : {}),
+    ...(text ? { text } : {}),
+    ...(options.onText ? { onText: options.onText } : {}),
+    storage: options.storage === undefined ? defaultStorage() : options.storage,
+  };
 }
