@@ -116,15 +116,40 @@ describe('empaquetado de un asset', () => {
   it('monta el atlas con todas las direcciones, la capa de equipo y los metadatos', () => {
     const dir = artDir({ 'andar-S.png': sheet(3), 'andar-N.png': sheet(3) });
     const { image, json } = packAsset(ASSET, CONFIG, RAMP, dir);
-    const frames = json.frames as Record<string, { frame: { w: number } }>;
+    const frames = json.frames as Record<string, object>;
     expect(Object.keys(frames)).toHaveLength(12);
-    expect(frames['prueba/andar/N/2/equipo']?.frame.w).toBe(2);
+    // Recortado a su único píxel, con el sitio que tenía en la celda.
+    expect(frames['prueba/andar/N/2/equipo']).toMatchObject({
+      frame: { w: 1, h: 1 },
+      trimmed: true,
+      spriteSourceSize: { x: 1, y: 0, w: 1, h: 1 },
+      sourceSize: { w: 2, h: 2 },
+      anchor: { x: 0.5, y: 1 },
+    });
     expect(json.meta).toMatchObject({
       directions: ['S', 'N'],
       mirrored: { NE: 'N', SE: 'S' },
       fps: { andar: 8 },
       size: { w: image.width, h: image.height },
     });
+  });
+
+  it('los fotogramas iguales se guardan una sola vez, sin pisarse con los demás', () => {
+    const dir = artDir({ 'andar-S.png': sheet(3), 'andar-N.png': solid(3, [20, 40, 220]) });
+    const { image, json } = packAsset(ASSET, CONFIG, RAMP, dir);
+    const at = (name: string) =>
+      (json.frames as Record<string, { frame: { x: number; y: number } }>)[name]!.frame;
+    expect(at('prueba/andar/S/0')).toEqual(at('prueba/andar/S/2'));
+    expect(at('prueba/andar/N/0')).toEqual(at('prueba/andar/N/1'));
+    expect(pixel(image, at('prueba/andar/S/1').x, at('prueba/andar/S/1').y)).toEqual([
+      40, 160, 60, 255,
+    ]);
+    // La capa de equipo de una dirección sin equipo es un píxel transparente.
+    const empty = at('prueba/andar/N/0/equipo');
+    expect(pixel(image, empty.x, empty.y)[3]).toBe(0);
+    // Cuatro dibujos distintos: el verde, su equipo, el azul de 2 x 2 y el vacío.
+    const places = new Set(Object.keys(json.frames as object).map((n) => `${at(n).x},${at(n).y}`));
+    expect(places.size).toBe(4);
   });
 
   it('guarda lo que se ve respecto al punto de apoyo, también reflejado', () => {
@@ -151,7 +176,10 @@ describe('empaquetado de un asset', () => {
     for (let f = 0; f < 3; f++) metal.data.set([0xa3, 0xa9, 0xb8, 255], (f * 2 + 6) * 4);
     const dir = artDir({ 'andar-S.png': metal, 'andar-N.png': metal });
     const { image, json } = packAsset({ ...ASSET, metal: ['#a3a9b8'] }, CONFIG, RAMP, dir);
-    const frames = json.frames as Record<string, { frame: { x: number; y: number } }>;
+    const frames = json.frames as Record<
+      string,
+      { frame: { x: number; y: number }; spriteSourceSize: { x: number; y: number } }
+    >;
     const animations = json.animations as Record<string, string[]>;
     expect(Object.keys(frames)).toHaveLength(18);
     expect(animations['prueba/andar/S/metal']).toEqual([
@@ -159,8 +187,9 @@ describe('empaquetado de un asset', () => {
       'prueba/andar/S/1/metal',
       'prueba/andar/S/2/metal',
     ]);
-    const cell = frames['prueba/andar/N/1/metal']!.frame;
-    expect(pixel(image, cell.x, cell.y + 1)).toEqual([255, 255, 255, 255]);
+    const shine = frames['prueba/andar/N/1/metal']!;
+    expect(shine.spriteSourceSize).toMatchObject({ x: 0, y: 1 });
+    expect(pixel(image, shine.frame.x, shine.frame.y)).toEqual([255, 255, 255, 255]);
     // Sin colores de metal, no hay capa.
     const plain = packAsset(ASSET, CONFIG, RAMP, dir).json.animations as Record<string, unknown>;
     expect(plain).not.toHaveProperty('prueba/andar/S/metal');

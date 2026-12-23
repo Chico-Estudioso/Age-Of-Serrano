@@ -1,6 +1,7 @@
 /**
  * Empaqueta las hojas de sprites de art/<asset>/ en los atlas que usa el juego
- * (public/art/<asset>.png + .json, formato de spritesheet de PixiJS). No
+ * (public/art/<asset>.png + .json, formato de spritesheet de PixiJS), con cada
+ * fotograma recortado a lo que se ve. No
  * necesita Python ni Blender: se ejecuta solo antes de `npm run dev` y de
  * `npm run build` (y a mano con `npm run art`).
  *
@@ -197,41 +198,19 @@ export function packAsset(
     }
   }
 
-  // Rejilla lo más cuadrada posible, sin pasar del tamaño máximo de textura.
-  const cols = Math.max(
-    1,
-    Math.min(
-      cells.length,
-      Math.floor(MAX_ATLAS / cellW),
-      Math.ceil(Math.sqrt((cells.length * cellH) / cellW)),
-    ),
-  );
-  const rows = Math.ceil(cells.length / cols);
-  const atlas = blank(cols * cellW, rows * cellH);
-  if (atlas.width > MAX_ATLAS || atlas.height > MAX_ATLAS) {
-    throw new Error(
-      `${asset.id}: el atlas no cabe en ${MAX_ATLAS}x${MAX_ATLAS} (demasiados fotogramas)`,
-    );
-  }
+  const { atlas, rects } = layOut(cells, asset.id);
   const frames: Record<string, unknown> = {};
-  cells.forEach(([name, pixels], i) => {
-    const x = (i % cols) * cellW;
-    const y = Math.floor(i / cols) * cellH;
-    for (let row = 0; row < cellH; row++) {
-      atlas.data.set(
-        pixels.data.subarray(row * cellW * 4, (row + 1) * cellW * 4),
-        ((y + row) * atlas.width + x) * 4,
-      );
-    }
+  for (const [name] of cells) {
+    const { x, y, w, h, left, top } = rects.get(name)!;
     frames[name] = {
-      frame: { x, y, w: cellW, h: cellH },
+      frame: { x, y, w, h },
       rotated: false,
-      trimmed: false,
-      spriteSourceSize: { x: 0, y: 0, w: cellW, h: cellH },
+      trimmed: true,
+      spriteSourceSize: { x: left, y: top, w, h },
       sourceSize: { w: cellW, h: cellH },
       anchor,
     };
-  });
+  }
 
   const mirrored = Object.fromEntries(
     Object.entries(config.mirrored).filter(
@@ -272,6 +251,95 @@ export function packAsset(
       },
     },
   };
+}
+
+/** Dónde queda un fotograma en el atlas y qué trozo de su celda es. */
+interface Placed {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Esquina del trozo dentro de la celda. */
+  left: number;
+  top: number;
+}
+
+/** Píxeles vacíos entre dos fotogramas del atlas, para que uno no asome en el otro. */
+const GAP = 1;
+
+/**
+ * Coloca los fotogramas en el atlas recortados a lo que se ve: el hueco de
+ * alrededor de cada celda es casi todo lo que ocuparía. Los que son iguales (la
+ * capa de equipo de una pose que no cambia, los vacíos) se guardan una sola vez.
+ */
+function layOut(
+  cells: readonly (readonly [string, Rgba])[],
+  id: string,
+): { atlas: Rgba; rects: Map<string, Placed> } {
+  const unique = new Map<string, { image: Rgba; names: [string, number, number][] }>();
+  for (const [name, cell] of cells) {
+    const seen = { x0: cell.width, y0: cell.height, x1: -1, y1: -1 };
+    growBounds(seen, cell);
+    // Un fotograma vacío ocupa un píxel transparente.
+    const [left, top, right, bottom] =
+      seen.x1 < 0 ? [0, 0, 0, 0] : [seen.x0, seen.y0, seen.x1, seen.y1];
+    const image = blank(right - left + 1, bottom - top + 1);
+    for (let row = 0; row < image.height; row++) {
+      const from = ((top + row) * cell.width + left) * 4;
+      image.data.set(cell.data.subarray(from, from + image.width * 4), row * image.width * 4);
+    }
+    const key = `${image.width}x${image.height}:${Buffer.from(image.data).toString('base64')}`;
+    const same = unique.get(key);
+    if (same) same.names.push([name, left, top]);
+    else unique.set(key, { image, names: [[name, left, top]] });
+  }
+
+  // En estantes, de más alto a más bajo; se queda con el ancho que menos ocupa.
+  const pieces = [...unique.values()].sort(
+    (a, b) => b.image.height - a.image.height || b.image.width - a.image.width,
+  );
+  const widest = Math.max(...pieces.map((p) => p.image.width));
+  let best: { width: number; height: number; at: [number, number][] } | null = null;
+  for (let width = Math.min(MAX_ATLAS, Math.max(64, widest)); width <= MAX_ATLAS; width += 32) {
+    const at: [number, number][] = [];
+    let x = 0;
+    let y = 0;
+    let shelf = 0;
+    let used = 0;
+    for (const { image } of pieces) {
+      if (x > 0 && x + image.width > width) {
+        x = 0;
+        y += shelf + GAP;
+        shelf = 0;
+      }
+      at.push([x, y]);
+      used = Math.max(used, x + image.width);
+      x += image.width + GAP;
+      shelf = Math.max(shelf, image.height);
+    }
+    const height = y + shelf;
+    if (height > MAX_ATLAS) continue;
+    if (!best || used * height < best.width * best.height) best = { width: used, height, at };
+  }
+  if (!best) {
+    throw new Error(`${id}: el atlas no cabe en ${MAX_ATLAS}x${MAX_ATLAS} (demasiados fotogramas)`);
+  }
+
+  const atlas = blank(best.width, best.height);
+  const rects = new Map<string, Placed>();
+  pieces.forEach(({ image, names }, k) => {
+    const [x, y] = best.at[k]!;
+    for (let row = 0; row < image.height; row++) {
+      atlas.data.set(
+        image.data.subarray(row * image.width * 4, (row + 1) * image.width * 4),
+        ((y + row) * atlas.width + x) * 4,
+      );
+    }
+    for (const [name, left, top] of names) {
+      rects.set(name, { x, y, w: image.width, h: image.height, left, top });
+    }
+  });
+  return { atlas, rects };
 }
 
 function growBounds(seen: { x0: number; y0: number; x1: number; y1: number }, image: Rgba): void {
