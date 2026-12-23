@@ -6,8 +6,7 @@ Una carpeta por asset (unidad, edificio u objeto). El nombre de la carpeta es el
 art/
   soldado/
     asset.json      ficha: nombre, tipo, tamaño de celda, punto de apoyo, animaciones
-    modelo/         proyecto de Blockbench (.bbmodel) y su exportación glTF, que es lo que se renderiza;
-                    en los edificios de cajas, también la skin (skin.png) y su guía (guia.png)
+    modelo/         proyecto de Blockbench (.bbmodel) y su exportación glTF, que es lo que se renderiza
     sprites/        hojas retocadas o dibujadas a mano: tienen prioridad sobre las del render
     render/         hojas que genera el render a partir del modelo: no se tocan a mano
 ```
@@ -20,7 +19,7 @@ art/
 - Los atlas del juego (`public/art/`) se generan solos con `npm run art`, que también se ejecuta antes de `npm run dev` y `npm run build`: no hace falta Python para eso.
 - Al empaquetar se comprueban las hojas: si algo está mal (tamaño, número de fotogramas, exportada al 200 %…) el mensaje dice qué hoja, qué pasa y cómo arreglarlo. Los colores fuera de la paleta y los píxeles semitransparentes dan un aviso. También los modelos de Blockbench: avisa si falta el glTF, si le falta una animación de `asset.json` o si no coincide con su `.bbmodel` (`tools/art/model.ts`).
 - `asset.json` se comprueba en los tests (`tools/art/asset.ts`); si algo está mal, el error dice qué campo y en qué carpeta.
-- Estilo: low poly, como en Age of Mythology (también los edificios nuevos), salvo los cinco edificios ya hechos, que son de cajas con skin.
+- Estilo: low poly, como en Age of Mythology.
 - Low poly, en Blockbench (`modelo/<id>.bbmodel`: mallas, huesos, animaciones y una textura de un color por material; 1 casilla = 64 píxeles, `"scale": 0.25`). Salieron de los modelos hechos por código en `tools/art/models.py` (`source.model`) con `tools/art/export_lowpoly.py`:
   - `soldado/` (con "andar", "reposo" y "atacar", con la espada) y `aldeano/` (con "andar", "reposo" y "trabajar", con su azada; al atacar usa "trabajar");
   - `ciervo/` y `cabra/`, con "andar" y "reposo";
@@ -41,7 +40,7 @@ art/
   - `milo/`, el perro de Durotan: schnauzer sal y pimienta con collar del equipo ("andar" y "reposo").
   - las mascotas que pasean (`tools/art/pet_models.py`), con "andar" y "reposo": `karuna/` (pastor alemán), `nero/` (gato negro), `gansito/` (ganso blanco que se balancea), `tritonman/` (un tritón que va de pie y saluda) y `chicopercebe/` (un percebe que va dando saltos).
 - Para un modelo low poly nuevo: `docs/artistas/plantilla-low-poly.bbmodel` (los colores de la paleta como texturas y una base de 2 x 2 casillas).
-- Edificios de cajas con skin al estilo Minecraft, en Blockbench (`<id>.bbmodel`) y en glTF, con su skin (`skin.png`) y la guía de dónde va cada parte (`guia.png`) en `modelo/`: `centro-urbano/`, `casa/`, `almacen/`, `granero/` y `granja/` (16 píxeles = 1 casilla; la bandera, en magenta; la granja no tiene).
+- Los edificios de la aldea (`tools/art/village_models.py`, sin animación, "quieto"): `centro-urbano/` (torreón de piedra, casona de entramado con porche, pozo y la vida de la plaza), `casa/` (chimenea, huerto y leña), `almacen/` (cobertizo abierto con troncos, piedra, carbón y oro), `granero/` (redondo, de adobe, con tejado de paja) y `granja/` (trigo, valla y un espantapájaros con la camisa del equipo). Todos llevan el color del equipo.
 - `muralla/` y `puerta/` (`tools/art/wall_models.py`, sin animación, "quieto"): un bloque de piedra de una casilla, con hiladas, almenas en las esquinas y una franja del color del equipo, que llena la casilla para que la fila se vea seguida en recto y en diagonal; la puerta, con cuatro torrecillas con tejado del color del equipo y el paso abierto en los dos sentidos, enmarcado en madera.
 - `iconos/`: los iconos de la barra de recursos y de los costes (`oro.png`, `madera.png`, `comida.png`, `poblacion.png`), PNG de 24 x 24, y los de los botones y los datos del panel, de 40 x 40, con el id de su orden, tecnología, edad o habilidad. Se retocan directamente. No es un asset: no lleva `asset.json`.
 - Cómo se renderiza y se empaqueta: `docs/ART_PIPELINE.md`. Guía paso a paso para artistas: `docs/ARTISTAS.md`. Paleta para los editores de píxeles: `art/paleta.gpl`.

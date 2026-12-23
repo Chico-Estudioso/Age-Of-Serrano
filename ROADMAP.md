@@ -26,7 +26,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Pipeline Blender headless a 8 direcciones
 - [x] Postproceso: baja resolución, paleta, contorno, color de equipo, atlas
 - [x] 1 unidad animada + 1 edificio en el motor
-- [x] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md: la resolución de B (casilla de 96 px) con el contorno negro de A; modelos low poly (como Age of Mythology) salvo los edificios ya hechos, que siguen de cajas; los edificios nuevos, también low poly
+- [x] Decisión de estilo (resolución/paleta) registrada en DECISIONS.md: la resolución de B (casilla de 96 px) con el contorno negro de A; modelos low poly, como Age of Mythology (los cinco primeros edificios fueron de cajas hasta la fase 15)
 
 ## Fase 1: Núcleo
 - [x] Simulación determinista (tick fijo, RNG con semilla)
@@ -297,7 +297,7 @@ Pedido del autor el 2026-12-23: que el mundo no se vea tan low poly (la referenc
 - [x] Cinemáticas: los personajes gesticulan mientras dicen su línea y miran a quien hablan
 - [x] Modelos menos low poly: formas redondeadas, telas y metales con textura, más tonos y un contorno más suave, en unidades, héroes y animales
 - [x] Edificios, árboles y recursos con textura, tejas, sillares, hojas y sombras en los rincones; los dibujos ocupan la cuarta parte
-- [ ] Los cinco edificios de cajas (centro urbano, casa, almacén, granero y granja), rehechos: a la espera de que el autor elija, porque el 2026-10-15 decidió dejarlos de cajas
+- [x] Los cinco edificios de cajas (centro urbano, casa, almacén, granero y granja), rehechos como los demás: el autor los prefiere a los de cajas (2026-12-24)
 - [x] El mundo con más detalle: hierba, matorrales, flores y piedras que llenan el suelo sin tapar las unidades
 - [x] Iconos donde solo hay texto (órdenes, tecnologías, habilidades, edades, datos de lo elegido y botones rápidos), con una tarjeta que lo explica al pasar el ratón o al mantener pulsado
 - [ ] Validar en iPad real que todo lo nuevo va a 30 FPS o más y cabe en memoria
@@ -449,5 +449,5 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - Relieve y agua navegable: más coste de render, pathfinding y arte
 - Grupos muy dispersos por el mapa tardan unos segundos en arrancar todos (cada parte busca su camino dentro del presupuesto); mejora posible: búsqueda jerárquica
 - Edificios (Fase 3): ya bloquean casillas y la rejilla se rehace al cambiar; con la construcción habrá que recalcular los caminos que atraviesen un edificio nuevo
-- Arte de colaboradores sin experiencia: se edita en Blockbench (low poly y skins de los edificios de cajas) siguiendo el guion de `docs/ARTISTAS.md`; los avisos al empaquetar dicen qué falta
+- Arte de colaboradores sin experiencia: se edita en Blockbench siguiendo el guion de `docs/ARTISTAS.md`; los avisos al empaquetar dicen qué falta
 - Transferencia diaria limitada de Firebase Hosting en Spark: el juego se cachea como PWA y el build tiene presupuesto de tamaño
