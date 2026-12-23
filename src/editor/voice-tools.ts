@@ -17,7 +17,7 @@ export async function saveVoice(
   form: MediaAccess,
   path: string,
   file: Blob,
-  said: string,
+  said: string | null,
 ): Promise<boolean> {
   const store = await form.media();
   if (!store) {
@@ -80,6 +80,28 @@ export function uploadButton(
   }
   wrap.append(b, input);
   return wrap;
+}
+
+/** Guarda una voz ya grabada que se ha editado: sigue diciendo lo mismo que antes. */
+export async function saveEdited(form: MediaAccess, path: string, file: Blob): Promise<boolean> {
+  const said = (await (await form.media())?.said(path)) ?? null;
+  return saveVoice(form, path, file, said);
+}
+
+/** Una voz para editarla: la del navegador o, si no, la del juego. Si no está, lo dice. */
+export async function loadVoice(form: MediaAccess, path: string): Promise<Blob | null> {
+  const stored = await (await form.media())?.get(path);
+  if (stored) return stored;
+  try {
+    const response = await fetch(path);
+    const blob = await response.blob();
+    // Lo que no está puede llegar como la página del juego en vez de con un error.
+    if (response.ok && !blob.type.startsWith('text/')) return blob;
+  } catch {
+    // Sin conexión: tampoco está.
+  }
+  alert(`No está ${path}: ni en este navegador ni en el juego.`);
+  return null;
 }
 
 /** Reproduce una voz: la subida al navegador o, si no, la del juego. */
