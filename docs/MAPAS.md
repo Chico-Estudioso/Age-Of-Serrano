@@ -47,6 +47,7 @@ Para todos los mapas:
 | M19 La colonia | 19 | Campaña del juego (`durotan/la-colonia`) | Hecho | |
 | M20 El observatorio | 20 | Campaña del juego (`durotan/el-observatorio`) | Hecho | |
 | M21 La costa del oeste | 21 | Campaña del juego (`durotan/la-costa-del-oeste`) | Hecho | |
+| M22 La costa del este | 22 | Campaña del juego (`durotan/la-costa-del-este`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -364,5 +365,17 @@ Los tamaños van en casillas (ancho × alto).
 - **El puesto querbero** (jugador 4, sin IA), en el camino del este: cuartel, torre, dos casas y 11 de guardia.
 - Objetivos: tomar la playa; levantar un centro urbano, y destruir el teletransportador y todos los centros urbanos sevix. Secundarios: liberar los dos caseríos y quemar el cuartel de los Querberos. Se pierde si cae Durotan o el Carterista; no hay límite de tiempo.
 - Lo que pasa: por el teletransportador llegan 2 sixseven y un orbital cada 4 minutos, desde el 8, mientras esté en pie (los manda la IA). Los Querberos llegan en el minuto 10 (5) y luego cada 5 (8), mientras aguante su cuartel. Cada 7 minutos salen 2 barcos sevix de su muelle hacia la bahía.
-- Entrada («Dos frentes»): los barcos llegan al banco, y la cámara va a la playa y a la puerta del cabo. Un diálogo avisa de que es el acto más difícil. Al levantar la aldea («Humo en el prado»), un emisario querbero y Perla se reparten el ataque. Al ganar («La primera aldea»), Durotan se acuerda de sus hijos y se anuncia «La costa del este».
+- Entrada («Dos frentes»): los barcos llegan al banco, y la cámara va a la playa y a la puerta del cabo. Un diálogo avisa de que es el acto más difícil. Al levantar la aldea («Humo en el prado»), un emisario querbero y Perla se reparten el ataque. Al ganar («La primera aldea»), Durotan se acuerda de sus hijos, y el narrador lleva a la otra costa (hacia el M22).
 - La dificultad se ajustó con un bot, como en el M19: la economía la lleva la IA, el ejército sale al juntar tantos y va de objetivo en objetivo, todos al mismo, y los héroes se apartan si hay pelea en casa. Con la economía de la IA difícil gana entre el minuto 23 y el 32 y medio, por cualquiera de los dos pasos, con los secundarios o sin ellos. Con la normal, dejando 8 de guardia, entre el 31 y el 37. Con la normal y dejando 4 o 6, o con los héroes delante, pierde a uno entre el 16 y el 27. Los Sevix empezaban antes (la puerta desde el minuto 4, 11 aldeanos y los Querberos en el 8): con la economía normal el bot perdía a Durotan hacia el 13.
+
+**M22 La costa del este** (misión 22: desembarco de noche y tres fortines). 136 × 112. La otra costa de Gonzard, la misma noche que el M21.
+- El mar al este y al sur; un río de norte a sur con tres vados; tres fortines, cada uno en un corro de peñas con dos entradas, y el campamento de los Sevix al otro lado del río.
+- **Hecha** («La costa del este», en la campaña Durotan: `src/data/campaigns/durotan/la-costa-del-este.json`, sale de `tools/campaign-maps/la-costa-del-este.ts`), detrás de la misión 21.
+- **De noche, sin aldea**: Gominolo, Trofollo, 10 soldados, 4 lanceros, 10 arqueros, 4 jinetes y 2 sanitas desembarcan en la esquina del sureste. Hay que tomar, en el orden que se quiera, el fortín de la **playa** (9 de guardia y una torre), el de la **loma** (13, dos torres, un centro urbano y un cuartel) y el del **cabo** (14, una torre y un campo de tiro).
+- **Los mensajeros** (jugador 4): en cada fortín espera uno. Si alguien entra, o si cae uno de la guardia, sale corriendo por el oeste hacia el campamento. A pie no se le alcanza; a caballo, sí. Si llega, viene una columna de 8 al último fortín atacado, y cada oleada del alba trae 4 más. Que no llegue ninguno es un objetivo secundario.
+- Al caer un fortín, sus edificios se pasan a Gonzard, con la gente que tenían presa (5, 10 y 6). De secundario, la **cantera** al sur del camino, con 8 presos más.
+- **Al amanecer**, con los tres: hay que aguantar 8 minutos en la loma sin perder su centro urbano, con los aldeanos liberados y 400 de comida, 400 de madera y 250 de oro. Vienen seis oleadas, por el vado de la loma, el del norte y el del sur; en la quinta, **Habitación**, que manda el campamento.
+- **Vuelve la flota** con 17 más (dos catapultas) y se cruza el río: se gana al destruir el teletransportador y el centro urbano del campamento. Repone su guardia por el teletransportador cada minuto y medio, hasta 28.
+- Se pierde si cae Gominolo o Trofollo, o el centro urbano de la loma mientras se aguanta.
+- La entrada y el principio del amanecer van oscurecidos con el fundido a medias (0,5), para que parezca de noche. Al jugar se ve como siempre: el juego no tiene noche.
+- Ajustada con un bot, que toma los fortines en 3–6 minutos (una persona tardará el doble): mandando antes a los jinetes al camino gana casi siempre, en 17–23 minutos; de frente y con los tres mensajeros llegando, pierde la mitad de las veces. Con la guardia que tenía antes la loma (18) perdía siempre a un héroe. El mensajero iba a ser un OCNO, pero a caballo no lo alcanzaba nadie. Y sin tope, la guardia del campamento pasaba de 70 si se tardaba en cruzar.

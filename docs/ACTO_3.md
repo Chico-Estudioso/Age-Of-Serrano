@@ -25,7 +25,7 @@ Los nombres y los tipos son una propuesta. Los tiempos siguen la tabla de [CONTE
 | N.º | Misión | Con quién | Tipo | Minutos |
 |---|---|---|---|---|
 | 21 | La costa del oeste (**hecha**, a falta de que la juegue el autor) | Durotan y el Carterista | Desembarco y levantar la primera aldea en Gonzard | 25–35 |
-| 22 | La costa del este | Gominolo y Trofollo | Desembarco de noche: tres fortines sevix antes de que se avisen | 20–30 |
+| 22 | La costa del este (**hecha**, a falta de que la juegue el autor) | Gominolo y Trofollo | Desembarco de noche: tres fortines sevix antes de que se avisen, y aguantar al amanecer | 20–30 |
 | 23 | Los campos tomados | Durotan y el Carterista | Control de zonas: recuperar las granjas del prólogo, ya sevix | 25–35 |
 | 24 | El paso de las torres | Gominolo y Trofollo | Asedio con ariete y catapulta a una línea de torres | 25–35 |
 | 25 | El encargo | El Carterista y una escolta pequeña | Camino sin aldea; acaba en la emboscada | 15–20 |

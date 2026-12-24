@@ -568,6 +568,8 @@ const move = (at: number, duration: number, actor: string, [x, y]: Point) => ({
 });
 const ship = (id: string, [x, y]: Point) => ({ id, kind: 'galera', team: 'azul', x, y });
 
+/** Cuánto se oscurece la imagen en las cinemáticas para que parezca de noche. */
+const NIGHT = 0.5;
 /** Los tres barcos: de dónde vienen y hasta dónde se acercan. */
 const SHIPS = [
   { id: 'barco-1', from: [130, 86], to: [114, 90] },
@@ -602,7 +604,7 @@ const cinematics = [
       fade(0, 0, 1),
       camera(0, 0, [124, 95], 1),
       ...SHIPS.flatMap((b, k) => [show(0, b.id), move(0.6 + k * 0.4, 12, b.id, b.to)]),
-      fade(0.4, 2, 0),
+      fade(0.4, 2, NIGHT),
       line(
         1,
         6,
@@ -650,7 +652,9 @@ const cinematics = [
     events: [
       fade(0, 0, 1),
       camera(0, 0, [98, 21], 1),
-      fade(0, 1.4, 0),
+      // De la noche al día, mientras el narrador lo cuenta.
+      fade(0, 1, NIGHT),
+      fade(1.2, 4, 0),
       line(
         0.8,
         4.4,
