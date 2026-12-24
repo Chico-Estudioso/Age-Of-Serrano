@@ -14,6 +14,7 @@
   "animations": {
     "andar": { "frames": 12, "fps": 14 },
     "reposo": { "frames": 12, "fps": 4 },
+    "hablar": { "frames": 12, "fps": 7 },
     "atacar": { "frames": 12, "fps": 12, "hit": 0.48 }
   }
 }
