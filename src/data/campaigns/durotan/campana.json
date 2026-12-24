@@ -33,6 +33,7 @@
     { "type": "mision", "map": "la-costa-del-este" },
     { "type": "mision", "map": "los-campos-tomados" },
     { "type": "mision", "map": "el-paso-de-las-torres" },
-    { "type": "mision", "map": "el-encargo" }
+    { "type": "mision", "map": "el-encargo" },
+    { "type": "mision", "map": "demasiado-facil" }
   ]
 }
