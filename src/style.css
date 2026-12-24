@@ -3991,7 +3991,47 @@ body.in-cinematic .top-messages {
   color: #b9f0b0;
 }
 
+/* Las misiones que se le dejan a alguien para jugar (src/ui/team-demo.ts). */
+.demo-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.demo-picker > button {
+  align-self: flex-start;
+}
+
+.demo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0 12px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--gold-dark);
+}
+
+.demo-list label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  cursor: pointer;
+}
+
 /* Las ideas del equipo (src/ui/team-ideas.ts). */
+.idea-about {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.idea-about[hidden] {
+  display: none;
+}
+
 .team-lines .idea {
   align-items: stretch;
 }

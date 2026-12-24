@@ -135,6 +135,7 @@ export function editorUrl(href: string, kind: EditorKind = readEditorKind(sessio
  */
 export interface CampaignTest {
   campaign: unknown;
+  /** Sin ninguno, los del juego (las demos del equipo: `src/team/demo.ts`). */
   maps: Record<string, unknown>;
   /**
    * De dónde viene: del editor (sin decirlo), del panel del equipo (la campaña

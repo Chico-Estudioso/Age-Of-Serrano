@@ -19,6 +19,7 @@ const ana: Member = {
   niveles: false,
   ver: true,
   joined: 5,
+  demo: [],
 };
 
 describe('el equipo', () => {

@@ -44,13 +44,18 @@ Nadie que no esté en el equipo ve nada. Quitar a alguien le corta el acceso al 
    - **El autor** las tiene en **Ideas del equipo**, debajo de **Para revisar**: **Contestar…**, **Leída** o **Hecha**. Las que no ha leído cuentan en el aviso de la portada; las demás quedan plegadas.
    - Se puede invitar a alguien sin marcar ningún permiso, solo para que mande ideas. La invitación lo cuenta.
 
+8. **Demos** (fase 8): unas misiones del juego preparadas para una persona.
+   - **El autor**, en la fila de cada uno: **Dejarle misiones para jugar**. Las marca de la lista, y un botón marca de golpe aquellas en las que habla el personaje que graba. La invitación lo cuenta.
+   - **Quien colabora** las tiene en **Para jugar**, abiertas aunque no haya pasado las anteriores. Al ganar una sigue la siguiente de las suyas y al salir vuelve al equipo; el progreso de la campaña del juego no cambia. **Dar mi opinión** abre **Ideas y sugerencias** con la misión ya puesta.
+   - Son las misiones del juego tal como están publicadas, no las copias del autor. Para enseñar algo que aún no está en el juego sigue estando **Ver la campaña** (fase 4).
+
 ## 4. Dónde se guarda: Firestore, en el plan gratuito
 
 Todo va en Firestore, la base de datos que ya usa la aldea, por su API REST con el token de la sesión (`src/cloud/firestore.ts`), sin el SDK. Firebase Storage no: desde 2024 pide el plan de pago (Blaze).
 
 | Colección | Qué guarda | Quién la cambia |
 |---|---|---|
-| `equipo/{correo}` | Nombre, permisos (`voces`, `niveles`, `ver`), fecha de alta y, desde la fase 8, las misiones que se le enseñan (`demo`) | El autor |
+| `equipo/{correo}` | Nombre, permisos (`voces`, `niveles`, `ver`), fecha de alta y las misiones que se le dejan para jugar (`demo`, como `durotan/la-guarida-de-elma`, separadas por comas) | El autor |
 | `voces/{id}` | Para quién, misión, dónde está la línea, personaje, texto, notas, nombre del audio (`ruta`), estado (`pendiente`, `enviada`, `aceptada`, `repetir`), comentario y, si es de un reparto, de quién es el personaje (`reparto`), lo que se dice justo antes (`antes`) y su sitio en la campaña (`orden`). De la revisión: el texto que proponen (`propuesta`), lo que le dicen al autor (`nota`), si el autor cambió el texto (`cambiado`) y cuándo aprobó algo (`aprobada`) | El autor; el colaborador solo la envía y propone |
 | `voces/{id}/partes/{n}` | El audio (WAV como el del editor), en trozos de hasta 900 KB | El colaborador al enviarla; el autor |
 | `sugerencias/{id}` | Una idea de alguien del equipo: de quién (`de`), texto, de qué va (`sobre`), fecha, estado (`nueva`, `vista`, `hecha`) y respuesta | Quien la manda la escribe; el autor la contesta |
@@ -82,4 +87,4 @@ En el servidor de desarrollo no hay Firebase: quien ejecuta el juego gestiona el
 5. **Reparto**: un personaje entero para cada persona, la invitación con el enlace, cuántas líneas le quedan y la guía con flechas. Hecho. No ha hecho falta cambiar las reglas de Firestore. Por dentro: `src/team/cast.ts` (qué se pide, se pasa o se quita), `src/ui/team-cast.ts` (el autor), `src/ui/member-voices.ts` (quien graba), `src/ui/tour.ts` y `src/ui/voice-tour.ts` (la guía) y `src/ui/team-welcome.ts` (entrar desde el enlace).
 6. **Revisión**: enviar al autor, proponer otro texto, aprobar o pedir repetir con mensaje para WhatsApp, y llevar lo aprobado al juego. Hecho. Cambia las reglas de Firestore, y ya van con lo que necesitan las fases 7 y 8, para pegarlas una sola vez. Por dentro: `src/ui/voice-review.ts` (lo que ve el autor), `src/team/voice-approval.ts` (de la nube a su copia de la campaña) y `src/ui/message-box.ts` (los mensajes).
 7. **Ideas**: que cualquiera del equipo pueda mandar sugerencias desde su enlace, y el autor contestarlas. Hecho (`src/team/ideas.ts` y `src/ui/team-ideas.ts`).
-8. **Demos**: enseñarle a alguien unas misiones para que las juegue, por ejemplo las del personaje que graba. Pendiente.
+8. **Demos**: dejarle a alguien unas misiones para que las juegue, por ejemplo las del personaje que graba. Hecho (`src/team/demo.ts` y `src/ui/team-demo.ts`).

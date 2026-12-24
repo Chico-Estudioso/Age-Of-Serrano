@@ -1,5 +1,5 @@
 import type { Doc, Firestore } from '../cloud/firestore';
-import { MAX_NAME, type Member, normalizeEmail } from './team';
+import { demoText, MAX_NAME, type Member, normalizeEmail, parseDemo } from './team';
 
 /**
  * Dónde está el equipo: la colección `equipo` de Firestore, un documento por
@@ -31,17 +31,21 @@ export function memberFromDoc(doc: Doc): Member | null {
     niveles: f.niveles === true,
     ver: f.ver === true,
     joined: typeof f.alta === 'number' ? f.alta : 0,
+    demo: typeof f.demo === 'string' ? parseDemo(f.demo) : [],
   };
 }
 
 /** Lo que se escribe en Firestore (los nombres de los campos, en español, como en las reglas). */
 export function memberFields(member: Member): Record<string, string | number | boolean> {
+  const demo = demoText(member.demo);
   return {
     nombre: member.name.trim().slice(0, MAX_NAME),
     voces: member.voces,
     niveles: member.niveles,
     ver: member.ver,
     alta: Math.round(member.joined),
+    // Solo si hay alguna: las reglas de antes no conocen este campo.
+    ...(demo ? { demo } : {}),
   };
 }
 

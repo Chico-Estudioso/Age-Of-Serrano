@@ -30,6 +30,8 @@ export interface CastOptions {
   keepNames: (mapIds: ReadonlySet<string>) => Promise<void>;
   /** Le da permiso de voces si no lo tiene. */
   allow: (member: Member) => Promise<void>;
+  /** Las misiones que le deja para jugar, en palabras (vacío si ninguna). */
+  demo?: (member: Member) => string;
   /** La dirección que se manda para entrar en el equipo. */
   url: string;
   say: (text: string, problem?: boolean) => void;
@@ -209,6 +211,7 @@ export class CastBoard {
         name: member.name,
         email: member.email,
         roles: roles.map((r) => ({ name: r.name, lines: roleProgress(r, asked).asked })),
+        demo: this.options.demo?.(member) ?? '',
         url: this.options.url,
       }),
       label: `Invitación para ${member.name}`,

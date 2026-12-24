@@ -26,6 +26,8 @@ import { MemberLevels, OwnerLevels } from './team-levels';
 import type { CampaignStore } from '../team/campaigns';
 import type { IdeaStore } from '../team/ideas';
 import { MemberIdeas, OwnerIdeas } from './team-ideas';
+import { chosenMissions, type DemoMission } from '../team/demo';
+import { demoSummary, memberDemo, OwnerDemo } from './team-demo';
 import type { CampaignTest } from '../game/editor-test';
 import { type RulesHelp, rulesSteps } from './rules-help';
 import { MemberCampaign, OwnerCampaign } from './team-campaign';
@@ -81,6 +83,11 @@ export interface TeamPanelOptions {
   rules?: RulesHelp;
   /** Falla con un 403 si a Firebase le faltan las reglas de lo último (se mira al entrar el autor). */
   checkRules?: () => Promise<void>;
+  /** Las misiones que se le pueden dejar a alguien para jugar (fase 8). */
+  demos?: {
+    missions: () => readonly DemoMission[];
+    play: (missions: readonly DemoMission[], index: number) => void;
+  };
   /** Las ideas que le mandan al autor (fase 7). */
   ideas?: IdeaStore;
   /** La campaña en desarrollo (fase 4): dónde se publica y cómo se juega. */
@@ -131,6 +138,7 @@ export class TeamPanel {
   private ownerVoices: OwnerVoices | null = null;
   private review: VoiceReview | null = null;
   private ownerIdeas: OwnerIdeas | null = null;
+  private ownerDemo: OwnerDemo | null = null;
   private readonly notices = el('div', 'team-notices');
   private cast: CastBoard | null = null;
   private readonly list = el('section', 'team-list');
@@ -270,6 +278,7 @@ export class TeamPanel {
         allow: async (member) => {
           if (!member.voces) await this.save({ ...member, voces: true });
         },
+        demo: (member) => demoSummary(this.demoOf(member)),
         url: voices.url,
         say,
         now,
@@ -297,6 +306,15 @@ export class TeamPanel {
       void desk
         .reload()
         .catch((error: unknown) => say(`No se pueden leer las voces: ${message(error)}.`, true));
+    }
+    const demos = this.options.demos;
+    if (demos) {
+      this.ownerDemo ??= new OwnerDemo({
+        missions: demos.missions,
+        rolesOf: (email) => this.cast?.rolesOf(email) ?? [],
+        save: (member, demo) => this.saveDemo(member, demo),
+        say: (text, problem) => this.say(text, problem),
+      });
     }
     if (this.options.ideas) {
       this.ownerIdeas ??= new OwnerIdeas({
@@ -425,6 +443,28 @@ export class TeamPanel {
     void this.ownerLevels?.reload();
   }
 
+  /** Las misiones que tiene alguien para jugar, de las que siguen en el juego. */
+  private demoOf(member: Member): DemoMission[] {
+    return chosenMissions(this.options.demos?.missions() ?? [], member.demo);
+  }
+
+  /** Le deja esas misiones. Devuelve si se ha podido. */
+  private async saveDemo(member: Member, demo: string[]): Promise<boolean> {
+    try {
+      await this.save({ ...member, demo });
+      return true;
+    } catch (error) {
+      this.say(
+        missingRules(error)
+          ? 'Para esto a Firebase le faltan las reglas nuevas: arriba del todo tienes cómo ponerlas.'
+          : `No se ha podido guardar: ${message(error)}.`,
+        true,
+      );
+      if (missingRules(error)) void this.checkRules();
+      return false;
+    }
+  }
+
   private memberRow(member: Member): HTMLLIElement {
     const li = el('li', 'team-member');
     li.dataset.email = member.email;
@@ -442,6 +482,7 @@ export class TeamPanel {
     remove.addEventListener('click', () => void this.remove(member));
     li.append(who, permissions, remove);
     if (this.cast) li.append(this.cast.memberBox(member));
+    if (this.ownerDemo) li.append(this.ownerDemo.memberBox(member));
     return li;
   }
 
@@ -461,6 +502,7 @@ export class TeamPanel {
       name: nameText.trim(),
       ...permissions,
       joined: (this.options.now ?? Date.now)(),
+      demo: [],
     };
     try {
       // Su invitación sale ya abierta, para mandársela.
@@ -577,15 +619,26 @@ export class TeamPanel {
       });
       this.body.append(section.root);
     }
-    if (this.options.ideas) {
-      const section = new MemberIdeas({
-        store: this.options.ideas,
-        email: member.email,
-        say: (text, problem) => this.say(text, problem),
-        now: () => (this.options.now ?? Date.now)(),
-      });
-      this.body.append(section.root);
+    const ideas = this.options.ideas
+      ? new MemberIdeas({
+          store: this.options.ideas,
+          email: member.email,
+          say: (text, problem) => this.say(text, problem),
+          now: () => (this.options.now ?? Date.now)(),
+        })
+      : null;
+    const demos = this.options.demos;
+    const missions = this.demoOf(member);
+    if (demos && missions.length > 0) {
+      this.body.append(
+        memberDemo({
+          missions,
+          play: (index) => demos.play(missions, index),
+          opinion: ideas ? (mission) => ideas.writeAbout(mission) : null,
+        }),
+      );
     }
+    if (ideas) this.body.append(ideas.root);
   }
 }
 

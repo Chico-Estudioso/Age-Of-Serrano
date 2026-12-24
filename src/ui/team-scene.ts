@@ -6,7 +6,13 @@ import { firestoreVoiceStore } from '../team/voice-store';
 import { firestoreLevelStore } from '../team/levels';
 import { firestoreCampaignStore } from '../team/campaigns';
 import { firestoreIdeaStore } from '../team/ideas';
-import { saveCampaignTest, saveEditorTest, sessionStore } from '../game/editor-test';
+import { DEMO_CAMPAIGN, demoCampaign, type DemoMission, demoMissions } from '../team/demo';
+import {
+  type CampaignTest,
+  saveCampaignTest,
+  saveEditorTest,
+  sessionStore,
+} from '../game/editor-test';
 import { campaignUrl, gameCampaigns } from '../game/campaign';
 import { type MapFile, parseMap } from '../data/map-format';
 import { PUBLISHED } from '../data/published';
@@ -24,14 +30,15 @@ import { TeamPanel } from './team-panel';
 /** La campaña de ejemplo enseña el editor: no es de la historia y no se reparte. */
 const EXAMPLE_CAMPAIGN = 'ejemplo';
 
+/** Las campañas de la historia. */
+const stories = () => gameCampaigns().filter(({ campaign }) => campaign.id !== EXAMPLE_CAMPAIGN);
+
 /** Las campañas del juego, para repartir sus personajes. */
 function gameCast(): CastCampaign[] {
-  return gameCampaigns()
-    .filter(({ campaign }) => campaign.id !== EXAMPLE_CAMPAIGN)
-    .map(({ campaign, maps }) => ({
-      name: campaign.name,
-      maps: campaign.nodes.map((node, k) => ({ id: node.map, map: maps[k]! })),
-    }));
+  return stories().map(({ campaign, maps }) => ({
+    name: campaign.name,
+    maps: campaign.nodes.map((node, k) => ({ id: node.map, map: maps[k]! })),
+  }));
 }
 
 /** Las campañas del panel del autor con sus mapas (las copias de las del juego, primero). */
@@ -82,6 +89,23 @@ export function startTeam(
   const maps = () => author.maps;
   const media = () => author.media;
   const drafts = () => loadDrafts(options.storage);
+  // Leer todos los mapas del juego tarda: una vez, y solo si hace falta.
+  let demos: DemoMission[] | null = null;
+  /** Juega una campaña como las que se prueban desde el editor, pero al salir se vuelve aquí. */
+  const play = (test: CampaignTest, id: string, index: number): void => {
+    const session = sessionStore();
+    if (!session) {
+      alert('Este navegador no deja jugar la campaña desde aquí.');
+      return;
+    }
+    try {
+      saveCampaignTest(session, { ...test, origin: 'equipo' });
+    } catch {
+      alert('La campaña no cabe en la sesión del navegador.');
+      return;
+    }
+    location.assign(campaignUrl(location.href, { campaign: id, index }));
+  };
   return new TeamPanel(root, {
     switchAccount: options.switchAccount,
     store: firestoreTeamStore(options.db),
@@ -94,6 +118,10 @@ export function startTeam(
       await options.db.get('sugerencias/reglas');
     },
     ideas: firestoreIdeaStore(options.db),
+    demos: {
+      missions: () => (demos ??= demoMissions(stories())),
+      play: (missions, index) => play(demoCampaign(missions), DEMO_CAMPAIGN, index),
+    },
     voices: {
       store: firestoreVoiceStore(options.db),
       maps,
@@ -153,21 +181,7 @@ export function startTeam(
         const response = await fetch(path).catch(() => null);
         return response?.ok ? new Uint8Array(await response.arrayBuffer()) : null;
       },
-      // Se juega como una campaña probada desde el editor, pero vuelve aquí.
-      play: (test, id, index) => {
-        const session = sessionStore();
-        if (!session) {
-          alert('Este navegador no deja jugar la campaña desde aquí.');
-          return;
-        }
-        try {
-          saveCampaignTest(session, { ...test, origin: 'equipo' });
-        } catch {
-          alert('La campaña no cabe en la sesión del navegador.');
-          return;
-        }
-        location.assign(campaignUrl(location.href, { campaign: id, index }));
-      },
+      play,
     },
   });
 }
