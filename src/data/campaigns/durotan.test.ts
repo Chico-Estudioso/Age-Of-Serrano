@@ -4818,8 +4818,8 @@ describe('campaña de Durotan', () => {
       expect(mine.filter((u) => u.kind === 'aldeano')).toHaveLength(10);
       expect(map.buildings.some((b) => b.owner === 1)).toBe(false);
       // Con lo que traen hay para el centro urbano y para empezar.
-      expect(map.players[0]!.resources.madera).toBeGreaterThanOrEqual(300 + 150);
-      expect(map.players[0]!.resources.oro).toBeGreaterThanOrEqual(200);
+      expect(map.players[0]!.resources?.madera).toBeGreaterThanOrEqual(300 + 150);
+      expect(map.players[0]!.resources?.oro).toBeGreaterThanOrEqual(200);
       // Por ahora solo se ve el primer objetivo.
       expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['playa']);
       expect(map.objectives.filter((o) => o.optional).map((o) => o.id)).toEqual([
