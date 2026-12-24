@@ -78,6 +78,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'la-colonia'],
         ['mision', 'el-observatorio'],
         ['mision', 'la-costa-del-oeste'],
+        ['mision', 'la-costa-del-este'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -5000,7 +5001,7 @@ describe('campaña de Durotan', () => {
       }
     });
 
-    it('se gana con la aldea en pie, sin teletransportador y sin centros urbanos sevix; anuncia la costa del este', () => {
+    it('se gana con la aldea en pie, sin teletransportador y sin centros urbanos sevix; el final lleva a la costa del este', () => {
       const world = landed();
       raze(world, 2, 'teletransportador');
       raze(world, 2, 'centro-urbano');
@@ -5012,10 +5013,8 @@ describe('campaña de Durotan', () => {
       expect(played(world)).toContain('final');
       const scene = map.cinematics.find((c) => c.id === 'final')!;
       const lines = scene.events.filter((e) => e.type === 'line');
-      expect(lines.at(-1)).toMatchObject({
-        character: 'narrador',
-        text: 'Próximamente: La costa del este.',
-      });
+      expect(lines.at(-1)!.character).toBe('narrador');
+      expect(lines.at(-1)!.text).toContain('Al otro lado de la península');
     });
 
     it('se pierde si cae Durotan o el Carterista; no hay límite de tiempo', () => {
@@ -5033,6 +5032,328 @@ describe('campaña de Durotan', () => {
       const late = start();
       late.tick = 90 * 60 * SIM_TICKS_PER_SECOND;
       expect(missionResult(late, rules)).toBeNull();
+    });
+  });
+
+  mission('la-costa-del-este', 'La costa del este (M22, acto 3, misión 22)', () => {
+    const map = parseMap(durotan.maps['la-costa-del-este']);
+    const FORTS = ['playa', 'loma', 'cabo'];
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    const fresh = (world: World, owner: number, since: number) =>
+      of(world, owner).filter((u) => u.id >= since);
+    const clear = (world: World, owner: number, where?: string) => {
+      const gone = new Set(of(world, owner, where).map((u) => u.id));
+      world.units = world.units.filter((u) => !gone.has(u.id));
+    };
+    const raze = (world: World, owner: number, kind: string) => {
+      world.buildings = world.buildings.filter((b) => b.owner !== owner || b.kind !== kind);
+    };
+    const move = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!,
+        {
+          x,
+          y,
+          target: null,
+          path: [],
+          task: null,
+        },
+      );
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    /** Toma un fortín sin pelea: sin su guardia ni su mensajero, y con Gominolo dentro. */
+    const take = (world: World, id: string) => {
+      clear(world, 4, `fortin-${id}`);
+      clear(world, 3, `fortin-${id}`);
+      const { x, y } = centre(`fortin-${id}`);
+      move(world, 'gominolo', { x: x + 4, y });
+      run(world, 2);
+    };
+    /** Los tres fortines, tomados, y el campamento sin tropa (sus edificios siguen en pie). */
+    const dawn = () => {
+      const world = start();
+      clear(world, 2);
+      for (const id of FORTS) take(world, id);
+      return world;
+    };
+
+    it('136 x 112: los hermanos y su tropa, sin aldea, contra tres fortines y un campamento sin IA', () => {
+      expect([map.width, map.height]).toEqual([136, 112]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'etapa-serrana'],
+        ['sevix', 2, null, 'etapa-serrana'],
+        ['sevix', 2, null, 'etapa-serrana'],
+        ['sevix', 2, null, 'etapa-serrana'],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1);
+      expect(mine.filter((u) => ['gominolo', 'trofollo'].includes(u.kind))).toHaveLength(2);
+      expect(mine.filter((u) => u.kind === 'jinete')).toHaveLength(4);
+      expect(mine.some((u) => u.kind === 'aldeano')).toBe(false);
+      expect(map.buildings.some((b) => b.owner === 1)).toBe(false);
+      expect(mine.every((u) => inRegion(region('desembarco'), u.x, u.y))).toBe(true);
+      // Un mensajero en cada fortín.
+      for (const id of FORTS) {
+        const waiting = map.units.filter(
+          (u) => u.owner === 4 && inRegion(region(`fortin-${id}`), u.x, u.y),
+        );
+        expect(waiting, id).toHaveLength(1);
+      }
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual([
+        ...FORTS,
+        'mensajeros',
+      ]);
+      expect(map.objectives.filter((o) => o.optional).map((o) => o.id)).toEqual([
+        'mensajeros',
+        'cantera',
+      ]);
+    });
+
+    it('el río solo se cruza por los tres vados', () => {
+      const zone = (terrain: string[], ...places: { x: number; y: number }[]) => {
+        const world = createWorld(mapToWorldOptions({ ...map, terrain }, 1), rules);
+        const grid = navGrid(world, rules, 'land');
+        return places.map((p) => zoneAt(grid, Math.floor(p.x), Math.floor(p.y)));
+      };
+      const places = [centre('desembarco'), centre('salida')];
+      const [beach, camp] = zone(map.terrain, ...places);
+      expect(beach).toBeGreaterThan(0);
+      expect(camp).toBe(beach);
+      // Con los tres vados hondos, el campamento queda al otro lado.
+      const deep = map.terrain.map((row, y) =>
+        [...row]
+          .map((c, x) =>
+            c === 's' && x >= 40 && x <= 52 && [26, 51, 76].some((f) => Math.abs(y - f) <= 3)
+              ? 'p'
+              : c,
+          )
+          .join(''),
+      );
+      const [east, west] = zone(deep, ...places);
+      expect(west).toBeGreaterThan(0);
+      expect(west).not.toBe(east);
+    });
+
+    it('al empezar cuenta lo de los mensajeros, y ninguna línea pisa a otra', () => {
+      const world = start();
+      run(world, 3);
+      expect(played(world)).toEqual(['entrada']);
+      expect(said(world)).toEqual(['objetivos']);
+      expect(vars(world)).toMatchObject({ atacado: 0, alarmas: 0, 'sin-aviso': 0 });
+      const scene = map.cinematics.find((c) => c.id === 'entrada')!;
+      const text = scene.events.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
+      for (const word of ['al otro lado de la península', 'tres fortines', 'mensajero'])
+        expect(text).toContain(word);
+      for (const c of map.cinematics) {
+        const own = c.events.filter((e) => e.type === 'line');
+        for (let k = 1; k < own.length; k++) {
+          const prev = own[k - 1]!;
+          expect(own[k]!.at, c.id).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+        }
+      }
+    });
+
+    it('si entran en un fortín, sale su mensajero hacia el campamento, y si llega, viene una columna', () => {
+      const world = start();
+      clear(world, 3, 'fortin-playa');
+      const runner = of(world, 4, 'fortin-playa')[0]!;
+      const others = of(world, 4).filter((u) => u.id !== runner.id);
+      move(world, 'gominolo', { x: 85.5, y: 88.5 });
+      run(world, 2);
+      clear(world, 1, 'fortin-playa');
+      expect(vars(world)).toMatchObject({ 'aviso-playa': 1, atacado: 1 });
+      expect(said(world)).toContain('sale');
+      const from = runner.x;
+      run(world, 8);
+      expect(runner.x).toBeLessThan(from - 4);
+      // Los de los otros fortines no se mueven.
+      expect(
+        others.every((u) => FORTS.some((id) => inRegion(region(`fortin-${id}`), u.x, u.y))),
+      ).toBe(true);
+      const since = world.nextId;
+      run(world, 90);
+      expect(vars(world).alarmas).toBe(1);
+      expect(said(world)).toContain('alarma');
+      expect(runner.owner).toBe(2);
+      const column = fresh(world, 2, since);
+      expect(column).toHaveLength(8);
+      expect(objective(world, 'mensajeros').optional).toBe(true);
+      expect(world.mission!.done).not.toContain('mensajeros');
+    });
+
+    it('también sale si cae alguien de la guardia desde fuera', () => {
+      const world = start();
+      run(world, 2);
+      expect(vars(world)['aviso-cabo']).toBe(0);
+      const guard = of(world, 3, 'fortin-cabo')[0]!;
+      world.units = world.units.filter((u) => u.id !== guard.id);
+      run(world, 2);
+      expect(vars(world)).toMatchObject({ 'aviso-cabo': 1, 'aviso-loma': 0, atacado: 3 });
+    });
+
+    it('si caen los tres mensajeros se cumple el secundario; si uno llega, ya no', () => {
+      const world = start();
+      const [first, ...rest] = of(world, 4);
+      first!.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 3);
+      expect(said(world)).toContain('cazado');
+      expect(world.mission!.done).not.toContain('mensajeros');
+      for (const u of rest) u.damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 3);
+      expect(world.mission!.done).toContain('mensajeros');
+      expect(missionResult(world, rules)).toBeNull();
+      const late = start();
+      vars(late).atacado = 1;
+      Object.assign(of(late, 4)[0]!, centre('campamento'));
+      run(late, 3);
+      expect(vars(late).alarmas).toBe(1);
+      for (const u of of(late, 4)) u.damage = 1e9;
+      removeDestroyed(late, rules);
+      run(late, 3);
+      expect(late.mission!.done).not.toContain('mensajeros');
+    });
+
+    it('al caer un fortín, sus edificios y sus presos se pasan a Gonzard', () => {
+      const world = start();
+      const freed: Record<string, number> = { playa: 5, loma: 10, cabo: 6 };
+      for (const [k, id] of FORTS.entries()) {
+        const theirs = world.buildings.filter(
+          (b) => b.owner === 3 && inRegion(region(`fortin-${id}`), b.x + 1, b.y + 1),
+        );
+        expect(theirs.length, id).toBeGreaterThanOrEqual(3);
+        const since = world.nextId;
+        take(world, id);
+        expect(
+          theirs.every((b) => b.owner === 1),
+          id,
+        ).toBe(true);
+        expect(
+          fresh(world, 1, since).filter((u) => !u.kind.startsWith('gom')),
+          id,
+        ).toHaveLength(freed[id]!);
+        expect(vars(world).fortines).toBe(k + 1);
+        expect(said(world)).toContain(id);
+      }
+      expect(objective(world, 'cantera').hidden).toBe(false);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('la cantera: ocho presos más', () => {
+      const world = start();
+      clear(world, 3, 'cantera');
+      move(world, 'gominolo', { x: 58, y: 95 });
+      const since = world.nextId;
+      run(world, 3);
+      expect(fresh(world, 1, since)).toHaveLength(8);
+      expect(world.mission!.done).toContain('cantera');
+    });
+
+    it('con los tres amanece: seis oleadas hacia la loma, más grandes por cada mensajero que llegó', () => {
+      const wave = (alarms: number) => {
+        const world = dawn();
+        expect(played(world)).toEqual(['entrada', 'amanece']);
+        expect(said(world)).toContain('aguantar');
+        expect(objective(world, 'alba').hidden).toBe(false);
+        vars(world).alarmas = alarms;
+        vars(world).alba = 43;
+        const since = world.nextId;
+        run(world, 3);
+        return { world, troops: fresh(world, 2, since) };
+      };
+      expect(wave(0).troops).toHaveLength(6);
+      expect(wave(1).troops).toHaveLength(10);
+      expect(wave(3).troops).toHaveLength(18);
+      // Van hacia la loma.
+      const { world, troops } = wave(0);
+      const from = troops.map((u) => u.x);
+      run(world, 8);
+      troops.forEach((u, k) => expect(u.x).toBeGreaterThan(from[k]!));
+      // En la quinta viene Habitación.
+      vars(world).alba = 344;
+      run(world, 3);
+      expect(of(world, 2).some((u) => u.kind === 'habitacion')).toBe(true);
+      expect(said(world)).toContain('jefe');
+      expect(map.triggers.filter((t) => /^oleada-\d$/.test(t.id))).toHaveLength(6);
+    });
+
+    it('sin su teletransportador no salen más oleadas', () => {
+      const world = dawn();
+      raze(world, 2, 'teletransportador');
+      const since = world.nextId;
+      vars(world).alba = 43;
+      run(world, 5);
+      expect(fresh(world, 2, since)).toHaveLength(0);
+      expect(said(world)).toContain('puerta-rota');
+    });
+
+    it('si cae el centro urbano de la loma antes de que vuelva la flota, se pierde', () => {
+      const world = dawn();
+      run(world, 6);
+      expect(missionResult(world, rules)).toBeNull();
+      raze(world, 1, 'centro-urbano');
+      run(world, 2);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', end: 'script' });
+    });
+
+    it('a los ocho minutos vuelve la flota con refuerzos, y se gana al acabar con el campamento', () => {
+      const world = dawn();
+      vars(world).alba = 479;
+      // Sin la última oleada, para mirar solo la flota.
+      world.script!.triggers = world.script!.triggers.filter((t) => !t.id.startsWith('oleada'));
+      const since = world.nextId;
+      run(world, 3);
+      expect(world.mission!.done).toContain('alba');
+      expect(played(world)).toEqual(['entrada', 'amanece', 'flota']);
+      expect(said(world)).toContain('cruzar');
+      expect(objective(world, 'campamento').hidden).toBe(false);
+      const fleet = fresh(world, 1, since);
+      expect(fleet).toHaveLength(17);
+      expect(fleet.filter((u) => u.kind === 'catapulta')).toHaveLength(2);
+      // Ya no se pierde por la loma: queda el campamento.
+      raze(world, 1, 'centro-urbano');
+      raze(world, 2, 'teletransportador');
+      run(world, 2);
+      expect(missionResult(world, rules)).toBeNull();
+      raze(world, 2, 'centro-urbano');
+      run(world, 2);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria' });
+      expect(played(world)).toContain('final');
+    });
+
+    it('el campamento repone su guardia por su puerta, pero no sin fin', () => {
+      const world = dawn();
+      vars(world).fase = 2;
+      run(world, 92);
+      expect(of(world, 2)).toHaveLength(3);
+      run(world, 90 * 14);
+      const guard = of(world, 2).length;
+      expect(guard).toBeGreaterThan(20);
+      expect(guard).toBeLessThanOrEqual(30);
+    });
+
+    it('se pierde si cae Gominolo o Trofollo', () => {
+      for (const kind of ['gominolo', 'trofollo']) {
+        const world = start();
+        run(world, 1);
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!.damage = 1e9;
+        removeDestroyed(world, rules);
+        run(world, 1);
+        expect(missionResult(world, rules), kind).toMatchObject({
+          outcome: 'derrota',
+          end: 'lose',
+        });
+      }
     });
   });
 });

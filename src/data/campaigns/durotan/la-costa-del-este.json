@@ -1,0 +1,5203 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "La costa del este",
+  "description": "Acto 3, misión 22. Gominolo y Trofollo desembarcan de noche por el este. Hay que tomar los tres fortines que vigilan la costa sin que sus mensajeros avisen al campamento, y aguantar al amanecer hasta que vuelva la flota.",
+  "author": "Age of Serrano",
+  "width": 136,
+  "height": 112,
+  "terrain": [
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaassspppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhspppsshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaassspppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhspppsshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaasssppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhspppsshhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaassspppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsspppshhhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaasssppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsspppshhhhhhhhhhhhhrrrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaasssppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrhhhhhhhhhhhsspppshhhhhhhhhhhhhrrrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaassspppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrhhhhhhhhhsppppshhhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaasssppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhsppppshhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaasssppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrhhhhhhhhhhhhaaaassspppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhhaaaassspppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrccccccrrrrhhhhhhhhhaaaasssppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrhhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrccccccccccrrrhhhhhhhhaaaasssppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrhhhhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrccccccccccccrrrhhhhhhhaaaasssppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhrrccccccccccccccrrhhhhhhhaaaasssppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttthrrrccccccccccccccrrrhhhhhhaaaasssppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhspppsshhhhhhhhhhhhhhhhhhhhttttttttttttttttttttccccccccccccccccrrhhhhhhaaaasssppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhspppsshhhhhhhhhhhhhhhhttttttttttttttttttttttttccccccccccccccccrrhhhhhhaaaasssppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsspppshhhhhhhhhhhhttttttttttttttthhhhhhhhhtttttccccccccccccccccrrhhhhhaaaassspppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsspppshhhhhhhhttttttttttttttthhhhhhhhhhhhhhhhrrccccccccccccccccrrhhhhhaaaassspppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhtttttttttttttthhhhhhhhhhhhhhhhhhhhhrrrccccccccccccccrrrhhhhaaaasssppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppstttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhrrccccccccccccccrrhhhhhaaaasssppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsssssstttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrccccccccccccrrrhhhhaaaassspppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsssssstttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrccccccccccrrrhhhhaaaasssppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtsssssstthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrccccccrrrrhhhhaaaassspppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttsssssshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrttttrrrrrrhhhhaaaasssppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhtttsssssshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttrrrhhhhhhhaaaasssppppppppppppppppppppp",
+    "hhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhtttttsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhaaaassspppppppppppppppppppppp",
+    "hhhhhhhhhhhrrrrrccccccrrrrrhhhhhhhhtttttttsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhrrrccccccccccccrrrhhhhhttttttthhspppsshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhaaaassspppppppppppppppppppppppp",
+    "hhhhhhhhhrrrccccccccccccccrrrhhttttttthhhsspppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhhaaaasssppppppppppppppppppppppppp",
+    "hhhhhhhhrrrccccccccccccccccrrtttttttthhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhhaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhrrrccccccccccccccccccttttttthhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhrrcccccccccccccccccccctttthhhhhhhhspppsshhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhrrcccccccccccccccccccctthhhhhhhhhsspppshhhhhhhhrrrrrrrrrrrrrrhhhhhhhhhhhhhhhhrtttrrrrrrrrhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhrrccccccccccccccccccccccrrhhhhhhhhsppppshhhhhhhhrrrrrrrrrrrrrrrrrrrrhrrrrrrrrrrtttrrrrrrrrrrrrhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhrrccccccccccccccccccccccrrhhhhhhhhsppppshhhhhhhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttrrrrrrrrrrrrraaaassspppppppppppppppppppppppppppp",
+    "hhhhhhrrccccccccccccccccccccccrrhhhhhhhhsppppshhhhhhhhhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttrrrrrrrrrrrrraaaassspppppppppppppppppppppppppppp",
+    "hhhhhhrrcccccccccccccccccccccctrhhhhhhhhsspppshhhhhhhhhhhhhhhhrrrrrrrrrrrrrrrrrrrrrrrtttrrrhrrrrrrrrraaaassspppppppppppppppppppppppppppp",
+    "hhhhhhrrccccccccccccccccccccccttthhhhhhhhspppsshhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrrrhhhttthhhhhhhhrrrrraaaassspppppppppppppppppppppppppppp",
+    "hhhhhhrrccccccccccccccccccccccttttthhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhraaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhrrcccccccccccccccccccctttttttthhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhrrccccccccccccccccccccrrttttttthhhsppppshhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhtttthhhhhhhhhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhrrrccccccccccccccccccttrhhttttttthsppppshhhhhhhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhttthhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhhrrrcccccccccccccccctttthhhhttttttsppppshhhhhhhhhhhrrrrrccccccrrrrrhhhhhhhhhhttthhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhhhrrrccccccccccccccrrtttthhhhhttttsspppshhhhhhhhhhrrrccccccccccccrrrhhhhhhhhhttthhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhhhhrrrccccccccccccrrrhtttthhhhhttttspppsshhhhhhhhrrrccccccccccccccrrrhhhhhhhhttthhhhhhhhhhhhhhhhaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhhhhhrrrrrccccccrrrrrhhttttthhhhhhttsssssshhhhhhhrrrccccccccccccccccrrrhhhhhhhttthhhhhhhhhhhhhhhhaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhrrrrrrrrrrrrhhhhhtttthhhhhhhtssssssttttthhrrccccccccccccccccccrrhhhhhhtttthhhhhhhhhhhhhhhhaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhttthhhhhhhhssssssttttttttrccccccccccccccccccrrrhhhhhtttthhhhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhssssssttttttttccccccccccccccccccccrrhhhhhttthhhhhhhhhhhrrhhhhhaaaasssppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhsssssshhtttttcccccccccccccccccccctrhhhhhttthhhhhhhhhhrrrrhhhhhaaaassspppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhsppppshhhhhrtcccccccccccccccccccctttthhhttthhhhhhhhhrrrrrrhhhhaaaassspppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhsppppshhhhhrrcccccccccccccccccccctttttttttthhhhhhhhhrrrrrrhhhhaaaassspppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhsspppshhhhhrrrccccccccccccccccccttttttttttthhhhhhhhhrrrrrrhhhhaaaassspppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhspppsshhhhhrrccccccccccccccccccrrhtttttttthhhhhhhhhrrrrrrhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhsppppshhhhhrrrccccccccccccccccrrrhhhhttttthhhhhhhhhhrrrrhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhsppppshhhhhhrrrccccccccccccccrrrhhhhhhtttthhhhhhhhhhhrrhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhsspppshhhhhhhrrrccccccccccccrrrhhhhhhhhtttthhhhhhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhspppsshhhhhhhrrrrrccccccrrrrrhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhsppppshhhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhsppppshhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttthhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttthhhhsppppshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttthhhspppsshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhspppsshhhhrrrrrrrhhhhhhhhhhhhhhhhhhhhhrrrrrrttthhhhhhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthsspppsshhhhrrrrrrrrrrrrhhhhhhhhhhhrrrrrrrrrrrttttrrrrhhhhhhhhhaaaasssppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttsspppshhhhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrttttrrrrrrrrhhhhaaaassspppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttsspppshhhhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttrrrrrrrrrrhhaaaassspppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttsppppshhhhhhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttrrrrrrrrrrhhaaaassspppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtsppppshhhhhhhhhhhhrrrrrrrrrrrrrrrrrrrrhhhhhhhhttttrrrrrrrrrhaaaasssppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtsssssshhhhhhhhhhhhhhhhhrrrrrrrrrrhhhhhhhhhhhhhtttthhhrrrrrrhaaaasssppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsssssshhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhaaaasssppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhssssssttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhhhhhrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhsssssssttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhhssssssttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhhhrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhsppppshhttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhttttttttthhhhhhhhhhhhrrrrrrhhhhhhhhhhtttthhhhhhhaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhsspppsshhhhhhhtttttttthhhhhhhhrrrrrrrrrrrrhhhhhhhtttthhhhhhhaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhttttttthhhhhrrrrccccccrrrrhhhhhhtttthhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhhtttttttthhrrrccccccccccrrrhhhhhtttthhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhsspppsshhhhhhhhhhhttttttttttrrrccccccccccccrrrhhhhtttthhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhhttthhhttttttccccccccccccccrrhhhhtttthhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhhttthhhhttttccccccccccccccccrrhhhtttthhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhtttthhhhhhttccccccccccccccccttthhtttthhhhhhaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsspppsshhhhhhhhhhhttthhhhhhhrrccccccccccccccccttttttttthhhaaaaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhtttthhhhhhhrrcccccccccccccccctttttttttaaaaaaaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhtttthhhhhhhhrrccccccccccccccrrtttttttaaaaaaaaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsppppshhhhhhhhhhhttthhhhhhhhhrrrccccccccccccrrrhhhhttaaaaaaaaaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhrrrrhhhhhhhhhhsppppshhhhhhhhrrrtttrrhhhhhhhhrrrccccccccccrrrhhhhhhhaaaaaaaaaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhsppppshhhhhhhrrrrtttrrrhhhhhhhhrrrrccccccrrrrhhhhhhhaaaaaaaaaaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrhhhhhhhsppppshhhhhhrrrrccccrrrrhhhhhhhhrrrrrrrrrrrrhhhhhhhhaaaaaaaaaaaaassspppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrhhhhhhhsppppshhhhhrrrccccccccrrrhhhhhhhhhhrrrrrrhhhhhhhhhhhaaaaaaaaaaaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrhhhhhhhsppppshhhhhrrccccccccccrrhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrhhhhhhhsspppshhhhhrrccccccccccrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaasssppppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhsspppshhhhhrrccccccccccrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhrrrrhhhhhhhhhhsspppshhhhhrrccccccccccrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhsspppshhhhhrrrccccccccrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaassspppppppppppppppppppppppppp",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaspppssaaaaaarrrccccrrrrhhhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaasssppppppppppppppppppppppppp",
+    "aaahhhhhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaspppssaaaaaaaaaaaarrrrhhhhhhhhhhhhhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaasssppppppppppppppppppppppppp",
+    "aaaaaaaaaahhhhhhhhhaaaaaaaaaaaaaaaaaaaaaaspppssaaaaaaaaaaaaaaaaaaaahhhhhhhhaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaasssppppppppppppppppppppppppp",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaassssssspppsssssaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaasssssssssssssssaassspppppppppppppppppppppppp",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaasssssssssssssppppsssssssssssaaaaaaaaaaaaaaaaaaaaaaaaaaaassssssssssssssssssssssssssspppppppppppppppppppppppp",
+    "sssssssaaaaaaaaaaaaaaassssssssssssssssssssppppssssssssssssssssssaaaaaaaaaaaaaaassssssssssssssssssssssssssssssssspppppppppppppppppppppppp",
+    "ssssssssssssssssssssssssssssssssppppppppppppppppppppppsssssssssssssssssssssssssssssssssspppppppppppppppppppppppssppppppppppppppppppppppp",
+    "ppppssssssssssssssssssssssppppppppppppppppppppppppppppppppppsssssssssssssssssssssspppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+    "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+    "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+    "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp"
+  ],
+  "heights": [
+    "11111111111111111111111111111111111111111111100000001111111111111111111111111111111111111111111111111111000000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001111111111111111111111111111111111111111111111111111100000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001111111111111111111111111111111111111111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001111111111111111111111111111111111111111111111111111111000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001111111111111111111111111111111111111111111111111111111100000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001111111111111122222222111111111111111111111111111111111110000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000001111111111112233333333221111111111111111111111111111111111000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111111111123333333333332111111111111111111111111111111111000000000000000000000000000",
+    "11111111111111111111111111122222211111111111000000011111111111123333333333332111111111111111111111111111111111100000000000000000000000000",
+    "11111111111111111111111112233333322111111111000000011111111111112233333333221111111111111111111111111111111111110000000000000000000000000",
+    "11111111111111111111111123333333333211111111000000011111111111111122222222111111111111111111111111211111111111110000000000000000000000000",
+    "11111111111111111111111123333333333211111111000000011111111111111111111111111111111111111111112222322221111111111000000000000000000000000",
+    "11111111111111111111111123333333333211111111000000011111111111111111111111111111111111111111223333333332211111111000000000000000000000000",
+    "11111111111111111111111123333333333211111111000000011111111111111111111111111111111111111112333222222333321111111100000000000000000000000",
+    "11111111111111111111111112233333322111111111000000011111111111111111111111111111111111111123322222222223432111111100000000000000000000000",
+    "11111111111111111111111111122222211111111111000000011111111111111111111111111111111111111233222222222222343211111100000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111111111111111111111111111111111112332222222222222233221111100000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111111111111111111111111111111111112332222222222222234321111100000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111111111111111111111111111111111112222222222222222223321111100000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111111111111111111111111111111111112222222222222222223321111100000000000000000000000",
+    "11111111111111111111111111111111111111111110000000011111111111111111111111111111111111122222222222222222223322111000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000111111111111111111111111111111111111112322222222222222223321111000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000111111111111111111111111111111111111112332222222222222234321110000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000111111111111111111111111111111111111112332222222222222233221110000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000111111111111111111111111111111111111112343222222222222343221100000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000111111111111111111111111111111111111111234322222222223432211000000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000111111111111111111111111111111111111111123433222222334322110000000000000000000000000000",
+    "11111111111111111112111111111111111111111110000000111111111111111111111111111111111111111112332222333333221100000000000000000000000000000",
+    "11111111111111222223222221111111111111111100000000111111111111111111111111111111111111111111222222333222211100000000000000000000000000000",
+    "11111111111122333333333332211111111111111100000001111111111111111111111111111111111111111111112222222221111000000000000000000000000000000",
+    "11111111111233332222223333321111111111111100000001111111111111111111111111111111111111111111111111211111110000000000000000000000000000000",
+    "11111111122332222222222223432211111111111100000001111111111111111111111111111111111111111111111111111111100000000000000000000000000000000",
+    "11111111233322222222222222343221111111111000000001111111111111111111111111111111111111111111111111111111000000000000000000000000000000000",
+    "11111111233222222222222222233221111111111000000011111111111111111111111111111111111111111111111111111110000000000000000000000000000000000",
+    "11111112332222222222222222222222111111111000000011111111111111111111111111111111111111111111111111111100000000000000000000000000000000000",
+    "11111112322222222222222222222222111111111000000011111122222222111111111111111111111111111111111111111000000000000000000000000000000000000",
+    "11111123322222222222222222222222211111110000000011111123333333222222111111111111111121112222222211111000000000000000000000000000000000000",
+    "11111123222222222222222222222233211111110000000111111123333333333333222222122222222221112333333322221000000000000000000000000000000000000",
+    "11111123222222222222222222222233211111110000000111111122333333333333333333233333333321112333333333321000000000000000000000000000000000000",
+    "11111123222222222222222222222233211111110000000111111111222222333333333333333333333321112332333333321000000000000000000000000000000000000",
+    "11111233222222222222222222222223221111110000000111111111111111233333333333333333332221112221222233321000000000000000000000000000000000000",
+    "11111123222222222222222222222222211111110000000011111111111112222222333333322222221111111111111122221000000000000000000000000000000000000",
+    "11111123222222222222222222222222211111111000000011111111112222222222222222211111111111111111111111111000000000000000000000000000000000000",
+    "11111123322222222222222222222222211111111000000011111111122222222232222222221111111111111111111111111000000000000000000000000000000000000",
+    "11111123322222222222222222222332211111111000000011111112222223333343333322222211111111111111111111111000000000000000000000000000000000000",
+    "11111112332222222222222222222232111111111000000011111122222334444444444433222221111111111111111111111100000000000000000000000000000000000",
+    "11111112343222222222222222222222111111111000000011111222223444433333344444322222111111111111111111111100000000000000000000000000000000000",
+    "11111111234322222222222222332221111111111000000011111222334433333333333345433222111111111111111111111100000000000000000000000000000000000",
+    "11111111223432222222222223432221111111111000000001112222344333333333333334543222211111111111111111111110000000000000000000000000000000000",
+    "11111111122333332222223333322211111111111100000001112223443333333333333333454322211111111111111111111110000000000000000000000000000000000",
+    "11111111111223343333334332221111111111111100000001122234433333333333333333344332221111111111111111111110000000000000000000000000000000000",
+    "11111111111122233333333222211111111111111100000001122233433333333333333333345432221111111111111111111111000000000000000000000000000000000",
+    "11111111111111222222222221111111111111111100000001122233333333333333333333334432221111111111111112211111000000000000000000000000000000000",
+    "11111111111111111112111111111111111111111100000000122233333333333333333333333432221111111111111123321111100000000000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000122343333333333333333333333333222111111111111233332111100000000000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000122234333333333333333333333332221111111111111233332111100000000000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000122234433333333333333333333332221111111111111233332111100000000000000000000000000000000",
+    "11111111111111111111111111111111111111111110000000012234433333333333333333344332221111111111111233332111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000012234543333333333333333454332221111111111111123321111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000012223454333333333333334543322211111111111111112211111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000012222345433333333333345433222211111111111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000001222334444433333344444333222111111111111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001222223344544444454433322222111111111111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001122222333444444443333222221111111111111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001112222223333333333322222211111111111111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001111122222222232222222221111111111111111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001111112222222222222222211111111111111111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001111111112222222222211111111111111111111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111100000001112222222111121111111111111111222222111111111111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000001112333333222221111111111122222333332111122221111111110000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000001112333333333332222222222233333333332111123332222111100000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011112233333333333333333333333333333333211123333333221100000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111122222333333333333333333332222222211123333333321100000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111111111222223333333333222221111111111112223333321000000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111111111111112222222222111111111111111111112222221000000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111111111111111111111111111111111111111111111111111000000000000000000000000000000000",
+    "11111111111111111111111111111111111111111111000000011111111111111111111111111111111111111111111111111110000000000000000000000000000000000",
+    "11111111111222222111111111111111111111111110000000011111111111111111111111111111111111111111111111111110000000000000000000000000000000000",
+    "11111111112333333211111111111111111111111110000000011111111111111111111111111111111111111111111111111110000000000000000000000000000000000",
+    "11111111123333333321111111111111111111111110000000111111111111111111111111111111111111111111111111111100000000000000000000000000000000000",
+    "11111111233333333332111111111111111111111110000000111111111111111111111111122222211111111111111111111100000000000000000000000000000000000",
+    "11111111233333333332111111111111111111111100000000111111111111111111111122222222222211111111111111111100000000000000000000000000000000000",
+    "11111111233333333332111111111111111111111100000000111111111111111111111232211111122321111111111111111000000000000000000000000000000000000",
+    "11111111233333333332111111111111111111111100000001111111111111111111112321111111111232111111111111111000000000000000000000000000000000000",
+    "11111111123333333321111111111111111111111000000001111111111111111111122211111111111123211111111111111000000000000000000000000000000000000",
+    "11111111112333333211111111111111111111111000000001111111111111111111111111111111111112211111111111111000000000000000000000000000000000000",
+    "11111111111222222111111111111111111111111000000011111111111111111111111111111111111111221111111111111000000000000000000000000000000000000",
+    "11111111111111111111111111111111111111111000000011111111111111111111111111111111111111111111111111111000000000000000000000000000000000000",
+    "11111111111111111111111111111111111111110000000011111111111111111111221111111111111111111111111111111000000000000000000000000000000000000",
+    "11111111111111111111111111111111111111110000000011111111111111111111221111111111111111111111111111111000000000000000000000000000000000000",
+    "11111111111111111111111111111111111111110000000111111111111111111111122111111111111112211111111111111000000000000000000000000000000000000",
+    "11111111111111111111111111111111111111110000000111111111111111111111123211111111111123211111111111111000000000000000000000000000000000000",
+    "11111111111111111111111111222211111111110000000111111122211122111111112321111111111232111111111111111000000000000000000000000000000000000",
+    "11111111111111111111111122333322111111110000000111111233211123211111111232211111122321111111111111111000000000000000000000000000000000000",
+    "11111111111111111111111233333333211111110000000111112322111122321111111122222222222211111111111111111000000000000000000000000000000000000",
+    "11111111111111111111111233333333211111110000000111123211111111232111111111122222211111111111111111111100000000000000000000000000000000000",
+    "11111111111111111111111233333333211111110000000111122111111111122111111111111111111111111111111111111100000000000000000000000000000000000",
+    "11111111111111111111111233333333211111110000000111122111111111122111111111111111111111111111111111111100000000000000000000000000000000000",
+    "11111111111111111111111122333322111111110000000111122111111111122111111111111111111111111111111111111110000000000000000000000000000000000",
+    "11111111111111111111111111222211111111110000000111122111111111122111111111111111111111111111111111111110000000000000000000000000000000000",
+    "11111111111111111111111111111111111000000000000000111111111111222111111111111111111111111111000000000000000000000000000000000000000000000",
+    "11111111111111111111111111111000000000000000000000000000011111111111111111111111111110000000000000000000000000000000000000000000000000000",
+    "00000001111111111111110000000000000000000000000000000000000000001111111111111110000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 2,
+      "name": "El campamento sevix",
+      "team": "morado",
+      "race": "sevix",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 3,
+      "name": "La guarnición de los fortines",
+      "team": "morado",
+      "race": "sevix",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 4,
+      "name": "Los mensajeros",
+      "team": "morado",
+      "race": "sevix",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    }
+  ],
+  "units": [
+    { "owner": 1, "kind": "gominolo", "x": 97.5, "y": 93.5 },
+    { "owner": 1, "kind": "trofollo", "x": 97.5, "y": 95.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 90.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 91.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 92.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 93.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 94.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 95.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 96.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 97.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 98.5 },
+    { "owner": 1, "kind": "soldado", "x": 99.5, "y": 99.5 },
+    { "owner": 1, "kind": "lancero", "x": 100.5, "y": 91.5 },
+    { "owner": 1, "kind": "lancero", "x": 100.5, "y": 92.5 },
+    { "owner": 1, "kind": "lancero", "x": 100.5, "y": 93.5 },
+    { "owner": 1, "kind": "lancero", "x": 100.5, "y": 94.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 90.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 91.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 92.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 93.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 94.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 95.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 96.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 97.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 98.5 },
+    { "owner": 1, "kind": "arquero", "x": 101.5, "y": 99.5 },
+    { "owner": 1, "kind": "jinete", "x": 98.5, "y": 99.5 },
+    { "owner": 1, "kind": "jinete", "x": 99.5, "y": 99.5 },
+    { "owner": 1, "kind": "jinete", "x": 100.5, "y": 99.5 },
+    { "owner": 1, "kind": "jinete", "x": 101.5, "y": 99.5 },
+    { "owner": 1, "kind": "sanitas", "x": 102.5, "y": 94.5 },
+    { "owner": 1, "kind": "sanitas", "x": 102.5, "y": 95.5 },
+    { "owner": 4, "kind": "sixseven", "x": 71.5, "y": 88.5 },
+    { "owner": 3, "kind": "sixseven", "x": 82.5, "y": 86.5 },
+    { "owner": 3, "kind": "sixseven", "x": 82.5, "y": 87.5 },
+    { "owner": 3, "kind": "sixseven", "x": 82.5, "y": 88.5 },
+    { "owner": 3, "kind": "sixseven", "x": 82.5, "y": 89.5 },
+    { "owner": 3, "kind": "punta-asteroidal", "x": 81.5, "y": 87.5 },
+    { "owner": 3, "kind": "punta-asteroidal", "x": 81.5, "y": 88.5 },
+    { "owner": 3, "kind": "orbital", "x": 79.5, "y": 86.5 },
+    { "owner": 3, "kind": "orbital", "x": 79.5, "y": 87.5 },
+    { "owner": 3, "kind": "orbital", "x": 79.5, "y": 88.5 },
+    { "owner": 4, "kind": "sixseven", "x": 57.5, "y": 54.5 },
+    { "owner": 3, "kind": "sixseven", "x": 73.5, "y": 52.5 },
+    { "owner": 3, "kind": "sixseven", "x": 73.5, "y": 53.5 },
+    { "owner": 3, "kind": "sixseven", "x": 73.5, "y": 54.5 },
+    { "owner": 3, "kind": "sixseven", "x": 73.5, "y": 55.5 },
+    { "owner": 3, "kind": "sixseven", "x": 73.5, "y": 56.5 },
+    { "owner": 3, "kind": "punta-asteroidal", "x": 72.5, "y": 53.5 },
+    { "owner": 3, "kind": "punta-asteroidal", "x": 72.5, "y": 54.5 },
+    { "owner": 3, "kind": "orbital", "x": 70.5, "y": 52.5 },
+    { "owner": 3, "kind": "orbital", "x": 70.5, "y": 53.5 },
+    { "owner": 3, "kind": "orbital", "x": 70.5, "y": 54.5 },
+    { "owner": 3, "kind": "orbital", "x": 70.5, "y": 55.5 },
+    { "owner": 3, "kind": "orbital", "x": 70.5, "y": 56.5 },
+    { "owner": 3, "kind": "nebuloso", "x": 69.5, "y": 55.5 },
+    { "owner": 4, "kind": "sixseven", "x": 91.5, "y": 20.5 },
+    { "owner": 3, "kind": "sixseven", "x": 95.5, "y": 23.5 },
+    { "owner": 3, "kind": "sixseven", "x": 96.5, "y": 23.5 },
+    { "owner": 3, "kind": "sixseven", "x": 97.5, "y": 23.5 },
+    { "owner": 3, "kind": "sixseven", "x": 98.5, "y": 23.5 },
+    { "owner": 3, "kind": "sixseven", "x": 99.5, "y": 23.5 },
+    { "owner": 3, "kind": "punta-asteroidal", "x": 95.5, "y": 22.5 },
+    { "owner": 3, "kind": "punta-asteroidal", "x": 96.5, "y": 22.5 },
+    { "owner": 3, "kind": "punta-asteroidal", "x": 97.5, "y": 22.5 },
+    { "owner": 3, "kind": "orbital", "x": 94.5, "y": 20.5 },
+    { "owner": 3, "kind": "orbital", "x": 95.5, "y": 20.5 },
+    { "owner": 3, "kind": "orbital", "x": 96.5, "y": 20.5 },
+    { "owner": 3, "kind": "orbital", "x": 97.5, "y": 20.5 },
+    { "owner": 3, "kind": "orbital", "x": 98.5, "y": 20.5 },
+    { "owner": 3, "kind": "orbital", "x": 99.5, "y": 20.5 },
+    { "owner": 3, "kind": "sixseven", "x": 56.5, "y": 95.5 },
+    { "owner": 3, "kind": "sixseven", "x": 57.5, "y": 95.5 },
+    { "owner": 3, "kind": "sixseven", "x": 58.5, "y": 95.5 },
+    { "owner": 3, "kind": "orbital", "x": 56.5, "y": 97.5 },
+    { "owner": 3, "kind": "orbital", "x": 57.5, "y": 97.5 },
+    { "owner": 2, "kind": "sixseven", "x": 25.5, "y": 37.5 },
+    { "owner": 2, "kind": "sixseven", "x": 25.5, "y": 38.5 },
+    { "owner": 2, "kind": "sixseven", "x": 25.5, "y": 39.5 },
+    { "owner": 2, "kind": "sixseven", "x": 25.5, "y": 40.5 },
+    { "owner": 2, "kind": "sixseven", "x": 25.5, "y": 41.5 },
+    { "owner": 2, "kind": "sixseven", "x": 25.5, "y": 42.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 26.5, "y": 37.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 26.5, "y": 38.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 26.5, "y": 39.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 26.5, "y": 40.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 26.5, "y": 41.5 },
+    { "owner": 2, "kind": "orbital", "x": 23.5, "y": 37.5 },
+    { "owner": 2, "kind": "orbital", "x": 23.5, "y": 38.5 },
+    { "owner": 2, "kind": "orbital", "x": 23.5, "y": 39.5 },
+    { "owner": 2, "kind": "orbital", "x": 23.5, "y": 40.5 },
+    { "owner": 2, "kind": "orbital", "x": 23.5, "y": 41.5 },
+    { "owner": 2, "kind": "orbital", "x": 23.5, "y": 42.5 },
+    { "owner": 2, "kind": "ocno", "x": 21.5, "y": 38.5 },
+    { "owner": 2, "kind": "ocno", "x": 21.5, "y": 39.5 },
+    { "owner": 2, "kind": "ocno", "x": 21.5, "y": 40.5 },
+    { "owner": 2, "kind": "ocno", "x": 21.5, "y": 41.5 },
+    { "owner": 0, "kind": "ciervo", "x": 92.5, "y": 50.5 },
+    { "owner": 0, "kind": "ciervo", "x": 94.5, "y": 51.5 },
+    { "owner": 0, "kind": "ciervo", "x": 70.5, "y": 32.5 },
+    { "owner": 0, "kind": "ciervo", "x": 72.5, "y": 31.5 },
+    { "owner": 0, "kind": "ciervo", "x": 74.5, "y": 80.5 }
+  ],
+  "buildings": [
+    { "owner": 3, "kind": "torre", "x": 81, "y": 84 },
+    { "owner": 3, "kind": "casa", "x": 74, "y": 84 },
+    { "owner": 3, "kind": "casa", "x": 77, "y": 91 },
+    { "owner": 3, "kind": "centro-urbano", "x": 64, "y": 53 },
+    { "owner": 3, "kind": "cuartel", "x": 60, "y": 48 },
+    { "owner": 3, "kind": "casa", "x": 67, "y": 48 },
+    { "owner": 3, "kind": "casa", "x": 62, "y": 58 },
+    { "owner": 3, "kind": "casa", "x": 66, "y": 59 },
+    { "owner": 3, "kind": "torre", "x": 72, "y": 50 },
+    { "owner": 3, "kind": "torre", "x": 58, "y": 56 },
+    { "owner": 3, "kind": "torre", "x": 100, "y": 23 },
+    { "owner": 3, "kind": "campo-de-tiro", "x": 100, "y": 15 },
+    { "owner": 3, "kind": "casa", "x": 95, "y": 14 },
+    { "owner": 3, "kind": "casa", "x": 93, "y": 23 },
+    { "owner": 3, "kind": "casa", "x": 54, "y": 97 },
+    { "owner": 2, "kind": "centro-urbano", "x": 13, "y": 38 },
+    { "owner": 2, "kind": "cuartel", "x": 19, "y": 32 },
+    { "owner": 2, "kind": "cuartel", "x": 19, "y": 45 },
+    { "owner": 2, "kind": "teletransportador", "x": 14, "y": 43 },
+    { "owner": 2, "kind": "casa", "x": 13, "y": 34 },
+    { "owner": 2, "kind": "casa", "x": 16, "y": 34 },
+    { "owner": 2, "kind": "torre", "x": 26, "y": 34 },
+    { "owner": 2, "kind": "torre", "x": 26, "y": 45 }
+  ],
+  "nodes": [
+    { "kind": "mina-oro", "x": 60, "y": 99, "amount": 2500 },
+    { "kind": "mina-oro", "x": 80, "y": 50, "amount": 2500 },
+    { "kind": "mina-oro", "x": 60, "y": 65, "amount": 2500 },
+    { "kind": "arbusto-bayas", "x": 78, "y": 60 },
+    { "kind": "arbusto-bayas", "x": 79, "y": 61 },
+    { "kind": "arbusto-bayas", "x": 80, "y": 60 },
+    { "kind": "arbusto-bayas", "x": 77, "y": 61 },
+    { "kind": "arbusto-bayas", "x": 78, "y": 62 },
+    { "kind": "arbusto-bayas", "x": 80, "y": 62 },
+    { "kind": "pez", "x": 112, "y": 44 },
+    { "kind": "pez", "x": 113, "y": 46 },
+    { "kind": "pez", "x": 112, "y": 62 },
+    { "kind": "pez", "x": 111, "y": 64 },
+    { "kind": "pez", "x": 109, "y": 84 },
+    { "kind": "pez", "x": 90, "y": 107 },
+    { "kind": "arbol", "x": 74, "y": 61 },
+    { "kind": "arbol", "x": 75, "y": 61 },
+    { "kind": "arbol", "x": 76, "y": 61 },
+    { "kind": "arbol", "x": 74, "y": 62 },
+    { "kind": "arbol", "x": 75, "y": 62 },
+    { "kind": "arbol", "x": 76, "y": 62 },
+    { "kind": "arbol", "x": 77, "y": 62 },
+    { "kind": "arbol", "x": 79, "y": 62 },
+    { "kind": "arbol", "x": 81, "y": 62 },
+    { "kind": "arbol", "x": 73, "y": 63 },
+    { "kind": "arbol", "x": 75, "y": 63 },
+    { "kind": "arbol", "x": 76, "y": 63 },
+    { "kind": "arbol", "x": 77, "y": 63 },
+    { "kind": "arbol", "x": 78, "y": 63 },
+    { "kind": "arbol", "x": 79, "y": 63 },
+    { "kind": "arbol", "x": 81, "y": 63 },
+    { "kind": "arbol", "x": 70, "y": 64 },
+    { "kind": "arbol", "x": 71, "y": 64 },
+    { "kind": "arbol", "x": 73, "y": 64 },
+    { "kind": "arbol", "x": 74, "y": 64 },
+    { "kind": "arbol", "x": 75, "y": 64 },
+    { "kind": "arbol", "x": 76, "y": 64 },
+    { "kind": "arbol", "x": 77, "y": 64 },
+    { "kind": "arbol", "x": 78, "y": 64 },
+    { "kind": "arbol", "x": 79, "y": 64 },
+    { "kind": "arbol", "x": 80, "y": 64 },
+    { "kind": "arbol", "x": 81, "y": 64 },
+    { "kind": "arbol", "x": 82, "y": 64 },
+    { "kind": "arbol", "x": 71, "y": 65 },
+    { "kind": "arbol", "x": 72, "y": 65 },
+    { "kind": "arbol", "x": 74, "y": 65 },
+    { "kind": "arbol", "x": 75, "y": 65 },
+    { "kind": "arbol", "x": 76, "y": 65 },
+    { "kind": "arbol", "x": 77, "y": 65 },
+    { "kind": "arbol", "x": 78, "y": 65 },
+    { "kind": "arbol", "x": 80, "y": 65 },
+    { "kind": "arbol", "x": 81, "y": 65 },
+    { "kind": "arbol", "x": 72, "y": 66 },
+    { "kind": "arbol", "x": 74, "y": 66 },
+    { "kind": "arbol", "x": 75, "y": 66 },
+    { "kind": "arbol", "x": 76, "y": 66 },
+    { "kind": "arbol", "x": 77, "y": 66 },
+    { "kind": "arbol", "x": 79, "y": 66 },
+    { "kind": "arbol", "x": 73, "y": 67 },
+    { "kind": "arbol", "x": 74, "y": 67 },
+    { "kind": "arbol", "x": 76, "y": 67 },
+    { "kind": "arbol", "x": 77, "y": 67 },
+    { "kind": "arbol", "x": 78, "y": 67 },
+    { "kind": "arbol", "x": 54, "y": 42 },
+    { "kind": "arbol", "x": 55, "y": 42 },
+    { "kind": "arbol", "x": 56, "y": 42 },
+    { "kind": "arbol", "x": 57, "y": 42 },
+    { "kind": "arbol", "x": 58, "y": 42 },
+    { "kind": "arbol", "x": 53, "y": 43 },
+    { "kind": "arbol", "x": 54, "y": 43 },
+    { "kind": "arbol", "x": 55, "y": 43 },
+    { "kind": "arbol", "x": 56, "y": 43 },
+    { "kind": "arbol", "x": 58, "y": 43 },
+    { "kind": "arbol", "x": 59, "y": 43 },
+    { "kind": "arbol", "x": 52, "y": 44 },
+    { "kind": "arbol", "x": 54, "y": 44 },
+    { "kind": "arbol", "x": 55, "y": 44 },
+    { "kind": "arbol", "x": 57, "y": 44 },
+    { "kind": "arbol", "x": 58, "y": 44 },
+    { "kind": "arbol", "x": 59, "y": 44 },
+    { "kind": "arbol", "x": 53, "y": 45 },
+    { "kind": "arbol", "x": 55, "y": 45 },
+    { "kind": "arbol", "x": 57, "y": 45 },
+    { "kind": "arbol", "x": 58, "y": 45 },
+    { "kind": "arbol", "x": 54, "y": 46 },
+    { "kind": "arbol", "x": 55, "y": 46 },
+    { "kind": "arbol", "x": 56, "y": 46 },
+    { "kind": "arbol", "x": 57, "y": 46 },
+    { "kind": "arbol", "x": 56, "y": 47 },
+    { "kind": "arbol", "x": 73, "y": 42 },
+    { "kind": "arbol", "x": 74, "y": 42 },
+    { "kind": "arbol", "x": 75, "y": 42 },
+    { "kind": "arbol", "x": 76, "y": 42 },
+    { "kind": "arbol", "x": 77, "y": 42 },
+    { "kind": "arbol", "x": 78, "y": 42 },
+    { "kind": "arbol", "x": 70, "y": 43 },
+    { "kind": "arbol", "x": 72, "y": 43 },
+    { "kind": "arbol", "x": 74, "y": 43 },
+    { "kind": "arbol", "x": 76, "y": 43 },
+    { "kind": "arbol", "x": 78, "y": 43 },
+    { "kind": "arbol", "x": 79, "y": 43 },
+    { "kind": "arbol", "x": 70, "y": 44 },
+    { "kind": "arbol", "x": 71, "y": 44 },
+    { "kind": "arbol", "x": 72, "y": 44 },
+    { "kind": "arbol", "x": 73, "y": 44 },
+    { "kind": "arbol", "x": 74, "y": 44 },
+    { "kind": "arbol", "x": 75, "y": 44 },
+    { "kind": "arbol", "x": 76, "y": 44 },
+    { "kind": "arbol", "x": 77, "y": 44 },
+    { "kind": "arbol", "x": 78, "y": 44 },
+    { "kind": "arbol", "x": 79, "y": 44 },
+    { "kind": "arbol", "x": 74, "y": 45 },
+    { "kind": "arbol", "x": 75, "y": 45 },
+    { "kind": "arbol", "x": 76, "y": 45 },
+    { "kind": "arbol", "x": 75, "y": 46 },
+    { "kind": "arbol", "x": 77, "y": 46 },
+    { "kind": "arbol", "x": 100, "y": 59 },
+    { "kind": "arbol", "x": 98, "y": 60 },
+    { "kind": "arbol", "x": 99, "y": 60 },
+    { "kind": "arbol", "x": 101, "y": 60 },
+    { "kind": "arbol", "x": 96, "y": 61 },
+    { "kind": "arbol", "x": 97, "y": 61 },
+    { "kind": "arbol", "x": 98, "y": 61 },
+    { "kind": "arbol", "x": 99, "y": 61 },
+    { "kind": "arbol", "x": 100, "y": 61 },
+    { "kind": "arbol", "x": 101, "y": 61 },
+    { "kind": "arbol", "x": 103, "y": 61 },
+    { "kind": "arbol", "x": 96, "y": 62 },
+    { "kind": "arbol", "x": 97, "y": 62 },
+    { "kind": "arbol", "x": 98, "y": 62 },
+    { "kind": "arbol", "x": 99, "y": 62 },
+    { "kind": "arbol", "x": 100, "y": 62 },
+    { "kind": "arbol", "x": 101, "y": 62 },
+    { "kind": "arbol", "x": 102, "y": 62 },
+    { "kind": "arbol", "x": 104, "y": 62 },
+    { "kind": "arbol", "x": 96, "y": 63 },
+    { "kind": "arbol", "x": 98, "y": 63 },
+    { "kind": "arbol", "x": 99, "y": 63 },
+    { "kind": "arbol", "x": 100, "y": 63 },
+    { "kind": "arbol", "x": 101, "y": 63 },
+    { "kind": "arbol", "x": 102, "y": 63 },
+    { "kind": "arbol", "x": 103, "y": 63 },
+    { "kind": "arbol", "x": 95, "y": 64 },
+    { "kind": "arbol", "x": 96, "y": 64 },
+    { "kind": "arbol", "x": 98, "y": 64 },
+    { "kind": "arbol", "x": 99, "y": 64 },
+    { "kind": "arbol", "x": 101, "y": 64 },
+    { "kind": "arbol", "x": 103, "y": 64 },
+    { "kind": "arbol", "x": 104, "y": 64 },
+    { "kind": "arbol", "x": 98, "y": 65 },
+    { "kind": "arbol", "x": 99, "y": 65 },
+    { "kind": "arbol", "x": 100, "y": 65 },
+    { "kind": "arbol", "x": 101, "y": 65 },
+    { "kind": "arbol", "x": 103, "y": 65 },
+    { "kind": "arbol", "x": 100, "y": 66 },
+    { "kind": "arbol", "x": 102, "y": 66 },
+    { "kind": "arbol", "x": 101, "y": 67 },
+    { "kind": "arbol", "x": 102, "y": 67 },
+    { "kind": "arbol", "x": 97, "y": 68 },
+    { "kind": "arbol", "x": 101, "y": 68 },
+    { "kind": "arbol", "x": 84, "y": 96 },
+    { "kind": "arbol", "x": 81, "y": 97 },
+    { "kind": "arbol", "x": 82, "y": 97 },
+    { "kind": "arbol", "x": 83, "y": 97 },
+    { "kind": "arbol", "x": 84, "y": 97 },
+    { "kind": "arbol", "x": 86, "y": 97 },
+    { "kind": "arbol", "x": 87, "y": 97 },
+    { "kind": "arbol", "x": 89, "y": 97 },
+    { "kind": "arbol", "x": 77, "y": 98 },
+    { "kind": "arbol", "x": 79, "y": 98 },
+    { "kind": "arbol", "x": 83, "y": 98 },
+    { "kind": "arbol", "x": 84, "y": 98 },
+    { "kind": "arbol", "x": 85, "y": 98 },
+    { "kind": "arbol", "x": 86, "y": 98 },
+    { "kind": "arbol", "x": 88, "y": 98 },
+    { "kind": "arbol", "x": 76, "y": 99 },
+    { "kind": "arbol", "x": 77, "y": 99 },
+    { "kind": "arbol", "x": 79, "y": 99 },
+    { "kind": "arbol", "x": 80, "y": 99 },
+    { "kind": "arbol", "x": 81, "y": 99 },
+    { "kind": "arbol", "x": 82, "y": 99 },
+    { "kind": "arbol", "x": 84, "y": 99 },
+    { "kind": "arbol", "x": 85, "y": 99 },
+    { "kind": "arbol", "x": 89, "y": 99 },
+    { "kind": "arbol", "x": 90, "y": 99 },
+    { "kind": "arbol", "x": 76, "y": 100 },
+    { "kind": "arbol", "x": 77, "y": 100 },
+    { "kind": "arbol", "x": 78, "y": 100 },
+    { "kind": "arbol", "x": 79, "y": 100 },
+    { "kind": "arbol", "x": 80, "y": 100 },
+    { "kind": "arbol", "x": 81, "y": 100 },
+    { "kind": "arbol", "x": 82, "y": 100 },
+    { "kind": "arbol", "x": 83, "y": 100 },
+    { "kind": "arbol", "x": 84, "y": 100 },
+    { "kind": "arbol", "x": 85, "y": 100 },
+    { "kind": "arbol", "x": 86, "y": 100 },
+    { "kind": "arbol", "x": 87, "y": 100 },
+    { "kind": "arbol", "x": 89, "y": 100 },
+    { "kind": "arbol", "x": 90, "y": 100 },
+    { "kind": "arbol", "x": 91, "y": 100 },
+    { "kind": "arbol", "x": 92, "y": 100 },
+    { "kind": "arbol", "x": 77, "y": 101 },
+    { "kind": "arbol", "x": 80, "y": 101 },
+    { "kind": "arbol", "x": 81, "y": 101 },
+    { "kind": "arbol", "x": 82, "y": 101 },
+    { "kind": "arbol", "x": 84, "y": 101 },
+    { "kind": "arbol", "x": 85, "y": 101 },
+    { "kind": "arbol", "x": 88, "y": 101 },
+    { "kind": "arbol", "x": 81, "y": 102 },
+    { "kind": "arbol", "x": 67, "y": 94 },
+    { "kind": "arbol", "x": 71, "y": 94 },
+    { "kind": "arbol", "x": 66, "y": 95 },
+    { "kind": "arbol", "x": 67, "y": 95 },
+    { "kind": "arbol", "x": 69, "y": 95 },
+    { "kind": "arbol", "x": 70, "y": 95 },
+    { "kind": "arbol", "x": 71, "y": 95 },
+    { "kind": "arbol", "x": 65, "y": 96 },
+    { "kind": "arbol", "x": 68, "y": 96 },
+    { "kind": "arbol", "x": 69, "y": 96 },
+    { "kind": "arbol", "x": 70, "y": 96 },
+    { "kind": "arbol", "x": 71, "y": 96 },
+    { "kind": "arbol", "x": 74, "y": 96 },
+    { "kind": "arbol", "x": 67, "y": 97 },
+    { "kind": "arbol", "x": 70, "y": 97 },
+    { "kind": "arbol", "x": 71, "y": 97 },
+    { "kind": "arbol", "x": 72, "y": 97 },
+    { "kind": "arbol", "x": 73, "y": 97 },
+    { "kind": "arbol", "x": 76, "y": 97 },
+    { "kind": "arbol", "x": 65, "y": 98 },
+    { "kind": "arbol", "x": 66, "y": 98 },
+    { "kind": "arbol", "x": 69, "y": 98 },
+    { "kind": "arbol", "x": 70, "y": 98 },
+    { "kind": "arbol", "x": 72, "y": 98 },
+    { "kind": "arbol", "x": 73, "y": 98 },
+    { "kind": "arbol", "x": 74, "y": 98 },
+    { "kind": "arbol", "x": 65, "y": 99 },
+    { "kind": "arbol", "x": 67, "y": 99 },
+    { "kind": "arbol", "x": 69, "y": 99 },
+    { "kind": "arbol", "x": 70, "y": 99 },
+    { "kind": "arbol", "x": 71, "y": 99 },
+    { "kind": "arbol", "x": 73, "y": 99 },
+    { "kind": "arbol", "x": 75, "y": 99 },
+    { "kind": "arbol", "x": 67, "y": 100 },
+    { "kind": "arbol", "x": 73, "y": 100 },
+    { "kind": "arbol", "x": 81, "y": 76 },
+    { "kind": "arbol", "x": 80, "y": 77 },
+    { "kind": "arbol", "x": 81, "y": 77 },
+    { "kind": "arbol", "x": 82, "y": 77 },
+    { "kind": "arbol", "x": 83, "y": 77 },
+    { "kind": "arbol", "x": 84, "y": 77 },
+    { "kind": "arbol", "x": 85, "y": 77 },
+    { "kind": "arbol", "x": 87, "y": 77 },
+    { "kind": "arbol", "x": 80, "y": 78 },
+    { "kind": "arbol", "x": 81, "y": 78 },
+    { "kind": "arbol", "x": 83, "y": 78 },
+    { "kind": "arbol", "x": 84, "y": 78 },
+    { "kind": "arbol", "x": 85, "y": 78 },
+    { "kind": "arbol", "x": 86, "y": 78 },
+    { "kind": "arbol", "x": 87, "y": 78 },
+    { "kind": "arbol", "x": 88, "y": 78 },
+    { "kind": "arbol", "x": 81, "y": 79 },
+    { "kind": "arbol", "x": 83, "y": 79 },
+    { "kind": "arbol", "x": 84, "y": 79 },
+    { "kind": "arbol", "x": 85, "y": 79 },
+    { "kind": "arbol", "x": 86, "y": 79 },
+    { "kind": "arbol", "x": 87, "y": 79 },
+    { "kind": "arbol", "x": 81, "y": 80 },
+    { "kind": "arbol", "x": 83, "y": 80 },
+    { "kind": "arbol", "x": 85, "y": 80 },
+    { "kind": "arbol", "x": 87, "y": 80 },
+    { "kind": "arbol", "x": 84, "y": 81 },
+    { "kind": "arbol", "x": 87, "y": 81 },
+    { "kind": "arbol", "x": 88, "y": 81 },
+    { "kind": "arbol", "x": 66, "y": 75 },
+    { "kind": "arbol", "x": 66, "y": 76 },
+    { "kind": "arbol", "x": 67, "y": 76 },
+    { "kind": "arbol", "x": 68, "y": 76 },
+    { "kind": "arbol", "x": 69, "y": 76 },
+    { "kind": "arbol", "x": 62, "y": 77 },
+    { "kind": "arbol", "x": 63, "y": 77 },
+    { "kind": "arbol", "x": 64, "y": 77 },
+    { "kind": "arbol", "x": 65, "y": 77 },
+    { "kind": "arbol", "x": 66, "y": 77 },
+    { "kind": "arbol", "x": 67, "y": 77 },
+    { "kind": "arbol", "x": 68, "y": 77 },
+    { "kind": "arbol", "x": 69, "y": 77 },
+    { "kind": "arbol", "x": 70, "y": 77 },
+    { "kind": "arbol", "x": 62, "y": 78 },
+    { "kind": "arbol", "x": 64, "y": 78 },
+    { "kind": "arbol", "x": 66, "y": 78 },
+    { "kind": "arbol", "x": 67, "y": 78 },
+    { "kind": "arbol", "x": 68, "y": 78 },
+    { "kind": "arbol", "x": 69, "y": 78 },
+    { "kind": "arbol", "x": 62, "y": 79 },
+    { "kind": "arbol", "x": 63, "y": 79 },
+    { "kind": "arbol", "x": 64, "y": 79 },
+    { "kind": "arbol", "x": 66, "y": 79 },
+    { "kind": "arbol", "x": 67, "y": 79 },
+    { "kind": "arbol", "x": 68, "y": 79 },
+    { "kind": "arbol", "x": 70, "y": 79 },
+    { "kind": "arbol", "x": 65, "y": 80 },
+    { "kind": "arbol", "x": 66, "y": 80 },
+    { "kind": "arbol", "x": 68, "y": 80 },
+    { "kind": "arbol", "x": 95, "y": 45 },
+    { "kind": "arbol", "x": 97, "y": 45 },
+    { "kind": "arbol", "x": 99, "y": 45 },
+    { "kind": "arbol", "x": 101, "y": 45 },
+    { "kind": "arbol", "x": 94, "y": 46 },
+    { "kind": "arbol", "x": 96, "y": 46 },
+    { "kind": "arbol", "x": 97, "y": 46 },
+    { "kind": "arbol", "x": 98, "y": 46 },
+    { "kind": "arbol", "x": 100, "y": 46 },
+    { "kind": "arbol", "x": 94, "y": 47 },
+    { "kind": "arbol", "x": 95, "y": 47 },
+    { "kind": "arbol", "x": 97, "y": 47 },
+    { "kind": "arbol", "x": 99, "y": 47 },
+    { "kind": "arbol", "x": 95, "y": 48 },
+    { "kind": "arbol", "x": 98, "y": 48 },
+    { "kind": "arbol", "x": 99, "y": 48 },
+    { "kind": "arbol", "x": 101, "y": 48 },
+    { "kind": "arbol", "x": 94, "y": 49 },
+    { "kind": "arbol", "x": 95, "y": 49 },
+    { "kind": "arbol", "x": 96, "y": 49 },
+    { "kind": "arbol", "x": 97, "y": 49 },
+    { "kind": "arbol", "x": 98, "y": 49 },
+    { "kind": "arbol", "x": 99, "y": 49 },
+    { "kind": "arbol", "x": 102, "y": 49 },
+    { "kind": "arbol", "x": 95, "y": 50 },
+    { "kind": "arbol", "x": 96, "y": 50 },
+    { "kind": "arbol", "x": 97, "y": 50 },
+    { "kind": "arbol", "x": 98, "y": 50 },
+    { "kind": "arbol", "x": 99, "y": 50 },
+    { "kind": "arbol", "x": 100, "y": 50 },
+    { "kind": "arbol", "x": 102, "y": 50 },
+    { "kind": "arbol", "x": 97, "y": 51 },
+    { "kind": "arbol", "x": 99, "y": 51 },
+    { "kind": "arbol", "x": 76, "y": 24 },
+    { "kind": "arbol", "x": 71, "y": 25 },
+    { "kind": "arbol", "x": 72, "y": 25 },
+    { "kind": "arbol", "x": 74, "y": 25 },
+    { "kind": "arbol", "x": 79, "y": 25 },
+    { "kind": "arbol", "x": 81, "y": 25 },
+    { "kind": "arbol", "x": 70, "y": 26 },
+    { "kind": "arbol", "x": 73, "y": 26 },
+    { "kind": "arbol", "x": 75, "y": 26 },
+    { "kind": "arbol", "x": 76, "y": 26 },
+    { "kind": "arbol", "x": 77, "y": 26 },
+    { "kind": "arbol", "x": 79, "y": 26 },
+    { "kind": "arbol", "x": 80, "y": 26 },
+    { "kind": "arbol", "x": 81, "y": 26 },
+    { "kind": "arbol", "x": 71, "y": 27 },
+    { "kind": "arbol", "x": 73, "y": 27 },
+    { "kind": "arbol", "x": 74, "y": 27 },
+    { "kind": "arbol", "x": 75, "y": 27 },
+    { "kind": "arbol", "x": 78, "y": 27 },
+    { "kind": "arbol", "x": 81, "y": 27 },
+    { "kind": "arbol", "x": 82, "y": 27 },
+    { "kind": "arbol", "x": 69, "y": 28 },
+    { "kind": "arbol", "x": 70, "y": 28 },
+    { "kind": "arbol", "x": 71, "y": 28 },
+    { "kind": "arbol", "x": 72, "y": 28 },
+    { "kind": "arbol", "x": 73, "y": 28 },
+    { "kind": "arbol", "x": 74, "y": 28 },
+    { "kind": "arbol", "x": 76, "y": 28 },
+    { "kind": "arbol", "x": 77, "y": 28 },
+    { "kind": "arbol", "x": 78, "y": 28 },
+    { "kind": "arbol", "x": 79, "y": 28 },
+    { "kind": "arbol", "x": 80, "y": 28 },
+    { "kind": "arbol", "x": 83, "y": 28 },
+    { "kind": "arbol", "x": 84, "y": 28 },
+    { "kind": "arbol", "x": 69, "y": 29 },
+    { "kind": "arbol", "x": 72, "y": 29 },
+    { "kind": "arbol", "x": 73, "y": 29 },
+    { "kind": "arbol", "x": 74, "y": 29 },
+    { "kind": "arbol", "x": 75, "y": 29 },
+    { "kind": "arbol", "x": 76, "y": 29 },
+    { "kind": "arbol", "x": 77, "y": 29 },
+    { "kind": "arbol", "x": 79, "y": 29 },
+    { "kind": "arbol", "x": 72, "y": 30 },
+    { "kind": "arbol", "x": 73, "y": 30 },
+    { "kind": "arbol", "x": 74, "y": 30 },
+    { "kind": "arbol", "x": 75, "y": 30 },
+    { "kind": "arbol", "x": 76, "y": 30 },
+    { "kind": "arbol", "x": 77, "y": 30 },
+    { "kind": "arbol", "x": 78, "y": 30 },
+    { "kind": "arbol", "x": 79, "y": 30 },
+    { "kind": "arbol", "x": 80, "y": 30 },
+    { "kind": "arbol", "x": 73, "y": 31 },
+    { "kind": "arbol", "x": 75, "y": 31 },
+    { "kind": "arbol", "x": 76, "y": 31 },
+    { "kind": "arbol", "x": 78, "y": 31 },
+    { "kind": "arbol", "x": 57, "y": 7 },
+    { "kind": "arbol", "x": 58, "y": 7 },
+    { "kind": "arbol", "x": 61, "y": 7 },
+    { "kind": "arbol", "x": 57, "y": 8 },
+    { "kind": "arbol", "x": 59, "y": 8 },
+    { "kind": "arbol", "x": 60, "y": 8 },
+    { "kind": "arbol", "x": 62, "y": 8 },
+    { "kind": "arbol", "x": 53, "y": 9 },
+    { "kind": "arbol", "x": 56, "y": 9 },
+    { "kind": "arbol", "x": 58, "y": 9 },
+    { "kind": "arbol", "x": 62, "y": 9 },
+    { "kind": "arbol", "x": 63, "y": 9 },
+    { "kind": "arbol", "x": 53, "y": 10 },
+    { "kind": "arbol", "x": 54, "y": 10 },
+    { "kind": "arbol", "x": 55, "y": 10 },
+    { "kind": "arbol", "x": 56, "y": 10 },
+    { "kind": "arbol", "x": 57, "y": 10 },
+    { "kind": "arbol", "x": 58, "y": 10 },
+    { "kind": "arbol", "x": 59, "y": 10 },
+    { "kind": "arbol", "x": 62, "y": 10 },
+    { "kind": "arbol", "x": 54, "y": 11 },
+    { "kind": "arbol", "x": 55, "y": 11 },
+    { "kind": "arbol", "x": 59, "y": 11 },
+    { "kind": "arbol", "x": 60, "y": 11 },
+    { "kind": "arbol", "x": 63, "y": 11 },
+    { "kind": "arbol", "x": 64, "y": 11 },
+    { "kind": "arbol", "x": 51, "y": 12 },
+    { "kind": "arbol", "x": 52, "y": 12 },
+    { "kind": "arbol", "x": 53, "y": 12 },
+    { "kind": "arbol", "x": 54, "y": 12 },
+    { "kind": "arbol", "x": 56, "y": 12 },
+    { "kind": "arbol", "x": 57, "y": 12 },
+    { "kind": "arbol", "x": 60, "y": 12 },
+    { "kind": "arbol", "x": 61, "y": 12 },
+    { "kind": "arbol", "x": 62, "y": 12 },
+    { "kind": "arbol", "x": 63, "y": 12 },
+    { "kind": "arbol", "x": 64, "y": 12 },
+    { "kind": "arbol", "x": 52, "y": 13 },
+    { "kind": "arbol", "x": 53, "y": 13 },
+    { "kind": "arbol", "x": 54, "y": 13 },
+    { "kind": "arbol", "x": 55, "y": 13 },
+    { "kind": "arbol", "x": 56, "y": 13 },
+    { "kind": "arbol", "x": 57, "y": 13 },
+    { "kind": "arbol", "x": 58, "y": 13 },
+    { "kind": "arbol", "x": 59, "y": 13 },
+    { "kind": "arbol", "x": 60, "y": 13 },
+    { "kind": "arbol", "x": 61, "y": 13 },
+    { "kind": "arbol", "x": 62, "y": 13 },
+    { "kind": "arbol", "x": 63, "y": 13 },
+    { "kind": "arbol", "x": 64, "y": 13 },
+    { "kind": "arbol", "x": 52, "y": 14 },
+    { "kind": "arbol", "x": 53, "y": 14 },
+    { "kind": "arbol", "x": 54, "y": 14 },
+    { "kind": "arbol", "x": 56, "y": 14 },
+    { "kind": "arbol", "x": 57, "y": 14 },
+    { "kind": "arbol", "x": 58, "y": 14 },
+    { "kind": "arbol", "x": 60, "y": 14 },
+    { "kind": "arbol", "x": 61, "y": 14 },
+    { "kind": "arbol", "x": 63, "y": 14 },
+    { "kind": "arbol", "x": 64, "y": 14 },
+    { "kind": "arbol", "x": 52, "y": 15 },
+    { "kind": "arbol", "x": 56, "y": 15 },
+    { "kind": "arbol", "x": 57, "y": 15 },
+    { "kind": "arbol", "x": 58, "y": 15 },
+    { "kind": "arbol", "x": 61, "y": 15 },
+    { "kind": "arbol", "x": 62, "y": 15 },
+    { "kind": "arbol", "x": 63, "y": 15 },
+    { "kind": "arbol", "x": 64, "y": 15 },
+    { "kind": "arbol", "x": 53, "y": 16 },
+    { "kind": "arbol", "x": 55, "y": 16 },
+    { "kind": "arbol", "x": 58, "y": 16 },
+    { "kind": "arbol", "x": 59, "y": 16 },
+    { "kind": "arbol", "x": 56, "y": 17 },
+    { "kind": "arbol", "x": 57, "y": 17 },
+    { "kind": "arbol", "x": 81, "y": 6 },
+    { "kind": "arbol", "x": 85, "y": 6 },
+    { "kind": "arbol", "x": 80, "y": 7 },
+    { "kind": "arbol", "x": 82, "y": 7 },
+    { "kind": "arbol", "x": 83, "y": 7 },
+    { "kind": "arbol", "x": 86, "y": 7 },
+    { "kind": "arbol", "x": 79, "y": 8 },
+    { "kind": "arbol", "x": 80, "y": 8 },
+    { "kind": "arbol", "x": 83, "y": 8 },
+    { "kind": "arbol", "x": 84, "y": 8 },
+    { "kind": "arbol", "x": 86, "y": 8 },
+    { "kind": "arbol", "x": 81, "y": 9 },
+    { "kind": "arbol", "x": 82, "y": 9 },
+    { "kind": "arbol", "x": 83, "y": 9 },
+    { "kind": "arbol", "x": 84, "y": 9 },
+    { "kind": "arbol", "x": 88, "y": 9 },
+    { "kind": "arbol", "x": 79, "y": 10 },
+    { "kind": "arbol", "x": 81, "y": 10 },
+    { "kind": "arbol", "x": 83, "y": 10 },
+    { "kind": "arbol", "x": 88, "y": 10 },
+    { "kind": "arbol", "x": 89, "y": 10 },
+    { "kind": "arbol", "x": 79, "y": 11 },
+    { "kind": "arbol", "x": 80, "y": 11 },
+    { "kind": "arbol", "x": 81, "y": 11 },
+    { "kind": "arbol", "x": 84, "y": 11 },
+    { "kind": "arbol", "x": 85, "y": 11 },
+    { "kind": "arbol", "x": 87, "y": 11 },
+    { "kind": "arbol", "x": 88, "y": 11 },
+    { "kind": "arbol", "x": 89, "y": 11 },
+    { "kind": "arbol", "x": 79, "y": 12 },
+    { "kind": "arbol", "x": 82, "y": 12 },
+    { "kind": "arbol", "x": 83, "y": 12 },
+    { "kind": "arbol", "x": 84, "y": 12 },
+    { "kind": "arbol", "x": 85, "y": 12 },
+    { "kind": "arbol", "x": 86, "y": 12 },
+    { "kind": "arbol", "x": 88, "y": 12 },
+    { "kind": "arbol", "x": 81, "y": 13 },
+    { "kind": "arbol", "x": 87, "y": 13 },
+    { "kind": "arbol", "x": 88, "y": 13 },
+    { "kind": "arbol", "x": 81, "y": 14 },
+    { "kind": "arbol", "x": 82, "y": 14 },
+    { "kind": "arbol", "x": 83, "y": 14 },
+    { "kind": "arbol", "x": 85, "y": 14 },
+    { "kind": "arbol", "x": 86, "y": 14 },
+    { "kind": "arbol", "x": 55, "y": 27 },
+    { "kind": "arbol", "x": 56, "y": 27 },
+    { "kind": "arbol", "x": 57, "y": 27 },
+    { "kind": "arbol", "x": 61, "y": 27 },
+    { "kind": "arbol", "x": 55, "y": 28 },
+    { "kind": "arbol", "x": 56, "y": 28 },
+    { "kind": "arbol", "x": 58, "y": 28 },
+    { "kind": "arbol", "x": 59, "y": 28 },
+    { "kind": "arbol", "x": 63, "y": 28 },
+    { "kind": "arbol", "x": 54, "y": 29 },
+    { "kind": "arbol", "x": 55, "y": 29 },
+    { "kind": "arbol", "x": 56, "y": 29 },
+    { "kind": "arbol", "x": 57, "y": 29 },
+    { "kind": "arbol", "x": 59, "y": 29 },
+    { "kind": "arbol", "x": 60, "y": 29 },
+    { "kind": "arbol", "x": 61, "y": 29 },
+    { "kind": "arbol", "x": 52, "y": 30 },
+    { "kind": "arbol", "x": 55, "y": 30 },
+    { "kind": "arbol", "x": 56, "y": 30 },
+    { "kind": "arbol", "x": 57, "y": 30 },
+    { "kind": "arbol", "x": 59, "y": 30 },
+    { "kind": "arbol", "x": 60, "y": 30 },
+    { "kind": "arbol", "x": 61, "y": 30 },
+    { "kind": "arbol", "x": 62, "y": 30 },
+    { "kind": "arbol", "x": 63, "y": 30 },
+    { "kind": "arbol", "x": 54, "y": 31 },
+    { "kind": "arbol", "x": 59, "y": 31 },
+    { "kind": "arbol", "x": 62, "y": 31 },
+    { "kind": "arbol", "x": 53, "y": 32 },
+    { "kind": "arbol", "x": 59, "y": 32 },
+    { "kind": "arbol", "x": 60, "y": 32 },
+    { "kind": "arbol", "x": 58, "y": 33 },
+    { "kind": "arbol", "x": 16, "y": 10 },
+    { "kind": "arbol", "x": 13, "y": 11 },
+    { "kind": "arbol", "x": 14, "y": 11 },
+    { "kind": "arbol", "x": 15, "y": 11 },
+    { "kind": "arbol", "x": 20, "y": 11 },
+    { "kind": "arbol", "x": 12, "y": 12 },
+    { "kind": "arbol", "x": 13, "y": 12 },
+    { "kind": "arbol", "x": 16, "y": 12 },
+    { "kind": "arbol", "x": 10, "y": 13 },
+    { "kind": "arbol", "x": 13, "y": 13 },
+    { "kind": "arbol", "x": 14, "y": 13 },
+    { "kind": "arbol", "x": 16, "y": 13 },
+    { "kind": "arbol", "x": 17, "y": 13 },
+    { "kind": "arbol", "x": 18, "y": 13 },
+    { "kind": "arbol", "x": 7, "y": 14 },
+    { "kind": "arbol", "x": 8, "y": 14 },
+    { "kind": "arbol", "x": 9, "y": 14 },
+    { "kind": "arbol", "x": 10, "y": 14 },
+    { "kind": "arbol", "x": 11, "y": 14 },
+    { "kind": "arbol", "x": 12, "y": 14 },
+    { "kind": "arbol", "x": 13, "y": 14 },
+    { "kind": "arbol", "x": 15, "y": 14 },
+    { "kind": "arbol", "x": 20, "y": 14 },
+    { "kind": "arbol", "x": 7, "y": 15 },
+    { "kind": "arbol", "x": 10, "y": 15 },
+    { "kind": "arbol", "x": 11, "y": 15 },
+    { "kind": "arbol", "x": 12, "y": 15 },
+    { "kind": "arbol", "x": 13, "y": 15 },
+    { "kind": "arbol", "x": 14, "y": 15 },
+    { "kind": "arbol", "x": 15, "y": 15 },
+    { "kind": "arbol", "x": 18, "y": 15 },
+    { "kind": "arbol", "x": 19, "y": 15 },
+    { "kind": "arbol", "x": 20, "y": 15 },
+    { "kind": "arbol", "x": 21, "y": 15 },
+    { "kind": "arbol", "x": 22, "y": 15 },
+    { "kind": "arbol", "x": 23, "y": 15 },
+    { "kind": "arbol", "x": 24, "y": 15 },
+    { "kind": "arbol", "x": 26, "y": 15 },
+    { "kind": "arbol", "x": 6, "y": 16 },
+    { "kind": "arbol", "x": 9, "y": 16 },
+    { "kind": "arbol", "x": 10, "y": 16 },
+    { "kind": "arbol", "x": 11, "y": 16 },
+    { "kind": "arbol", "x": 12, "y": 16 },
+    { "kind": "arbol", "x": 13, "y": 16 },
+    { "kind": "arbol", "x": 14, "y": 16 },
+    { "kind": "arbol", "x": 15, "y": 16 },
+    { "kind": "arbol", "x": 17, "y": 16 },
+    { "kind": "arbol", "x": 19, "y": 16 },
+    { "kind": "arbol", "x": 20, "y": 16 },
+    { "kind": "arbol", "x": 23, "y": 16 },
+    { "kind": "arbol", "x": 24, "y": 16 },
+    { "kind": "arbol", "x": 25, "y": 16 },
+    { "kind": "arbol", "x": 7, "y": 17 },
+    { "kind": "arbol", "x": 10, "y": 17 },
+    { "kind": "arbol", "x": 11, "y": 17 },
+    { "kind": "arbol", "x": 12, "y": 17 },
+    { "kind": "arbol", "x": 13, "y": 17 },
+    { "kind": "arbol", "x": 16, "y": 17 },
+    { "kind": "arbol", "x": 19, "y": 17 },
+    { "kind": "arbol", "x": 20, "y": 17 },
+    { "kind": "arbol", "x": 21, "y": 17 },
+    { "kind": "arbol", "x": 22, "y": 17 },
+    { "kind": "arbol", "x": 23, "y": 17 },
+    { "kind": "arbol", "x": 24, "y": 17 },
+    { "kind": "arbol", "x": 25, "y": 17 },
+    { "kind": "arbol", "x": 7, "y": 18 },
+    { "kind": "arbol", "x": 8, "y": 18 },
+    { "kind": "arbol", "x": 12, "y": 18 },
+    { "kind": "arbol", "x": 14, "y": 18 },
+    { "kind": "arbol", "x": 15, "y": 18 },
+    { "kind": "arbol", "x": 16, "y": 18 },
+    { "kind": "arbol", "x": 18, "y": 18 },
+    { "kind": "arbol", "x": 20, "y": 18 },
+    { "kind": "arbol", "x": 21, "y": 18 },
+    { "kind": "arbol", "x": 22, "y": 18 },
+    { "kind": "arbol", "x": 24, "y": 18 },
+    { "kind": "arbol", "x": 25, "y": 18 },
+    { "kind": "arbol", "x": 6, "y": 19 },
+    { "kind": "arbol", "x": 7, "y": 19 },
+    { "kind": "arbol", "x": 8, "y": 19 },
+    { "kind": "arbol", "x": 11, "y": 19 },
+    { "kind": "arbol", "x": 14, "y": 19 },
+    { "kind": "arbol", "x": 15, "y": 19 },
+    { "kind": "arbol", "x": 17, "y": 19 },
+    { "kind": "arbol", "x": 18, "y": 19 },
+    { "kind": "arbol", "x": 20, "y": 19 },
+    { "kind": "arbol", "x": 21, "y": 19 },
+    { "kind": "arbol", "x": 22, "y": 19 },
+    { "kind": "arbol", "x": 23, "y": 19 },
+    { "kind": "arbol", "x": 25, "y": 19 },
+    { "kind": "arbol", "x": 6, "y": 20 },
+    { "kind": "arbol", "x": 9, "y": 20 },
+    { "kind": "arbol", "x": 10, "y": 20 },
+    { "kind": "arbol", "x": 11, "y": 20 },
+    { "kind": "arbol", "x": 13, "y": 20 },
+    { "kind": "arbol", "x": 16, "y": 20 },
+    { "kind": "arbol", "x": 19, "y": 20 },
+    { "kind": "arbol", "x": 20, "y": 20 },
+    { "kind": "arbol", "x": 21, "y": 20 },
+    { "kind": "arbol", "x": 22, "y": 20 },
+    { "kind": "arbol", "x": 23, "y": 20 },
+    { "kind": "arbol", "x": 24, "y": 20 },
+    { "kind": "arbol", "x": 7, "y": 21 },
+    { "kind": "arbol", "x": 8, "y": 21 },
+    { "kind": "arbol", "x": 9, "y": 21 },
+    { "kind": "arbol", "x": 10, "y": 21 },
+    { "kind": "arbol", "x": 13, "y": 21 },
+    { "kind": "arbol", "x": 14, "y": 21 },
+    { "kind": "arbol", "x": 17, "y": 21 },
+    { "kind": "arbol", "x": 18, "y": 21 },
+    { "kind": "arbol", "x": 20, "y": 21 },
+    { "kind": "arbol", "x": 21, "y": 21 },
+    { "kind": "arbol", "x": 22, "y": 21 },
+    { "kind": "arbol", "x": 23, "y": 21 },
+    { "kind": "arbol", "x": 24, "y": 21 },
+    { "kind": "arbol", "x": 25, "y": 21 },
+    { "kind": "arbol", "x": 7, "y": 22 },
+    { "kind": "arbol", "x": 11, "y": 22 },
+    { "kind": "arbol", "x": 15, "y": 22 },
+    { "kind": "arbol", "x": 17, "y": 22 },
+    { "kind": "arbol", "x": 18, "y": 22 },
+    { "kind": "arbol", "x": 20, "y": 22 },
+    { "kind": "arbol", "x": 24, "y": 22 },
+    { "kind": "arbol", "x": 11, "y": 23 },
+    { "kind": "arbol", "x": 12, "y": 23 },
+    { "kind": "arbol", "x": 13, "y": 23 },
+    { "kind": "arbol", "x": 14, "y": 23 },
+    { "kind": "arbol", "x": 15, "y": 23 },
+    { "kind": "arbol", "x": 18, "y": 23 },
+    { "kind": "arbol", "x": 19, "y": 23 },
+    { "kind": "arbol", "x": 23, "y": 23 },
+    { "kind": "arbol", "x": 9, "y": 24 },
+    { "kind": "arbol", "x": 10, "y": 24 },
+    { "kind": "arbol", "x": 18, "y": 24 },
+    { "kind": "arbol", "x": 20, "y": 24 },
+    { "kind": "arbol", "x": 21, "y": 24 },
+    { "kind": "arbol", "x": 23, "y": 24 },
+    { "kind": "arbol", "x": 16, "y": 25 },
+    { "kind": "arbol", "x": 20, "y": 25 },
+    { "kind": "arbol", "x": 36, "y": 14 },
+    { "kind": "arbol", "x": 35, "y": 15 },
+    { "kind": "arbol", "x": 36, "y": 15 },
+    { "kind": "arbol", "x": 37, "y": 15 },
+    { "kind": "arbol", "x": 34, "y": 16 },
+    { "kind": "arbol", "x": 36, "y": 16 },
+    { "kind": "arbol", "x": 37, "y": 16 },
+    { "kind": "arbol", "x": 38, "y": 16 },
+    { "kind": "arbol", "x": 39, "y": 16 },
+    { "kind": "arbol", "x": 33, "y": 17 },
+    { "kind": "arbol", "x": 34, "y": 17 },
+    { "kind": "arbol", "x": 36, "y": 17 },
+    { "kind": "arbol", "x": 37, "y": 17 },
+    { "kind": "arbol", "x": 33, "y": 18 },
+    { "kind": "arbol", "x": 34, "y": 18 },
+    { "kind": "arbol", "x": 35, "y": 18 },
+    { "kind": "arbol", "x": 36, "y": 18 },
+    { "kind": "arbol", "x": 37, "y": 18 },
+    { "kind": "arbol", "x": 40, "y": 18 },
+    { "kind": "arbol", "x": 32, "y": 19 },
+    { "kind": "arbol", "x": 33, "y": 19 },
+    { "kind": "arbol", "x": 34, "y": 19 },
+    { "kind": "arbol", "x": 35, "y": 19 },
+    { "kind": "arbol", "x": 36, "y": 19 },
+    { "kind": "arbol", "x": 37, "y": 19 },
+    { "kind": "arbol", "x": 38, "y": 19 },
+    { "kind": "arbol", "x": 39, "y": 19 },
+    { "kind": "arbol", "x": 31, "y": 20 },
+    { "kind": "arbol", "x": 32, "y": 20 },
+    { "kind": "arbol", "x": 35, "y": 20 },
+    { "kind": "arbol", "x": 40, "y": 20 },
+    { "kind": "arbol", "x": 32, "y": 21 },
+    { "kind": "arbol", "x": 34, "y": 21 },
+    { "kind": "arbol", "x": 37, "y": 21 },
+    { "kind": "arbol", "x": 39, "y": 21 },
+    { "kind": "arbol", "x": 32, "y": 22 },
+    { "kind": "arbol", "x": 33, "y": 22 },
+    { "kind": "arbol", "x": 34, "y": 22 },
+    { "kind": "arbol", "x": 36, "y": 22 },
+    { "kind": "arbol", "x": 37, "y": 22 },
+    { "kind": "arbol", "x": 32, "y": 23 },
+    { "kind": "arbol", "x": 33, "y": 23 },
+    { "kind": "arbol", "x": 34, "y": 23 },
+    { "kind": "arbol", "x": 35, "y": 23 },
+    { "kind": "arbol", "x": 37, "y": 23 },
+    { "kind": "arbol", "x": 38, "y": 23 },
+    { "kind": "arbol", "x": 39, "y": 23 },
+    { "kind": "arbol", "x": 40, "y": 23 },
+    { "kind": "arbol", "x": 35, "y": 24 },
+    { "kind": "arbol", "x": 36, "y": 24 },
+    { "kind": "arbol", "x": 38, "y": 24 },
+    { "kind": "arbol", "x": 34, "y": 25 },
+    { "kind": "arbol", "x": 38, "y": 25 },
+    { "kind": "arbol", "x": 36, "y": 26 },
+    { "kind": "arbol", "x": 14, "y": 57 },
+    { "kind": "arbol", "x": 15, "y": 57 },
+    { "kind": "arbol", "x": 17, "y": 57 },
+    { "kind": "arbol", "x": 19, "y": 57 },
+    { "kind": "arbol", "x": 21, "y": 57 },
+    { "kind": "arbol", "x": 16, "y": 58 },
+    { "kind": "arbol", "x": 18, "y": 58 },
+    { "kind": "arbol", "x": 20, "y": 58 },
+    { "kind": "arbol", "x": 21, "y": 58 },
+    { "kind": "arbol", "x": 24, "y": 58 },
+    { "kind": "arbol", "x": 25, "y": 58 },
+    { "kind": "arbol", "x": 9, "y": 59 },
+    { "kind": "arbol", "x": 10, "y": 59 },
+    { "kind": "arbol", "x": 12, "y": 59 },
+    { "kind": "arbol", "x": 18, "y": 59 },
+    { "kind": "arbol", "x": 19, "y": 59 },
+    { "kind": "arbol", "x": 20, "y": 59 },
+    { "kind": "arbol", "x": 21, "y": 59 },
+    { "kind": "arbol", "x": 22, "y": 59 },
+    { "kind": "arbol", "x": 23, "y": 59 },
+    { "kind": "arbol", "x": 9, "y": 60 },
+    { "kind": "arbol", "x": 10, "y": 60 },
+    { "kind": "arbol", "x": 11, "y": 60 },
+    { "kind": "arbol", "x": 12, "y": 60 },
+    { "kind": "arbol", "x": 13, "y": 60 },
+    { "kind": "arbol", "x": 16, "y": 60 },
+    { "kind": "arbol", "x": 17, "y": 60 },
+    { "kind": "arbol", "x": 18, "y": 60 },
+    { "kind": "arbol", "x": 19, "y": 60 },
+    { "kind": "arbol", "x": 20, "y": 60 },
+    { "kind": "arbol", "x": 21, "y": 60 },
+    { "kind": "arbol", "x": 22, "y": 60 },
+    { "kind": "arbol", "x": 25, "y": 60 },
+    { "kind": "arbol", "x": 26, "y": 60 },
+    { "kind": "arbol", "x": 27, "y": 60 },
+    { "kind": "arbol", "x": 7, "y": 61 },
+    { "kind": "arbol", "x": 10, "y": 61 },
+    { "kind": "arbol", "x": 13, "y": 61 },
+    { "kind": "arbol", "x": 14, "y": 61 },
+    { "kind": "arbol", "x": 15, "y": 61 },
+    { "kind": "arbol", "x": 17, "y": 61 },
+    { "kind": "arbol", "x": 18, "y": 61 },
+    { "kind": "arbol", "x": 19, "y": 61 },
+    { "kind": "arbol", "x": 20, "y": 61 },
+    { "kind": "arbol", "x": 21, "y": 61 },
+    { "kind": "arbol", "x": 23, "y": 61 },
+    { "kind": "arbol", "x": 24, "y": 61 },
+    { "kind": "arbol", "x": 25, "y": 61 },
+    { "kind": "arbol", "x": 26, "y": 61 },
+    { "kind": "arbol", "x": 27, "y": 61 },
+    { "kind": "arbol", "x": 28, "y": 61 },
+    { "kind": "arbol", "x": 29, "y": 61 },
+    { "kind": "arbol", "x": 7, "y": 62 },
+    { "kind": "arbol", "x": 8, "y": 62 },
+    { "kind": "arbol", "x": 10, "y": 62 },
+    { "kind": "arbol", "x": 12, "y": 62 },
+    { "kind": "arbol", "x": 13, "y": 62 },
+    { "kind": "arbol", "x": 14, "y": 62 },
+    { "kind": "arbol", "x": 17, "y": 62 },
+    { "kind": "arbol", "x": 18, "y": 62 },
+    { "kind": "arbol", "x": 19, "y": 62 },
+    { "kind": "arbol", "x": 21, "y": 62 },
+    { "kind": "arbol", "x": 24, "y": 62 },
+    { "kind": "arbol", "x": 7, "y": 63 },
+    { "kind": "arbol", "x": 9, "y": 63 },
+    { "kind": "arbol", "x": 10, "y": 63 },
+    { "kind": "arbol", "x": 11, "y": 63 },
+    { "kind": "arbol", "x": 12, "y": 63 },
+    { "kind": "arbol", "x": 14, "y": 63 },
+    { "kind": "arbol", "x": 17, "y": 63 },
+    { "kind": "arbol", "x": 18, "y": 63 },
+    { "kind": "arbol", "x": 19, "y": 63 },
+    { "kind": "arbol", "x": 20, "y": 63 },
+    { "kind": "arbol", "x": 21, "y": 63 },
+    { "kind": "arbol", "x": 26, "y": 63 },
+    { "kind": "arbol", "x": 7, "y": 64 },
+    { "kind": "arbol", "x": 10, "y": 64 },
+    { "kind": "arbol", "x": 11, "y": 64 },
+    { "kind": "arbol", "x": 13, "y": 64 },
+    { "kind": "arbol", "x": 14, "y": 64 },
+    { "kind": "arbol", "x": 15, "y": 64 },
+    { "kind": "arbol", "x": 16, "y": 64 },
+    { "kind": "arbol", "x": 17, "y": 64 },
+    { "kind": "arbol", "x": 18, "y": 64 },
+    { "kind": "arbol", "x": 19, "y": 64 },
+    { "kind": "arbol", "x": 20, "y": 64 },
+    { "kind": "arbol", "x": 21, "y": 64 },
+    { "kind": "arbol", "x": 26, "y": 64 },
+    { "kind": "arbol", "x": 28, "y": 64 },
+    { "kind": "arbol", "x": 29, "y": 64 },
+    { "kind": "arbol", "x": 30, "y": 64 },
+    { "kind": "arbol", "x": 10, "y": 65 },
+    { "kind": "arbol", "x": 13, "y": 65 },
+    { "kind": "arbol", "x": 14, "y": 65 },
+    { "kind": "arbol", "x": 16, "y": 65 },
+    { "kind": "arbol", "x": 17, "y": 65 },
+    { "kind": "arbol", "x": 18, "y": 65 },
+    { "kind": "arbol", "x": 19, "y": 65 },
+    { "kind": "arbol", "x": 21, "y": 65 },
+    { "kind": "arbol", "x": 23, "y": 65 },
+    { "kind": "arbol", "x": 27, "y": 65 },
+    { "kind": "arbol", "x": 10, "y": 66 },
+    { "kind": "arbol", "x": 11, "y": 66 },
+    { "kind": "arbol", "x": 12, "y": 66 },
+    { "kind": "arbol", "x": 14, "y": 66 },
+    { "kind": "arbol", "x": 15, "y": 66 },
+    { "kind": "arbol", "x": 16, "y": 66 },
+    { "kind": "arbol", "x": 17, "y": 66 },
+    { "kind": "arbol", "x": 20, "y": 66 },
+    { "kind": "arbol", "x": 21, "y": 66 },
+    { "kind": "arbol", "x": 22, "y": 66 },
+    { "kind": "arbol", "x": 26, "y": 66 },
+    { "kind": "arbol", "x": 27, "y": 66 },
+    { "kind": "arbol", "x": 28, "y": 66 },
+    { "kind": "arbol", "x": 7, "y": 67 },
+    { "kind": "arbol", "x": 8, "y": 67 },
+    { "kind": "arbol", "x": 12, "y": 67 },
+    { "kind": "arbol", "x": 14, "y": 67 },
+    { "kind": "arbol", "x": 16, "y": 67 },
+    { "kind": "arbol", "x": 17, "y": 67 },
+    { "kind": "arbol", "x": 18, "y": 67 },
+    { "kind": "arbol", "x": 19, "y": 67 },
+    { "kind": "arbol", "x": 21, "y": 67 },
+    { "kind": "arbol", "x": 22, "y": 67 },
+    { "kind": "arbol", "x": 24, "y": 67 },
+    { "kind": "arbol", "x": 26, "y": 67 },
+    { "kind": "arbol", "x": 11, "y": 68 },
+    { "kind": "arbol", "x": 13, "y": 68 },
+    { "kind": "arbol", "x": 19, "y": 68 },
+    { "kind": "arbol", "x": 22, "y": 68 },
+    { "kind": "arbol", "x": 23, "y": 68 },
+    { "kind": "arbol", "x": 24, "y": 68 },
+    { "kind": "arbol", "x": 25, "y": 68 },
+    { "kind": "arbol", "x": 9, "y": 69 },
+    { "kind": "arbol", "x": 12, "y": 69 },
+    { "kind": "arbol", "x": 13, "y": 69 },
+    { "kind": "arbol", "x": 14, "y": 69 },
+    { "kind": "arbol", "x": 16, "y": 69 },
+    { "kind": "arbol", "x": 17, "y": 69 },
+    { "kind": "arbol", "x": 20, "y": 69 },
+    { "kind": "arbol", "x": 21, "y": 69 },
+    { "kind": "arbol", "x": 24, "y": 69 },
+    { "kind": "arbol", "x": 26, "y": 69 },
+    { "kind": "arbol", "x": 11, "y": 70 },
+    { "kind": "arbol", "x": 12, "y": 70 },
+    { "kind": "arbol", "x": 13, "y": 70 },
+    { "kind": "arbol", "x": 14, "y": 70 },
+    { "kind": "arbol", "x": 15, "y": 70 },
+    { "kind": "arbol", "x": 17, "y": 70 },
+    { "kind": "arbol", "x": 18, "y": 70 },
+    { "kind": "arbol", "x": 20, "y": 70 },
+    { "kind": "arbol", "x": 22, "y": 70 },
+    { "kind": "arbol", "x": 23, "y": 70 },
+    { "kind": "arbol", "x": 14, "y": 71 },
+    { "kind": "arbol", "x": 15, "y": 71 },
+    { "kind": "arbol", "x": 19, "y": 71 },
+    { "kind": "arbol", "x": 34, "y": 76 },
+    { "kind": "arbol", "x": 36, "y": 76 },
+    { "kind": "arbol", "x": 38, "y": 76 },
+    { "kind": "arbol", "x": 34, "y": 77 },
+    { "kind": "arbol", "x": 36, "y": 77 },
+    { "kind": "arbol", "x": 37, "y": 77 },
+    { "kind": "arbol", "x": 32, "y": 78 },
+    { "kind": "arbol", "x": 33, "y": 78 },
+    { "kind": "arbol", "x": 36, "y": 78 },
+    { "kind": "arbol", "x": 37, "y": 78 },
+    { "kind": "arbol", "x": 38, "y": 78 },
+    { "kind": "arbol", "x": 39, "y": 78 },
+    { "kind": "arbol", "x": 32, "y": 79 },
+    { "kind": "arbol", "x": 33, "y": 79 },
+    { "kind": "arbol", "x": 34, "y": 79 },
+    { "kind": "arbol", "x": 35, "y": 79 },
+    { "kind": "arbol", "x": 37, "y": 79 },
+    { "kind": "arbol", "x": 39, "y": 79 },
+    { "kind": "arbol", "x": 32, "y": 80 },
+    { "kind": "arbol", "x": 33, "y": 80 },
+    { "kind": "arbol", "x": 36, "y": 80 },
+    { "kind": "arbol", "x": 37, "y": 80 },
+    { "kind": "arbol", "x": 38, "y": 80 },
+    { "kind": "arbol", "x": 39, "y": 80 },
+    { "kind": "arbol", "x": 40, "y": 80 },
+    { "kind": "arbol", "x": 32, "y": 81 },
+    { "kind": "arbol", "x": 34, "y": 81 },
+    { "kind": "arbol", "x": 35, "y": 81 },
+    { "kind": "arbol", "x": 37, "y": 81 },
+    { "kind": "arbol", "x": 38, "y": 81 },
+    { "kind": "arbol", "x": 39, "y": 81 },
+    { "kind": "arbol", "x": 33, "y": 82 },
+    { "kind": "arbol", "x": 35, "y": 82 },
+    { "kind": "arbol", "x": 37, "y": 82 },
+    { "kind": "arbol", "x": 35, "y": 83 },
+    { "kind": "arbol", "x": 36, "y": 83 },
+    { "kind": "arbol", "x": 37, "y": 83 },
+    { "kind": "arbol", "x": 38, "y": 83 },
+    { "kind": "arbol", "x": 32, "y": 84 },
+    { "kind": "arbol", "x": 33, "y": 84 },
+    { "kind": "arbol", "x": 36, "y": 84 },
+    { "kind": "arbol", "x": 37, "y": 84 },
+    { "kind": "arbol", "x": 39, "y": 84 },
+    { "kind": "arbol", "x": 40, "y": 84 },
+    { "kind": "arbol", "x": 33, "y": 85 },
+    { "kind": "arbol", "x": 34, "y": 85 },
+    { "kind": "arbol", "x": 37, "y": 85 },
+    { "kind": "arbol", "x": 38, "y": 85 },
+    { "kind": "arbol", "x": 40, "y": 85 },
+    { "kind": "arbol", "x": 32, "y": 86 },
+    { "kind": "arbol", "x": 33, "y": 86 },
+    { "kind": "arbol", "x": 36, "y": 86 },
+    { "kind": "arbol", "x": 37, "y": 86 },
+    { "kind": "arbol", "x": 38, "y": 86 },
+    { "kind": "arbol", "x": 34, "y": 87 },
+    { "kind": "arbol", "x": 35, "y": 87 },
+    { "kind": "arbol", "x": 34, "y": 88 },
+    { "kind": "arbol", "x": 37, "y": 88 },
+    { "kind": "arbol", "x": 38, "y": 88 },
+    { "kind": "arbol", "x": 12, "y": 94 },
+    { "kind": "arbol", "x": 9, "y": 95 },
+    { "kind": "arbol", "x": 11, "y": 95 },
+    { "kind": "arbol", "x": 12, "y": 95 },
+    { "kind": "arbol", "x": 16, "y": 95 },
+    { "kind": "arbol", "x": 7, "y": 96 },
+    { "kind": "arbol", "x": 9, "y": 96 },
+    { "kind": "arbol", "x": 10, "y": 96 },
+    { "kind": "arbol", "x": 11, "y": 96 },
+    { "kind": "arbol", "x": 13, "y": 96 },
+    { "kind": "arbol", "x": 15, "y": 96 },
+    { "kind": "arbol", "x": 16, "y": 96 },
+    { "kind": "arbol", "x": 5, "y": 97 },
+    { "kind": "arbol", "x": 11, "y": 97 },
+    { "kind": "arbol", "x": 13, "y": 97 },
+    { "kind": "arbol", "x": 14, "y": 97 },
+    { "kind": "arbol", "x": 15, "y": 97 },
+    { "kind": "arbol", "x": 16, "y": 97 },
+    { "kind": "arbol", "x": 17, "y": 97 },
+    { "kind": "arbol", "x": 18, "y": 97 },
+    { "kind": "arbol", "x": 6, "y": 98 },
+    { "kind": "arbol", "x": 8, "y": 98 },
+    { "kind": "arbol", "x": 11, "y": 98 },
+    { "kind": "arbol", "x": 17, "y": 98 },
+    { "kind": "arbol", "x": 18, "y": 98 },
+    { "kind": "arbol", "x": 5, "y": 99 },
+    { "kind": "arbol", "x": 6, "y": 99 },
+    { "kind": "arbol", "x": 9, "y": 99 },
+    { "kind": "arbol", "x": 10, "y": 99 },
+    { "kind": "arbol", "x": 11, "y": 99 },
+    { "kind": "arbol", "x": 13, "y": 99 },
+    { "kind": "arbol", "x": 14, "y": 99 },
+    { "kind": "arbol", "x": 16, "y": 99 },
+    { "kind": "arbol", "x": 17, "y": 99 },
+    { "kind": "arbol", "x": 18, "y": 99 },
+    { "kind": "arbol", "x": 3, "y": 100 },
+    { "kind": "arbol", "x": 5, "y": 100 },
+    { "kind": "arbol", "x": 7, "y": 100 },
+    { "kind": "arbol", "x": 8, "y": 100 },
+    { "kind": "arbol", "x": 9, "y": 100 },
+    { "kind": "arbol", "x": 11, "y": 100 },
+    { "kind": "arbol", "x": 12, "y": 100 },
+    { "kind": "arbol", "x": 13, "y": 100 },
+    { "kind": "arbol", "x": 16, "y": 100 },
+    { "kind": "arbol", "x": 17, "y": 100 },
+    { "kind": "arbol", "x": 19, "y": 100 },
+    { "kind": "arbol", "x": 20, "y": 100 },
+    { "kind": "arbol", "x": 10, "y": 101 },
+    { "kind": "arbol", "x": 12, "y": 101 },
+    { "kind": "arbol", "x": 13, "y": 101 },
+    { "kind": "arbol", "x": 14, "y": 101 },
+    { "kind": "arbol", "x": 15, "y": 101 },
+    { "kind": "arbol", "x": 16, "y": 101 },
+    { "kind": "arbol", "x": 19, "y": 101 },
+    { "kind": "arbol", "x": 4, "y": 102 },
+    { "kind": "arbol", "x": 5, "y": 102 },
+    { "kind": "arbol", "x": 7, "y": 102 },
+    { "kind": "arbol", "x": 8, "y": 102 },
+    { "kind": "arbol", "x": 13, "y": 102 },
+    { "kind": "arbol", "x": 15, "y": 102 },
+    { "kind": "arbol", "x": 16, "y": 102 },
+    { "kind": "arbol", "x": 17, "y": 102 },
+    { "kind": "arbol", "x": 20, "y": 102 },
+    { "kind": "arbol", "x": 13, "y": 103 },
+    { "kind": "arbol", "x": 14, "y": 103 },
+    { "kind": "arbol", "x": 15, "y": 103 },
+    { "kind": "arbol", "x": 36, "y": 53 },
+    { "kind": "arbol", "x": 35, "y": 54 },
+    { "kind": "arbol", "x": 36, "y": 55 },
+    { "kind": "arbol", "x": 37, "y": 55 },
+    { "kind": "arbol", "x": 38, "y": 55 },
+    { "kind": "arbol", "x": 36, "y": 56 },
+    { "kind": "arbol", "x": 37, "y": 56 },
+    { "kind": "arbol", "x": 37, "y": 57 },
+    { "kind": "arbol", "x": 38, "y": 57 },
+    { "kind": "arbol", "x": 32, "y": 58 },
+    { "kind": "arbol", "x": 37, "y": 58 },
+    { "kind": "arbol", "x": 38, "y": 58 },
+    { "kind": "arbol", "x": 37, "y": 59 },
+    { "kind": "arbol", "x": 38, "y": 59 },
+    { "kind": "arbol", "x": 39, "y": 59 },
+    { "kind": "arbol", "x": 39, "y": 61 },
+    { "kind": "arbol", "x": 34, "y": 62 },
+    { "kind": "arbol", "x": 75, "y": 28 },
+    { "kind": "arbol", "x": 65, "y": 102 },
+    { "kind": "arbol", "x": 3, "y": 45 },
+    { "kind": "arbol", "x": 7, "y": 57 },
+    { "kind": "arbol", "x": 41, "y": 19 },
+    { "kind": "arbol", "x": 83, "y": 63 },
+    { "kind": "arbol", "x": 12, "y": 5 },
+    { "kind": "arbol", "x": 13, "y": 63 },
+    { "kind": "arbol", "x": 79, "y": 1 },
+    { "kind": "arbol", "x": 100, "y": 84 },
+    { "kind": "arbol", "x": 103, "y": 67 },
+    { "kind": "arbol", "x": 22, "y": 91 },
+    { "kind": "arbol", "x": 1, "y": 36 },
+    { "kind": "arbol", "x": 69, "y": 43 },
+    { "kind": "arbol", "x": 51, "y": 57 },
+    { "kind": "arbol", "x": 21, "y": 2 },
+    { "kind": "arbol", "x": 6, "y": 25 },
+    { "kind": "arbol", "x": 101, "y": 51 },
+    { "kind": "arbol", "x": 64, "y": 26 },
+    { "kind": "arbol", "x": 64, "y": 85 },
+    { "kind": "arbol", "x": 83, "y": 48 },
+    { "kind": "arbol", "x": 91, "y": 47 },
+    { "kind": "arbol", "x": 103, "y": 72 },
+    { "kind": "arbol", "x": 5, "y": 89 },
+    { "kind": "arbol", "x": 78, "y": 101 }
+  ],
+  "regions": [
+    {
+      "id": "desembarco",
+      "name": "La playa del desembarco",
+      "x": 94,
+      "y": 88,
+      "width": 14,
+      "height": 14
+    },
+    {
+      "id": "fortin-playa",
+      "name": "El fortín de la playa",
+      "x": 69,
+      "y": 81,
+      "width": 18,
+      "height": 14
+    },
+    {
+      "id": "fortin-loma",
+      "name": "El fortín de la loma",
+      "x": 55,
+      "y": 45,
+      "width": 22,
+      "height": 18
+    },
+    {
+      "id": "fortin-cabo",
+      "name": "El fortín del cabo",
+      "x": 89,
+      "y": 12,
+      "width": 18,
+      "height": 16
+    },
+    {
+      "id": "cantera",
+      "name": "La cantera",
+      "x": 52,
+      "y": 93,
+      "width": 12,
+      "height": 10
+    },
+    {
+      "id": "campamento",
+      "name": "El campamento sevix",
+      "x": 7,
+      "y": 29,
+      "width": 24,
+      "height": 22
+    },
+    {
+      "id": "salida",
+      "name": "La salida del campamento",
+      "x": 31,
+      "y": 38,
+      "width": 6,
+      "height": 7
+    },
+    {
+      "id": "vado-norte",
+      "name": "El vado del norte",
+      "x": 36,
+      "y": 24,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "id": "vado-sur",
+      "name": "El vado del sur",
+      "x": 38,
+      "y": 70,
+      "width": 5,
+      "height": 6
+    }
+  ],
+  "objectives": [
+    {
+      "id": "playa",
+      "text": "Toma el fortín de la playa",
+      "type": "variable",
+      "name": "libre-playa",
+      "op": ">=",
+      "value": 1
+    },
+    {
+      "id": "loma",
+      "text": "Toma el fortín de la loma",
+      "type": "variable",
+      "name": "libre-loma",
+      "op": ">=",
+      "value": 1
+    },
+    {
+      "id": "cabo",
+      "text": "Toma el fortín del cabo",
+      "type": "variable",
+      "name": "libre-cabo",
+      "op": ">=",
+      "value": 1
+    },
+    {
+      "id": "alba",
+      "text": "Aguanta 8 minutos en la loma, sin perder su centro urbano, hasta que vuelva la flota",
+      "type": "variable",
+      "name": "alba",
+      "op": ">=",
+      "value": 480,
+      "hidden": true
+    },
+    {
+      "id": "campamento",
+      "text": "Cruza el río y destruye el teletransportador y el centro urbano del campamento",
+      "type": "variable",
+      "name": "campamento",
+      "op": ">=",
+      "value": 1,
+      "hidden": true
+    },
+    {
+      "id": "mensajeros",
+      "text": "Que ningún mensajero de los fortines llegue al campamento",
+      "type": "variable",
+      "name": "sin-aviso",
+      "op": ">=",
+      "value": 1,
+      "optional": true
+    },
+    {
+      "id": "cantera",
+      "text": "Libera a los presos de la cantera, al sur del camino",
+      "type": "variable",
+      "name": "cantera",
+      "op": ">=",
+      "value": 1,
+      "optional": true,
+      "hidden": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "gominolo"
+    },
+    {
+      "type": "lose",
+      "kind": "trofollo"
+    }
+  ],
+  "variables": {
+    "fase": 0,
+    "fortines": 0,
+    "libre-playa": 0,
+    "libre-loma": 0,
+    "libre-cabo": 0,
+    "aviso-playa": 0,
+    "aviso-loma": 0,
+    "aviso-cabo": 0,
+    "atacado": 0,
+    "sin-aviso": 0,
+    "alarmas": 0,
+    "cantera": 0,
+    "alba": 0,
+    "campamento": 0
+  },
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "entrada"
+        },
+        {
+          "type": "dialog",
+          "dialog": "objetivos"
+        }
+      ]
+    },
+    {
+      "id": "ven-playa",
+      "name": "Los ven en el fortín de la playa",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "fortin-playa",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "aviso-playa",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "aviso-playa",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "atacado",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "fortin-playa",
+          "to": "campamento",
+          "attack": false
+        },
+        {
+          "type": "message",
+          "text": "Sale un mensajero de el fortín de la playa: que no cruce el río"
+        }
+      ]
+    },
+    {
+      "id": "caen-playa",
+      "name": "Cae alguien en el fortín de la playa",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "fortin-playa",
+          "op": "<",
+          "value": 9
+        },
+        {
+          "type": "variable",
+          "name": "aviso-playa",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "aviso-playa",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "atacado",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "fortin-playa",
+          "to": "campamento",
+          "attack": false
+        },
+        {
+          "type": "message",
+          "text": "Sale un mensajero de el fortín de la playa: que no cruce el río"
+        }
+      ]
+    },
+    {
+      "id": "libre-playa",
+      "name": "Cae el fortín de la playa",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "fortin-playa",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "fortin-playa",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 3,
+          "kind": null,
+          "region": "fortin-playa",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "aldeano",
+          "count": 2,
+          "region": "fortin-playa"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "lancero",
+          "count": 3,
+          "region": "fortin-playa"
+        },
+        {
+          "type": "setVariable",
+          "name": "libre-playa",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "fortines",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "showObjective",
+          "objective": "cantera"
+        },
+        {
+          "type": "dialog",
+          "dialog": "playa"
+        }
+      ]
+    },
+    {
+      "id": "ven-loma",
+      "name": "Los ven en el fortín de la loma",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "fortin-loma",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "aviso-loma",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "aviso-loma",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "atacado",
+          "op": "set",
+          "value": 2
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "fortin-loma",
+          "to": "campamento",
+          "attack": false
+        },
+        {
+          "type": "message",
+          "text": "Sale un mensajero de el fortín de la loma: que no cruce el río"
+        }
+      ]
+    },
+    {
+      "id": "caen-loma",
+      "name": "Cae alguien en el fortín de la loma",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "fortin-loma",
+          "op": "<",
+          "value": 13
+        },
+        {
+          "type": "variable",
+          "name": "aviso-loma",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "aviso-loma",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "atacado",
+          "op": "set",
+          "value": 2
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "fortin-loma",
+          "to": "campamento",
+          "attack": false
+        },
+        {
+          "type": "message",
+          "text": "Sale un mensajero de el fortín de la loma: que no cruce el río"
+        }
+      ]
+    },
+    {
+      "id": "libre-loma",
+      "name": "Cae el fortín de la loma",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "fortin-loma",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "fortin-loma",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 3,
+          "kind": null,
+          "region": "fortin-loma",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "aldeano",
+          "count": 6,
+          "region": "fortin-loma"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 4,
+          "region": "fortin-loma"
+        },
+        {
+          "type": "setVariable",
+          "name": "libre-loma",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "fortines",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "loma"
+        }
+      ]
+    },
+    {
+      "id": "ven-cabo",
+      "name": "Los ven en el fortín del cabo",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "fortin-cabo",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "aviso-cabo",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "aviso-cabo",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "atacado",
+          "op": "set",
+          "value": 3
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "fortin-cabo",
+          "to": "campamento",
+          "attack": false
+        },
+        {
+          "type": "message",
+          "text": "Sale un mensajero de el fortín del cabo: que no cruce el río"
+        }
+      ]
+    },
+    {
+      "id": "caen-cabo",
+      "name": "Cae alguien en el fortín del cabo",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "fortin-cabo",
+          "op": "<",
+          "value": 14
+        },
+        {
+          "type": "variable",
+          "name": "aviso-cabo",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "aviso-cabo",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "atacado",
+          "op": "set",
+          "value": 3
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "fortin-cabo",
+          "to": "campamento",
+          "attack": false
+        },
+        {
+          "type": "message",
+          "text": "Sale un mensajero de el fortín del cabo: que no cruce el río"
+        }
+      ]
+    },
+    {
+      "id": "libre-cabo",
+      "name": "Cae el fortín del cabo",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "fortin-cabo",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "fortin-cabo",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 3,
+          "kind": null,
+          "region": "fortin-cabo",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "arquero",
+          "count": 4,
+          "region": "fortin-cabo"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "jinete",
+          "count": 2,
+          "region": "fortin-cabo"
+        },
+        {
+          "type": "setVariable",
+          "name": "libre-cabo",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "fortines",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "cabo"
+        }
+      ]
+    },
+    {
+      "id": "primer-mensajero",
+      "name": "Sale el primer mensajero",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "atacado",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "sale"
+        }
+      ]
+    },
+    {
+      "id": "cazado",
+      "name": "Cae un mensajero",
+      "event": {
+        "type": "unitDies",
+        "player": 4,
+        "kind": null
+      },
+      "once": false,
+      "actions": [
+        {
+          "type": "message",
+          "text": "El mensajero ha caído: no llegará al campamento"
+        }
+      ]
+    },
+    {
+      "id": "primer-cazado",
+      "name": "Cae el primer mensajero",
+      "event": {
+        "type": "unitDies",
+        "player": 4,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "cazado"
+        }
+      ]
+    },
+    {
+      "id": "sin-aviso",
+      "name": "Los tres mensajeros han caído, y ninguno ha llegado",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": null,
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "sin-aviso",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "columna-playa",
+      "name": "La columna va a el fortín de la playa",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "campamento",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "atacado",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 4,
+          "kind": null,
+          "region": "campamento",
+          "to": 2,
+          "buildings": false
+        },
+        {
+          "type": "setVariable",
+          "name": "alarmas",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida",
+          "to": "fortin-playa",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Un mensajero ha llegado al campamento: viene una columna"
+        }
+      ]
+    },
+    {
+      "id": "columna-loma",
+      "name": "La columna va a el fortín de la loma",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "campamento",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "atacado",
+          "op": "=",
+          "value": 2
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 4,
+          "kind": null,
+          "region": "campamento",
+          "to": 2,
+          "buildings": false
+        },
+        {
+          "type": "setVariable",
+          "name": "alarmas",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida",
+          "to": "fortin-loma",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Un mensajero ha llegado al campamento: viene una columna"
+        }
+      ]
+    },
+    {
+      "id": "columna-cabo",
+      "name": "La columna va a el fortín del cabo",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "campamento",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "atacado",
+          "op": "=",
+          "value": 3
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 4,
+          "kind": null,
+          "region": "campamento",
+          "to": 2,
+          "buildings": false
+        },
+        {
+          "type": "setVariable",
+          "name": "alarmas",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida",
+          "to": "fortin-cabo",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Un mensajero ha llegado al campamento: viene una columna"
+        }
+      ]
+    },
+    {
+      "id": "alarma",
+      "name": "La primera alarma",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "alarma"
+        }
+      ]
+    },
+    {
+      "id": "cantera",
+      "name": "La cantera, libre",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "cantera",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "cantera",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 3,
+          "kind": null,
+          "region": "cantera",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 4,
+          "region": "cantera"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "aldeano",
+          "count": 4,
+          "region": "cantera"
+        },
+        {
+          "type": "showObjective",
+          "objective": "cantera"
+        },
+        {
+          "type": "setVariable",
+          "name": "cantera",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "cantera"
+        }
+      ]
+    },
+    {
+      "id": "amanece",
+      "name": "Amanece",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fortines",
+          "op": ">=",
+          "value": 3
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "fase",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "showObjective",
+          "objective": "alba"
+        },
+        {
+          "type": "resources",
+          "player": 1,
+          "resource": "comida",
+          "amount": 400
+        },
+        {
+          "type": "resources",
+          "player": 1,
+          "resource": "madera",
+          "amount": 400
+        },
+        {
+          "type": "resources",
+          "player": 1,
+          "resource": "oro",
+          "amount": 250
+        },
+        {
+          "type": "cinematic",
+          "cinematic": "amanece"
+        },
+        {
+          "type": "dialog",
+          "dialog": "aguantar"
+        }
+      ]
+    },
+    {
+      "id": "reloj",
+      "name": "Pasa un segundo del alba",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "alba",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "oleada-1-alarma-1",
+      "name": "Oleada 1: más, por el primer mensajero que llegó",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 45
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "oleada-1-alarma-2",
+      "name": "Oleada 1: más, por 2 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 45
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "oleada-1-alarma-3",
+      "name": "Oleada 1: más, por 3 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 45
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "oleada-1",
+      "name": "Oleada 1",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 45
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida",
+          "to": "fortin-loma",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Vienen por el vado de la loma"
+        }
+      ]
+    },
+    {
+      "id": "oleada-2-alarma-1",
+      "name": "Oleada 2: más, por el primer mensajero que llegó",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 120
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "vado-norte"
+        }
+      ]
+    },
+    {
+      "id": "oleada-2-alarma-2",
+      "name": "Oleada 2: más, por 2 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 120
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "vado-norte"
+        }
+      ]
+    },
+    {
+      "id": "oleada-2-alarma-3",
+      "name": "Oleada 2: más, por 3 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 120
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "vado-norte"
+        }
+      ]
+    },
+    {
+      "id": "oleada-2",
+      "name": "Oleada 2",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 120
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 3,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 3,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "vado-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "vado-norte",
+          "to": "fortin-loma",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Vienen por el vado del norte"
+        }
+      ]
+    },
+    {
+      "id": "oleada-3-alarma-1",
+      "name": "Oleada 3: más, por el primer mensajero que llegó",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 195
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "oleada-3-alarma-2",
+      "name": "Oleada 3: más, por 2 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 195
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "oleada-3-alarma-3",
+      "name": "Oleada 3: más, por 3 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 195
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "oleada-3",
+      "name": "Oleada 3",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 195
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 6,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 3,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "nebuloso",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida",
+          "to": "fortin-loma",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Vienen por el vado de la loma"
+        }
+      ]
+    },
+    {
+      "id": "oleada-4-alarma-1",
+      "name": "Oleada 4: más, por el primer mensajero que llegó",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 270
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "vado-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "vado-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "vado-sur"
+        }
+      ]
+    },
+    {
+      "id": "oleada-4-alarma-2",
+      "name": "Oleada 4: más, por 2 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 270
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "vado-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "vado-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "vado-sur"
+        }
+      ]
+    },
+    {
+      "id": "oleada-4-alarma-3",
+      "name": "Oleada 4: más, por 3 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 270
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "vado-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "vado-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "vado-sur"
+        }
+      ]
+    },
+    {
+      "id": "oleada-4",
+      "name": "Oleada 4",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 270
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 3,
+          "region": "vado-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 4,
+          "region": "vado-sur"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 3,
+          "region": "vado-sur"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "vado-sur",
+          "to": "fortin-loma",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Vienen por el vado del sur"
+        }
+      ]
+    },
+    {
+      "id": "oleada-5-alarma-1",
+      "name": "Oleada 5: más, por el primer mensajero que llegó",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 345
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "oleada-5-alarma-2",
+      "name": "Oleada 5: más, por 2 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 345
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "oleada-5-alarma-3",
+      "name": "Oleada 5: más, por 3 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 345
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "oleada-5",
+      "name": "Oleada 5",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 345
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "habitacion",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 7,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 4,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "nebuloso",
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "salida",
+          "to": "fortin-loma",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Habitación viene con los suyos por el vado de la loma"
+        },
+        {
+          "type": "dialog",
+          "dialog": "jefe"
+        }
+      ]
+    },
+    {
+      "id": "oleada-6-alarma-1",
+      "name": "Oleada 6: más, por el primer mensajero que llegó",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 415
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "vado-norte"
+        }
+      ]
+    },
+    {
+      "id": "oleada-6-alarma-2",
+      "name": "Oleada 6: más, por 2 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 415
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "vado-norte"
+        }
+      ]
+    },
+    {
+      "id": "oleada-6-alarma-3",
+      "name": "Oleada 6: más, por 3 mensajeros que llegaron",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 415
+        },
+        {
+          "type": "variable",
+          "name": "alarmas",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "punta-asteroidal",
+          "count": 1,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "vado-norte"
+        }
+      ]
+    },
+    {
+      "id": "oleada-6",
+      "name": "Oleada 6",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 415
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "ocno",
+          "count": 4,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 4,
+          "region": "vado-norte"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 3,
+          "region": "vado-norte"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "vado-norte",
+          "to": "fortin-loma",
+          "attack": true
+        },
+        {
+          "type": "message",
+          "text": "Los últimos vienen por el vado del norte"
+        }
+      ]
+    },
+    {
+      "id": "mitad",
+      "name": "La mitad del tiempo",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 240
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "mitad"
+        }
+      ]
+    },
+    {
+      "id": "flota",
+      "name": "Vuelve la flota",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 480
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "fase",
+          "op": "set",
+          "value": 2
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 8,
+          "region": "desembarco"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "arquero",
+          "count": 6,
+          "region": "desembarco"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "catapulta",
+          "count": 2,
+          "region": "desembarco"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "sanitas",
+          "count": 1,
+          "region": "desembarco"
+        },
+        {
+          "type": "order",
+          "player": 1,
+          "kind": null,
+          "from": "desembarco",
+          "to": "fortin-loma",
+          "attack": true
+        },
+        {
+          "type": "showObjective",
+          "objective": "campamento"
+        },
+        {
+          "type": "cinematic",
+          "cinematic": "flota"
+        },
+        {
+          "type": "dialog",
+          "dialog": "cruzar"
+        }
+      ]
+    },
+    {
+      "id": "reponen",
+      "name": "El campamento repone su guardia, mientras tenga su teletransportador",
+      "event": {
+        "type": "time",
+        "seconds": 90,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": null,
+          "op": "<",
+          "value": 28
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 2,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 1,
+          "region": "salida"
+        }
+      ]
+    },
+    {
+      "id": "puerta-rota",
+      "name": "El teletransportador, destruido",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "puerta-rota"
+        }
+      ]
+    },
+    {
+      "id": "campamento",
+      "name": "Cae el campamento",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "teletransportador",
+          "region": null,
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "centro-urbano",
+          "region": null,
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "campamento",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "cae-la-loma",
+      "name": "Cae el centro urbano de la loma",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fase",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "alba",
+          "op": ">=",
+          "value": 5
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "centro-urbano",
+          "region": "fortin-loma",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "message",
+          "text": "Ha caído el centro urbano de la loma"
+        },
+        {
+          "type": "defeat"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Final",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "final"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "gominolo",
+      "name": "Gominolo",
+      "portrait": {
+        "unit": "gominolo",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "trofollo",
+      "name": "Trofollo",
+      "portrait": {
+        "unit": "trofollo",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "vecina",
+      "name": "Vecina",
+      "portrait": {
+        "unit": "aldeano",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "preso",
+      "name": "Preso",
+      "portrait": {
+        "unit": "soldado",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "sevix",
+      "name": "Sixseven",
+      "portrait": {
+        "unit": "sixseven",
+        "team": "morado"
+      }
+    },
+    {
+      "id": "habitacion",
+      "name": "Habitación",
+      "portrait": {
+        "unit": "habitacion",
+        "team": "morado"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "objetivos",
+      "name": "Tres fortines",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "Cada fortín tiene dos entradas, una al este y otra al oeste. El mensajero sale siempre por la del oeste.",
+          "audio": "la-costa-del-este-objetivos-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "A pie no lo alcanzamos, pero a caballo sí. Los jinetes, a su camino, y los demás, por el otro lado.",
+          "audio": "la-costa-del-este-objetivos-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Si se escapa uno, irá directo al campamento por el vado. Ahí también se le puede esperar.",
+          "audio": "la-costa-del-este-objetivos-03"
+        }
+      ]
+    },
+    {
+      "id": "sale",
+      "name": "Sale el mensajero",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Los de Gonzard! ¡Corre, avisa al campamento!",
+          "audio": "la-costa-del-este-sale-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "¡Sale el mensajero! ¡Los caballos, a por él! ¡Que no cruce el río!",
+          "audio": "la-costa-del-este-sale-02"
+        }
+      ]
+    },
+    {
+      "id": "cazado",
+      "name": "Uno menos",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "Ese ya no avisa a nadie. Sigue la noche tranquila.",
+          "audio": "la-costa-del-este-cazado-01"
+        }
+      ]
+    },
+    {
+      "id": "alarma",
+      "name": "La alarma",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "¿Oyes ese cuerno? El mensajero ha llegado al campamento.",
+          "audio": "la-costa-del-este-alarma-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Viene una columna. Y al amanecer vendrán más de los que esperábamos.",
+          "audio": "la-costa-del-este-alarma-02"
+        }
+      ]
+    },
+    {
+      "id": "playa",
+      "name": "El fortín de la playa",
+      "lines": [
+        {
+          "character": "vecina",
+          "text": "¿Sois de Gonzard? ¡De Gonzard, de los de antes!",
+          "audio": "la-costa-del-este-playa-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "De los de siempre, señora. Coja una lanza, o a alguien que sepa llevarla.",
+          "audio": "la-costa-del-este-playa-02"
+        },
+        {
+          "character": "vecina",
+          "text": "En la cantera, al sur del camino, tienen a más de los nuestros picando piedra. Está cerca.",
+          "audio": "la-costa-del-este-playa-03"
+        }
+      ]
+    },
+    {
+      "id": "loma",
+      "name": "El fortín de la loma",
+      "lines": [
+        {
+          "character": "vecina",
+          "text": "Esto era una aldea. Levantaron el fortín encima, con nosotros dentro.",
+          "audio": "la-costa-del-este-loma-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Pues vuelve a ser una aldea. Y desde aquí arriba se ve venir a cualquiera.",
+          "audio": "la-costa-del-este-loma-02"
+        }
+      ]
+    },
+    {
+      "id": "cabo",
+      "name": "El fortín del cabo",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "Desde este cabo se ve el mar entero. Aquí encenderemos la señal para los barcos.",
+          "audio": "la-costa-del-este-cabo-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Cuando los tres sean nuestros. Ni antes, ni con los Sevix mirando.",
+          "audio": "la-costa-del-este-cabo-02"
+        }
+      ]
+    },
+    {
+      "id": "cantera",
+      "name": "La cantera",
+      "lines": [
+        {
+          "character": "preso",
+          "text": "Tres inviernos picando piedra para sus puertas. Dadme una espada, por favor.",
+          "audio": "la-costa-del-este-cantera-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Dos, si quieres. Bienvenido otra vez.",
+          "audio": "la-costa-del-este-cantera-02"
+        }
+      ]
+    },
+    {
+      "id": "aguantar",
+      "name": "Hasta que vuelva la flota",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "Vendrán a por la loma por el vado de enfrente, y también por el del norte y el del sur.",
+          "audio": "la-costa-del-este-aguantar-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Tenemos el cuartel, el centro urbano y sus torres. Y ocho minutos. Que los aldeanos no paren.",
+          "audio": "la-costa-del-este-aguantar-02"
+        }
+      ]
+    },
+    {
+      "id": "mitad",
+      "name": "La mitad",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "Ya se ven las velas, muy lejos. Cuatro minutos más, Gominolo.",
+          "audio": "la-costa-del-este-mitad-01"
+        }
+      ]
+    },
+    {
+      "id": "cruzar",
+      "name": "Al otro lado del río",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "Ya no nos escondemos. Cruzamos por el vado y acabamos con el campamento.",
+          "audio": "la-costa-del-este-cruzar-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Primero su puerta: mientras siga en pie, no dejarán de llegar. Y las catapultas, detrás.",
+          "audio": "la-costa-del-este-cruzar-02"
+        }
+      ]
+    },
+    {
+      "id": "puerta-rota",
+      "name": "La puerta del campamento",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "¡Se apaga la puerta! Los que quedan, quedan.",
+          "audio": "la-costa-del-este-puerta-rota-01"
+        }
+      ]
+    },
+    {
+      "id": "jefe",
+      "name": "Habitación",
+      "lines": [
+        {
+          "character": "habitacion",
+          "text": "¡Quiero mi loma! ¡Con sus paredes, su techo y todo!",
+          "audio": "la-costa-del-este-jefe-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "¿Ese es el que manda? Va directo a los edificios.",
+          "audio": "la-costa-del-este-jefe-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Es Habitación: tira una casa en lo que tú te comes una pizza. ¡Todos a por él!",
+          "audio": "la-costa-del-este-jefe-03"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "entrada",
+      "name": "Los faroles apagados",
+      "actors": [
+        {
+          "id": "barco-1",
+          "kind": "galera",
+          "team": "azul",
+          "x": 130,
+          "y": 86
+        },
+        {
+          "id": "barco-2",
+          "kind": "galera",
+          "team": "azul",
+          "x": 132,
+          "y": 94
+        },
+        {
+          "id": "barco-3",
+          "kind": "galera",
+          "team": "azul",
+          "x": 130,
+          "y": 103
+        },
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 97.5,
+          "y": 93.5,
+          "fromMap": true
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 97.5,
+          "y": 95.5,
+          "fromMap": true
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 124,
+          "y": 95,
+          "zoom": 1
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-1"
+        },
+        {
+          "type": "move",
+          "at": 0.6,
+          "duration": 12,
+          "actor": "barco-1",
+          "x": 114,
+          "y": 90
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-2"
+        },
+        {
+          "type": "move",
+          "at": 1,
+          "duration": 12,
+          "actor": "barco-2",
+          "x": 115,
+          "y": 96
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-3"
+        },
+        {
+          "type": "move",
+          "at": 1.4,
+          "duration": 12,
+          "actor": "barco-3",
+          "x": 113,
+          "y": 102
+        },
+        {
+          "type": "fade",
+          "at": 0.4,
+          "duration": 2,
+          "to": 0
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 6,
+          "character": "narrador",
+          "text": "La misma noche, al otro lado de la península, tres barcos de Gonzard se acercan con los faroles apagados.",
+          "audio": "la-costa-del-este-entrada-01"
+        },
+        {
+          "type": "camera",
+          "at": 5,
+          "duration": 8,
+          "x": 110,
+          "y": 95,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 7.6,
+          "duration": 2.8,
+          "character": "trofollo",
+          "text": "Gominolo, no se ve nada.",
+          "audio": "la-costa-del-este-entrada-02"
+        },
+        {
+          "type": "line",
+          "at": 10.8,
+          "duration": 3.6,
+          "character": "gominolo",
+          "text": "De eso se trata. Si no vemos nosotros, ellos tampoco.",
+          "audio": "la-costa-del-este-entrada-03"
+        },
+        {
+          "type": "camera",
+          "at": 15,
+          "duration": 2.4,
+          "x": 78,
+          "y": 88,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 15.4,
+          "duration": 5.6,
+          "character": "narrador",
+          "text": "Los Sevix vigilan esta costa desde tres fortines: el de la playa, el de la loma y el del cabo.",
+          "audio": "la-costa-del-este-entrada-04"
+        },
+        {
+          "type": "camera",
+          "at": 18,
+          "duration": 2,
+          "x": 66,
+          "y": 54,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 20.6,
+          "duration": 2,
+          "x": 98,
+          "y": 20,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 23.4,
+          "duration": 2.4,
+          "x": 97.5,
+          "y": 94.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 23,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 23,
+          "actor": "trofollo"
+        },
+        {
+          "type": "line",
+          "at": 23.8,
+          "duration": 5.2,
+          "character": "gominolo",
+          "text": "En cada uno hay un mensajero listo. Si nos ven, sale corriendo a avisar al campamento.",
+          "audio": "la-costa-del-este-entrada-05"
+        },
+        {
+          "type": "line",
+          "at": 29.4,
+          "duration": 2,
+          "character": "trofollo",
+          "text": "¿Y si llega?",
+          "audio": "la-costa-del-este-entrada-06"
+        },
+        {
+          "type": "line",
+          "at": 31.8,
+          "duration": 4,
+          "character": "gominolo",
+          "text": "Que se nos viene encima toda la costa. Así que no llega ninguno.",
+          "audio": "la-costa-del-este-entrada-07"
+        },
+        {
+          "type": "line",
+          "at": 36.2,
+          "duration": 3.4,
+          "character": "trofollo",
+          "text": "Los barcos se van. Hasta que amanezca, estamos solos.",
+          "audio": "la-costa-del-este-entrada-08"
+        },
+        {
+          "type": "move",
+          "at": 35.6,
+          "duration": 9,
+          "actor": "barco-1",
+          "x": 130,
+          "y": 86
+        },
+        {
+          "type": "move",
+          "at": 35.6,
+          "duration": 9,
+          "actor": "barco-2",
+          "x": 132,
+          "y": 94
+        },
+        {
+          "type": "move",
+          "at": 35.6,
+          "duration": 9,
+          "actor": "barco-3",
+          "x": 130,
+          "y": 103
+        },
+        {
+          "type": "line",
+          "at": 40,
+          "duration": 3,
+          "character": "gominolo",
+          "text": "Pues que amanezca con los tres fortines nuestros.",
+          "audio": "la-costa-del-este-entrada-09"
+        },
+        {
+          "type": "fade",
+          "at": 43.4,
+          "duration": 1.2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "amanece",
+      "name": "Amanece",
+      "actors": [
+        {
+          "id": "habitacion",
+          "kind": "habitacion",
+          "team": "morado",
+          "x": 22.5,
+          "y": 41.5
+        },
+        {
+          "id": "sevix-1",
+          "kind": "sixseven",
+          "team": "morado",
+          "x": 30.5,
+          "y": 41.5
+        },
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 69.5,
+          "y": 56.5
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 70.5,
+          "y": 58
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 98,
+          "y": 21,
+          "zoom": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.4,
+          "to": 0
+        },
+        {
+          "type": "line",
+          "at": 0.8,
+          "duration": 4.4,
+          "character": "narrador",
+          "text": "Amanece, y en los tres fortines de la costa ya no manda ningún Sevix.",
+          "audio": "la-costa-del-este-amanece-01"
+        },
+        {
+          "type": "camera",
+          "at": 5.6,
+          "duration": 0,
+          "x": 24.5,
+          "y": 41.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 5.6,
+          "actor": "habitacion"
+        },
+        {
+          "type": "show",
+          "at": 5.6,
+          "actor": "sevix-1"
+        },
+        {
+          "type": "move",
+          "at": 5.6,
+          "duration": 2,
+          "actor": "sevix-1",
+          "x": 25,
+          "y": 42
+        },
+        {
+          "type": "line",
+          "at": 6.6,
+          "duration": 3.2,
+          "character": "sevix",
+          "text": "¡Jefe! ¡La loma! ¡Y el cabo! ¡Y la playa!",
+          "audio": "la-costa-del-este-amanece-02"
+        },
+        {
+          "type": "line",
+          "at": 10.2,
+          "duration": 2.4,
+          "character": "habitacion",
+          "text": "¿Qué pasa con la loma?",
+          "audio": "la-costa-del-este-amanece-03"
+        },
+        {
+          "type": "line",
+          "at": 12.9,
+          "duration": 2.2,
+          "character": "sevix",
+          "text": "Que ya no es nuestra.",
+          "audio": "la-costa-del-este-amanece-04"
+        },
+        {
+          "type": "line",
+          "at": 15.5,
+          "duration": 4,
+          "character": "habitacion",
+          "text": "¡Con lo que me gustaba esa loma! ¡Todos fuera! ¡A por ella!",
+          "audio": "la-costa-del-este-amanece-05"
+        },
+        {
+          "type": "hide",
+          "at": 20,
+          "actor": "habitacion"
+        },
+        {
+          "type": "camera",
+          "at": 20,
+          "duration": 0,
+          "x": 70,
+          "y": 57,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 20,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 20,
+          "actor": "trofollo"
+        },
+        {
+          "type": "line",
+          "at": 20.4,
+          "duration": 3.6,
+          "character": "trofollo",
+          "text": "Ya saben que estamos aquí. ¿Cuánto tardan los barcos?",
+          "audio": "la-costa-del-este-amanece-06"
+        },
+        {
+          "type": "line",
+          "at": 24.4,
+          "duration": 4.2,
+          "character": "gominolo",
+          "text": "Ocho minutos con buen viento. Si cae la loma, no tendrán dónde llegar.",
+          "audio": "la-costa-del-este-amanece-07"
+        },
+        {
+          "type": "fade",
+          "at": 28.8,
+          "duration": 1,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "flota",
+      "name": "Velas azules",
+      "actors": [
+        {
+          "id": "barco-1",
+          "kind": "galera",
+          "team": "azul",
+          "x": 130,
+          "y": 86
+        },
+        {
+          "id": "barco-2",
+          "kind": "galera",
+          "team": "azul",
+          "x": 132,
+          "y": 94
+        },
+        {
+          "id": "barco-3",
+          "kind": "galera",
+          "team": "azul",
+          "x": 130,
+          "y": 103
+        },
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 69.5,
+          "y": 56.5
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 70.5,
+          "y": 58
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 118,
+          "y": 95,
+          "zoom": 1
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-1"
+        },
+        {
+          "type": "move",
+          "at": 0.4,
+          "duration": 9,
+          "actor": "barco-1",
+          "x": 114,
+          "y": 90
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-2"
+        },
+        {
+          "type": "move",
+          "at": 0.8,
+          "duration": 9,
+          "actor": "barco-2",
+          "x": 115,
+          "y": 96
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "barco-3"
+        },
+        {
+          "type": "move",
+          "at": 1.2000000000000002,
+          "duration": 9,
+          "actor": "barco-3",
+          "x": 113,
+          "y": 102
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.5,
+          "to": 0
+        },
+        {
+          "type": "line",
+          "at": 1.2,
+          "duration": 5.2,
+          "character": "narrador",
+          "text": "Con el sol ya alto, la flota de Gonzard vuelve. Y esta vez, con los faroles encendidos.",
+          "audio": "la-costa-del-este-flota-01"
+        },
+        {
+          "type": "camera",
+          "at": 7,
+          "duration": 0,
+          "x": 70,
+          "y": 57,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 6.8,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 6.8,
+          "actor": "trofollo"
+        },
+        {
+          "type": "line",
+          "at": 7.6,
+          "duration": 3.4,
+          "character": "trofollo",
+          "text": "Es de día, Gominolo. ¿Para qué los encienden?",
+          "audio": "la-costa-del-este-flota-02"
+        },
+        {
+          "type": "line",
+          "at": 11.4,
+          "duration": 3.4,
+          "character": "gominolo",
+          "text": "Para que los del campamento sepan que ahora vamos nosotros.",
+          "audio": "la-costa-del-este-flota-03"
+        },
+        {
+          "type": "fade",
+          "at": 15,
+          "duration": 1,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Dos costas libres",
+      "actors": [
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 22.5,
+          "y": 40.5
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 24,
+          "y": 41.5
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 22,
+          "y": 41,
+          "zoom": 2
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.5,
+          "to": 0
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "trofollo"
+        },
+        {
+          "type": "explosion",
+          "at": 0.8,
+          "x": 15.5,
+          "y": 44.5,
+          "size": 2
+        },
+        {
+          "type": "line",
+          "at": 1.4,
+          "duration": 4.4,
+          "character": "narrador",
+          "text": "El campamento cae, y la costa del este vuelve a ser de Gonzard.",
+          "audio": "la-costa-del-este-final-01"
+        },
+        {
+          "type": "line",
+          "at": 6.2,
+          "duration": 4,
+          "character": "trofollo",
+          "text": "¿Tú crees que padre habrá llegado ya a la costa del oeste?",
+          "audio": "la-costa-del-este-final-04"
+        },
+        {
+          "type": "line",
+          "at": 10.6,
+          "duration": 4.2,
+          "character": "gominolo",
+          "text": "¿Con la prisa que lleva siempre? Ya habrá empezado sin nosotros.",
+          "audio": "la-costa-del-este-final-03"
+        },
+        {
+          "type": "line",
+          "at": 15.2,
+          "duration": 3.4,
+          "character": "trofollo",
+          "text": "Pues habrá que darse prisa, no sea que acabe él solo.",
+          "audio": "la-costa-del-este-final-04-2"
+        },
+        {
+          "type": "camera",
+          "at": 19,
+          "duration": 6,
+          "x": 66,
+          "y": 54,
+          "zoom": 0.5
+        },
+        {
+          "type": "line",
+          "at": 19.4,
+          "duration": 5,
+          "character": "narrador",
+          "text": "Dos costas libres y, en medio, Gonzard. La reconquista continúa.",
+          "audio": "la-costa-del-este-final-05"
+        },
+        {
+          "type": "fade",
+          "at": 24.8,
+          "duration": 1.6,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}

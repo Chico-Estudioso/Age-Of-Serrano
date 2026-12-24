@@ -669,7 +669,6 @@ const cinematics = [
         'Al otro lado de la península, esa misma noche, otros barcos se acercan con los faroles apagados.',
       ),
       fade(25, 1.5, 1),
-      line(26.8, 3.4, 'narrador', 'Próximamente: La costa del este.'),
     ],
   },
 ];

@@ -2967,14 +2967,6 @@
           "at": 25,
           "duration": 1.5,
           "to": 1
-        },
-        {
-          "type": "line",
-          "at": 26.8,
-          "duration": 3.4,
-          "character": "narrador",
-          "text": "Próximamente: La costa del este.",
-          "audio": "la-costa-del-oeste-final-06"
         }
       ]
     }
