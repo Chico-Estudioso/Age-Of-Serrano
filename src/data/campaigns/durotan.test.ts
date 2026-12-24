@@ -79,6 +79,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'el-observatorio'],
         ['mision', 'la-costa-del-oeste'],
         ['mision', 'la-costa-del-este'],
+        ['mision', 'los-campos-tomados'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -5344,6 +5345,329 @@ describe('campaña de Durotan', () => {
 
     it('se pierde si cae Gominolo o Trofollo', () => {
       for (const kind of ['gominolo', 'trofollo']) {
+        const world = start();
+        run(world, 1);
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!.damage = 1e9;
+        removeDestroyed(world, rules);
+        run(world, 1);
+        expect(missionResult(world, rules), kind).toMatchObject({
+          outcome: 'derrota',
+          end: 'lose',
+        });
+      }
+    });
+  });
+
+  mission('los-campos-tomados', 'Los campos tomados (M23, acto 3, misión 23)', () => {
+    const map = parseMap(durotan.maps['los-campos-tomados']);
+    const FIELDS = ['vado', 'molino', 'trigales', 'manzanar', 'vina'];
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    const fresh = (world: World, owner: number, since: number) =>
+      of(world, owner).filter((u) => u.id >= since);
+    const clear = (world: World, owner: number, where?: string) => {
+      const gone = new Set(of(world, owner, where).map((u) => u.id));
+      world.units = world.units.filter((u) => !gone.has(u.id));
+    };
+    const raze = (world: World, owner: number, kind: string) => {
+      world.buildings = world.buildings.filter((b) => b.owner !== owner || b.kind !== kind);
+    };
+    const buildings = (world: World, owner: number, where: string) =>
+      world.buildings.filter(
+        (b) => b.owner === owner && inRegion(region(where), b.x + 0.5, b.y + 0.5),
+      );
+    const move = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!,
+        { x, y, target: null, path: [], task: null },
+      );
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    /** Toma un campo (o la granja) sin pelea: sin su guardia y con un jinete dentro. */
+    const take = (world: World, id: string) => {
+      clear(world, 3, id);
+      const { x, y } = centre(id);
+      move(world, 'jinete', { x: x + 1, y: y + 1 });
+      run(world, 2);
+    };
+    /** La granja, recuperada, y el mapa sin más tropa enemiga que la que se diga. */
+    const settled = () => {
+      const world = start();
+      take(world, 'granja');
+      return world;
+    };
+
+    it('128 x 128: llegan sin aldea; la granja y los cinco campos, con guardia sevix', () => {
+      expect([map.width, map.height]).toEqual([128, 128]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'etapa-serrana'],
+        ['sevix', 2, null, 'etapa-serrana'],
+        ['sevix', 2, null, 'etapa-serrana'],
+        ['querberos', 2, null, 'etapa-serrana'],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1);
+      expect(mine.filter((u) => ['durotan', 'carterista'].includes(u.kind))).toHaveLength(2);
+      expect(mine.filter((u) => u.kind === 'aldeano')).toHaveLength(8);
+      expect(map.buildings.some((b) => b.owner === 1)).toBe(false);
+      for (const id of FIELDS) {
+        const guard = map.units.filter((u) => u.owner === 3 && inRegion(region(id), u.x, u.y));
+        expect(guard.length, id).toBeGreaterThanOrEqual(11);
+        const barns = map.buildings.filter(
+          (b) => b.kind === 'granero' && inRegion(region(id), b.x, b.y),
+        );
+        expect(barns, id).toHaveLength(1);
+      }
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['granja']);
+      expect(map.objectives.filter((o) => o.optional).map((o) => o.id)).toEqual([
+        'sin-perder',
+        'bolsa',
+      ]);
+    });
+
+    it('es el sitio del M01: el río en diagonal, con la granja abajo y la hacienda donde los espías', () => {
+      const first = parseMap(durotan.maps['lecciones-en-la-granja']);
+      const farm = first.regions.find((r) => r.id === 'granja')!;
+      const spies = first.regions.find((r) => r.id === 'campamento')!;
+      const mid = (r: { x: number; y: number; width: number; height: number }) => ({
+        x: r.x + r.width / 2,
+        y: r.y + r.height / 2,
+      });
+      // El doble de grande: cada sitio cae cerca de donde estaba.
+      for (const [old, now] of [
+        [mid(farm), centre('granja')],
+        [mid(spies), centre('hacienda')],
+      ] as const) {
+        expect(Math.hypot(old.x * 2 - now.x, old.y * 2 - now.y)).toBeLessThan(14);
+      }
+    });
+
+    it('se cruza el río solo por los tres vados', () => {
+      const zones = (terrain: string[]) => {
+        const world = createWorld(mapToWorldOptions({ ...map, terrain }, 1), rules);
+        const grid = navGrid(world, rules, 'land');
+        // Por un camino, para no caer encima de un edificio.
+        return [
+          [12, 87],
+          [94, 28],
+        ].map(([x, y]) => zoneAt(grid, x!, y!));
+      };
+      const [west, east] = zones(map.terrain);
+      expect(west).toBeGreaterThan(0);
+      expect(east).toBe(west);
+      const deep = map.terrain.map((row, y) =>
+        [...row]
+          .map((c, x) =>
+            c === 's' &&
+            [
+              [34, 27],
+              [66, 60],
+              [98, 90],
+            ].some(([fx, fy]) => Math.hypot(x - fx!, y - fy!) <= 8)
+              ? 'p'
+              : c,
+          )
+          .join(''),
+      );
+      const [left, right] = zones(deep);
+      expect(left).toBeGreaterThan(0);
+      expect(right).toBeGreaterThan(0);
+      expect(right).not.toBe(left);
+    });
+
+    it('empieza con la cinemática y el primer diálogo, y ninguna línea pisa a otra', () => {
+      const world = start();
+      run(world, 3);
+      expect(played(world)).toEqual(['entrada']);
+      expect(said(world)).toEqual(['objetivos']);
+      expect(vars(world)).toMatchObject({ granja: 0, sacos: 0, campos: 0 });
+      for (const c of map.cinematics) {
+        const own = c.events.filter((e) => e.type === 'line');
+        for (let k = 1; k < own.length; k++) {
+          const prev = own[k - 1]!;
+          expect(own[k]!.at, c.id).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+        }
+      }
+    });
+
+    it('al caer la guardia de la granja, la aldea entera pasa a Gonzard con seis vecinos', () => {
+      const world = start();
+      const theirs = buildings(world, 3, 'granja');
+      expect(theirs.map((b) => b.kind)).toContain('centro-urbano');
+      const since = world.nextId;
+      take(world, 'granja');
+      expect(theirs.every((b) => b.owner === 1)).toBe(true);
+      expect(fresh(world, 1, since).filter((u) => u.kind === 'aldeano')).toHaveLength(6);
+      run(world, 1);
+      expect(world.mission!.done).toEqual(['granja']);
+      expect(missionResult(world, rules)).toBeNull();
+      expect(objective(world, 'cosecha').hidden).toBe(false);
+      expect(objective(world, 'puerta').hidden).toBe(true);
+      expect(said(world)).toContain('granja');
+    });
+
+    it('un campo sin guardia pasa a Gonzard: edificios, cuatro vecinos la primera vez, sacos y comida', () => {
+      const world = settled();
+      // Lejos de la granja y de los demás, para no contar otra cosa.
+      const theirs = buildings(world, 3, 'molino');
+      const since = world.nextId;
+      take(world, 'molino');
+      expect(vars(world)).toMatchObject({ molino: 1, campos: 1 });
+      expect(theirs.length).toBeGreaterThanOrEqual(6);
+      expect(theirs.every((b) => b.owner === 1)).toBe(true);
+      expect(fresh(world, 1, since)).toHaveLength(4);
+      const before = vars(world).sacos!;
+      run(world, 60);
+      expect(vars(world).sacos! - before).toBe(24);
+      // Cada campo da comida, sin contar lo que recojan.
+      const food = map.triggers.find((t) => t.id === 'comida-molino')!;
+      expect(food.actions).toEqual([
+        { type: 'resources', player: 1, resource: 'comida', amount: 15 },
+      ]);
+    });
+
+    it('si se queda sin nadie y entran los Sevix, lo recuperan, y se puede volver a ganar', () => {
+      const world = settled();
+      take(world, 'molino');
+      clear(world, 1, 'molino');
+      run(world, 3);
+      // Vacío del todo, sigue siendo de Gonzard.
+      expect(vars(world).molino).toBe(1);
+      const { x, y } = centre('molino');
+      Object.assign(of(world, 3)[0]!, { x: x + 1, y: y + 1, target: null, path: [], task: null });
+      run(world, 2);
+      expect(vars(world)).toMatchObject({ molino: 0, perdidos: 1 });
+      expect(buildings(world, 1, 'molino')).toHaveLength(0);
+      expect(buildings(world, 3, 'molino').length).toBeGreaterThanOrEqual(6);
+      const sacks = vars(world).sacos;
+      run(world, 10);
+      expect(vars(world).sacos).toBe(sacks);
+      // La segunda vez no salen más vecinos.
+      const since = world.nextId;
+      clear(world, 3, 'molino');
+      Object.assign(
+        world.units.find((u) => u.owner === 1 && u.kind === 'soldado')!,
+        {
+          x: x + 1,
+          y: y + 1,
+          target: null,
+          path: [],
+          task: null,
+        },
+      );
+      run(world, 2);
+      expect(vars(world)).toMatchObject({ molino: 1, campos: 1 });
+      expect(fresh(world, 1, since)).toHaveLength(0);
+    });
+
+    it('las columnas van por turno a los campos de Gonzard, y sin ninguno no se acumulan', () => {
+      const world = settled();
+      take(world, 'molino');
+      take(world, 'manzanar');
+      const since = world.nextId;
+      run(world, 105);
+      const column = fresh(world, 3, since);
+      expect(column).toHaveLength(8);
+      expect(said(world)).toContain('columna');
+      // El turno empieza en el vado, que no es suyo: pasa al molino.
+      expect(vars(world).turno).toBe(3);
+      // Con los dos perdidos, espera una sola columna en la hacienda.
+      clear(world, 3);
+      clear(world, 1, 'molino');
+      clear(world, 1, 'manzanar');
+      Object.assign(vars(world), { molino: 0, manzanar: 0 });
+      run(world, 700);
+      expect(of(world, 3, 'salida').length).toBeLessThanOrEqual(8);
+    });
+
+    it('los Querberos bajan por el norte a por la granja', () => {
+      const world = settled();
+      world.tick = 598 * SIM_TICKS_PER_SECOND;
+      const since = world.nextId;
+      run(world, 4);
+      const troops = fresh(world, 4, since);
+      expect(troops).toHaveLength(5);
+      expect(said(world)).toContain('querberos');
+      const from = troops.map((u) => u.y);
+      run(world, 10);
+      troops.forEach((u, k) => expect(u.y).toBeGreaterThan(from[k]!));
+    });
+
+    it('con el molino, el Carterista se acuerda de su pozo: 300 de oro', () => {
+      const world = settled();
+      expect(objective(world, 'bolsa').hidden).toBe(true);
+      take(world, 'molino');
+      expect(objective(world, 'bolsa').hidden).toBe(false);
+      const gold = world.players[0]!.resources.oro!;
+      move(world, 'carterista', centre('pozo'));
+      run(world, 2);
+      expect(world.mission!.done).toContain('bolsa');
+      expect(world.players[0]!.resources.oro! - gold).toBeGreaterThanOrEqual(300);
+      expect(said(world)).toContain('bolsa');
+      run(world, 5);
+      expect(world.players[0]!.resources.oro! - gold).toBeLessThan(600);
+    });
+
+    it('con mil sacos se levantan los vecinos, y la hacienda deja de reponer su guardia', () => {
+      const world = settled();
+      take(world, 'molino');
+      vars(world).sacos = 999;
+      const since = world.nextId;
+      run(world, 6);
+      expect(world.mission!.done).toEqual(expect.arrayContaining(['cosecha', 'sin-perder']));
+      expect(played(world)).toEqual(['entrada', 'cosecha']);
+      expect(said(world)).toContain('asalto');
+      expect(objective(world, 'puerta').hidden).toBe(false);
+      expect(objective(world, 'hacienda').hidden).toBe(false);
+      expect(fresh(world, 1, since)).toHaveLength(14);
+      expect(fresh(world, 3, since)).toHaveLength(18);
+      clear(world, 2);
+      run(world, 130);
+      expect(of(world, 2)).toHaveLength(0);
+      // Antes, sí: por la puerta vienen los que faltan.
+      const early = settled();
+      clear(early, 2);
+      run(early, 62);
+      expect(of(early, 2).length).toBeGreaterThanOrEqual(3);
+    });
+
+    it('perder un campo quita el secundario, no la misión', () => {
+      const world = settled();
+      take(world, 'molino');
+      Object.assign(vars(world), { sacos: 999, perdidos: 1 });
+      run(world, 6);
+      expect(world.mission!.done).toContain('cosecha');
+      expect(world.mission!.done).not.toContain('sin-perder');
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('se gana con la cosecha y sin la hacienda; el final mira hacia la ciudad', () => {
+      const world = settled();
+      take(world, 'molino');
+      raze(world, 2, 'teletransportador');
+      raze(world, 2, 'centro-urbano');
+      run(world, 3);
+      expect(missionResult(world, rules)).toBeNull();
+      vars(world).sacos = 999;
+      run(world, 6);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria', end: 'objectives' });
+      expect(played(world)).toContain('final');
+      const scene = map.cinematics.find((c) => c.id === 'final')!;
+      const text = scene.events.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
+      expect(text).toContain('mis hijos están al otro lado');
+      expect(text).toContain('el paso de las torres');
+    });
+
+    it('se pierde si cae Durotan o el Carterista', () => {
+      for (const kind of ['durotan', 'carterista']) {
         const world = start();
         run(world, 1);
         world.units.find((u) => u.owner === 1 && u.kind === kind)!.damage = 1e9;
