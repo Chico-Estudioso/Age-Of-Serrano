@@ -116,7 +116,7 @@ Va **versionado y con migraciones**, como los mapas y las partidas. La lógica e
 - Abajo, el panel del edificio elegido.
 - Botón "Seguir con la campaña".
 - Pensada para el dedo primero.
-- **Arte:** al principio, los edificios que ya hay. Los nuevos (aserradero, tiendas, mercado, decoraciones) se hacen como plantillas de cajas con skin, como los demás (`docs/ARTISTAS.md`).
+- **Arte:** al principio, los edificios que ya hay. Los nuevos (aserradero, tiendas, mercado, decoraciones) se hacen low poly, como los demás (`docs/ARTISTAS.md`).
 
 ## 11. Editor
 
