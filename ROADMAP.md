@@ -307,6 +307,7 @@ Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empi
 - [x] Misión 22 «La costa del este»: Gominolo y Trofollo desembarcan de noche, toman tres fortines sin que sus mensajeros avisen al campamento, aguantan al amanecer hasta que vuelve la flota y cruzan el río
 - [x] Misión 23 «Los campos tomados»: Durotan y el Carterista recuperan la granja del prólogo y cinco campos, reúnen la cosecha mientras los Sevix intentan quitárselos y toman la hacienda
 - [x] Misión 24 «El paso de las torres»: Gominolo y Trofollo esperan a la caravana con las máquinas de asedio, la protegen de los OCNO y abren un desfiladero con tres líneas de torres hasta destruir la fortaleza
+- [x] Misión 25 «El encargo»: el Carterista cruza el arrabal de Gonzard disfrazado de Sevix, con una escolta y sin aldea, y al llegar al molino lo emboscan
 - [ ] Las demás misiones de los dos frentes, la emboscada del Carterista y el campamento base
 - [ ] El asedio de la capital (primera parte), con cuatro bases y la traición
 - [ ] Las misiones de los lobos desde el sur

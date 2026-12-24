@@ -1,0 +1,3565 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "El encargo",
+  "description": "Acto 3, misión 25. Durotan está preocupado por sus hijos y manda al Carterista a buscarlos. Sin aldea y con poca gente, tiene que cruzar el arrabal de Gonzard de punta a punta. Con espadas no se puede; con las capas moradas de los Sevix, a lo mejor.",
+  "author": "Age of Serrano",
+  "width": 176,
+  "height": 84,
+  "terrain": [
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrpppprrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrpppprrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrppppprrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrhhhhhhhhhhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrhrrrrrrrrhhrrrrrrrrrrrrrrrrrrrrrrppppprrrrrrhhhhhhhhhhhrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrrrrrrrrrrrhhhhhhhrrrrrrrrhhhhhhhrrrrrrrrrrrrrrrrrppppphhhhhhhhhhhhhhhhhhhhhh",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhrrrrrrrrrrrpppphhhhhhhhhhhhhhhhhhhhhhh",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhh",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhh",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhh",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhh",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrtttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhh",
+    "rrrrrrrrrrrrrrrrrrrhhhhhhhhhhrrrrrrrrrrrrrrrrrrrrrrrrrtttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhh",
+    "hrrrrrrrrrrrrrrrhhhhhhhhhhhhhhhhrrrrrrrrrrrrrrrrrrrrrrtttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrpppprrrrrttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrpppprrrrrttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrppppprrrrrttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrppppprrrrrttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrppppprrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhrrrrhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhrrrrrrhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhrrrrrrhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhrrrrrrrrhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhrrrrrrrrhhhhhhhpppphhhhhhhhhcccccchhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhrrrrrrrrhhhhhhhpppphhhhhhhcccccccccchhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhrrrrrrrrhhhhhhhpppphhhhhhcccccccccccchhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhrrrrrrhhhhhhhppppphhhhhcccccccccccccchhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhrrrrrrhhhhhhhppppphhhhhcccccccccccccchhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhrrrrhhhhhhhhppppphhhhhcccccccccccccchhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttthhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphhhhhhcccccccccccccchhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhtttttttttttttttttttttttttttttttttttttttttttttttttthhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphhhhhhhcccccccccccchhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrhhhhhppppphhhhhhhhtttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhcccccccccchhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrhhhhppppphhhhhhhhttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhtcccccchhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhppppphhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhppppphhhhhhhttttttthhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhpppphhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhppppphhhhhttttttthhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrhhhhpppphhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphhhhhtttttthhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrhhhhhppppphhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphhhhttttthhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphhhttttthhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphttttthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhpppppttttthhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhppppttttthhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhpppttttthhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhpttttthhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhrrrrrrrrhhhhhhhhhhhhhhhhttttttttttthhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhrrrrrrrrhhhhhhhhhhhhhhhhttttttttttthhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhttttttttttttttttthhhhhhhhhhhhhhhtthhhhhrrrrrrrrhhhhhhhhhhhhhtttttttttttttthhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhttttttttttttttttthhhhhhhhhhhhhhhtthhhhhrrrrrrrrhhhhhhhhhhhttttttttppppphhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhttttttttttttttttthhhhhhhhhhhhhhhtthhhhhrrrrrrrrhhhhhhhhttttttttthhppppphhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "ttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhttttttttttttttttthhhhhhhhhhhhhhhtthhhhhrrrrrrrrhhhhhhtttttttthhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhttttttttttthhhhtthhhhhhhhhhhhhhhhhhhhhttttttttttttttttthhhhhhhhhhhhhhhtthhhhttttttttttttthhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhttttttttttttttttthhhhhhhhhhhhhhhtthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhttttttttttttttttthhhhhhhhhhhhhhhtthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhttttttttttttttttthhhhhhhhhhhhhhhtthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhpppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhpppphhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhppppphhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhppppphhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhppppphhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhrrrrhhhhhhhhhhtthhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhrrrrrrhhhhhhhhhtthhhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhhhhrrrrhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhrrrrrrhhhhhhhhhhtthhhhhhhhhhhhhhhhhhpppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhhrrrrrrrrhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhrrrrrrhhhhhhhhhhtthhhhhhhhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhrrrrrrrrrrhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhrrrrrrhhhhhhhhhhhttttttthhhhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhrrrrrrrrrrhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhrrrrhhhhhhhhhhhtttttttttthhhhhhhhhppppphhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhrrrrrrrrrrhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhtttttttttttthhhhhhhhppppphhhhhhhttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhrrrrrrrrhhhrrrrrrrrrrhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhtttttttttttthhhhhhhhppppphhhhhhhttttttttttttttttttttttthhhhhhhhhhhhhhhttttttttttttttttthhhhhhhrrrrrrrrhhhhrrrrrrrrhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhtttttttttttthhhhhhhhppppphhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttttttthhhhhhhrrrrrrrrhhhhhhrrrrhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhtttttttttttthhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttttttttttthhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhttttttttttthhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhttthtttttthhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhpppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhhppppphhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhttthhrrrrrrrrrrhhhhhhhhppppphhhhhhhhhhhhhhrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrrrrrrrhhhhhhhhrrrrrrrrhhhhhhhhhhhhrrrrrrrrrppppphhhhhhhhhhhhhhhhhhhhhhhhr",
+    "hhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrrrrrrrrhhhhppppphhhhhhhhhhrrrrrrrrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhhrrrrrrrrrrrrrrrrrrrhhhrrrrrrrrhhhhhhhrrrrrrrrrrrrrrppppphhhhhhhhhhhhhhhhhhhrrrrrr",
+    "rrrrrhhhhhhhhhhrrrrrrrrrrrrrrrrrrrrrrrrrrrppppphhhhhhrrrrrrrrrrrrrrrrrrrrrrrrrrrhhhhhhhhhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrhhhrrrrrrrrrrrrrrrrrrpppprrrrrrhhhhhhhhhhrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrpppprrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrppppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrpppprrrrrrrrrrrrrrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrpppprrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrpppprrrrrrrrrrrrrrrrrrrrrrrrrr"
+  ],
+  "heights": [
+    "333333333333333333333333333333333333333333333333333333455555555555555555555555555555555555555555555555555555555555555433333333333333333333333333333321000001233333333333333333333",
+    "333333333333333333333333333333333333333333333333333333455555555555555555555555555555555555555555555555555555555555555433333333333333333333333333333321000001233333333333333333333",
+    "333333333333333333333333333333333333333333333333333333455555555555555555444444444445555555555555555555555555555555554433333332233333333333333333333210000001233322222222222333333",
+    "333333333333333333333333333333333333333333333333333333455555555555444444333333333334444455555555555555555555554444443433333321122222333333333333333210000001222211111111111222222",
+    "333333333333333333333333333333333333333333333333333333444444444444333333333333333333333344444444444444444444443333333433333321111111222222333333333210000001111111111111111111111",
+    "333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333433333321111111111111222222222210000001111111111111111111111",
+    "333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333433333321111111111111111111111110000011111111111111111111111",
+    "333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333433333321111111111111111111111110000011111111111111111111111",
+    "333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333433333321111111111111111111111110000011111111111111111111111",
+    "333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333433333321111111111111111111111100000011111111111111111111111",
+    "333333333333333333322222222223333333333333333333333333333333333333333333333333333333333333333333333333333333333333333433333321111111111111111111111100000011111111111111111111111",
+    "233333333333333322211111111112223333333333333222223333333333333333333333333333333333333333333333333333333333333333333433333321111111111111111111111100000011111111111111111111111",
+    "122333333333332211111111111111112223333333332111112333333333333333333333333333333333333333333333333333333333333333333433333321111111111111111111111100000011111111111111111111111",
+    "111222222222221111111111111111111112222233321000001233333333333333333333333333333333333333333333333333333333333333333333333332111111111111111111111100000011111111111111111111111",
+    "111111111111111111111111111111111111111123321000001233333333333333333333333333333333333333333333333333333333333333333333333332111111111111111111111100000111111111111111111111111",
+    "111111111111111111111111111111111111111123210000001233333333333333333333333333333333333333333333333333333333333333333333333332111111111111111111111100000111111111111111111111111",
+    "111111111111111111111111111111111111111123210000001233222222222222222222222222222222222222222222222222222222222222222233333332111111111111111111111100000111111111111111111111111",
+    "111111111111111111111111111111111111111122210000001222111111111111111111111111111111111111111111111111111111111111111123333332111111112222111111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111123333211111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111123333211111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111233333321111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111123333332111111233333321111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111123333332111111233333321111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111123333332111111233333321111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111122222222111111123333211111110000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111111111111111111123333211111110000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111111111111111111112222111111110000001111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000001111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000011111111111111111111111111",
+    "111111111111111111111111111111111222211111000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000011111111111111111111111111",
+    "111111111111111111111111111111112333321111000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000011111111111111111111111111",
+    "111111111111111111111111111111123333332111000000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000011111111111111111111111111",
+    "111111111111111111111111111111123333332111000000111111111111111111111111111111111111111111111111111111111111111111111122222222111111111111111111100000011111111111111111111111111",
+    "111111111111111111111111111111112333321111000001111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111100000011111111111111111111111111",
+    "111111111111111111111111111111111222211111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111100000111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111100000111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111100000111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111000000111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111000000111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111000001111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111000011111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111001111111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111111111111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111000000111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111000000111111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111222222221111111111111111111000000111111111111111111111111111",
+    "111111111111111111111111111111111111111111100000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000111111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000011111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000011111111111111111111111111",
+    "111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111100000011111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111122222222111111111111111111100000011111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111110000011111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111110000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111110000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111110000001111111111111111111111111",
+    "111111111111111111111111111111111111111111110000011111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111110000001111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111111000000111111111111111111111111",
+    "111111111122221111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111111000000111111111111111111111111",
+    "111111111233332111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111222211111111111100000111111111111111111111111",
+    "111111111233332111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111122333322111111111100000111111111111111111111111",
+    "111111111233332111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111233333333211111111100000111111111111111111111111",
+    "111111111233332111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111233333333211111111000000111111111111111111111111",
+    "111111111122221111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111233333333211111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111233333333211111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111122333322111111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111222211111111111000000111111111111111111111111",
+    "111111111111111111111111111111111111111111110000001111111111111111111111111111111111111111111111111111111111111111111123333332111111111111111111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111233333332111111111111111111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111111000001111111111111111111111111",
+    "111111111111111111111111111111111111111111100000011111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111110000001111111111111111111111111",
+    "111111111111111111111111111111111111111111000000111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111110000001111111111111111111111111",
+    "111111111111111111111111222222222211111111000000111111111111122222222222111111111111111111111111111222222222211111111233333321111111111112222222210000001111111111111111111111122",
+    "111111111111111111122222333333333322221111000000111111111222233333333333222211111111111111111112222333333333322222111233333321111111222223333333210000001111111111111111112222233",
+    "222221111111111222233333333333333333332221000000111112222333333333333333333322221111111111222223333333333333333333222333333321112222333333333333210000001222111111111122223333333",
+    "333332222222222333333333333333333333333321000000122223333333333333333333333333332222222222333333333333333333333333333333333332223333333333333333210000012333222222222233333333333",
+    "333333333333333333333333333333333333333321000000123333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333210000012333333333333333333333333",
+    "333333333333333333333333333333333333333321000000123333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333210000012333333333333333333333333",
+    "333333333333333333333333333333333333333321000001233333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333333210000012333333333333333333333333"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 2,
+      "name": "Los Sevix del arrabal",
+      "team": "morado",
+      "race": "sevix",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 3,
+      "name": "Los Sevix que no sospechan",
+      "team": "morado",
+      "race": "sevix",
+      "side": 1,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 4,
+      "name": "Las rondas de Querberos",
+      "team": "rojo",
+      "race": "querberos",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    }
+  ],
+  "units": [
+    { "owner": 1, "kind": "carterista", "x": 13.5, "y": 48.5 },
+    { "owner": 1, "kind": "lancero", "x": 10.5, "y": 46.5 },
+    { "owner": 1, "kind": "lancero", "x": 10.5, "y": 47.5 },
+    { "owner": 1, "kind": "lancero", "x": 10.5, "y": 48.5 },
+    { "owner": 1, "kind": "lancero", "x": 10.5, "y": 49.5 },
+    { "owner": 1, "kind": "lancero", "x": 10.5, "y": 50.5 },
+    { "owner": 1, "kind": "lancero", "x": 10.5, "y": 51.5 },
+    { "owner": 1, "kind": "arquero", "x": 8.5, "y": 46.5 },
+    { "owner": 1, "kind": "arquero", "x": 8.5, "y": 47.5 },
+    { "owner": 1, "kind": "arquero", "x": 8.5, "y": 48.5 },
+    { "owner": 1, "kind": "arquero", "x": 8.5, "y": 49.5 },
+    { "owner": 1, "kind": "arquero", "x": 8.5, "y": 50.5 },
+    { "owner": 1, "kind": "jinete", "x": 11.5, "y": 53.5 },
+    { "owner": 1, "kind": "jinete", "x": 12.5, "y": 53.5 },
+    { "owner": 1, "kind": "sanitas", "x": 7.5, "y": 47.5 },
+    { "owner": 1, "kind": "sanitas", "x": 7.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 27.5, "y": 68.5 },
+    { "owner": 2, "kind": "sixseven", "x": 28.5, "y": 68.5 },
+    { "owner": 2, "kind": "sixseven", "x": 29.5, "y": 68.5 },
+    { "owner": 2, "kind": "sixseven", "x": 30.5, "y": 68.5 },
+    { "owner": 2, "kind": "orbital", "x": 28.5, "y": 70.5 },
+    { "owner": 2, "kind": "orbital", "x": 29.5, "y": 70.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 20.5, "y": 22.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 21.5, "y": 22.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 22.5, "y": 22.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 23.5, "y": 22.5 },
+    { "owner": 4, "kind": "blodpum", "x": 21.5, "y": 20.5 },
+    { "owner": 4, "kind": "blodpum", "x": 22.5, "y": 20.5 },
+    { "owner": 2, "kind": "sixseven", "x": 50.5, "y": 46.5 },
+    { "owner": 2, "kind": "sixseven", "x": 50.5, "y": 47.5 },
+    { "owner": 2, "kind": "sixseven", "x": 50.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 50.5, "y": 49.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 51.5, "y": 46.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 51.5, "y": 47.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 51.5, "y": 48.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 51.5, "y": 49.5 },
+    { "owner": 2, "kind": "orbital", "x": 52.5, "y": 46.5 },
+    { "owner": 2, "kind": "orbital", "x": 52.5, "y": 47.5 },
+    { "owner": 2, "kind": "orbital", "x": 52.5, "y": 48.5 },
+    { "owner": 2, "kind": "orbital", "x": 52.5, "y": 49.5 },
+    { "owner": 2, "kind": "sixseven", "x": 82.5, "y": 45.5 },
+    { "owner": 2, "kind": "sixseven", "x": 83.5, "y": 45.5 },
+    { "owner": 2, "kind": "sixseven", "x": 84.5, "y": 45.5 },
+    { "owner": 2, "kind": "sixseven", "x": 85.5, "y": 45.5 },
+    { "owner": 2, "kind": "orbital", "x": 88.5, "y": 50.5 },
+    { "owner": 2, "kind": "orbital", "x": 89.5, "y": 50.5 },
+    { "owner": 2, "kind": "orbital", "x": 90.5, "y": 50.5 },
+    { "owner": 2, "kind": "antropomorfo", "x": 90.5, "y": 45.5 },
+    { "owner": 2, "kind": "sixseven", "x": 66.5, "y": 47.5 },
+    { "owner": 2, "kind": "sixseven", "x": 66.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 101.5, "y": 47.5 },
+    { "owner": 2, "kind": "sixseven", "x": 101.5, "y": 48.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 96.5, "y": 27.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 96.5, "y": 28.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 96.5, "y": 29.5 },
+    { "owner": 4, "kind": "blodpum", "x": 98.5, "y": 28.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 93.5, "y": 68.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 93.5, "y": 69.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 93.5, "y": 70.5 },
+    { "owner": 4, "kind": "blodpum", "x": 95.5, "y": 69.5 },
+    { "owner": 4, "kind": "blodpum", "x": 95.5, "y": 70.5 },
+    { "owner": 2, "kind": "sixseven", "x": 129.5, "y": 46.5 },
+    { "owner": 2, "kind": "sixseven", "x": 129.5, "y": 47.5 },
+    { "owner": 2, "kind": "sixseven", "x": 129.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 129.5, "y": 49.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 130.5, "y": 47.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 130.5, "y": 48.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 130.5, "y": 49.5 },
+    { "owner": 2, "kind": "orbital", "x": 131.5, "y": 47.5 },
+    { "owner": 2, "kind": "orbital", "x": 131.5, "y": 48.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 152.5, "y": 40.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 152.5, "y": 41.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 152.5, "y": 42.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 152.5, "y": 43.5 },
+    { "owner": 4, "kind": "blodpum", "x": 154.5, "y": 41.5 },
+    { "owner": 4, "kind": "blodpum", "x": 154.5, "y": 42.5 }
+  ],
+  "buildings": [
+    { "owner": 2, "kind": "casa", "x": 28, "y": 65 },
+    { "owner": 2, "kind": "granero", "x": 33, "y": 66 },
+    { "owner": 4, "kind": "casa", "x": 18, "y": 19 },
+    { "owner": 2, "kind": "muralla", "x": 45, "y": 47 },
+    { "owner": 2, "kind": "puerta", "x": 45, "y": 48 },
+    { "owner": 2, "kind": "puerta", "x": 45, "y": 49 },
+    { "owner": 2, "kind": "muralla", "x": 45, "y": 50 },
+    { "owner": 2, "kind": "torre", "x": 50, "y": 44 },
+    { "owner": 2, "kind": "torre", "x": 50, "y": 53 },
+    { "owner": 2, "kind": "muralla", "x": 54, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 55, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 56, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 57, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 58, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 59, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 60, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 61, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 62, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 63, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 64, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 65, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 67, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 68, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 69, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 70, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 71, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 72, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 73, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 74, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 75, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 76, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 77, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 78, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 79, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 80, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 81, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 82, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 83, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 84, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 85, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 86, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 87, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 88, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 89, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 90, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 91, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 92, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 93, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 94, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 95, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 96, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 97, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 98, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 99, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 100, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 101, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 102, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 103, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 104, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 105, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 106, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 107, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 108, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 109, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 110, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 111, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 112, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 113, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 114, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 115, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 116, "y": 17 },
+    { "owner": 2, "kind": "muralla", "x": 117, "y": 17 },
+    { "owner": 2, "kind": "torre", "x": 58, "y": 14 },
+    { "owner": 2, "kind": "torre", "x": 72, "y": 14 },
+    { "owner": 2, "kind": "torre", "x": 86, "y": 14 },
+    { "owner": 2, "kind": "torre", "x": 100, "y": 14 },
+    { "owner": 2, "kind": "torre", "x": 113, "y": 14 },
+    { "owner": 2, "kind": "fortaleza", "x": 84, "y": 7 },
+    { "owner": 2, "kind": "casa", "x": 56, "y": 7 },
+    { "owner": 2, "kind": "casa", "x": 61, "y": 9 },
+    { "owner": 2, "kind": "casa", "x": 66, "y": 7 },
+    { "owner": 2, "kind": "casa", "x": 71, "y": 9 },
+    { "owner": 2, "kind": "casa", "x": 77, "y": 7 },
+    { "owner": 2, "kind": "casa", "x": 92, "y": 9 },
+    { "owner": 2, "kind": "casa", "x": 97, "y": 7 },
+    { "owner": 2, "kind": "casa", "x": 103, "y": 9 },
+    { "owner": 2, "kind": "casa", "x": 108, "y": 7 },
+    { "owner": 2, "kind": "casa", "x": 113, "y": 9 },
+    { "owner": 2, "kind": "casa", "x": 60, "y": 36 },
+    { "owner": 2, "kind": "casa", "x": 72, "y": 37 },
+    { "owner": 2, "kind": "casa", "x": 76, "y": 36 },
+    { "owner": 2, "kind": "casa", "x": 80, "y": 36 },
+    { "owner": 2, "kind": "casa", "x": 88, "y": 37 },
+    { "owner": 2, "kind": "casa", "x": 92, "y": 37 },
+    { "owner": 2, "kind": "casa", "x": 96, "y": 36 },
+    { "owner": 2, "kind": "casa", "x": 104, "y": 37 },
+    { "owner": 2, "kind": "casa", "x": 60, "y": 40 },
+    { "owner": 2, "kind": "casa", "x": 72, "y": 40 },
+    { "owner": 2, "kind": "casa", "x": 76, "y": 41 },
+    { "owner": 2, "kind": "casa", "x": 80, "y": 40 },
+    { "owner": 2, "kind": "casa", "x": 88, "y": 40 },
+    { "owner": 2, "kind": "casa", "x": 92, "y": 40 },
+    { "owner": 2, "kind": "casa", "x": 104, "y": 41 },
+    { "owner": 2, "kind": "casa", "x": 60, "y": 56 },
+    { "owner": 2, "kind": "casa", "x": 64, "y": 55 },
+    { "owner": 2, "kind": "casa", "x": 72, "y": 56 },
+    { "owner": 2, "kind": "casa", "x": 76, "y": 56 },
+    { "owner": 2, "kind": "casa", "x": 80, "y": 56 },
+    { "owner": 2, "kind": "casa", "x": 88, "y": 55 },
+    { "owner": 2, "kind": "casa", "x": 92, "y": 56 },
+    { "owner": 2, "kind": "casa", "x": 96, "y": 55 },
+    { "owner": 2, "kind": "casa", "x": 104, "y": 55 },
+    { "owner": 2, "kind": "casa", "x": 60, "y": 59 },
+    { "owner": 2, "kind": "casa", "x": 64, "y": 58 },
+    { "owner": 2, "kind": "casa", "x": 72, "y": 58 },
+    { "owner": 2, "kind": "casa", "x": 76, "y": 58 },
+    { "owner": 2, "kind": "casa", "x": 92, "y": 58 },
+    { "owner": 2, "kind": "casa", "x": 96, "y": 58 },
+    { "owner": 2, "kind": "casa", "x": 104, "y": 58 },
+    { "owner": 2, "kind": "torre", "x": 86, "y": 44 },
+    { "owner": 1, "kind": "casa", "x": 62, "y": 23 },
+    { "owner": 1, "kind": "granero", "x": 66, "y": 23 },
+    { "owner": 1, "kind": "almacen", "x": 105, "y": 73 },
+    { "owner": 1, "kind": "casa", "x": 110, "y": 73 },
+    { "owner": 1, "kind": "casa", "x": 108, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 122, "y": 47 },
+    { "owner": 2, "kind": "puerta", "x": 122, "y": 48 },
+    { "owner": 2, "kind": "puerta", "x": 122, "y": 49 },
+    { "owner": 2, "kind": "muralla", "x": 122, "y": 50 },
+    { "owner": 2, "kind": "torre", "x": 129, "y": 44 },
+    { "owner": 2, "kind": "torre", "x": 129, "y": 53 },
+    { "owner": 4, "kind": "casa", "x": 153, "y": 45 },
+    { "owner": 2, "kind": "casa", "x": 166, "y": 22 }
+  ],
+  "nodes": [
+    { "kind": "arbol", "x": 8, "y": 26 },
+    { "kind": "arbol", "x": 9, "y": 26 },
+    { "kind": "arbol", "x": 10, "y": 26 },
+    { "kind": "arbol", "x": 4, "y": 27 },
+    { "kind": "arbol", "x": 5, "y": 27 },
+    { "kind": "arbol", "x": 6, "y": 27 },
+    { "kind": "arbol", "x": 7, "y": 27 },
+    { "kind": "arbol", "x": 8, "y": 27 },
+    { "kind": "arbol", "x": 9, "y": 27 },
+    { "kind": "arbol", "x": 11, "y": 27 },
+    { "kind": "arbol", "x": 12, "y": 27 },
+    { "kind": "arbol", "x": 3, "y": 28 },
+    { "kind": "arbol", "x": 4, "y": 28 },
+    { "kind": "arbol", "x": 10, "y": 28 },
+    { "kind": "arbol", "x": 11, "y": 28 },
+    { "kind": "arbol", "x": 12, "y": 28 },
+    { "kind": "arbol", "x": 3, "y": 29 },
+    { "kind": "arbol", "x": 4, "y": 29 },
+    { "kind": "arbol", "x": 6, "y": 29 },
+    { "kind": "arbol", "x": 8, "y": 29 },
+    { "kind": "arbol", "x": 10, "y": 29 },
+    { "kind": "arbol", "x": 11, "y": 29 },
+    { "kind": "arbol", "x": 12, "y": 29 },
+    { "kind": "arbol", "x": 2, "y": 30 },
+    { "kind": "arbol", "x": 3, "y": 30 },
+    { "kind": "arbol", "x": 7, "y": 30 },
+    { "kind": "arbol", "x": 9, "y": 30 },
+    { "kind": "arbol", "x": 10, "y": 30 },
+    { "kind": "arbol", "x": 13, "y": 30 },
+    { "kind": "arbol", "x": 3, "y": 31 },
+    { "kind": "arbol", "x": 4, "y": 31 },
+    { "kind": "arbol", "x": 6, "y": 31 },
+    { "kind": "arbol", "x": 7, "y": 31 },
+    { "kind": "arbol", "x": 8, "y": 31 },
+    { "kind": "arbol", "x": 9, "y": 31 },
+    { "kind": "arbol", "x": 12, "y": 31 },
+    { "kind": "arbol", "x": 13, "y": 31 },
+    { "kind": "arbol", "x": 3, "y": 32 },
+    { "kind": "arbol", "x": 5, "y": 32 },
+    { "kind": "arbol", "x": 6, "y": 32 },
+    { "kind": "arbol", "x": 7, "y": 32 },
+    { "kind": "arbol", "x": 8, "y": 32 },
+    { "kind": "arbol", "x": 10, "y": 32 },
+    { "kind": "arbol", "x": 12, "y": 32 },
+    { "kind": "arbol", "x": 6, "y": 33 },
+    { "kind": "arbol", "x": 7, "y": 33 },
+    { "kind": "arbol", "x": 8, "y": 33 },
+    { "kind": "arbol", "x": 9, "y": 33 },
+    { "kind": "arbol", "x": 11, "y": 33 },
+    { "kind": "arbol", "x": 6, "y": 34 },
+    { "kind": "arbol", "x": 7, "y": 34 },
+    { "kind": "arbol", "x": 8, "y": 34 },
+    { "kind": "arbol", "x": 11, "y": 34 },
+    { "kind": "arbol", "x": 32, "y": 21 },
+    { "kind": "arbol", "x": 35, "y": 21 },
+    { "kind": "arbol", "x": 31, "y": 22 },
+    { "kind": "arbol", "x": 33, "y": 22 },
+    { "kind": "arbol", "x": 35, "y": 22 },
+    { "kind": "arbol", "x": 36, "y": 22 },
+    { "kind": "arbol", "x": 37, "y": 22 },
+    { "kind": "arbol", "x": 31, "y": 23 },
+    { "kind": "arbol", "x": 33, "y": 23 },
+    { "kind": "arbol", "x": 35, "y": 23 },
+    { "kind": "arbol", "x": 36, "y": 23 },
+    { "kind": "arbol", "x": 32, "y": 24 },
+    { "kind": "arbol", "x": 34, "y": 24 },
+    { "kind": "arbol", "x": 35, "y": 24 },
+    { "kind": "arbol", "x": 36, "y": 24 },
+    { "kind": "arbol", "x": 38, "y": 24 },
+    { "kind": "arbol", "x": 31, "y": 25 },
+    { "kind": "arbol", "x": 32, "y": 25 },
+    { "kind": "arbol", "x": 35, "y": 25 },
+    { "kind": "arbol", "x": 36, "y": 25 },
+    { "kind": "arbol", "x": 33, "y": 26 },
+    { "kind": "arbol", "x": 34, "y": 26 },
+    { "kind": "arbol", "x": 35, "y": 26 },
+    { "kind": "arbol", "x": 33, "y": 27 },
+    { "kind": "arbol", "x": 34, "y": 27 },
+    { "kind": "arbol", "x": 35, "y": 27 },
+    { "kind": "arbol", "x": 34, "y": 38 },
+    { "kind": "arbol", "x": 36, "y": 38 },
+    { "kind": "arbol", "x": 37, "y": 38 },
+    { "kind": "arbol", "x": 34, "y": 39 },
+    { "kind": "arbol", "x": 35, "y": 39 },
+    { "kind": "arbol", "x": 36, "y": 39 },
+    { "kind": "arbol", "x": 38, "y": 39 },
+    { "kind": "arbol", "x": 33, "y": 40 },
+    { "kind": "arbol", "x": 35, "y": 40 },
+    { "kind": "arbol", "x": 37, "y": 40 },
+    { "kind": "arbol", "x": 39, "y": 40 },
+    { "kind": "arbol", "x": 35, "y": 41 },
+    { "kind": "arbol", "x": 37, "y": 41 },
+    { "kind": "arbol", "x": 34, "y": 42 },
+    { "kind": "arbol", "x": 35, "y": 42 },
+    { "kind": "arbol", "x": 36, "y": 42 },
+    { "kind": "arbol", "x": 37, "y": 42 },
+    { "kind": "arbol", "x": 38, "y": 42 },
+    { "kind": "arbol", "x": 36, "y": 43 },
+    { "kind": "arbol", "x": 12, "y": 71 },
+    { "kind": "arbol", "x": 8, "y": 72 },
+    { "kind": "arbol", "x": 11, "y": 72 },
+    { "kind": "arbol", "x": 12, "y": 72 },
+    { "kind": "arbol", "x": 13, "y": 72 },
+    { "kind": "arbol", "x": 15, "y": 72 },
+    { "kind": "arbol", "x": 7, "y": 73 },
+    { "kind": "arbol", "x": 10, "y": 73 },
+    { "kind": "arbol", "x": 11, "y": 73 },
+    { "kind": "arbol", "x": 16, "y": 73 },
+    { "kind": "arbol", "x": 6, "y": 74 },
+    { "kind": "arbol", "x": 8, "y": 74 },
+    { "kind": "arbol", "x": 9, "y": 74 },
+    { "kind": "arbol", "x": 10, "y": 74 },
+    { "kind": "arbol", "x": 12, "y": 74 },
+    { "kind": "arbol", "x": 13, "y": 74 },
+    { "kind": "arbol", "x": 14, "y": 74 },
+    { "kind": "arbol", "x": 15, "y": 74 },
+    { "kind": "arbol", "x": 16, "y": 74 },
+    { "kind": "arbol", "x": 17, "y": 74 },
+    { "kind": "arbol", "x": 18, "y": 74 },
+    { "kind": "arbol", "x": 7, "y": 75 },
+    { "kind": "arbol", "x": 10, "y": 75 },
+    { "kind": "arbol", "x": 12, "y": 75 },
+    { "kind": "arbol", "x": 13, "y": 75 },
+    { "kind": "arbol", "x": 16, "y": 75 },
+    { "kind": "arbol", "x": 17, "y": 75 },
+    { "kind": "arbol", "x": 8, "y": 76 },
+    { "kind": "arbol", "x": 10, "y": 76 },
+    { "kind": "arbol", "x": 12, "y": 76 },
+    { "kind": "arbol", "x": 14, "y": 76 },
+    { "kind": "arbol", "x": 15, "y": 76 },
+    { "kind": "arbol", "x": 36, "y": 71 },
+    { "kind": "arbol", "x": 35, "y": 72 },
+    { "kind": "arbol", "x": 37, "y": 72 },
+    { "kind": "arbol", "x": 38, "y": 72 },
+    { "kind": "arbol", "x": 39, "y": 72 },
+    { "kind": "arbol", "x": 35, "y": 73 },
+    { "kind": "arbol", "x": 37, "y": 73 },
+    { "kind": "arbol", "x": 38, "y": 73 },
+    { "kind": "arbol", "x": 39, "y": 73 },
+    { "kind": "arbol", "x": 35, "y": 74 },
+    { "kind": "arbol", "x": 36, "y": 74 },
+    { "kind": "arbol", "x": 37, "y": 74 },
+    { "kind": "arbol", "x": 35, "y": 75 },
+    { "kind": "arbol", "x": 37, "y": 75 },
+    { "kind": "arbol", "x": 35, "y": 76 },
+    { "kind": "arbol", "x": 36, "y": 76 },
+    { "kind": "arbol", "x": 38, "y": 76 },
+    { "kind": "arbol", "x": 39, "y": 76 },
+    { "kind": "arbol", "x": 37, "y": 77 },
+    { "kind": "arbol", "x": 136, "y": 32 },
+    { "kind": "arbol", "x": 135, "y": 33 },
+    { "kind": "arbol", "x": 138, "y": 33 },
+    { "kind": "arbol", "x": 139, "y": 33 },
+    { "kind": "arbol", "x": 135, "y": 34 },
+    { "kind": "arbol", "x": 136, "y": 34 },
+    { "kind": "arbol", "x": 138, "y": 34 },
+    { "kind": "arbol", "x": 139, "y": 34 },
+    { "kind": "arbol", "x": 133, "y": 35 },
+    { "kind": "arbol", "x": 135, "y": 35 },
+    { "kind": "arbol", "x": 138, "y": 35 },
+    { "kind": "arbol", "x": 132, "y": 36 },
+    { "kind": "arbol", "x": 133, "y": 36 },
+    { "kind": "arbol", "x": 134, "y": 36 },
+    { "kind": "arbol", "x": 135, "y": 36 },
+    { "kind": "arbol", "x": 137, "y": 36 },
+    { "kind": "arbol", "x": 140, "y": 36 },
+    { "kind": "arbol", "x": 137, "y": 37 },
+    { "kind": "arbol", "x": 139, "y": 37 },
+    { "kind": "arbol", "x": 140, "y": 37 },
+    { "kind": "arbol", "x": 134, "y": 38 },
+    { "kind": "arbol", "x": 139, "y": 38 },
+    { "kind": "arbol", "x": 133, "y": 39 },
+    { "kind": "arbol", "x": 135, "y": 39 },
+    { "kind": "arbol", "x": 136, "y": 39 },
+    { "kind": "arbol", "x": 138, "y": 39 },
+    { "kind": "arbol", "x": 136, "y": 40 },
+    { "kind": "arbol", "x": 138, "y": 70 },
+    { "kind": "arbol", "x": 136, "y": 71 },
+    { "kind": "arbol", "x": 137, "y": 71 },
+    { "kind": "arbol", "x": 138, "y": 71 },
+    { "kind": "arbol", "x": 140, "y": 71 },
+    { "kind": "arbol", "x": 136, "y": 72 },
+    { "kind": "arbol", "x": 137, "y": 72 },
+    { "kind": "arbol", "x": 138, "y": 72 },
+    { "kind": "arbol", "x": 139, "y": 72 },
+    { "kind": "arbol", "x": 142, "y": 72 },
+    { "kind": "arbol", "x": 133, "y": 73 },
+    { "kind": "arbol", "x": 136, "y": 73 },
+    { "kind": "arbol", "x": 137, "y": 73 },
+    { "kind": "arbol", "x": 138, "y": 73 },
+    { "kind": "arbol", "x": 139, "y": 73 },
+    { "kind": "arbol", "x": 142, "y": 73 },
+    { "kind": "arbol", "x": 133, "y": 74 },
+    { "kind": "arbol", "x": 135, "y": 74 },
+    { "kind": "arbol", "x": 136, "y": 74 },
+    { "kind": "arbol", "x": 138, "y": 74 },
+    { "kind": "arbol", "x": 140, "y": 74 },
+    { "kind": "arbol", "x": 141, "y": 74 },
+    { "kind": "arbol", "x": 142, "y": 74 },
+    { "kind": "arbol", "x": 133, "y": 75 },
+    { "kind": "arbol", "x": 134, "y": 75 },
+    { "kind": "arbol", "x": 135, "y": 75 },
+    { "kind": "arbol", "x": 136, "y": 75 },
+    { "kind": "arbol", "x": 139, "y": 75 },
+    { "kind": "arbol", "x": 141, "y": 75 },
+    { "kind": "arbol", "x": 143, "y": 75 },
+    { "kind": "arbol", "x": 136, "y": 76 },
+    { "kind": "arbol", "x": 137, "y": 76 },
+    { "kind": "arbol", "x": 138, "y": 76 },
+    { "kind": "arbol", "x": 139, "y": 76 },
+    { "kind": "arbol", "x": 140, "y": 76 },
+    { "kind": "arbol", "x": 141, "y": 76 },
+    { "kind": "arbol", "x": 143, "y": 76 },
+    { "kind": "arbol", "x": 137, "y": 77 },
+    { "kind": "arbol", "x": 138, "y": 77 },
+    { "kind": "arbol", "x": 141, "y": 77 },
+    { "kind": "arbol", "x": 135, "y": 7 },
+    { "kind": "arbol", "x": 138, "y": 7 },
+    { "kind": "arbol", "x": 140, "y": 7 },
+    { "kind": "arbol", "x": 132, "y": 8 },
+    { "kind": "arbol", "x": 134, "y": 8 },
+    { "kind": "arbol", "x": 135, "y": 8 },
+    { "kind": "arbol", "x": 136, "y": 8 },
+    { "kind": "arbol", "x": 142, "y": 8 },
+    { "kind": "arbol", "x": 143, "y": 8 },
+    { "kind": "arbol", "x": 132, "y": 9 },
+    { "kind": "arbol", "x": 133, "y": 9 },
+    { "kind": "arbol", "x": 135, "y": 9 },
+    { "kind": "arbol", "x": 136, "y": 9 },
+    { "kind": "arbol", "x": 138, "y": 9 },
+    { "kind": "arbol", "x": 139, "y": 9 },
+    { "kind": "arbol", "x": 140, "y": 9 },
+    { "kind": "arbol", "x": 141, "y": 9 },
+    { "kind": "arbol", "x": 132, "y": 10 },
+    { "kind": "arbol", "x": 133, "y": 10 },
+    { "kind": "arbol", "x": 137, "y": 10 },
+    { "kind": "arbol", "x": 138, "y": 10 },
+    { "kind": "arbol", "x": 139, "y": 10 },
+    { "kind": "arbol", "x": 141, "y": 10 },
+    { "kind": "arbol", "x": 142, "y": 10 },
+    { "kind": "arbol", "x": 143, "y": 10 },
+    { "kind": "arbol", "x": 144, "y": 10 },
+    { "kind": "arbol", "x": 132, "y": 11 },
+    { "kind": "arbol", "x": 135, "y": 11 },
+    { "kind": "arbol", "x": 137, "y": 11 },
+    { "kind": "arbol", "x": 138, "y": 11 },
+    { "kind": "arbol", "x": 139, "y": 11 },
+    { "kind": "arbol", "x": 142, "y": 11 },
+    { "kind": "arbol", "x": 143, "y": 11 },
+    { "kind": "arbol", "x": 133, "y": 12 },
+    { "kind": "arbol", "x": 135, "y": 12 },
+    { "kind": "arbol", "x": 137, "y": 12 },
+    { "kind": "arbol", "x": 138, "y": 12 },
+    { "kind": "arbol", "x": 140, "y": 12 },
+    { "kind": "arbol", "x": 141, "y": 12 },
+    { "kind": "arbol", "x": 142, "y": 12 },
+    { "kind": "arbol", "x": 143, "y": 12 },
+    { "kind": "arbol", "x": 138, "y": 13 },
+    { "kind": "arbol", "x": 140, "y": 13 },
+    { "kind": "arbol", "x": 141, "y": 13 },
+    { "kind": "arbol", "x": 142, "y": 13 },
+    { "kind": "arbol", "x": 163, "y": 9 },
+    { "kind": "arbol", "x": 164, "y": 9 },
+    { "kind": "arbol", "x": 165, "y": 9 },
+    { "kind": "arbol", "x": 167, "y": 9 },
+    { "kind": "arbol", "x": 169, "y": 9 },
+    { "kind": "arbol", "x": 162, "y": 10 },
+    { "kind": "arbol", "x": 163, "y": 10 },
+    { "kind": "arbol", "x": 164, "y": 10 },
+    { "kind": "arbol", "x": 165, "y": 10 },
+    { "kind": "arbol", "x": 170, "y": 10 },
+    { "kind": "arbol", "x": 171, "y": 10 },
+    { "kind": "arbol", "x": 161, "y": 11 },
+    { "kind": "arbol", "x": 163, "y": 11 },
+    { "kind": "arbol", "x": 166, "y": 11 },
+    { "kind": "arbol", "x": 167, "y": 11 },
+    { "kind": "arbol", "x": 168, "y": 11 },
+    { "kind": "arbol", "x": 169, "y": 11 },
+    { "kind": "arbol", "x": 171, "y": 11 },
+    { "kind": "arbol", "x": 160, "y": 12 },
+    { "kind": "arbol", "x": 162, "y": 12 },
+    { "kind": "arbol", "x": 164, "y": 12 },
+    { "kind": "arbol", "x": 166, "y": 12 },
+    { "kind": "arbol", "x": 167, "y": 12 },
+    { "kind": "arbol", "x": 168, "y": 12 },
+    { "kind": "arbol", "x": 169, "y": 12 },
+    { "kind": "arbol", "x": 170, "y": 12 },
+    { "kind": "arbol", "x": 171, "y": 12 },
+    { "kind": "arbol", "x": 172, "y": 12 },
+    { "kind": "arbol", "x": 161, "y": 13 },
+    { "kind": "arbol", "x": 162, "y": 13 },
+    { "kind": "arbol", "x": 164, "y": 13 },
+    { "kind": "arbol", "x": 165, "y": 13 },
+    { "kind": "arbol", "x": 167, "y": 13 },
+    { "kind": "arbol", "x": 170, "y": 13 },
+    { "kind": "arbol", "x": 171, "y": 13 },
+    { "kind": "arbol", "x": 161, "y": 14 },
+    { "kind": "arbol", "x": 162, "y": 14 },
+    { "kind": "arbol", "x": 163, "y": 14 },
+    { "kind": "arbol", "x": 164, "y": 14 },
+    { "kind": "arbol", "x": 165, "y": 14 },
+    { "kind": "arbol", "x": 166, "y": 14 },
+    { "kind": "arbol", "x": 167, "y": 14 },
+    { "kind": "arbol", "x": 168, "y": 14 },
+    { "kind": "arbol", "x": 163, "y": 15 },
+    { "kind": "arbol", "x": 164, "y": 15 },
+    { "kind": "arbol", "x": 166, "y": 15 },
+    { "kind": "arbol", "x": 168, "y": 15 },
+    { "kind": "arbol", "x": 168, "y": 29 },
+    { "kind": "arbol", "x": 169, "y": 29 },
+    { "kind": "arbol", "x": 170, "y": 29 },
+    { "kind": "arbol", "x": 169, "y": 30 },
+    { "kind": "arbol", "x": 170, "y": 30 },
+    { "kind": "arbol", "x": 171, "y": 30 },
+    { "kind": "arbol", "x": 172, "y": 30 },
+    { "kind": "arbol", "x": 167, "y": 31 },
+    { "kind": "arbol", "x": 169, "y": 31 },
+    { "kind": "arbol", "x": 171, "y": 31 },
+    { "kind": "arbol", "x": 168, "y": 32 },
+    { "kind": "arbol", "x": 170, "y": 32 },
+    { "kind": "arbol", "x": 172, "y": 32 },
+    { "kind": "arbol", "x": 168, "y": 33 },
+    { "kind": "arbol", "x": 169, "y": 33 },
+    { "kind": "arbol", "x": 170, "y": 33 },
+    { "kind": "arbol", "x": 171, "y": 33 },
+    { "kind": "arbol", "x": 172, "y": 33 },
+    { "kind": "arbol", "x": 167, "y": 34 },
+    { "kind": "arbol", "x": 169, "y": 34 },
+    { "kind": "arbol", "x": 171, "y": 34 },
+    { "kind": "arbol", "x": 172, "y": 34 },
+    { "kind": "arbol", "x": 174, "y": 34 },
+    { "kind": "arbol", "x": 170, "y": 35 },
+    { "kind": "arbol", "x": 171, "y": 35 },
+    { "kind": "arbol", "x": 172, "y": 35 },
+    { "kind": "arbol", "x": 169, "y": 36 },
+    { "kind": "arbol", "x": 170, "y": 36 },
+    { "kind": "arbol", "x": 171, "y": 36 },
+    { "kind": "arbol", "x": 172, "y": 36 },
+    { "kind": "arbol", "x": 167, "y": 37 },
+    { "kind": "arbol", "x": 168, "y": 37 },
+    { "kind": "arbol", "x": 171, "y": 37 },
+    { "kind": "arbol", "x": 169, "y": 38 },
+    { "kind": "arbol", "x": 172, "y": 38 },
+    { "kind": "arbol", "x": 169, "y": 39 },
+    { "kind": "arbol", "x": 170, "y": 39 },
+    { "kind": "arbol", "x": 171, "y": 39 },
+    { "kind": "arbol", "x": 172, "y": 39 },
+    { "kind": "arbol", "x": 170, "y": 40 },
+    { "kind": "arbol", "x": 160, "y": 51 },
+    { "kind": "arbol", "x": 161, "y": 51 },
+    { "kind": "arbol", "x": 164, "y": 51 },
+    { "kind": "arbol", "x": 165, "y": 51 },
+    { "kind": "arbol", "x": 166, "y": 51 },
+    { "kind": "arbol", "x": 158, "y": 52 },
+    { "kind": "arbol", "x": 167, "y": 52 },
+    { "kind": "arbol", "x": 156, "y": 53 },
+    { "kind": "arbol", "x": 159, "y": 53 },
+    { "kind": "arbol", "x": 160, "y": 53 },
+    { "kind": "arbol", "x": 161, "y": 53 },
+    { "kind": "arbol", "x": 163, "y": 53 },
+    { "kind": "arbol", "x": 166, "y": 53 },
+    { "kind": "arbol", "x": 167, "y": 53 },
+    { "kind": "arbol", "x": 168, "y": 53 },
+    { "kind": "arbol", "x": 157, "y": 54 },
+    { "kind": "arbol", "x": 158, "y": 54 },
+    { "kind": "arbol", "x": 159, "y": 54 },
+    { "kind": "arbol", "x": 162, "y": 54 },
+    { "kind": "arbol", "x": 163, "y": 54 },
+    { "kind": "arbol", "x": 164, "y": 54 },
+    { "kind": "arbol", "x": 167, "y": 54 },
+    { "kind": "arbol", "x": 155, "y": 55 },
+    { "kind": "arbol", "x": 156, "y": 55 },
+    { "kind": "arbol", "x": 158, "y": 55 },
+    { "kind": "arbol", "x": 162, "y": 55 },
+    { "kind": "arbol", "x": 165, "y": 55 },
+    { "kind": "arbol", "x": 166, "y": 55 },
+    { "kind": "arbol", "x": 169, "y": 55 },
+    { "kind": "arbol", "x": 154, "y": 56 },
+    { "kind": "arbol", "x": 156, "y": 56 },
+    { "kind": "arbol", "x": 157, "y": 56 },
+    { "kind": "arbol", "x": 159, "y": 56 },
+    { "kind": "arbol", "x": 160, "y": 56 },
+    { "kind": "arbol", "x": 161, "y": 56 },
+    { "kind": "arbol", "x": 162, "y": 56 },
+    { "kind": "arbol", "x": 165, "y": 56 },
+    { "kind": "arbol", "x": 166, "y": 56 },
+    { "kind": "arbol", "x": 167, "y": 56 },
+    { "kind": "arbol", "x": 168, "y": 56 },
+    { "kind": "arbol", "x": 155, "y": 57 },
+    { "kind": "arbol", "x": 160, "y": 57 },
+    { "kind": "arbol", "x": 162, "y": 57 },
+    { "kind": "arbol", "x": 165, "y": 57 },
+    { "kind": "arbol", "x": 157, "y": 58 },
+    { "kind": "arbol", "x": 158, "y": 58 },
+    { "kind": "arbol", "x": 162, "y": 58 },
+    { "kind": "arbol", "x": 164, "y": 58 },
+    { "kind": "arbol", "x": 165, "y": 58 },
+    { "kind": "arbol", "x": 166, "y": 58 },
+    { "kind": "arbol", "x": 160, "y": 59 },
+    { "kind": "arbol", "x": 161, "y": 59 },
+    { "kind": "arbol", "x": 162, "y": 59 },
+    { "kind": "arbol", "x": 163, "y": 59 },
+    { "kind": "arbol", "x": 165, "y": 59 },
+    { "kind": "arbol", "x": 168, "y": 59 },
+    { "kind": "arbol", "x": 158, "y": 60 },
+    { "kind": "arbol", "x": 161, "y": 60 },
+    { "kind": "arbol", "x": 162, "y": 60 },
+    { "kind": "arbol", "x": 165, "y": 60 },
+    { "kind": "arbol", "x": 166, "y": 60 },
+    { "kind": "arbol", "x": 159, "y": 61 },
+    { "kind": "arbol", "x": 160, "y": 61 },
+    { "kind": "arbol", "x": 161, "y": 61 },
+    { "kind": "arbol", "x": 164, "y": 61 },
+    { "kind": "arbol", "x": 165, "y": 61 },
+    { "kind": "arbol", "x": 162, "y": 62 },
+    { "kind": "arbol", "x": 164, "y": 69 },
+    { "kind": "arbol", "x": 168, "y": 69 },
+    { "kind": "arbol", "x": 161, "y": 70 },
+    { "kind": "arbol", "x": 166, "y": 70 },
+    { "kind": "arbol", "x": 169, "y": 70 },
+    { "kind": "arbol", "x": 171, "y": 70 },
+    { "kind": "arbol", "x": 161, "y": 71 },
+    { "kind": "arbol", "x": 165, "y": 71 },
+    { "kind": "arbol", "x": 166, "y": 71 },
+    { "kind": "arbol", "x": 167, "y": 71 },
+    { "kind": "arbol", "x": 169, "y": 71 },
+    { "kind": "arbol", "x": 171, "y": 71 },
+    { "kind": "arbol", "x": 162, "y": 72 },
+    { "kind": "arbol", "x": 163, "y": 72 },
+    { "kind": "arbol", "x": 164, "y": 72 },
+    { "kind": "arbol", "x": 165, "y": 72 },
+    { "kind": "arbol", "x": 166, "y": 72 },
+    { "kind": "arbol", "x": 168, "y": 72 },
+    { "kind": "arbol", "x": 170, "y": 72 },
+    { "kind": "arbol", "x": 171, "y": 72 },
+    { "kind": "arbol", "x": 161, "y": 73 },
+    { "kind": "arbol", "x": 164, "y": 73 },
+    { "kind": "arbol", "x": 166, "y": 73 },
+    { "kind": "arbol", "x": 167, "y": 73 },
+    { "kind": "arbol", "x": 169, "y": 73 },
+    { "kind": "arbol", "x": 170, "y": 73 },
+    { "kind": "arbol", "x": 171, "y": 73 },
+    { "kind": "arbol", "x": 163, "y": 74 },
+    { "kind": "arbol", "x": 164, "y": 74 },
+    { "kind": "arbol", "x": 167, "y": 74 },
+    { "kind": "arbol", "x": 170, "y": 74 },
+    { "kind": "arbol", "x": 164, "y": 75 },
+    { "kind": "arbol", "x": 165, "y": 75 },
+    { "kind": "arbol", "x": 169, "y": 75 },
+    { "kind": "arbol", "x": 142, "y": 6 },
+    { "kind": "arbol", "x": 142, "y": 35 },
+    { "kind": "arbol", "x": 140, "y": 32 },
+    { "kind": "arbol", "x": 161, "y": 39 },
+    { "kind": "arbol", "x": 11, "y": 20 },
+    { "kind": "arbol", "x": 159, "y": 43 },
+    { "kind": "arbol", "x": 3, "y": 73 },
+    { "kind": "arbol", "x": 175, "y": 5 },
+    { "kind": "arbol", "x": 28, "y": 25 },
+    { "kind": "arbol", "x": 125, "y": 43 },
+    { "kind": "arbol", "x": 24, "y": 40 },
+    { "kind": "arbol", "x": 20, "y": 33 },
+    { "kind": "arbol", "x": 21, "y": 44 },
+    { "kind": "arbol", "x": 125, "y": 12 },
+    { "kind": "arbol", "x": 13, "y": 17 },
+    { "kind": "arbol", "x": 14, "y": 55 },
+    { "kind": "arbol", "x": 132, "y": 61 },
+    { "kind": "arbol", "x": 2, "y": 28 },
+    { "kind": "arbol", "x": 137, "y": 33 }
+  ],
+  "regions": [
+    {
+      "id": "lavanderia",
+      "name": "La lavandería",
+      "x": 23,
+      "y": 62,
+      "width": 14,
+      "height": 12
+    },
+    {
+      "id": "segundo-turno",
+      "name": "Por donde llega el segundo turno",
+      "x": 15,
+      "y": 73,
+      "width": 8,
+      "height": 6
+    },
+    {
+      "id": "corral",
+      "name": "El corral de los presos",
+      "x": 16,
+      "y": 17,
+      "width": 12,
+      "height": 10
+    },
+    {
+      "id": "control",
+      "name": "Delante del puente",
+      "x": 31,
+      "y": 44,
+      "width": 8,
+      "height": 10
+    },
+    {
+      "id": "entrada",
+      "name": "La entrada del arrabal",
+      "x": 54,
+      "y": 43,
+      "width": 6,
+      "height": 12
+    },
+    {
+      "id": "arrabal",
+      "name": "El puente y la calle grande",
+      "x": 44,
+      "y": 34,
+      "width": 74,
+      "height": 29
+    },
+    {
+      "id": "calle",
+      "name": "La calle grande",
+      "x": 54,
+      "y": 44,
+      "width": 63,
+      "height": 10
+    },
+    {
+      "id": "plaza",
+      "name": "La plaza",
+      "x": 78,
+      "y": 43,
+      "width": 17,
+      "height": 11
+    },
+    {
+      "id": "ronda-oeste",
+      "name": "El paseo del oeste",
+      "x": 60,
+      "y": 46,
+      "width": 15,
+      "height": 6
+    },
+    {
+      "id": "ronda-este",
+      "name": "El paseo del este",
+      "x": 97,
+      "y": 46,
+      "width": 11,
+      "height": 6
+    },
+    {
+      "id": "callejon-norte",
+      "name": "El callejón del norte",
+      "x": 69,
+      "y": 21,
+      "width": 35,
+      "height": 14
+    },
+    {
+      "id": "callejon-sur",
+      "name": "El callejón del sur",
+      "x": 59,
+      "y": 63,
+      "width": 42,
+      "height": 15
+    },
+    {
+      "id": "norte-a",
+      "name": "Ronda del norte, un lado",
+      "x": 74,
+      "y": 25,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "id": "norte-b",
+      "name": "Ronda del norte, el otro lado",
+      "x": 94,
+      "y": 25,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "id": "sur-a",
+      "name": "Ronda del sur, un lado",
+      "x": 61,
+      "y": 66,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "id": "sur-b",
+      "name": "Ronda del sur, el otro lado",
+      "x": 91,
+      "y": 66,
+      "width": 6,
+      "height": 6
+    },
+    {
+      "id": "panaderia",
+      "name": "La casa de la panadera",
+      "x": 60,
+      "y": 24,
+      "width": 8,
+      "height": 6
+    },
+    {
+      "id": "herreria",
+      "name": "La casa del herrero",
+      "x": 103,
+      "y": 67,
+      "width": 8,
+      "height": 6
+    },
+    {
+      "id": "abuela",
+      "name": "La casa de la abuela",
+      "x": 105,
+      "y": 23,
+      "width": 8,
+      "height": 6
+    },
+    {
+      "id": "agujero",
+      "name": "El agujero de la peña",
+      "x": 115,
+      "y": 25,
+      "width": 14,
+      "height": 6
+    },
+    {
+      "id": "puerta-este",
+      "name": "Delante de la puerta del este",
+      "x": 107,
+      "y": 45,
+      "width": 7,
+      "height": 8
+    },
+    {
+      "id": "puesto",
+      "name": "La guardia de la puerta del este",
+      "x": 118,
+      "y": 42,
+      "width": 17,
+      "height": 15
+    },
+    {
+      "id": "detras",
+      "name": "Detrás de la puerta del este",
+      "x": 124,
+      "y": 47,
+      "width": 5,
+      "height": 4
+    },
+    {
+      "id": "salida",
+      "name": "El campo del este",
+      "x": 136,
+      "y": 18,
+      "width": 6,
+      "height": 53
+    },
+    {
+      "id": "puente",
+      "name": "El puente del este",
+      "x": 142,
+      "y": 38,
+      "width": 8,
+      "height": 8
+    },
+    {
+      "id": "molino",
+      "name": "El molino quemado",
+      "x": 159,
+      "y": 23,
+      "width": 8,
+      "height": 6
+    }
+  ],
+  "objectives": [
+    {
+      "id": "capas",
+      "text": "Consigue capas moradas: las lavan al sur, junto al arroyo",
+      "type": "variable",
+      "name": "capas",
+      "op": ">=",
+      "value": 1
+    },
+    {
+      "id": "arrabal",
+      "text": "Cruza el puente y el arrabal, y sal al campo del este",
+      "type": "variable",
+      "name": "paso",
+      "op": ">=",
+      "value": 1,
+      "hidden": true
+    },
+    {
+      "id": "molino",
+      "text": "Lleva al Carterista al molino quemado, al noreste",
+      "type": "variable",
+      "name": "llegada",
+      "op": ">=",
+      "value": 1,
+      "hidden": true
+    },
+    {
+      "id": "corral",
+      "text": "Libera a los presos del corral, al norte del camino",
+      "type": "variable",
+      "name": "corral",
+      "op": ">=",
+      "value": 1,
+      "optional": true
+    },
+    {
+      "id": "sin-alarma",
+      "text": "Cruza el arrabal sin que salte la alarma",
+      "type": "variable",
+      "name": "limpio",
+      "op": ">=",
+      "value": 1,
+      "optional": true,
+      "hidden": true
+    },
+    {
+      "id": "escolta",
+      "text": "Llega al molino con al menos diez de los vuestros",
+      "type": "variable",
+      "name": "escolta",
+      "op": ">=",
+      "value": 1,
+      "optional": true,
+      "hidden": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "carterista"
+    }
+  ],
+  "variables": {
+    "capas": 0,
+    "sol": 0,
+    "disfraz": 0,
+    "alarma": 0,
+    "mirando": 0,
+    "mitades": 0,
+    "memoria": 0,
+    "pan": 0,
+    "cavar": 0,
+    "reloj-norte": 0,
+    "reloj-sur": 0,
+    "paso": 0,
+    "limpio": 0,
+    "detras": 0,
+    "corral": 0,
+    "escolta": 0,
+    "llegada": 0,
+    "fin": 0
+  },
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "entrada"
+        },
+        {
+          "type": "dialog",
+          "dialog": "inicio"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "name": "Al puente, sin capa",
+      "event": {
+        "type": "enterRegion",
+        "region": "control",
+        "player": 1,
+        "kind": null
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "capas",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "control"
+        }
+      ]
+    },
+    {
+      "id": "mojadas",
+      "name": "La lavandería, sin guardia",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "lavanderia",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "lavanderia",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "sol",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "sol",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": null,
+          "region": "lavanderia",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "mojadas"
+        }
+      ]
+    },
+    {
+      "id": "secando",
+      "name": "Las capas se secan mientras haya alguien",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "sol",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "capas",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "lavanderia",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "sol",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "segundo-turno",
+      "name": "Llega el segundo turno",
+      "event": {
+        "type": "variable",
+        "name": "sol",
+        "op": ">=",
+        "value": 30
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 5,
+          "region": "segundo-turno"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "orbital",
+          "count": 2,
+          "region": "segundo-turno"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "segundo-turno",
+          "to": "lavanderia",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "segundo-turno"
+        }
+      ]
+    },
+    {
+      "id": "capas",
+      "name": "Las capas, secas",
+      "event": {
+        "type": "variable",
+        "name": "sol",
+        "op": ">=",
+        "value": 90
+      },
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "capas",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "disfraz",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": null,
+          "region": "arrabal",
+          "to": 3,
+          "buildings": true
+        },
+        {
+          "type": "showObjective",
+          "objective": "arrabal"
+        },
+        {
+          "type": "showObjective",
+          "objective": "sin-alarma"
+        },
+        {
+          "type": "dialog",
+          "dialog": "capas"
+        }
+      ]
+    },
+    {
+      "id": "corral",
+      "name": "Los presos del corral, libres",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "corral",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "corral",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 4,
+          "kind": null,
+          "region": "corral",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 4,
+          "region": "corral"
+        },
+        {
+          "type": "setVariable",
+          "name": "corral",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "corral"
+        }
+      ]
+    },
+    {
+      "id": "puente",
+      "name": "Cruzan el puente con las capas",
+      "event": {
+        "type": "enterRegion",
+        "region": "control",
+        "player": 1,
+        "kind": null
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "disfraz",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "once": false,
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "puente"
+        },
+        {
+          "type": "enableTrigger",
+          "trigger": "puente",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "id": "arrabal",
+      "name": "Entran en el arrabal",
+      "event": {
+        "type": "enterRegion",
+        "region": "entrada",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "showObjective",
+          "objective": "arrabal"
+        },
+        {
+          "type": "dialog",
+          "dialog": "arrabal"
+        }
+      ]
+    },
+    {
+      "id": "paseo",
+      "name": "Los Sevix pasean por la calle grande",
+      "event": {
+        "type": "time",
+        "seconds": 50,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "disfraz",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "order",
+          "player": 3,
+          "kind": null,
+          "from": "ronda-oeste",
+          "to": "ronda-este",
+          "attack": false
+        },
+        {
+          "type": "order",
+          "player": 3,
+          "kind": null,
+          "from": "ronda-este",
+          "to": "ronda-oeste",
+          "attack": false
+        }
+      ]
+    },
+    {
+      "id": "ronda-norte",
+      "name": "La ronda del callejón del norte",
+      "event": {
+        "type": "time",
+        "seconds": 30,
+        "repeat": true
+      },
+      "once": false,
+      "actions": [
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "norte-a",
+          "to": "norte-b",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "norte-b",
+          "to": "norte-a",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "reloj-norte",
+      "name": "Sin ronda en el callejón del norte",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "callejon-norte",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "variable",
+          "name": "paso",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "reloj-norte",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "otra-norte",
+      "name": "Otra ronda en el callejón del norte",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "reloj-norte",
+          "op": ">=",
+          "value": 120
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "norte-b",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "reloj-norte",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "norte-b"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "norte-b"
+        }
+      ]
+    },
+    {
+      "id": "ronda-sur",
+      "name": "La ronda del callejón del sur",
+      "event": {
+        "type": "time",
+        "seconds": 30,
+        "repeat": true
+      },
+      "once": false,
+      "actions": [
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "sur-a",
+          "to": "sur-b",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "sur-b",
+          "to": "sur-a",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "reloj-sur",
+      "name": "Sin ronda en el callejón del sur",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "callejon-sur",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "variable",
+          "name": "paso",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "reloj-sur",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "otra-sur",
+      "name": "Otra ronda en el callejón del sur",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "reloj-sur",
+          "op": ">=",
+          "value": 120
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "sur-b",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "reloj-sur",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "acolito-despertado",
+          "count": 3,
+          "region": "sur-b"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "sur-b"
+        }
+      ]
+    },
+    {
+      "id": "panadera",
+      "name": "La panadera",
+      "event": {
+        "type": "enterRegion",
+        "region": "panaderia",
+        "player": 1,
+        "kind": "carterista"
+      },
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "mitades",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "pan",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 4,
+          "region": "panaderia"
+        },
+        {
+          "type": "dialog",
+          "dialog": "panadera"
+        }
+      ]
+    },
+    {
+      "id": "herrero",
+      "name": "El herrero",
+      "event": {
+        "type": "enterRegion",
+        "region": "herreria",
+        "player": 1,
+        "kind": "carterista"
+      },
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "memoria",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "sur-a"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "sur-a"
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "sur-a",
+          "to": "herreria",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "herrero"
+        }
+      ]
+    },
+    {
+      "id": "memoria",
+      "name": "El herrero hace memoria",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "memoria",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "memoria",
+          "op": "<=",
+          "value": 60
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "carterista",
+          "region": "herreria",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "memoria",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "recuerda",
+      "name": "El herrero se acuerda",
+      "event": {
+        "type": "variable",
+        "name": "memoria",
+        "op": ">",
+        "value": 60
+      },
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "mitades",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "lancero",
+          "count": 4,
+          "region": "herreria"
+        },
+        {
+          "type": "dialog",
+          "dialog": "recuerda"
+        }
+      ]
+    },
+    {
+      "id": "sin-pan",
+      "name": "La abuela quiere pan",
+      "event": {
+        "type": "enterRegion",
+        "region": "abuela",
+        "player": 1,
+        "kind": "carterista"
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "pan",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "sin-pan"
+        }
+      ]
+    },
+    {
+      "id": "abuela",
+      "name": "La abuela, con su pan",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "pan",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "carterista",
+          "region": "abuela",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "cavar",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "acolito-despertado",
+          "count": 4,
+          "region": "norte-a"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "blodpum",
+          "count": 2,
+          "region": "norte-a"
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "norte-a",
+          "to": "abuela",
+          "attack": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "abuela"
+        }
+      ]
+    },
+    {
+      "id": "cavar",
+      "name": "Cavan mientras el Carterista esté allí",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "cavar",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "cavar",
+          "op": "<=",
+          "value": 60
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "carterista",
+          "region": "abuela",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "cavar",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "abierto",
+      "name": "El agujero, abierto",
+      "event": {
+        "type": "variable",
+        "name": "cavar",
+        "op": ">",
+        "value": 60
+      },
+      "actions": [
+        {
+          "type": "terrain",
+          "region": "agujero",
+          "terrain": "t",
+          "from": "r"
+        },
+        {
+          "type": "dialog",
+          "dialog": "abierto"
+        },
+        {
+          "type": "message",
+          "text": "Se ha abierto un paso en la peña, junto a la casa de la abuela"
+        }
+      ]
+    },
+    {
+      "id": "mirando",
+      "name": "Alguien de los vuestros, en la plaza",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "disfraz",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "plaza",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "mirando",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "aviso",
+      "name": "Se fijan en ellos",
+      "event": {
+        "type": "variable",
+        "name": "mirando",
+        "op": ">=",
+        "value": 25
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "mirando"
+        }
+      ]
+    },
+    {
+      "id": "pillados",
+      "name": "Demasiado rato en la plaza",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "disfraz",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "mirando",
+          "op": ">=",
+          "value": 45
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "disfraz",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "setVariable",
+          "name": "alarma",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "alarma"
+        },
+        {
+          "type": "message",
+          "text": "¡Alarma en el arrabal!"
+        },
+        {
+          "type": "changeOwner",
+          "player": 3,
+          "kind": null,
+          "region": null,
+          "to": 2,
+          "buildings": true
+        }
+      ]
+    },
+    {
+      "id": "caballo",
+      "name": "Un caballo en la plaza",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "disfraz",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "jinete",
+          "region": "plaza",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "disfraz",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "setVariable",
+          "name": "alarma",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "caballo"
+        },
+        {
+          "type": "dialog",
+          "dialog": "alarma"
+        },
+        {
+          "type": "message",
+          "text": "¡Alarma en el arrabal!"
+        },
+        {
+          "type": "changeOwner",
+          "player": 3,
+          "kind": null,
+          "region": null,
+          "to": 2,
+          "buildings": true
+        }
+      ]
+    },
+    {
+      "id": "pelea",
+      "name": "Cae un Querbero con alguien en la calle grande",
+      "event": {
+        "type": "unitDies",
+        "player": 4,
+        "kind": null
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "disfraz",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "calle",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "arrabal",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "disfraz",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "setVariable",
+          "name": "alarma",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "alarma"
+        },
+        {
+          "type": "message",
+          "text": "¡Alarma en el arrabal!"
+        },
+        {
+          "type": "changeOwner",
+          "player": 3,
+          "kind": null,
+          "region": null,
+          "to": 2,
+          "buildings": true
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "name": "A la puerta sin la contraseña entera",
+      "event": {
+        "type": "enterRegion",
+        "region": "puerta-este",
+        "player": 1,
+        "kind": "carterista"
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "disfraz",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "mitades",
+          "op": "<",
+          "value": 2
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "media"
+        }
+      ]
+    },
+    {
+      "id": "contrasena",
+      "name": "La contraseña",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "disfraz",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "mitades",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "carterista",
+          "region": "puerta-este",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": null,
+          "region": "puesto",
+          "to": 3,
+          "buildings": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "contrasena"
+        }
+      ]
+    },
+    {
+      "id": "limpio",
+      "name": "Salen sin que salte la alarma",
+      "event": {
+        "type": "enterRegion",
+        "region": "salida",
+        "player": 1,
+        "kind": null
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "disfraz",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "limpio",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "salida",
+      "name": "Salen al campo del este",
+      "event": {
+        "type": "enterRegion",
+        "region": "salida",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "disfraz",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "setVariable",
+          "name": "paso",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "changeOwner",
+          "player": 3,
+          "kind": null,
+          "region": null,
+          "to": 2,
+          "buildings": true
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "puesto",
+          "to": "puente",
+          "attack": true
+        },
+        {
+          "type": "showObjective",
+          "objective": "molino"
+        },
+        {
+          "type": "showObjective",
+          "objective": "escolta"
+        },
+        {
+          "type": "dialog",
+          "dialog": "salida"
+        }
+      ]
+    },
+    {
+      "id": "persecucion",
+      "name": "Los persiguen",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "paso",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "detras",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "mas-detras",
+      "name": "Más Sevix y Querberos detrás",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "detras",
+          "op": ">=",
+          "value": 60
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "detras",
+          "op": "set",
+          "value": 0
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "sixseven",
+          "count": 3,
+          "region": "detras"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "acolito-despertado",
+          "count": 2,
+          "region": "detras"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "blodpum",
+          "count": 1,
+          "region": "detras"
+        },
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "detras",
+          "to": "puente",
+          "attack": true
+        },
+        {
+          "type": "order",
+          "player": 4,
+          "kind": null,
+          "from": "detras",
+          "to": "puente",
+          "attack": true
+        }
+      ]
+    },
+    {
+      "id": "cruzar",
+      "name": "Llegan al segundo puente",
+      "event": {
+        "type": "enterRegion",
+        "region": "puente",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "cruzar"
+        }
+      ]
+    },
+    {
+      "id": "con-escolta",
+      "name": "Llegan con la escolta",
+      "event": {
+        "type": "enterRegion",
+        "region": "molino",
+        "player": 1,
+        "kind": "carterista"
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": null,
+          "op": ">=",
+          "value": 11
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "escolta",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "llega",
+      "name": "El Carterista llega al molino",
+      "event": {
+        "type": "enterRegion",
+        "region": "molino",
+        "player": 1,
+        "kind": "carterista"
+      },
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "llegada",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "paso",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "setVariable",
+          "name": "fin",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "fin",
+      "name": "Fin",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "fin",
+          "op": "=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "victory"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Final",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "final"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "carterista",
+      "name": "Carterista",
+      "portrait": {
+        "unit": "carterista",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "durotan",
+      "name": "Durotan",
+      "portrait": {
+        "unit": "durotan",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "escolta",
+      "name": "Uno de la escolta",
+      "portrait": {
+        "unit": "lancero",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "preso",
+      "name": "Preso",
+      "portrait": {
+        "unit": "soldado",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "panadera",
+      "name": "La panadera",
+      "portrait": {
+        "unit": "aldeano",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "herrero",
+      "name": "El herrero",
+      "portrait": {
+        "unit": "aldeano",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "abuela",
+      "name": "La abuela",
+      "portrait": {
+        "unit": "aldeano",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "sevix",
+      "name": "Sevix",
+      "portrait": {
+        "unit": "sixseven",
+        "team": "morado"
+      }
+    },
+    {
+      "id": "voz",
+      "name": "Una voz",
+      "portrait": {
+        "unit": "acolito-despertado",
+        "team": "rojo"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "inicio",
+      "name": "El plan",
+      "lines": [
+        {
+          "character": "carterista",
+          "text": "Por el puente no se pasa con esta pinta. Pero los Sevix del arrabal llevan todos la misma capa, y alguien tendrá que lavarlas.",
+          "audio": "el-encargo-inicio-01"
+        },
+        {
+          "character": "escolta",
+          "text": "¿Vamos a robar la colada?",
+          "audio": "el-encargo-inicio-02"
+        },
+        {
+          "character": "carterista",
+          "text": "Vamos a tomarla prestada. Al sur, junto al arroyo.",
+          "audio": "el-encargo-inicio-03"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "name": "Sin capa",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Alto! ¿Dónde está tu capa?",
+          "audio": "el-encargo-control-01"
+        },
+        {
+          "character": "carterista",
+          "text": "En la lavandería.",
+          "audio": "el-encargo-control-02"
+        },
+        {
+          "character": "sevix",
+          "text": "Pues hasta que no la traigas, de aquí no pasas.",
+          "audio": "el-encargo-control-03"
+        }
+      ]
+    },
+    {
+      "id": "mojadas",
+      "name": "La colada",
+      "lines": [
+        {
+          "character": "escolta",
+          "text": "Aquí están. Pero están empapadas.",
+          "audio": "el-encargo-mojadas-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Pues al sol. En un minuto están secas. Que nadie se vaya, y que nadie las pise.",
+          "audio": "el-encargo-mojadas-02"
+        }
+      ]
+    },
+    {
+      "id": "segundo-turno",
+      "name": "El segundo turno",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Venimos a por las capas del segundo turno! …Tú no eres la lavandera.",
+          "audio": "el-encargo-segundo-turno-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Es que libra los jueves.",
+          "audio": "el-encargo-segundo-turno-02"
+        }
+      ]
+    },
+    {
+      "id": "capas",
+      "name": "Tres normas",
+      "lines": [
+        {
+          "character": "carterista",
+          "text": "Ya está. Con esto somos ellos, pero con estilo. Tres normas: en la plaza no os paréis a mirar, en la calle grande no se pelea, y los caballos, por los callejones. Un Sevix va en OCNO, no a caballo.",
+          "audio": "el-encargo-capas-01"
+        },
+        {
+          "character": "escolta",
+          "text": "¿Y los Querberos?",
+          "audio": "el-encargo-capas-02"
+        },
+        {
+          "character": "carterista",
+          "text": "Esos huelen. A un Querbero no lo engaña una capa.",
+          "audio": "el-encargo-capas-03"
+        }
+      ]
+    },
+    {
+      "id": "corral",
+      "name": "Los del corral",
+      "lines": [
+        {
+          "character": "preso",
+          "text": "¿Carterista? ¿Tú no me robaste a mí una bota?",
+          "audio": "el-encargo-corral-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Y ahora te devuelvo la libertad. Estamos en paz.",
+          "audio": "el-encargo-corral-02"
+        }
+      ]
+    },
+    {
+      "id": "puente",
+      "name": "El puente",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "Pasad, pasad. ¿Vosotros no sois un poco altos?",
+          "audio": "el-encargo-puente-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Es la capa, que estiliza.",
+          "audio": "el-encargo-puente-02"
+        }
+      ]
+    },
+    {
+      "id": "arrabal",
+      "name": "El arrabal",
+      "lines": [
+        {
+          "character": "carterista",
+          "text": "La puerta del este está al final de la calle, y piden contraseña. En los callejones vive gente nuestra: la panadera, al norte, y el herrero, al sureste. Alguno la sabrá.",
+          "audio": "el-encargo-arrabal-01"
+        }
+      ]
+    },
+    {
+      "id": "panadera",
+      "name": "La panadera",
+      "lines": [
+        {
+          "character": "panadera",
+          "text": "¡Carterista! ¡Me debes tres barras de pan!",
+          "audio": "el-encargo-panadera-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Y te las voy a pagar. ¿Cómo se sale por la puerta del este?",
+          "audio": "el-encargo-panadera-02"
+        },
+        {
+          "character": "panadera",
+          "text": "Con la contraseña. Yo sé la mitad: es Seven. La otra la sabe el herrero, pero con ese no me hablo. Toma, otra barra. Y llévate a mis ayudantes, que de amasar tienen unos brazos…",
+          "audio": "el-encargo-panadera-03"
+        }
+      ]
+    },
+    {
+      "id": "herrero",
+      "name": "El herrero",
+      "lines": [
+        {
+          "character": "herrero",
+          "text": "¿La contraseña? Yo sé la mitad. La otra, la panadera, pero con esa no me hablo.",
+          "audio": "el-encargo-herrero-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Pues dime la tuya.",
+          "audio": "el-encargo-herrero-02"
+        },
+        {
+          "character": "herrero",
+          "text": "Dame un minuto, que con los nervios se me va. ¡Y vigilad, que ya vienen a oler!",
+          "audio": "el-encargo-herrero-03"
+        }
+      ]
+    },
+    {
+      "id": "recuerda",
+      "name": "La otra mitad",
+      "lines": [
+        {
+          "character": "herrero",
+          "text": "¡Six! Era Six. Ellos dicen Seven y tú dices Six.",
+          "audio": "el-encargo-recuerda-01"
+        },
+        {
+          "character": "carterista",
+          "text": "¿No era al revés?",
+          "audio": "el-encargo-recuerda-02"
+        },
+        {
+          "character": "herrero",
+          "text": "La han cambiado. Por seguridad.",
+          "audio": "el-encargo-recuerda-03"
+        }
+      ]
+    },
+    {
+      "id": "abuela",
+      "name": "La abuela",
+      "lines": [
+        {
+          "character": "abuela",
+          "text": "¡Ay, pan del día! Mira: en la peña hay un agujero. Lo hizo mi marido para no pagar en la puerta. Está tapado, pero en un minuto lo tenéis abierto. Las palas, detrás de la casa.",
+          "audio": "el-encargo-abuela-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Señora, me quito la capa.",
+          "audio": "el-encargo-abuela-02"
+        }
+      ]
+    },
+    {
+      "id": "abierto",
+      "name": "El agujero",
+      "lines": [
+        {
+          "character": "escolta",
+          "text": "¡Abierto! ¿Seguro que esto llega al otro lado?",
+          "audio": "el-encargo-abierto-01"
+        },
+        {
+          "character": "abuela",
+          "text": "Mi marido llegó. Volver, no volvió.",
+          "audio": "el-encargo-abierto-02"
+        }
+      ]
+    },
+    {
+      "id": "sin-pan",
+      "name": "La abuela, sin pan",
+      "lines": [
+        {
+          "character": "abuela",
+          "text": "Yo de contraseñas no sé, hijo. Yo tengo un agujero en la peña, para no pasar por la puerta. Pero en ayunas no enseño agujeros: tráeme una barra de la panadera.",
+          "audio": "el-encargo-sin-pan-01"
+        },
+        {
+          "character": "escolta",
+          "text": "¿Lo dice en serio?",
+          "audio": "el-encargo-sin-pan-02"
+        },
+        {
+          "character": "carterista",
+          "text": "Las abuelas siempre lo dicen en serio.",
+          "audio": "el-encargo-sin-pan-03"
+        }
+      ]
+    },
+    {
+      "id": "mirando",
+      "name": "En la plaza",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¿Y vosotros qué miráis tanto?",
+          "audio": "el-encargo-mirando-01"
+        },
+        {
+          "character": "carterista",
+          "text": "La arquitectura. Ya nos íbamos.",
+          "audio": "el-encargo-mirando-02"
+        }
+      ]
+    },
+    {
+      "id": "caballo",
+      "name": "Un caballo",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "Oye, ¿eso es un caballo?",
+          "audio": "el-encargo-caballo-01"
+        },
+        {
+          "character": "escolta",
+          "text": "Es un OCNO. Con la cara larga.",
+          "audio": "el-encargo-caballo-02"
+        },
+        {
+          "character": "sevix",
+          "text": "¡ALARMA!",
+          "audio": "el-encargo-caballo-03"
+        }
+      ]
+    },
+    {
+      "id": "alarma",
+      "name": "La alarma",
+      "lines": [
+        {
+          "character": "carterista",
+          "text": "Se acabó el disfraz. Por la puerta ya no salimos hablando: o la abrimos a golpes, o buscamos otro sitio. Al fondo del callejón del norte vive una abuela que se sabe todos los agujeros.",
+          "audio": "el-encargo-alarma-01"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "name": "Sin contraseña",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Seven!",
+          "audio": "el-encargo-media-01"
+        },
+        {
+          "character": "carterista",
+          "text": "…¿Ocho?",
+          "audio": "el-encargo-media-02"
+        },
+        {
+          "character": "sevix",
+          "text": "¿Cómo que ocho?",
+          "audio": "el-encargo-media-03"
+        },
+        {
+          "character": "escolta",
+          "text": "Vámonos. Despacio. Sonriendo.",
+          "audio": "el-encargo-media-04"
+        }
+      ]
+    },
+    {
+      "id": "contrasena",
+      "name": "La contraseña",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Seven!",
+          "audio": "el-encargo-contrasena-01"
+        },
+        {
+          "character": "carterista",
+          "text": "¡Six!",
+          "audio": "el-encargo-contrasena-02"
+        },
+        {
+          "character": "sevix",
+          "text": "¡Adelante, compañeros! Qué gusto, uno que se la sabe.",
+          "audio": "el-encargo-contrasena-03"
+        }
+      ]
+    },
+    {
+      "id": "salida",
+      "name": "Los han descubierto",
+      "lines": [
+        {
+          "character": "escolta",
+          "text": "¡Vienen detrás! ¡Y traen Querberos!",
+          "audio": "el-encargo-salida-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Han contado las capas. ¡Al molino quemado, al noreste! Allí se ve luz desde anoche, y dicen que son dos hermanos discutiendo. ¿Quiénes van a ser?",
+          "audio": "el-encargo-salida-02"
+        }
+      ]
+    },
+    {
+      "id": "cruzar",
+      "name": "El segundo puente",
+      "lines": [
+        {
+          "character": "escolta",
+          "text": "Por este puente solo caben de tres en tres. Aquí los podemos parar.",
+          "audio": "el-encargo-cruzar-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Pues aguantad vosotros, que yo me adelanto. Si llego con tanta gente, los chavales se asustan.",
+          "audio": "el-encargo-cruzar-02"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "entrada",
+      "name": "El encargo",
+      "actors": [
+        {
+          "id": "carterista",
+          "kind": "carterista",
+          "team": "azul",
+          "x": 13.5,
+          "y": 48.5,
+          "fromMap": true
+        },
+        {
+          "id": "durotan",
+          "kind": "durotan",
+          "team": "azul",
+          "x": 15,
+          "y": 47
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0.4,
+          "duration": 1.8,
+          "to": 0.4
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "carterista"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "durotan"
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 14.2,
+          "y": 47.8,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 5.2,
+          "character": "narrador",
+          "text": "Los campos vuelven a ser de Gonzard, y en el campamento todos duermen. Todos menos Durotan.",
+          "audio": "el-encargo-entrada-01"
+        },
+        {
+          "type": "line",
+          "at": 6.6,
+          "duration": 4.4,
+          "character": "durotan",
+          "text": "Cuanto más nos acercamos, más fuertes son. Y mis hijos están al otro lado.",
+          "audio": "el-encargo-entrada-02"
+        },
+        {
+          "type": "line",
+          "at": 11.4,
+          "duration": 2.4,
+          "character": "carterista",
+          "text": "Esos dos se apañan. Salen a ti.",
+          "audio": "el-encargo-entrada-03"
+        },
+        {
+          "type": "line",
+          "at": 14.2,
+          "duration": 1.8,
+          "character": "durotan",
+          "text": "Por eso me preocupo.",
+          "audio": "el-encargo-entrada-04"
+        },
+        {
+          "type": "line",
+          "at": 16.4,
+          "duration": 4.4,
+          "character": "durotan",
+          "text": "Ve a buscarlos. Eres el único que puede cruzar Gonzard sin que lo vean.",
+          "audio": "el-encargo-entrada-05"
+        },
+        {
+          "type": "line",
+          "at": 21.2,
+          "duration": 1.8,
+          "character": "carterista",
+          "text": "¿Y si me ven?",
+          "audio": "el-encargo-entrada-06"
+        },
+        {
+          "type": "line",
+          "at": 23.4,
+          "duration": 1.4,
+          "character": "durotan",
+          "text": "Corre.",
+          "audio": "el-encargo-entrada-07"
+        },
+        {
+          "type": "camera",
+          "at": 25.2,
+          "duration": 3,
+          "x": 50,
+          "y": 48,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 25.6,
+          "duration": 5.4,
+          "character": "narrador",
+          "text": "Al otro lado del arroyo empieza el arrabal, y en cada puerta hay un control.",
+          "audio": "el-encargo-entrada-08"
+        },
+        {
+          "type": "camera",
+          "at": 31.4,
+          "duration": 2.4,
+          "x": 14.2,
+          "y": 47.8,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 33.6,
+          "duration": 1.8,
+          "character": "durotan",
+          "text": "Carterista. Vuelve.",
+          "audio": "el-encargo-entrada-09"
+        },
+        {
+          "type": "line",
+          "at": 35.8,
+          "duration": 2.2,
+          "character": "carterista",
+          "text": "Yo siempre vuelvo.",
+          "audio": "el-encargo-entrada-10"
+        },
+        {
+          "type": "fade",
+          "at": 38.4,
+          "duration": 1.4,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Dos hermanos callados",
+      "actors": [
+        {
+          "id": "carterista",
+          "kind": "carterista",
+          "team": "azul",
+          "x": 160,
+          "y": 30.5
+        },
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 162.2,
+          "y": 25.2
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 164,
+          "y": 24
+        },
+        {
+          "id": "falso-1",
+          "kind": "sixseven",
+          "team": "morado",
+          "x": 162.2,
+          "y": 25.2
+        },
+        {
+          "id": "falso-2",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 164,
+          "y": 24
+        },
+        {
+          "id": "acecha-1",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 156,
+          "y": 31
+        },
+        {
+          "id": "acecha-2",
+          "kind": "sixseven",
+          "team": "morado",
+          "x": 159,
+          "y": 35
+        },
+        {
+          "id": "acecha-3",
+          "kind": "acolito-despertado",
+          "team": "rojo",
+          "x": 166,
+          "y": 32
+        },
+        {
+          "id": "acecha-4",
+          "kind": "sixseven",
+          "team": "morado",
+          "x": 156,
+          "y": 26
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0.2,
+          "duration": 2,
+          "to": 0.45
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 162.3,
+          "y": 26.5,
+          "zoom": 2
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "carterista"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "trofollo"
+        },
+        {
+          "type": "line",
+          "at": 1.2,
+          "duration": 4.8,
+          "character": "narrador",
+          "text": "Junto al molino quemado hay dos hermanos callados. Eso ya era raro.",
+          "audio": "el-encargo-final-01"
+        },
+        {
+          "type": "move",
+          "at": 4,
+          "duration": 2.6,
+          "actor": "carterista",
+          "x": 161,
+          "y": 27.6
+        },
+        {
+          "type": "line",
+          "at": 6.4,
+          "duration": 3.8,
+          "character": "carterista",
+          "text": "¡Chavales! Vuestro padre está que no duerme. Recoged, que nos vamos.",
+          "audio": "el-encargo-final-02"
+        },
+        {
+          "type": "line",
+          "at": 10.8,
+          "duration": 1.6,
+          "character": "carterista",
+          "text": "¿Chavales?",
+          "audio": "el-encargo-final-03"
+        },
+        {
+          "type": "explosion",
+          "at": 12.8,
+          "x": 162.2,
+          "y": 25.2,
+          "size": 1
+        },
+        {
+          "type": "explosion",
+          "at": 12.8,
+          "x": 164,
+          "y": 24,
+          "size": 1
+        },
+        {
+          "type": "hide",
+          "at": 13,
+          "actor": "gominolo"
+        },
+        {
+          "type": "hide",
+          "at": 13,
+          "actor": "trofollo"
+        },
+        {
+          "type": "show",
+          "at": 13,
+          "actor": "falso-1"
+        },
+        {
+          "type": "show",
+          "at": 13,
+          "actor": "falso-2"
+        },
+        {
+          "type": "line",
+          "at": 13.6,
+          "duration": 2.2,
+          "character": "sevix",
+          "text": "Bonito disfraz.",
+          "audio": "el-encargo-final-04"
+        },
+        {
+          "type": "line",
+          "at": 16.2,
+          "duration": 2,
+          "character": "carterista",
+          "text": "El vuestro también.",
+          "audio": "el-encargo-final-05"
+        },
+        {
+          "type": "show",
+          "at": 17.6,
+          "actor": "acecha-1"
+        },
+        {
+          "type": "show",
+          "at": 17.6,
+          "actor": "acecha-2"
+        },
+        {
+          "type": "show",
+          "at": 17.6,
+          "actor": "acecha-3"
+        },
+        {
+          "type": "show",
+          "at": 17.6,
+          "actor": "acecha-4"
+        },
+        {
+          "type": "move",
+          "at": 17.8,
+          "duration": 2.6,
+          "actor": "acecha-1",
+          "x": 159,
+          "y": 28.6
+        },
+        {
+          "type": "move",
+          "at": 17.8,
+          "duration": 2.6,
+          "actor": "acecha-2",
+          "x": 160.4,
+          "y": 29.8
+        },
+        {
+          "type": "move",
+          "at": 17.8,
+          "duration": 2.6,
+          "actor": "acecha-3",
+          "x": 163,
+          "y": 28.8
+        },
+        {
+          "type": "move",
+          "at": 17.8,
+          "duration": 2.6,
+          "actor": "acecha-4",
+          "x": 159,
+          "y": 26.4
+        },
+        {
+          "type": "line",
+          "at": 20.6,
+          "duration": 2.6,
+          "character": "carterista",
+          "text": "Vale. Esta ha sido buena.",
+          "audio": "el-encargo-final-06"
+        },
+        {
+          "type": "line",
+          "at": 23.6,
+          "duration": 3.2,
+          "character": "voz",
+          "text": "Tranquilo. No hemos venido a matarte.",
+          "audio": "el-encargo-final-07"
+        },
+        {
+          "type": "fade",
+          "at": 26,
+          "duration": 1.8,
+          "to": 1
+        },
+        {
+          "type": "line",
+          "at": 28.4,
+          "duration": 4.6,
+          "character": "narrador",
+          "text": "La escolta lo esperó en el puente hasta que se hizo de día. No volvió nadie.",
+          "audio": "el-encargo-final-08"
+        },
+        {
+          "type": "line",
+          "at": 33.6,
+          "duration": 6.4,
+          "character": "narrador",
+          "text": "Esa misma mañana, el Carterista llegó al campamento de los hermanos. Solo, sonriendo y sin un rasguño.",
+          "audio": "el-encargo-final-09"
+        }
+      ]
+    }
+  ]
+}

@@ -50,6 +50,7 @@ Para todos los mapas:
 | M22 La costa del este | 22 | Campaña del juego (`durotan/la-costa-del-este`) | Hecho | |
 | M23 Los campos tomados | 23 | Campaña del juego (`durotan/los-campos-tomados`) | Hecho | |
 | M24 El paso de las torres | 24 | Campaña del juego (`durotan/el-paso-de-las-torres`) | Hecho | |
+| M25 El encargo | 25 | Campaña del juego (`durotan/el-encargo`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -405,3 +406,16 @@ Los tamaños van en casillas (ancho × alto).
 - **Las patrullas** (jugador 3) bajan al campamento cada tres minutos, desde el 3 y medio: 6 desde el primer valle, 10 desde el segundo cuando cae la primera línea y 14 desde la fortaleza cuando cae la segunda. Los **Querberos** (jugador 4) vienen por el norte: 5 en el minuto 11 y luego 8 cada seis minutos, desde el 18.
 - Se gana al destruir la fortaleza. Se pierde si cae Gominolo o Trofollo.
 - Ajustada con un bot: gana entre el minuto 21 y el 35, escoltando la caravana o no, con la cantera y la piedra o yendo de frente. De frente suele tardar más y perder más máquinas. Sin máquinas de asedio, a espada, no la acabó en 50 minutos (una sola prueba).
+
+**M25 El encargo** (misión 25, infiltración sin aldea). 176 × 84. El arrabal de Gonzard, debajo de la muralla de la ciudad.
+- Alargado, de oeste a este: los campos, un arroyo con un solo puente y su control, el arrabal, una peña con la puerta del este y el campo con el molino quemado. Al norte se ve la ciudad, con su muralla cerrada.
+- **Hecha** («El encargo», en la campaña Durotan: `src/data/campaigns/durotan/el-encargo.json`, sale de `tools/campaign-maps/el-encargo.ts`), detrás de la misión 24.
+- El Carterista, 6 lanceros, 5 arqueros, 2 jinetes y 2 sanitas, sin aldea ni recursos.
+- **Las capas**: están en la lavandería, al sur (6 de guardia). Hay que esperar minuto y medio a que se sequen, con alguien allí. A los 30 segundos llega el segundo turno (7).
+- **El disfraz**: con las capas, los Sevix del puente y del arrabal pasan del jugador 2 al 3, que es del bando de Gonzard. **La alarma** salta si entra un jinete en la plaza, si se pasa en ella más de 45 segundos en total (a los 25 avisan) o si cae un Querbero en la calle grande con alguno de los vuestros allí. Entonces vuelven todos al jugador 2.
+- **Los callejones**, al norte y al sur de la calle grande: por ellos van las rondas de Querberos (4 y 5), que atacan siempre. Dos minutos después de caer una, sale otra.
+- **La salida**, de dos maneras. Con la **contraseña**: media la sabe la panadera (al noroeste, da 4 soldados) y media el herrero (al sureste, tarda un minuto en acordarse mientras llegan 6 Querberos, y da 4 lanceros). O por el **agujero de la abuela** (al noreste), que pide una barra de la panadera y se abre en un minuto, también con 6 Querberos encima. El agujero sirve aunque haya saltado la alarma.
+- **El campo del este**: al salir se acaba el disfraz. Los persiguen los 9 de la puerta y 6 más cada minuto, y en el segundo puente hay 6 Querberos. Se gana cuando el Carterista llega al molino.
+- Secundarios: liberar a los 4 soldados del corral, al noroeste (6 de guardia); cruzar sin que salte la alarma, y llegar con al menos diez de los vuestros. Se pierde si cae el Carterista.
+- Entrada («El encargo») de noche, con el fundido a medias. Al ganar («Dos hermanos callados»), los del molino también iban disfrazados. Acaba en negro, sin contar qué le hicieron.
+- Ajustada con un bot, que no se para a pensar ni a leer: con la contraseña o por el agujero gana entre el minuto 9 y el 11, y corriendo sin pelear, en 6. A una persona le llevará más; falta medirlo. Pierde si va a las bravas por el puente (minuto 2) o si pasa a caballo por la plaza, aunque llegue a salir. También cayó una vez de las dos en que fueron todos juntos al molino en vez de aguantar el segundo puente.
