@@ -370,6 +370,7 @@ describe('la invitación', () => {
     const text = invitationText({ name: 'Ana', email: ANA, roles: [], url: 'https://x' });
     expect(text).toContain('al equipo de Age of Serrano');
     expect(text).not.toContain('Grabar');
+    expect(text).toContain('«Ideas y sugerencias»');
   });
 
   it('una lista en palabras', () => {

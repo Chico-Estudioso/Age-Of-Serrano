@@ -3991,6 +3991,27 @@ body.in-cinematic .top-messages {
   color: #b9f0b0;
 }
 
+/* Las ideas del equipo (src/ui/team-ideas.ts). */
+.team-lines .idea {
+  align-items: stretch;
+}
+
+.idea > button {
+  align-self: flex-start;
+}
+
+.idea-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.idea-text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .team-notices:empty {
   display: none;
 }

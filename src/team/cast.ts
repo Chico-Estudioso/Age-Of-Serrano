@@ -336,6 +336,8 @@ export function invitationText(input: {
           '4. Cuando una línea te guste, pulsa «Enviar al autor»: me llega para revisarla y, si está bien, entra en el juego. Si dirías la frase de otra forma, ahí mismo me lo puedes proponer.',
         ]
       : ['3. Ahí verás lo que tienes que hacer.']),
+    '',
+    'Y si se te ocurre algo para el juego, abajo del todo tienes «Ideas y sugerencias»: escríbeme lo que quieras.',
   ].join('\n');
 }
 

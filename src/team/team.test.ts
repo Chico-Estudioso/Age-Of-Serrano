@@ -35,7 +35,8 @@ describe('el equipo', () => {
     expect(memberProblem({ ...base, email: 'berta' }, [ana])).toMatch(/correo de Google/);
     expect(memberProblem({ ...base, name: '  ' }, [ana])).toMatch(/nombre/);
     expect(memberProblem({ ...base, name: 'x'.repeat(61) }, [ana])).toMatch(/60 letras/);
-    expect(memberProblem({ ...base, voces: false }, [ana])).toMatch(/al menos un permiso/);
+    // Sin permisos se puede: mandará ideas.
+    expect(memberProblem({ ...base, voces: false }, [ana])).toBeNull();
     expect(memberProblem({ ...base, email: 'ANA@x.com' }, [ana])).toMatch(/ya está/);
     // Al cambiar a alguien, su propio correo no cuenta como repetido.
     expect(memberProblem({ ...ana }, [ana], 'ana@x.com')).toBeNull();
@@ -46,7 +47,7 @@ describe('el equipo', () => {
     expect(permissionsText({ voces: true, niveles: true, ver: true })).toBe(
       'Voces, niveles y ver la campaña',
     );
-    expect(permissionsText({ voces: false, niveles: false, ver: false })).toBe('Sin permisos');
+    expect(permissionsText({ voces: false, niveles: false, ver: false })).toBe('Solo mandar ideas');
     const zoe = { ...ana, email: 'zoe@x.com', name: 'Zoe' };
     const bea = { ...ana, email: 'bea@x.com', name: 'Bea' };
     expect(sortMembers([zoe, ana, bea]).map((m) => m.name)).toEqual(['Ana', 'Bea', 'Zoe']);

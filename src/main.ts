@@ -435,8 +435,16 @@ function showTeamNotice(what: string, press: string): void {
 /** El autor ve en la portada si le ha llegado algo del equipo, y de ahí va a revisarlo. */
 async function showToReview(db: Firestore): Promise<void> {
   try {
-    const { voicesToReview } = await import('./team/voice-store');
-    const n = await voicesToReview(db);
+    const [{ voicesToReview }, { ideasToRead }] = await Promise.all([
+      import('./team/voice-store'),
+      import('./team/ideas'),
+    ]);
+    const counts = await Promise.all([
+      voicesToReview(db),
+      // Con las reglas de antes no hay ideas, pero sí voces.
+      ideasToRead(db).catch(() => 0),
+    ]);
+    const n = counts[0] + counts[1];
     if (n === 0) return;
     showTeamNotice(
       `Tienes ${n === 1 ? '1 cosa' : `${n} cosas`} del equipo por revisar`,
