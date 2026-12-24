@@ -364,9 +364,6 @@ export class VoiceStudio {
         fine,
       );
       this.editor.append(this.canvas, tools, this.warning, more);
-      // Que no salga marcado el micrófono, que casi nadie toca: se empieza por el cuadro entero.
-      dialog.tabIndex = -1;
-      dialog.autofocus = true;
     } else {
       tools.append(this.listenButton, this.undoButton, trim, level, again);
       this.editor.append(this.canvas, part, ranges, this.rangeText, sound, this.warning, tools);
@@ -384,6 +381,11 @@ export class VoiceStudio {
     dialog.addEventListener('close', () => this.cleanup());
     document.body.append(dialog);
     dialog.showModal();
+    if (options.simple) {
+      // Que no salga marcado el micrófono, que casi nadie toca: se empieza por el cuadro entero.
+      dialog.tabIndex = -1;
+      dialog.focus();
+    }
     if (options.take) {
       void this.open(options.take);
     } else {
