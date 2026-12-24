@@ -982,6 +982,9 @@ function selectionView(
       const list = names.map((name, k) => (k === 0 ? name : name.toLowerCase())).join(', ');
       stats.push({ label: 'Se deja', value: list });
     }
+    // La aldea de otra raza que lleva quien juega (los lobos, en la misión 31).
+    const race = catalog.races.find((r) => r.id === building.race);
+    if (race) stats.push({ label: 'Raza', value: race.name });
     // Las tropas que entrena para su dueño (las de su raza); los héroes van en su página.
     const troops = trainable(world, rules, building).filter((id) => !catalog.units[id]?.hero);
     if (troops.length > 0) {

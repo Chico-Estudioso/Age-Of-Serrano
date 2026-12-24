@@ -38,6 +38,7 @@
     { "type": "mision", "map": "el-campamento-base" },
     { "type": "mision", "map": "el-asedio-de-gonzard" },
     { "type": "mision", "map": "desde-el-sur" },
-    { "type": "mision", "map": "la-manada-unida" }
+    { "type": "mision", "map": "la-manada-unida" },
+    { "type": "mision", "map": "la-capital" }
   ]
 }

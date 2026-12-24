@@ -56,6 +56,7 @@ Para todos los mapas:
 | M28 El asedio de Gonzard, primera parte | 28 | Campaña del juego (`durotan/el-asedio-de-gonzard`) | Hecho | |
 | M29 Desde el sur | 29 | Campaña del juego (`durotan/desde-el-sur`) | Hecho | |
 | M30 La manada unida | 30 | Campaña del juego (`durotan/la-manada-unida`) | Hecho | |
+| M31 El asedio de Gonzard, segunda parte | 31 | Campaña del juego (`durotan/la-capital`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -494,3 +495,17 @@ Los tamaños van en casillas (ancho × alto).
 - Si cae RolCa, se levanta al minuto junto al granero. Se pierde si cae Titoh, o al quedarse sin centro urbano antes de romper el cerco.
 - Cinemáticas: «El cruce», al empezar; «La cena», con la quinta olla; y «Todos», al ganar.
 - Ajustada con un bot, en ocho partidas. Cocinando pronto y yendo de dos en dos gana en 23, 29 y 31 minutos. De uno en uno gana una vez en 38 y pierde otra. Si deja las ollas para el final o sale a lo loco al principio, a los 40 minutos no ha acabado. A una persona le llevará más; falta medirlo.
+
+**M31 El asedio de Gonzard, segunda parte** (misión 31, dos aldeas y la capital). 176 × 132. El mapa de la 28 con la cámara más al norte: las mismas cuatro plazas y la capital entera. Es la última del acto 3.
+- De sur a norte: el Patio de Armas, con Durotan, Gominolo y Trofollo; la Fuente, al este, con la aldea de los lobos y Titoh; el Mercado, al oeste, que es del Carterista y está amurallado; la Muralla, con un puesto sevix; el foso y las dos puertas; un barrio detrás de cada una; y el Alcázar, en medio.
+- **Hecha** («El asedio de Gonzard, segunda parte», en la campaña Durotan: `src/data/campaigns/durotan/la-capital.json`, sale de `tools/campaign-maps/la-capital.ts`), detrás de la misión 30.
+- **Dos aldeas** con los mismos recursos: la del Patio entrena gente de Gonzard y la de la Fuente, lobos. De los héroes lobo solo está Titoh. Cada cuatro minutos llegan seis lobos más del sur.
+- **Las columnas**: cada dos minutos y medio sale una, por turnos: del Carterista, de los Sevix (puerta oeste) o de los Querberos (puerta este). Crecen a partir de la quinta y de la undécima. Dejan de salir las del Carterista al caer su aldea, y las de cada puerta al caer el teletransportador de su barrio.
+- **Las plazas**: hay que destruir el centro urbano del Carterista, que se va al Alcázar, y recuperar la Muralla, donde se puede levantar otro.
+- **Las puertas**: basta con abrir una. La del oeste, con arietes. La del este la abren los vecinos si llega Titoh con 12 más y no hay enemigos delante.
+- **Las dos luces**: un teletransportador en cada barrio. Si entran 6 o más, manda gente cada minuto. Mientras quede uno, el Carterista se levanta a los 75 segundos de caer.
+- **El Alcázar**: sin luces, hay que tumbar al Carterista y destruir el centro urbano.
+- Secundarios: liberar a los vecinos encerrados en cada barrio (se unen 9) y apagar las dos luces sin haber perdido ninguna aldea.
+- Se pierde sin centros urbanos. Si cae un héroe se puede volver a entrenar.
+- Cinemáticas: «Queda una plaza», al empezar; «La bandera verde», al caer el Mercado; y «Continuará», al ganar.
+- Con un robot (dificultad normal, sin aprovechar la puerta que abren los vecinos), defendiendo las dos aldeas y saliendo con 55 se gana en 44 minutos; en difícil, con 60, en 43. Saliendo con 45 y perdiendo tropa por el camino, a los 60 minutos quedaba solo el Alcázar. A una persona le llevará lo suyo; falta medirlo.

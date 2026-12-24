@@ -8,8 +8,8 @@ import type { World } from '../sim/world';
  *
  * - Todos los edificios y recursos.
  * - Las unidades sin raza (el aldeano, los animales…) y las de las razas de los
- *   jugadores, con los compañeros de sus héroes (Milo). Las mascotas que pasean,
- *   solo si están en el mapa.
+ *   jugadores (y de los edificios que entrenan de otra), con los compañeros de sus
+ *   héroes (Milo). Las mascotas que pasean, solo si están en el mapa.
  * - Las que ya hay en el mundo, las que crean sus triggers, los actores de sus
  *   cinemáticas y los retratos de unidad de sus personajes (y de los del juego).
  *
@@ -22,6 +22,7 @@ export function spritesFor(
   gameCharacters: readonly { portrait: unknown }[] = [],
 ): string[] {
   const races = new Set(world.players.map((p) => p.race));
+  for (const b of world.buildings) if (b.race) races.add(b.race);
   const kinds = new Set<string>();
   for (const unit of Object.values(catalog.units)) {
     // Las mascotas que pasean, solo si las hay en el mapa (abajo).

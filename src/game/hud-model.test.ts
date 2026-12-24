@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildCatalog, CATALOG } from '../data/catalog';
+import { restoreWorld, serializeWorld } from '../sim/snapshot';
 import { placeBuilding, placeNode } from '../sim/structures';
 import { createWorld, spawnUnit, type World } from '../sim/world';
 import { flatMap } from '../sim/terrain';
@@ -431,6 +432,30 @@ describe('modelo del HUD', () => {
       ],
       queue: [],
     });
+  });
+
+  it('un edificio de otra raza: la dice, y entrena lo suyo (menos lo vetado)', () => {
+    const w = world();
+    const pack = placeBuilding(w, rules, {
+      owner: 1,
+      kind: 'cuartel',
+      x: 0,
+      y: 0,
+      race: 'lohloboh',
+    });
+    const stats = () => {
+      const { selection } = hudModel(w, CATALOG, rules, 1, [pack.id], onlyStop);
+      return selection && 'stats' in selection ? selection.stats : [];
+    };
+    expect(stats()).toEqual(
+      expect.arrayContaining([
+        { label: 'Raza', value: 'Lohloboh' },
+        { label: 'Entrena', value: 'Can y Colmillo Alto' },
+      ]),
+    );
+    w.players[0]!.bans = ['colmillo-alto'];
+    expect(stats()).toContainEqual({ label: 'Entrena', value: 'Can' });
+    expect(restoreWorld(serializeWorld(w)).buildings.at(-1)!.race).toBe('lohloboh');
   });
 
   it('una unidad o un recurso: qué es y qué hace, de su ficha', () => {

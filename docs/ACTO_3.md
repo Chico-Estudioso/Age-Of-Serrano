@@ -34,7 +34,7 @@ Los nombres y los tipos son una propuesta. Los tiempos siguen la tabla de [CONTE
 | 28 | El asedio de Gonzard, primera parte (**hecha**, a falta de que la juegue el autor) | Los cuatro, con una base cada uno | Cuatro bases, la traición y aguantar hasta los lobos | 40–60 |
 | 29 | Desde el sur (**hecha**, a falta de que la juegue el autor) | Titoh y los lobos | Avanzar sin aldea y liberar a otras manadas | 20–30 |
 | 30 | La manada unida (**hecha**, a falta de que la juegue el autor) | Titoh y los lobos | Levantar la aldea lobo y romper el cerco del sur | 25–35 |
-| 31 | El asedio de Gonzard, segunda parte | Durotan, Gominolo, Trofollo y Titoh | La base del Carterista y la capital | 40–60 |
+| 31 | El asedio de Gonzard, segunda parte (**hecha**, a falta de que la juegue el autor y de las preguntas 1 y 2) | Durotan, Gominolo, Trofollo y Titoh | La base del Carterista y la capital | 40–60 |
 
 La tercera misión de los lobos se añade si las dos primeras se quedan cortas.
 
@@ -42,13 +42,14 @@ La tercera misión de los lobos se añade si las dos primeras se quedan cortas.
 
 - El **Carterista transformado**: modelo propio, mitad querbero y mitad sevix, y sus habilidades como héroe enemigo. (**Hecho**: 420 de vida, «Descarga», 20 de daño y 2 segundos aturdido, y «Zarpazo», 30 de daño alrededor y se cura la mitad. Se cambia con el trigger `transform`.)
 - Llevar **cuatro bases a la vez** sin perderse: saltar de una a otra con un botón y avisos de cuál atacan. (**Hecho**: sale con dos centros urbanos o más.)
-- La capital de Gonzard, grande y con sus murallas.
-- El aviso de dificultad al empezar el acto (hecho: lo dice el narrador al empezar la 21), y el «Continuará…» del final.
+- La capital de Gonzard, grande y con sus murallas. (**Hecho**: el mapa de la 31.)
+- Llevar a la vez una aldea de los Sergones y otra de los lobos. (**Hecho**: un edificio puede entrenar lo de otra raza.)
+- El aviso de dificultad al empezar el acto (hecho: lo dice el narrador al empezar la 21), y el «Continuará…» del final (hecho).
 
 Cambiar de bando a un héroe y a su base ya se puede (Titoh, en la misión 15).
 
 ## Preguntas para el autor
 
-1. ¿Qué le pasa al Carterista al final: cae, huye o lo curan? De eso depende la última cinemática.
-2. ¿Quién manda la capital? LaYahYah huyó en la misión 15 y nadie ha vuelto a verla: podría estar ahí, con un héroe sevix al lado.
+1. ¿Qué le pasa al Carterista al final: cae, huye o lo curan? De eso depende la última cinemática. Mientras, queda abierto: «Al Carterista se le apagó un ojo. Nadie se atrevió a decir cuál».
+2. ¿Quién manda la capital? LaYahYah huyó en la misión 15 y nadie ha vuelto a verla: podría estar ahí, con un héroe sevix al lado. Mientras, la silla está vacía «pero caliente», y no hay ningún jefe en la misión.
 3. ¿Van bien dos misiones por pareja antes de la emboscada (21 a 24)?
