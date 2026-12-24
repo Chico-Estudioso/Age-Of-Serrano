@@ -10,11 +10,18 @@ import { fillAudioNames } from '../editor/dialog-doc';
 
 export type VoiceState = 'pendiente' | 'enviada' | 'aceptada' | 'repetir';
 
+/** Cómo lo ve el autor. */
 export const VOICE_STATES: Readonly<Record<VoiceState, string>> = {
   pendiente: 'Por grabar',
   enviada: 'Para revisar',
-  aceptada: 'Aceptada',
+  aceptada: 'Aprobada',
   repetir: 'Repetir',
+};
+
+/** Y cómo lo ve quien graba. */
+export const MEMBER_STATES: Readonly<Record<VoiceState, string>> = {
+  ...VOICE_STATES,
+  enviada: 'En revisión',
 };
 
 /** Una línea de una misión que se puede pedir. */
@@ -56,7 +63,18 @@ export interface VoiceRequest {
   antes: string;
   /** Su sitio en la campaña, para grabarlas en orden (0 si se pidió suelta). */
   orden: number;
+  /** El texto que propone quien graba en lugar del suyo; vacío si no propone nada. */
+  propuesta: string;
+  /** Lo que le dice al autor de esta línea; vacío si nada. */
+  nota: string;
+  /** El autor ha cambiado su texto al revisarla: hay que llevarlo a la misión. */
+  cambiado: boolean;
+  /** Cuándo aprobó el autor la voz o el texto por última vez (ms desde 1970); 0 si aún no. */
+  aprobada: number;
 }
+
+export const MAX_TEXT = 300;
+export const MAX_NOTE = 500;
 
 export const VOICE_COLLECTION = 'voces';
 /** Lo más que va en cada trozo de audio (un documento de Firestore no pasa de 1 MiB). */
@@ -112,10 +130,14 @@ export function withVoiceNames(map: MapFile): { map: MapFile; changed: boolean }
 }
 
 /**
- * La misión con ese nombre de audio en la línea de `where` (si sigue ahí), o
- * null si ya no existe esa línea.
+ * La misión con ese nombre de audio (y ese texto) en la línea de `where`, si
+ * sigue ahí, o null si ya no existe esa línea.
  */
-export function setLineAudio(map: MapFile, where: string, audio: string): MapFile | null {
+export function setLine(
+  map: MapFile,
+  where: string,
+  patch: { audio?: string; text?: string },
+): MapFile | null {
   const [kind, id, index] = where.split(':');
   const k = Number(index);
   if (!Number.isInteger(k) || k < 0) return null;
@@ -126,7 +148,7 @@ export function setLineAudio(map: MapFile, where: string, audio: string): MapFil
       ...map,
       dialogs: map.dialogs.map((d) =>
         d === dialog
-          ? { ...d, lines: d.lines.map((line, j) => (j === k ? { ...line, audio } : line)) }
+          ? { ...d, lines: d.lines.map((line, j) => (j === k ? { ...line, ...patch } : line)) }
           : d,
       ),
     };
@@ -140,7 +162,9 @@ export function setLineAudio(map: MapFile, where: string, audio: string): MapFil
         c === cinematic
           ? {
               ...c,
-              events: c.events.map((e, j) => (j === k && e.type === 'line' ? { ...e, audio } : e)),
+              events: c.events.map((e, j) =>
+                j === k && e.type === 'line' ? { ...e, ...patch } : e,
+              ),
             }
           : c,
       ),
@@ -175,7 +199,7 @@ export function newVoiceRequest(input: {
     mapa: input.mapId,
     donde: input.line.where,
     personaje: input.line.characterName.slice(0, 40),
-    texto: input.line.text.slice(0, 300),
+    texto: input.line.text.slice(0, MAX_TEXT),
     notas: input.notes.trim().slice(0, 300),
     ruta: input.line.audio,
     estado: 'pendiente',
@@ -187,12 +211,67 @@ export function newVoiceRequest(input: {
     reparto: '',
     antes: '',
     orden: 0,
+    propuesta: '',
+    nota: '',
+    cambiado: false,
+    aprobada: 0,
   };
 }
 
 /** ¿Le toca aún a quien graba? (por grabar o por repetir). */
 export const isTodo = (r: VoiceRequest): boolean =>
   r.estado === 'pendiente' || r.estado === 'repetir';
+
+/** ¿Ha propuesto o dicho algo que el autor aún no ha contestado? */
+export const hasProposal = (r: VoiceRequest): boolean =>
+  r.estado !== 'aceptada' && (r.propuesta !== '' || r.nota !== '');
+
+/** ¿Tiene que mirarla el autor? */
+export const toReview = (r: VoiceRequest): boolean => r.estado === 'enviada' || hasProposal(r);
+
+/** Cuándo aprobó algo de ella el autor (0 si nada; las de antes de `aprobada`, por su fecha). */
+export const approvedAt = (r: VoiceRequest): number =>
+  r.aprobada || (r.estado === 'aceptada' ? r.actualizada : 0);
+
+/** Lo que decide el autor de una línea: con qué texto se queda y qué contesta. */
+export interface VoiceReply {
+  texto: string;
+  comentario: string;
+}
+
+/** Los campos que cambian al aprobar la voz, con el texto que se queda. */
+export function approval(voice: VoiceRequest, texto: string, now: number): Partial<VoiceRequest> {
+  return { ...answer(voice, { texto, comentario: '' }, now), estado: 'aceptada', aprobada: now };
+}
+
+/** Al pedir que la repita (el texto puede cambiar a la vez). */
+export function redo(voice: VoiceRequest, reply: VoiceReply, now: number): Partial<VoiceRequest> {
+  return { ...answer(voice, reply, now), estado: 'repetir' };
+}
+
+/** Al contestar a lo que propone o dice: con otro texto, cambia; con el suyo, se queda. */
+export function answer(voice: VoiceRequest, reply: VoiceReply, now: number): Partial<VoiceRequest> {
+  const texto = reply.texto.trim().slice(0, MAX_TEXT) || voice.texto;
+  return {
+    comentario: reply.comentario.trim().slice(0, 300),
+    propuesta: '',
+    nota: '',
+    actualizada: now,
+    ...(texto === voice.texto ? {} : { texto, cambiado: true, aprobada: now }),
+  };
+}
+
+/** Lo que propone quien graba, recortado; un texto igual que el suyo no es una propuesta. */
+export function proposal(
+  voice: VoiceRequest,
+  input: { propuesta: string; nota: string },
+): Pick<VoiceRequest, 'propuesta' | 'nota'> {
+  const propuesta = input.propuesta.trim().slice(0, MAX_TEXT);
+  return {
+    propuesta: propuesta === voice.texto ? '' : propuesta,
+    nota: input.nota.trim().slice(0, MAX_NOTE),
+  };
+}
 
 /** Las líneas en el orden de la campaña (las pedidas sueltas, por misión y sitio). */
 export function inOrder(requests: readonly VoiceRequest[]): VoiceRequest[] {

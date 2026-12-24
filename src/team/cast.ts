@@ -1,6 +1,7 @@
 import { CHARACTERS } from '../data/characters';
 import type { MapFile } from '../data/map-format';
 import {
+  MAX_TEXT,
   type MissionLine,
   missionLines,
   newVoiceRequest,
@@ -200,10 +201,10 @@ export function planCast(
     }
     if (options.skip?.(line.audio)) continue;
     const next = lineRequest(role, line, para, options.now, options.notes ?? '');
-    // La que ya estaba pedida sigue siendo la misma, con lo que le dijo el autor al pedir repetirla.
+    // La que ya estaba pedida sigue siendo la misma, con lo que se hayan dicho de ella.
     plan.ask.push(
       prior && prior.para === para
-        ? { ...next, id: prior.id, notas: next.notas || prior.notas, ...repeatOf(prior) }
+        ? { ...next, id: prior.id, notas: next.notas || prior.notas, ...talkOf(prior) }
         : prior
           ? { ...next, id: prior.id }
           : next,
@@ -212,16 +213,17 @@ export function planCast(
   return plan;
 }
 
-const repeatOf = (r: VoiceRequest): Partial<VoiceRequest> =>
-  r.estado === 'repetir'
-    ? {
-        estado: r.estado,
-        comentario: r.comentario,
-        partes: r.partes,
-        tipo: r.tipo,
-        segundos: r.segundos,
-      }
-    : {};
+/** Lo que se queda al volver a pedir una línea a la misma persona. */
+const talkOf = (r: VoiceRequest): Partial<VoiceRequest> => ({
+  estado: r.estado,
+  comentario: r.comentario,
+  partes: r.partes,
+  tipo: r.tipo,
+  segundos: r.segundos,
+  propuesta: r.propuesta,
+  nota: r.nota,
+  ...(r.cambiado ? { texto: r.texto, cambiado: true, aprobada: r.aprobada } : {}),
+});
 
 function lineRequest(
   role: CastRole,
@@ -267,12 +269,17 @@ export function planRelease(
 /**
  * Lo que ha cambiado en la campaña desde que se repartió: líneas nuevas (sin
  * pedir y sin voz) de personajes que ya hace alguien, y textos cambiados de
- * líneas que aún no se han enviado.
+ * líneas que aún no se han enviado. `waiting`: las que tienen un texto aprobado
+ * que aún no ha llegado a la misión de este navegador, que no es un cambio.
  */
 export function planUpdate(
   roles: readonly CastRole[],
   asked: ReadonlyMap<string, VoiceRequest>,
-  options: { now: number; voiced: (audio: string) => boolean },
+  options: {
+    now: number;
+    voiced: (audio: string) => boolean;
+    waiting?: (voice: VoiceRequest) => boolean;
+  },
 ): CastPlan {
   const plan: CastPlan = { ask: [], mark: [], drop: [] };
   for (const role of roles) {
@@ -286,9 +293,16 @@ export function planUpdate(
       } else if (
         prior.reparto === who &&
         !hasAudio(prior) &&
-        prior.texto !== line.text.slice(0, 300)
+        prior.texto !== line.text.slice(0, MAX_TEXT) &&
+        !options.waiting?.(prior)
       ) {
-        plan.ask.push({ ...prior, texto: line.text.slice(0, 300), actualizada: options.now });
+        plan.ask.push({
+          ...prior,
+          texto: line.text.slice(0, MAX_TEXT),
+          cambiado: false,
+          aprobada: 0,
+          actualizada: options.now,
+        });
       }
     }
   }
@@ -318,9 +332,38 @@ export function invitationText(input: {
     `2. Pulsa «Entrar con Google» y elige este correo: ${input.email}`,
     ...(names.length > 0
       ? [
-          '3. Pulsa «Grabar» y sigue la guía. Se puede desde el móvil o el ordenador, y a ratos: lo que envíes queda guardado.',
+          '3. Pulsa «Grabar» y sigue la guía. Se puede desde el móvil o el ordenador, y a ratos.',
+          '4. Cuando una línea te guste, pulsa «Enviar al autor»: me llega para revisarla y, si está bien, entra en el juego. Si dirías la frase de otra forma, ahí mismo me lo puedes proponer.',
         ]
       : ['3. Ahí verás lo que tienes que hacer.']),
+  ].join('\n');
+}
+
+/** Con más líneas que estas, el mensaje dice cuántas quedan. */
+const LISTED = 8;
+
+/** El mensaje para pedir que repita unas líneas, con el enlace que lleva a ellas. */
+export function redoText(input: {
+  name: string;
+  voices: readonly VoiceRequest[];
+  url: string;
+}): string {
+  const { voices } = input;
+  const one = voices.length === 1;
+  const url = one ? `${input.url}&voz=${encodeURIComponent(voices[0]!.id)}` : input.url;
+  const rest = voices.length - LISTED;
+  return [
+    `¡Hola, ${input.name}! He escuchado lo que me has mandado y hay ${one ? 'una línea' : `${voices.length} líneas`} que te pido repetir:`,
+    '',
+    ...voices
+      .slice(0, LISTED)
+      .map(
+        (r) =>
+          `• ${r.personaje} (${r.mision}): «${r.texto}»${r.comentario ? `\n   → ${r.comentario}` : ''}`,
+      ),
+    ...(rest > 0 ? [`• … y ${rest === 1 ? 'otra' : `otras ${rest}`}.`] : []),
+    '',
+    `${one ? 'Ábrela' : 'Las tienes'} aquí: ${url}`,
   ].join('\n');
 }
 

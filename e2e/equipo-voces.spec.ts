@@ -5,7 +5,7 @@ import { toneWav } from './microfono';
 /**
  * Las voces del equipo de principio a fin, en el propio ordenador (sin
  * Firebase, todo en el navegador): el autor pide las líneas de un personaje,
- * la colaboradora sube su audio y lo envía, y el autor lo escucha y lo acepta.
+ * la colaboradora sube su audio y lo envía, y el autor lo escucha y lo aprueba.
  * `?equipo&como=<correo>` enseña el panel de esa colaboradora (solo en local).
  */
 
@@ -60,7 +60,7 @@ async function saveMission(page: Page): Promise<void> {
 }
 
 test.describe('equipo: voces', () => {
-  test('pedir, subir y enviar, escuchar y aceptar: la voz entra en la misión', async ({ page }) => {
+  test('pedir, subir y enviar, escuchar y aprobar: la voz entra en la misión', async ({ page }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'la parte del autor es de escritorio');
     page.on('dialog', (dialog) => void dialog.accept());
     await page.goto('/');
@@ -93,23 +93,25 @@ test.describe('equipo: voces', () => {
       mimeType: 'audio/wav',
       buffer: toneWav(),
     });
-    await mine.getByRole('button', { name: 'Enviar «Bienvenidos»' }).click();
+    await mine.getByRole('button', { name: 'Enviar «Bienvenidos» al autor' }).click();
     // Sale sola la siguiente, y la enviada queda en la lista.
-    await expect(page.getByRole('status')).toHaveText('Enviada. Te queda 1.');
+    await expect(page.getByRole('status')).toHaveText(
+      'Enviada al autor para que la revise. Te queda 1.',
+    );
     await expect(mine.getByRole('article', { name: 'Jefa: Este es el valle' })).toBeVisible();
     await mine.getByText('1 de 2 sin grabar').click();
     await expect(
-      mine.getByRole('listitem').filter({ hasText: 'Bienvenidos' }).getByText('Para revisar'),
+      mine.getByRole('listitem').filter({ hasText: 'Bienvenidos' }).getByText('En revisión'),
     ).toBeVisible();
 
-    // El autor la escucha y la acepta.
+    // El autor la escucha y la aprueba.
     await page.goto('/?equipo');
     const review = page.getByRole('group', { name: 'Para revisar' });
     await expect(review.getByRole('heading', { name: 'Para revisar (1)' })).toBeVisible();
     await review.getByRole('button', { name: 'Escuchar a Jefa' }).click();
     await expect(review.getByLabel('Voz enviada')).toBeVisible();
-    await review.getByRole('button', { name: 'Aceptar la voz de Jefa' }).click();
-    await expect(page.getByRole('status')).toHaveText('Aceptada: Jefa, «Bienvenidos».');
+    await review.getByRole('button', { name: 'Aprobar la voz de Jefa' }).click();
+    await expect(page.getByRole('status')).toHaveText('Aprobada: Jefa, «Bienvenidos».');
     await expect(review.getByRole('heading', { name: 'Para revisar (0)' })).toBeVisible();
 
     // La voz está en el navegador con el nombre de su línea, y la misión la usa.
@@ -136,11 +138,11 @@ test.describe('equipo: voces', () => {
     expect(saved.audio).toBe('prueba-de-voces-intro-01');
     expect(saved.found).toBe(true);
 
-    // Para Ana, ya está aceptada.
+    // Para Ana, ya está aprobada.
     await page.goto(`/?equipo&como=${ANA}`);
     await mine.getByText('1 de 2 sin grabar').click();
     await expect(
-      mine.getByRole('listitem').filter({ hasText: 'Bienvenidos' }).getByText('Aceptada'),
+      mine.getByRole('listitem').filter({ hasText: 'Bienvenidos' }).getByText('Aprobada'),
     ).toBeVisible();
   });
 });

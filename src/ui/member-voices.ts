@@ -1,12 +1,17 @@
 import { voiceForStore } from '../editor/voice-file';
 import { editButton, recordButton } from '../editor/voice-recorder';
 import { listText } from '../team/cast';
+import { missingRules } from '../team/team';
 import type { VoiceDesk } from '../team/voice-desk';
 import {
+  hasProposal,
   inOrder,
   isTodo,
+  MAX_NOTE,
+  MAX_TEXT,
+  MEMBER_STATES,
   nextVoice,
-  VOICE_STATES,
+  proposal,
   type VoiceRequest,
   voiceProblem,
   wavSeconds,
@@ -17,15 +22,25 @@ import { startVoiceTour, tourSeen } from './voice-tour';
 
 /**
  * Lo que ve quien pone voces (docs/TEAM_DESIGN.md, fase 5): cuántas líneas le
- * quedan, la que toca (grabar, escuchar, enviar y sale la siguiente) y la lista
- * de todas por misiones. La primera vez, una guía con flechas (`voice-tour.ts`).
+ * quedan, la que toca (grabar, escuchar, enviar y sale la siguiente, y proponer
+ * otro texto) y la lista de todas por misiones. La primera vez, una guía con
+ * flechas (`voice-tour.ts`).
  */
 export interface MemberVoicesOptions {
   desk: VoiceDesk;
   storage: Pick<Storage, 'getItem' | 'setItem'> | null;
+  /** La línea a la que lleva el enlace que le han mandado, o null. */
+  wanted: string | null;
   say: (text: string, problem?: boolean) => void;
   now: () => number;
 }
+
+/** Lo que propone y lo que le dice al autor de una línea, mientras lo escribe. */
+type Proposal = Pick<VoiceRequest, 'propuesta' | 'nota'>;
+
+/** Con las reglas de antes, la voz llega pero las propuestas no. */
+const NO_PROPOSALS =
+  'el autor aún tiene que activar las propuestas en Firebase (avísale). Lo que has escrito sigue aquí';
 
 /** Lo que dura un audio (s): por la cabecera si es WAV, si no, descodificándolo. */
 async function audioSeconds(bytes: Uint8Array): Promise<number> {
@@ -51,6 +66,10 @@ export class MemberVoices {
   private current: string | null = null;
   /** Tomas que aún no se han enviado (subidas de un archivo, o si falló el envío). */
   private readonly takes = new Map<string, Blob>();
+  /** Lo que está proponiendo y aún no ha enviado. */
+  private readonly drafts = new Map<string, Proposal>();
+  /** Las líneas con «Proponer un cambio» abierto. */
+  private readonly proposing = new Set<string>();
   private sending: string | null = null;
   /** Misiones desplegadas en la lista. */
   private readonly open = new Set<string>();
@@ -75,7 +94,8 @@ export class MemberVoices {
       return;
     }
     this.loaded = true;
-    this.current = nextVoice(this.voices, null)?.id ?? null;
+    const wanted = this.voices.find((r) => r.id === this.options.wanted);
+    this.current = (wanted ?? nextVoice(this.voices, null))?.id ?? null;
     this.render();
     if (this.current && !tourSeen(this.options.storage)) this.startTour();
   }
@@ -157,7 +177,7 @@ export class MemberVoices {
     const head = el('div', 'team-character-head');
     head.append(
       el('b', undefined, voice.personaje),
-      el('small', `team-state team-state-${voice.estado}`, VOICE_STATES[voice.estado]),
+      el('small', `team-state team-state-${voice.estado}`, MEMBER_STATES[voice.estado]),
     );
     const line = el('div', 'voices-line');
     line.dataset.guia = 'voces-linea';
@@ -177,8 +197,22 @@ export class MemberVoices {
           `El autor te pide repetirla${voice.comentario ? `: ${voice.comentario}` : '.'}`,
         ),
       );
+    } else if (voice.comentario) {
+      card.append(el('p', 'team-help', `El autor te contesta: ${voice.comentario}`));
     }
-    if (voice.estado !== 'aceptada') card.append(this.controls(voice));
+    if (voice.cambiado && isTodo(voice)) {
+      card.append(el('p', 'team-help', 'El autor ha dejado el texto así: dilo como está arriba.'));
+    }
+    if (voice.estado === 'enviada') {
+      card.append(
+        el(
+          'p',
+          'team-help',
+          'La tiene el autor para revisarla. Si quieres mejorarla, puedes enviarla otra vez.',
+        ),
+      );
+    }
+    if (voice.estado !== 'aceptada') card.append(this.controls(voice), this.proposalBox(voice));
 
     const nav = el('div', 'team-row voices-nav');
     const go = (step: number, text: string, label: string) => {
@@ -205,8 +239,9 @@ export class MemberVoices {
     const studio = {
       download: false,
       who: voice.personaje,
-      text: voice.texto,
-      saveLabel: 'Enviar',
+      // Si propone otro texto, es el que tiene que leer.
+      text: () => this.draftOf(voice).propuesta || voice.texto,
+      saveLabel: 'Enviar al autor',
       simple: true,
       hints: [
         ...(voice.antes ? [`Justo antes: ${voice.antes}`] : []),
@@ -242,7 +277,7 @@ export class MemberVoices {
       audio.controls = true;
       audio.src = URL.createObjectURL(take);
       audio.setAttribute('aria-label', 'Tu toma');
-      const send = button('Enviar', `Enviar «${voice.texto}»`);
+      const send = button('Enviar al autor', `Enviar «${voice.texto}» al autor`);
       send.addEventListener('click', () => void this.send(voice, take));
       const edit = editButton(
         voice.id,
@@ -257,6 +292,93 @@ export class MemberVoices {
       row.append(el('span', 'team-help', 'Enviando…'));
     }
     return row;
+  }
+
+  /** Lo que está proponiendo de una línea o, si no ha tocado nada, lo que ya mandó. */
+  private draftOf(voice: VoiceRequest): Proposal {
+    return this.drafts.get(voice.id) ?? { propuesta: voice.propuesta, nota: voice.nota };
+  }
+
+  /** Proponer otro texto o decirle algo al autor de esa línea, con la voz o sin ella. */
+  private proposalBox(voice: VoiceRequest): HTMLElement {
+    const box = el('details', 'cast-give voices-proposal');
+    box.dataset.guia = 'voces-proponer';
+    box.open = this.proposing.has(voice.id);
+    box.addEventListener('toggle', () => {
+      if (box.open) this.proposing.add(voice.id);
+      else this.proposing.delete(voice.id);
+    });
+    const draft = this.draftOf(voice);
+    const area = (label: string, value: string, max: number, key: keyof Proposal) => {
+      const wrap = el('label');
+      const text = el('textarea');
+      text.rows = 2;
+      text.maxLength = max;
+      text.value = value;
+      text.addEventListener('input', () =>
+        this.drafts.set(voice.id, { ...this.draftOf(voice), [key]: text.value }),
+      );
+      wrap.append(el('span', undefined, label), text);
+      return wrap;
+    };
+    const send = button('Enviar solo la propuesta');
+    send.disabled = this.sending !== null;
+    send.addEventListener('click', () => void this.propose(voice));
+    box.append(
+      el(
+        'summary',
+        undefined,
+        hasProposal(voice) ? 'Tu propuesta (el autor aún no ha contestado)' : 'Proponer un cambio',
+      ),
+      area('Cómo lo dirías tú:', draft.propuesta || voice.texto, MAX_TEXT, 'propuesta'),
+      area('Algo que decirle al autor (opcional):', draft.nota, MAX_NOTE, 'nota'),
+      el(
+        'p',
+        'team-help',
+        'Si la grabas ya con tu texto, le llega todo junto al enviar la voz. El autor decide si se queda.',
+      ),
+      send,
+    );
+    return box;
+  }
+
+  /** Lo que ha cambiado de su propuesta desde lo último que mandó (vacío si nada). */
+  private changedProposal(voice: VoiceRequest): Partial<Proposal> {
+    const next = proposal(voice, this.draftOf(voice));
+    return {
+      ...(next.propuesta === voice.propuesta ? {} : { propuesta: next.propuesta }),
+      ...(next.nota === voice.nota ? {} : { nota: next.nota }),
+    };
+  }
+
+  private async propose(voice: VoiceRequest): Promise<void> {
+    if (this.sending) return;
+    const changed = this.changedProposal(voice);
+    if (Object.keys(changed).length === 0) {
+      this.options.say('Cambia el texto o escribe una nota, y envíala.', true);
+      return;
+    }
+    this.sending = voice.id;
+    this.render();
+    const fields = { ...changed, actualizada: this.options.now() };
+    try {
+      await this.options.desk.store.change(voice.id, fields);
+      this.drafts.delete(voice.id);
+      this.sending = null;
+      this.options.desk.patch(voice.id, fields);
+      const open = this.voices.find((r) => r.id === voice.id);
+      this.options.say(
+        open && hasProposal(open)
+          ? 'Propuesta enviada al autor. Cuando te conteste, lo verás en esta línea.'
+          : 'Propuesta retirada.',
+      );
+    } catch (error) {
+      const why = missingRules(error) ? NO_PROPOSALS : `${message(error)}. Prueba otra vez`;
+      this.options.say(`No se ha podido enviar: ${why}.`, true);
+    } finally {
+      this.sending = null;
+      this.render();
+    }
   }
 
   /** Todas, por misiones, con cómo va cada una; tocar una la pone arriba. */
@@ -293,7 +415,7 @@ export class MemberVoices {
         });
         li.append(
           pick,
-          el('small', `team-state team-state-${voice.estado}`, VOICE_STATES[voice.estado]),
+          el('small', `team-state team-state-${voice.estado}`, MEMBER_STATES[voice.estado]),
         );
         ul.append(li);
       }
@@ -323,21 +445,33 @@ export class MemberVoices {
         this.options.say(problem, true);
         return;
       }
-      await this.options.desk.store.submit(
-        voice.id,
-        bytes,
-        stored.type,
-        length,
-        this.options.now(),
-      );
+      const { store } = this.options.desk;
+      let extra = this.changedProposal(voice);
+      const submit = () =>
+        store.submit(voice.id, bytes, stored.type, length, this.options.now(), extra);
+      let refused = false;
+      try {
+        await submit();
+      } catch (error) {
+        if (!missingRules(error) || Object.keys(extra).length === 0) throw error;
+        // Con las reglas de antes no se puede proponer: que al menos llegue la voz.
+        refused = true;
+        extra = {};
+        await submit();
+      }
       this.takes.delete(voice.id);
-      this.current = nextVoice(this.voices, voice)?.id ?? null;
-      this.options.desk.patch(voice.id, { estado: 'enviada', segundos: length });
+      if (!refused) this.drafts.delete(voice.id);
+      this.current = refused ? voice.id : (nextVoice(this.voices, voice)?.id ?? null);
+      this.options.desk.patch(voice.id, { estado: 'enviada', segundos: length, ...extra });
       const left = this.voices.filter(isTodo).length;
+      if (refused) {
+        this.options.say(`La voz sí le ha llegado, pero tu texto no: ${NO_PROPOSALS}.`, true);
+        return;
+      }
       this.options.say(
         left === 0
-          ? '¡Enviada, y era la última! El autor las escuchará; si hay que repetir alguna, te saldrá aquí.'
-          : `Enviada. Te ${left === 1 ? 'queda 1' : `quedan ${left}`}.`,
+          ? '¡Enviada al autor, y era la última! Las revisará; si hay que repetir alguna, te saldrá aquí.'
+          : `Enviada al autor para que la revise. Te ${left === 1 ? 'queda 1' : `quedan ${left}`}.`,
       );
     } catch (error) {
       this.options.say(`No se ha podido enviar: ${message(error)}. Prueba otra vez.`, true);

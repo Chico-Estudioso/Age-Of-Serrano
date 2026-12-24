@@ -35,6 +35,7 @@ export function campaignUrl(href: string, choice: CampaignChoice | null): string
     'mision',
     'aldea',
     'equipo',
+    'voz',
   ]) {
     url.searchParams.delete(key);
   }

@@ -20,7 +20,7 @@ export const PERMISSIONS: readonly PermissionInfo[] = [
   {
     id: 'voces',
     name: 'Voces',
-    help: 'Graba o sube las líneas de diálogo que le asignes; tú las escuchas y las aceptas.',
+    help: 'Graba o sube las líneas de diálogo que le asignes; tú las escuchas y las apruebas.',
   },
   {
     id: 'niveles',
@@ -66,6 +66,11 @@ export function rulesConsoleUrl(projectId: string | null): string | null {
 /** ¿Pide la dirección el panel del equipo (`?equipo`)? */
 export function wantsTeam(search: string): boolean {
   return new URLSearchParams(search).has('equipo');
+}
+
+/** La línea de voz a la que lleva la dirección (`?equipo&voz=<id>`), o null. */
+export function wantedVoice(search: string): string | null {
+  return new URLSearchParams(search).get('voz');
 }
 
 /** El correo en minúsculas y sin espacios, o null si no parece un correo. */

@@ -95,6 +95,9 @@ function encodePath(path: string): string {
     .join('/');
 }
 
+/** Cómo se compara el campo al buscar. */
+export type WhereOp = 'igual' | 'mayor';
+
 export interface Firestore {
   /** El documento, o null si no existe. */
   get(path: string): Promise<Doc | null>;
@@ -105,8 +108,8 @@ export interface Firestore {
   remove(path: string): Promise<void>;
   /** Todos los documentos de una colección. */
   list(collection: string): Promise<Doc[]>;
-  /** Los documentos de una colección con `field` igual a `value`. */
-  where(collection: string, field: string, value: FieldValue): Promise<Doc[]>;
+  /** Los documentos de una colección con `field` igual a `value` (o mayor, con `op`). */
+  where(collection: string, field: string, value: FieldValue, op?: WhereOp): Promise<Doc[]>;
 }
 
 /** Firestore del proyecto `projectId` con el token de la sesión. */
@@ -183,7 +186,7 @@ export function restFirestore(
       } while (pageToken);
       return docs;
     },
-    async where(collection, field, value) {
+    async where(collection, field, value, op = 'igual') {
       // La colección cuelga de la raíz o de un documento: la consulta va a su padre.
       const parts = collection.split('/');
       const id = parts.pop()!;
@@ -194,7 +197,11 @@ export function restFirestore(
           structuredQuery: {
             from: [{ collectionId: id }],
             where: {
-              fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: encodeValue(value) },
+              fieldFilter: {
+                field: { fieldPath: field },
+                op: op === 'mayor' ? 'GREATER_THAN' : 'EQUAL',
+                value: encodeValue(value),
+              },
             },
           },
         }),
@@ -237,8 +244,18 @@ export class MemoryFirestore implements Firestore {
       .map(([path, fields]) => ({ id: path.split('/').pop()!, fields: { ...fields } }));
   }
 
-  async where(collection: string, field: string, value: FieldValue): Promise<Doc[]> {
-    return (await this.list(collection)).filter((doc) => doc.fields[field] === value);
+  async where(
+    collection: string,
+    field: string,
+    value: FieldValue,
+    op: WhereOp = 'igual',
+  ): Promise<Doc[]> {
+    const matches = (own: FieldValue | undefined): boolean => {
+      if (op === 'igual') return own === value;
+      // Como Firestore: solo se comparan los del mismo tipo.
+      return typeof own === typeof value && own != null && value !== null && own > value;
+    };
+    return (await this.list(collection)).filter((doc) => matches(doc.fields[field]));
   }
 }
 

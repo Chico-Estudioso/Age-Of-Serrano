@@ -27,7 +27,7 @@ export function adminFrom(search: string): AdminSection | null {
 /** La dirección del panel en ese apartado (sin editor, prueba, equipo ni partida que cargar). */
 export function adminUrl(href: string, section: AdminSection = 'inicio'): string {
   const url = new URL(href);
-  for (const key of ['editor', 'probar', 'cargar', 'campana', 'mision', 'equipo', 'como']) {
+  for (const key of ['editor', 'probar', 'cargar', 'campana', 'mision', 'equipo', 'como', 'voz']) {
     url.searchParams.delete(key);
   }
   url.searchParams.set('admin', section === 'inicio' ? '' : section);

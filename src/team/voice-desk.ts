@@ -34,6 +34,12 @@ export class VoiceDesk {
     this.replace(this.requests.map((r) => (r.id === id ? { ...r, ...fields } : r)));
   }
 
+  /** Cambia unos campos de una en la nube y aquí. */
+  async change(id: string, fields: Partial<VoiceRequest>): Promise<void> {
+    await this.store.change(id, fields);
+    this.patch(id, fields);
+  }
+
   /** Un cambio de reparto, en la nube y aquí. Si se corta a medias, se lee lo que ha quedado. */
   async apply(plan: CastPlan, progress?: (done: number, total: number) => void): Promise<void> {
     try {

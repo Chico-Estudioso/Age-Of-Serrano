@@ -93,6 +93,7 @@
 .editor-event button,
 .village button,
 .team-box button,
+.team-link,
 .tour button,
 .admin-main button,
 .admin-exit,
@@ -3507,9 +3508,16 @@ body.in-cinematic .top-messages {
   line-height: 1.35;
 }
 
-.team-box button {
+.team-box button,
+.team-box .team-link {
   min-height: 44px;
   padding: 6px 14px;
+}
+
+.team-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
 .team-box input[type='email'],
@@ -3919,6 +3927,72 @@ body.in-cinematic .top-messages {
 .team-enter {
   align-self: flex-start;
   font-size: 1.15rem;
+}
+
+/* Proponer otro texto (src/ui/member-voices.ts) y revisar lo que llega (src/ui/voice-review.ts). */
+.voices-proposal label,
+.review-text label,
+.review-reply label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+:is(.voices-proposal, .review-text, .review-reply) textarea {
+  width: 100%;
+}
+
+.voices-proposal summary,
+.review-text summary,
+.review-notice summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.voices-proposal summary,
+.review-notice summary {
+  padding: 6px 12px;
+}
+
+:is(.voices-proposal, .review-text, .review-notice) > summary::before {
+  content: '▸';
+  color: var(--gold-light);
+}
+
+:is(.voices-proposal, .review-text, .review-notice)[open] > summary::before {
+  content: '▾';
+}
+
+.review-card {
+  border-color: var(--gold-dark);
+}
+
+.review-said {
+  padding: 6px 10px;
+  border-left: 3px solid var(--gold-dark);
+  background: rgb(240 200 90 / 8%);
+}
+
+.review-text[open],
+.review-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-text > button {
+  align-self: flex-start;
+}
+
+.team-box .review-yes {
+  color: #b9f0b0;
+}
+
+.team-notices:empty {
+  display: none;
 }
 
 /* El reparto: qué personaje hace cada uno (src/ui/team-cast.ts). */

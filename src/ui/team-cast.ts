@@ -10,6 +10,8 @@ import {
 } from '../team/cast';
 import type { Member } from '../team/team';
 import type { VoiceDesk } from '../team/voice-desk';
+import type { VoiceRequest } from '../team/voices';
+import { messageBox } from './message-box';
 import { button, el, linesText, message } from './team-dom';
 
 /**
@@ -32,6 +34,8 @@ export interface CastOptions {
   url: string;
   say: (text: string, problem?: boolean) => void;
   now: () => number;
+  /** ¿Tiene un texto aprobado que aún no ha llegado a la misión de este navegador? */
+  waiting: (voice: VoiceRequest) => boolean;
   /** Algo ha cambiado: hay que volver a pintar la lista del equipo. */
   changed: () => void;
 }
@@ -199,45 +203,19 @@ export class CastBoard {
 
   /** El mensaje con el enlace, para copiarlo o compartirlo. */
   private invitation(member: Member, roles: readonly CastRole[]): HTMLElement {
-    const box = el('div', 'cast-message');
-    const text = el('textarea');
-    text.readOnly = true;
-    text.rows = 6;
-    text.setAttribute('aria-label', `Invitación para ${member.name}`);
     const asked = this.options.desk.byAudio();
-    text.value = invitationText({
+    return messageBox({
+      text: invitationText({
+        name: member.name,
+        email: member.email,
+        roles: roles.map((r) => ({ name: r.name, lines: roleProgress(r, asked).asked })),
+        url: this.options.url,
+      }),
+      label: `Invitación para ${member.name}`,
+      what: `la invitación de ${member.name}`,
       name: member.name,
-      email: member.email,
-      roles: roles.map((r) => ({ name: r.name, lines: roleProgress(r, asked).asked })),
-      url: this.options.url,
+      say: this.options.say,
     });
-    const row = el('div', 'team-row');
-    const copy = button('Copiar', `Copiar la invitación de ${member.name}`);
-    copy.addEventListener('click', () => {
-      const chosen = () => {
-        text.focus();
-        text.select();
-        this.options.say('Seleccionada: cópiala con Ctrl+C (⌘C en Mac).');
-      };
-      if (!navigator.clipboard) return chosen();
-      navigator.clipboard
-        .writeText(text.value)
-        .then(() =>
-          this.options.say(`Copiada: pégasela a ${member.name} por WhatsApp, por correo…`),
-        )
-        .catch(chosen);
-    });
-    row.append(copy);
-    if (typeof navigator.share === 'function') {
-      const share = button('Compartir…', `Compartir la invitación de ${member.name}`);
-      share.addEventListener('click', () => {
-        // Si lo cierra sin compartir, no pasa nada.
-        navigator.share({ text: text.value }).catch(() => {});
-      });
-      row.append(share);
-    }
-    box.append(text, row);
-    return box;
   }
 
   /** Le da esos personajes a alguien, con todas sus líneas. Devuelve si se ha podido. */
@@ -331,6 +309,7 @@ export class CastBoard {
     const plan = planUpdate(this.roles, this.options.desk.byAudio(), {
       now: this.options.now(),
       voiced: (audio) => this.voiced.has(audio),
+      waiting: this.options.waiting,
     });
     if (emptyPlan(plan)) return null;
     const box = el('div', 'cast-update');

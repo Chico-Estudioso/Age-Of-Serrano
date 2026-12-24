@@ -1,14 +1,12 @@
 import { parseMap } from '../data/map-format';
 import type { CampaignDraft } from '../editor/campaign-doc';
 import type { MapStore } from '../editor/map-store';
-import type { MediaStore } from '../game/media-store';
 import type { Member } from '../team/team';
 import type { VoiceDesk } from '../team/voice-desk';
 import {
   isTodo,
   missionLines,
   newVoiceRequest,
-  setLineAudio,
   sortRequests,
   VOICE_STATES,
   type VoiceRequest,
@@ -18,23 +16,10 @@ import { button, el, linesText, message } from './team-dom';
 
 /**
  * Las voces en el panel del equipo, lo del autor (docs/TEAM_DESIGN.md, fase 2):
- * pide las de una misión y revisa las que llegan. Dar un personaje entero a
- * alguien está en `team-cast.ts`, y lo que ve quien graba, en `member-voices.ts`.
+ * pide las de una misión y ve cómo van. Dar un personaje entero a alguien está
+ * en `team-cast.ts`; revisar lo que llega, en `voice-review.ts`, y lo que ve
+ * quien graba, en `member-voices.ts`.
  */
-
-/** Un reproductor para unos bytes de audio. */
-function player(bytes: Uint8Array, type: string, label: string): HTMLAudioElement {
-  const audio = el('audio');
-  audio.controls = true;
-  audio.preload = 'auto';
-  audio.setAttribute('aria-label', label);
-  audio.src = URL.createObjectURL(new Blob([bytes as BlobPart], { type }));
-  return audio;
-}
-
-function seconds(value: number): string {
-  return `${value.toLocaleString('es-ES', { maximumFractionDigits: 1 })} s`;
-}
 
 export interface OwnerVoicesOptions {
   desk: VoiceDesk;
@@ -42,15 +27,13 @@ export interface OwnerVoicesOptions {
   members: () => readonly Member[];
   /** Las misiones del editor del autor. */
   maps: () => Promise<MapStore | null>;
-  /** Donde se guardan las voces aceptadas (el navegador del autor). */
-  media: () => Promise<MediaStore | null>;
   /** Las campañas del editor, para saber de cuál es cada misión. */
   drafts: () => readonly CampaignDraft[];
   say: (text: string, problem?: boolean) => void;
   now: () => number;
 }
 
-/** Lo que ve el autor: pedir voces por personaje, revisar las que llegan y el resumen. */
+/** Lo que ve el autor: pedir voces por personaje y el resumen. */
 export class OwnerVoices {
   readonly root: HTMLElement;
   private mapId = '';
@@ -75,7 +58,7 @@ export class OwnerVoices {
     const ask = await this.askBox();
     // Mientras se leía la misión ha cambiado algo: ya la pinta quien va detrás.
     if (turn !== this.turn) return;
-    this.root.replaceChildren(title, ask, this.reviewBox(), this.summaryBox());
+    this.root.replaceChildren(title, ask, this.summaryBox());
   }
 
   /** Elegir misión y pedir sus líneas por personaje. */
@@ -170,7 +153,7 @@ export class OwnerVoices {
     return box;
   }
 
-  /** Pide las líneas de un personaje (las ya enviadas o aceptadas, no: se perdería el audio). */
+  /** Pide las líneas de un personaje (las ya enviadas o aprobadas, no: se perdería el audio). */
   private async ask(mapId: string, character: string, para: string, notes: string): Promise<void> {
     const store = await this.options.maps();
     if (!store || !para) return;
@@ -198,108 +181,20 @@ export class OwnerVoices {
           prior?.reparto === para
             ? { reparto: para, antes: prior.antes, orden: prior.orden }
             : { reparto: '' };
-        wanted.push({ ...request, ...cast, id: prior?.id ?? request.id });
+        // Lo que haya propuesto de ella sigue esperando respuesta.
+        const said = prior?.para === para ? { propuesta: prior.propuesta, nota: prior.nota } : {};
+        wanted.push({ ...request, ...cast, ...said, id: prior?.id ?? request.id });
       }
       await this.options.desk.apply({ ask: wanted, mark: [], drop: [] });
       const count = wanted.length;
       const person = this.options.members().find((m) => m.email === para);
       this.options.say(
         count === 0
-          ? 'Esas líneas ya están enviadas o aceptadas.'
+          ? 'Esas líneas ya están enviadas o aprobadas.'
           : `Pedidas ${linesText(count)} a ${person?.name ?? para}.`,
       );
     } catch (error) {
       this.options.say(`No se han podido pedir: ${message(error)}.`, true);
-    }
-  }
-
-  /** Las que han llegado: escuchar, aceptar o pedir repetir. */
-  private reviewBox(): HTMLElement {
-    const box = el('div', 'team-subsection');
-    box.setAttribute('role', 'group');
-    box.setAttribute('aria-label', 'Para revisar');
-    const sent = this.requests.filter((r) => r.estado === 'enviada');
-    box.append(el('h4', undefined, `Para revisar (${sent.length})`));
-    if (sent.length === 0) box.append(el('p', 'team-help', 'No ha llegado nada nuevo.'));
-    for (const voice of sent) {
-      const person = this.options.members().find((m) => m.email === voice.para);
-      const card = el('article', 'team-voice');
-      card.setAttribute('aria-label', `${voice.personaje}: ${voice.texto}`);
-      card.append(
-        el('b', undefined, voice.personaje),
-        el('p', 'team-line', `«${voice.texto}»`),
-        el(
-          'small',
-          undefined,
-          `${voice.mision} · de ${person?.name ?? voice.para} · ${seconds(voice.segundos)}`,
-        ),
-      );
-      const row = el('div', 'team-row');
-      const listen = button('▶ Escuchar', `Escuchar a ${voice.personaje}`);
-      listen.addEventListener('click', () => {
-        listen.disabled = true;
-        void this.options.desk.store
-          .audio(voice)
-          .then((bytes) => listen.replaceWith(player(bytes, voice.tipo, 'Voz enviada')))
-          .catch((error: unknown) => {
-            listen.disabled = false;
-            this.options.say(`No se puede oír: ${message(error)}.`, true);
-          });
-      });
-      const accept = button('Aceptar', `Aceptar la voz de ${voice.personaje}`);
-      accept.addEventListener('click', () => void this.accept(voice));
-      const redo = button('Repetir…', `Pedir que repita la voz de ${voice.personaje}`);
-      redo.addEventListener('click', () => {
-        const comment = prompt('¿Qué hay que cambiar? (se lo dirá el panel)', '');
-        if (comment !== null) void this.redo(voice, comment);
-      });
-      row.append(listen, accept, redo);
-      card.append(row);
-      box.append(card);
-    }
-    return box;
-  }
-
-  /** Acepta una voz: va al navegador con el nombre de su línea, que la misión ya usa. */
-  private async accept(voice: VoiceRequest): Promise<void> {
-    try {
-      const media = await this.options.media();
-      if (!media) throw new Error('este navegador no deja guardar archivos');
-      const bytes = await this.options.desk.store.audio(voice);
-      await media.put(
-        `voces/${voice.ruta}.m4a`,
-        new Blob([bytes as BlobPart], { type: voice.tipo || 'audio/wav' }),
-        voice.texto,
-      );
-      // Por si la línea perdió su nombre de audio en el editor mientras tanto.
-      const store = await this.options.maps();
-      const raw = store ? await store.get(voice.mapa) : null;
-      let note = '';
-      if (store && raw) {
-        const map = parseMap(raw);
-        const line = missionLines(map).find((l) => l.where === voice.donde);
-        if (!line)
-          note = ' (la línea ya no está en la misión: ponle a mano el audio ' + voice.ruta + ')';
-        else if (line.audio !== voice.ruta) {
-          const fixed = setLineAudio(map, voice.donde, voice.ruta);
-          if (fixed) await store.put(voice.mapa, fixed, this.options.now());
-        }
-      }
-      await this.options.desk.store.accept(voice.id, this.options.now());
-      this.options.desk.patch(voice.id, { estado: 'aceptada', comentario: '' });
-      this.options.say(`Aceptada: ${voice.personaje}, «${voice.texto}»${note}.`);
-    } catch (error) {
-      this.options.say(`No se ha podido aceptar: ${message(error)}.`, true);
-    }
-  }
-
-  private async redo(voice: VoiceRequest, comment: string): Promise<void> {
-    try {
-      await this.options.desk.store.redo(voice.id, comment, this.options.now());
-      this.options.desk.patch(voice.id, { estado: 'repetir', comentario: comment.trim() });
-      this.options.say(`Pedido que repita: ${voice.personaje}, «${voice.texto}».`);
-    } catch (error) {
-      this.options.say(`No se ha podido pedir: ${message(error)}.`, true);
     }
   }
 
@@ -340,7 +235,7 @@ export class OwnerVoices {
           remove.addEventListener('click', () => {
             if (
               !confirm(
-                '¿Quitarla de la nube con su audio? Si ya la aceptaste, la tienes en tu navegador.',
+                '¿Quitarla de la nube con su audio? Si ya la aprobaste, la tienes en tu navegador.',
               )
             )
               return;
