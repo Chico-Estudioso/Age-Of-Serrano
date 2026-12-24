@@ -34,13 +34,18 @@ test.describe('bases', () => {
     await press('Ejército');
     await expect(game).toHaveAttribute('data-selection', '5');
 
-    await press('Base 1');
-    const camera = () => game.getAttribute('data-camera');
-    const home = (await camera())!;
-    await press('Base 2');
-    await expect(game).not.toHaveAttribute('data-camera', home);
-    await press('Base 1');
-    await expect(game).toHaveAttribute('data-camera', home);
+    // La cámara se publica en el fotograma siguiente: hay que esperar a cada salto.
+    const jump = async (name: string) => {
+      const before = (await game.getAttribute('data-camera'))!;
+      await press(name);
+      await expect(game).not.toHaveAttribute('data-camera', before);
+      return (await game.getAttribute('data-camera'))!;
+    };
+    const away = await jump('Base 2');
+    const home = await jump('Base 1');
+    expect(home).not.toBe(away);
+    expect(await jump('Base 2')).toBe(away);
+    expect(await jump('Base 1')).toBe(home);
     await expect(game).toHaveAttribute('data-selection', '5');
 
     // No tapa a los demás paneles, ni en horizontal ni en vertical.
