@@ -30,6 +30,7 @@
     { "type": "mision", "map": "la-colonia" },
     { "type": "mision", "map": "el-observatorio" },
     { "type": "mision", "map": "la-costa-del-oeste" },
-    { "type": "mision", "map": "la-costa-del-este" }
+    { "type": "mision", "map": "la-costa-del-este" },
+    { "type": "mision", "map": "los-campos-tomados" }
   ]
 }

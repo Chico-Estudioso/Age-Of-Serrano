@@ -305,6 +305,7 @@ Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empi
 - [x] Aviso al empezar el acto: es el más difícil del juego
 - [x] Misión 21 «La costa del oeste»: Durotan y el Carterista desembarcan, toman la playa por el agua somera, levantan la primera aldea libre de Gonzard y acaban con la base sevix del cabo y su teletransportador, con refuerzos querberos por el camino
 - [x] Misión 22 «La costa del este»: Gominolo y Trofollo desembarcan de noche, toman tres fortines sin que sus mensajeros avisen al campamento, aguantan al amanecer hasta que vuelve la flota y cruzan el río
+- [x] Misión 23 «Los campos tomados»: Durotan y el Carterista recuperan la granja del prólogo y cinco campos, reúnen la cosecha mientras los Sevix intentan quitárselos y toman la hacienda
 - [ ] Las demás misiones de los dos frentes, la emboscada del Carterista y el campamento base
 - [ ] El asedio de la capital (primera parte), con cuatro bases y la traición
 - [ ] Las misiones de los lobos desde el sur
