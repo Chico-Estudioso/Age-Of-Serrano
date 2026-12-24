@@ -34,7 +34,7 @@ art/
     - Sevix, extraterrestres: `sixseven/` (espada de energía y escudo), `punta-asteroidal/` (lanza con un asteroide), `orbital/` (pistola de rayos y dos esferas que giran), `ocno/` (en un platillo) y `barco-sevix/` (con una aleta en lugar de vela);
     - y el `pistolero/` de los Sergones (sombrero y pistola, con fogonazo y humo al disparar).
   - los héroes (`tools/art/hero_models.py`), a su tamaño, con "andar", "reposo" y "atacar":
-    - Sergones: `durotan/` (coraza, capa y espadón), `carterista/` (capucha, pañuelo y dos dagas), `gominolo/` (trabuco) y `trofollo/` (armadura gruesa, escudo de torre y maza);
+    - Sergones: `durotan/` (coraza, capa y espadón), `carterista/` (capucha, pañuelo y dos dagas), `carterista-transformado/` (el mismo, medio querbero y medio sevix: un cuerno y una antena; solo sale en la campaña), `gominolo/` (trabuco) y `trofollo/` (armadura gruesa, escudo de torre y maza);
     - Lohloboh: `titoh/` (pinturas de guerra y garras), `rolca/` (gorro de cocinero, pala de horno y pizza), `elma/` (pelo claro y bastón con gema) y `ledal/` (casco de cuernos y martillo);
     - Querberos: `vinagre/` (garrafa a la espalda; bebe y escupe), `layahyah/` (tocado de cuernos y cetro con campanas), `optimus-teeth/` (cabeza enorme llena de dientes; muerde) y `silvidos-del-campanario/` (jorobado con una campana a la espalda y un mazo);
     - Sevix: `yeti/` (pelo blanco y puños grandes), `perla/` (túnica y báculo con una perla), `thehitano/` (capa negra y dos dagas de energía) y `habitacion/` (casco de obra y martillo pilón);

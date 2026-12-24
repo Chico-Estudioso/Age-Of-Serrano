@@ -73,6 +73,8 @@ interface Tracked {
   facing: Direction;
   /** Dueño con el que se pintó (el ganado puede cambiar de dueño). */
   owner: number;
+  /** Tipo con el que se pintó (un trigger la puede transformar en otra). */
+  kind: string;
 }
 
 /**
@@ -130,7 +132,7 @@ export class UnitsView {
     for (const unit of world.units) {
       alive.add(unit.id);
       let entry = this.tracked.get(unit.id);
-      if (entry && entry.owner !== unit.owner) {
+      if (entry && (entry.owner !== unit.owner || entry.kind !== unit.kind)) {
         entry.node.destroy({ children: true });
         entry.shadow?.destroy();
         this.tracked.delete(unit.id);
@@ -174,7 +176,18 @@ export class UnitsView {
           shadow = new UnitShadow(Math.min(48, Math.max(10, radius * SHADOW_PER_TILE)) * size);
           this.shadows.addChild(shadow);
         }
-        entry = { node, shadow, ring, sprite, bar, stripes, rank: 0, facing, owner: unit.owner };
+        entry = {
+          node,
+          shadow,
+          ring,
+          sprite,
+          bar,
+          stripes,
+          rank: 0,
+          facing,
+          owner: unit.owner,
+          kind: unit.kind,
+        };
         this.tracked.set(unit.id, entry);
         this.layer.addChild(node);
       }

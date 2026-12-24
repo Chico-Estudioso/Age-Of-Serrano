@@ -85,6 +85,7 @@ describe('triggers del editor', () => {
       'setVariable',
       'enableTrigger',
       'changeOwner',
+      'transform',
       'terrain',
       'building',
       'burn',
@@ -208,6 +209,25 @@ describe('triggers del editor', () => {
     expect(parseMap({ ...map, triggers: [trigger] }).triggers[0]!.actions).toHaveLength(2);
     // Con un solo jugador no hay a quién pasarse.
     expect(newAction({ ...map, players: map.players.slice(0, 1) }, 'changeOwner')).toBeNull();
+  });
+
+  it('transformar unidades, también en palabras', () => {
+    const map = doc();
+    const action = newAction(map, 'transform')!;
+    expect(action).toMatchObject({ type: 'transform', player: 1, region: null });
+    const trigger: MapTrigger = {
+      id: 'traidor',
+      name: 'Traidor',
+      enabled: true,
+      once: true,
+      event: { type: 'start' },
+      conditions: [],
+      actions: [action],
+    };
+    expect(triggerSummary(map, trigger)).toBe(
+      'Cuando empiece la partida: transforma carterista de Jugador en carterista transformado.',
+    );
+    expect(parseMap({ ...map, triggers: [trigger] }).triggers[0]!.actions).toEqual([action]);
   });
 
   it('cambiar el terreno y poner un edificio, también en palabras', () => {

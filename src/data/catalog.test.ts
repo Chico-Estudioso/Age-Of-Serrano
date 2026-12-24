@@ -717,7 +717,10 @@ describe('catálogo', () => {
   });
 
   it('cuatro héroes por raza en el centro urbano, con Milo siguiendo a Durotan', () => {
-    const heroes = Object.values(CATALOG.units).filter((u) => u.hero);
+    // El Carterista transformado solo sale en la campaña: no se entrena.
+    const all = Object.values(CATALOG.units).filter((u) => u.hero);
+    const heroes = all.filter((u) => u.id !== 'carterista-transformado');
+    expect(all).toHaveLength(17);
     expect(heroes).toHaveLength(16);
     for (const race of CATALOG.races) {
       expect(heroes.filter((h) => h.race === race.id)).toHaveLength(4);

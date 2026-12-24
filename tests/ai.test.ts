@@ -771,6 +771,39 @@ describe('IA: héroes y habilidades', () => {
     expect(abilities(quiet)).toEqual([]);
   });
 
+  it('un jugador sin IA usa las habilidades de los suyos solo si se le pide, y nada más', () => {
+    const scripted = (casts?: boolean) => {
+      const world = fight('querberos', [ai('carterista-transformado', 10.5), enemy(11.5)]);
+      world.players[1]!.ai = null;
+      if (casts) world.players[1]!.casts = true;
+      thinkTick(world);
+      return { world, orders: aiCommands(world, rules) };
+    };
+    expect(scripted().orders).toEqual([]);
+    const { world, orders } = scripted(true);
+    // Primero la descarga, que aturde; en el turno siguiente, el zarpazo.
+    expect(orders).toEqual([
+      { type: 'ability', player: 2, unit: 1, ability: 'descarga', target: 2 },
+    ]);
+    const [traitor, soldier] = world.units;
+    traitor!.damage = 100;
+    step(world, rules, orders);
+    expect(soldier!.effects.map((e) => e.type)).toContain('stun');
+    traitor!.cooldowns = { descarga: 100 };
+    const [before, hurt] = [traitor!.damage, soldier!.damage];
+    thinkTick(world);
+    const next = aiCommands(world, rules);
+    expect(next).toEqual([{ type: 'ability', player: 2, unit: 1, ability: 'zarpazo' }]);
+    step(world, rules, next);
+    // Los 30 del zarpazo, y se cura la mitad.
+    expect(soldier!.damage).toBeGreaterThanOrEqual(hurt + 30);
+    expect(traitor!.damage).toBeLessThanOrEqual(before - 15);
+    // Y en la partida, aunque ningún jugador lleve IA.
+    const { world: alone } = scripted(true);
+    play(alone, 40);
+    expect(alone.units[0]!.cooldowns.descarga).toBeGreaterThan(0);
+  });
+
   it('cura al más herido, pero no da vida si le falta a él', () => {
     const world = fight('lohloboh', [ai('rolca', 10.5), ai('can', 11.5), ai('can', 10.5, 11.5)]);
     world.units[1]!.damage = 20;

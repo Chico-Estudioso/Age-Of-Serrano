@@ -83,6 +83,11 @@ const PlayerSchema = z.object({
     .enum(DIFFICULTIES as unknown as [Difficulty, ...Difficulty[]])
     .nullable()
     .default(null),
+  /**
+   * En un jugador sin IA, si sus unidades usan sus habilidades solas cuando les sirven:
+   * para que un héroe enemigo pelee como tal aunque lo muevan los triggers.
+   */
+  casts: z.boolean().optional(),
   /** Su raza (id de src/data/races.json). */
   race: z.string().min(1),
   /** Su bando (1 a 8): los del mismo bando son aliados. */
@@ -285,6 +290,15 @@ const TriggerActionSchema = z.discriminatedUnion('type', [
       region: IdSchema.nullable().default(null),
       to: PlayerRefSchema,
       buildings: z.boolean().default(false),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal('transform'),
+      player: PlayerRefSchema,
+      kind: z.string().min(1),
+      region: IdSchema.nullable().default(null),
+      to: z.string().min(1),
     })
     .strict(),
   z
@@ -959,6 +973,16 @@ function checkTriggers(map: MapFile, catalog: Catalog, problems: string[]): void
         region(a.region);
         if (a.to === 0) problems.push(`${label}: no se puede pasar al bando de la naturaleza`);
         else if (a.to === a.player) problems.push(`${label}: cambia de bando al mismo jugador`);
+      } else if (a.type === 'transform') {
+        player(a.player);
+        kind(a.kind, 'unit');
+        kind(a.to, 'unit');
+        region(a.region);
+        const [from, to] = [catalog.units[a.kind], catalog.units[a.to]];
+        if (a.kind === a.to) problems.push(`${label}: transforma una unidad en la misma`);
+        else if (from && to && from.domain !== to.domain) {
+          problems.push(`${label}: ${from.name} y ${to.name} no van por el mismo sitio`);
+        }
       } else if (a.type === 'terrain') {
         region(a.region);
         for (const c of a.from === null ? [a.terrain] : [a.terrain, a.from]) {

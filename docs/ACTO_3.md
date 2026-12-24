@@ -30,7 +30,7 @@ Los nombres y los tipos son una propuesta. Los tiempos siguen la tabla de [CONTE
 | 24 | El paso de las torres (**hecha**, a falta de que la juegue el autor) | Gominolo y Trofollo | Asedio con ariete y catapulta a una línea de torres | 25–35 |
 | 25 | El encargo (**hecha**, a falta de que la juegue el autor) | El Carterista y una escolta pequeña | Camino sin aldea; acaba en la emboscada | 15–20 |
 | 26 | Demasiado fácil (**hecha**, a falta de que la juegue el autor) | Gominolo, Trofollo y el Carterista | Conquista fácil a propósito | 10–15 |
-| 27 | El campamento base | Los cuatro | Unir los dos frentes y tomar la parte alta de la ciudad | 30–40 |
+| 27 | El campamento base (**hecha**, a falta de que la juegue el autor) | Los cuatro | Unir los dos frentes y tomar la parte alta de la ciudad | 30–40 |
 | 28 | El asedio de Gonzard, primera parte | Los cuatro, con una base cada uno | Cuatro bases, la traición y aguantar hasta los lobos | 40–60 |
 | 29 | Desde el sur | Titoh y los lobos | Avanzar sin aldea y liberar a otras manadas | 20–30 |
 | 30 | La manada unida | Titoh y los lobos | Levantar la aldea lobo y romper el cerco del sur | 25–35 |
@@ -40,8 +40,8 @@ La tercera misión de los lobos se añade si las dos primeras se quedan cortas.
 
 ## Lo que hace falta en el juego
 
-- El **Carterista transformado**: modelo propio, mitad querbero y mitad sevix, y sus habilidades como héroe enemigo.
-- Llevar **cuatro bases a la vez** sin perderse: saltar de una a otra con un botón y avisos de cuál atacan.
+- El **Carterista transformado**: modelo propio, mitad querbero y mitad sevix, y sus habilidades como héroe enemigo. (**Hecho**: 420 de vida, «Descarga», 20 de daño y 2 segundos aturdido, y «Zarpazo», 30 de daño alrededor y se cura la mitad. Se cambia con el trigger `transform`.)
+- Llevar **cuatro bases a la vez** sin perderse: saltar de una a otra con un botón y avisos de cuál atacan. (**Hecho**: sale con dos centros urbanos o más.)
 - La capital de Gonzard, grande y con sus murallas.
 - El aviso de dificultad al empezar el acto (hecho: lo dice el narrador al empezar la 21), y el «Continuará…» del final.
 

@@ -453,6 +453,45 @@ describe('triggers en el mapa (versión 3)', () => {
       /cambia de bando al mismo jugador/,
     ],
     [
+      'transformar una unidad en otra que no existe',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'transform', player: 2, kind: 'soldado', to: 'dragon' }],
+          },
+        ],
+      },
+      /tipo desconocido "dragon"/,
+    ],
+    [
+      'transformar una unidad en la misma',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'transform', player: 2, kind: 'soldado', to: 'soldado' }],
+          },
+        ],
+      },
+      /transforma una unidad en la misma/,
+    ],
+    [
+      'transformar a uno de tierra en un barco',
+      {
+        triggers: [
+          {
+            id: 't',
+            event: { type: 'start' },
+            actions: [{ type: 'transform', player: 2, kind: 'soldado', to: 'barco-pesquero' }],
+          },
+        ],
+      },
+      /no van por el mismo sitio/,
+    ],
+    [
       'cambiar a un terreno que no existe',
       {
         triggers: [

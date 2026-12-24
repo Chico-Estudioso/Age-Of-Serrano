@@ -52,6 +52,7 @@ Para todos los mapas:
 | M24 El paso de las torres | 24 | Campaña del juego (`durotan/el-paso-de-las-torres`) | Hecho | |
 | M25 El encargo | 25 | Campaña del juego (`durotan/el-encargo`) | Hecho | |
 | M26 Demasiado fácil | 26 | Campaña del juego (`durotan/demasiado-facil`) | Hecho | |
+| M27 El campamento base | 27 | Campaña del juego (`durotan/el-campamento-base`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -434,3 +435,18 @@ Los tamaños van en casillas (ancho × alto).
 - Se pierde si cae alguno de los tres héroes.
 - Cinemáticas: «Sin un rasguño», al empezar, y «Demasiado fácil», al ganar. Nadie dice todavía qué le pasa al Carterista.
 - Ajustada con un bot, que no se para a leer: derecho a la fortaleza gana en 6 minutos, y con las tres pistas, en 9. A una persona le llevará más; falta medirlo.
+
+**M27 El campamento base** (misión 27, conquista de cuatro plazas y defensa, con aldea). 160 × 116. El centro de Gonzard, con la muralla de la capital cerrando el norte.
+- De norte a sur: la capital, detrás de su muralla y su foso (no se puede entrar); la parte alta, una meseta con cuatro plazas y tres rampas; y la parte baja, con la avenida. Un canal de norte a sur corta la parte baja, y solo tiene un puente.
+- **Hecha** («El campamento base», en la campaña Durotan: `src/data/campaigns/durotan/el-campamento-base.json`, sale de `tools/campaign-maps/el-campamento-base.ts`), detrás de la misión 26.
+- Durotan empieza en el campamento, al oeste, con 14 aldeanos y 17 de tropa. Gominolo, Trofollo y el Carterista llegan por el este con el resto del ejército.
+- **El puente**: hay que limpiarlo y juntar allí a los cuatro héroes. Hasta entonces, cada 110 segundos bajan 6 Sevix por la rampa del oeste hacia el campamento.
+- **Las cuatro banderas**: cada plaza tiene su héroe, y solo él puede izar la bandera, con 20 segundos allí y sin enemigos. El Mercado es del Carterista, el Patio de Armas de Durotan, la Fuente de Gominolo y la plaza de la Muralla de Trofollo. Al izarla, los edificios de la plaza pasan a Gonzard, se unen 6 (en el Mercado, 500 de oro) y los vecinos traen 40 de comida cada 30 segundos.
+- **Las columnas**: desde la capital salen 8 cada 3 o 4 minutos hacia cada plaza con bandera. Si llegan y no hay nadie de Gonzard, la bandera cae y tiene que volver su héroe. Los Querberos van al campamento cada 5 minutos.
+- **La defensa**: con las cuatro en alto hay que aguantar 4 minutos y seis asaltos. Si cae una, el reloj se para hasta que vuelva a estar izada.
+- **Al Mercado no va nadie**: su guardia se marcha al ver al Carterista, no le mandan ninguna columna y el enemigo que entra se da la vuelta. Dicen que será el olor a pescado.
+- Secundarios: la cárcel del sureste (5 soldados y 3 arqueros) y que no caiga ninguna bandera.
+- Se pierde si cae alguno de los cuatro héroes.
+- Las casas de los vecinos quedan lejos de las calles por donde pasan las columnas, que si no se paran a tirarlas.
+- Cinemáticas: «A los dos lados del canal», al empezar; «Los cuatro», en el puente, donde Durotan y Gominolo cuentan dos versiones distintas de lo de la escolta; y «La primera guardia», al ganar.
+- Ajustada con un bot: jugando con cabeza gana en 24 o 25 minutos. Pierde si manda a los héroes por delante, y se atasca si casi no hace aldeanos. A una persona le llevará más; falta medirlo.
