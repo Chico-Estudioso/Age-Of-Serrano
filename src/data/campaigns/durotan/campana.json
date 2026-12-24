@@ -29,6 +29,7 @@
     { "type": "mision", "map": "los-teletransportadores" },
     { "type": "mision", "map": "la-colonia" },
     { "type": "mision", "map": "el-observatorio" },
-    { "type": "mision", "map": "la-costa-del-oeste" }
+    { "type": "mision", "map": "la-costa-del-oeste" },
+    { "type": "mision", "map": "la-costa-del-este" }
   ]
 }
