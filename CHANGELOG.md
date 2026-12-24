@@ -339,3 +339,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Los mapas pueden prohibir entrenar ciertas tropas o héroes (`bans`, en `docs/MAP_FORMAT.md`).
 - Arreglado: si la tropa empezaba repartida en varios sitios, la cámara empezaba en una zona sin explorar, toda negra (se veía en la misión 27).
 - MiloBético se desbloquea con 830 de respeto en vez de 670, porque el juego tiene más misiones.
+- **Misión 29, «Desde el sur»**: Titoh, RolCa y unos pocos lobos suben por el sur de Gonzard sin aldea. Cada manada pelea por los Querberos hasta que cae su tótem; los que queden vivos se unen a los tuyos.
