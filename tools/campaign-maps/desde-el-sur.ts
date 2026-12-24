@@ -133,7 +133,10 @@ s.ellipse(CROSS[0], CROSS[1], 6, 5, 't', 'h');
 // --- El vado -------------------------------------------------------------------------
 
 type Troops = readonly (readonly [string, number])[];
-const totem = (id: keyof typeof TOTEMS) => s.building(2, 'totem-del-culto', ...TOTEMS[id]);
+const totem = (id: keyof typeof TOTEMS) => {
+  const [x, y] = TOTEMS[id];
+  s.building(2, 'totem-del-culto', x, y);
+};
 /** Tropa en corro alrededor de un sitio, para que no parezca un desfile. */
 const ring = (owner: number, kind: string, [x, y]: Point, r: number, n: number, from = 0) => {
   // Los doce puntos de un reloj, sin senos ni cosenos: así sale igual en cualquier máquina.
