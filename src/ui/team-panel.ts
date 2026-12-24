@@ -14,11 +14,13 @@ import type { CampaignDraft } from '../editor/campaign-doc';
 import type { MapStore } from '../editor/map-store';
 import type { MediaStore } from '../game/media-store';
 import { VoiceDesk } from '../team/voice-desk';
+import type { Approvals } from '../team/voice-approval';
 import { type CastRole, listText } from '../team/cast';
 import { CastBoard } from './team-cast';
 import { button, el, message } from './team-dom';
 import { MemberVoices } from './member-voices';
 import { OwnerVoices } from './team-voices';
+import { VoiceReview } from './voice-review';
 import type { LevelStore } from '../team/levels';
 import { MemberLevels, OwnerLevels } from './team-levels';
 import type { CampaignStore } from '../team/campaigns';
@@ -45,7 +47,12 @@ export interface TeamPanelOptions {
   voices?: {
     store: VoiceStore;
     maps: () => Promise<MapStore | null>;
-    media: () => Promise<MediaStore | null>;
+    /** Lo aprobado: a qué misión va y qué falta por publicar (fase 6). */
+    approvals: Approvals;
+    /** Abre el panel de administrador donde se publica. */
+    openPublish: () => void;
+    /** La línea a la que lleva el enlace (`&voz=<id>`), o null. */
+    wanted: string | null;
     drafts: () => readonly CampaignDraft[];
     /** Los personajes de las campañas con sus líneas, para repartirlos. */
     roles: () => Promise<CastRole[]>;
@@ -70,6 +77,8 @@ export interface TeamPanelOptions {
    * explicar qué hacer si Firebase aún tiene las de antes.
    */
   rules?: RulesHelp;
+  /** Falla con un 403 si a Firebase le faltan las reglas de lo último (se mira al entrar el autor). */
+  checkRules?: () => Promise<void>;
   /** La campaña en desarrollo (fase 4): dónde se publica y cómo se juega. */
   campaigns?: {
     store: CampaignStore;
@@ -116,6 +125,8 @@ export class TeamPanel {
   private readonly body: HTMLElement;
   private members: Member[] = [];
   private ownerVoices: OwnerVoices | null = null;
+  private review: VoiceReview | null = null;
+  private readonly notices = el('div', 'team-notices');
   private cast: CastBoard | null = null;
   private readonly list = el('section', 'team-list');
   private ownerLevels: OwnerLevels | null = null;
@@ -187,21 +198,47 @@ export class TeamPanel {
       this.say('Firebase no deja leer el equipo todavía.', true);
       return;
     }
+    this.body.replaceChildren(
+      this.rulesBox(
+        'Tu cuenta es la del autor, pero Firebase todavía tiene las reglas de antes (solo la aldea) y no deja leer ni guardar el equipo. Se arregla una vez, en dos minutos:',
+        retry,
+      ),
+    );
+    this.say('Firebase no deja leer el equipo: faltan las reglas nuevas.', true);
+  }
+
+  /** Cómo publicar las reglas en Firebase, con el botón para volver a probar. */
+  private rulesBox(why: string, retry: HTMLButtonElement): HTMLElement {
     const box = el('div', 'team-rules');
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', 'Faltan las reglas del equipo');
+    const rules = this.options.rules ?? { text: '', consoleUrl: null };
     box.append(
       el('h3', undefined, 'Falta un paso en Firebase'),
-      el(
-        'p',
-        'team-intro',
-        'Tu cuenta es la del autor, pero Firebase todavía tiene las reglas de antes (solo la aldea) y no deja leer ni guardar el equipo. Se arregla una vez, en dos minutos:',
-      ),
+      el('p', 'team-intro', why),
+      ...rulesSteps(rules, retry.textContent, (text) => this.say(text)),
+      retry,
     );
-    const rules = this.options.rules ?? { text: '', consoleUrl: null };
-    box.append(...rulesSteps(rules, 'Probar otra vez', (text) => this.say(text)), retry);
-    this.body.replaceChildren(box);
-    this.say('Firebase no deja leer el equipo: faltan las reglas nuevas.', true);
+    return box;
+  }
+
+  /** Si a Firebase le faltan las reglas de lo último, cómo ponerlas; lo demás sigue funcionando. */
+  private async checkRules(): Promise<void> {
+    try {
+      await this.options.checkRules?.();
+      this.notices.replaceChildren();
+    } catch (error) {
+      // Sin conexión u otro fallo: ya lo dice quien lea el equipo.
+      if (!missingRules(error)) return;
+      const retry = button('Probar otra vez');
+      retry.addEventListener('click', () => void this.checkRules());
+      this.notices.replaceChildren(
+        this.rulesBox(
+          'El equipo funciona, pero con las reglas de antes nadie puede proponerte otro texto ni dejarte una nota en sus líneas. Se arregla en dos minutos:',
+          retry,
+        ),
+      );
+    }
   }
 
   /** Lo que ve el autor: invitar y la lista del equipo. */
@@ -231,13 +268,22 @@ export class TeamPanel {
         url: voices.url,
         say,
         now,
+        waiting: (voice) => voices.approvals.waiting(voice),
         changed: () => this.renderList(),
+      });
+      this.review = new VoiceReview({
+        desk,
+        approvals: voices.approvals,
+        members: () => this.members,
+        url: voices.url,
+        openPublish: voices.openPublish,
+        say,
+        now,
       });
       this.ownerVoices = new OwnerVoices({
         desk,
         members: () => this.members,
         maps: voices.maps,
-        media: voices.media,
         drafts: voices.drafts,
         say,
         now,
@@ -249,7 +295,15 @@ export class TeamPanel {
     }
     this.list.setAttribute('aria-label', 'En el equipo');
     this.renderList();
-    this.body.replaceChildren(intro, this.inviteForm(), this.list);
+    // Lo que espera respuesta, lo primero.
+    this.body.replaceChildren(
+      this.notices,
+      ...(this.review ? [this.review.root] : []),
+      intro,
+      this.inviteForm(),
+      this.list,
+    );
+    void this.checkRules();
     if (this.ownerVoices) this.body.append(this.ownerVoices.root);
     const levels = this.options.levels;
     if (levels) {
@@ -348,6 +402,7 @@ export class TeamPanel {
     await this.options.store.save(member);
     this.members = sortMembers([...this.members.filter((m) => m.email !== member.email), member]);
     this.renderList();
+    this.review?.render();
     void this.ownerVoices?.render();
     void this.ownerLevels?.reload();
   }
@@ -463,6 +518,7 @@ export class TeamPanel {
       const section = new MemberVoices({
         desk: new VoiceDesk(voices.store, () => voices.store.mine(member.email)),
         storage: voices.storage,
+        wanted: voices.wanted,
         say: (text, problem) => this.say(text, problem),
         now: () => (this.options.now ?? Date.now)(),
       });

@@ -186,6 +186,15 @@ export function rememberText(
   );
 }
 
+/** Tu copia de una campaña del juego: la que lo apunta y, si no, la que se llama igual. */
+export function draftOf(
+  drafts: readonly CampaignDraft[],
+  id: string,
+  name: string,
+): CampaignDraft | undefined {
+  return drafts.find((d) => d.source?.campaign === id) ?? drafts.find((d) => d.name === name);
+}
+
 export function loadDrafts(storage: Pick<Storage, 'getItem'> | null | undefined): CampaignDraft[] {
   try {
     return parseDrafts(storage?.getItem(DRAFTS_KEY) ?? null);

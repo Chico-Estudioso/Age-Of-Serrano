@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { ANA, inviteAna, press, touch } from './equipo-ayuda';
 import { fakeMicrophone, toneWav } from './microfono';
 
 /**
@@ -6,27 +7,6 @@ import { fakeMicrophone, toneWav } from './microfono';
  * sus líneas; en la portada ve cuántas le quedan y la primera vez una guía con
  * flechas le enseña a grabar. En el propio ordenador, sin Firebase (`?como=`).
  */
-
-const ANA = 'ana@ejemplo.com';
-
-const touch = (): boolean => Boolean(test.info().project.use.hasTouch);
-const press = (target: Locator): Promise<void> => (touch() ? target.tap() : target.click());
-
-/** Invita a Ana con ese personaje. Devuelve cuántas líneas tiene. */
-async function inviteAna(page: Page, role: string): Promise<number> {
-  await page.goto('/?equipo');
-  const form = page.getByRole('form', { name: 'Invitar' });
-  await form.getByLabel('Correo de Google').fill(ANA);
-  await form.getByLabel('Nombre').fill('Ana');
-  const option = form.getByLabel('Personaje').locator('option', { hasText: `${role} ·` });
-  const lines = Number(/· (\d+) líneas/.exec((await option.textContent()) ?? '')?.[1]);
-  await form.getByLabel('Personaje').selectOption(role);
-  await press(form.getByRole('button', { name: 'Invitar' }));
-  await expect(page.getByRole('status')).toHaveText(
-    `Ana pone la voz de ${role}: ${lines} líneas. Mándale la invitación.`,
-  );
-  return lines;
-}
 
 test.describe('equipo: reparto', () => {
   test('invitar con un personaje: todas sus líneas, la invitación y la guía', async ({ page }) => {
@@ -66,7 +46,9 @@ test.describe('equipo: reparto', () => {
         buffer: toneWav(),
       });
       await press(card.getByRole('button', { name: /^Enviar/ }));
-      await expect(page.getByRole('status')).toHaveText(`Enviada. Te quedan ${lines - 1}.`);
+      await expect(page.getByRole('status')).toHaveText(
+        `Enviada al autor para que la revise. Te quedan ${lines - 1}.`,
+      );
       await expect(card).not.toHaveAttribute('aria-label', first!);
     }
 
@@ -95,6 +77,8 @@ test.describe('equipo: reparto', () => {
     const next = guide.getByRole('button', { name: 'Siguiente' });
     await next.click();
     await next.click();
+    await expect(guide.getByText('¿Dirías la frase de otra forma?')).toBeVisible();
+    await next.click();
     await expect(guide.getByText('Pulsa «Grabar».')).toBeVisible();
     await page.getByRole('button', { name: 'Grabar la línea de Elma' }).click();
 
@@ -112,9 +96,13 @@ test.describe('equipo: reparto', () => {
     await next.click();
     await expect(guide.getByText('¿No te convence?')).toBeVisible();
     await next.click();
-    await expect(guide.getByText('Si te gusta, pulsa «Enviar».')).toBeVisible();
-    await studio.getByRole('button', { name: 'Enviar' }).click();
-    await expect(page.getByRole('status')).toHaveText(`Enviada. Te quedan ${lines - 1}.`);
+    await expect(
+      guide.getByText('Cuando la tengas perfecta, pulsa «Enviar al autor».'),
+    ).toBeVisible();
+    await studio.getByRole('button', { name: 'Enviar al autor' }).click();
+    await expect(page.getByRole('status')).toHaveText(
+      `Enviada al autor para que la revise. Te quedan ${lines - 1}.`,
+    );
     await expect(guide.getByText('Aquí están todas tus líneas')).toBeVisible();
     await guide.getByRole('button', { name: 'Entendido' }).click();
     await expect(guide).toHaveCount(0);

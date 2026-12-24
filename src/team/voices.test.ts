@@ -2,16 +2,22 @@ import { describe, expect, it } from 'vitest';
 import llegada from '../data/campaigns/ejemplo/la-llegada.json';
 import { type MapFile, parseMap } from '../data/map-format';
 import { MemoryFirestore } from '../cloud/firestore';
-import { firestoreVoiceStore, voiceFields, voiceFromDoc } from './voice-store';
+import { firestoreVoiceStore, voiceFields, voiceFromDoc, voicesToReview } from './voice-store';
 import {
+  answer,
+  approval,
+  approvedAt,
   joinParts,
   missionLines,
   newVoiceRequest,
   nextVoice,
   PART_BYTES,
-  setLineAudio,
+  proposal,
+  redo,
+  setLine,
   sortRequests,
   splitParts,
+  toReview,
   type VoiceRequest,
   voiceProblem,
   voiceRequestId,
@@ -101,12 +107,12 @@ describe('las líneas de una misión', () => {
 
   it('cambiar el audio de una línea, si sigue ahí', () => {
     const map = mission();
-    const fixed = setLineAudio(map, 'cinematica:final:1', 'otra');
+    const fixed = setLine(map, 'cinematica:final:1', { audio: 'otra' });
     expect(missionLines(fixed!)[2]!.audio).toBe('otra');
-    expect(missionLines(setLineAudio(map, 'dialogo:intro:0', 'x')!)[0]!.audio).toBe('x');
-    expect(setLineAudio(map, 'dialogo:intro:5', 'x')).toBeNull();
-    expect(setLineAudio(map, 'cinematica:final:0', 'x')).toBeNull(); // es un fundido
-    expect(setLineAudio(map, 'otra:cosa:0', 'x')).toBeNull();
+    expect(missionLines(setLine(map, 'dialogo:intro:0', { audio: 'x' })!)[0]!.audio).toBe('x');
+    expect(setLine(map, 'dialogo:intro:5', { audio: 'x' })).toBeNull();
+    expect(setLine(map, 'cinematica:final:0', { audio: 'x' })).toBeNull(); // es un fundido
+    expect(setLine(map, 'otra:cosa:0', { audio: 'x' })).toBeNull();
   });
 });
 
@@ -264,12 +270,12 @@ describe('las voces en Firestore', () => {
     expect(db.docs.has(`voces/${id}/partes/0`)).toBe(true);
     expect(await store.audio(sent)).toEqual(audio);
 
-    await store.redo(id, ' Más alto ', 6);
+    await store.change(id, redo(sent, { texto: sent.texto, comentario: ' Más alto ' }, 6));
     expect((await store.mine('ana@x.com'))[0]).toMatchObject({
       estado: 'repetir',
       comentario: 'Más alto',
     });
-    await store.accept(id, 7);
+    await store.change(id, approval(sent, sent.texto, 7));
     expect((await store.mine('ana@x.com'))[0]).toMatchObject({
       estado: 'aceptada',
       comentario: '',
@@ -278,5 +284,93 @@ describe('las voces en Firestore', () => {
     await store.remove(sent);
     expect(await store.mine('ana@x.com')).toEqual([]);
     expect([...db.docs.keys()].some((k) => k.startsWith(`voces/${id}`))).toBe(false);
+  });
+});
+
+describe('proponer, revisar y contestar', () => {
+  const sent = (): VoiceRequest => ({
+    ...newVoiceRequest({
+      mapId: 'm',
+      campaign: '',
+      mission: 'M',
+      line: { ...missionLines(withVoiceNames(mission()).map)[0]!, audio: 'v-1' },
+      para: 'ana@x.com',
+      notes: '',
+      now: 1,
+    }),
+    estado: 'enviada',
+  });
+
+  it('un texto igual que el suyo no es una propuesta', () => {
+    expect(proposal(sent(), { propuesta: ' Bienvenidos ', nota: ' Hola ' })).toEqual({
+      propuesta: '',
+      nota: 'Hola',
+    });
+    expect(proposal(sent(), { propuesta: 'Pasad', nota: '' }).propuesta).toBe('Pasad');
+  });
+
+  it('al autor le tocan las enviadas y las que traen una propuesta o una nota', () => {
+    const asked: VoiceRequest = { ...sent(), estado: 'pendiente' };
+    expect(toReview(sent())).toBe(true);
+    expect(toReview(asked)).toBe(false);
+    expect(toReview({ ...asked, propuesta: 'Pasad' })).toBe(true);
+    expect(toReview({ ...asked, nota: '¿Grita?' })).toBe(true);
+    expect(toReview({ ...sent(), estado: 'aceptada', nota: 'x' })).toBe(false);
+  });
+
+  it('aprobar cierra la propuesta y apunta el texto solo si cambia', () => {
+    const voice = { ...sent(), propuesta: 'Pasad', nota: 'Mejor así' };
+    expect(approval(voice, ' Pasad ', 9)).toEqual({
+      estado: 'aceptada',
+      texto: 'Pasad',
+      cambiado: true,
+      aprobada: 9,
+      comentario: '',
+      propuesta: '',
+      nota: '',
+      actualizada: 9,
+    });
+    const same = approval(voice, 'Bienvenidos', 9);
+    expect(same).not.toHaveProperty('texto');
+    expect(same).toMatchObject({ estado: 'aceptada', aprobada: 9, propuesta: '' });
+    expect(approvedAt({ ...voice, ...same })).toBe(9);
+    // Las de antes, por la fecha en que se aceptaron.
+    expect(approvedAt({ ...voice, estado: 'aceptada', actualizada: 4 })).toBe(4);
+    expect(approvedAt(voice)).toBe(0);
+  });
+
+  it('contestar sin cambiar el texto no aprueba nada', () => {
+    const voice: VoiceRequest = { ...sent(), estado: 'pendiente', propuesta: 'Pasad' };
+    const no = answer(voice, { texto: voice.texto, comentario: ' Mejor el mío ' }, 9);
+    expect(no).toMatchObject({ comentario: 'Mejor el mío', propuesta: '' });
+    expect(no).not.toHaveProperty('aprobada');
+    expect(no).not.toHaveProperty('estado');
+  });
+
+  it('en la nube: proponer sin audio, con él, y cuántas tiene el autor por revisar', async () => {
+    const db = new MemoryFirestore();
+    const store = firestoreVoiceStore(db);
+    const voices = ['a', 'b', 'c', 'd'].map((id): VoiceRequest => ({
+      ...sent(),
+      id,
+      ruta: id,
+      estado: 'pendiente',
+    }));
+    for (const v of voices) await store.request(v);
+    expect(await voicesToReview(db)).toBe(0);
+    await store.change('a', { propuesta: 'Pasad', nota: 'Más corto', actualizada: 2 });
+    await store.submit('b', wav(100), 'audio/wav', 1, 3, { propuesta: 'Entrad' });
+    await store.submit('c', wav(100), 'audio/wav', 1, 3);
+    const byId = new Map((await store.all()).map((v) => [v.id, v]));
+    expect(byId.get('a')).toMatchObject({ estado: 'pendiente', propuesta: 'Pasad' });
+    expect(byId.get('b')).toMatchObject({ estado: 'enviada', propuesta: 'Entrad', partes: 1 });
+    expect(byId.get('c')).toMatchObject({ estado: 'enviada', propuesta: '' });
+    expect(await voicesToReview(db)).toBe(3);
+    // Las que se pidieron antes de que hubiera propuestas no traen esos campos.
+    const old = voiceFields(voices[3]!);
+    for (const key of ['propuesta', 'nota', 'cambiado', 'aprobada']) delete old[key];
+    await db.set('voces/d', old);
+    expect(await voicesToReview(db)).toBe(3);
+    expect(voiceFromDoc({ id: 'd', fields: old })).toEqual(voices[3]);
   });
 });

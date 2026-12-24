@@ -1,6 +1,7 @@
 import { MapError, type MapFile, readMap } from '../data/map-format';
 import { type MediaStore, mediaKey, mediaType } from '../game/media-store';
-import { addDraft, type CampaignDraft, updateDraft } from './campaign-doc';
+import type { CampaignData } from '../data/campaigns';
+import { addDraft, type CampaignDraft, campaignVersion, updateDraft } from './campaign-doc';
 import { lineNumberIn } from './dialog-doc';
 import { applyTexts, lineTexts, rejoinVoices } from './library';
 import {
@@ -69,6 +70,33 @@ export async function saveCampaignPackage(
   }).map((d) => (d.id === added.draft.id ? { ...d, missions, village, scenes } : d));
   const draft = drafts.find((d) => d.id === added.draft.id)!;
   return { drafts, draft, withoutMedia: pack.media.length > 0 && !deps.media, bases };
+}
+
+/**
+ * Apunta en tu copia de qué campaña del juego es, con qué versión (está al día
+ * con ella) y las huellas de cada mapa, para juntar bien la próxima vez.
+ */
+export function markSource(
+  drafts: readonly CampaignDraft[],
+  draftId: string,
+  id: string,
+  data: CampaignData,
+  game: Record<string, PieceHashes>,
+): CampaignDraft[] {
+  const source = { campaign: id, version: campaignVersion(data), game };
+  return drafts.map((d) => (d.id === draftId ? { ...d, source } : d));
+}
+
+/** Copia una campaña del juego a las tuyas, para cambiarla y publicarla. */
+export async function copyGameCampaign(
+  id: string,
+  data: CampaignData,
+  deps: Parameters<typeof saveCampaignPackage>[1],
+): Promise<{ drafts: CampaignDraft[]; draft: CampaignDraft }> {
+  const pack = { campaign: data.campaign, maps: data.maps, media: [] };
+  const saved = await saveCampaignPackage(pack, deps);
+  const drafts = markSource(saved.drafts, saved.draft.id, id, data, saved.bases);
+  return { drafts, draft: drafts.find((d) => d.id === saved.draft.id)! };
 }
 
 /** Un mapa de la puesta al día con partes que hay que elegir (`planMerge`). */

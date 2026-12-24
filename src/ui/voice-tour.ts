@@ -22,6 +22,10 @@ export function voiceTourSteps(record: boolean): TourStep[] {
       'voces-linea',
       'Esta es la línea que toca. Si alguien habla justo antes, sale encima, para que cojas el tono.',
     ),
+    read(
+      'voces-proponer',
+      '¿Dirías la frase de otra forma? Ábrelo y escríbela a tu manera, o déjale una nota al autor. Él decide.',
+    ),
     ...(record
       ? [
           press(
@@ -46,13 +50,13 @@ export function voiceTourSteps(record: boolean): TourStep[] {
           read('estudio-repetir', '¿No te convence? Graba otra vez, todas las que quieras.'),
           press(
             'estudio-guardar',
-            'Si te gusta, pulsa «Enviar». Le llega al autor y sale la siguiente línea.',
+            'Cuando la tengas perfecta, pulsa «Enviar al autor». Le llega para revisarla: si la aprueba, entra en el juego; si hay que ajustar algo, te saldrá aquí otra vez.',
           ),
         ]
       : [
           read(
             'voces-subir',
-            'Este navegador no puede grabar. Graba la línea con otra aplicación y sube aquí el audio.',
+            'Este navegador no puede grabar. Graba la línea con otra aplicación, sube aquí el audio y pulsa «Enviar al autor».',
           ),
         ]),
     read(

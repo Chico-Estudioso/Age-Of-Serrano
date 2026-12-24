@@ -160,6 +160,14 @@ await no(
   'con campos de más, no',
   set(OWNER, `equipo/${NADIE}`, { ...member('X', true, false, false), admin: true }),
 );
+await yes(
+  'con misiones de demo y sin permisos',
+  set(OWNER, `equipo/${CARLA}`, { ...member('Carla', false, false, true), demo: 'uno,dos' }),
+);
+await no(
+  'la demo, solo texto',
+  set(OWNER, `equipo/${NADIE}`, { ...member('X', true, false, false), demo: 3 }),
+);
 await no('sin nombre, no', set(OWNER, `equipo/${NADIE}`, member('', true, false, false)));
 await no(
   'con el correo en mayúsculas como id, no',
@@ -212,6 +220,44 @@ await yes(
   }),
 );
 await no('Ana no cambia el texto', update(ANA, 'voces/v1', { texto: 'Adiós' }));
+await yes(
+  'pero propone otro, sin tocar el audio',
+  update(ANA, 'voces/v1', { propuesta: 'Muy buenas', actualizada: 3 }),
+);
+await yes(
+  'y deja una nota',
+  update(ANA, 'voces/v1', { nota: 'Me suena más natural', actualizada: 4 }),
+);
+await yes(
+  'todo a la vez que el audio',
+  update(ANA, 'voces/v1', {
+    estado: 'enviada',
+    partes: 1,
+    tipo: 'audio/wav',
+    segundos: 2,
+    propuesta: 'Muy buenas a todos',
+    nota: '',
+    actualizada: 5,
+  }),
+);
+await no(
+  'una propuesta enorme, no',
+  update(ANA, 'voces/v1', { propuesta: 'a'.repeat(301), actualizada: 6 }),
+);
+await no('ni una nota que no es texto', update(ANA, 'voces/v1', { nota: 7, actualizada: 6 }));
+await no(
+  'ni cambiar los datos del audio sin enviarlo',
+  update(ANA, 'voces/v1', { partes: 0, propuesta: 'x', actualizada: 6 }),
+);
+await no(
+  'Berta no propone en la de Ana',
+  update(BERTA, 'voces/v1', { propuesta: 'x', actualizada: 6 }),
+);
+await no(
+  'Ana no da su texto por aprobado',
+  update(ANA, 'voces/v1', { cambiado: true, actualizada: 6 }),
+);
+await yes('el autor busca lo que le proponen', where(OWNER, 'voces', 'propuesta', 'x'));
 await no('ni se la acepta', update(ANA, 'voces/v1', { estado: 'aceptada' }));
 await yes(
   'el autor da un personaje a Berta: la línea, con su reparto',
@@ -237,7 +283,21 @@ await yes('el autor sí', update(OWNER, 'voces/voz~uno', { reparto: ANA }));
 await yes('y la quita', del(OWNER, 'voces/voz~uno'));
 await yes('el autor oye el audio', get(OWNER, 'voces/v1/partes/0'));
 await no('Carla aún no la oye (no está aceptada)', get(CARLA, 'voces/v1'));
-await yes('el autor la acepta', update(OWNER, 'voces/v1', { estado: 'aceptada' }));
+await yes(
+  'el autor la aprueba con otro texto',
+  update(OWNER, 'voces/v1', {
+    estado: 'aceptada',
+    texto: 'Muy buenas',
+    propuesta: '',
+    nota: '',
+    cambiado: true,
+    aprobada: 7,
+  }),
+);
+await no(
+  'aprobada, Ana ya no propone',
+  update(ANA, 'voces/v1', { propuesta: 'x', actualizada: 8 }),
+);
 await no('aceptada, Ana ya no la cambia', set(ANA, 'voces/v1/partes/0', { datos: bytes }));
 await yes('Carla (ver la campaña) la oye', get(CARLA, 'voces/v1/partes/0'));
 await no('Berta (solo voces) no', get(BERTA, 'voces/v1/partes/0'));
@@ -277,6 +337,38 @@ await yes(
 );
 await yes('y Ana puede seguir', set(ANA, 'niveles/n1/partes/0', { datos: '{}' }));
 await yes('borrar un trozo que sobra', del(ANA, 'niveles/n1/partes/0'));
+
+console.log('— Sugerencias');
+const idea = (de, texto = 'Una idea') => ({
+  de,
+  texto,
+  sobre: 'La llegada',
+  fecha: 1,
+  estado: 'nueva',
+  respuesta: '',
+});
+await yes('Carla, sin voces, manda una idea', set(CARLA, 'sugerencias/s1', idea(CARLA)));
+await no('no en nombre de Ana', set(CARLA, 'sugerencias/s2', idea(ANA)));
+await no('ni vacía', set(CARLA, 'sugerencias/s2', idea(CARLA, '')));
+await no('ni enorme', set(CARLA, 'sugerencias/s2', idea(CARLA, 'a'.repeat(1001))));
+await no('ni ya contestada', set(CARLA, 'sugerencias/s2', { ...idea(CARLA), respuesta: 'Hecho' }));
+await no('quien no está en el equipo no manda ideas', set(NADIE, 'sugerencias/s2', idea(NADIE)));
+await yes('Carla lee la suya', get(CARLA, 'sugerencias/s1'));
+await yes('y busca las suyas', where(CARLA, 'sugerencias', 'de', CARLA));
+await no('Ana no lee la de Carla', get(ANA, 'sugerencias/s1'));
+await no('ni todas', where(ANA, 'sugerencias'));
+await no('Carla no la cambia', update(CARLA, 'sugerencias/s1', { texto: 'Otra' }));
+await no('ni se contesta', update(CARLA, 'sugerencias/s1', { respuesta: 'Sí' }));
+await yes('el autor las ve', where(OWNER, 'sugerencias'));
+await yes(
+  'y la contesta',
+  update(OWNER, 'sugerencias/s1', { estado: 'vista', respuesta: 'Me gusta' }),
+);
+await no('sin cambiar lo que dice', update(OWNER, 'sugerencias/s1', { texto: 'Otra' }));
+await no('vista, Carla ya no la borra', del(CARLA, 'sugerencias/s1'));
+await yes('el autor sí', del(OWNER, 'sugerencias/s1'));
+await yes('Carla manda otra', set(CARLA, 'sugerencias/s3', idea(CARLA)));
+await yes('y la borra sin que la haya visto', del(CARLA, 'sugerencias/s3'));
 
 console.log('— Campaña en desarrollo');
 await yes(

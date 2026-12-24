@@ -4,9 +4,9 @@ rules_version = '2';
 // - La aldea de cada cuenta (docs/VILLAGE_DESIGN.md, apartado 9): aldeas/{uid}, con todo el
 //   estado en el campo de texto `estado`. Cada cuenta lee y escribe solo la suya.
 // - El equipo (docs/TEAM_DESIGN.md): quién colabora y con qué permisos (equipo), las voces
-//   que se le piden a cada uno (voces), los niveles que hace cada uno (niveles) y la campaña
-//   en desarrollo (campanas). El autor lo gestiona todo; cada colaborador ve y toca solo lo
-//   suyo, y solo con el permiso que le toca.
+//   que se le piden a cada uno (voces), los niveles que hace cada uno (niveles), la campaña
+//   en desarrollo (campanas) y las ideas que le mandan al autor (sugerencias). El autor lo
+//   gestiona todo; cada colaborador ve y toca solo lo suyo, y solo con el permiso que le toca.
 // - Lo que el autor publica en el juego desde su panel (docs/PUBLICAR.md): la ficha y los
 //   mapas (publicaciones) y las voces y demás archivos (medios). Solo él escribe; leerlo, cada
 //   documento por su ruta, cualquiera: lo recoge el robot de GitHub sin cuenta y al rato está
@@ -30,6 +30,10 @@ service cloud.firestore {
     }
     function memberPath() {
       return /databases/$(database)/documents/equipo/$(email());
+    }
+    // ¿Está en el equipo, aunque no tenga ningún permiso?
+    function inTeam() {
+      return signedIn() && exists(memberPath());
     }
     // ¿Está en el equipo con ese permiso ('voces', 'niveles' o 'ver')?
     function can(permission) {
@@ -56,25 +60,40 @@ service cloud.firestore {
     }
 
     // Un colaborador: su correo (en minúsculas) es el id. Solo el autor invita, cambia y quita.
+    // `demo`, las misiones que le enseña para que las juegue (sus ids, separados por comas).
     match /equipo/{correo} {
       allow read: if isOwner() || (signedIn() && email() == correo);
       allow create, update: if isOwner()
         && isEmail(correo)
         && correo == correo.lower()
-        && request.resource.data.keys().hasOnly(['nombre', 'voces', 'niveles', 'ver', 'alta'])
+        && request.resource.data.keys().hasOnly(['nombre', 'voces', 'niveles', 'ver', 'alta', 'demo'])
         && isText(request.resource.data.nombre, 60)
         && request.resource.data.nombre.size() > 0
         && request.resource.data.voces is bool
         && request.resource.data.niveles is bool
         && request.resource.data.ver is bool
-        && request.resource.data.alta is int;
+        && request.resource.data.alta is int
+        && isText(request.resource.data.get('demo', ''), 2000);
       allow delete: if isOwner();
     }
 
-    // Una línea de voz que el autor le pide a un colaborador (`para`). El colaborador solo la
-    // envía (sube su audio en `partes` y la marca como enviada); el autor la acepta o pide
-    // repetirla. Las aceptadas las oye también quien puede ver la campaña.
+    // Una línea de voz que el autor le pide a un colaborador (`para`). El colaborador la envía
+    // (sube su audio en `partes` y la marca como enviada) y puede proponer otro texto o dejar
+    // una nota, con el audio o sin él; el autor la aprueba o pide repetirla. Las aprobadas las
+    // oye también quien puede ver la campaña.
     match /voces/{id} {
+      function changed() {
+        return request.resource.data.diff(resource.data).affectedKeys();
+      }
+      function sendsAudio() {
+        return request.resource.data.estado == 'enviada'
+          && request.resource.data.partes is int
+          && request.resource.data.partes > 0
+          && request.resource.data.partes <= 8
+          && request.resource.data.tipo in ['audio/wav', 'audio/mp4']
+          && request.resource.data.segundos is number
+          && request.resource.data.segundos <= 120;
+      }
       allow read: if isOwner()
         || (can('voces') && resource.data.para == email())
         || (can('ver') && resource.data.estado == 'aceptada');
@@ -88,15 +107,10 @@ service cloud.firestore {
       allow update: if can('voces')
         && resource.data.para == email()
         && resource.data.estado in ['pendiente', 'repetir', 'enviada']
-        && request.resource.data.diff(resource.data).affectedKeys()
-          .hasOnly(['estado', 'partes', 'tipo', 'segundos', 'actualizada'])
-        && request.resource.data.estado == 'enviada'
-        && request.resource.data.partes is int
-        && request.resource.data.partes > 0
-        && request.resource.data.partes <= 8
-        && request.resource.data.tipo in ['audio/wav', 'audio/mp4']
-        && request.resource.data.segundos is number
-        && request.resource.data.segundos <= 120
+        && changed().hasOnly(['estado', 'partes', 'tipo', 'segundos', 'actualizada', 'propuesta', 'nota'])
+        && (sendsAudio() || !changed().hasAny(['estado', 'partes', 'tipo', 'segundos']))
+        && isText(request.resource.data.get('propuesta', ''), 300)
+        && isText(request.resource.data.get('nota', ''), 500)
         && request.resource.data.actualizada is int;
       allow delete: if isOwner();
 
@@ -153,6 +167,28 @@ service cloud.firestore {
           && (isOwner() || itsMine());
         allow delete: if isPart(n, 16) && (isOwner() || itsMine());
       }
+    }
+
+    // Una idea o sugerencia de alguien del equipo (`de`), tenga los permisos que tenga. La
+    // escribe y la ve quien la manda, que puede borrarla mientras el autor no la haya visto;
+    // el autor la contesta. `sobre`, de qué va (una misión, por ejemplo).
+    match /sugerencias/{id} {
+      allow read: if isOwner() || (inTeam() && resource.data.de == email());
+      allow create: if inTeam()
+        && request.resource.data.keys().hasOnly(['de', 'texto', 'sobre', 'fecha', 'estado', 'respuesta'])
+        && request.resource.data.de == email()
+        && isText(request.resource.data.texto, 1000)
+        && request.resource.data.texto.size() > 0
+        && isText(request.resource.data.sobre, 80)
+        && request.resource.data.fecha is int
+        && request.resource.data.estado == 'nueva'
+        && request.resource.data.respuesta == '';
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'respuesta'])
+        && request.resource.data.estado in ['nueva', 'vista', 'hecha']
+        && isText(request.resource.data.respuesta, 500);
+      allow delete: if isOwner()
+        || (inTeam() && resource.data.de == email() && resource.data.estado == 'nueva');
     }
 
     // La campaña en desarrollo: la publica el autor y la juega quien puede verla.

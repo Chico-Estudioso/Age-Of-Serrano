@@ -3,8 +3,11 @@ import type { CastPlan } from './cast';
 import {
   isTodo,
   joinParts,
+  MAX_NOTE,
   MAX_PARTS,
+  MAX_TEXT,
   splitParts,
+  toReview,
   VOICE_COLLECTION,
   type VoiceRequest,
   type VoiceState,
@@ -13,7 +16,8 @@ import {
 /**
  * Las voces del equipo en Firestore: un documento por línea pedida en `voces` y
  * su audio en `voces/{id}/partes/{n}`. Lo que puede hacer cada uno lo deciden
- * las reglas: el autor, todo; el colaborador, leer las suyas y enviarlas.
+ * las reglas: el autor, todo; el colaborador, leer las suyas, enviarlas y
+ * proponer otro texto.
  */
 export interface VoiceStore {
   /** Todas las pedidas (el autor). */
@@ -22,13 +26,19 @@ export interface VoiceStore {
   mine(email: string): Promise<VoiceRequest[]>;
   /** Pide una línea (el autor). Si ya estaba pedida, se vuelve a pedir desde cero. */
   request(voice: VoiceRequest): Promise<void>;
-  /** Sube el audio y la marca como enviada (el colaborador). */
-  submit(id: string, audio: Uint8Array, type: string, seconds: number, now: number): Promise<void>;
+  /** Sube el audio y la marca como enviada, con lo que proponga (el colaborador). */
+  submit(
+    id: string,
+    audio: Uint8Array,
+    type: string,
+    seconds: number,
+    now: number,
+    proposal?: Partial<Pick<VoiceRequest, 'propuesta' | 'nota'>>,
+  ): Promise<void>;
   /** El audio enviado. */
   audio(voice: VoiceRequest): Promise<Uint8Array>;
-  accept(id: string, now: number): Promise<void>;
-  /** Pide repetirla con un comentario (el autor). */
-  redo(id: string, comment: string, now: number): Promise<void>;
+  /** Cambia unos campos (`approval`, `redo`, `answer` o `proposal`, en `voices.ts`). */
+  change(id: string, fields: Partial<VoiceRequest>): Promise<void>;
   /** La quita de la nube con su audio (el autor). */
   remove(voice: VoiceRequest): Promise<void>;
   /** Apunta quién hace ahora el personaje de una línea ya enviada (el autor). */
@@ -55,7 +65,7 @@ export function voiceFromDoc(doc: Doc): VoiceRequest | null {
     mapa: text(f.mapa, 200),
     donde: text(f.donde, 200),
     personaje: text(f.personaje, 40),
-    texto: text(f.texto, 300),
+    texto: text(f.texto, MAX_TEXT),
     notas: text(f.notas, 300),
     ruta: f.ruta,
     estado,
@@ -67,10 +77,14 @@ export function voiceFromDoc(doc: Doc): VoiceRequest | null {
     reparto: text(f.reparto, 254),
     antes: text(f.antes, 360),
     orden: num(f.orden),
+    propuesta: text(f.propuesta, MAX_TEXT),
+    nota: text(f.nota, MAX_NOTE),
+    cambiado: f.cambiado === true,
+    aprobada: num(f.aprobada),
   };
 }
 
-export function voiceFields(voice: VoiceRequest): Fields {
+export function voiceFields(voice: Partial<VoiceRequest>): Fields {
   const fields: Fields = { ...voice };
   delete fields.id;
   return fields;
@@ -90,7 +104,7 @@ export function firestoreVoiceStore(db: Firestore): VoiceStore {
     async request(voice) {
       await db.set(path(voice.id), voiceFields(voice));
     },
-    async submit(id, audio, type, seconds, now) {
+    async submit(id, audio, type, seconds, now, proposal = {}) {
       const parts = splitParts(audio);
       if (parts.length > MAX_PARTS) throw new Error('el audio es demasiado largo');
       // Primero el audio: si se corta a medias, la línea sigue sin enviar.
@@ -101,6 +115,7 @@ export function firestoreVoiceStore(db: Firestore): VoiceStore {
         tipo: type,
         segundos: Math.round(seconds * 10) / 10,
         actualizada: now,
+        ...proposal,
       });
     },
     async audio(voice) {
@@ -113,15 +128,8 @@ export function firestoreVoiceStore(db: Firestore): VoiceStore {
       }
       return joinParts(parts);
     },
-    async accept(id, now) {
-      await db.update(path(id), { estado: 'aceptada', comentario: '', actualizada: now });
-    },
-    async redo(id, comment, now) {
-      await db.update(path(id), {
-        estado: 'repetir',
-        comentario: comment.trim().slice(0, 300),
-        actualizada: now,
-      });
+    async change(id, fields) {
+      await db.update(path(id), voiceFields(fields));
     },
     async remove(voice) {
       // Sin enviar no hay audio: al quitar un personaje entero son cientos de borrados menos.
@@ -138,6 +146,24 @@ export function firestoreVoiceStore(db: Firestore): VoiceStore {
 /** Cuántas líneas le quedan por grabar (o repetir) a alguien. */
 export async function voicesLeft(db: Firestore, email: string): Promise<number> {
   return (await firestoreVoiceStore(db).mine(email)).filter(isTodo).length;
+}
+
+/**
+ * Cuántas líneas tiene el autor por revisar: las que han llegado con su audio y
+ * las que traen otro texto o una nota. Con búsquedas, para no leer todas las
+ * pedidas cada vez que se abre la portada.
+ */
+export async function voicesToReview(db: Firestore): Promise<number> {
+  const found = await Promise.all([
+    db.where(VOICE_COLLECTION, 'estado', 'enviada'),
+    db.where(VOICE_COLLECTION, 'propuesta', '', 'mayor'),
+    db.where(VOICE_COLLECTION, 'nota', '', 'mayor'),
+  ]);
+  const ids = found.flat().flatMap((doc) => {
+    const voice = voiceFromDoc(doc);
+    return voice && toReview(voice) ? voice.id : [];
+  });
+  return new Set(ids).size;
 }
 
 /** Cuántas escrituras van a la vez: un personaje puede tener 200 líneas, y una a una tardan. */

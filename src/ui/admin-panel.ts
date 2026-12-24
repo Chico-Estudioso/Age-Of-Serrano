@@ -21,6 +21,7 @@ import {
   assembleCampaign,
   type CampaignDraft,
   campaignVersion,
+  draftOf,
   moveMission,
   rememberText,
   removeDraft,
@@ -30,7 +31,12 @@ import {
   uniqueId,
   updateDraft,
 } from '../editor/campaign-doc';
-import { refreshCampaignPackage, saveCampaignPackage } from '../editor/campaign-import';
+import {
+  copyGameCampaign,
+  markSource,
+  refreshCampaignPackage,
+  saveCampaignPackage,
+} from '../editor/campaign-import';
 import {
   addableMaps,
   audioText,
@@ -91,7 +97,6 @@ import {
   uploadButton,
 } from '../editor/voice-tools';
 import { isZip, readZip } from '../editor/zip';
-import type { PieceHashes } from '../editor/map-merge';
 import {
   planEmpty,
   planPublication,
@@ -1643,7 +1648,7 @@ export class AdminPanel {
       } catch {
         continue;
       }
-      const mine = this.copyOf(id, name);
+      const mine = draftOf(this.drafts, id, name);
       const version = campaignVersion(data);
       if (mine?.source?.campaign === id && mine.source.version === version) {
         // Al día: nada que traer. Si se quiere, desde «Más» se vuelve a traer tal cual.
@@ -1739,28 +1744,6 @@ export class AdminPanel {
     this.go('audio');
   }
 
-  /** Tu copia de una campaña del juego: la que lo apunta y, si no, la que se llama igual. */
-  private copyOf(id: string, name: string): CampaignDraft | undefined {
-    return (
-      this.drafts.find((d) => d.source?.campaign === id) ?? this.drafts.find((d) => d.name === name)
-    );
-  }
-
-  /**
-   * Apunta en tu copia de qué campaña del juego es, con qué versión (está al día
-   * con ella) y las huellas de cada mapa, para juntar bien la próxima vez.
-   */
-  private markSource(
-    drafts: CampaignDraft[],
-    draftId: string,
-    id: string,
-    data: CampaignData,
-    game: Record<string, PieceHashes>,
-  ) {
-    const source = { campaign: id, version: campaignVersion(data), game };
-    return drafts.map((d) => (d.id === draftId ? { ...d, source } : d));
-  }
-
   /**
    * Copia una campaña del juego a las tuyas o, si ya la tienes, la pone al día.
    * Con `everything`, compara todo con la del juego (sin las huellas de la
@@ -1777,7 +1760,7 @@ export class AdminPanel {
       return;
     }
     // Si ya la tienes, se pone al día en su sitio: el juego la va ampliando.
-    const mine = this.copyOf(id, name);
+    const mine = draftOf(this.drafts, id, name);
     if (mine) {
       // Se junta parte por parte: lo que solo cambió uno, solo; lo que cambiasteis
       // los dos, se elige (como los conflictos de una pull request).
@@ -1830,7 +1813,7 @@ export class AdminPanel {
         this.say(`«${name}» sigue como estaba: no se ha puesto al día.`);
         return;
       }
-      this.options.drafts.save(this.markSource(fresh.drafts, mine.id, id, data, fresh.bases));
+      this.options.drafts.save(markSource(fresh.drafts, mine.id, id, data, fresh.bases));
       await this.refresh();
       const kept =
         fresh.kept > 0 ? `; se quedan ${count(fresh.kept, 'cambio tuyo', 'cambios tuyos')}` : '';
@@ -1839,17 +1822,14 @@ export class AdminPanel {
       );
       return;
     }
-    const saved = await saveCampaignPackage(
-      { campaign: data.campaign, maps: data.maps, media: [] },
-      {
-        maps: this.store,
-        media: this.mediaStore,
-        drafts: this.options.drafts.load(),
-        now: () => this.now(),
-        random: this.options.random ?? Math.random,
-      },
-    );
-    this.options.drafts.save(this.markSource(saved.drafts, saved.draft.id, id, data, saved.bases));
+    const saved = await copyGameCampaign(id, data, {
+      maps: this.store,
+      media: this.mediaStore,
+      drafts: this.options.drafts.load(),
+      now: () => this.now(),
+      random: this.options.random ?? Math.random,
+    });
+    this.options.drafts.save(saved.drafts);
     await this.refresh();
     this.say(
       `Copiada a tus campañas: «${saved.draft.name}» (${count(saved.draft.missions.length, 'paso', 'pasos')}). Sus mapas están en Niveles.`,

@@ -13,6 +13,7 @@ import {
   planCast,
   planRelease,
   planUpdate,
+  redoText,
   requestsByAudio,
   roleProgress,
 } from './cast';
@@ -225,6 +226,36 @@ describe('repartir', () => {
     expect(plan.ask[1]).toMatchObject({ estado: 'pendiente', notas: 'Bajito' });
   });
 
+  it('dárselo otra vez conserva lo que propone y el texto que ya se le aprobó', () => {
+    const before = store(planCast(durotan(), ANA, new Map(), { now: 1 })).map((r, k) =>
+      k === 0
+        ? { ...r, propuesta: 'Andando', nota: 'Más suyo' }
+        : k === 1
+          ? { ...r, texto: 'Hacia el norte', cambiado: true, aprobada: 5 }
+          : r,
+    );
+    const again = planCast(durotan(), ANA, requestsByAudio(before), { now: 2 });
+    expect(again.ask[0]).toMatchObject({ propuesta: 'Andando', nota: 'Más suyo' });
+    expect(again.ask[1]).toMatchObject({ texto: 'Hacia el norte', cambiado: true, aprobada: 5 });
+    // Para otra persona, empieza de cero.
+    const other = planCast(durotan(), BEA, requestsByAudio(before), { now: 2 });
+    expect(other.ask[0]).toMatchObject({ propuesta: '', nota: '' });
+  });
+
+  it('un texto aprobado que aún no ha llegado a este navegador no es un cambio', () => {
+    const asked = store(planCast(durotan(), ANA, new Map(), { now: 1 })).map((r) =>
+      r.ruta === 'uno-1' ? { ...r, texto: 'Andando', cambiado: true, aprobada: 5 } : r,
+    );
+    const plan = (waiting: boolean) =>
+      planUpdate(roles(), requestsByAudio(asked), {
+        now: 9,
+        voiced: () => false,
+        waiting: () => waiting,
+      });
+    expect(emptyPlan(plan(true))).toBe(true);
+    expect(plan(false).ask[0]).toMatchObject({ texto: 'Vamos', cambiado: false, aprobada: 0 });
+  });
+
   it('quitárselo: lo no enviado se quita y lo enviado se queda', () => {
     const before = store(planCast(durotan(), ANA, new Map(), { now: 1 })).map((r, k) =>
       k === 0 ? { ...r, estado: 'aceptada' as const } : r,
@@ -288,6 +319,33 @@ describe('repartir', () => {
 
     const broken = { ...cloud, request: () => Promise.reject(new Error('sin conexión')) };
     await expect(applyCast(broken, plan)).rejects.toThrow('sin conexión');
+  });
+});
+
+describe('el mensaje para repetir', () => {
+  const redos = store(planCast(durotan(), ANA, new Map(), { now: 1 })).map((r) => ({
+    ...r,
+    estado: 'repetir' as const,
+  }));
+
+  it('con una, qué cambiar y el enlace que lleva a ella', () => {
+    const text = redoText({
+      name: 'Ana',
+      voices: [{ ...redos[0]!, comentario: 'Más bajo' }],
+      url: 'https://x/?equipo',
+    });
+    expect(text).toContain('hay una línea que te pido repetir');
+    expect(text).toContain('• Durotan (Uno): «Vamos»\n   → Más bajo');
+    expect(text).toContain('Ábrela aquí: https://x/?equipo&voz=voz~uno-1');
+  });
+
+  it('con muchas, las primeras y cuántas quedan', () => {
+    const many = Array.from({ length: 11 }, () => redos[0]!);
+    const text = redoText({ name: 'Ana', voices: many, url: 'https://x/?equipo' });
+    expect(text).toContain('hay 11 líneas');
+    expect(text.match(/«Vamos»/g)).toHaveLength(8);
+    expect(text).toContain('• … y otras 3.');
+    expect(text).toMatch(/Las tienes aquí: https:\/\/x\/\?equipo$/);
   });
 });
 

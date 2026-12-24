@@ -1,5 +1,5 @@
 import type { Firestore } from '../cloud/firestore';
-import { DRAFTS_KEY, parseDrafts } from '../editor/campaign-doc';
+import { loadDrafts, saveDrafts } from '../editor/campaign-doc';
 import { openAuthorStores } from '../editor/author-stores';
 import { firestoreTeamStore } from '../team/team-store';
 import { firestoreVoiceStore } from '../team/voice-store';
@@ -12,8 +12,11 @@ import { PUBLISHED } from '../data/published';
 import type { CampaignDraft } from '../editor/campaign-doc';
 import type { MapStore } from '../editor/map-store';
 import { type CastCampaign, castMissions, castRoles } from '../team/cast';
+import { Approvals } from '../team/voice-approval';
+import { CAMPAIGNS } from '../data/campaigns';
+import { adminUrl } from '../game/admin-link';
 import { withVoiceNames } from '../team/voices';
-import { rulesConsoleUrl } from '../team/team';
+import { rulesConsoleUrl, wantedVoice } from '../team/team';
 import rulesText from '../../firestore.rules?raw';
 import { TeamPanel } from './team-panel';
 
@@ -77,13 +80,7 @@ export function startTeam(
   const author = openAuthorStores();
   const maps = () => author.maps;
   const media = () => author.media;
-  const drafts = () => {
-    try {
-      return parseDrafts(options.storage?.getItem(DRAFTS_KEY) ?? null);
-    } catch {
-      return [];
-    }
-  };
+  const drafts = () => loadDrafts(options.storage);
   return new TeamPanel(root, {
     switchAccount: options.switchAccount,
     store: firestoreTeamStore(options.db),
@@ -91,11 +88,26 @@ export function startTeam(
     email: options.email,
     onExit: options.onExit,
     rules: { text: rulesText, consoleUrl: rulesConsoleUrl(options.projectId) },
+    // Un documento que no existe: con las reglas nuevas no está; con las de antes, 403.
+    checkRules: async () => {
+      await options.db.get('sugerencias/reglas');
+    },
     voices: {
       store: firestoreVoiceStore(options.db),
       maps,
-      media,
       drafts,
+      wanted: wantedVoice(location.search),
+      openPublish: () => location.assign(adminUrl(location.href, 'campanas')),
+      approvals: new Approvals({
+        maps,
+        media,
+        drafts: { load: drafts, save: (next) => saveDrafts(options.storage, next) },
+        games: CAMPAIGNS,
+        published: PUBLISHED,
+        storage: options.storage,
+        now: Date.now,
+        random: Math.random,
+      }),
       storage: options.storage,
       url: `${location.origin}${location.pathname}?equipo`,
       roles: async () => castRoles(castMissions(gameCast(), await ownCast(await maps(), drafts()))),

@@ -403,11 +403,12 @@ const voicesButton = byId<HTMLButtonElement>('voices-open');
 /** "Equipo" en la portada: para el autor y para quien esté en el equipo (una lectura al entrar). */
 async function showTeamButton(): Promise<void> {
   voicesButton.hidden = true;
+  const db = teamDb();
   if (leadsTeam() && !teamAs) {
     teamButton.hidden = false;
+    if (db && !wantsTeam(location.search)) await showToReview(db);
     return;
   }
-  const db = teamDb();
   const email = teamAs ?? accounts.account?.email ?? null;
   if (!db || !email) {
     teamButton.hidden = true;
@@ -422,18 +423,39 @@ async function showTeamButton(): Promise<void> {
   showEditorButtons();
   if (teamMember?.voces && !wantsTeam(location.search)) await showVoicesLeft(db, email);
 }
+/** Un aviso en la portada que lleva al equipo. */
+function showTeamNotice(what: string, press: string): void {
+  const count = document.createElement('b');
+  count.textContent = what;
+  const go = document.createElement('span');
+  go.textContent = press;
+  voicesButton.replaceChildren(count, go);
+  voicesButton.hidden = false;
+}
+/** El autor ve en la portada si le ha llegado algo del equipo, y de ahí va a revisarlo. */
+async function showToReview(db: Firestore): Promise<void> {
+  try {
+    const { voicesToReview } = await import('./team/voice-store');
+    const n = await voicesToReview(db);
+    if (n === 0) return;
+    showTeamNotice(
+      `Tienes ${n === 1 ? '1 cosa' : `${n} cosas`} del equipo por revisar`,
+      n === 1 ? 'Pulsa para verla' : 'Pulsa para verlas',
+    );
+  } catch {
+    // Sin conexión, o aún sin las reglas del equipo: el botón «Equipo» sigue ahí.
+  }
+}
 /** Quien pone voces ve en la portada cuántas líneas le quedan, y de ahí va a grabarlas. */
 async function showVoicesLeft(db: Firestore, email: string): Promise<void> {
   try {
     const { voicesLeft } = await import('./team/voice-store');
     const left = await voicesLeft(db, email);
     if (left === 0) return;
-    const count = document.createElement('b');
-    count.textContent = `Tienes ${left === 1 ? '1 línea' : `${left} líneas`} de voz sin grabar`;
-    const go = document.createElement('span');
-    go.textContent = 'Pulsa para grabar';
-    voicesButton.replaceChildren(count, go);
-    voicesButton.hidden = false;
+    showTeamNotice(
+      `Tienes ${left === 1 ? '1 línea' : `${left} líneas`} de voz sin grabar`,
+      'Pulsa para grabar',
+    );
   } catch {
     // Sin conexión: el botón «Equipo» sigue ahí.
   }

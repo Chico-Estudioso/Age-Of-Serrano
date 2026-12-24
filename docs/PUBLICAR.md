@@ -18,6 +18,8 @@ Sin estos dos pasos el botón no llega al final:
 5. Debajo de la campaña sale cómo va: **enviada**, **probando**, **publicada** o **no se ha publicado** y por qué. Puedes cerrar el panel: sigue solo.
 6. Cuando sale, recarga el juego. Tu copia queda al día con lo publicado y sigues editando desde ahí.
 
+**Lo que graba tu equipo:** en **Equipo → Para revisar**, cuando haya algo aprobado que no esté en el juego, **Llevarlas al juego** lo deja en tu copia de la campaña y abre este apartado. Úsalo sobre todo si revisas en un aparato y publicas en otro: es lo que trae lo aprobado al que publica ([TEAM_DESIGN.md](TEAM_DESIGN.md), apartado 3).
+
 Se puede volver a publicar antes de que salga lo anterior: la última lleva todo.
 
 Las voces publicadas no dependen ya de tu navegador: están en el repositorio y en la nube. En otro navegador, tu copia las enseña como **Con voz (la del juego)** y se pueden escuchar.
