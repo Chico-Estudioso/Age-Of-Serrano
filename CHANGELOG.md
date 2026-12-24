@@ -330,3 +330,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Arreglado: los cuernos de los Querberos estaban torcidos hacia dentro y las puntas flotaban.
 - Los caballos, con cuello, crin, hocico y cola de caballo (el del jinete y el del PortaPlagas): de lejos parecían un camello.
 - En las cinemáticas los personajes ya no hablan tiesos: quien dice una línea gesticula mientras suena su voz y mira a con quien habla (sin dar la espalda a la cámara), y los de alrededor se vuelven hacia él. No hay que tocar las cinemáticas ya hechas; en el editor hay una animación más, «hablar».
+- **Un botón por base.** Con dos centros urbanos o más salen encima de los grupos: tocarlo lleva allí la cámara sin soltar lo elegido, y se pone en rojo mientras la atacan. Con teclado, `-` va derecho a la base atacada o, si no hay ninguna, a la siguiente.
