@@ -388,6 +388,8 @@ test.describe('panel de administrador', () => {
       await page.getByRole('button', { name: 'Volver a la portada' }).click();
       const body = page.locator('body');
       await expect(page.getByRole('button', { name: 'Toca para empezar' })).toBeVisible();
+      // El botón ya viene en el HTML: sin esperar al programa, el toque se perdería.
+      await page.waitForLoadState();
       await expect(body).not.toHaveAttribute('data-menu-music');
       await page.locator('#game').click({ position: { x: 10, y: 10 } });
       await expect(body).toHaveAttribute('data-menu-music', 'calma-total');

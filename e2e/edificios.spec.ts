@@ -116,8 +116,10 @@ test.describe('edificios y recursos', () => {
     const train = toolbar.getByRole('button', { name: /^Aldeano/ });
     if (touch) await train.tap();
     else await train.click();
-    // 12 segundos de entrenamiento, el camino hasta la mina y a recoger.
-    await expect(game).not.toHaveAttribute('data-gathering', '0', { timeout: 30_000 });
+    // 12 segundos de entrenamiento, el camino hasta la mina y a recoger: unos 17. Con margen, como
+    // arriba: si la máquina de CI se atasca, la partida va más despacio.
+    test.setTimeout(90_000);
+    await expect(game).not.toHaveAttribute('data-gathering', '0', { timeout: 60_000 });
   });
 
   test('los aldeanos construyen una granja y uno se queda a cultivarla', async ({ page }) => {
