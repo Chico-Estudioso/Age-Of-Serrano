@@ -81,6 +81,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'la-costa-del-este'],
         ['mision', 'los-campos-tomados'],
         ['mision', 'el-paso-de-las-torres'],
+        ['mision', 'el-encargo'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -5928,6 +5929,229 @@ describe('campaña de Durotan', () => {
         lost.units = lost.units.filter((u) => u.kind !== kind);
         expect(missionResult(lost, rules)).toMatchObject({ outcome: 'derrota', kind });
       }
+    });
+  });
+
+  mission('el-encargo', 'El encargo (M25, acto 3, misión 25)', () => {
+    const map = parseMap(durotan.maps['el-encargo']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    const clear = (world: World, owner: number, where?: string) => {
+      const gone = new Set(of(world, owner, where).map((u) => u.id));
+      world.units = world.units.filter((u) => !gone.has(u.id));
+    };
+    const move = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!,
+        { x, y, target: null, path: [], task: null },
+      );
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    /** Sin Querberos, para que nadie estorbe. */
+    const calm = () => {
+      const world = start();
+      run(world, 1);
+      clear(world, 4);
+      return world;
+    };
+    /** Con las capas puestas, como al secarse la colada. */
+    const disguised = () => {
+      const world = calm();
+      vars(world).sol = 91;
+      run(world, 2);
+      clear(world, 2, 'lavanderia');
+      clear(world, 2, 'segundo-turno');
+      return world;
+    };
+    const zone = (world: World, id: string) => {
+      const { x, y } = centre(id);
+      return zoneAt(navGrid(world, rules, 'land', 1), Math.floor(x), Math.floor(y));
+    };
+
+    it('176 x 84: el Carterista con escolta y sin aldea, y los mismos Sevix en dos bandos', () => {
+      expect([map.width, map.height]).toEqual([176, 84]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai])).toEqual([
+        ['sergones', 1, null],
+        ['sevix', 2, null],
+        ['sevix', 1, null],
+        ['querberos', 2, null],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1);
+      expect(mine).toHaveLength(16);
+      expect(mine.filter((u) => u.kind === 'carterista')).toHaveLength(1);
+      expect(mine.filter((u) => u.kind === 'jinete')).toHaveLength(2);
+      // Al empezar, ninguno está ya en el bando de los que no sospechan.
+      expect(map.units.filter((u) => u.owner === 3)).toHaveLength(0);
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['capas', 'corral']);
+      expect(map.objectives.filter((o) => o.optional).map((o) => o.id)).toEqual([
+        'corral',
+        'sin-alarma',
+        'escolta',
+      ]);
+    });
+
+    it('sin capas no se pasa del puente, y en el control mandan a la lavandería', () => {
+      const world = calm();
+      expect(zone(world, 'entrada')).not.toBe(zone(world, 'control'));
+      move(world, 'jinete', centre('control'));
+      run(world, 2);
+      expect(said(world)).toContain('control');
+      expect(vars(world).disfraz).toBe(0);
+    });
+
+    it('las capas: sin guardia hay que esperar a que se sequen, y viene el segundo turno', () => {
+      const world = calm();
+      clear(world, 2, 'lavanderia');
+      run(world, 2);
+      expect(vars(world).sol).toBe(0);
+      move(world, 'carterista', centre('lavanderia'));
+      run(world, 3);
+      expect(said(world)).toContain('mojadas');
+      expect(vars(world).capas).toBe(0);
+      const since = world.nextId;
+      run(world, 30);
+      expect(world.units.filter((u) => u.owner === 2 && u.id >= since)).toHaveLength(7);
+      expect(said(world)).toContain('segundo-turno');
+      // Si se van todos, dejan de secarse.
+      move(world, 'carterista', { x: 10.5, y: 48.5 });
+      run(world, 1);
+      const dry = vars(world).sol!;
+      run(world, 5);
+      expect(vars(world).sol).toBe(dry);
+    });
+
+    it('con las capas, los Sevix del arrabal ni atacan ni cierran el puente', () => {
+      const world = disguised();
+      expect(vars(world)).toMatchObject({ capas: 1, disfraz: 1 });
+      expect(of(world, 2, 'arrabal')).toHaveLength(0);
+      expect(of(world, 3, 'arrabal').length).toBeGreaterThan(20);
+      expect(zone(world, 'entrada')).toBe(zone(world, 'control'));
+      expect(objective(world, 'arrabal').hidden).toBe(false);
+      expect(missionResult(world, rules)).toBeNull();
+      // Pasar al lado de la guardia no cuesta nada.
+      move(world, 'carterista', { x: 48.5, y: 48.5 });
+      run(world, 10);
+      expect(world.units.find((u) => u.kind === 'carterista')!.damage).toBe(0);
+      // La puerta del este sigue cerrada: piden la contraseña.
+      expect(zone(world, 'detras')).not.toBe(zone(world, 'puerta-este'));
+    });
+
+    it('la alarma salta por un caballo en la plaza, por quedarse mirando y por pelear en la calle', () => {
+      const horse = disguised();
+      move(horse, 'jinete', centre('plaza'));
+      run(horse, 2);
+      expect(vars(horse)).toMatchObject({ disfraz: 0, alarma: 1 });
+      expect(said(horse)).toEqual(expect.arrayContaining(['caballo', 'alarma']));
+      expect(of(horse, 3)).toHaveLength(0);
+
+      const stare = disguised();
+      move(stare, 'arquero', centre('plaza'));
+      run(stare, 28);
+      expect(said(stare)).toContain('mirando');
+      expect(vars(stare).alarma).toBe(0);
+      run(stare, 20);
+      expect(vars(stare).alarma).toBe(1);
+
+      const fight = disguised();
+      move(fight, 'arquero', centre('ronda-oeste'));
+      const dog = spawnUnit(fight, rules, {
+        kind: 'acolito-despertado',
+        owner: 4,
+        x: centre('ronda-oeste').x + 1,
+        y: centre('ronda-oeste').y,
+      });
+      spawnUnit(fight, rules, { kind: 'acolito-despertado', owner: 4, x: 108.5, y: 60.5 });
+      expect(dog).not.toBeNull();
+      run(fight, 12);
+      expect(vars(fight).alarma).toBe(1);
+    });
+
+    it('la contraseña: hacen falta las dos mitades, la de la panadera y la del herrero', () => {
+      const world = disguised();
+      move(world, 'carterista', centre('puerta-este'));
+      run(world, 2);
+      expect(said(world)).toContain('media');
+      move(world, 'carterista', centre('panaderia'));
+      run(world, 2);
+      expect(vars(world)).toMatchObject({ mitades: 1, pan: 1 });
+      expect(of(world, 1).filter((u) => u.kind === 'soldado')).toHaveLength(4);
+      move(world, 'carterista', centre('herreria'));
+      run(world, 2);
+      // Mientras hace memoria, llega una ronda.
+      expect(of(world, 4)).toHaveLength(6);
+      expect(vars(world).mitades).toBe(1);
+      clear(world, 4);
+      run(world, 62);
+      expect(vars(world).mitades).toBe(2);
+      expect(said(world)).toContain('recuerda');
+      clear(world, 4);
+      move(world, 'carterista', centre('puerta-este'));
+      run(world, 2);
+      expect(said(world)).toContain('contrasena');
+      expect(of(world, 2, 'puesto')).toHaveLength(0);
+      expect(zone(world, 'detras')).toBe(zone(world, 'puerta-este'));
+    });
+
+    it('la abuela enseña su agujero si le llevan pan, y sirve también con la alarma', () => {
+      const world = disguised();
+      Object.assign(vars(world), { disfraz: 0, alarma: 1 });
+      move(world, 'carterista', centre('abuela'));
+      run(world, 2);
+      expect(said(world)).toContain('sin-pan');
+      expect(vars(world).cavar).toBe(0);
+      vars(world).pan = 1;
+      run(world, 2);
+      expect(said(world)).toContain('abuela');
+      const closed = zone(world, 'abuela');
+      const east = () => zoneAt(navGrid(world, rules, 'land', 1), 131, 28);
+      expect(east()).not.toBe(closed);
+      clear(world, 4);
+      run(world, 62);
+      expect(said(world)).toContain('abierto');
+      expect(east()).toBe(zone(world, 'abuela'));
+    });
+
+    it('al salir al campo se acaba el disfraz y los persiguen', () => {
+      const world = disguised();
+      move(world, 'jinete', { x: 138.5, y: 44.5 });
+      run(world, 2);
+      expect(vars(world)).toMatchObject({ disfraz: 0, paso: 1, limpio: 1 });
+      expect(world.mission!.done).toEqual(expect.arrayContaining(['arrabal', 'sin-alarma']));
+      expect(of(world, 3)).toHaveLength(0);
+      expect(objective(world, 'molino').hidden).toBe(false);
+      expect(missionResult(world, rules)).toBeNull();
+      const since = world.nextId;
+      run(world, 62);
+      expect(world.units.filter((u) => u.owner !== 1 && u.id >= since).length).toBe(6);
+    });
+
+    it('se gana al llegar el Carterista al molino, aunque no haya capas; si cae, se pierde', () => {
+      const world = calm();
+      expect(played(world)).toEqual(['entrada']);
+      move(world, 'jinete', { x: 138.5, y: 44.5 });
+      run(world, 2);
+      move(world, 'jinete', centre('molino'));
+      run(world, 3);
+      expect(missionResult(world, rules)).toBeNull();
+      move(world, 'carterista', centre('molino'));
+      run(world, 3);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.mission!.done).toContain('escolta');
+      expect(played(world)).toEqual(['entrada', 'final']);
+
+      const lost = start();
+      run(lost, 1);
+      lost.units = lost.units.filter((u) => u.kind !== 'carterista');
+      expect(missionResult(lost, rules)).toMatchObject({ outcome: 'derrota', kind: 'carterista' });
     });
   });
 });
