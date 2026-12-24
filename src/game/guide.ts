@@ -26,7 +26,7 @@ export function guideSections(catalog: Catalog, race: string): GuideSection[] {
     {
       id: 'heroes',
       name: 'Héroes',
-      kinds: units.filter((u) => u.hero && ofRace(u.race)).map((u) => u.id),
+      kinds: units.filter((u) => trained.has(u.id) && u.hero && ofRace(u.race)).map((u) => u.id),
     },
     {
       id: 'mapa',

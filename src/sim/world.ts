@@ -62,6 +62,8 @@ export interface Player {
   techs: string[];
   /** Si lo maneja la IA, con qué dificultad; null si es una persona. */
   ai: Difficulty | null;
+  /** Sin IA, sus unidades usan sus habilidades solas (los héroes enemigos de una misión). */
+  casts?: boolean;
   /** Su raza (id de src/data/races.json): entrena las unidades de esa raza. */
   race: string;
   /** Su bando (src/sim/sides.ts): los del mismo bando son aliados. */
@@ -458,7 +460,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
 /** Avanza la simulación un tick (1 / SIM_TICKS_PER_SECOND segundos). */
 export function step(world: World, rules: Rules, commands: readonly Command[] = []): void {
   // Los jugadores de la IA mandan como los demás, en el mismo tick.
-  const ai = world.players.some((p) => p.ai) ? aiCommands(world, rules) : [];
+  const ai = world.players.some((p) => p.ai || p.casts) ? aiCommands(world, rules) : [];
   // Y lo que mandaron los triggers en el tick anterior.
   const scripted = takeScriptCommands(world);
   const all = ai.length > 0 || scripted.length > 0 ? [...commands, ...ai, ...scripted] : commands;

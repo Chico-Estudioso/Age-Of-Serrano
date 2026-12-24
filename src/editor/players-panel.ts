@@ -110,6 +110,17 @@ function playerCard(doc: MapFile, p: MapPlayer, form: PanelForm, tools: ForcesTo
       form.update((d) => updatePlayer(d, p.id, { ai: (ai.value || null) as Difficulty | null })),
     );
     field(who, 'Lo lleva', ai);
+    // Con IA ya las usa: solo se pregunta si no lo lleva nadie.
+    if (p.ai === null) {
+      const casts = element('input');
+      casts.type = 'checkbox';
+      casts.checked = p.casts ?? false;
+      casts.dataset.key = `jugador-${p.id}-habilidades`;
+      casts.addEventListener('change', () =>
+        form.update((d) => updatePlayer(d, p.id, { casts: casts.checked || undefined })),
+      );
+      field(who, 'Usa sus habilidades', casts);
+    }
   }
 
   const details = element('div', 'editor-line');

@@ -488,6 +488,25 @@ def mordisco(k):
         k.plate([(x - 0.13, -0.42), (x + 0.13, -0.42), (x, -0.1)], SILVER, 0.04, 0.2)
 
 
+def descarga(k):
+    k.disc((0.0, 0.0), 0.86, NAVY)
+    for a in (35, 100, 200, 285):
+        x, y = math.cos(math.radians(a)), math.sin(math.radians(a))
+        k.bar((0.5 * x, 0.5 * y), (0.8 * x, 0.8 * y), 0.1, SKY, 0.06, 0.18, end=0)
+    k.plate([(0.18, 0.94), (-0.5, -0.1), (-0.06, -0.1), (-0.26, -0.94), (0.5, 0.18), (0.06, 0.18), (0.42, 0.94)], ICE, 0.1, 0.24)
+    k.plate([(0.3, 0.94), (-0.02, 0.18), (0.06, 0.18), (0.42, 0.94)], WHITE, 0.14, 0.24)
+
+
+def zarpazo(k):
+    # Una garra: la palma y cuatro dedos acabados en uña.
+    k.disc((-0.05, -0.42), 0.46, RED, height=0.4)
+    k.dome((-0.05, -0.42), 0.36, CORAL, 0.06, rise=0.35)
+    for a, b, tip in (((-0.42, -0.3), (-0.66, 0.22), (-0.6, 0.62)), ((-0.18, -0.1), (-0.26, 0.48), (-0.14, 0.92)),
+                      ((0.12, -0.1), (0.2, 0.46), (0.36, 0.86)), ((0.34, -0.38), (0.62, 0.02), (0.86, 0.32))):
+        k.bar(a, b, 0.24, CORAL, 0.02, 0.2, end=0.2)
+        k.bar(b, tip, 0.2, SAND, 0.06, 0.2, end=0)
+
+
 def silbido(k):
     k.plate([(-0.55, -0.4), (0.25, -0.4), (0.08, 0.0), (0.02, 0.4), (-0.15, 0.6), (-0.32, 0.4), (-0.38, 0.0)], YELLOW)
     k.plate([(0.25, -0.4), (0.08, 0.0), (0.02, 0.4), (-0.15, 0.6), (-0.15, -0.4)], GOLD, 0.02)
@@ -1043,6 +1062,8 @@ ICONS = {
     "escupir-vinagre": escupir_vinagre,
     "canto": canto,
     "mordisco": mordisco,
+    "descarga": descarga,
+    "zarpazo": zarpazo,
     "silbido": silbido,
     "curar": curar,
     "esconderse": esconderse,

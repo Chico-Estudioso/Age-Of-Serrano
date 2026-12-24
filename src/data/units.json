@@ -1361,6 +1361,76 @@
     "hero": true
   },
   {
+    "id": "carterista-transformado",
+    "name": "Carterista transformado",
+    "race": "querberos",
+    "domain": "land",
+    "speed": 1.32,
+    "sight": 7,
+    "radius": 0.36,
+    "sprite": "carterista-transformado",
+    "commands": ["atacar-mover", "parar"],
+    "population": 2,
+    "cost": {
+      "comida": 200,
+      "oro": 150
+    },
+    "trainTime": 40,
+    "hp": 420,
+    "armor": {
+      "corte": 0.3,
+      "perforacion": 0.3,
+      "aplastamiento": 0.1
+    },
+    "classes": ["infanteria"],
+    "attack": {
+      "damage": {
+        "corte": 14
+      },
+      "range": 0.3,
+      "reload": 1.2,
+      "lifesteal": 0.35
+    },
+    "hero": true,
+    "abilities": [
+      {
+        "id": "descarga",
+        "name": "Descarga",
+        "help": "Le lanza una descarga a un enemigo: 20 de daño y 2 segundos aturdido.",
+        "cooldown": 14,
+        "target": "enemy",
+        "range": 5,
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 20
+          },
+          {
+            "type": "status",
+            "status": "stun",
+            "seconds": 2
+          }
+        ]
+      },
+      {
+        "id": "zarpazo",
+        "name": "Zarpazo",
+        "help": "Un zarpazo de 30 de daño a los enemigos de alrededor; se cura la mitad de lo que quita.",
+        "cooldown": 18,
+        "target": "around",
+        "radius": 2,
+        "affects": "enemies",
+        "effects": [
+          {
+            "type": "damage",
+            "amount": 30,
+            "lifesteal": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "gominolo",
     "name": "Gominolo",
     "race": "sergones",

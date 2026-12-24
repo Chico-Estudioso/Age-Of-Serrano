@@ -19,6 +19,10 @@ describe('guía de la partida', () => {
     expect(kinds('tropas')).not.toContain('arquero');
     expect(kinds('heroes')).toContain('titoh');
     expect(kinds('heroes')).not.toContain('durotan');
+    // Ni los que solo salen en la campaña: destriparían la historia.
+    const querberos = guideSections(CATALOG, 'querberos').find((s) => s.id === 'heroes')!.kinds;
+    expect(querberos).toHaveLength(4);
+    expect(querberos).not.toContain('carterista-transformado');
     expect(kinds('mapa')).toEqual(expect.arrayContaining(['arbol', 'mina-oro', 'ciervo']));
   });
 });

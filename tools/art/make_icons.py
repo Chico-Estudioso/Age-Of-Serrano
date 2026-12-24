@@ -16,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 import bpy  # noqa: F401  (antes que models: carga bmesh)
+import numpy as np
 from mathutils import Euler, Vector
 from PIL import Image
 
@@ -134,7 +135,7 @@ def make(icon_id: str, build, target: Path, size: int = SIZE) -> None:
         color = Path(tmp) / "color.png"
         scene.render.filepath = str(color)
         bpy.ops.render.render(write_still=True)
-        on, off = render.mask_materials()
+        _on, off, _metal = render.mask_materials()
         for obj in scene.objects:
             if obj.type == "MESH":
                 for slot in range(len(obj.data.materials)):
@@ -143,7 +144,9 @@ def make(icon_id: str, build, target: Path, size: int = SIZE) -> None:
         scene.render.filepath = str(mask)
         scene.cycles.samples = 4
         bpy.ops.render.render(write_still=True)
-        base, _team = postprocess.process_frame(color, mask, ss, "negro")
+        # Los iconos, con los colores de la paleta y contorno negro.
+        palette = np.stack([postprocess.hex_rgb(c) for c in postprocess.PALETTE["colors"]])
+        base, _team = postprocess.paint(postprocess.Frame(color, mask, ss), palette, None, "negro")
     target.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(base, "RGBA").save(target, optimize=True)
     print(f"{icon_id}: {target.relative_to(ROOT)}")

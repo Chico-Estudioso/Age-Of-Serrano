@@ -1,0 +1,20 @@
+{
+  "id": "carterista-transformado",
+  "name": "Carterista transformado",
+  "type": "unit",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/carterista-transformado.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "carterista_transformado"
+  },
+  "cell": [112, 140],
+  "anchor": [0.5, 0.75],
+  "animations": {
+    "andar": { "frames": 12, "fps": 21 },
+    "reposo": { "frames": 12, "fps": 4 },
+    "hablar": { "frames": 12, "fps": 7 },
+    "atacar": { "frames": 12, "fps": 12, "hit": 0.32 }
+  }
+}

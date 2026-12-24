@@ -104,6 +104,12 @@ export type TriggerAction =
       buildings: boolean;
     }
   /**
+   * Transformar las unidades de un tipo de un jugador (de una región, o todas) en
+   * otro: siguen siendo las mismas y en su sitio, pero con toda la vida y sin lo
+   * que estuvieran haciendo.
+   */
+  | { type: 'transform'; player: number; kind: string; region: string | null; to: string }
+  /**
    * Cambiar el terreno de una región: sus casillas de `from` (o todas, si es null)
    * pasan a ser de `terrain` (letra del terreno). Las unidades que se quedan sin
    * suelo caen (las de tierra en agua profunda, los barcos en tierra).
@@ -410,6 +416,9 @@ function run(world: World, rules: Rules, script: ScriptState, a: TriggerAction):
     case 'changeOwner':
       changeOwner(world, rules, script, a);
       return;
+    case 'transform':
+      transform(world, rules, script, a);
+      return;
     case 'terrain':
       changeTerrain(world, rules, script, a);
       return;
@@ -471,6 +480,30 @@ function changeOwner(
     b.rally = null;
     // Las puertas dejan pasar a su dueño: ahora, al nuevo.
     if (rules.buildings?.[b.kind]?.gate) world.obstacleRevision++;
+  }
+}
+
+/** Cambia el tipo de las unidades que diga la acción: enteras, paradas y sin efectos ni esperas. */
+function transform(
+  world: World,
+  rules: Rules,
+  script: ScriptState,
+  a: Extract<TriggerAction, { type: 'transform' }>,
+): void {
+  if (!rules.units[a.to]) return;
+  const region = a.region === null ? null : script.regions.find((r) => r.id === a.region);
+  if (a.region !== null && !region) return;
+  for (const unit of world.units) {
+    if (unit.owner !== a.player || unit.kind !== a.kind) continue;
+    if (region && !inRegion(region, unit.x, unit.y)) continue;
+    unit.kind = a.to;
+    unit.damage = 0;
+    unit.shieldLost = 0;
+    unit.effects = [];
+    unit.cooldowns = {};
+    unit.task = null;
+    cancelPath(world, unit);
+    stopUnit(unit);
   }
 }
 

@@ -151,17 +151,23 @@ const HEALER_EVERY = 5;
 /** Un sanador más lejos que esto (casillas) del militar al que sigue se le acerca. */
 const ESCORT_GAP = 3;
 
+/** Cada cuánto usa sus habilidades un jugador sin IA que las usa solo: como esta dificultad. */
+const CASTS_AS: Difficulty = 'normal';
+
 /** Las órdenes de los jugadores de la IA en este tick (cada uno piensa cada cierto tiempo). */
 export function aiCommands(world: World, rules: Rules): Command[] {
   const out: Command[] = [];
   for (const player of world.players) {
-    if (!player.ai || isDefeated(world, rules, player.id)) continue;
-    const settings = SETTINGS[player.ai];
+    if (!(player.ai || player.casts) || isDefeated(world, rules, player.id)) continue;
+    const settings = SETTINGS[player.ai ?? CASTS_AS];
     // Cada jugador piensa en su fase, que sale de la semilla (en las partidas
     // guardadas antes, de su id): no todos a la vez ni siempre en el mismo orden.
     const phase = player.aiPhase ?? player.id * 7;
     if ((world.tick + phase) % settings.period !== 0) continue;
-    out.push(...think(world, rules, player, settings));
+    const plan = planFor(world, rules, player, settings);
+    useAbilities(plan);
+    if (player.ai) think(plan);
+    out.push(...plan.out);
   }
   return out;
 }
@@ -193,7 +199,8 @@ interface Plan {
   expanding: boolean;
 }
 
-function think(world: World, rules: Rules, player: Player, settings: Settings): Command[] {
+/** Lo que necesita saber para pensar este turno. */
+function planFor(world: World, rules: Rules, player: Player, settings: Settings): Plan {
   const units = world.units.filter((u) => u.owner === player.id);
   const buildings = world.buildings.filter((b) => b.owner === player.id);
   const isVillager = (kind: string) => {
@@ -208,7 +215,7 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
   const home = center
     ? footprintCenter(buildingFootprint(rules, center))
     : (units[0] ?? { x: world.map.width / 2, y: world.map.height / 2 });
-  const plan: Plan = {
+  return {
     world,
     rules,
     player,
@@ -228,7 +235,9 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
     reserve: {},
     expanding: false,
   };
-  useAbilities(plan);
+}
+
+function think(plan: Plan): void {
   defend(plan);
   attack(plan);
   trainHeroes(plan);
@@ -243,7 +252,6 @@ function think(world: World, rules: Rules, player: Player, settings: Settings): 
   trainHealers(plan);
   escort(plan);
   gather(plan);
-  return plan.out;
 }
 
 /** Unidades que entrena un edificio para su dueño (las de su raza). */
