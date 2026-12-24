@@ -83,6 +83,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'el-paso-de-las-torres'],
         ['mision', 'el-encargo'],
         ['mision', 'demasiado-facil'],
+        ['mision', 'el-campamento-base'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -6351,6 +6352,247 @@ describe('campaña de Durotan', () => {
 
     it('se pierde si cae alguno de los tres', () => {
       for (const kind of ['gominolo', 'trofollo', 'carterista']) {
+        const world = start();
+        run(world, 1);
+        world.units = world.units.filter((u) => u.kind !== kind);
+        expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind });
+      }
+    });
+  });
+
+  mission('el-campamento-base', 'El campamento base (M27, acto 3, misión 27)', () => {
+    const map = parseMap(durotan.maps['el-campamento-base']);
+    const PLAZAS = {
+      mercado: 'carterista',
+      armas: 'durotan',
+      fuente: 'gominolo',
+      muralla: 'trofollo',
+    };
+    type Plaza = keyof typeof PLAZAS;
+    const IDS = Object.keys(PLAZAS) as Plaza[];
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    const clear = (world: World, owner: number, where?: string) => {
+      const gone = new Set(of(world, owner, where).map((u) => u.id));
+      world.units = world.units.filter((u) => !gone.has(u.id));
+    };
+    const towers = (world: World, owner: number, where: string) =>
+      world.buildings.filter(
+        (b) =>
+          b.owner === owner && b.kind === 'torre' && inRegion(region(where), b.x + 0.5, b.y + 0.5),
+      ).length;
+    const move = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!,
+        { x, y, target: null, path: [], task: null },
+      );
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    /** Sin nadie de los Sevix fuera de la capital, ni torres que disparen. */
+    const empty = () => {
+      const world = start();
+      run(world, 1);
+      world.units = world.units.filter((u) => u.owner !== 2 || u.y < 14);
+      for (const b of world.buildings)
+        if (b.owner === 2 && b.kind === 'torre' && b.y > 14) b.owner = 1;
+      return world;
+    };
+    /** Los cuatro juntos en el puente, y cada uno en su plaza. */
+    const joined = () => {
+      const world = empty();
+      IDS.forEach((id, k) => move(world, PLAZAS[id], { x: 86.5 + k, y: 88.5 }));
+      run(world, 2);
+      return world;
+    };
+    const posted = () => {
+      const world = joined();
+      for (const id of IDS) move(world, PLAZAS[id], centre(id));
+      return world;
+    };
+
+    it('160 x 116: el campamento al oeste, los hermanos al este y la capital cerrada al norte', () => {
+      expect([map.width, map.height]).toEqual([160, 116]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai])).toEqual([
+        ['sergones', 1, null],
+        ['sevix', 2, null],
+        ['querberos', 2, null],
+        ['sevix', 2, null],
+        ['sergones', 1, null],
+        ['sevix', 1, null],
+      ]);
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual([
+        'puente',
+        'carcel',
+      ]);
+      expect(map.objectives.filter((o) => o.optional).map((o) => o.id)).toEqual([
+        'carcel',
+        'sin-caer',
+      ]);
+      expect(map.defeat.map((d) => (d.type === 'lose' ? d.kind : d.type))).toEqual(
+        Object.values(PLAZAS),
+      );
+      const world = start();
+      const zone = (x: number, y: number) =>
+        zoneAt(navGrid(world, rules, 'land', 1), Math.floor(x), Math.floor(y));
+      // Las dos orillas y las cuatro plazas se comunican; la capital, no.
+      const camp = zone(40, 88);
+      for (const { x, y } of [{ x: 150, y: 90 }, ...IDS.map((id) => centre(id))]) {
+        expect(zone(x, y)).toBe(camp);
+      }
+      expect(zone(56, 10)).not.toBe(camp);
+    });
+
+    it('las casas de los vecinos no se ven desde las calles de las columnas', () => {
+      const homes = map.buildings.filter((b) => b.owner === 5);
+      expect(homes.length).toBeGreaterThan(80);
+      const world = joined();
+      Object.assign(vars(world), { 'b-armas': 1, 'b-fuente': 1, 'b-muralla': 1, banderas: 3 });
+      for (const id of IDS) move(world, PLAZAS[id], { x: 40.5, y: 90.5 });
+      run(world, 300);
+      expect(world.buildings.filter((b) => b.owner === 5)).toHaveLength(homes.length);
+    });
+
+    it('los cuatro en el puente: se unen los frentes y salen las cuatro banderas', () => {
+      const world = empty();
+      for (const kind of ['durotan', 'gominolo', 'trofollo']) {
+        move(world, kind, { x: 88.5, y: 88.5 });
+      }
+      run(world, 2);
+      expect(vars(world).unidos).toBe(0);
+      move(world, 'carterista', { x: 90.5, y: 88.5 });
+      run(world, 2);
+      expect(vars(world).unidos).toBe(1);
+      expect(played(world)).toEqual(['entrada', 'reunion']);
+      for (const id of [...IDS, 'aguantar', 'sin-caer']) {
+        expect(objective(world, id).hidden).toBe(false);
+      }
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('mientras no se unen, bajan Sevix por la rampa al campamento', () => {
+      const world = empty();
+      run(world, 111);
+      expect(of(world, 4)).toHaveLength(6);
+      const after = joined();
+      run(after, 130);
+      expect(of(after, 4)).toHaveLength(0);
+    });
+
+    it('una bandera la iza solo su héroe, sin enemigos y en veinte segundos', () => {
+      const world = joined();
+      move(world, 'trofollo', centre('armas'));
+      run(world, 25);
+      expect(vars(world)['b-armas']).toBe(0);
+      move(world, 'durotan', centre('armas'));
+      run(world, 10);
+      expect(vars(world)['s-armas']).toBeGreaterThan(5);
+      expect(vars(world)['b-armas']).toBe(0);
+      const food = world.players[0]!.resources.comida!;
+      run(world, 13);
+      expect(vars(world)).toMatchObject({ 'b-armas': 1, banderas: 1, 'izada-armas': 1 });
+      expect(said(world)).toContain('armas');
+      expect(world.mission!.done).toContain('armas');
+      // Desde entonces, los vecinos traen comida.
+      run(world, 31);
+      expect(world.players[0]!.resources.comida).toBeGreaterThanOrEqual(food + 40);
+    });
+
+    it('una bandera cae si hay enemigos y nadie de Gonzard, y se vuelve a izar', () => {
+      const world = joined();
+      move(world, 'gominolo', centre('fuente'));
+      run(world, 23);
+      expect(vars(world)['b-fuente']).toBe(1);
+      clear(world, 1, 'fuente');
+      // Al quitar a los de Gonzard se quita también a Gominolo: vuelve a aparecer lejos.
+      spawnUnit(world, rules, { kind: 'gominolo', owner: 1, x: 40.5, y: 90.5 });
+      for (const b of world.buildings) if (b.owner === 1 && b.kind === 'torre') b.owner = 5;
+      run(world, 3);
+      expect(vars(world)['b-fuente']).toBe(1);
+      const { x, y } = centre('fuente');
+      spawnUnit(world, rules, { kind: 'sixseven', owner: 4, x, y });
+      run(world, 2);
+      expect(vars(world)).toMatchObject({ 'b-fuente': 0, banderas: 0, caidas: 1 });
+      expect(towers(world, 1, 'fuente')).toBe(0);
+      clear(world, 4);
+      move(world, 'gominolo', centre('fuente'));
+      run(world, 23);
+      expect(vars(world)).toMatchObject({ 'b-fuente': 1, banderas: 1 });
+    });
+
+    it('la guardia del mercado se va en cuanto ve al Carterista', () => {
+      const world = start();
+      run(world, 1);
+      const guard = of(world, 2, 'mercado').length;
+      expect(guard).toBe(15);
+      move(world, 'carterista', { x: 34.5, y: 54.5 });
+      run(world, 2);
+      expect(of(world, 2, 'mercado')).toHaveLength(0);
+      expect(of(world, 6)).toHaveLength(guard);
+      expect(said(world)).toContain('huyen');
+      run(world, 60);
+      expect(of(world, 6, 'mercado')).toHaveLength(0);
+    });
+
+    it('quien entra en la plaza del Carterista se da la vuelta, y su bandera no cae', () => {
+      const world = joined();
+      move(world, 'carterista', centre('mercado'));
+      run(world, 23);
+      expect(vars(world)['b-mercado']).toBe(1);
+      move(world, 'carterista', { x: 40.5, y: 90.5 });
+      for (const b of world.buildings) if (b.owner === 1 && b.kind === 'torre') b.owner = 5;
+      const { x, y } = centre('mercado');
+      spawnUnit(world, rules, { kind: 'acolito-despertado', owner: 3, x, y });
+      run(world, 25);
+      expect(of(world, 3, 'mercado')).toHaveLength(0);
+      expect(vars(world)).toMatchObject({ 'b-mercado': 1, caidas: 0 });
+    });
+
+    it('con las cuatro en alto corre el reloj, salvo si cae alguna, y al mercado no va nadie', () => {
+      const world = posted();
+      run(world, 24);
+      expect(vars(world).banderas).toBe(4);
+      expect(said(world)).toContain('cuatro');
+      run(world, 6);
+      const going = vars(world).reloj!;
+      expect(going).toBeGreaterThan(3);
+      expect(missionResult(world, rules)).toBeNull();
+      vars(world).banderas = 3;
+      run(world, 5);
+      expect(vars(world).reloj).toBe(going);
+      const orders = map.triggers
+        .flatMap((t) => t.actions)
+        .flatMap((a) => (a.type === 'order' && a.player === 4 ? [a.to] : []));
+      expect(orders).toContain('muralla');
+      expect(orders).not.toContain('mercado');
+    });
+
+    it('se gana al aguantar cuatro minutos; la cárcel suma gente', () => {
+      const world = posted();
+      const before = of(world, 1).length;
+      move(world, 'jinete', centre('carcel'));
+      run(world, 2);
+      expect(of(world, 1)).toHaveLength(before + 8);
+      run(world, 23);
+      vars(world).reloj = 238;
+      run(world, 4);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.mission!.done).toEqual(
+        expect.arrayContaining(['aguantar', 'carcel', 'sin-caer']),
+      );
+      expect(played(world)).toEqual(['entrada', 'reunion', 'final']);
+    });
+
+    it('se pierde si cae alguno de los cuatro', () => {
+      for (const kind of Object.values(PLAZAS)) {
         const world = start();
         run(world, 1);
         world.units = world.units.filter((u) => u.kind !== kind);

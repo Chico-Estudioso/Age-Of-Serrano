@@ -309,7 +309,7 @@ Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empi
 - [x] Misión 24 «El paso de las torres»: Gominolo y Trofollo esperan a la caravana con las máquinas de asedio, la protegen de los OCNO y abren un desfiladero con tres líneas de torres hasta destruir la fortaleza
 - [x] Misión 25 «El encargo»: el Carterista cruza el arrabal de Gonzard disfrazado de Sevix, con una escolta y sin aldea, y al llegar al molino lo emboscan
 - [x] Misión 26 «Demasiado fácil»: Gominolo, Trofollo y el Carterista toman el depósito de los Sevix, fácil a propósito, con tres pistas de por qué
-- [ ] Las demás misiones de los dos frentes, la emboscada del Carterista y el campamento base
+- [x] Misión 27 «El campamento base»: los cuatro se juntan en el puente del canal, cada uno iza su bandera en una plaza de la parte alta y aguantan cuatro minutos a las puertas de la capital
 - [ ] El asedio de la capital (primera parte), con cuatro bases y la traición
 - [ ] Las misiones de los lobos desde el sur
 - [ ] El asedio de la capital (segunda parte) y el «Continuará…»
