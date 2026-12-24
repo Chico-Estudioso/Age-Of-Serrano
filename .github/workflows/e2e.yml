@@ -15,12 +15,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { nombre: ahora-1, ref: c8ae070, extra: '' }
-          - { nombre: ahora-2, ref: c8ae070, extra: '' }
-          - { nombre: ahora-3, ref: c8ae070, extra: '' }
-          - { nombre: ahora-sin-traza, ref: c8ae070, extra: '--trace off' }
-          - { nombre: antes-del-detalle-1, ref: cf7e40d, extra: '' }
-          - { nombre: antes-del-detalle-2, ref: cf7e40d, extra: '' }
+          - { nombre: ahora-1, ref: c8ae07078fc7313295928f038d5369c1bb08dd0e, extra: '' }
+          - { nombre: ahora-2, ref: c8ae07078fc7313295928f038d5369c1bb08dd0e, extra: '' }
+          - { nombre: ahora-3, ref: c8ae07078fc7313295928f038d5369c1bb08dd0e, extra: '' }
+          - { nombre: ahora-sin-traza, ref: c8ae07078fc7313295928f038d5369c1bb08dd0e, extra: '--trace off' }
+          - { nombre: antes-del-detalle-1, ref: cf7e40d28adbe6aade59687ac9f3cbd26feeb55b, extra: '' }
+          - { nombre: antes-del-detalle-2, ref: cf7e40d28adbe6aade59687ac9f3cbd26feeb55b, extra: '' }
     steps:
       - uses: actions/checkout@v5
         with:
@@ -40,7 +40,7 @@ jobs:
       - name: Memoria y avisos
         if: always()
         run: |
-          echo "--- máximos"; for p in WebKitWebProces WebKitGPUProces WebKitNetworkP MiniBrowser; do echo "$p $(grep -o "$p[a-z]*=[0-9]*" memoria.txt | cut -d= -f2 | sort -n | tail -1)"; done
+          set +e; echo "--- máximos"; for p in WebKitWebProces WebKitGPUProces WebKitNetworkP MiniBrowser; do echo "$p $(grep -o "$p[a-z]*=[0-9]*" memoria.txt | cut -d= -f2 | sort -n | tail -1)"; done
           echo "libre mínimo $(grep -o 'libre=[0-9]*' memoria.txt | cut -d= -f2 | sort -n | head -1)"
           echo "--- memoria"; awk 'NR%5==0' memoria.txt
           echo "--- avisos del navegador"; grep -E "pw:browser" salida.txt | grep -vE "<launch|<ws|DEPRECAT" | cut -c1-260 | sort | uniq -c | sort -rn | head -60
