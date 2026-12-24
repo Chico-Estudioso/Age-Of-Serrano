@@ -207,11 +207,12 @@ export class Sketch {
     this.buildings.push({ owner, kind: 'muelle', x, y });
   }
 
-  /** Un recurso; con `strict: false`, si no cabe se deja (para los bosques). */
+  /** Un recurso, sin tropa debajo; con `strict: false`, si no cabe se deja (para los bosques). */
   node(kind: string, x: number, y: number, options: { amount?: number; strict?: boolean } = {}) {
     const [w, h] = this.size(kind);
     const on = kind === 'pez' ? 'sp' : WALKABLE;
-    if (!this.free(x, y, w, h, on)) {
+    const under = this.units.some((u) => u.x >= x && u.x < x + w && u.y >= y && u.y < y + h);
+    if (under || !this.free(x, y, w, h, on)) {
       if (options.strict === false) return false;
       throw new Error(`No cabe ${kind} en ${x},${y}`);
     }
@@ -226,6 +227,14 @@ export class Sketch {
     const j = Math.floor(y);
     if (!this.inside(i, j) || this.occupied[j]![i] !== null || !WALKABLE.includes(this.at(i, j)))
       throw new Error(`No cabe la unidad ${kind} en ${x},${y}`);
+    this.units.push({ owner, kind, x, y });
+  }
+
+  /** Un barco, en una casilla libre de agua. */
+  ship(owner: number, kind: string, x: number, y: number): void {
+    const i = Math.floor(x);
+    const j = Math.floor(y);
+    if (!this.free(i, j, 1, 1, 'sp')) throw new Error(`No cabe el barco ${kind} en ${x},${y}`);
     this.units.push({ owner, kind, x, y });
   }
 
