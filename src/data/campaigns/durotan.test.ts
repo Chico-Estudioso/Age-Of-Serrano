@@ -15,7 +15,7 @@ import { trainable } from '../../sim/production';
 import { standIns } from '../../game/cinematic';
 import { reachedAge } from '../../sim/techs';
 import { inRegion } from '../../sim/triggers';
-import { createWorld, spawnUnit, step, type World } from '../../sim/world';
+import { createWorld, spawnUnit, step, type Unit, type World } from '../../sim/world';
 
 const rules = rulesFrom(CATALOG);
 const durotan = CAMPAIGNS.durotan!;
@@ -88,6 +88,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'el-campamento-base'],
         ['mision', 'el-asedio-de-gonzard'],
         ['mision', 'desde-el-sur'],
+        ['mision', 'la-manada-unida'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -7187,6 +7188,301 @@ describe('campaña de Durotan', () => {
       const world = calm();
       world.units = world.units.filter((u) => u.kind !== 'titoh');
       expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'titoh' });
+    });
+  });
+
+  mission('la-manada-unida', 'La manada unida (M30)', () => {
+    const map = parseMap(durotan.maps['la-manada-unida']);
+    const FORTS = ['lavadero', 'olivar', 'pozo', 'ermita'] as const;
+    const POTS = [200, 300, 400, 500, 600];
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    const place = (units: readonly Unit[], where: { x: number; y: number }) => {
+      for (const u of units) Object.assign(u, { ...where, target: null, path: [], task: null });
+    };
+    const rolca = (world: World) => world.units.find((u) => u.kind === 'rolca')!;
+    /** Fuera los de unos jugadores (de un sitio, o todos), con las torres de ese sitio. */
+    const clear = (world: World, owners: readonly number[], where?: string) => {
+      const gone = new Set(owners.flatMap((o) => of(world, o, where)));
+      world.units = world.units.filter((u) => !gone.has(u));
+    };
+    /** Con la aldea levantada, sin enemigos y sin comida, para mirar solo los triggers. */
+    const settled = () => {
+      const world = start();
+      clear(world, [2]);
+      world.buildings = world.buildings.filter((b) => b.kind !== 'torre');
+      world.players[0]!.resources.comida = 0;
+      vars(world).aldea = 1;
+      for (const id of ['ollas', 'fortines', 'subida']) objective(world, id).hidden = false;
+      const site = map.nodes.find((n) => n.kind === 'asentamiento')!;
+      const mill = world.buildings.find((b) => b.kind === 'granero')!;
+      world.buildings.push({
+        ...structuredClone(mill),
+        id: world.nextId++,
+        owner: 1,
+        kind: 'centro-urbano',
+        x: site.x,
+        y: site.y,
+      });
+      return world;
+    };
+    const cook = (world: World, food: number) => {
+      place([rolca(world)], centre('cocina'));
+      world.players[0]!.resources.comida = food;
+    };
+
+    it('152 x 120: los lobos en el cruce, sin aldea todavía, y cuatro fortines en la muralla', () => {
+      expect([map.width, map.height]).toEqual([152, 120]);
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['aldea', 'molino']);
+      expect(map.buildings.filter((b) => b.owner === 1).map((b) => b.kind)).toEqual(['granero']);
+      for (const id of FORTS) {
+        const towers = map.buildings.filter(
+          (b) => b.kind === 'torre' && inRegion(region(id), b.x + 1, b.y + 1),
+        );
+        expect(towers).toHaveLength(2);
+      }
+      const world = start();
+      run(world, 1);
+      expect(played(world)).toEqual(['entrada']);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('sin romper el cerco no se pasa a la ciudad', () => {
+      const world = start();
+      const zone = (id: string) => {
+        const { x, y } = centre(id);
+        return zoneAt(navGrid(world, rules, 'land', 1), Math.floor(x), Math.floor(y));
+      };
+      expect(zone('subida')).not.toBe(zone('cocina'));
+      for (const id of ['molino', 'oeste', 'este', 'sur']) expect(zone(id)).toBe(zone('cocina'));
+    });
+
+    it('al levantar el centro urbano salen la olla y los fortines', () => {
+      const world = start();
+      const site = map.nodes.find((n) => n.kind === 'asentamiento')!;
+      const workers = world.units.filter((u) => u.owner === 1 && u.kind === 'aldeano');
+      step(world, rules, [
+        {
+          type: 'build',
+          player: 1,
+          units: workers.map((u) => u.id),
+          kind: 'centro-urbano',
+          x: site.x,
+          y: site.y,
+        },
+      ]);
+      run(world, 60);
+      expect(vars(world).aldea).toBe(1);
+      expect(said(world)).toContain('aldea');
+      for (const id of ['ollas', 'fortines', 'subida']) {
+        expect(objective(world, id).hidden, id).toBe(false);
+      }
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('la olla gasta la comida, y solo hierve con RolCa en la cocina', () => {
+      const world = settled();
+      cook(world, 199);
+      run(world, 3);
+      expect(vars(world).olla).toBe(0);
+      cook(world, 220);
+      const pack = of(world, 1).length;
+      run(world, 10);
+      expect(world.players[0]!.resources.comida).toBeLessThan(200);
+      expect(vars(world).olla).toBeGreaterThan(5);
+      place([rolca(world)], { x: 76.5, y: 74.5 });
+      run(world, 60);
+      expect(vars(world).ollas).toBe(0);
+      place([rolca(world)], centre('cocina'));
+      run(world, 45);
+      expect(vars(world).ollas).toBe(1);
+      expect(of(world, 1).length).toBe(pack + 8);
+      expect(said(world)).toContain('olla-1');
+    });
+
+    it('cinco ollas, cinco manadas y la cena', () => {
+      const world = settled();
+      for (const [k, food] of POTS.entries()) {
+        cook(world, food);
+        run(world, 44);
+        expect(vars(world).ollas).toBe(k + 1);
+      }
+      expect(played(world)).toContain('cena');
+      const kinds = new Set(of(world, 1).map((u) => u.kind));
+      for (const kind of ['can', 'colmillar', 'colmillo-alto', 'jinete-de-caos', 'cerberin']) {
+        expect(kinds.has(kind), kind).toBe(true);
+      }
+      cook(world, 2000);
+      run(world, 60);
+      expect(vars(world).ollas).toBe(5);
+      expect(world.players[0]!.resources.comida).toBeGreaterThanOrEqual(2000);
+    });
+
+    it('los fortines se ayudan, salvo que también los ataquen a ellos', () => {
+      const attack = (forts: readonly (typeof FORTS)[number][]) => {
+        const world = start();
+        vars(world).aldea = 1;
+        vars(world).fortines = 0;
+        const wolves = of(world, 1).filter((u) => u.kind !== 'aldeano' && u.kind !== 'rolca');
+        forts.forEach((id, k) => {
+          const { x } = centre(id);
+          place(wolves.slice(k * 8, k * 8 + 8), { x, y: region(id).y + region(id).height - 1.5 });
+        });
+        for (let t = 0; t < SIM_TICKS_PER_SECOND * 1.2; t++) step(world, rules);
+        return world;
+      };
+      const one = attack(['olivar']);
+      expect(of(one, 4, 'lavadero').length).toBeGreaterThan(0);
+      expect(of(one, 4, 'pozo').length).toBeGreaterThan(0);
+      expect(vars(one).ayudas).toBe(2);
+      expect(said(one)).toContain('ayuda');
+      // A la vez, el Lavadero y el Olivar: solo ayuda el Pozo, que no tiene a nadie delante.
+      const two = attack(['lavadero', 'olivar']);
+      expect(vars(two).ayudas).toBe(1);
+      expect(of(two, 4, 'pozo').length).toBeGreaterThan(0);
+    });
+
+    it('un fortín se toma al dejarlo vacío, y se queda con sus torres', () => {
+      const world = start();
+      vars(world).aldea = 1;
+      clear(world, [2], 'ermita');
+      place(
+        of(world, 1).filter((u) => u.kind === 'can'),
+        centre('ermita'),
+      );
+      run(world, 2);
+      expect(vars(world)).toMatchObject({ 'tomado-ermita': 1, fortines: 1 });
+      const towers = world.buildings.filter(
+        (b) => b.kind === 'torre' && inRegion(region('ermita'), b.x + 1, b.y + 1),
+      );
+      expect(towers.map((b) => b.owner)).toEqual([1, 1]);
+      expect(said(world)).toContain('fortin-1');
+    });
+
+    it('las partidas van por turnos, crecen y se saltan los fortines tomados', () => {
+      const world = settled();
+      vars(world)['tomado-olivar'] = 1;
+      const from: string[] = [];
+      const sizes: number[] = [];
+      for (let k = 0; k < 6; k++) {
+        vars(world).partida = 149;
+        clear(world, [4]);
+        run(world, 3);
+        const raid = of(world, 4);
+        sizes.push(raid.length);
+        from.push(FORTS.find((id) => inRegion(region(id), raid[0]!.x, raid[0]!.y))!);
+      }
+      expect(from).toEqual(['lavadero', 'pozo', 'ermita', 'lavadero', 'pozo', 'ermita']);
+      expect(sizes[5]!).toBeGreaterThan(sizes[0]!);
+    });
+
+    it('las carretas pasan por delante de la aldea; volcadas dan comida, y si llegan suman gente', () => {
+      const world = settled();
+      vars(world).carreta = 209;
+      run(world, 3);
+      const cart = () => world.units.find((u) => u.kind === 'carro-del-totem')!;
+      expect(cart().owner).toBe(3);
+      expect(inRegion(region('oeste'), cart().x, cart().y)).toBe(true);
+      expect(objective(world, 'carretas').hidden).toBe(false);
+      run(world, 60);
+      expect(cart().x).toBeGreaterThan(40);
+      expect(cart().y).toBeGreaterThan(50);
+      cart().damage = 990;
+      place(
+        of(world, 1).filter((u) => u.kind === 'can'),
+        { x: cart().x, y: cart().y },
+      );
+      clear(world, [2]);
+      run(world, 12);
+      expect(vars(world).carretas).toBe(1);
+      expect(world.players[0]!.resources.comida).toBeGreaterThanOrEqual(250);
+      // La siguiente entra por el este, y esta llega.
+      place(
+        of(world, 1).filter((u) => u.kind !== 'aldeano'),
+        { x: 76.5, y: 104.5 },
+      );
+      clear(world, [3, 4]);
+      vars(world).carreta = 209;
+      run(world, 3);
+      expect(inRegion(region('este'), cart().x, cart().y)).toBe(true);
+      place([cart()], { x: 58.5, y: 40.5 });
+      run(world, 2);
+      expect(cart().owner).toBe(2);
+      expect(vars(world).llegan).toBe(1);
+      expect(said(world)).toContain('llega');
+    });
+
+    it('el molino da sus granjas, gente y comida', () => {
+      const world = start();
+      clear(world, [2], 'molino');
+      place(
+        of(world, 1).filter((u) => u.kind === 'can'),
+        centre('molino'),
+      );
+      run(world, 2);
+      expect(vars(world).molino).toBe(1);
+      expect(world.buildings.filter((b) => b.owner === 1 && b.kind === 'granja')).toHaveLength(3);
+      expect(said(world)).toContain('molino');
+    });
+
+    it('si cae RolCa, se despierta en la cocina al minuto; los héroes no se entrenan', () => {
+      const world = settled();
+      run(world, 1);
+      rolca(world).damage = 1e9;
+      removeDestroyed(world, rules);
+      run(world, 2);
+      expect(rolca(world)).toBeUndefined();
+      expect(said(world)).toContain('rolca-cae');
+      run(world, 62);
+      expect(inRegion(region('cocina'), rolca(world).x, rolca(world).y)).toBe(true);
+      expect(map.players[0]!.bans).toEqual(['titoh', 'rolca', 'elma', 'ledal']);
+    });
+
+    it('se gana al subir con Titoh y treinta lobos, con el cerco roto y las cinco manadas', () => {
+      const world = settled();
+      const titoh = world.units.find((u) => u.kind === 'titoh')!;
+      for (const [k, food] of POTS.entries()) {
+        cook(world, food);
+        run(world, 44);
+        expect(vars(world).ollas).toBe(k + 1);
+      }
+      const wolves = of(world, 1).filter((u) => u.kind !== 'aldeano' && u !== titoh);
+      expect(wolves.length).toBeGreaterThan(40);
+      clear(world, [2, 3, 4]);
+      for (const id of FORTS) {
+        place([wolves[0]!], centre(id));
+        run(world, 2);
+      }
+      expect(vars(world).fortines).toBe(4);
+      place([titoh, ...wolves.slice(0, 12)], centre('subida'));
+      run(world, 2);
+      expect(vars(world).arriba).toBe(0);
+      expect(missionResult(world, rules)).toBeNull();
+      place(wolves.slice(12, 34), centre('subida'));
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(played(world)).toContain('final');
+    });
+
+    it('se pierde si cae Titoh, o si la aldea se queda sin centro urbano antes de romper el cerco', () => {
+      expect(map.defeat).toEqual([{ type: 'lose', kind: 'titoh' }]);
+      const world = settled();
+      run(world, 2);
+      expect(missionResult(world, rules)).toBeNull();
+      world.buildings = world.buildings.filter((b) => b.kind !== 'centro-urbano');
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('derrota');
     });
   });
 });

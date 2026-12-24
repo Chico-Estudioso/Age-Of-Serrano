@@ -318,7 +318,7 @@ Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empi
 - [x] El Carterista transformado: modelo mitad querbero y mitad sevix, dos habilidades, el trigger que lo transforma y los héroes enemigos que usan sus habilidades sin IA
 - [x] Misión 28 «El asedio de Gonzard, primera parte»: una base para cada uno de los cuatro, derribar las dos puertas de la capital, la traición del Carterista y aguantar 12 minutos con las dos plazas que quedan hasta que llegan los lobos
 - [x] La primera de las misiones de los lobos desde el sur: «Desde el sur» (29), sin aldea y liberando manadas
-- [ ] La segunda, «La manada unida» (30): levantar la aldea lobo y romper el cerco del sur
+- [x] La segunda, «La manada unida» (30): los lobos levantan su aldea, RolCa junta a las cinco manadas a base de ollas y se rompe el cerco de cuatro fortines
 - [ ] El asedio de la capital (segunda parte) y el «Continuará…»
 - [ ] Si da tiempo, y para desbloquear después de la 1.0: dos o tres misiones de la resistencia sevix
 
@@ -348,6 +348,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
 - [ ] «El asedio de Gonzard, primera parte» (M28): que vaya fluida con cuatro aldeas a la vez, que los cuatro botones de base se toquen bien, que se entienda la traición sin saber lo que viene y que los 12 minutos de aguante no se hagan largos ni injustos
 - [ ] «Desde el sur» (M29): que se entienda que hay que ir al tótem y no matar a la manada, que la senda de la cantera y el prado de RolCa se encuentren sin ayuda, que se vea quién es de cada bando (los lobos libres cambian de rojo a naranja) y que las partidas de caza no cansen
+- [ ] «La manada unida» (M30): que se entienda que RolCa cocina al dejarlo junto al granero (y que gasta la comida), que se vea venir la ayuda de los fortines de al lado, que ir a por dos a la vez se pueda manejar con los dedos y que las partidas no agobien mientras se levanta la aldea
 - [ ] Iconos del panel: que se distingan a su tamaño real en la mano y que la tarjeta al mantener pulsado se lea sin que la tape el dedo
 - [ ] Aldea en la nube (con Firestore ya activado): cambiar la aldea en el iPad y verla igual en el ordenador; sin conexión, cambiarla en el iPad y que suba al volver la conexión
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)
