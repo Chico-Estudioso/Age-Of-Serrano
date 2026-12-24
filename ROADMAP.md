@@ -310,6 +310,7 @@ Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empi
 - [x] Misión 25 «El encargo»: el Carterista cruza el arrabal de Gonzard disfrazado de Sevix, con una escolta y sin aldea, y al llegar al molino lo emboscan
 - [x] Misión 26 «Demasiado fácil»: Gominolo, Trofollo y el Carterista toman el depósito de los Sevix, fácil a propósito, con tres pistas de por qué
 - [x] Misión 27 «El campamento base»: los cuatro se juntan en el puente del canal, cada uno iza su bandera en una plaza de la parte alta y aguantan cuatro minutos a las puertas de la capital
+- [x] El Carterista transformado: modelo mitad querbero y mitad sevix, dos habilidades, el trigger que lo transforma y los héroes enemigos que usan sus habilidades sin IA
 - [ ] El asedio de la capital (primera parte), con cuatro bases y la traición
 - [ ] Las misiones de los lobos desde el sur
 - [ ] El asedio de la capital (segunda parte) y el «Continuará…»
