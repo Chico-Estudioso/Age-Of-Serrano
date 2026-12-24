@@ -48,6 +48,7 @@ Para todos los mapas:
 | M20 El observatorio | 20 | Campaña del juego (`durotan/el-observatorio`) | Hecho | |
 | M21 La costa del oeste | 21 | Campaña del juego (`durotan/la-costa-del-oeste`) | Hecho | |
 | M22 La costa del este | 22 | Campaña del juego (`durotan/la-costa-del-este`) | Hecho | |
+| M23 Los campos tomados | 23 | Campaña del juego (`durotan/los-campos-tomados`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -379,3 +380,15 @@ Los tamaños van en casillas (ancho × alto).
 - Se pierde si cae Gominolo o Trofollo, o el centro urbano de la loma mientras se aguanta.
 - La entrada y el principio del amanecer van oscurecidos con el fundido a medias (0,5), para que parezca de noche. Al jugar se ve como siempre: el juego no tiene noche.
 - Ajustada con un bot, que toma los fortines en 3–6 minutos (una persona tardará el doble): mandando antes a los jinetes al camino gana casi siempre, en 17–23 minutos; de frente y con los tres mensajeros llegando, pierde la mitad de las veces. Con la guardia que tenía antes la loma (18) perdía siempre a un héroe. El mensajero iba a ser un OCNO, pero a caballo no lo alcanzaba nadie. Y sin tope, la guardia del campamento pasaba de 70 si se tardaba en cruzar.
+
+**M23 Los campos tomados** (misión 23, control de zonas). 128 × 128. El sitio del M01, al doble de tamaño.
+- El río en diagonal, con tres vados; la granja del prólogo al suroeste, y, donde estaba el campamento de los espías, la hacienda de los Sevix.
+- **Hecha** («Los campos tomados», en la campaña Durotan: `src/data/campaigns/durotan/los-campos-tomados.json`, sale de `tools/campaign-maps/los-campos-tomados.ts`), detrás de la misión 22.
+- Durotan y el Carterista llegan por el oeste, sin aldea, con 8 soldados, 3 lanceros, 7 arqueros, 3 pistoleros, 2 jinetes, 2 sanitas y 8 aldeanos, y 400 de comida, 500 de madera y 350 de oro. Lo primero es **la granja** (15 de guardia): al caer, su centro urbano, su cuartel, sus casas y seis vecinos pasan a Gonzard.
+- **Los cinco campos**: el molino viejo y el manzanar, a este lado del río; la huerta, junto al vado del centro; los trigales y la viña, al otro lado. Cada uno tiene granero, casa y cuatro granjas, y de 11 a 18 de guardia (los tres últimos, también una torre). Un campo es de quien tiene gente en él cuando al otro no le queda nadie. Al cambiar de manos, cambian sus edificios, también los que hayáis puesto dentro. La primera vez salen cuatro vecinos.
+- **La cosecha**: cada campo vuestro da 24 sacos por minuto y 30 de comida. Hacen falta 1000 sacos; hay avisos cada 200.
+- **Las columnas** (los capataces, jugador 3): cada dos minutos y medio sale una de la hacienda a por uno de vuestros campos, por turno y con aviso. Son de 8, de 13 o de 18, según van los sacos. Si no tenéis ningún campo, espera una sola.
+- **Los Querberos** (jugador 4) bajan por el norte a por la granja: 5 en el minuto 10 y luego 8 cada seis minutos, desde el 14.
+- **Con los mil sacos** los vecinos se levantan (8 soldados, 4 lanceros y 2 catapultas), sale una última columna de 18 y a la hacienda ya no le llega nadie. Se gana al destruir su teletransportador y su centro urbano; la guardan 24, un Antropomorfo y cuatro torres.
+- Secundarios: reunir la cosecha sin perder ningún campo, y llevar al Carterista a un pozo seco, al norte del molino, donde enterró 300 de oro. Se pierde si cae Durotan o el Carterista.
+- Ajustada con un bot: gana entre el minuto 25 y el 41, con los campos en distinto orden, dejando guardia en cada uno o acudiendo con todo. Llevando a los héroes delante pierde al Carterista hacia el 10. Con la primera versión (guardias de 7 a 13 y 28 de tropa al empezar) tenía tres campos antes del minuto 4.
