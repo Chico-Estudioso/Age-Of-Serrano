@@ -87,6 +87,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'demasiado-facil'],
         ['mision', 'el-campamento-base'],
         ['mision', 'el-asedio-de-gonzard'],
+        ['mision', 'desde-el-sur'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -6872,6 +6873,320 @@ describe('campaña de Durotan', () => {
           if (a !== b) expect(inRegion(region(a), centre(b).x, centre(b).y)).toBe(false);
         }
       }
+    });
+  });
+
+  mission('desde-el-sur', 'Desde el sur (M29)', () => {
+    const map = parseMap(durotan.maps['desde-el-sur']);
+    const PACKS = ['vado', 'cantera', 'loma', 'perrera'] as const;
+    /** Los lobos con los que se empieza, con Titoh, RolCa y la unguentista. */
+    const PACK = 29;
+    const OWNER = { vado: 3, cantera: 4, loma: 5, perrera: 6 } as const;
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    const kinds = (world: World, owner: number) => new Set(of(world, owner).map((u) => u.kind));
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    const move = (world: World, kind: string, where: string) =>
+      Object.assign(
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!,
+        {
+          ...centre(where),
+          target: null,
+          path: [],
+          task: null,
+        },
+      );
+    /** Se rompe un tótem, sin tocar a nadie. */
+    const topple = (world: World, id: string) => {
+      const at = region(`totem-${id}`);
+      const before = world.buildings.length;
+      world.buildings = world.buildings.filter(
+        (b) => b.kind !== 'totem-del-culto' || !inRegion(at, b.x + 0.5, b.y + 0.5),
+      );
+      expect(world.buildings.length).toBe(before - 1);
+    };
+    /** Fuera los de un jugador (de un sitio, o todos). */
+    const clear = (world: World, owner: number, where?: string) => {
+      const gone = new Set(of(world, owner, where));
+      world.units = world.units.filter((u) => !gone.has(u));
+    };
+    /** El mundo sin Querberos de guardia, para mirar solo los triggers. */
+    const calm = () => {
+      const world = start();
+      clear(world, 2);
+      run(world, 1);
+      return world;
+    };
+
+    it('empieza con pocos lobos y siete tótems, y nadie tiene aldea', () => {
+      const world = start();
+      expect(of(world, 1)).toHaveLength(PACK);
+      expect(world.buildings.filter((b) => b.kind === 'totem-del-culto')).toHaveLength(7);
+      expect(world.buildings.some((b) => b.owner === 1)).toBe(false);
+      for (const pack of PACKS) expect(of(world, OWNER[pack]).length).toBeGreaterThanOrEqual(8);
+      run(world, 1);
+      expect(played(world)).toEqual(['entrada']);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('al caer su tótem, los que queden vivos de una manada se unen', () => {
+      const world = calm();
+      const pack = of(world, 3);
+      world.units = world.units.filter((u) => u !== pack[0] && u !== pack[1]);
+      topple(world, 'vado');
+      run(world, 1);
+      expect(of(world, 3)).toHaveLength(0);
+      expect(of(world, 1)).toHaveLength(PACK + pack.length - 2);
+      expect(vars(world).libres).toBe(1);
+      expect(said(world)).toContain('vado-libre');
+      expect(said(world)).toContain('cantera-pista');
+      expect(said(world)).not.toContain('tarde');
+    });
+
+    it('si no queda ninguno, el tótem cuenta igual', () => {
+      const world = calm();
+      clear(world, 3);
+      topple(world, 'vado');
+      run(world, 2);
+      expect(vars(world).libres).toBe(1);
+      expect(said(world)).toContain('tarde');
+      expect(said(world)).not.toContain('vado-libre');
+    });
+
+    it('la manada de la cantera tarda en subir a la terraza', () => {
+      const world = calm();
+      move(world, 'titoh', 'terraza');
+      run(world, 15);
+      expect(said(world)).toContain('terraza');
+      expect(of(world, 4, 'terraza')).toHaveLength(0);
+      run(world, 25);
+      expect(of(world, 4, 'terraza').length).toBeGreaterThan(3);
+    });
+
+    it('la manada de la loma baja a beber y vuelve a subir', () => {
+      const world = calm();
+      expect(of(world, 5, 'loma').length).toBeGreaterThan(7);
+      // De lejos: sin que lleguen a verlo.
+      move(world, 'rolca', 'vado');
+      Object.assign(
+        world.units.find((u) => u.kind === 'rolca')!,
+        { x: 71.5, y: 100.5 },
+      );
+      run(world, 2);
+      expect(said(world)).toContain('loma-pista');
+      Object.assign(
+        world.units.find((u) => u.kind === 'rolca')!,
+        { x: 52.5, y: 166.5 },
+      );
+      run(world, 36);
+      expect(of(world, 5, 'loma')).toHaveLength(0);
+      run(world, 50);
+      expect(of(world, 5, 'loma').length).toBeGreaterThan(7);
+    });
+
+    it('los vecinos del granero abren el portillo', () => {
+      const world = start();
+      const postern = () => world.buildings.find((b) => b.kind === 'puerta' && b.x === 93)!;
+      run(world, 1);
+      move(world, 'titoh', 'granero');
+      run(world, 1);
+      expect(postern().owner).toBe(2);
+      clear(world, 2, 'granero');
+      run(world, 1);
+      expect(postern().owner).toBe(8);
+      expect(vars(world).vecinos).toBe(1);
+      // Las del portazgo siguen siendo de los Querberos.
+      expect(world.buildings.filter((b) => b.kind === 'puerta' && b.owner === 2)).toHaveLength(3);
+    });
+
+    it('los de la perrera salen a oler a RolCa, sin morder hasta que se cansan', () => {
+      const world = calm();
+      expect(of(world, 6, 'perrera')).toHaveLength(8);
+      move(world, 'rolca', 'prado');
+      run(world, 20);
+      expect(of(world, 6, 'perrera')).toHaveLength(0);
+      expect(said(world)).toContain('olor');
+      // Algún mordisco se les escapa, pero ninguno lo ataca de verdad.
+      expect(world.units.find((u) => u.kind === 'rolca')!.damage).toBeLessThan(40);
+      run(world, 18);
+      expect(said(world)).toContain('hambre');
+      const rolca = world.units.find((u) => u.kind === 'rolca');
+      expect(rolca === undefined || rolca.damage > 100).toBe(true);
+    });
+
+    it('si RolCa se va a tiempo, vuelven a la perrera', () => {
+      const world = calm();
+      move(world, 'rolca', 'prado');
+      run(world, 12);
+      move(world, 'rolca', 'linde');
+      run(world, 25);
+      expect(of(world, 6, 'perrera').length).toBeGreaterThan(6);
+      expect(vars(world).olor).toBe(0);
+    });
+
+    it('cada tótem del cruce manda en los suyos', () => {
+      const world = calm();
+      topple(world, 'canes');
+      run(world, 1);
+      expect(kinds(world, 7)).toEqual(
+        new Set(['colmillo-alto', 'colmillar', 'cerberin', 'carcelero-de-bestias']),
+      );
+      topple(world, 'grandes');
+      run(world, 1);
+      expect(kinds(world, 7)).toEqual(new Set(['colmillo-alto', 'colmillar']));
+      expect(kinds(world, 1).has('cerberin')).toBe(true);
+      topple(world, 'tropa');
+      run(world, 1);
+      expect(of(world, 7)).toHaveLength(0);
+      expect(vars(world).cruce).toBe(3);
+    });
+
+    it('con todos los tótems abajo aún queda aguantar tres oleadas', () => {
+      const world = calm();
+      for (const id of [...PACKS, 'canes', 'tropa', 'grandes']) topple(world, id);
+      for (let k = 0; k < 3; k++) {
+        run(world, 1);
+        expect(missionResult(world, rules)).toBeNull();
+      }
+      expect(said(world)).toContain('contraataque');
+      let seen = 0;
+      for (let k = 0; k < 100; k++) {
+        run(world, 1);
+        seen += of(world, 2, 'norte').length > 0 ? 1 : 0;
+        clear(world, 2);
+        if (missionResult(world, rules)) break;
+      }
+      expect(seen).toBe(3);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(vars(world).muchos).toBe(1);
+      expect(played(world).at(-1)).toBe('final');
+    });
+
+    it('salen a cazar hacia donde anda Titoh', () => {
+      for (const [where, way] of [
+        ['vado', 1],
+        ['cruce', -1],
+      ] as const) {
+        const world = calm();
+        for (const owner of [3, 7]) clear(world, owner);
+        topple(world, 'vado');
+        run(world, 198);
+        expect(of(world, 2)).toHaveLength(0);
+        move(world, 'titoh', where);
+        run(world, 5);
+        expect(of(world, 2)).toHaveLength(4);
+        expect(said(world)).toContain('caceria');
+        const from = of(world, 2)[0]!.y;
+        run(world, 10);
+        expect((of(world, 2)[0]!.y - from) * way).toBeGreaterThan(5);
+      }
+    });
+
+    it('al vaciar el portazgo, los vecinos se quedan con la puerta y con la torre', () => {
+      const world = start();
+      const gates = () => world.buildings.filter((b) => b.kind === 'puerta' && b.x < 60);
+      run(world, 1);
+      move(world, 'titoh', 'portazgo');
+      run(world, 1);
+      expect(gates().every((b) => b.owner === 2)).toBe(true);
+      clear(world, 2, 'portazgo');
+      run(world, 2);
+      expect(gates()).toHaveLength(3);
+      expect(gates().every((b) => b.owner === 8)).toBe(true);
+      expect(world.buildings.find((b) => b.kind === 'torre' && b.y === 80)!.owner).toBe(8);
+      // El portillo del granero, no: ese lo abren los del granero.
+      expect(world.buildings.find((b) => b.kind === 'puerta' && b.x === 93)!.owner).toBe(2);
+    });
+
+    it('junto a un tótem del cruce, al rato suena el cuerno y acude la gran manada', () => {
+      const world = calm();
+      const near = () => of(world, 7, 'cerca-canes').length;
+      // Uno solo, y que aguante: aquí se mira a la manada, no la pelea.
+      move(world, 'titoh', 'cerca-canes');
+      const titoh = world.units.find((u) => u.kind === 'titoh')!;
+      for (let k = 0; k < 18; k++) {
+        run(world, 1);
+        titoh.damage = 0;
+      }
+      expect(near()).toBeLessThan(3);
+      for (let k = 0; k < 22; k++) {
+        run(world, 1);
+        titoh.damage = 0;
+      }
+      expect(near()).toBeGreaterThan(12);
+    });
+
+    it('los rezagados del cruce acaban yendo al centro', () => {
+      const world = calm();
+      for (const id of [...PACKS, 'canes', 'tropa', 'grandes']) topple(world, id);
+      for (let k = 0; k < 90; k++) {
+        run(world, 1);
+        clear(world, 2);
+      }
+      const extra = start().units.find((u) => u.owner === 2)!;
+      const { x, y, width, height } = region('cruce');
+      world.units.push({ ...extra, id: 9999, x: x + width - 1.5, y: y + height - 1.5, path: [] });
+      const far = () => {
+        const u = world.units.find((it) => it.id === 9999)!;
+        const c = centre('centro-cruce');
+        return Math.hypot(u.x - c.x, u.y - c.y);
+      };
+      const before = far();
+      expect(before).toBeGreaterThan(15);
+      run(world, 35);
+      expect(missionResult(world, rules)).toBeNull();
+      expect(far()).toBeLessThan(before - 8);
+    });
+
+    it('si cae RolCa, se despierta al minuto donde esté Titoh', () => {
+      const world = calm();
+      clear(world, 3);
+      move(world, 'titoh', 'vado');
+      run(world, 1);
+      const foe = of(world, 4)[0]!;
+      Object.assign(
+        world.units.find((u) => u.kind === 'rolca')!,
+        {
+          damage: 239,
+          x: foe.x + 0.5,
+          y: foe.y,
+        },
+      );
+      run(world, 5);
+      expect(world.units.some((u) => u.kind === 'rolca')).toBe(false);
+      expect(missionResult(world, rules)).toBeNull();
+      run(world, 62);
+      expect(of(world, 1, 'vado').some((u) => u.kind === 'rolca')).toBe(true);
+      expect(said(world)).toEqual(expect.arrayContaining(['rolca-cae', 'rolca-vuelve']));
+    });
+
+    it('si quedan pocos, bajan seis más del Khan, pero no todo el rato', () => {
+      const world = calm();
+      const keep = of(world, 1)
+        .filter((u) => u.kind === 'titoh' || u.kind === 'can')
+        .slice(0, 4);
+      world.units = world.units.filter((u) => u.owner !== 1 || keep.includes(u));
+      run(world, 140);
+      expect(of(world, 1)).toHaveLength(4);
+      run(world, 14);
+      expect(of(world, 1)).toHaveLength(10);
+      expect(said(world)).toContain('socorro');
+      run(world, 60);
+      expect(of(world, 1)).toHaveLength(10);
+    });
+
+    it('se pierde si cae Titoh', () => {
+      const world = calm();
+      world.units = world.units.filter((u) => u.kind !== 'titoh');
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind: 'titoh' });
     });
   });
 });

@@ -36,6 +36,7 @@
     { "type": "mision", "map": "el-encargo" },
     { "type": "mision", "map": "demasiado-facil" },
     { "type": "mision", "map": "el-campamento-base" },
-    { "type": "mision", "map": "el-asedio-de-gonzard" }
+    { "type": "mision", "map": "el-asedio-de-gonzard" },
+    { "type": "mision", "map": "desde-el-sur" }
   ]
 }

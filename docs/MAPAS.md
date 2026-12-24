@@ -54,6 +54,7 @@ Para todos los mapas:
 | M26 Demasiado fácil | 26 | Campaña del juego (`durotan/demasiado-facil`) | Hecho | |
 | M27 El campamento base | 27 | Campaña del juego (`durotan/el-campamento-base`) | Hecho | |
 | M28 El asedio de Gonzard, primera parte | 28 | Campaña del juego (`durotan/el-asedio-de-gonzard`) | Hecho | |
+| M29 Desde el sur | 29 | Campaña del juego (`durotan/desde-el-sur`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -465,3 +466,16 @@ Los tamaños van en casillas (ancho × alto).
 - Se pierde al quedarse sin ningún centro urbano, o si el Carterista muere antes de la traición. Si cae otro héroe se puede volver a entrenar; al Carterista no.
 - Cinemáticas: «Buenos días, pared», al empezar; «Mitad y mitad»; y «Todos», al ganar.
 - Ajustada con un bot: jugando con cabeza gana en unos 26 minutos. Si va con prisa pierde una de las dos plazas, y si casi no hace tropa pierde. A una persona le llevará más; falta medirlo.
+
+**M29 Desde el sur** (misión 29, avance sin aldea, liberando manadas). 104 × 176. El sur de Gonzard, desde los bosques del Khan hasta el cruce que da a la capital. Pasa unas semanas antes del asedio de la 28.
+- De sur a norte: la linde del bosque, el río con un solo vado, el valle (la cantera al oeste y la loma al este), la sierra del portazgo con su muralla, la perrera al noroeste y el cruce.
+- **Hecha** («Desde el sur», en la campaña Durotan: `src/data/campaigns/durotan/desde-el-sur.json`, sale de `tools/campaign-maps/desde-el-sur.ts`), detrás de la misión 28.
+- Titoh, RolCa y un unguentista, con 12 canes, 6 colmillares, 5 colmillos altos y 3 jinetes de caos. No hay aldea ni recursos: los lobos se curan solos fuera de combate.
+- **Las manadas**: cada una pelea contra Titoh mientras su tótem siga en pie. Al caer el tótem, los que queden vivos se unen: conviene llegar al tótem, no acabar con ellos. Son cuatro, y a cada una se llega de una manera: el vado (8), de frente; la cantera (12), por una senda de detrás, antes de que suban; la loma (12), cuando bajan a beber; y la perrera (8), con RolCa de cebo en el prado.
+- **El portazgo** se pasa rompiendo la puerta, con una torre encima, o por el portillo del este, que abren los vecinos si alguien los saca del granero (secundario).
+- **El cruce**: tres tótems, y cada uno manda en una parte de la gran manada, que está en medio. A los 25 segundos de estar junto a uno, el cuerno la llama. Con los tres abajo hay que aguantar tres oleadas del norte.
+- **Partidas de caza**: desde la primera manada libre, cada 200 segundos sale una de Querberos hacia donde esté Titoh, más grande cuantas más manadas haya libres.
+- Si quedan 15 o menos, bajan 6 del Khan (como mucho, cada dos minutos y medio). Si cae RolCa, se levanta al minuto. Se pierde si cae Titoh.
+- Otro secundario: acabar con 40 lobos o más.
+- Cinemáticas: «Semanas antes», al empezar; «Tres tótems», al ver el cruce; y «Una cocina», al ganar.
+- Ajustada con un bot: jugando con cabeza gana en 17 y en 24 minutos (dos formas de jugarla), y yendo de frente a todo pierde hacia el 15. A una persona le llevará más; falta medirlo.

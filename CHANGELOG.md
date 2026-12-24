@@ -336,6 +336,7 @@ Formato: Keep a Changelog. Versionado semántico.
 - Quien pone voces ve en la portada y en **Equipo** cuántas líneas le quedan por grabar, y las hace una detrás de otra: con lo que le dicen justo antes, grabar, escuchar, **Enviar** y sale la siguiente. La primera vez, una guía con flechas le enseña cómo, con **Saltar**.
 - Estudio de grabación: para el equipo, los retoques van plegados, y si el navegador no deja usar el micrófono dice cómo darle permiso.
 - **Misión 28, «El asedio de Gonzard, primera parte»**: una base para cada uno de los cuatro, dos puertas que derribar en la muralla de la capital, la traición del Carterista y 12 minutos de aguante con las dos plazas que quedan, hasta que llega la manada.
+- **Misión 29, «Desde el sur»**: Titoh, RolCa y unos pocos lobos suben por el sur de Gonzard sin aldea. Cada manada pelea por los Querberos hasta que cae su tótem; los que queden vivos se unen a los tuyos.
 - Los mapas pueden prohibir entrenar ciertas tropas o héroes (`bans`, en `docs/MAP_FORMAT.md`).
 - Arreglado: si la tropa empezaba repartida en varios sitios, la cámara empezaba en una zona sin explorar, toda negra (se veía en la misión 27).
 - MiloBético se desbloquea con 830 de respeto en vez de 670, porque el juego tiene más misiones.
