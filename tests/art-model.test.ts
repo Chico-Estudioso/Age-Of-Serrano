@@ -152,17 +152,22 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       readFileSync('art/aldeano/modelo/aldeano.bbmodel', 'utf8'),
     ) as Project;
     expect(villager.textures.map((t) => t.name)).toContain('tunica_equipo.png');
-    expect(villager.animations.map((a) => a.name)).toEqual(['andar', 'reposo', 'trabajar']);
+    expect(villager.animations.map((a) => a.name)).toEqual([
+      'andar',
+      'reposo',
+      'hablar',
+      'trabajar',
+    ]);
   });
 
   it('avisa si al glTF le falta una animación de asset.json', () => {
     const copy = villagerCopy();
     edit<{ animations: { name: string }[] }>(copy.gltf, (gltf) => {
-      gltf.animations[2]!.name = 'Animation';
+      gltf.animations.find((a) => a.name === 'trabajar')!.name = 'Animation';
     });
     const problems = checkModel(copy.asset, copy.art).join('\n');
     expect(problems).toMatch(
-      /no tiene la animación «trabajar» \(tiene: andar, reposo, Animation\)/,
+      /no tiene la animación «trabajar» \(tiene: andar, reposo, hablar, Animation\)/,
     );
     expect(problems).toMatch(/ponle ese nombre a la animación y vuelve a exportar/);
   });

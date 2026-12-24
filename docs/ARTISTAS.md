@@ -50,7 +50,7 @@ No hace falta saber Blender ni tenerlo instalado para hacer arte. Tampoco se mod
 
 **El color de equipo es magenta** (rosa fuerte: mucho rojo y mucho azul, nada de verde). Lo que esté en magenta el juego lo pinta del color de cada jugador: azul, rojo, verde… En los modelos low poly es la textura magenta (`tunica_equipo.png` en el aldeano, `equipo.png` en la plantilla). En las skins y los sprites, usa los 4 magentas de la paleta, del oscuro al claro, para las sombras y las luces.
 
-**El metal es gris.** Las armas, los escudos y los cascos de los soldados van con la textura `metal` (el gris `#a3a9b8` de la paleta). Cuando el jugador mejora el equipo, el juego pinta ese metal de bronce, plata, oro o diamante. Por eso, en el soldado, el lancero y el jinete, ese gris es solo para el metal: si otra pieza (una capa, un caballo) lleva ese gris, también cambiará de color.
+**El metal es gris.** Las armas, los escudos y los cascos de los soldados van con la textura `metal` (el gris `#a3a9b8` de la paleta). Cuando el jugador mejora el equipo, el juego pinta ese metal de bronce, plata, oro o diamante. Por eso, en las tropas con `"metal"` en su `asset.json`, esa textura es solo para el metal: si otra pieza (una capa, un caballo) la lleva, también cambiará de color.
 
 **Cómo está organizado.** Cada cosa del juego tiene su carpeta en `art/`:
 
@@ -117,6 +117,8 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Mina de oro | `mina-oro` | quieto |
 | Arbusto de bayas | `arbusto-bayas` | quieto |
 | Carne (de un animal cazado) | `carne` | quieto |
+
+Los que hablan en las cinemáticas (los héroes, el aldeano, el soldado, el lancero, el pistolero y varias tropas de las otras razas) tienen una más, `hablar`: gesticulan con la mano libre.
 
 ### Paso 1: abrir el modelo
 
