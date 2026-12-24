@@ -34,6 +34,7 @@
     { "type": "mision", "map": "los-campos-tomados" },
     { "type": "mision", "map": "el-paso-de-las-torres" },
     { "type": "mision", "map": "el-encargo" },
-    { "type": "mision", "map": "demasiado-facil" }
+    { "type": "mision", "map": "demasiado-facil" },
+    { "type": "mision", "map": "el-campamento-base" }
   ]
 }
