@@ -661,3 +661,4 @@
 | 2026-12-24 | Quien graba no publica: manda al autor, y publicar sigue siendo solo suyo, con el botón de siempre | Es lo que pidió: que le llegue pendiente de revisión y aprobar o denegar. Lo publicado es público y no se puede deshacer del todo |
 | 2026-12-24 | Los avisos son un mensaje ya escrito para WhatsApp y un aviso en la portada; no hay correos ni notificaciones | Mandarlos pide un servidor. El autor ya habla con ellos por WhatsApp, y el enlace del mensaje abre la línea exacta |
 | 2026-12-24 | Las reglas de Firestore de esta fase ya incluyen las de las ideas y las demos, aún sin pantalla | El autor las pega a mano en la consola: así lo hace una vez y no tres |
+| 2026-12-24 | Las ideas del equipo son un mensaje y una respuesta, no un chat, y solo las ve quien las manda y el autor | Para hablar ya tienen WhatsApp. Aquí lo que importa es que no se pierdan y saber cuáles ya están hechas |

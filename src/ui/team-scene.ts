@@ -5,6 +5,7 @@ import { firestoreTeamStore } from '../team/team-store';
 import { firestoreVoiceStore } from '../team/voice-store';
 import { firestoreLevelStore } from '../team/levels';
 import { firestoreCampaignStore } from '../team/campaigns';
+import { firestoreIdeaStore } from '../team/ideas';
 import { saveCampaignTest, saveEditorTest, sessionStore } from '../game/editor-test';
 import { campaignUrl, gameCampaigns } from '../game/campaign';
 import { type MapFile, parseMap } from '../data/map-format';
@@ -92,6 +93,7 @@ export function startTeam(
     checkRules: async () => {
       await options.db.get('sugerencias/reglas');
     },
+    ideas: firestoreIdeaStore(options.db),
     voices: {
       store: firestoreVoiceStore(options.db),
       maps,

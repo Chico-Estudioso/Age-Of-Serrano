@@ -341,3 +341,4 @@ Formato: Keep a Changelog. Versionado semántico.
 - Arreglado: si la tropa empezaba repartida en varios sitios, la cámara empezaba en una zona sin explorar, toda negra (se veía en la misión 27).
 - MiloBético se desbloquea con 830 de respeto en vez de 670, porque el juego tiene más misiones.
 - Equipo: quien graba pulsa **Enviar al autor** y puede proponer otro texto o dejar una nota; al autor le sale un aviso en la portada, lo revisa (retoca el texto, aprueba o pide repetir, con el mensaje para WhatsApp ya escrito) y **Llevarlas al juego** deja lo aprobado listo para publicar, aunque lo haya revisado en otro aparato. Hay que volver a pegar las reglas de Firestore.
+- Equipo: **Ideas y sugerencias**. Cualquiera del equipo le escribe al autor desde su enlace, y el autor las contesta o las marca como hechas. Se puede invitar a alguien sin permisos, solo para esto.

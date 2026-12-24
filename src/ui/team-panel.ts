@@ -24,6 +24,8 @@ import { VoiceReview } from './voice-review';
 import type { LevelStore } from '../team/levels';
 import { MemberLevels, OwnerLevels } from './team-levels';
 import type { CampaignStore } from '../team/campaigns';
+import type { IdeaStore } from '../team/ideas';
+import { MemberIdeas, OwnerIdeas } from './team-ideas';
 import type { CampaignTest } from '../game/editor-test';
 import { type RulesHelp, rulesSteps } from './rules-help';
 import { MemberCampaign, OwnerCampaign } from './team-campaign';
@@ -79,6 +81,8 @@ export interface TeamPanelOptions {
   rules?: RulesHelp;
   /** Falla con un 403 si a Firebase le faltan las reglas de lo último (se mira al entrar el autor). */
   checkRules?: () => Promise<void>;
+  /** Las ideas que le mandan al autor (fase 7). */
+  ideas?: IdeaStore;
   /** La campaña en desarrollo (fase 4): dónde se publica y cómo se juega. */
   campaigns?: {
     store: CampaignStore;
@@ -126,6 +130,7 @@ export class TeamPanel {
   private members: Member[] = [];
   private ownerVoices: OwnerVoices | null = null;
   private review: VoiceReview | null = null;
+  private ownerIdeas: OwnerIdeas | null = null;
   private readonly notices = el('div', 'team-notices');
   private cast: CastBoard | null = null;
   private readonly list = el('section', 'team-list');
@@ -234,7 +239,7 @@ export class TeamPanel {
       retry.addEventListener('click', () => void this.checkRules());
       this.notices.replaceChildren(
         this.rulesBox(
-          'El equipo funciona, pero con las reglas de antes nadie puede proponerte otro texto ni dejarte una nota en sus líneas. Se arregla en dos minutos:',
+          'El equipo funciona, pero con las reglas de antes nadie puede proponerte otro texto, dejarte una nota en sus líneas ni mandarte ideas. Se arregla en dos minutos:',
           retry,
         ),
       );
@@ -293,12 +298,20 @@ export class TeamPanel {
         .reload()
         .catch((error: unknown) => say(`No se pueden leer las voces: ${message(error)}.`, true));
     }
+    if (this.options.ideas) {
+      this.ownerIdeas ??= new OwnerIdeas({
+        store: this.options.ideas,
+        members: () => this.members,
+        say: (text, problem) => this.say(text, problem),
+      });
+    }
     this.list.setAttribute('aria-label', 'En el equipo');
     this.renderList();
     // Lo que espera respuesta, lo primero.
     this.body.replaceChildren(
       this.notices,
       ...(this.review ? [this.review.root] : []),
+      ...(this.ownerIdeas ? [this.ownerIdeas.root] : []),
       intro,
       this.inviteForm(),
       this.list,
@@ -366,7 +379,11 @@ export class TeamPanel {
     permissions.append(...PERMISSIONS.map((p) => permissionBox(p.id, p.id === 'voces', 'nuevo')));
     const invite = button('Invitar');
     invite.type = 'submit';
-    form.append(permissions, invite);
+    form.append(
+      permissions,
+      el('p', 'team-help', 'Todos pueden mandarte ideas desde su enlace, aunque no marques nada.'),
+      invite,
+    );
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const choice = picker?.choice() ?? null;
@@ -403,6 +420,7 @@ export class TeamPanel {
     this.members = sortMembers([...this.members.filter((m) => m.email !== member.email), member]);
     this.renderList();
     this.review?.render();
+    if (this.ownerIdeas && !this.ownerIdeas.root.hidden) this.ownerIdeas.render();
     void this.ownerVoices?.render();
     void this.ownerLevels?.reload();
   }
@@ -554,6 +572,15 @@ export class TeamPanel {
         campaigns: campaigns.store,
         media: campaigns.media,
         play: campaigns.play,
+        say: (text, problem) => this.say(text, problem),
+        now: () => (this.options.now ?? Date.now)(),
+      });
+      this.body.append(section.root);
+    }
+    if (this.options.ideas) {
+      const section = new MemberIdeas({
+        store: this.options.ideas,
+        email: member.email,
         say: (text, problem) => this.say(text, problem),
         now: () => (this.options.now ?? Date.now)(),
       });

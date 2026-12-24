@@ -281,7 +281,7 @@ Pedido del autor el 2026-12-22. La primera casilla, hecha; las demás, apuntadas
 - [x] Editar una voz ya grabada (botón **Editar**), con cortar, silenciar y deshacer, y que quitar silencios, igualar el volumen y quitar el ruido funcionen de verdad (pedido del autor el 2026-12-22)
 - [x] Repartir las voces por personas (pedido del autor el 2026-12-24): al invitar a alguien se le da un personaje con todas sus líneas, entra desde el enlace, ve cuántas le quedan y una guía con flechas le enseña a grabar (`docs/TEAM_DESIGN.md`, fase 5)
 - [x] Que lo que graben llegue al autor para revisarlo (pedido del autor el 2026-12-24): **Enviar al autor**, proponer otro texto o dejar una nota, aviso en la portada del autor, aprobar retocando el texto o pedir repetir con un mensaje para WhatsApp, y lo aprobado listo para publicar (`docs/TEAM_DESIGN.md`, fase 6)
-- [ ] Ideas y sugerencias desde el enlace de cada persona, y que el autor las conteste (fase 7)
+- [x] Ideas y sugerencias desde el enlace de cada persona, y que el autor las conteste (fase 7); se puede invitar a alguien solo para eso
 - [ ] Demos: vincular misiones a una persona, por ejemplo las del personaje que graba (fase 8)
 - [ ] Mejora por si surge algo mejor: un quitarruidos más fuerte (una red neuronal como RNNoise) u otro editor de audio para el estudio. Si aparece, se pone antes de la 1.0; de momento vale el de ahora
 - [ ] Cambio de era con su propia pantalla, como en Age of Mythology: enseña lo que se consigue en la era nueva (edificios, unidades y mejoras) antes de confirmarla. De momento hay una sola opción; que esté preparada para elegir entre varias más adelante

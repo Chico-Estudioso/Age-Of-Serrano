@@ -91,7 +91,6 @@ export function memberProblem(
   const name = input.name.trim();
   if (!name) return 'Ponle un nombre para reconocerlo.';
   if (name.length > MAX_NAME) return `El nombre, como mucho de ${MAX_NAME} letras.`;
-  if (!PERMISSIONS.some((p) => input[p.id])) return 'Dale al menos un permiso.';
   if (email !== editing && existing.some((m) => m.email === email)) {
     return 'Ese correo ya está en el equipo.';
   }
@@ -103,7 +102,7 @@ export function permissionsText(member: Record<Permission, boolean>): string {
   const names = PERMISSIONS.filter((p) => member[p.id]).map((p, k) =>
     k === 0 ? p.name : p.name.toLowerCase(),
   );
-  if (names.length === 0) return 'Sin permisos';
+  if (names.length === 0) return 'Solo mandar ideas';
   if (names.length === 1) return names[0]!;
   return `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
 }

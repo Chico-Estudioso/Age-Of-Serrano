@@ -39,6 +39,11 @@ Nadie que no esté en el equipo ve nada. Quitar a alguien le corta el acceso al 
    - **Para avisar** a quien tiene algo que repetir, sale un mensaje ya escrito (qué línea, qué cambiar y un enlace que la abre, `?equipo&voz=<id>`) para copiarlo o abrirlo en WhatsApp. El juego no manda avisos ni correos.
    - **Hasta el juego de todos:** lo aprobado va a la copia de la campaña que el autor tiene en su panel, y desde ahí **Publicar en el juego** (`PUBLICAR.md`). **Llevarlas al juego** lo prepara: trae a ese navegador lo que se aprobó en otro (revisar en el móvil y publicar en el ordenador vale), copia la campaña si no la tenía y abre el panel en **Campañas**. Si a su copia le falta una misión nueva del juego, lo dice: primero **Poner al día mi copia**.
 
+7. **Ideas** (fase 7): cualquiera del equipo, tenga los permisos que tenga, le escribe al autor desde su enlace lo que se le ocurra o lo que no le cuadre.
+   - **Quien colabora** tiene **Ideas y sugerencias** al final de su panel: escribe, envía y ve cómo va cada una (enviada, leída o hecha) y qué le contesta el autor. Puede borrar la que aún no esté leída.
+   - **El autor** las tiene en **Ideas del equipo**, debajo de **Para revisar**: **Contestar…**, **Leída** o **Hecha**. Las que no ha leído cuentan en el aviso de la portada; las demás quedan plegadas.
+   - Se puede invitar a alguien sin marcar ningún permiso, solo para que mande ideas. La invitación lo cuenta.
+
 ## 4. Dónde se guarda: Firestore, en el plan gratuito
 
 Todo va en Firestore, la base de datos que ya usa la aldea, por su API REST con el token de la sesión (`src/cloud/firestore.ts`), sin el SDK. Firebase Storage no: desde 2024 pide el plan de pago (Blaze).
@@ -48,7 +53,7 @@ Todo va en Firestore, la base de datos que ya usa la aldea, por su API REST con 
 | `equipo/{correo}` | Nombre, permisos (`voces`, `niveles`, `ver`), fecha de alta y, desde la fase 8, las misiones que se le enseñan (`demo`) | El autor |
 | `voces/{id}` | Para quién, misión, dónde está la línea, personaje, texto, notas, nombre del audio (`ruta`), estado (`pendiente`, `enviada`, `aceptada`, `repetir`), comentario y, si es de un reparto, de quién es el personaje (`reparto`), lo que se dice justo antes (`antes`) y su sitio en la campaña (`orden`). De la revisión: el texto que proponen (`propuesta`), lo que le dicen al autor (`nota`), si el autor cambió el texto (`cambiado`) y cuándo aprobó algo (`aprobada`) | El autor; el colaborador solo la envía y propone |
 | `voces/{id}/partes/{n}` | El audio (WAV como el del editor), en trozos de hasta 900 KB | El colaborador al enviarla; el autor |
-| `sugerencias/{id}` | Una idea de alguien del equipo: de quién (`de`), texto, de qué va (`sobre`), fecha, estado (`nueva`, `vista`, `hecha`) y respuesta. Las reglas ya están; la pantalla, en la fase 7 | Quien la manda la escribe; el autor la contesta |
+| `sugerencias/{id}` | Una idea de alguien del equipo: de quién (`de`), texto, de qué va (`sobre`), fecha, estado (`nueva`, `vista`, `hecha`) y respuesta | Quien la manda la escribe; el autor la contesta |
 | `niveles/{id}` | Para quién, nombre, notas, estado (`asignado`, `enviado`, `aceptado`, `cambios`), comentario y respuesta | El autor; el colaborador solo guarda y envía |
 | `niveles/{id}/partes/{n}` | El mapa (JSON), en trozos | El colaborador mientras le toca; el autor |
 | `campanas/{id}` | Nombre, descripción, nombres de las misiones, tamaño y fecha | El autor |
@@ -76,5 +81,5 @@ En el servidor de desarrollo no hay Firebase: quien ejecuta el juego gestiona el
 4. **Campaña en desarrollo**: publicar y jugarla. Hecho.
 5. **Reparto**: un personaje entero para cada persona, la invitación con el enlace, cuántas líneas le quedan y la guía con flechas. Hecho. No ha hecho falta cambiar las reglas de Firestore. Por dentro: `src/team/cast.ts` (qué se pide, se pasa o se quita), `src/ui/team-cast.ts` (el autor), `src/ui/member-voices.ts` (quien graba), `src/ui/tour.ts` y `src/ui/voice-tour.ts` (la guía) y `src/ui/team-welcome.ts` (entrar desde el enlace).
 6. **Revisión**: enviar al autor, proponer otro texto, aprobar o pedir repetir con mensaje para WhatsApp, y llevar lo aprobado al juego. Hecho. Cambia las reglas de Firestore, y ya van con lo que necesitan las fases 7 y 8, para pegarlas una sola vez. Por dentro: `src/ui/voice-review.ts` (lo que ve el autor), `src/team/voice-approval.ts` (de la nube a su copia de la campaña) y `src/ui/message-box.ts` (los mensajes).
-7. **Ideas**: que cualquiera del equipo pueda mandar sugerencias desde su enlace, y el autor contestarlas. Pendiente.
+7. **Ideas**: que cualquiera del equipo pueda mandar sugerencias desde su enlace, y el autor contestarlas. Hecho (`src/team/ideas.ts` y `src/ui/team-ideas.ts`).
 8. **Demos**: enseñarle a alguien unas misiones para que las juegue, por ejemplo las del personaje que graba. Pendiente.
