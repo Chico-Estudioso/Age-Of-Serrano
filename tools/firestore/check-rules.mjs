@@ -213,6 +213,28 @@ await yes(
 );
 await no('Ana no cambia el texto', update(ANA, 'voces/v1', { texto: 'Adiós' }));
 await no('ni se la acepta', update(ANA, 'voces/v1', { estado: 'aceptada' }));
+await yes(
+  'el autor da un personaje a Berta: la línea, con su reparto',
+  set(OWNER, 'voces/voz~uno', {
+    ...voice(BERTA),
+    reparto: BERTA,
+    antes: 'Elma: «¿Adónde?»',
+    orden: 1002,
+  }),
+);
+await yes(
+  'Berta la envía',
+  update(BERTA, 'voces/voz~uno', {
+    estado: 'enviada',
+    partes: 1,
+    tipo: 'audio/wav',
+    segundos: 2,
+    actualizada: 2,
+  }),
+);
+await no('pero no cambia de quién es', update(BERTA, 'voces/voz~uno', { reparto: ANA }));
+await yes('el autor sí', update(OWNER, 'voces/voz~uno', { reparto: ANA }));
+await yes('y la quita', del(OWNER, 'voces/voz~uno'));
 await yes('el autor oye el audio', get(OWNER, 'voces/v1/partes/0'));
 await no('Carla aún no la oye (no está aceptada)', get(CARLA, 'voces/v1'));
 await yes('el autor la acepta', update(OWNER, 'voces/v1', { estado: 'aceptada' }));

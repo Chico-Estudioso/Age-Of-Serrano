@@ -93,6 +93,7 @@
 .editor-event button,
 .village button,
 .team-box button,
+.tour button,
 .admin-main button,
 .admin-exit,
 .admin-menu summary {
@@ -353,6 +354,25 @@ body:not(.started) {
 
 .start-menu > * {
   flex-shrink: 0;
+}
+
+/* A quien pone voces, lo primero: cuántas líneas le quedan. */
+.voices-open {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  max-width: 24rem;
+  padding: 10px 20px;
+}
+
+.voices-open[hidden] {
+  display: none;
+}
+
+.voices-open span {
+  color: #ffb4a0;
+  font-size: 0.95rem;
 }
 
 /* En una pantalla baja (un portátil de 720 px), más arriba y más juntos. */
@@ -3748,6 +3768,334 @@ body.in-cinematic .top-messages {
   color: var(--danger);
 }
 
+.team-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* La línea que toca y la lista de todas (src/ui/member-voices.ts). */
+.voices-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--gold-dark);
+  background: rgb(0 0 0 / 25%);
+}
+
+.team-box .voices-count {
+  color: var(--gold-light);
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.voices-progress {
+  width: 100%;
+  height: 12px;
+  border: 1px solid var(--line);
+  background: #0e0b08;
+  accent-color: var(--gold);
+  appearance: none;
+}
+
+.voices-progress::-webkit-progress-bar {
+  background: #0e0b08;
+}
+
+.voices-progress::-webkit-progress-value {
+  background: linear-gradient(to bottom, #f2d26a, #b8862a);
+}
+
+.voices-progress::-moz-progress-bar {
+  background: linear-gradient(to bottom, #f2d26a, #b8862a);
+}
+
+.voices-guide {
+  align-self: flex-start;
+}
+
+.voices-current {
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid var(--gold-dark);
+  background: rgb(0 0 0 / 20%);
+}
+
+.voices-current .team-line {
+  font-size: 1.35rem;
+}
+
+.voices-line {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.voices-before {
+  color: var(--ink-dim);
+  font-size: 0.95rem;
+}
+
+.team-box .voices-record {
+  min-height: 56px;
+  padding: 8px 28px;
+  color: #ffb4a0;
+  font-size: 1.15rem;
+}
+
+.team-row.voices-nav {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+
+.voices-nav button {
+  flex: none;
+}
+
+.voices-nav small {
+  flex: 1;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
+.voices-mission,
+.cast-give,
+.cast-invitation {
+  border: 1px solid var(--line);
+}
+
+.voices-mission summary,
+.cast-member summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.voices-mission summary small {
+  margin-left: auto;
+  color: var(--ink-dim);
+}
+
+:is(.voices-mission, .cast-member) summary::before {
+  content: '▸';
+  color: var(--gold-light);
+}
+
+:is(.voices-mission, .cast-member) [open] > summary::before,
+.voices-mission[open] > summary::before {
+  content: '▾';
+}
+
+.voices-mission .team-lines {
+  padding: 4px 10px 10px;
+}
+
+.voices-mission .team-lines li {
+  flex-wrap: nowrap;
+}
+
+/* Una línea de la lista: se pulsa entera, pero se lee como texto. */
+.team-box .voices-pick {
+  flex: 1;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  text-align: left;
+  text-shadow: none;
+}
+
+.team-box .voices-pick[aria-current='true'] {
+  background: rgb(240 200 90 / 14%);
+  color: var(--gold-light);
+}
+
+.team-enter {
+  align-self: flex-start;
+  font-size: 1.15rem;
+}
+
+/* El reparto: qué personaje hace cada uno (src/ui/team-cast.ts). */
+.cast-picker,
+.cast-extra,
+.cast-member,
+.cast-message,
+.cast-give[open],
+.cast-invitation[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cast-extra[hidden] {
+  display: none;
+}
+
+.cast-member {
+  grid-column: 1 / -1;
+}
+
+.cast-give > :not(summary),
+.cast-message {
+  margin: 0 12px 12px;
+}
+
+.cast-give > button {
+  align-self: flex-start;
+}
+
+.cast-picker select,
+.cast-message textarea {
+  width: 100%;
+}
+
+.cast-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cast-chips:empty {
+  display: none;
+}
+
+.cast-chip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding-left: 12px;
+  border: 1px solid var(--gold-dark);
+  background: rgb(240 200 90 / 10%);
+  color: var(--gold-light);
+}
+
+.team-box .cast-chip button {
+  min-width: 44px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.cast-update {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--gold-dark);
+}
+
+/* La guía con flechas (src/ui/tour.ts): un marco en lo que hay que pulsar, la flecha y el cartel. */
+.tour[hidden] {
+  display: none;
+}
+
+.tour-ring,
+.tour-arrow,
+.tour-tip {
+  position: fixed;
+  z-index: 60;
+}
+
+.tour-ring {
+  border: 3px solid var(--gold-light);
+  border-radius: 6px;
+  box-shadow:
+    0 0 14px rgb(240 200 90 / 70%),
+    0 0 0 200vmax rgb(0 0 0 / 45%);
+  pointer-events: none;
+}
+
+/* En el estudio no se oscurece lo demás: hay que leer la línea. */
+.tour-inside .tour-ring {
+  box-shadow: 0 0 14px rgb(240 200 90 / 80%);
+}
+
+.tour-arrow {
+  width: 28px;
+  height: 36px;
+  margin-left: -14px;
+  pointer-events: none;
+}
+
+.tour-arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--gold-light);
+  stroke: #1a0f04;
+  stroke-width: 2;
+  animation: tour-point 0.9s ease-in-out infinite alternate;
+}
+
+.tour-arrow[data-side='arriba'] {
+  rotate: 180deg;
+}
+
+.tour-tip {
+  width: min(22rem, calc(100vw - 16px));
+  padding: 14px 16px 12px;
+  border: 2px solid var(--gold-light);
+  background: #2b2115;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 70%);
+  color: var(--ink);
+}
+
+.tour-text {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.tour-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tour-count {
+  margin-right: auto;
+  color: var(--ink-dim);
+}
+
+.tour .tour-row button {
+  min-height: 44px;
+  padding: 4px 16px;
+  font-size: 1rem;
+}
+
+.tour .tour-row button[hidden] {
+  display: none;
+}
+
+.tour .tour-skip {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink-dim);
+}
+
+@keyframes tour-point {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-arrow svg {
+    animation: none;
+  }
+}
+
 /* Panel de administrador (src/ui/admin-panel.ts): barra arriba, apartados a la izquierda
    y lo del apartado a la derecha; en pantallas estrechas, los apartados en una fila. */
 .admin {
@@ -4350,6 +4698,43 @@ label.voice-studio-line {
 .voice-studio-line .line-text {
   margin-top: 6px;
   font-size: 1.1rem;
+}
+
+.voice-studio-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-dim);
+  font-size: 0.9rem;
+}
+
+/* «▶ Escuchar» y «■ Parar» ocupan lo mismo: lo de alrededor no se mueve al acabar. */
+.voice-studio .voice-listen {
+  min-width: 11rem;
+}
+
+.voice-studio-more {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+}
+
+.voice-studio-more summary {
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+
+.voice-studio-more > :not(summary) {
+  margin-right: 12px;
+  margin-left: 12px;
+}
+
+.voice-studio-more > :last-child {
+  margin-bottom: 12px;
+}
+
+.voice-studio:focus {
+  outline: none;
 }
 
 .voice-studio-setup {

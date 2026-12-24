@@ -11,6 +11,11 @@ export interface RecordOptions {
   onText?: StudioOptions['onText'];
   /** Dónde recordar el micrófono elegido (por defecto, el localStorage del navegador). */
   storage?: StudioOptions['storage'];
+  /** Lo que dice el botón de guardar del estudio (`StudioOptions.saveLabel`). */
+  saveLabel?: string;
+  /** Lo que ayuda a decirla y si se pliegan los retoques (`StudioOptions`). */
+  hints?: readonly string[];
+  simple?: boolean;
 }
 
 function defaultStorage(): StudioOptions['storage'] {
@@ -89,6 +94,9 @@ function studioOptions(name: string, options: RecordOptions): StudioOptions {
     ...(options.who ? { who: options.who } : {}),
     ...(text ? { text } : {}),
     ...(options.onText ? { onText: options.onText } : {}),
+    ...(options.saveLabel ? { saveLabel: options.saveLabel } : {}),
+    ...(options.hints ? { hints: options.hints } : {}),
+    simple: options.simple ?? false,
     storage: options.storage === undefined ? defaultStorage() : options.storage,
   };
 }

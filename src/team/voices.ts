@@ -50,6 +50,12 @@ export interface VoiceRequest {
   tipo: string;
   segundos: number;
   actualizada: number;
+  /** Correo de quien hace ese personaje entero (`cast.ts`); vacío si se pidió suelta. */
+  reparto: string;
+  /** Lo que dice otro justo antes, para coger el tono. */
+  antes: string;
+  /** Su sitio en la campaña, para grabarlas en orden (0 si se pidió suelta). */
+  orden: number;
 }
 
 export const VOICE_COLLECTION = 'voces';
@@ -143,9 +149,12 @@ export function setLineAudio(map: MapFile, where: string, audio: string): MapFil
   return null;
 }
 
-/** El id del documento de una línea: el mapa y dónde está, sin barras (no caben en un id). */
-export function voiceRequestId(mapId: string, where: string): string {
-  return `${mapId}~${where}`.replace(/[^A-Za-z0-9~_.-]/g, '-').slice(0, 300);
+/**
+ * El id del documento de una línea: el nombre de su audio, que es el mismo aunque
+ * se metan líneas delante o el autor tenga el mapa copiado con otro id.
+ */
+export function voiceRequestId(audio: string): string {
+  return `voz~${audio}`.replace(/[^A-Za-z0-9~_.-]/g, '-').slice(0, 300);
 }
 
 /** Lo que se le pide a un colaborador para esa línea. */
@@ -159,7 +168,7 @@ export function newVoiceRequest(input: {
   now: number;
 }): VoiceRequest {
   return {
-    id: voiceRequestId(input.mapId, input.line.where),
+    id: voiceRequestId(input.line.audio),
     para: input.para,
     campana: input.campaign.slice(0, 80),
     mision: input.mission.slice(0, 80),
@@ -175,7 +184,41 @@ export function newVoiceRequest(input: {
     tipo: '',
     segundos: 0,
     actualizada: input.now,
+    reparto: '',
+    antes: '',
+    orden: 0,
   };
+}
+
+/** ¿Le toca aún a quien graba? (por grabar o por repetir). */
+export const isTodo = (r: VoiceRequest): boolean =>
+  r.estado === 'pendiente' || r.estado === 'repetir';
+
+/** Las líneas en el orden de la campaña (las pedidas sueltas, por misión y sitio). */
+export function inOrder(requests: readonly VoiceRequest[]): VoiceRequest[] {
+  return [...requests].sort(
+    (a, b) =>
+      a.orden - b.orden ||
+      a.mision.localeCompare(b.mision) ||
+      a.donde.localeCompare(b.donde, undefined, { numeric: true }),
+  );
+}
+
+/**
+ * La siguiente que toca grabar después de `after` (como estaba antes de enviarla;
+ * null: al entrar): primero las que el autor pide repetir y luego, en orden, las
+ * que faltan, empezando por las de detrás. Null si no queda ninguna.
+ */
+export function nextVoice(
+  requests: readonly VoiceRequest[],
+  after: VoiceRequest | null,
+): VoiceRequest | null {
+  const all = inOrder(requests);
+  const from = after ? all.findIndex((r) => r.id === after.id) + 1 : 0;
+  const turn = [...all.slice(from), ...all.slice(0, from)].filter((r) => r.id !== after?.id);
+  const redo = turn.find((r) => r.estado === 'repetir');
+  if (redo && (!after || after.estado === 'repetir')) return redo;
+  return turn.find((r) => r.estado === 'pendiente') ?? redo ?? null;
 }
 
 /** Un audio grande en trozos que caben en un documento. */
@@ -223,6 +266,7 @@ export function sortRequests(requests: readonly VoiceRequest[]): VoiceRequest[] 
   return [...requests].sort(
     (a, b) =>
       order[a.estado] - order[b.estado] ||
+      a.orden - b.orden ||
       a.mision.localeCompare(b.mision) ||
       a.donde.localeCompare(b.donde, undefined, { numeric: true }),
   );
