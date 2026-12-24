@@ -82,6 +82,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'los-campos-tomados'],
         ['mision', 'el-paso-de-las-torres'],
         ['mision', 'el-encargo'],
+        ['mision', 'demasiado-facil'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -6152,6 +6153,209 @@ describe('campaña de Durotan', () => {
       run(lost, 1);
       lost.units = lost.units.filter((u) => u.kind !== 'carterista');
       expect(missionResult(lost, rules)).toMatchObject({ outcome: 'derrota', kind: 'carterista' });
+    });
+  });
+
+  mission('demasiado-facil', 'Demasiado fácil (M26, acto 3, misión 26)', () => {
+    const map = parseMap(durotan.maps['demasiado-facil']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    /** Deja en pie solo a `left` de los de ese jugador (en esa región). */
+    const cull = (world: World, owner: number, left = 0, where?: string) => {
+      const gone = new Set(
+        of(world, owner, where)
+          .slice(left)
+          .map((u) => u.id),
+      );
+      world.units = world.units.filter((u) => !gone.has(u.id));
+    };
+    const kinds = (world: World, owner: number, kind: string) =>
+      world.buildings.filter((b) => b.owner === owner && b.kind === kind).length;
+    const move = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!,
+        { x, y, target: null, path: [], task: null },
+      );
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    /** Con los tres puestos tomados y el contraataque visto. */
+    const ready = () => {
+      const world = start();
+      run(world, 1);
+      for (const post of ['loma', 'cruce', 'hornos']) cull(world, 2, 0, post);
+      Object.assign(vars(world), { puestos: 3, contra: 2 });
+      run(world, 1);
+      return world;
+    };
+
+    it('132 x 92: los tres héroes con su tropa, y los que se van son del bando de Gonzard', () => {
+      expect([map.width, map.height]).toEqual([132, 92]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai])).toEqual([
+        ['sergones', 1, null],
+        ['sevix', 2, null],
+        ['querberos', 1, null],
+        ['querberos', 2, null],
+        ['sevix', 1, null],
+        ['sevix', 2, null],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1).map((u) => u.kind);
+      expect(mine).toHaveLength(28);
+      for (const hero of ['gominolo', 'trofollo', 'carterista']) expect(mine).toContain(hero);
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['puestos']);
+      expect(map.objectives.filter((o) => o.optional).map((o) => o.id)).toEqual(['pistas']);
+      expect(map.defeat.map((d) => (d.type === 'lose' ? d.kind : d.type))).toEqual([
+        'gominolo',
+        'trofollo',
+        'carterista',
+      ]);
+    });
+
+    it('en cada puesto, al caer la mitad, los demás se van sin que nadie los persiga', () => {
+      const world = start();
+      run(world, 1);
+      expect(of(world, 2, 'cruce')).toHaveLength(12);
+      cull(world, 2, 7, 'cruce');
+      run(world, 1);
+      // Sin nadie de Gonzard allí, siguen en su sitio.
+      expect(vars(world).puestos).toBe(0);
+      move(world, 'trofollo', { x: 98.5, y: 50.5 });
+      run(world, 2);
+      expect(vars(world).puestos).toBe(1);
+      expect(of(world, 2, 'cruce')).toHaveLength(0);
+      expect(of(world, 5)).toHaveLength(7);
+      expect(said(world)).toContain('puesto-1');
+      expect(objective(world, 'pistas').hidden).toBe(false);
+      // Rodean el depósito y llegan todos a la ciudad.
+      const hp = of(world, 5).reduce((a, u) => a + u.damage, 0);
+      run(world, 100);
+      expect(of(world, 5, 'oeste').length).toBeGreaterThanOrEqual(5);
+      expect(of(world, 5)).toHaveLength(7);
+      expect(of(world, 5).reduce((a, u) => a + u.damage, 0)).toBe(hp);
+    });
+
+    it('con los tres puestos sale el contraataque, que también se va a la mitad', () => {
+      const world = start();
+      run(world, 1);
+      vars(world).puestos = 3;
+      run(world, 2);
+      expect(objective(world, 'puerta').hidden).toBe(false);
+      expect(of(world, 6)).toHaveLength(0);
+      move(world, 'trofollo', centre('cruce-ancho'));
+      run(world, 1);
+      expect(of(world, 6)).toHaveLength(16);
+      cull(world, 6, 9);
+      run(world, 1);
+      expect(vars(world).contra).toBe(2);
+      expect(of(world, 6)).toHaveLength(0);
+      expect(said(world)).toEqual(expect.arrayContaining(['contraataque', 'atras']));
+    });
+
+    it('sin los tres puestos, el Carterista no hace nada en la puerta', () => {
+      const world = start();
+      run(world, 1);
+      move(world, 'carterista', { x: 75.5, y: 46.5 });
+      run(world, 3);
+      expect(said(world)).toContain('antes');
+      expect(vars(world).minuto).toBe(0);
+      expect(kinds(world, 1, 'torre')).toBe(0);
+    });
+
+    it('el Carterista necesita un minuto ante la puerta, y entonces se abre', () => {
+      const world = ready();
+      move(world, 'trofollo', centre('ante-puerta'));
+      run(world, 3);
+      expect(vars(world).minuto).toBe(0);
+      move(world, 'carterista', centre('ante-puerta'));
+      run(world, 5);
+      // Las torres y la muralla ya no son de los Sevix; la puerta, todavía sí.
+      expect(said(world)).toContain('minuto');
+      expect(kinds(world, 1, 'torre')).toBe(2);
+      expect(kinds(world, 1, 'puerta')).toBe(0);
+      // Si se va, el minuto no corre.
+      move(world, 'carterista', { x: 118.5, y: 46.5 });
+      run(world, 1);
+      const paused = vars(world).minuto;
+      run(world, 5);
+      expect(vars(world).minuto).toBe(paused);
+      move(world, 'carterista', centre('ante-puerta'));
+      run(world, 65);
+      expect(vars(world).abierta).toBe(1);
+      expect(kinds(world, 1, 'puerta')).toBe(3);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('los Querberos llegan, lo huelen y se van sin pelear', () => {
+      const world = ready();
+      move(world, 'carterista', centre('ante-puerta'));
+      run(world, 15);
+      expect(of(world, 3)).toHaveLength(12);
+      expect(said(world)).toContain('querberos');
+      run(world, 75);
+      expect(said(world)).toContain('huelen');
+      expect(of(world, 3)).toHaveLength(12);
+      expect(of(world, 1)).toHaveLength(28);
+    });
+
+    it('las tres pistas: sin guardia y con alguien allí', () => {
+      const world = start();
+      run(world, 1);
+      move(world, 'sanitas', centre('jaula'));
+      run(world, 1);
+      expect(vars(world).pistas).toBe(0);
+      cull(world, 4);
+      cull(world, 2, 0, 'garita');
+      cull(world, 2, 0, 'almacen');
+      for (const [kind, where] of [
+        ['soldado', 'jaula'],
+        ['arquero', 'garita'],
+        ['lancero', 'almacen'],
+      ] as const) {
+        const { x, y } = centre(where);
+        move(world, kind, { x, y: y + 2 });
+      }
+      run(world, 3);
+      expect(vars(world).pistas).toBe(3);
+      expect(said(world)).toEqual(
+        expect.arrayContaining(['pista-1', 'pista-2', 'pista-3', 'todas']),
+      );
+      expect(world.mission!.done).toContain('pistas');
+    });
+
+    it('la segunda puerta se abre al acercarse, la fortaleza se rinde y se gana', () => {
+      const world = ready();
+      Object.assign(vars(world), { minuto: 61 });
+      cull(world, 2, 0, 'almacen');
+      run(world, 2);
+      expect(vars(world).abierta).toBe(1);
+      move(world, 'carterista', centre('ante-patio'));
+      move(world, 'trofollo', centre('dentro'));
+      run(world, 3);
+      expect(said(world)).toContain('patio');
+      expect(kinds(world, 1, 'fortaleza')).toBe(1);
+      expect(of(world, 2, 'patio')).toHaveLength(0);
+      expect(missionResult(world, rules)).toBeNull();
+      move(world, 'gominolo', { x: 35.5, y: 46.5 });
+      run(world, 3);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(played(world)).toEqual(['entrada', 'final']);
+    });
+
+    it('se pierde si cae alguno de los tres', () => {
+      for (const kind of ['gominolo', 'trofollo', 'carterista']) {
+        const world = start();
+        run(world, 1);
+        world.units = world.units.filter((u) => u.kind !== kind);
+        expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind });
+      }
     });
   });
 });

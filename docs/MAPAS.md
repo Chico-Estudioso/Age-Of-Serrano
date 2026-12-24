@@ -51,6 +51,7 @@ Para todos los mapas:
 | M23 Los campos tomados | 23 | Campaña del juego (`durotan/los-campos-tomados`) | Hecho | |
 | M24 El paso de las torres | 24 | Campaña del juego (`durotan/el-paso-de-las-torres`) | Hecho | |
 | M25 El encargo | 25 | Campaña del juego (`durotan/el-encargo`) | Hecho | |
+| M26 Demasiado fácil | 26 | Campaña del juego (`durotan/demasiado-facil`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -419,3 +420,17 @@ Los tamaños van en casillas (ancho × alto).
 - Secundarios: liberar a los 4 soldados del corral, al noroeste (6 de guardia); cruzar sin que salte la alarma, y llegar con al menos diez de los vuestros. Se pierde si cae el Carterista.
 - Entrada («El encargo») de noche, con el fundido a medias. Al ganar («Dos hermanos callados»), los del molino también iban disfrazados. Acaba en negro, sin contar qué le hicieron.
 - Ajustada con un bot, que no se para a pensar ni a leer: con la contraseña o por el agujero gana entre el minuto 9 y el 11, y corriendo sin pelear, en 6. A una persona le llevará más; falta medirlo. Pierde si va a las bravas por el puente (minuto 2) o si pasa a caballo por la plaza, aunque llegue a salir. También cayó una vez de las dos en que fueron todos juntos al molino en vez de aguantar el segundo puente.
+
+**M26 Demasiado fácil** (misión 26, conquista sin aldea y fácil a propósito). 132 × 92. El depósito de los Sevix, entre el frente del este y el centro de Gonzard.
+- El camino va de este a oeste. Primero, tres puestos: la loma (al norte, en alto), el cruce y los hornos (al sur). Después, el depósito, con dos patios, dos murallas y una fortaleza.
+- **Hecha** («Demasiado fácil», en la campaña Durotan: `src/data/campaigns/durotan/demasiado-facil.json`, sale de `tools/campaign-maps/demasiado-facil.ts`), detrás de la misión 25.
+- Gominolo, Trofollo y el Carterista, con 8 soldados, 4 lanceros, 8 arqueros, 3 jinetes y 2 sanitas, sin aldea ni recursos.
+- **Los puestos** (12 de guardia y una torre cada uno): cuando quedan 7 y hay alguien de Gonzard allí, se van. El puesto pasa a Gonzard y se unen 2 más.
+- **El contraataque**: con los tres puestos, al pasar el cruce salen 16 del depósito; cuando quedan 9, se van.
+- **La puerta**: el Carterista pide un minuto delante de ella, a solas. Mientras está allí las torres no disparan, y si se va el minuto se para. A los 12 segundos aparecen 12 Querberos por el norte, lo huelen y se van.
+- **La segunda puerta** se abre en cuanto se acerca, y la fortaleza se rinde. Se gana al llegar a ella.
+- Los que se van pasan al jugador 5, del bando de Gonzard, y rodean el depósito hasta la ciudad.
+- Secundario: **las tres pistas**, que sí se defienden. La jaula de los Querberos (11), al norte de la loma, con un pañuelo como el del Carterista. La garita del sur (9 y una torre), con la orden de correr cuando lleguen. Y el almacén vacío del primer patio (7).
+- Se pierde si cae alguno de los tres héroes.
+- Cinemáticas: «Sin un rasguño», al empezar, y «Demasiado fácil», al ganar. Nadie dice todavía qué le pasa al Carterista.
+- Ajustada con un bot, que no se para a leer: derecho a la fortaleza gana en 6 minutos, y con las tres pistas, en 9. A una persona le llevará más; falta medirlo.

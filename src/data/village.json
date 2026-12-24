@@ -171,6 +171,6 @@
       "name": "AceiteQuePalma",
       "replaces": "acolito-despertado"
     },
-    { "respect": 560, "unit": "milobetico", "name": "MiloBético", "replaces": "ocno" }
+    { "respect": 670, "unit": "milobetico", "name": "MiloBético", "replaces": "ocno" }
   ]
 }

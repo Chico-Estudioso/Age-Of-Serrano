@@ -1,0 +1,3113 @@
+{
+  "format": "age-of-serrano/mapa",
+  "version": 9,
+  "name": "Demasiado fácil",
+  "description": "Acto 3, misión 26. El Carterista ha vuelto, y sabe cómo llegar al centro de Gonzard: por el depósito de los Sevix, con sus tres puestos, sus dos murallas y su fortaleza. Parece imposible. Lo raro es que no lo sea.",
+  "author": "Age of Serrano",
+  "width": 132,
+  "height": 92,
+  "terrain": [
+    "rrrrrrrrrrrrrrrrrrrrrhhhhhrrrrrrrrrrrrrrrrrrrrrrrrhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrhhhhrrrrrrrrrrrrrrrrrrrrrrrhhhhhrrrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrhhhhhhhhrrrrrrrrrrrrrrrrrrrrhhhhhhhrrrrhhhhhhrrrrrrrrrrrrrrrrrrrrhhhhhhhhrrrrrrrrrrrrrrrrrrrrhhhhhhhhrrrrrrrrrrr",
+    "hrrrrrrrrhhhhrrrrrhhhhhhhhhhhhrrrhhhhhhrrrrrrrhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhrrrrrrrhhhhrrrrrrhhhhhhhhhhhhhhhhhhhhr",
+    "hhhrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrhhhhhhhhhhhhhhhhhhhhhhhrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhcccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhccccccttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhtttttthhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttthhhhhhhrrrrhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttthhhhhrrrrrrhhhhhhhhhhh",
+    "hhhhhhhhhhrrrrhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttthhhrrrrrrrrhhhhhhhhhh",
+    "hhhhhhhhhrrrrrrhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttthhrrrrrrrrhhhhhhhhhh",
+    "hhhhhhhhhrrrrrrhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttthhhrrrrrrhhhhhhhhhhh",
+    "hhhhhhhhrrrrrrrrhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhrrhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttthhhhrrrrhhhhhhhhhhhh",
+    "hhhhhhhhrrrrrrrrhhhhhhttttttttttttttttttttttttttttttttttttttttttttthrrrrhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhrrrrrrrrhhhhhhttttttttttttttttttttttttttttttttttttttttttttthrrrrhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhrrrrrrrrhhhhhhttttttttttttttttttttttttttttttttttttttttttttthrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttthhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhrrrrrrhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthrrrrhhhhhhhhhhrrrrhhhhhhhhhhhhhtttttttttthhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhrrrrrrhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthrrrrhhhhhhhhhrrrrrrhhhhhhhhhhhhhhtttttthhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhrrrrhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthrrrrhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhrrhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhrrrrrrhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhrrrrhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhtttttttttthhhhhhhhhttthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhtttttttttttthhhhhhhhhtthhhhhhhhhhhhhhhhhhhh",
+    "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhtttttttttttttttthhhhhhhhtthhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhtttttttttttttttthhhhhhhttthhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhtttttttttttttttthhhhhhhttthhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhtttttttttttttthhhhhhhhttthhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhtttttttttttthhhhhhhhhtthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhtttttttttthhhhhhhhhhtthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhrrrrrrhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhrrhhhhhhhhrrrrrrrrrrhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhrrrrhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhrrrrhhhhhhhrrrrrrrrrrhhhhhhhhhhhhhhhhhttthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhrrrrrrhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhrrrrhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhrrrrrrrrhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhrrrrhhhhhhhhhrrrrrrhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhrrrrrrrrhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtthhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhrrrrrrrrhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttthhhhhhhhrrrrhhhhhhhhhh",
+    "hhhhhhhrrrrrrrrhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttthhhhhhrrrrrrhhhhhhhhh",
+    "hhhhhhhhrrrrrrhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttthhhhrrrrrrrrhhhhhhhh",
+    "hhhhhhhhhrrrrhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttthhhrrrrrrrrhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttthhrrrrrrrrhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttthhrrrrrrrrhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttthhhrrrrrrhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttttthhhhrrrrhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttttttttthhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttthhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttthhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhhttttttthhhhhtttttthhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhttttttttttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhtttttthhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hhhrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhrrrrhhhhhhhhhhhhhhhhhhhhhhhrrrrhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "hrrrrrrrrhhhhrrrrrhhhhhhhhhhhhrrrhhhhhhrrrrrrrhhhhhhhhhhhhhhhhhhhhrrrrrrrrhhhhhhhhhhhhhhhhhhhhrrrrrrrhhhhrrrrrrhhhhhhhhhhhhhhhhhhhhr",
+    "rrrrrrrrrrrrrrrrrrrrhhhhhhhhrrrrrrrrrrrrrrrrrrrrhhhhhhhrrrrhhhhhhrrrrrrrrrrrrrrrrrrrrhhhhhhhhrrrrrrrrrrrrrrrrrrrrhhhhhhhhrrrrrrrrrrr",
+    "rrrrrrrrrrrrrrrrrrrrrhhhhhrrrrrrrrrrrrrrrrrrrrrrrrhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrhhhhrrrrrrrrrrrrrrrrrrrrrrrhhhhhrrrrrrrrrrrrr"
+  ],
+  "heights": [
+    "3444444443333444443321111122334443333334444444332211222333322222234444444433333333333221111223444444433334444443321111122333333333344",
+    "2334443332222333332211111111223332222223344443221111111222211111123344443322222222222111111112333333322223333332211111111222222222233",
+    "1223332221111222221111111111112221111112233332111111111111111111112233332211111111111111111111222222211112222221111111111111111111122",
+    "1112221111111111111111111111111111111111122221111111111111111111111122221111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111112222222222211111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111222222222222222111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111122223333333333322221111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111222233333333333332222122221111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111112223333333333333333322233332111111111111",
+    "1111111111222211111111111111111111111111111111111111111111111111111111111111111111111111111112223333333333333333323344443211111111111",
+    "1111111112333321111111111111111111111111111111111111111111111111111111111111111111111111111122233333333333333333333444443211111111111",
+    "1111111112344321111111111111111111111111111111111111111111111111111111111111111111111111111122233333333333333333332343332111111111111",
+    "1111111123444432111111111111111111111111111111111111111111111111111112211111111111111111111122233333333333333333332232221111111111111",
+    "1111111123444432111111111111111111111111111111111111111111111111111123321111111111111111111122233333333333333333332221111111111111111",
+    "1111111123444432111111111111111111111111111111111111111111111111111123321111111111111111111122233333333333333333332221111111111111111",
+    "1111111123444432111111111111111111111111111111111111111111111111111123321111111111111111111112223333333333333333322211111111111111111",
+    "1111111112344321111111111111111111111111111111111111111111111111111123321111111111222211111112223333333333333333322211111111111111111",
+    "1111111112333321111111111111111111111111111111111111111111111111111123321111111112333321111111222233333333333332222111111111111111111",
+    "1111111111222211111111111111111111111111111111111111111111111111111123321111111123444432111111122223333333333322221111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111112211111111123444432111111111222222222222222111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111112333321111111111112222222222211111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111222211111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111122222211111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111233333321111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111122111111112344444432111111111111111111111111111111111111111111",
+    "1111111112222111111111111111111111111111111111111111111111111111111111233211111112344444432111111111111111111111111111111111111111111",
+    "1111111123333211111111111111111111111111111111111111111111111111111111233211111111233333321111111111111111111111111111111111111111111",
+    "1111111234444321111111111111111111111111111111111111111111111111111111233211111111122222211111111111111111111111111111111111111111111",
+    "1111111234444321111111111111111111111111111111111111111111111111111111233211111111111111111111111111111111111111111111111111111111111",
+    "1111111234444321111111111111111111111111111111111111111111111111111111122111111111111111111111111111111111111111111111222211111111111",
+    "1111111234444321111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111112333321111111111",
+    "1111111123333211111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111123444432111111111",
+    "1111111112222111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111123444432111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111123444432111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111123444432111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111112333321111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111222211111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+    "1112221111111111111111111111111111111111122221111111111111111111111122221111111111111111111111111111111111111111111111111111111111111",
+    "1223332221111222221111111111112221111112233332111111111111111111112233332211111111111111111111222222211112222221111111111111111111122",
+    "2334443332222333332211111111223332222223344443221111111222211111123344443322222222222111111112333333322223333332211111111222222222233",
+    "3444444443333444443321111122334443333334444444332211222333322222234444444433333333333221111223444444433334444443321111122333333333344",
+    "4444444444444444444321111123444444444444444444443211233444433333344444444444444444444321111234444444444444444444321111123444444444444"
+  ],
+  "fog": true,
+  "players": [
+    {
+      "id": 1,
+      "name": "Gonzard",
+      "team": "azul",
+      "race": "sergones",
+      "side": 1,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 2,
+      "name": "Los Sevix del depósito",
+      "team": "morado",
+      "race": "sevix",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 3,
+      "name": "Los Querberos que huelen",
+      "team": "rojo",
+      "race": "querberos",
+      "side": 1,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 4,
+      "name": "Los Querberos de la jaula",
+      "team": "rojo",
+      "race": "querberos",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 5,
+      "name": "Los Sevix que se van",
+      "team": "morado",
+      "race": "sevix",
+      "side": 1,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    },
+    {
+      "id": 6,
+      "name": "El contraataque",
+      "team": "morado",
+      "race": "sevix",
+      "side": 2,
+      "resources": {
+        "comida": 0,
+        "madera": 0,
+        "oro": 0
+      },
+      "ai": null,
+      "age": "etapa-serrana"
+    }
+  ],
+  "units": [
+    { "owner": 1, "kind": "gominolo", "x": 118.5, "y": 44.5 },
+    { "owner": 1, "kind": "trofollo", "x": 118.5, "y": 47.5 },
+    { "owner": 1, "kind": "carterista", "x": 115.5, "y": 46.5 },
+    { "owner": 1, "kind": "soldado", "x": 121.5, "y": 42.5 },
+    { "owner": 1, "kind": "soldado", "x": 121.5, "y": 43.5 },
+    { "owner": 1, "kind": "soldado", "x": 121.5, "y": 44.5 },
+    { "owner": 1, "kind": "soldado", "x": 121.5, "y": 45.5 },
+    { "owner": 1, "kind": "soldado", "x": 121.5, "y": 46.5 },
+    { "owner": 1, "kind": "soldado", "x": 121.5, "y": 47.5 },
+    { "owner": 1, "kind": "soldado", "x": 121.5, "y": 48.5 },
+    { "owner": 1, "kind": "soldado", "x": 121.5, "y": 49.5 },
+    { "owner": 1, "kind": "lancero", "x": 122.5, "y": 44.5 },
+    { "owner": 1, "kind": "lancero", "x": 122.5, "y": 45.5 },
+    { "owner": 1, "kind": "lancero", "x": 122.5, "y": 46.5 },
+    { "owner": 1, "kind": "lancero", "x": 122.5, "y": 47.5 },
+    { "owner": 1, "kind": "arquero", "x": 123.5, "y": 42.5 },
+    { "owner": 1, "kind": "arquero", "x": 123.5, "y": 43.5 },
+    { "owner": 1, "kind": "arquero", "x": 123.5, "y": 44.5 },
+    { "owner": 1, "kind": "arquero", "x": 123.5, "y": 45.5 },
+    { "owner": 1, "kind": "arquero", "x": 123.5, "y": 46.5 },
+    { "owner": 1, "kind": "arquero", "x": 123.5, "y": 47.5 },
+    { "owner": 1, "kind": "arquero", "x": 123.5, "y": 48.5 },
+    { "owner": 1, "kind": "arquero", "x": 123.5, "y": 49.5 },
+    { "owner": 1, "kind": "jinete", "x": 119.5, "y": 51.5 },
+    { "owner": 1, "kind": "jinete", "x": 120.5, "y": 51.5 },
+    { "owner": 1, "kind": "jinete", "x": 121.5, "y": 51.5 },
+    { "owner": 1, "kind": "sanitas", "x": 125.5, "y": 45.5 },
+    { "owner": 1, "kind": "sanitas", "x": 125.5, "y": 46.5 },
+    { "owner": 2, "kind": "sixseven", "x": 103.5, "y": 26.5 },
+    { "owner": 2, "kind": "sixseven", "x": 104.5, "y": 26.5 },
+    { "owner": 2, "kind": "sixseven", "x": 105.5, "y": 26.5 },
+    { "owner": 2, "kind": "sixseven", "x": 106.5, "y": 26.5 },
+    { "owner": 2, "kind": "sixseven", "x": 107.5, "y": 26.5 },
+    { "owner": 2, "kind": "sixseven", "x": 108.5, "y": 26.5 },
+    { "owner": 2, "kind": "sixseven", "x": 109.5, "y": 26.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 108.5, "y": 24.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 108.5, "y": 25.5 },
+    { "owner": 2, "kind": "orbital", "x": 101.5, "y": 25.5 },
+    { "owner": 2, "kind": "orbital", "x": 101.5, "y": 26.5 },
+    { "owner": 2, "kind": "orbital", "x": 101.5, "y": 27.5 },
+    { "owner": 2, "kind": "sixseven", "x": 94.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 95.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 96.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 97.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 98.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 99.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 100.5, "y": 48.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 99.5, "y": 46.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 99.5, "y": 47.5 },
+    { "owner": 2, "kind": "orbital", "x": 92.5, "y": 47.5 },
+    { "owner": 2, "kind": "orbital", "x": 92.5, "y": 48.5 },
+    { "owner": 2, "kind": "orbital", "x": 92.5, "y": 49.5 },
+    { "owner": 2, "kind": "sixseven", "x": 105.5, "y": 72.5 },
+    { "owner": 2, "kind": "sixseven", "x": 106.5, "y": 72.5 },
+    { "owner": 2, "kind": "sixseven", "x": 107.5, "y": 72.5 },
+    { "owner": 2, "kind": "sixseven", "x": 108.5, "y": 72.5 },
+    { "owner": 2, "kind": "sixseven", "x": 109.5, "y": 72.5 },
+    { "owner": 2, "kind": "sixseven", "x": 110.5, "y": 72.5 },
+    { "owner": 2, "kind": "sixseven", "x": 111.5, "y": 72.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 110.5, "y": 70.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 110.5, "y": 71.5 },
+    { "owner": 2, "kind": "orbital", "x": 103.5, "y": 71.5 },
+    { "owner": 2, "kind": "orbital", "x": 103.5, "y": 72.5 },
+    { "owner": 2, "kind": "orbital", "x": 103.5, "y": 73.5 },
+    { "owner": 2, "kind": "sixseven", "x": 58.5, "y": 43.5 },
+    { "owner": 2, "kind": "sixseven", "x": 58.5, "y": 44.5 },
+    { "owner": 2, "kind": "sixseven", "x": 58.5, "y": 45.5 },
+    { "owner": 2, "kind": "sixseven", "x": 58.5, "y": 46.5 },
+    { "owner": 2, "kind": "sixseven", "x": 58.5, "y": 47.5 },
+    { "owner": 2, "kind": "sixseven", "x": 58.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 58.5, "y": 49.5 },
+    { "owner": 2, "kind": "sixseven", "x": 58.5, "y": 50.5 },
+    { "owner": 2, "kind": "orbital", "x": 56.5, "y": 44.5 },
+    { "owner": 2, "kind": "orbital", "x": 56.5, "y": 45.5 },
+    { "owner": 2, "kind": "orbital", "x": 56.5, "y": 46.5 },
+    { "owner": 2, "kind": "orbital", "x": 56.5, "y": 47.5 },
+    { "owner": 2, "kind": "orbital", "x": 56.5, "y": 48.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 56.5, "y": 61.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 57.5, "y": 61.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 58.5, "y": 61.5 },
+    { "owner": 2, "kind": "punta-asteroidal", "x": 59.5, "y": 61.5 },
+    { "owner": 2, "kind": "orbital", "x": 53.5, "y": 61.5 },
+    { "owner": 2, "kind": "orbital", "x": 54.5, "y": 61.5 },
+    { "owner": 2, "kind": "orbital", "x": 55.5, "y": 61.5 },
+    { "owner": 2, "kind": "sixseven", "x": 37.5, "y": 43.5 },
+    { "owner": 2, "kind": "sixseven", "x": 37.5, "y": 44.5 },
+    { "owner": 2, "kind": "sixseven", "x": 37.5, "y": 45.5 },
+    { "owner": 2, "kind": "sixseven", "x": 37.5, "y": 46.5 },
+    { "owner": 2, "kind": "sixseven", "x": 37.5, "y": 47.5 },
+    { "owner": 2, "kind": "sixseven", "x": 37.5, "y": 48.5 },
+    { "owner": 2, "kind": "sixseven", "x": 37.5, "y": 49.5 },
+    { "owner": 2, "kind": "sixseven", "x": 37.5, "y": 50.5 },
+    { "owner": 2, "kind": "orbital", "x": 35.5, "y": 43.5 },
+    { "owner": 2, "kind": "orbital", "x": 35.5, "y": 44.5 },
+    { "owner": 2, "kind": "orbital", "x": 35.5, "y": 45.5 },
+    { "owner": 2, "kind": "orbital", "x": 35.5, "y": 46.5 },
+    { "owner": 2, "kind": "orbital", "x": 35.5, "y": 47.5 },
+    { "owner": 2, "kind": "orbital", "x": 35.5, "y": 48.5 },
+    { "owner": 2, "kind": "antropomorfo", "x": 34.5, "y": 41.5 },
+    { "owner": 2, "kind": "antropomorfo", "x": 34.5, "y": 50.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 85.5, "y": 14.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 86.5, "y": 14.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 87.5, "y": 14.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 88.5, "y": 14.5 },
+    { "owner": 4, "kind": "acolito-despertado", "x": 89.5, "y": 14.5 },
+    { "owner": 4, "kind": "sangriento", "x": 85.5, "y": 15.5 },
+    { "owner": 4, "kind": "sangriento", "x": 86.5, "y": 15.5 },
+    { "owner": 4, "kind": "sangriento", "x": 87.5, "y": 15.5 },
+    { "owner": 4, "kind": "blodpum", "x": 86.5, "y": 12.5 },
+    { "owner": 4, "kind": "blodpum", "x": 87.5, "y": 12.5 },
+    { "owner": 4, "kind": "blodpum", "x": 88.5, "y": 12.5 },
+    { "owner": 2, "kind": "sixseven", "x": 74.5, "y": 80.5 },
+    { "owner": 2, "kind": "sixseven", "x": 75.5, "y": 80.5 },
+    { "owner": 2, "kind": "sixseven", "x": 76.5, "y": 80.5 },
+    { "owner": 2, "kind": "sixseven", "x": 77.5, "y": 80.5 },
+    { "owner": 2, "kind": "sixseven", "x": 78.5, "y": 80.5 },
+    { "owner": 2, "kind": "orbital", "x": 75.5, "y": 81.5 },
+    { "owner": 2, "kind": "orbital", "x": 76.5, "y": 81.5 },
+    { "owner": 2, "kind": "orbital", "x": 77.5, "y": 81.5 },
+    { "owner": 2, "kind": "orbital", "x": 78.5, "y": 81.5 }
+  ],
+  "buildings": [
+    { "owner": 2, "kind": "torre", "x": 99, "y": 25 },
+    { "owner": 2, "kind": "cuartel", "x": 104, "y": 22 },
+    { "owner": 2, "kind": "casa", "x": 102, "y": 29 },
+    { "owner": 2, "kind": "torre", "x": 90, "y": 47 },
+    { "owner": 2, "kind": "cuartel", "x": 95, "y": 44 },
+    { "owner": 2, "kind": "casa", "x": 93, "y": 51 },
+    { "owner": 2, "kind": "torre", "x": 101, "y": 71 },
+    { "owner": 2, "kind": "cuartel", "x": 106, "y": 68 },
+    { "owner": 2, "kind": "casa", "x": 104, "y": 75 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 23, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 23, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 24, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 24, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 25, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 25, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 26, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 26, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 27, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 27, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 28, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 28, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 29, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 29, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 30, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 30, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 31, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 31, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 32, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 32, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 33, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 33, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 34, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 34, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 35, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 35, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 36, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 36, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 37, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 37, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 38, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 38, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 39, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 39, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 40, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 40, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 41, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 41, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 42, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 42, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 44, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 44, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 45, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 45, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 46, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 46, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 47, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 47, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 48, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 48, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 49, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 49, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 50, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 50, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 51, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 51, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 52, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 52, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 53, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 53, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 54, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 54, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 55, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 55, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 56, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 56, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 57, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 57, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 58, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 58, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 59, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 59, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 60, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 60, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 61, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 61, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 62, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 62, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 63, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 63, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 64, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 64, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 65, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 65, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 22 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 70 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 23 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 23 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 24 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 24 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 25 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 25 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 26 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 26 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 27 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 27 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 28 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 28 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 29 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 29 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 30 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 30 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 31 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 31 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 32 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 32 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 33 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 33 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 34 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 34 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 35 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 35 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 36 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 36 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 37 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 37 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 38 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 38 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 39 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 39 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 40 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 40 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 41 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 41 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 42 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 42 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 43 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 43 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 44 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 44 },
+    { "owner": 2, "kind": "puerta", "x": 22, "y": 45 },
+    { "owner": 2, "kind": "puerta", "x": 66, "y": 45 },
+    { "owner": 2, "kind": "puerta", "x": 22, "y": 46 },
+    { "owner": 2, "kind": "puerta", "x": 66, "y": 46 },
+    { "owner": 2, "kind": "puerta", "x": 22, "y": 47 },
+    { "owner": 2, "kind": "puerta", "x": 66, "y": 47 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 48 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 48 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 49 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 49 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 50 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 50 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 51 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 51 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 52 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 52 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 53 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 53 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 54 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 54 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 55 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 55 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 56 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 56 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 57 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 57 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 58 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 58 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 59 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 59 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 60 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 60 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 61 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 61 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 62 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 62 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 63 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 63 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 64 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 64 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 65 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 65 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 66 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 66 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 67 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 67 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 68 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 68 },
+    { "owner": 2, "kind": "muralla", "x": 22, "y": 69 },
+    { "owner": 2, "kind": "muralla", "x": 66, "y": 69 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 23 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 24 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 25 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 26 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 27 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 28 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 29 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 30 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 31 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 32 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 33 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 34 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 35 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 36 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 37 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 38 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 39 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 40 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 41 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 42 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 43 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 44 },
+    { "owner": 2, "kind": "puerta", "x": 43, "y": 45 },
+    { "owner": 2, "kind": "puerta", "x": 43, "y": 46 },
+    { "owner": 2, "kind": "puerta", "x": 43, "y": 47 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 48 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 49 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 50 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 51 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 52 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 53 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 54 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 55 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 56 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 57 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 58 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 59 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 60 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 61 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 62 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 63 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 64 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 65 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 66 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 67 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 68 },
+    { "owner": 2, "kind": "muralla", "x": 43, "y": 69 },
+    { "owner": 2, "kind": "torre", "x": 62, "y": 40 },
+    { "owner": 2, "kind": "torre", "x": 62, "y": 51 },
+    { "owner": 2, "kind": "almacen", "x": 48, "y": 26 },
+    { "owner": 2, "kind": "almacen", "x": 53, "y": 26 },
+    { "owner": 2, "kind": "almacen", "x": 58, "y": 26 },
+    { "owner": 2, "kind": "almacen", "x": 48, "y": 31 },
+    { "owner": 2, "kind": "almacen", "x": 58, "y": 31 },
+    { "owner": 2, "kind": "almacen", "x": 48, "y": 66 },
+    { "owner": 2, "kind": "almacen", "x": 58, "y": 66 },
+    { "owner": 2, "kind": "almacen", "x": 48, "y": 60 },
+    { "owner": 2, "kind": "almacen", "x": 53, "y": 63 },
+    { "owner": 2, "kind": "granero", "x": 60, "y": 58 },
+    { "owner": 2, "kind": "cuartel", "x": 52, "y": 36 },
+    { "owner": 2, "kind": "cuartel", "x": 52, "y": 53 },
+    { "owner": 2, "kind": "fortaleza", "x": 29, "y": 44 },
+    { "owner": 2, "kind": "torre", "x": 38, "y": 39 },
+    { "owner": 2, "kind": "torre", "x": 38, "y": 52 },
+    { "owner": 2, "kind": "casa", "x": 26, "y": 27 },
+    { "owner": 2, "kind": "casa", "x": 31, "y": 27 },
+    { "owner": 2, "kind": "casa", "x": 36, "y": 27 },
+    { "owner": 2, "kind": "casa", "x": 26, "y": 64 },
+    { "owner": 2, "kind": "casa", "x": 31, "y": 64 },
+    { "owner": 2, "kind": "casa", "x": 36, "y": 64 },
+    { "owner": 4, "kind": "casa", "x": 82, "y": 11 },
+    { "owner": 2, "kind": "torre", "x": 71, "y": 78 },
+    { "owner": 2, "kind": "casa", "x": 77, "y": 76 }
+  ],
+  "nodes": [
+    { "kind": "arbol", "x": 112, "y": 9 },
+    { "kind": "arbol", "x": 114, "y": 9 },
+    { "kind": "arbol", "x": 108, "y": 10 },
+    { "kind": "arbol", "x": 109, "y": 10 },
+    { "kind": "arbol", "x": 113, "y": 10 },
+    { "kind": "arbol", "x": 114, "y": 10 },
+    { "kind": "arbol", "x": 115, "y": 10 },
+    { "kind": "arbol", "x": 117, "y": 10 },
+    { "kind": "arbol", "x": 119, "y": 10 },
+    { "kind": "arbol", "x": 109, "y": 11 },
+    { "kind": "arbol", "x": 110, "y": 11 },
+    { "kind": "arbol", "x": 113, "y": 11 },
+    { "kind": "arbol", "x": 115, "y": 11 },
+    { "kind": "arbol", "x": 116, "y": 11 },
+    { "kind": "arbol", "x": 117, "y": 11 },
+    { "kind": "arbol", "x": 118, "y": 11 },
+    { "kind": "arbol", "x": 119, "y": 11 },
+    { "kind": "arbol", "x": 120, "y": 11 },
+    { "kind": "arbol", "x": 109, "y": 12 },
+    { "kind": "arbol", "x": 110, "y": 12 },
+    { "kind": "arbol", "x": 111, "y": 12 },
+    { "kind": "arbol", "x": 112, "y": 12 },
+    { "kind": "arbol", "x": 114, "y": 12 },
+    { "kind": "arbol", "x": 115, "y": 12 },
+    { "kind": "arbol", "x": 120, "y": 12 },
+    { "kind": "arbol", "x": 121, "y": 12 },
+    { "kind": "arbol", "x": 110, "y": 13 },
+    { "kind": "arbol", "x": 111, "y": 13 },
+    { "kind": "arbol", "x": 113, "y": 13 },
+    { "kind": "arbol", "x": 114, "y": 13 },
+    { "kind": "arbol", "x": 115, "y": 13 },
+    { "kind": "arbol", "x": 116, "y": 13 },
+    { "kind": "arbol", "x": 117, "y": 13 },
+    { "kind": "arbol", "x": 119, "y": 13 },
+    { "kind": "arbol", "x": 108, "y": 14 },
+    { "kind": "arbol", "x": 110, "y": 14 },
+    { "kind": "arbol", "x": 113, "y": 14 },
+    { "kind": "arbol", "x": 114, "y": 14 },
+    { "kind": "arbol", "x": 115, "y": 14 },
+    { "kind": "arbol", "x": 116, "y": 14 },
+    { "kind": "arbol", "x": 117, "y": 14 },
+    { "kind": "arbol", "x": 113, "y": 15 },
+    { "kind": "arbol", "x": 118, "y": 15 },
+    { "kind": "arbol", "x": 120, "y": 31 },
+    { "kind": "arbol", "x": 122, "y": 31 },
+    { "kind": "arbol", "x": 119, "y": 32 },
+    { "kind": "arbol", "x": 121, "y": 32 },
+    { "kind": "arbol", "x": 122, "y": 32 },
+    { "kind": "arbol", "x": 123, "y": 32 },
+    { "kind": "arbol", "x": 124, "y": 32 },
+    { "kind": "arbol", "x": 125, "y": 32 },
+    { "kind": "arbol", "x": 121, "y": 33 },
+    { "kind": "arbol", "x": 122, "y": 33 },
+    { "kind": "arbol", "x": 123, "y": 33 },
+    { "kind": "arbol", "x": 125, "y": 33 },
+    { "kind": "arbol", "x": 119, "y": 34 },
+    { "kind": "arbol", "x": 120, "y": 34 },
+    { "kind": "arbol", "x": 122, "y": 34 },
+    { "kind": "arbol", "x": 126, "y": 34 },
+    { "kind": "arbol", "x": 119, "y": 35 },
+    { "kind": "arbol", "x": 120, "y": 35 },
+    { "kind": "arbol", "x": 121, "y": 35 },
+    { "kind": "arbol", "x": 122, "y": 35 },
+    { "kind": "arbol", "x": 123, "y": 35 },
+    { "kind": "arbol", "x": 125, "y": 35 },
+    { "kind": "arbol", "x": 120, "y": 36 },
+    { "kind": "arbol", "x": 121, "y": 36 },
+    { "kind": "arbol", "x": 124, "y": 36 },
+    { "kind": "arbol", "x": 125, "y": 36 },
+    { "kind": "arbol", "x": 121, "y": 37 },
+    { "kind": "arbol", "x": 123, "y": 37 },
+    { "kind": "arbol", "x": 124, "y": 37 },
+    { "kind": "arbol", "x": 92, "y": 32 },
+    { "kind": "arbol", "x": 94, "y": 32 },
+    { "kind": "arbol", "x": 91, "y": 33 },
+    { "kind": "arbol", "x": 92, "y": 33 },
+    { "kind": "arbol", "x": 96, "y": 33 },
+    { "kind": "arbol", "x": 90, "y": 34 },
+    { "kind": "arbol", "x": 91, "y": 34 },
+    { "kind": "arbol", "x": 92, "y": 34 },
+    { "kind": "arbol", "x": 93, "y": 34 },
+    { "kind": "arbol", "x": 95, "y": 34 },
+    { "kind": "arbol", "x": 97, "y": 34 },
+    { "kind": "arbol", "x": 94, "y": 35 },
+    { "kind": "arbol", "x": 95, "y": 35 },
+    { "kind": "arbol", "x": 118, "y": 78 },
+    { "kind": "arbol", "x": 116, "y": 79 },
+    { "kind": "arbol", "x": 118, "y": 79 },
+    { "kind": "arbol", "x": 119, "y": 79 },
+    { "kind": "arbol", "x": 120, "y": 79 },
+    { "kind": "arbol", "x": 112, "y": 80 },
+    { "kind": "arbol", "x": 114, "y": 80 },
+    { "kind": "arbol", "x": 117, "y": 80 },
+    { "kind": "arbol", "x": 119, "y": 80 },
+    { "kind": "arbol", "x": 121, "y": 80 },
+    { "kind": "arbol", "x": 122, "y": 80 },
+    { "kind": "arbol", "x": 123, "y": 80 },
+    { "kind": "arbol", "x": 124, "y": 80 },
+    { "kind": "arbol", "x": 113, "y": 81 },
+    { "kind": "arbol", "x": 114, "y": 81 },
+    { "kind": "arbol", "x": 115, "y": 81 },
+    { "kind": "arbol", "x": 116, "y": 81 },
+    { "kind": "arbol", "x": 117, "y": 81 },
+    { "kind": "arbol", "x": 118, "y": 81 },
+    { "kind": "arbol", "x": 119, "y": 81 },
+    { "kind": "arbol", "x": 121, "y": 81 },
+    { "kind": "arbol", "x": 122, "y": 81 },
+    { "kind": "arbol", "x": 123, "y": 81 },
+    { "kind": "arbol", "x": 124, "y": 81 },
+    { "kind": "arbol", "x": 114, "y": 82 },
+    { "kind": "arbol", "x": 115, "y": 82 },
+    { "kind": "arbol", "x": 116, "y": 82 },
+    { "kind": "arbol", "x": 117, "y": 82 },
+    { "kind": "arbol", "x": 118, "y": 82 },
+    { "kind": "arbol", "x": 120, "y": 82 },
+    { "kind": "arbol", "x": 121, "y": 82 },
+    { "kind": "arbol", "x": 125, "y": 82 },
+    { "kind": "arbol", "x": 113, "y": 83 },
+    { "kind": "arbol", "x": 115, "y": 83 },
+    { "kind": "arbol", "x": 116, "y": 83 },
+    { "kind": "arbol", "x": 118, "y": 83 },
+    { "kind": "arbol", "x": 122, "y": 83 },
+    { "kind": "arbol", "x": 113, "y": 84 },
+    { "kind": "arbol", "x": 115, "y": 84 },
+    { "kind": "arbol", "x": 117, "y": 84 },
+    { "kind": "arbol", "x": 118, "y": 84 },
+    { "kind": "arbol", "x": 119, "y": 84 },
+    { "kind": "arbol", "x": 122, "y": 84 },
+    { "kind": "arbol", "x": 123, "y": 84 },
+    { "kind": "arbol", "x": 124, "y": 84 },
+    { "kind": "arbol", "x": 115, "y": 85 },
+    { "kind": "arbol", "x": 118, "y": 85 },
+    { "kind": "arbol", "x": 120, "y": 85 },
+    { "kind": "arbol", "x": 121, "y": 85 },
+    { "kind": "arbol", "x": 122, "y": 85 },
+    { "kind": "arbol", "x": 118, "y": 86 },
+    { "kind": "arbol", "x": 91, "y": 58 },
+    { "kind": "arbol", "x": 92, "y": 58 },
+    { "kind": "arbol", "x": 90, "y": 59 },
+    { "kind": "arbol", "x": 93, "y": 59 },
+    { "kind": "arbol", "x": 94, "y": 59 },
+    { "kind": "arbol", "x": 92, "y": 60 },
+    { "kind": "arbol", "x": 93, "y": 60 },
+    { "kind": "arbol", "x": 94, "y": 60 },
+    { "kind": "arbol", "x": 92, "y": 62 },
+    { "kind": "arbol", "x": 93, "y": 62 },
+    { "kind": "arbol", "x": 76, "y": 35 },
+    { "kind": "arbol", "x": 74, "y": 36 },
+    { "kind": "arbol", "x": 75, "y": 36 },
+    { "kind": "arbol", "x": 78, "y": 36 },
+    { "kind": "arbol", "x": 74, "y": 38 },
+    { "kind": "arbol", "x": 75, "y": 38 },
+    { "kind": "arbol", "x": 76, "y": 38 },
+    { "kind": "arbol", "x": 79, "y": 38 },
+    { "kind": "arbol", "x": 74, "y": 39 },
+    { "kind": "arbol", "x": 76, "y": 39 },
+    { "kind": "arbol", "x": 77, "y": 39 },
+    { "kind": "arbol", "x": 78, "y": 39 },
+    { "kind": "arbol", "x": 74, "y": 40 },
+    { "kind": "arbol", "x": 75, "y": 40 },
+    { "kind": "arbol", "x": 76, "y": 40 },
+    { "kind": "arbol", "x": 76, "y": 41 },
+    { "kind": "arbol", "x": 76, "y": 53 },
+    { "kind": "arbol", "x": 75, "y": 54 },
+    { "kind": "arbol", "x": 78, "y": 54 },
+    { "kind": "arbol", "x": 75, "y": 55 },
+    { "kind": "arbol", "x": 76, "y": 55 },
+    { "kind": "arbol", "x": 77, "y": 55 },
+    { "kind": "arbol", "x": 73, "y": 56 },
+    { "kind": "arbol", "x": 74, "y": 56 },
+    { "kind": "arbol", "x": 76, "y": 56 },
+    { "kind": "arbol", "x": 78, "y": 56 },
+    { "kind": "arbol", "x": 79, "y": 56 },
+    { "kind": "arbol", "x": 74, "y": 57 },
+    { "kind": "arbol", "x": 77, "y": 57 },
+    { "kind": "arbol", "x": 74, "y": 58 },
+    { "kind": "arbol", "x": 75, "y": 58 },
+    { "kind": "arbol", "x": 77, "y": 58 },
+    { "kind": "arbol", "x": 75, "y": 59 },
+    { "kind": "arbol", "x": 76, "y": 60 },
+    { "kind": "arbol", "x": 55, "y": 9 },
+    { "kind": "arbol", "x": 56, "y": 9 },
+    { "kind": "arbol", "x": 57, "y": 9 },
+    { "kind": "arbol", "x": 58, "y": 9 },
+    { "kind": "arbol", "x": 59, "y": 9 },
+    { "kind": "arbol", "x": 60, "y": 9 },
+    { "kind": "arbol", "x": 62, "y": 9 },
+    { "kind": "arbol", "x": 63, "y": 9 },
+    { "kind": "arbol", "x": 57, "y": 10 },
+    { "kind": "arbol", "x": 59, "y": 10 },
+    { "kind": "arbol", "x": 60, "y": 10 },
+    { "kind": "arbol", "x": 61, "y": 10 },
+    { "kind": "arbol", "x": 66, "y": 10 },
+    { "kind": "arbol", "x": 53, "y": 11 },
+    { "kind": "arbol", "x": 56, "y": 11 },
+    { "kind": "arbol", "x": 57, "y": 11 },
+    { "kind": "arbol", "x": 58, "y": 11 },
+    { "kind": "arbol", "x": 59, "y": 11 },
+    { "kind": "arbol", "x": 61, "y": 11 },
+    { "kind": "arbol", "x": 62, "y": 11 },
+    { "kind": "arbol", "x": 63, "y": 11 },
+    { "kind": "arbol", "x": 64, "y": 11 },
+    { "kind": "arbol", "x": 67, "y": 11 },
+    { "kind": "arbol", "x": 54, "y": 12 },
+    { "kind": "arbol", "x": 55, "y": 12 },
+    { "kind": "arbol", "x": 57, "y": 12 },
+    { "kind": "arbol", "x": 58, "y": 12 },
+    { "kind": "arbol", "x": 60, "y": 12 },
+    { "kind": "arbol", "x": 62, "y": 12 },
+    { "kind": "arbol", "x": 63, "y": 12 },
+    { "kind": "arbol", "x": 64, "y": 12 },
+    { "kind": "arbol", "x": 65, "y": 12 },
+    { "kind": "arbol", "x": 68, "y": 12 },
+    { "kind": "arbol", "x": 53, "y": 13 },
+    { "kind": "arbol", "x": 54, "y": 13 },
+    { "kind": "arbol", "x": 55, "y": 13 },
+    { "kind": "arbol", "x": 58, "y": 13 },
+    { "kind": "arbol", "x": 59, "y": 13 },
+    { "kind": "arbol", "x": 60, "y": 13 },
+    { "kind": "arbol", "x": 62, "y": 13 },
+    { "kind": "arbol", "x": 64, "y": 13 },
+    { "kind": "arbol", "x": 66, "y": 13 },
+    { "kind": "arbol", "x": 67, "y": 13 },
+    { "kind": "arbol", "x": 54, "y": 14 },
+    { "kind": "arbol", "x": 56, "y": 14 },
+    { "kind": "arbol", "x": 58, "y": 14 },
+    { "kind": "arbol", "x": 60, "y": 14 },
+    { "kind": "arbol", "x": 63, "y": 14 },
+    { "kind": "arbol", "x": 64, "y": 14 },
+    { "kind": "arbol", "x": 66, "y": 14 },
+    { "kind": "arbol", "x": 55, "y": 15 },
+    { "kind": "arbol", "x": 56, "y": 15 },
+    { "kind": "arbol", "x": 57, "y": 15 },
+    { "kind": "arbol", "x": 59, "y": 15 },
+    { "kind": "arbol", "x": 60, "y": 15 },
+    { "kind": "arbol", "x": 61, "y": 15 },
+    { "kind": "arbol", "x": 35, "y": 9 },
+    { "kind": "arbol", "x": 38, "y": 9 },
+    { "kind": "arbol", "x": 40, "y": 9 },
+    { "kind": "arbol", "x": 30, "y": 10 },
+    { "kind": "arbol", "x": 32, "y": 10 },
+    { "kind": "arbol", "x": 33, "y": 10 },
+    { "kind": "arbol", "x": 35, "y": 10 },
+    { "kind": "arbol", "x": 39, "y": 10 },
+    { "kind": "arbol", "x": 40, "y": 10 },
+    { "kind": "arbol", "x": 41, "y": 10 },
+    { "kind": "arbol", "x": 42, "y": 10 },
+    { "kind": "arbol", "x": 29, "y": 11 },
+    { "kind": "arbol", "x": 31, "y": 11 },
+    { "kind": "arbol", "x": 33, "y": 11 },
+    { "kind": "arbol", "x": 37, "y": 11 },
+    { "kind": "arbol", "x": 38, "y": 11 },
+    { "kind": "arbol", "x": 40, "y": 11 },
+    { "kind": "arbol", "x": 41, "y": 11 },
+    { "kind": "arbol", "x": 43, "y": 11 },
+    { "kind": "arbol", "x": 28, "y": 12 },
+    { "kind": "arbol", "x": 29, "y": 12 },
+    { "kind": "arbol", "x": 30, "y": 12 },
+    { "kind": "arbol", "x": 34, "y": 12 },
+    { "kind": "arbol", "x": 37, "y": 12 },
+    { "kind": "arbol", "x": 39, "y": 12 },
+    { "kind": "arbol", "x": 41, "y": 12 },
+    { "kind": "arbol", "x": 43, "y": 12 },
+    { "kind": "arbol", "x": 30, "y": 13 },
+    { "kind": "arbol", "x": 31, "y": 13 },
+    { "kind": "arbol", "x": 32, "y": 13 },
+    { "kind": "arbol", "x": 33, "y": 13 },
+    { "kind": "arbol", "x": 34, "y": 13 },
+    { "kind": "arbol", "x": 35, "y": 13 },
+    { "kind": "arbol", "x": 36, "y": 13 },
+    { "kind": "arbol", "x": 37, "y": 13 },
+    { "kind": "arbol", "x": 39, "y": 13 },
+    { "kind": "arbol", "x": 40, "y": 13 },
+    { "kind": "arbol", "x": 30, "y": 14 },
+    { "kind": "arbol", "x": 31, "y": 14 },
+    { "kind": "arbol", "x": 33, "y": 14 },
+    { "kind": "arbol", "x": 34, "y": 14 },
+    { "kind": "arbol", "x": 36, "y": 14 },
+    { "kind": "arbol", "x": 38, "y": 14 },
+    { "kind": "arbol", "x": 39, "y": 14 },
+    { "kind": "arbol", "x": 40, "y": 14 },
+    { "kind": "arbol", "x": 42, "y": 14 },
+    { "kind": "arbol", "x": 32, "y": 15 },
+    { "kind": "arbol", "x": 40, "y": 15 },
+    { "kind": "arbol", "x": 55, "y": 77 },
+    { "kind": "arbol", "x": 58, "y": 77 },
+    { "kind": "arbol", "x": 60, "y": 77 },
+    { "kind": "arbol", "x": 51, "y": 78 },
+    { "kind": "arbol", "x": 52, "y": 78 },
+    { "kind": "arbol", "x": 53, "y": 78 },
+    { "kind": "arbol", "x": 54, "y": 78 },
+    { "kind": "arbol", "x": 55, "y": 78 },
+    { "kind": "arbol", "x": 59, "y": 78 },
+    { "kind": "arbol", "x": 60, "y": 78 },
+    { "kind": "arbol", "x": 62, "y": 78 },
+    { "kind": "arbol", "x": 54, "y": 79 },
+    { "kind": "arbol", "x": 55, "y": 79 },
+    { "kind": "arbol", "x": 56, "y": 79 },
+    { "kind": "arbol", "x": 60, "y": 79 },
+    { "kind": "arbol", "x": 61, "y": 79 },
+    { "kind": "arbol", "x": 62, "y": 79 },
+    { "kind": "arbol", "x": 50, "y": 80 },
+    { "kind": "arbol", "x": 51, "y": 80 },
+    { "kind": "arbol", "x": 52, "y": 80 },
+    { "kind": "arbol", "x": 55, "y": 80 },
+    { "kind": "arbol", "x": 56, "y": 80 },
+    { "kind": "arbol", "x": 59, "y": 80 },
+    { "kind": "arbol", "x": 62, "y": 80 },
+    { "kind": "arbol", "x": 50, "y": 81 },
+    { "kind": "arbol", "x": 52, "y": 81 },
+    { "kind": "arbol", "x": 53, "y": 81 },
+    { "kind": "arbol", "x": 55, "y": 81 },
+    { "kind": "arbol", "x": 59, "y": 81 },
+    { "kind": "arbol", "x": 61, "y": 81 },
+    { "kind": "arbol", "x": 62, "y": 81 },
+    { "kind": "arbol", "x": 50, "y": 82 },
+    { "kind": "arbol", "x": 52, "y": 82 },
+    { "kind": "arbol", "x": 53, "y": 82 },
+    { "kind": "arbol", "x": 55, "y": 82 },
+    { "kind": "arbol", "x": 57, "y": 82 },
+    { "kind": "arbol", "x": 58, "y": 82 },
+    { "kind": "arbol", "x": 59, "y": 82 },
+    { "kind": "arbol", "x": 52, "y": 83 },
+    { "kind": "arbol", "x": 53, "y": 83 },
+    { "kind": "arbol", "x": 59, "y": 83 },
+    { "kind": "arbol", "x": 60, "y": 83 },
+    { "kind": "arbol", "x": 56, "y": 84 },
+    { "kind": "arbol", "x": 27, "y": 77 },
+    { "kind": "arbol", "x": 28, "y": 77 },
+    { "kind": "arbol", "x": 29, "y": 77 },
+    { "kind": "arbol", "x": 30, "y": 77 },
+    { "kind": "arbol", "x": 31, "y": 77 },
+    { "kind": "arbol", "x": 32, "y": 77 },
+    { "kind": "arbol", "x": 36, "y": 77 },
+    { "kind": "arbol", "x": 37, "y": 77 },
+    { "kind": "arbol", "x": 26, "y": 78 },
+    { "kind": "arbol", "x": 27, "y": 78 },
+    { "kind": "arbol", "x": 28, "y": 78 },
+    { "kind": "arbol", "x": 29, "y": 78 },
+    { "kind": "arbol", "x": 31, "y": 78 },
+    { "kind": "arbol", "x": 33, "y": 78 },
+    { "kind": "arbol", "x": 34, "y": 78 },
+    { "kind": "arbol", "x": 36, "y": 78 },
+    { "kind": "arbol", "x": 37, "y": 78 },
+    { "kind": "arbol", "x": 26, "y": 79 },
+    { "kind": "arbol", "x": 27, "y": 79 },
+    { "kind": "arbol", "x": 31, "y": 79 },
+    { "kind": "arbol", "x": 34, "y": 79 },
+    { "kind": "arbol", "x": 35, "y": 79 },
+    { "kind": "arbol", "x": 38, "y": 79 },
+    { "kind": "arbol", "x": 27, "y": 80 },
+    { "kind": "arbol", "x": 28, "y": 80 },
+    { "kind": "arbol", "x": 30, "y": 80 },
+    { "kind": "arbol", "x": 31, "y": 80 },
+    { "kind": "arbol", "x": 32, "y": 80 },
+    { "kind": "arbol", "x": 33, "y": 80 },
+    { "kind": "arbol", "x": 34, "y": 80 },
+    { "kind": "arbol", "x": 35, "y": 80 },
+    { "kind": "arbol", "x": 36, "y": 80 },
+    { "kind": "arbol", "x": 37, "y": 80 },
+    { "kind": "arbol", "x": 39, "y": 80 },
+    { "kind": "arbol", "x": 25, "y": 81 },
+    { "kind": "arbol", "x": 27, "y": 81 },
+    { "kind": "arbol", "x": 28, "y": 81 },
+    { "kind": "arbol", "x": 29, "y": 81 },
+    { "kind": "arbol", "x": 30, "y": 81 },
+    { "kind": "arbol", "x": 31, "y": 81 },
+    { "kind": "arbol", "x": 32, "y": 81 },
+    { "kind": "arbol", "x": 36, "y": 81 },
+    { "kind": "arbol", "x": 37, "y": 81 },
+    { "kind": "arbol", "x": 39, "y": 81 },
+    { "kind": "arbol", "x": 26, "y": 82 },
+    { "kind": "arbol", "x": 30, "y": 82 },
+    { "kind": "arbol", "x": 31, "y": 82 },
+    { "kind": "arbol", "x": 32, "y": 82 },
+    { "kind": "arbol", "x": 35, "y": 82 },
+    { "kind": "arbol", "x": 36, "y": 82 },
+    { "kind": "arbol", "x": 38, "y": 82 },
+    { "kind": "arbol", "x": 28, "y": 83 },
+    { "kind": "arbol", "x": 29, "y": 83 },
+    { "kind": "arbol", "x": 33, "y": 83 },
+    { "kind": "arbol", "x": 35, "y": 83 },
+    { "kind": "arbol", "x": 37, "y": 83 },
+    { "kind": "arbol", "x": 11, "y": 8 },
+    { "kind": "arbol", "x": 13, "y": 8 },
+    { "kind": "arbol", "x": 8, "y": 9 },
+    { "kind": "arbol", "x": 9, "y": 9 },
+    { "kind": "arbol", "x": 11, "y": 9 },
+    { "kind": "arbol", "x": 12, "y": 9 },
+    { "kind": "arbol", "x": 13, "y": 9 },
+    { "kind": "arbol", "x": 14, "y": 9 },
+    { "kind": "arbol", "x": 5, "y": 10 },
+    { "kind": "arbol", "x": 6, "y": 10 },
+    { "kind": "arbol", "x": 8, "y": 10 },
+    { "kind": "arbol", "x": 11, "y": 10 },
+    { "kind": "arbol", "x": 15, "y": 10 },
+    { "kind": "arbol", "x": 7, "y": 11 },
+    { "kind": "arbol", "x": 8, "y": 11 },
+    { "kind": "arbol", "x": 12, "y": 11 },
+    { "kind": "arbol", "x": 13, "y": 11 },
+    { "kind": "arbol", "x": 14, "y": 11 },
+    { "kind": "arbol", "x": 15, "y": 11 },
+    { "kind": "arbol", "x": 5, "y": 12 },
+    { "kind": "arbol", "x": 6, "y": 12 },
+    { "kind": "arbol", "x": 7, "y": 12 },
+    { "kind": "arbol", "x": 8, "y": 12 },
+    { "kind": "arbol", "x": 9, "y": 12 },
+    { "kind": "arbol", "x": 10, "y": 12 },
+    { "kind": "arbol", "x": 11, "y": 12 },
+    { "kind": "arbol", "x": 13, "y": 12 },
+    { "kind": "arbol", "x": 15, "y": 12 },
+    { "kind": "arbol", "x": 5, "y": 13 },
+    { "kind": "arbol", "x": 6, "y": 13 },
+    { "kind": "arbol", "x": 9, "y": 13 },
+    { "kind": "arbol", "x": 11, "y": 13 },
+    { "kind": "arbol", "x": 12, "y": 13 },
+    { "kind": "arbol", "x": 13, "y": 13 },
+    { "kind": "arbol", "x": 14, "y": 13 },
+    { "kind": "arbol", "x": 8, "y": 14 },
+    { "kind": "arbol", "x": 10, "y": 14 },
+    { "kind": "arbol", "x": 15, "y": 14 },
+    { "kind": "arbol", "x": 7, "y": 15 },
+    { "kind": "arbol", "x": 8, "y": 15 },
+    { "kind": "arbol", "x": 10, "y": 15 },
+    { "kind": "arbol", "x": 12, "y": 15 },
+    { "kind": "arbol", "x": 14, "y": 15 },
+    { "kind": "arbol", "x": 10, "y": 17 },
+    { "kind": "arbol", "x": 7, "y": 79 },
+    { "kind": "arbol", "x": 9, "y": 79 },
+    { "kind": "arbol", "x": 10, "y": 79 },
+    { "kind": "arbol", "x": 8, "y": 80 },
+    { "kind": "arbol", "x": 9, "y": 80 },
+    { "kind": "arbol", "x": 10, "y": 80 },
+    { "kind": "arbol", "x": 11, "y": 80 },
+    { "kind": "arbol", "x": 13, "y": 80 },
+    { "kind": "arbol", "x": 15, "y": 80 },
+    { "kind": "arbol", "x": 5, "y": 81 },
+    { "kind": "arbol", "x": 6, "y": 81 },
+    { "kind": "arbol", "x": 7, "y": 81 },
+    { "kind": "arbol", "x": 8, "y": 81 },
+    { "kind": "arbol", "x": 11, "y": 81 },
+    { "kind": "arbol", "x": 13, "y": 81 },
+    { "kind": "arbol", "x": 14, "y": 81 },
+    { "kind": "arbol", "x": 5, "y": 82 },
+    { "kind": "arbol", "x": 7, "y": 82 },
+    { "kind": "arbol", "x": 8, "y": 82 },
+    { "kind": "arbol", "x": 12, "y": 82 },
+    { "kind": "arbol", "x": 13, "y": 82 },
+    { "kind": "arbol", "x": 14, "y": 82 },
+    { "kind": "arbol", "x": 16, "y": 82 },
+    { "kind": "arbol", "x": 6, "y": 83 },
+    { "kind": "arbol", "x": 8, "y": 83 },
+    { "kind": "arbol", "x": 9, "y": 83 },
+    { "kind": "arbol", "x": 10, "y": 83 },
+    { "kind": "arbol", "x": 14, "y": 83 },
+    { "kind": "arbol", "x": 6, "y": 84 },
+    { "kind": "arbol", "x": 7, "y": 84 },
+    { "kind": "arbol", "x": 10, "y": 84 },
+    { "kind": "arbol", "x": 11, "y": 84 },
+    { "kind": "arbol", "x": 13, "y": 84 },
+    { "kind": "arbol", "x": 14, "y": 84 },
+    { "kind": "arbol", "x": 8, "y": 85 },
+    { "kind": "arbol", "x": 9, "y": 85 },
+    { "kind": "arbol", "x": 10, "y": 85 },
+    { "kind": "arbol", "x": 11, "y": 85 },
+    { "kind": "arbol", "x": 12, "y": 35 },
+    { "kind": "arbol", "x": 15, "y": 50 },
+    { "kind": "arbol", "x": 90, "y": 30 },
+    { "kind": "arbol", "x": 20, "y": 64 },
+    { "kind": "arbol", "x": 114, "y": 76 },
+    { "kind": "arbol", "x": 62, "y": 84 },
+    { "kind": "arbol", "x": 130, "y": 75 },
+    { "kind": "arbol", "x": 84, "y": 38 },
+    { "kind": "arbol", "x": 100, "y": 77 },
+    { "kind": "arbol", "x": 85, "y": 74 },
+    { "kind": "arbol", "x": 117, "y": 16 },
+    { "kind": "arbol", "x": 12, "y": 77 },
+    { "kind": "arbol", "x": 44, "y": 83 },
+    { "kind": "arbol", "x": 109, "y": 18 },
+    { "kind": "arbol", "x": 3, "y": 39 },
+    { "kind": "arbol", "x": 124, "y": 9 },
+    { "kind": "arbol", "x": 90, "y": 77 },
+    { "kind": "arbol", "x": 70, "y": 41 },
+    { "kind": "arbol", "x": 8, "y": 6 },
+    { "kind": "arbol", "x": 78, "y": 17 },
+    { "kind": "arbol", "x": 119, "y": 63 },
+    { "kind": "arbol", "x": 67, "y": 72 },
+    { "kind": "arbol", "x": 105, "y": 61 },
+    { "kind": "arbol", "x": 78, "y": 55 },
+    { "kind": "arbol", "x": 0, "y": 35 },
+    { "kind": "arbol", "x": 70, "y": 12 },
+    { "kind": "arbol", "x": 126, "y": 60 },
+    { "kind": "arbol", "x": 15, "y": 58 },
+    { "kind": "arbol", "x": 115, "y": 19 },
+    { "kind": "arbol", "x": 117, "y": 32 },
+    { "kind": "arbol", "x": 20, "y": 63 },
+    { "kind": "arbol", "x": 105, "y": 44 },
+    { "kind": "arbol", "x": 101, "y": 82 },
+    { "kind": "arbol", "x": 117, "y": 60 }
+  ],
+  "regions": [
+    {
+      "id": "loma",
+      "name": "El puesto de la loma",
+      "x": 95,
+      "y": 19,
+      "width": 18,
+      "height": 14
+    },
+    {
+      "id": "cruce",
+      "name": "El puesto del cruce",
+      "x": 86,
+      "y": 41,
+      "width": 18,
+      "height": 14
+    },
+    {
+      "id": "hornos",
+      "name": "El puesto de los hornos",
+      "x": 97,
+      "y": 65,
+      "width": 18,
+      "height": 14
+    },
+    {
+      "id": "jaula",
+      "name": "La jaula de los Querberos",
+      "x": 80,
+      "y": 8,
+      "width": 14,
+      "height": 10
+    },
+    {
+      "id": "garita",
+      "name": "La garita del sur",
+      "x": 70,
+      "y": 75,
+      "width": 12,
+      "height": 10
+    },
+    {
+      "id": "almacen",
+      "name": "El almacén vacío",
+      "x": 49,
+      "y": 58,
+      "width": 12,
+      "height": 10
+    },
+    {
+      "id": "ante-puerta",
+      "name": "Delante del depósito",
+      "x": 68,
+      "y": 41,
+      "width": 9,
+      "height": 11
+    },
+    {
+      "id": "puerta",
+      "name": "La guardia de la puerta",
+      "x": 50,
+      "y": 38,
+      "width": 17,
+      "height": 17
+    },
+    {
+      "id": "dentro",
+      "name": "Dentro del depósito",
+      "x": 51,
+      "y": 40,
+      "width": 13,
+      "height": 13
+    },
+    {
+      "id": "fuera",
+      "name": "El primer patio, con su muralla",
+      "x": 44,
+      "y": 22,
+      "width": 24,
+      "height": 50
+    },
+    {
+      "id": "ante-patio",
+      "name": "Delante de la segunda puerta",
+      "x": 44,
+      "y": 41,
+      "width": 8,
+      "height": 11
+    },
+    {
+      "id": "patio",
+      "name": "El patio de la fortaleza, con su muralla",
+      "x": 22,
+      "y": 22,
+      "width": 23,
+      "height": 50
+    },
+    {
+      "id": "fortaleza",
+      "name": "Junto a la fortaleza",
+      "x": 25,
+      "y": 40,
+      "width": 12,
+      "height": 12
+    },
+    {
+      "id": "oeste",
+      "name": "El camino de la ciudad",
+      "x": 2,
+      "y": 41,
+      "width": 8,
+      "height": 11
+    },
+    {
+      "id": "cruce-ancho",
+      "name": "El camino, pasado el cruce",
+      "x": 80,
+      "y": 38,
+      "width": 19,
+      "height": 19
+    },
+    {
+      "id": "norte",
+      "name": "El camino del norte",
+      "x": 68,
+      "y": 13,
+      "width": 7,
+      "height": 7
+    },
+    {
+      "id": "campo",
+      "name": "El campo del depósito",
+      "x": 76,
+      "y": 40,
+      "width": 7,
+      "height": 8
+    }
+  ],
+  "objectives": [
+    {
+      "id": "puestos",
+      "text": "Toma los tres puestos que guardan el camino",
+      "type": "variable",
+      "name": "puestos",
+      "op": ">=",
+      "value": 3
+    },
+    {
+      "id": "puerta",
+      "text": "Entra en el depósito: deja al Carterista un minuto ante la puerta",
+      "type": "variable",
+      "name": "puerta",
+      "op": ">=",
+      "value": 1,
+      "hidden": true
+    },
+    {
+      "id": "fortaleza",
+      "text": "Toma la fortaleza del depósito",
+      "type": "variable",
+      "name": "fortaleza",
+      "op": ">=",
+      "value": 1,
+      "hidden": true
+    },
+    {
+      "id": "pistas",
+      "text": "Averigua por qué es tan fácil: encuentra las tres pistas",
+      "type": "variable",
+      "name": "pistas",
+      "op": ">=",
+      "value": 3,
+      "optional": true,
+      "hidden": true
+    }
+  ],
+  "defeat": [
+    {
+      "type": "lose",
+      "kind": "gominolo"
+    },
+    {
+      "type": "lose",
+      "kind": "trofollo"
+    },
+    {
+      "type": "lose",
+      "kind": "carterista"
+    }
+  ],
+  "variables": {
+    "puestos": 0,
+    "contra": 0,
+    "minuto": 0,
+    "abierta": 0,
+    "puerta": 0,
+    "fortaleza": 0,
+    "pistas": 0
+  },
+  "triggers": [
+    {
+      "id": "entrada",
+      "name": "Entrada",
+      "event": {
+        "type": "start"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "entrada"
+        },
+        {
+          "type": "dialog",
+          "dialog": "inicio"
+        }
+      ]
+    },
+    {
+      "id": "puesto-loma",
+      "name": "Se van de: loma",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "loma",
+          "op": "<=",
+          "value": 7
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "loma",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "puestos",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": null,
+          "region": "loma",
+          "to": 5,
+          "buildings": false
+        },
+        {
+          "type": "order",
+          "player": 5,
+          "kind": null,
+          "from": "loma",
+          "to": "oeste",
+          "attack": false
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "torre",
+          "region": "loma",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "loma",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "casa",
+          "region": "loma",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "arquero",
+          "count": 2,
+          "region": "loma"
+        }
+      ]
+    },
+    {
+      "id": "puesto-cruce",
+      "name": "Se van de: cruce",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "cruce",
+          "op": "<=",
+          "value": 7
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "cruce",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "puestos",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": null,
+          "region": "cruce",
+          "to": 5,
+          "buildings": false
+        },
+        {
+          "type": "order",
+          "player": 5,
+          "kind": null,
+          "from": "cruce",
+          "to": "oeste",
+          "attack": false
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "torre",
+          "region": "cruce",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "cruce",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "casa",
+          "region": "cruce",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 2,
+          "region": "cruce"
+        }
+      ]
+    },
+    {
+      "id": "puesto-hornos",
+      "name": "Se van de: hornos",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "hornos",
+          "op": "<=",
+          "value": 7
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "hornos",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "puestos",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": null,
+          "region": "hornos",
+          "to": 5,
+          "buildings": false
+        },
+        {
+          "type": "order",
+          "player": 5,
+          "kind": null,
+          "from": "hornos",
+          "to": "oeste",
+          "attack": false
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "torre",
+          "region": "hornos",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "hornos",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "casa",
+          "region": "hornos",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "soldado",
+          "count": 2,
+          "region": "hornos"
+        }
+      ]
+    },
+    {
+      "id": "puestos-1",
+      "name": "Han tomado 1 de los tres",
+      "event": {
+        "type": "variable",
+        "name": "puestos",
+        "op": ">=",
+        "value": 1
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "puesto-1"
+        },
+        {
+          "type": "showObjective",
+          "objective": "pistas"
+        }
+      ]
+    },
+    {
+      "id": "puestos-2",
+      "name": "Han tomado 2 de los tres",
+      "event": {
+        "type": "variable",
+        "name": "puestos",
+        "op": ">=",
+        "value": 2
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "puesto-2"
+        }
+      ]
+    },
+    {
+      "id": "puestos-3",
+      "name": "Han tomado 3 de los tres",
+      "event": {
+        "type": "variable",
+        "name": "puestos",
+        "op": ">=",
+        "value": 3
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "puesto-3"
+        },
+        {
+          "type": "showObjective",
+          "objective": "puerta"
+        }
+      ]
+    },
+    {
+      "id": "contraataque",
+      "name": "El contraataque",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "puestos",
+          "op": ">=",
+          "value": 3
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "cruce-ancho",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 6,
+          "kind": "sixseven",
+          "count": 9,
+          "region": "ante-puerta"
+        },
+        {
+          "type": "spawn",
+          "player": 6,
+          "kind": "punta-asteroidal",
+          "count": 3,
+          "region": "ante-puerta"
+        },
+        {
+          "type": "spawn",
+          "player": 6,
+          "kind": "orbital",
+          "count": 4,
+          "region": "ante-puerta"
+        },
+        {
+          "type": "order",
+          "player": 6,
+          "kind": null,
+          "from": "ante-puerta",
+          "to": "cruce",
+          "attack": true
+        },
+        {
+          "type": "setVariable",
+          "name": "contra",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "contraataque"
+        }
+      ]
+    },
+    {
+      "id": "atras",
+      "name": "El contraataque se va",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "contra",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 6,
+          "kind": null,
+          "region": null,
+          "op": "<=",
+          "value": 9
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "contra",
+          "op": "set",
+          "value": 2
+        },
+        {
+          "type": "changeOwner",
+          "player": 6,
+          "kind": null,
+          "region": null,
+          "to": 5,
+          "buildings": false
+        },
+        {
+          "type": "order",
+          "player": 5,
+          "kind": null,
+          "from": null,
+          "to": "oeste",
+          "attack": false
+        },
+        {
+          "type": "dialog",
+          "dialog": "atras"
+        }
+      ]
+    },
+    {
+      "id": "antes",
+      "name": "Van a la puerta antes de tiempo",
+      "event": {
+        "type": "enterRegion",
+        "region": "ante-puerta",
+        "player": 1,
+        "kind": null
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "puestos",
+          "op": "<",
+          "value": 3
+        }
+      ],
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "antes"
+        }
+      ]
+    },
+    {
+      "id": "puerta",
+      "name": "El Carterista se acerca a la puerta",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "contra",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "carterista",
+          "region": "ante-puerta",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "order",
+          "player": 2,
+          "kind": null,
+          "from": "puerta",
+          "to": "fortaleza",
+          "attack": false
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "torre",
+          "region": "fuera",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "muralla",
+          "region": "fuera",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "setVariable",
+          "name": "minuto",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "minuto"
+        }
+      ]
+    },
+    {
+      "id": "reloj",
+      "name": "El minuto del Carterista, mientras siga allí",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "once": false,
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "minuto",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "variable",
+          "name": "minuto",
+          "op": "<=",
+          "value": 60
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "carterista",
+          "region": "ante-puerta",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "minuto",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "querberos",
+      "name": "Llega una columna de Querberos",
+      "event": {
+        "type": "variable",
+        "name": "minuto",
+        "op": ">=",
+        "value": 12
+      },
+      "actions": [
+        {
+          "type": "spawn",
+          "player": 3,
+          "kind": "acolito-despertado",
+          "count": 6,
+          "region": "norte"
+        },
+        {
+          "type": "spawn",
+          "player": 3,
+          "kind": "sangriento",
+          "count": 3,
+          "region": "norte"
+        },
+        {
+          "type": "spawn",
+          "player": 3,
+          "kind": "blodpum",
+          "count": 3,
+          "region": "norte"
+        },
+        {
+          "type": "order",
+          "player": 3,
+          "kind": null,
+          "from": "norte",
+          "to": "campo",
+          "attack": false
+        },
+        {
+          "type": "dialog",
+          "dialog": "querberos"
+        }
+      ]
+    },
+    {
+      "id": "huelen",
+      "name": "Lo huelen y se dan la vuelta",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 3,
+          "kind": null,
+          "region": "campo",
+          "op": ">=",
+          "value": 7
+        }
+      ],
+      "actions": [
+        {
+          "type": "order",
+          "player": 3,
+          "kind": null,
+          "from": null,
+          "to": "oeste",
+          "attack": false
+        },
+        {
+          "type": "dialog",
+          "dialog": "huelen"
+        }
+      ]
+    },
+    {
+      "id": "abren",
+      "name": "Se abre la puerta",
+      "event": {
+        "type": "variable",
+        "name": "minuto",
+        "op": ">",
+        "value": 60
+      },
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "abierta",
+          "op": "set",
+          "value": 1
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "puerta",
+          "region": "fuera",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "cuartel",
+          "region": "fuera",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "almacen",
+          "region": "fuera",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "granero",
+          "region": "fuera",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "dialog",
+          "dialog": "puerta"
+        }
+      ]
+    },
+    {
+      "id": "dentro",
+      "name": "Entran en el depósito",
+      "event": {
+        "type": "enterRegion",
+        "region": "dentro",
+        "player": 1,
+        "kind": null
+      },
+      "actions": [
+        {
+          "type": "showObjective",
+          "objective": "puerta"
+        },
+        {
+          "type": "showObjective",
+          "objective": "fortaleza"
+        },
+        {
+          "type": "setVariable",
+          "name": "puerta",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "patio",
+      "name": "El Carterista se acerca a la segunda puerta",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "puerta",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": "carterista",
+          "region": "ante-patio",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "torre",
+          "region": "patio",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "puerta",
+          "region": "patio",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "muralla",
+          "region": "patio",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "casa",
+          "region": "patio",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": "fortaleza",
+          "region": "patio",
+          "to": 1,
+          "buildings": true
+        },
+        {
+          "type": "changeOwner",
+          "player": 2,
+          "kind": null,
+          "region": "patio",
+          "to": 5,
+          "buildings": false
+        },
+        {
+          "type": "order",
+          "player": 5,
+          "kind": null,
+          "from": "patio",
+          "to": "oeste",
+          "attack": false
+        },
+        {
+          "type": "dialog",
+          "dialog": "patio"
+        }
+      ]
+    },
+    {
+      "id": "fortaleza",
+      "name": "Toman la fortaleza",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "variable",
+          "name": "puerta",
+          "op": "=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": "fortaleza",
+          "region": null,
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "fortaleza",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "fortaleza",
+          "op": "=",
+          "value": 0
+        }
+      ],
+      "actions": [
+        {
+          "type": "setVariable",
+          "name": "fortaleza",
+          "op": "set",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "pista-1",
+      "name": "La jaula",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "jaula",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "jaula",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "jaula",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "showObjective",
+          "objective": "pistas"
+        },
+        {
+          "type": "setVariable",
+          "name": "pistas",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "pista-1"
+        }
+      ]
+    },
+    {
+      "id": "pista-2",
+      "name": "La garita",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "garita",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "garita",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "garita",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "showObjective",
+          "objective": "pistas"
+        },
+        {
+          "type": "setVariable",
+          "name": "pistas",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "pista-2"
+        }
+      ]
+    },
+    {
+      "id": "pista-3",
+      "name": "El almacén vacío",
+      "event": {
+        "type": "time",
+        "seconds": 1,
+        "repeat": true
+      },
+      "conditions": [
+        {
+          "type": "count",
+          "player": 2,
+          "kind": null,
+          "region": "almacen",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 4,
+          "kind": null,
+          "region": "almacen",
+          "op": "=",
+          "value": 0
+        },
+        {
+          "type": "count",
+          "player": 1,
+          "kind": null,
+          "region": "almacen",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "actions": [
+        {
+          "type": "showObjective",
+          "objective": "pistas"
+        },
+        {
+          "type": "setVariable",
+          "name": "pistas",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "type": "dialog",
+          "dialog": "pista-3"
+        }
+      ]
+    },
+    {
+      "id": "todas",
+      "name": "Las tres pistas",
+      "event": {
+        "type": "variable",
+        "name": "pistas",
+        "op": ">=",
+        "value": 3
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "todas"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Final",
+      "event": {
+        "type": "missionEnd",
+        "result": "victoria"
+      },
+      "actions": [
+        {
+          "type": "cinematic",
+          "cinematic": "final"
+        }
+      ]
+    }
+  ],
+  "characters": [
+    {
+      "id": "gominolo",
+      "name": "Gominolo",
+      "portrait": {
+        "unit": "gominolo",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "trofollo",
+      "name": "Trofollo",
+      "portrait": {
+        "unit": "trofollo",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "carterista",
+      "name": "Carterista",
+      "portrait": {
+        "unit": "carterista",
+        "team": "azul"
+      }
+    },
+    {
+      "id": "sevix",
+      "name": "Sevix",
+      "portrait": {
+        "unit": "sixseven",
+        "team": "morado"
+      }
+    },
+    {
+      "id": "capitan",
+      "name": "Capitán sevix",
+      "portrait": {
+        "unit": "antropomorfo",
+        "team": "morado"
+      }
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "inicio",
+      "name": "Antes de comer",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "¿Y tu escolta?",
+          "audio": "demasiado-facil-inicio-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Se cansaron.",
+          "audio": "demasiado-facil-inicio-02"
+        },
+        {
+          "character": "trofollo",
+          "text": "¿Todos?",
+          "audio": "demasiado-facil-inicio-03"
+        },
+        {
+          "character": "carterista",
+          "text": "Todos. Venga, primero los puestos: la loma, el cruce y los hornos.",
+          "audio": "demasiado-facil-inicio-04"
+        }
+      ]
+    },
+    {
+      "id": "puesto-1",
+      "name": "El primer puesto",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Qué fuertes son! ¡Vámonos!",
+          "audio": "demasiado-facil-puesto-1-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Pero si hemos dado dos golpes.",
+          "audio": "demasiado-facil-puesto-1-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Esto no cuadra. Id con los ojos abiertos: al norte de la loma hay una jaula, y al sur del camino, una garita. Quiero ver qué hay.",
+          "audio": "demasiado-facil-puesto-1-03"
+        },
+        {
+          "character": "carterista",
+          "text": "Ahí no hay nada que ver.",
+          "audio": "demasiado-facil-puesto-1-04"
+        }
+      ]
+    },
+    {
+      "id": "puesto-2",
+      "name": "El segundo puesto",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Retirada! …¿Lo he dicho bien?",
+          "audio": "demasiado-facil-puesto-2-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "¿A quién le está preguntando?",
+          "audio": "demasiado-facil-puesto-2-02"
+        }
+      ]
+    },
+    {
+      "id": "puesto-3",
+      "name": "El tercer puesto",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Nos rendimos! No, espera. ¡Nos vamos!",
+          "audio": "demasiado-facil-puesto-3-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Este ni ha sacado la espada.",
+          "audio": "demasiado-facil-puesto-3-02"
+        },
+        {
+          "character": "carterista",
+          "text": "Pues al depósito. Dejadme ir delante, que tengo buena mano con las puertas.",
+          "audio": "demasiado-facil-puesto-3-03"
+        }
+      ]
+    },
+    {
+      "id": "contraataque",
+      "name": "Contraataque",
+      "lines": [
+        {
+          "character": "capitan",
+          "text": "¡Contraataque! ¡Con todo lo que tenemos!",
+          "audio": "demasiado-facil-contraataque-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "¡Por fin! ¡Ahora sí!",
+          "audio": "demasiado-facil-contraataque-02"
+        }
+      ]
+    },
+    {
+      "id": "atras",
+      "name": "Ya está bien",
+      "lines": [
+        {
+          "character": "capitan",
+          "text": "¡Bueno, ya está bien! ¡Atrás todos!",
+          "audio": "demasiado-facil-atras-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "¿Cómo que ya está bien?",
+          "audio": "demasiado-facil-atras-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Llegan, pegan dos gritos y se van.",
+          "audio": "demasiado-facil-atras-03"
+        }
+      ]
+    },
+    {
+      "id": "minuto",
+      "name": "Un minuto a solas",
+      "lines": [
+        {
+          "character": "carterista",
+          "text": "Dadme un minuto aquí. Yo solo. Y no miréis.",
+          "audio": "demasiado-facil-minuto-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Las torres no nos disparan.",
+          "audio": "demasiado-facil-minuto-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Ya. Por eso estoy mirando.",
+          "audio": "demasiado-facil-minuto-03"
+        }
+      ]
+    },
+    {
+      "id": "querberos",
+      "name": "Querberos por el norte",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "¡Querberos! ¡Por el norte! ¡Y vienen derechos!",
+          "audio": "demasiado-facil-querberos-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Tranquilos. Quietos ahí.",
+          "audio": "demasiado-facil-querberos-02"
+        }
+      ]
+    },
+    {
+      "id": "huelen",
+      "name": "Se van",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "Nos han olido. Y se van.",
+          "audio": "demasiado-facil-huelen-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "¡Si los Querberos no se van nunca!",
+          "audio": "demasiado-facil-huelen-02"
+        },
+        {
+          "character": "carterista",
+          "text": "Me habré echado mucha colonia.",
+          "audio": "demasiado-facil-huelen-03"
+        }
+      ]
+    },
+    {
+      "id": "antes",
+      "name": "Todavía no",
+      "lines": [
+        {
+          "character": "carterista",
+          "text": "Por aquí todavía no. Primero, los tres puestos.",
+          "audio": "demasiado-facil-antes-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "¿Y si no?",
+          "audio": "demasiado-facil-antes-02"
+        },
+        {
+          "character": "carterista",
+          "text": "Si no, no están avisados. Los del depósito, digo. De que somos muchos.",
+          "audio": "demasiado-facil-antes-03"
+        }
+      ]
+    },
+    {
+      "id": "puerta",
+      "name": "La puerta",
+      "lines": [
+        {
+          "character": "sevix",
+          "text": "¡Abrid! Digo… ¡cerrad! ¡Ay, que se ha abierto!",
+          "audio": "demasiado-facil-puerta-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "¿Cómo lo has hecho?",
+          "audio": "demasiado-facil-puerta-02"
+        },
+        {
+          "character": "carterista",
+          "text": "Práctica.",
+          "audio": "demasiado-facil-puerta-03"
+        }
+      ]
+    },
+    {
+      "id": "patio",
+      "name": "La segunda puerta",
+      "lines": [
+        {
+          "character": "capitan",
+          "text": "¡Oh, no! ¡La fortaleza no! ¡Con la de cosas importantísimas que hay dentro!",
+          "audio": "demasiado-facil-patio-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Qué mal actúa.",
+          "audio": "demasiado-facil-patio-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Chist. Entrad, antes de que se arrepientan.",
+          "audio": "demasiado-facil-patio-03"
+        }
+      ]
+    },
+    {
+      "id": "pista-1",
+      "name": "La jaula",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "Una silla con correas. Un brasero todavía caliente. Y esto… Carterista, ¿no es tu pañuelo?",
+          "audio": "demasiado-facil-pista-1-01"
+        },
+        {
+          "character": "carterista",
+          "text": "Lo perdí por el camino. Con lo que corrí.",
+          "audio": "demasiado-facil-pista-1-02"
+        },
+        {
+          "character": "trofollo",
+          "text": "Pues lo llevas puesto.",
+          "audio": "demasiado-facil-pista-1-03"
+        },
+        {
+          "character": "carterista",
+          "text": "Tengo dos.",
+          "audio": "demasiado-facil-pista-1-04"
+        }
+      ]
+    },
+    {
+      "id": "pista-2",
+      "name": "La garita",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "Un papel con las órdenes de hoy. Dice: «Cuando lleguen, corred».",
+          "audio": "demasiado-facil-pista-2-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "¿Quién firma eso?",
+          "audio": "demasiado-facil-pista-2-02"
+        },
+        {
+          "character": "trofollo",
+          "text": "No se lee. Hay una mancha.",
+          "audio": "demasiado-facil-pista-2-03"
+        },
+        {
+          "character": "carterista",
+          "text": "Será un cobarde. Trae, que lo tiro.",
+          "audio": "demasiado-facil-pista-2-04"
+        }
+      ]
+    },
+    {
+      "id": "pista-3",
+      "name": "El almacén",
+      "lines": [
+        {
+          "character": "trofollo",
+          "text": "Está vacío. Lo han vaciado esta semana: mirad las marcas de los carros.",
+          "audio": "demasiado-facil-pista-3-01"
+        },
+        {
+          "character": "gominolo",
+          "text": "Estamos conquistando un almacén vacío.",
+          "audio": "demasiado-facil-pista-3-02"
+        },
+        {
+          "character": "carterista",
+          "text": "Mejor. Menos que cargar.",
+          "audio": "demasiado-facil-pista-3-03"
+        }
+      ]
+    },
+    {
+      "id": "todas",
+      "name": "Tres cosas que no cuadran",
+      "lines": [
+        {
+          "character": "gominolo",
+          "text": "Se van, nos abren y no guardan nada. Alguien quiere que lleguemos al centro.",
+          "audio": "demasiado-facil-todas-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "¿Y eso es malo?",
+          "audio": "demasiado-facil-todas-02"
+        },
+        {
+          "character": "gominolo",
+          "text": "Todavía no lo sé. No le quites ojo a nadie.",
+          "audio": "demasiado-facil-todas-03"
+        }
+      ]
+    }
+  ],
+  "cinematics": [
+    {
+      "id": "entrada",
+      "name": "Sin un rasguño",
+      "actors": [
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 118.5,
+          "y": 44.5,
+          "fromMap": true
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 118.5,
+          "y": 47.5,
+          "fromMap": true
+        },
+        {
+          "id": "carterista",
+          "kind": "carterista",
+          "team": "azul",
+          "x": 115.5,
+          "y": 46.5,
+          "fromMap": true
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0.4,
+          "duration": 1.8,
+          "to": 0
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "trofollo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "carterista"
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 117.5,
+          "y": 46,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 1,
+          "duration": 4.4,
+          "character": "narrador",
+          "text": "El Carterista llegó al amanecer. Solo, sonriendo y sin un rasguño.",
+          "audio": "demasiado-facil-entrada-01"
+        },
+        {
+          "type": "line",
+          "at": 5.8,
+          "duration": 2.6,
+          "character": "gominolo",
+          "text": "¿Has cruzado Gonzard tú solo?",
+          "audio": "demasiado-facil-entrada-02"
+        },
+        {
+          "type": "line",
+          "at": 8.6,
+          "duration": 1.8,
+          "character": "carterista",
+          "text": "De punta a punta.",
+          "audio": "demasiado-facil-entrada-03"
+        },
+        {
+          "type": "line",
+          "at": 10.8,
+          "duration": 4.2,
+          "character": "trofollo",
+          "text": "¡Carterista! Cuidado con los bolsillos, que siempre que viene me falta una moneda.",
+          "audio": "demasiado-facil-entrada-04"
+        },
+        {
+          "type": "line",
+          "at": 15.4,
+          "duration": 4.6,
+          "character": "carterista",
+          "text": "Vuestro padre os espera en el centro. Pero en medio está el depósito.",
+          "audio": "demasiado-facil-entrada-05"
+        },
+        {
+          "type": "camera",
+          "at": 20.4,
+          "duration": 3,
+          "x": 64,
+          "y": 46,
+          "zoom": 1
+        },
+        {
+          "type": "line",
+          "at": 20.8,
+          "duration": 6,
+          "character": "narrador",
+          "text": "El depósito de los Sevix: tres puestos, dos murallas y una fortaleza. De ahí comen todas las torres de la ciudad.",
+          "audio": "demasiado-facil-entrada-06"
+        },
+        {
+          "type": "camera",
+          "at": 25,
+          "duration": 2.6,
+          "x": 33,
+          "y": 46,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 28.4,
+          "duration": 2.2,
+          "x": 117.5,
+          "y": 46,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 30,
+          "duration": 2.6,
+          "character": "gominolo",
+          "text": "Eso nos va a llevar una semana.",
+          "audio": "demasiado-facil-entrada-07"
+        },
+        {
+          "type": "line",
+          "at": 33,
+          "duration": 2.6,
+          "character": "carterista",
+          "text": "Yo digo que antes de comer.",
+          "audio": "demasiado-facil-entrada-08"
+        },
+        {
+          "type": "fade",
+          "at": 36,
+          "duration": 1.2,
+          "to": 1
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "name": "Demasiado fácil",
+      "actors": [
+        {
+          "id": "gominolo",
+          "kind": "gominolo",
+          "team": "azul",
+          "x": 30.4,
+          "y": 57.4
+        },
+        {
+          "id": "trofollo",
+          "kind": "trofollo",
+          "team": "azul",
+          "x": 33.4,
+          "y": 56.4
+        },
+        {
+          "id": "carterista",
+          "kind": "carterista",
+          "team": "azul",
+          "x": 33.6,
+          "y": 58.6
+        }
+      ],
+      "events": [
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 0,
+          "to": 1
+        },
+        {
+          "type": "fade",
+          "at": 0,
+          "duration": 1.6,
+          "to": 0
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "gominolo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "trofollo"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "carterista"
+        },
+        {
+          "type": "camera",
+          "at": 0,
+          "duration": 0,
+          "x": 32,
+          "y": 51,
+          "zoom": 1
+        },
+        {
+          "type": "camera",
+          "at": 1.4,
+          "duration": 2.4,
+          "x": 32.4,
+          "y": 57.2,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 2.4,
+          "duration": 1.4,
+          "character": "gominolo",
+          "text": "Ya está.",
+          "audio": "demasiado-facil-final-01"
+        },
+        {
+          "type": "line",
+          "at": 4.2,
+          "duration": 1.4,
+          "character": "trofollo",
+          "text": "¿Ya está?",
+          "audio": "demasiado-facil-final-02"
+        },
+        {
+          "type": "line",
+          "at": 6.6,
+          "duration": 2.4,
+          "character": "gominolo",
+          "text": "Ha sido demasiado fácil.",
+          "audio": "demasiado-facil-final-03"
+        },
+        {
+          "type": "line",
+          "at": 9.4,
+          "duration": 3,
+          "character": "trofollo",
+          "text": "Yo no me quejo. Bueno, un poco sí.",
+          "audio": "demasiado-facil-final-04"
+        },
+        {
+          "type": "line",
+          "at": 12.8,
+          "duration": 2.4,
+          "character": "carterista",
+          "text": "Será que somos muy buenos.",
+          "audio": "demasiado-facil-final-05"
+        },
+        {
+          "type": "line",
+          "at": 16.6,
+          "duration": 1.4,
+          "character": "gominolo",
+          "text": "Será.",
+          "audio": "demasiado-facil-final-06"
+        },
+        {
+          "type": "fade",
+          "at": 18.4,
+          "duration": 2,
+          "to": 0.45
+        },
+        {
+          "type": "line",
+          "at": 19,
+          "duration": 5.6,
+          "character": "narrador",
+          "text": "Mandaron un mensaje a Durotan y recogieron el campamento. El centro de Gonzard quedaba a un día de camino.",
+          "audio": "demasiado-facil-final-07"
+        },
+        {
+          "type": "line",
+          "at": 25.2,
+          "duration": 4.6,
+          "character": "narrador",
+          "text": "Esa noche, antes de dormir, Trofollo contó sus monedas. Estaban todas.",
+          "audio": "demasiado-facil-final-08"
+        },
+        {
+          "type": "fade",
+          "at": 29.4,
+          "duration": 1.6,
+          "to": 1
+        }
+      ]
+    }
+  ]
+}
