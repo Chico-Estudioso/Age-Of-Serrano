@@ -1707,8 +1707,8 @@
           "at": 38.8,
           "duration": 4.4,
           "character": "narrador",
-          "text": "Lejos de allí, en Gonzard, Durotan ve la señal de sus hijos.",
-          "audio": "el-observatorio-senal-08"
+          "text": "Lejos de allí, en su aldea, Durotan ve la señal de sus hijos.",
+          "audio": "el-observatorio-senal-13"
         },
         {
           "type": "line",
@@ -1721,26 +1721,18 @@
         {
           "type": "line",
           "at": 47.6,
-          "duration": 3,
+          "duration": 4.6,
           "character": "durotan",
-          "text": "Nos vamos al Yacimiento.",
-          "audio": "el-observatorio-senal-10"
+          "text": "Los Sevix van a Gonzard, y mis hijos, detrás. Pues nosotros, también.",
+          "audio": "el-observatorio-senal-14"
         },
         {
           "type": "line",
-          "at": 50.8,
-          "duration": 4.4,
+          "at": 52.4,
+          "duration": 5.8,
           "character": "narrador",
-          "text": "Durotan reúne un ejército y parte hacia el norte, a por sus hijos.",
-          "audio": "el-observatorio-senal-11"
-        },
-        {
-          "type": "line",
-          "at": 55.6,
-          "duration": 3.4,
-          "character": "narrador",
-          "text": "Próximamente: Acto 3.",
-          "audio": "el-observatorio-senal-12"
+          "text": "Los hermanos entrarán por el este, y su padre, por el oeste. Empieza la reconquista de Gonzard.",
+          "audio": "el-observatorio-senal-15"
         }
       ]
     }

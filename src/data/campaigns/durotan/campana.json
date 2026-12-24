@@ -28,6 +28,7 @@
     { "type": "mision", "map": "los-escudos" },
     { "type": "mision", "map": "los-teletransportadores" },
     { "type": "mision", "map": "la-colonia" },
-    { "type": "mision", "map": "el-observatorio" }
+    { "type": "mision", "map": "el-observatorio" },
+    { "type": "mision", "map": "la-costa-del-oeste" }
   ]
 }

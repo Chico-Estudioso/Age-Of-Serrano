@@ -302,8 +302,9 @@ Pedido del autor el 2026-12-23: que el mundo no se vea tan low poly (la referenc
 Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empieza al acabar la fase 15. Una PR por misión.
 
 - [ ] Visto bueno del autor a la lista de misiones, y qué pasa con el Carterista al final
-- [ ] Aviso al empezar el acto: es el más difícil del juego
-- [ ] Las misiones de los dos frentes, la emboscada del Carterista y el campamento base
+- [x] Aviso al empezar el acto: es el más difícil del juego
+- [x] Misión 21 «La costa del oeste»: Durotan y el Carterista desembarcan, toman la playa por el agua somera, levantan la primera aldea libre de Gonzard y acaban con la base sevix del cabo y su teletransportador, con refuerzos querberos por el camino
+- [ ] Las demás misiones de los dos frentes, la emboscada del Carterista y el campamento base
 - [ ] El asedio de la capital (primera parte), con cuatro bases y la traición
 - [ ] Las misiones de los lobos desde el sur
 - [ ] El asedio de la capital (segunda parte) y el «Continuará…»

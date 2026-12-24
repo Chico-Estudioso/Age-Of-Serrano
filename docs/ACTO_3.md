@@ -24,7 +24,7 @@ Los nombres y los tipos son una propuesta. Los tiempos siguen la tabla de [CONTE
 
 | N.º | Misión | Con quién | Tipo | Minutos |
 |---|---|---|---|---|
-| 21 | La costa del oeste | Durotan y el Carterista | Desembarco y levantar la primera aldea en Gonzard | 25–35 |
+| 21 | La costa del oeste (**hecha**, a falta de que la juegue el autor) | Durotan y el Carterista | Desembarco y levantar la primera aldea en Gonzard | 25–35 |
 | 22 | La costa del este | Gominolo y Trofollo | Desembarco de noche: tres fortines sevix antes de que se avisen | 20–30 |
 | 23 | Los campos tomados | Durotan y el Carterista | Control de zonas: recuperar las granjas del prólogo, ya sevix | 25–35 |
 | 24 | El paso de las torres | Gominolo y Trofollo | Asedio con ariete y catapulta a una línea de torres | 25–35 |
@@ -43,7 +43,7 @@ La tercera misión de los lobos se añade si las dos primeras se quedan cortas.
 - El **Carterista transformado**: modelo propio, mitad querbero y mitad sevix, y sus habilidades como héroe enemigo.
 - Llevar **cuatro bases a la vez** sin perderse: saltar de una a otra con un botón y avisos de cuál atacan.
 - La capital de Gonzard, grande y con sus murallas.
-- El aviso de dificultad al empezar el acto, y el «Continuará…» del final.
+- El aviso de dificultad al empezar el acto (hecho: lo dice el narrador al empezar la 21), y el «Continuará…» del final.
 
 Cambiar de bando a un héroe y a su base ya se puede (Titoh, en la misión 15).
 

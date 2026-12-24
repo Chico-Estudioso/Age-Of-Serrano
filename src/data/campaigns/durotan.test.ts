@@ -51,7 +51,7 @@ function mission(map: string, name: string, tests: () => void) {
 
 describe('campaña de Durotan', () => {
   mission('campana', 'El guion', () => {
-    it('va en orden: el prólogo (la granja y la aldea tomada), el puente, las aguas hirvientes, la aldea de ceniza, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña, los escudos, los teletransportadores, la colonia y el observatorio', () => {
+    it('va en orden: el prólogo (la granja y la aldea tomada), el puente, las aguas hirvientes, la aldea de ceniza, el lanzallamas, los miradores, la mina aislada, las minas de Surtur, la emboscada del Yacimiento, la linde del Khan, los tótems de RolCa, los claros de la manada, la guarida de Elma, el río de Ledal, el festín de RolCa, las Fauces del Lobo, la escena de los hijos de Durotan, la tierra extraña, los escudos, los teletransportadores, la colonia, el observatorio y la costa del oeste', () => {
       const { campaign } = parseCampaign(durotan.campaign, durotan.maps);
       expect(campaign.nodes.map((n) => [n.type, n.map])).toEqual([
         ['mision', 'lecciones-en-la-granja'],
@@ -77,6 +77,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'los-teletransportadores'],
         ['mision', 'la-colonia'],
         ['mision', 'el-observatorio'],
+        ['mision', 'la-costa-del-oeste'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -4705,7 +4706,7 @@ describe('campaña de Durotan', () => {
       expect(fresh(world, 1, again)).toHaveLength(4);
     });
 
-    it('al final se ve la península, los Sevix se van con los Querberos, Durotan parte y anuncia el acto 3', () => {
+    it('al final se ve la península, los Sevix se van con los Querberos y Durotan ve la señal: empieza el acto 3', () => {
       const scene = map.cinematics.find((c) => c.id === 'senal')!;
       const text = scene.events.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
       for (const word of [
@@ -4713,12 +4714,15 @@ describe('campaña de Durotan', () => {
         'Querberos',
         'señal',
         'Durotan',
-        'ejército',
-        'Próximamente: Acto 3',
+        'por el este',
+        'por el oeste',
       ])
         expect(text).toContain(word);
       const lines = scene.events.filter((e) => e.type === 'line');
-      expect(lines.at(-1)).toMatchObject({ character: 'narrador', text: 'Próximamente: Acto 3.' });
+      expect(lines.at(-1)).toMatchObject({
+        character: 'narrador',
+        text: expect.stringContaining('Empieza la reconquista de Gonzard') as string,
+      });
       expect(lines.some((e) => e.type === 'line' && e.character === 'durotan')).toBe(true);
       expect(scene.events.some((e) => e.type === 'camera' && e.zoom === 0.5)).toBe(true);
       for (const c of map.cinematics) {
@@ -4743,6 +4747,290 @@ describe('campaña de Durotan', () => {
         });
       }
       const late = createWorld(mapToWorldOptions(map, 1), rules);
+      late.tick = 90 * 60 * SIM_TICKS_PER_SECOND;
+      expect(missionResult(late, rules)).toBeNull();
+    });
+  });
+
+  mission('la-costa-del-oeste', 'La costa del oeste (M21, acto 3, misión 21)', () => {
+    const map = parseMap(durotan.maps['la-costa-del-oeste']);
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const building = (world: World, owner: number, kind: string) =>
+      world.buildings.find((b) => b.owner === owner && b.kind === kind);
+    const fresh = (world: World, owner: number, since: number) =>
+      world.units.filter((u) => u.owner === owner && u.id >= since);
+    const army = (owner: number, where: string) =>
+      map.units.filter((u) => u.owner === owner && inRegion(region(where), u.x, u.y));
+    const clear = (world: World, owner: number, where?: string) =>
+      (world.units = world.units.filter(
+        (u) => u.owner !== owner || (where && !inRegion(region(where), u.x, u.y)),
+      ));
+    /** Quita de en medio a un edificio, como si lo hubieran destruido. */
+    const raze = (world: World, owner: number, kind: string) => {
+      world.buildings = world.buildings.filter((b) => b.owner !== owner || b.kind !== kind);
+    };
+    const move = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!,
+        {
+          x,
+          y,
+          target: null,
+          path: [],
+          task: null,
+        },
+      );
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    /**
+     * La playa, tomada, y sin que la IA de los Sevix ni los Querberos molesten (sus
+     * edificios siguen en pie).
+     */
+    const landed = () => {
+      const world = start();
+      for (const p of world.players) p.ai = null;
+      clear(world, 2);
+      clear(world, 4);
+      clear(world, 3, 'playa');
+      move(world, 'durotan', centre('playa'));
+      run(world, 2);
+      return world;
+    };
+
+    it('144 x 128: Durotan, el Carterista y su flota contra los Sevix del cabo, su guarnición y un puesto querbero', () => {
+      expect([map.width, map.height]).toEqual([144, 128]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'etapa-serrana'],
+        ['sevix', 2, 'normal', 'etapa-serrana'],
+        ['sevix', 2, null, 'etapa-serrana'],
+        ['querberos', 2, null, 'etapa-serrana'],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1);
+      expect(mine.filter((u) => ['durotan', 'carterista'].includes(u.kind))).toHaveLength(2);
+      expect(mine.filter((u) => u.kind === 'galera')).toHaveLength(4);
+      expect(mine.filter((u) => u.kind === 'aldeano')).toHaveLength(10);
+      expect(map.buildings.some((b) => b.owner === 1)).toBe(false);
+      // Con lo que traen hay para el centro urbano y para empezar.
+      expect(map.players[0]!.resources?.madera).toBeGreaterThanOrEqual(300 + 150);
+      expect(map.players[0]!.resources?.oro).toBeGreaterThanOrEqual(200);
+      // Por ahora solo se ve el primer objetivo.
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['playa']);
+      expect(map.objectives.filter((o) => o.optional).map((o) => o.id)).toEqual([
+        'caserios',
+        'puesto',
+      ]);
+    });
+
+    it('del banco de arena a la playa se cruza andando, y al cabo solo se llega por los dos pasos', () => {
+      const zone = (terrain: string[], ...places: { x: number; y: number }[]) => {
+        const world = createWorld(mapToWorldOptions({ ...map, terrain }, 1), rules);
+        const grid = navGrid(world, rules, 'land');
+        return places.map((p) => zoneAt(grid, Math.floor(p.x), Math.floor(p.y)));
+      };
+      const places = [centre('banco'), centre('playa'), { x: 65, y: 48 }];
+      const [bank, beach, cape] = zone(map.terrain, ...places);
+      expect(bank).toBeGreaterThan(0);
+      expect(beach).toBe(bank);
+      expect(cape).toBe(bank);
+      // Con los dos pasos cerrados (roca), el cabo queda aparte: por la orilla no se rodea.
+      const shut = map.terrain.map((row, y) =>
+        [...row]
+          .map((c, x) =>
+            y >= 52 && y <= 57 && ((x >= 62 && x <= 68) || (x >= 100 && x <= 106)) ? 'r' : c,
+          )
+          .join(''),
+      );
+      const [, south, north] = zone(shut, ...places);
+      expect(south).toBeGreaterThan(0);
+      expect(north).not.toBe(south);
+      // Cada paso, con sus dos torres y su guardia.
+      expect(map.buildings.filter((b) => b.owner === 3 && b.kind === 'torre')).toHaveLength(4);
+    });
+
+    it('al empezar cuenta los dos frentes y avisa de que es el acto más difícil', () => {
+      const world = start();
+      run(world, 1);
+      expect(played(world)).toEqual(['entrada']);
+      expect(said(world)).toEqual(['objetivos']);
+      const scene = map.cinematics.find((c) => c.id === 'entrada')!;
+      const text = scene.events.map((e) => (e.type === 'line' ? e.text : '')).join(' ');
+      for (const word of ['Acto 3', 'puertas malditas', 'por el este', 'por el oeste'])
+        expect(text).toContain(word);
+      const plan = map.dialogs.find((d) => d.id === 'objetivos')!;
+      expect(plan.lines[0]!.text).toContain('el más difícil');
+      for (const c of map.cinematics) {
+        const own = c.events.filter((e) => e.type === 'line');
+        for (let k = 1; k < own.length; k++) {
+          const prev = own[k - 1]!;
+          expect(own[k]!.at, c.id).toBeGreaterThanOrEqual(prev.at + prev.duration - 0.01);
+        }
+      }
+    });
+
+    it('la playa tiene más guardia que tropa trae Durotan; al tomarla salen los demás objetivos', () => {
+      const guard = army(3, 'playa');
+      expect(guard).toHaveLength(18);
+      const world = start();
+      run(world, 1);
+      move(world, 'durotan', centre('playa'));
+      run(world, 1);
+      expect(world.script!.variables.fase).toBe(0);
+      const later = landed();
+      expect(later.script!.variables.fase).toBe(1);
+      expect(said(later)).toContain('playa');
+      for (const id of ['aldea', 'puerta', 'cabo'])
+        expect(objective(later, id).hidden, id).toBe(false);
+      expect(missionResult(later, rules)).toBeNull();
+    });
+
+    /** Levanta el centro urbano en el asentamiento del prado, con todos los aldeanos. */
+    const settle = (world: World) => {
+      const builders = world.units.filter((u) => u.owner === 1 && u.kind === 'aldeano');
+      for (const u of builders) Object.assign(u, { x: 58.5, y: 87.5, path: [], target: null });
+      run(world, 1);
+      const units = builders.map((u) => u.id);
+      const at = map.nodes.find((n) => n.kind === 'asentamiento')!;
+      step(world, rules, [
+        { type: 'build', player: 1, units, kind: 'centro-urbano', x: at.x, y: at.y },
+      ]);
+      expect(building(world, 1, 'centro-urbano')).toBeDefined();
+      run(world, 60);
+    };
+
+    it('al levantar el centro urbano, los Sevix y los Querberos se juntan contra él, y salen los caseríos', () => {
+      const world = landed();
+      settle(world);
+      expect(played(world)).toEqual(['entrada', 'humo']);
+      expect(said(world)).toContain('fundada');
+      expect(objective(world, 'caserios').hidden).toBe(false);
+    });
+
+    it('por el teletransportador llegan Sevix cada cuatro minutos desde el 8, mientras esté en pie', () => {
+      const world = landed();
+      run(world, 8 * 60 - 3 - world.tick / SIM_TICKS_PER_SECOND);
+      const since = world.nextId;
+      run(world, 5);
+      const first = fresh(world, 2, since).filter((u) => inRegion(region('puerta'), u.x, u.y));
+      expect(first.map((u) => u.kind).sort()).toEqual(['orbital', 'sixseven', 'sixseven']);
+      raze(world, 2, 'teletransportador');
+      run(world, 2);
+      expect(said(world)).toContain('puerta-rota');
+      const again = world.nextId;
+      run(world, 240);
+      expect(
+        fresh(world, 2, again).filter((u) => inRegion(region('puerta'), u.x, u.y)),
+      ).toHaveLength(0);
+    });
+
+    it('los Querberos llegan por el camino en el minuto 10 y luego cada 5, hasta que arde su cuartel', () => {
+      const world = landed();
+      run(world, 598 - world.tick / SIM_TICKS_PER_SECOND);
+      expect(fresh(world, 4, 0)).toHaveLength(0);
+      run(world, 4);
+      const first = fresh(world, 4, 0);
+      expect(first).toHaveLength(5);
+      expect(said(world)).toContain('querberos');
+      expect(objective(world, 'puesto').hidden).toBe(false);
+      // Vienen hacia el prado.
+      const from = first.map((u) => u.x);
+      run(world, 10);
+      first.forEach((u, k) => expect(u.x).toBeLessThan(from[k]!));
+      clear(world, 4);
+      run(world, 898 - world.tick / SIM_TICKS_PER_SECOND);
+      const since = world.nextId;
+      run(world, 4);
+      expect(fresh(world, 4, since)).toHaveLength(8);
+      clear(world, 4);
+      raze(world, 4, 'cuartel');
+      run(world, 2);
+      expect(said(world)).toContain('sin-puesto');
+      const again = world.nextId;
+      run(world, 302);
+      expect(fresh(world, 4, again)).toHaveLength(0);
+    });
+
+    it('de su muelle salen dos barcos hacia la bahía cada siete minutos; sin muelle, no', () => {
+      const world = landed();
+      run(world, 418 - world.tick / SIM_TICKS_PER_SECOND);
+      run(world, 4);
+      const ships = world.units.filter((u) => u.owner === 2 && u.kind === 'barco-sevix');
+      expect(ships).toHaveLength(2);
+      expect(said(world)).toContain('velas');
+      const from = ships.map((u) => u.y);
+      run(world, 10);
+      ships.forEach((u, k) => expect(u.y).toBeGreaterThan(from[k]!));
+      clear(world, 2);
+      raze(world, 2, 'muelle');
+      const since = world.nextId;
+      run(world, 420);
+      expect(fresh(world, 2, since).filter((u) => u.kind === 'barco-sevix')).toHaveLength(0);
+    });
+
+    it('al caer la guardia de un caserío, sus casas y cuatro vecinos se pasan a Durotan', () => {
+      const world = landed();
+      for (const [k, place] of ['caserio-sur', 'caserio-este'].entries()) {
+        expect(army(3, place).length).toBeGreaterThanOrEqual(5);
+        clear(world, 3, place);
+        world.units = world.units.filter(
+          (u) => u.owner !== 3 || !inRegion(region(place), u.x, u.y),
+        );
+        move(world, 'durotan', { x: centre(place).x, y: centre(place).y + 6 });
+        const since = world.nextId;
+        run(world, 2);
+        expect(fresh(world, 1, since).map((u) => u.kind)).toEqual(Array(4).fill('aldeano'));
+        const own = world.buildings.filter(
+          (b) => b.owner === 1 && inRegion(region(place), b.x + 1, b.y + 1),
+        );
+        expect(own.map((b) => b.kind).sort(), place).toEqual([
+          'casa',
+          'casa',
+          'granero',
+          'granja',
+          'granja',
+        ]);
+        expect(world.script!.variables.caserios).toBe(k + 1);
+        expect(said(world)).toContain(place);
+      }
+    });
+
+    it('se gana con la aldea en pie, sin teletransportador y sin centros urbanos sevix; anuncia la costa del este', () => {
+      const world = landed();
+      raze(world, 2, 'teletransportador');
+      raze(world, 2, 'centro-urbano');
+      run(world, 1);
+      // Falta la primera aldea.
+      expect(missionResult(world, rules)).toBeNull();
+      settle(world);
+      expect(missionResult(world, rules)).toMatchObject({ outcome: 'victoria' });
+      expect(played(world)).toContain('final');
+      const scene = map.cinematics.find((c) => c.id === 'final')!;
+      const lines = scene.events.filter((e) => e.type === 'line');
+      expect(lines.at(-1)).toMatchObject({
+        character: 'narrador',
+        text: 'Próximamente: La costa del este.',
+      });
+    });
+
+    it('se pierde si cae Durotan o el Carterista; no hay límite de tiempo', () => {
+      for (const kind of ['durotan', 'carterista']) {
+        const world = start();
+        run(world, 1);
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!.damage = 1e9;
+        removeDestroyed(world, rules);
+        run(world, 1);
+        expect(missionResult(world, rules), kind).toMatchObject({
+          outcome: 'derrota',
+          end: 'lose',
+        });
+      }
+      const late = start();
       late.tick = 90 * 60 * SIM_TICKS_PER_SECOND;
       expect(missionResult(late, rules)).toBeNull();
     });
