@@ -312,7 +312,7 @@ Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empi
 - [x] Misión 26 «Demasiado fácil»: Gominolo, Trofollo y el Carterista toman el depósito de los Sevix, fácil a propósito, con tres pistas de por qué
 - [x] Misión 27 «El campamento base»: los cuatro se juntan en el puente del canal, cada uno iza su bandera en una plaza de la parte alta y aguantan cuatro minutos a las puertas de la capital
 - [x] El Carterista transformado: modelo mitad querbero y mitad sevix, dos habilidades, el trigger que lo transforma y los héroes enemigos que usan sus habilidades sin IA
-- [ ] El asedio de la capital (primera parte), con cuatro bases y la traición
+- [x] Misión 28 «El asedio de Gonzard, primera parte»: una base para cada uno de los cuatro, derribar las dos puertas de la capital, la traición del Carterista y aguantar 12 minutos con las dos plazas que quedan hasta que llegan los lobos
 - [ ] Las misiones de los lobos desde el sur
 - [ ] El asedio de la capital (segunda parte) y el «Continuará…»
 - [ ] Si da tiempo, y para desbloquear después de la 1.0: dos o tres misiones de la resistencia sevix
@@ -341,6 +341,7 @@ Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema
 ## Pendiente de validar en iPad real
 Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
+- [ ] «El asedio de Gonzard, primera parte» (M28): que vaya fluida con cuatro aldeas a la vez, que los cuatro botones de base se toquen bien, que se entienda la traición sin saber lo que viene y que los 12 minutos de aguante no se hagan largos ni injustos
 - [ ] Iconos del panel: que se distingan a su tamaño real en la mano y que la tarjeta al mantener pulsado se lea sin que la tape el dedo
 - [ ] Aldea en la nube (con Firestore ya activado): cambiar la aldea en el iPad y verla igual en el ordenador; sin conexión, cambiarla en el iPad y que suba al volver la conexión
 - [ ] Rendimiento con 300 unidades en el mapa grande (Valle, 96 x 96): abrir https://age-of-serrano.web.app/?estres=300 y leer los FPS del panel (objetivo 60, mínimo 30)

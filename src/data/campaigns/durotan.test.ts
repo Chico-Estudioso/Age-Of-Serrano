@@ -11,6 +11,8 @@ import { removeDestroyed } from '../../sim/combat';
 import { navGrid, zoneAt } from '../../sim/nav';
 import { SIM_TICKS_PER_SECOND } from '../../sim/constants';
 import { missionResult } from '../../sim/outcome';
+import { trainable } from '../../sim/production';
+import { standIns } from '../../game/cinematic';
 import { reachedAge } from '../../sim/techs';
 import { inRegion } from '../../sim/triggers';
 import { createWorld, spawnUnit, step, type World } from '../../sim/world';
@@ -84,6 +86,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'el-encargo'],
         ['mision', 'demasiado-facil'],
         ['mision', 'el-campamento-base'],
+        ['mision', 'el-asedio-de-gonzard'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -6597,6 +6600,277 @@ describe('campaña de Durotan', () => {
         run(world, 1);
         world.units = world.units.filter((u) => u.kind !== kind);
         expect(missionResult(world, rules)).toMatchObject({ outcome: 'derrota', kind });
+      }
+    });
+  });
+
+  mission('el-asedio-de-gonzard', 'El asedio de Gonzard, primera parte (M28)', () => {
+    const map = parseMap(durotan.maps['el-asedio-de-gonzard']);
+    const IDS = ['mercado', 'armas', 'fuente', 'muralla'] as const;
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    const built = (world: World, owner: number, kind: string, where?: string) =>
+      world.buildings.filter(
+        (b) =>
+          b.owner === owner &&
+          b.kind === kind &&
+          (!where || inRegion(region(where), b.x + 0.5, b.y + 0.5)),
+      );
+    const hero = (world: World, kind: string) => world.units.find((u) => u.kind === kind)!;
+    const move = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(hero(world, kind), { x, y, target: null, path: [], task: null });
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    const fall = (world: World, gate: string) => {
+      const gone = new Set(built(world, 2, 'puerta', `puerta-${gate}`));
+      world.buildings = world.buildings.filter((b) => !gone.has(b));
+    };
+    /** Las dos puertas en el suelo y el Carterista, donde se le deje. */
+    const breached = () => {
+      const world = start();
+      run(world, 1);
+      move(world, 'carterista', { x: 88.5, y: 62.5 });
+      fall(world, 'oeste');
+      fall(world, 'este');
+      run(world, 3);
+      return world;
+    };
+    const betrayed = () => {
+      const world = breached();
+      move(world, 'carterista', centre('rincon'));
+      run(world, 9);
+      return world;
+    };
+
+    it('176 x 132: cuatro bases, cada una con su héroe, y la capital cerrada al norte', () => {
+      expect([map.width, map.height]).toEqual([176, 132]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai])).toEqual([
+        ['sergones', 1, null],
+        ['sevix', 2, null],
+        ['querberos', 2, null],
+        ['sevix', 2, null],
+        ['sergones', 1, null],
+        ['querberos', 2, null],
+        ['sergones', 1, null],
+        ['lohloboh', 1, null],
+      ]);
+      const world = start();
+      const zone = ({ x, y }: { x: number; y: number }) =>
+        zoneAt(navGrid(world, rules, 'land', 1), Math.floor(x), Math.floor(y));
+      const near = (id: string) => ({ x: centre(id).x + 4, y: centre(id).y + 1 });
+      for (const [id, kind] of [
+        ['mercado', 'carterista'],
+        ['armas', 'durotan'],
+        ['fuente', 'gominolo'],
+        ['muralla', 'trofollo'],
+      ] as const) {
+        expect(built(world, 1, 'centro-urbano', id)).toHaveLength(1);
+        expect(of(world, 1, id).filter((u) => u.kind === 'aldeano')).toHaveLength(6);
+        expect(of(world, 1, id).map((u) => u.kind)).toContain(kind);
+        expect(zone(near(id))).toBe(zone(near('armas')));
+      }
+      expect(zone(centre('capital-oeste'))).not.toBe(zone(near('armas')));
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual([
+        'puertas',
+        'senales',
+      ]);
+      // Desde cada rampa del sur se llega a las plazas.
+      for (const side of ['oeste', 'centro', 'este']) {
+        expect(zone(centre(`sur-${side}`))).toBe(zone(near('armas')));
+      }
+    });
+
+    it('las columnas van por turnos a tres plazas, crecen, y al Mercado no va ninguna', () => {
+      const world = start();
+      run(world, 151);
+      expect(vars(world)).toMatchObject({ turno: 1, columnas: 1 });
+      // Con la torre de señales del oeste en pie salen cuatro más.
+      expect(of(world, 4)).toHaveLength(12);
+      const orders = map.triggers
+        .filter((t) => t.id.startsWith('columna-') || t.id.startsWith('querberos-'))
+        .flatMap((t) => t.actions)
+        .flatMap((a) => (a.type === 'order' ? [a.to] : []));
+      expect(new Set(orders)).toEqual(new Set(['muralla', 'fuente', 'armas']));
+      const size = (id: string) =>
+        map.triggers
+          .find((t) => t.id === id)!
+          .actions.reduce((n, a) => n + (a.type === 'spawn' ? a.count : 0), 0);
+      expect(size('columna-1-1')).toBeLessThan(size('columna-1-2'));
+      expect(size('columna-1-2')).toBeLessThan(size('columna-1-3'));
+    });
+
+    it('sin la torre de señales, la columna de su puerta sale con menos gente', () => {
+      const world = start();
+      run(world, 1);
+      const tower = built(world, 2, 'torre', 'senal-oeste');
+      expect(tower).toHaveLength(1);
+      world.buildings = world.buildings.filter((b) => b !== tower[0]);
+      run(world, 2);
+      expect(vars(world).senales).toBe(1);
+      expect(said(world)).toContain('senal-oeste');
+      run(world, 149);
+      expect(of(world, 4)).toHaveLength(8);
+    });
+
+    it('con las dos puertas en el suelo, el Carterista tiene que volver al Mercado', () => {
+      const world = start();
+      run(world, 1);
+      fall(world, 'oeste');
+      run(world, 2);
+      expect(vars(world).puertas).toBe(1);
+      expect(said(world)).toContain('primera-puerta');
+      expect(objective(world, 'recado').hidden).toBe(true);
+      const open = breached();
+      expect(vars(open)).toMatchObject({ puertas: 2, traicion: 0 });
+      expect(objective(open, 'recado').hidden).toBe(false);
+      // Va él solo: nadie le ha dado otra orden. Se desvela justo donde lo tapa el de la escena.
+      const from = hero(open, 'carterista').x;
+      run(open, 6);
+      expect(hero(open, 'carterista').x).toBeLessThan(from - 3);
+      run(open, 60);
+      expect(played(open)).toEqual(['entrada', 'traicion']);
+      expect(vars(open).rincon).toBeLessThan(25);
+    });
+
+    it('la traición: el Mercado es suyo, la Fuente cae y la gente de las dos sigue siendo tuya', () => {
+      const world = breached();
+      const people = of(world, 1).filter((u) => u.kind !== 'carterista').length;
+      move(world, 'carterista', centre('rincon'));
+      run(world, 7);
+      expect(vars(world).traicion).toBe(1);
+      expect(played(world)).toEqual(['entrada', 'traicion']);
+      expect(of(world, 1)).toHaveLength(people);
+      expect(of(world, 7)).toHaveLength(0);
+      expect(world.units.filter((u) => u.kind === 'carterista')).toHaveLength(0);
+      expect(hero(world, 'carterista-transformado').owner).toBe(6);
+      expect(built(world, 6, 'centro-urbano', 'mercado')).toHaveLength(1);
+      expect(built(world, 4, 'centro-urbano', 'fuente')).toHaveLength(1);
+      expect(built(world, 4, 'teletransportador', 'fuente')).toHaveLength(1);
+      expect(
+        world.buildings.filter((b) => b.owner === 1 && b.kind === 'centro-urbano'),
+      ).toHaveLength(2);
+      for (const id of ['gominolo', 'aguantar', 'dos-plazas']) {
+        expect(objective(world, id).hidden).toBe(false);
+      }
+      expect(world.mission!.done).toEqual(expect.arrayContaining(['puertas', 'recado']));
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('en la escena, los del mapa no salen repetidos', () => {
+      const world = start();
+      run(world, 1);
+      fall(world, 'oeste');
+      fall(world, 'este');
+      for (let k = 0; k < 30 && vars(world).traicion === 0; k++) run(world, 1);
+      expect(vars(world).traicion).toBe(1);
+      // Con la traición salen los objetivos nuevos: sin ninguno a la vista, se daría por ganada.
+      expect(missionResult(world, rules)).toBeNull();
+      const scene = map.cinematics.find((c) => c.id === 'traicion')!;
+      expect([...standIns(scene, world.units).keys()].sort()).toEqual([
+        'carterista',
+        'gominolo',
+        'trofollo',
+      ]);
+    });
+
+    it('no se puede entrenar a otro Carterista, pero sí a los demás héroes', () => {
+      const world = betrayed();
+      const center = built(world, 1, 'centro-urbano')[0]!;
+      const heroes = trainable(world, rules, center);
+      expect(heroes).not.toContain('carterista');
+      expect(heroes).toEqual(expect.arrayContaining(['durotan', 'gominolo', 'trofollo']));
+    });
+
+    it('Gominolo huye a la Muralla y Trofollo le ha guardado un sitio', () => {
+      const world = betrayed();
+      expect(vars(world).gominolo).toBe(0);
+      const from = hero(world, 'gominolo').x;
+      run(world, 8);
+      expect(hero(world, 'gominolo').x).toBeLessThan(from);
+      move(world, 'gominolo', centre('muralla'));
+      run(world, 2);
+      expect(vars(world).gominolo).toBe(1);
+      expect(said(world)).toContain('juntos');
+      expect(world.mission!.done).toContain('gominolo');
+    });
+
+    it('si cae el Carterista transformado, se levanta en el Mercado', () => {
+      const world = betrayed();
+      const him = hero(world, 'carterista-transformado');
+      Object.assign(him, { damage: 100_000 });
+      const foe = of(world, 1).find((u) => u.kind === 'soldado')!;
+      Object.assign(him, { x: foe.x + 0.5, y: foe.y });
+      run(world, 4);
+      expect(of(world, 6).some((u) => u.kind === 'carterista-transformado')).toBe(false);
+      expect(vars(world).levanta).toBeGreaterThan(0);
+      run(world, 76);
+      expect(of(world, 6).filter((u) => u.kind === 'carterista-transformado')).toHaveLength(1);
+      expect(said(world)).toContain('se-levanta');
+      expect(vars(world).levanta).toBe(0);
+    });
+
+    it('llegan los lobos y la misión se corta ahí', () => {
+      const world = betrayed();
+      move(world, 'gominolo', centre('muralla'));
+      run(world, 2);
+      vars(world).reloj = 718;
+      run(world, 4);
+      expect(said(world)).toContain('aullidos');
+      // Tres grupos de 17 y Titoh; alguno puede haber caído ya con los Querberos que huyen.
+      expect(of(world, 8).length).toBeGreaterThan(48);
+      expect(missionResult(world, rules)).toBeNull();
+      vars(world).reloj = 752;
+      run(world, 5);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(world.mission!.done).toContain('dos-plazas');
+      expect(played(world)).toEqual(['entrada', 'traicion', 'final']);
+    });
+
+    it('se pierde sin centros urbanos, o si el Carterista cae antes de tiempo; con uno se sigue', () => {
+      const world = betrayed();
+      const lose = (where: string) => {
+        const gone = new Set(built(world, 1, 'centro-urbano', where));
+        world.buildings = world.buildings.filter((b) => !gone.has(b));
+      };
+      lose('armas');
+      run(world, 2);
+      expect(vars(world).perdidas).toBe(1);
+      expect(missionResult(world, rules)).toBeNull();
+      lose('muralla');
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('derrota');
+
+      const early = start();
+      run(early, 1);
+      const guard = of(early, 2, 'senal-oeste')[0]!;
+      move(early, 'carterista', { x: guard.x + 0.6, y: guard.y });
+      Object.assign(hero(early, 'carterista'), { damage: 199 });
+      run(early, 8);
+      expect(missionResult(early, rules)?.outcome).toBe('derrota');
+    });
+
+    it('las casas de los vecinos no se ven desde las calles de las columnas', () => {
+      const homes = map.buildings.filter((b) => b.owner === 5).length;
+      expect(homes).toBeGreaterThan(50);
+      const world = start();
+      run(world, 420);
+      expect(built(world, 5, 'casa')).toHaveLength(homes);
+    });
+
+    it('cada plaza tiene su sitio: ninguna región de plaza pisa a otra', () => {
+      for (const a of IDS) {
+        for (const b of IDS) {
+          if (a !== b) expect(inRegion(region(a), centre(b).x, centre(b).y)).toBe(false);
+        }
       }
     });
   });

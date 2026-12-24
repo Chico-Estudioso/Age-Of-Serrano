@@ -797,6 +797,20 @@ describe('cinemáticas (versión 5)', () => {
     expect(() => parseMap(missionMap({ players }))).toThrow('Jugador 2: raza desconocida "elfos"');
   });
 
+  it('un jugador puede tener tropas que no entrena en ese mapa (`bans`)', () => {
+    const players = (bans: string[]) => [
+      { id: 1, name: 'Jugador', team: 'azul', race: 'sergones', side: 1, bans },
+      { id: 2, name: 'Rival', team: 'rojo', race: 'lohloboh', side: 2 },
+    ];
+    const map = parseMap(missionMap({ players: players(['carterista']) }));
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    expect(world.players[0]!.bans).toEqual(['carterista']);
+    expect(world.players[1]!.bans).toBeUndefined();
+    expect(() => parseMap(missionMap({ players: players(['nadie']) }))).toThrow(
+      'Jugador 1: tropa desconocida "nadie"',
+    );
+  });
+
   it('bandos (versión 7): en los mapas de antes cada jugador va solo; los del mismo bando son aliados', () => {
     const old = parseMap(missionMap({ version: 6 }));
     expect(old.players.map((p) => p.side)).toEqual([1, 2]);

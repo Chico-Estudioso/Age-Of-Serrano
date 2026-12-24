@@ -331,3 +331,7 @@ Formato: Keep a Changelog. Versionado semántico.
 - Los caballos, con cuello, crin, hocico y cola de caballo (el del jinete y el del PortaPlagas): de lejos parecían un camello.
 - En las cinemáticas los personajes ya no hablan tiesos: quien dice una línea gesticula mientras suena su voz y mira a con quien habla (sin dar la espalda a la cámara), y los de alrededor se vuelven hacia él. No hay que tocar las cinemáticas ya hechas; en el editor hay una animación más, «hablar».
 - **Un botón por base.** Con dos centros urbanos o más salen encima de los grupos: tocarlo lleva allí la cámara sin soltar lo elegido, y se pone en rojo mientras la atacan. Con teclado, `-` va derecho a la base atacada o, si no hay ninguna, a la siguiente.
+- **Misión 28, «El asedio de Gonzard, primera parte»**: una base para cada uno de los cuatro, dos puertas que derribar en la muralla de la capital, la traición del Carterista y 12 minutos de aguante con las dos plazas que quedan, hasta que llega la manada.
+- Los mapas pueden prohibir entrenar ciertas tropas o héroes (`bans`, en `docs/MAP_FORMAT.md`).
+- Arreglado: si la tropa empezaba repartida en varios sitios, la cámara empezaba en una zona sin explorar, toda negra (se veía en la misión 27).
+- MiloBético se desbloquea con 830 de respeto en vez de 670, porque el juego tiene más misiones.
