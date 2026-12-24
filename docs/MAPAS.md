@@ -55,6 +55,7 @@ Para todos los mapas:
 | M27 El campamento base | 27 | Campaña del juego (`durotan/el-campamento-base`) | Hecho | |
 | M28 El asedio de Gonzard, primera parte | 28 | Campaña del juego (`durotan/el-asedio-de-gonzard`) | Hecho | |
 | M29 Desde el sur | 29 | Campaña del juego (`durotan/desde-el-sur`) | Hecho | |
+| M30 La manada unida | 30 | Campaña del juego (`durotan/la-manada-unida`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -479,3 +480,17 @@ Los tamaños van en casillas (ancho × alto).
 - Otro secundario: acabar con 40 lobos o más.
 - Cinemáticas: «Semanas antes», al empezar; «Tres tótems», al ver el cruce; y «Una cocina», al ganar.
 - Ajustada con un bot: jugando con cabeza gana en 17 y en 24 minutos (dos formas de jugarla), y yendo de frente a todo pierde hacia el 15. A una persona le llevará más; falta medirlo.
+
+**M30 La manada unida** (misión 30, aldea y cuatro fortines). 152 × 120. El sur de la ciudad de Gonzard: el cruce, el camino de las carretas y la muralla del cerco. Acaba en el momento en que llegan los lobos en la 28.
+- De sur a norte: el cruce, con un asentamiento, un granero (la cocina de RolCa) y las minas; el molino, al oeste; el camino de las carretas, de lado a lado; la muralla, con cuatro fortines (el Lavadero, el Olivar, el Pozo y la Ermita) separados por peñas; el arrabal y la subida a la ciudad.
+- **Hecha** («La manada unida», en la campaña Durotan: `src/data/campaigns/durotan/la-manada-unida.json`, sale de `tools/campaign-maps/la-manada-unida.ts`), detrás de la misión 29.
+- Titoh y RolCa empiezan con 19 lobos y 10 aldeanos. Lo primero es levantar el centro urbano.
+- **Las ollas**: con RolCa junto al granero y comida de sobra (200, 300, 400, 500 y 600), se gasta la comida y a los 40 segundos llega una de las manadas de la 29: la del vado, la de la loma, la de la cantera, la de la perrera y la gran manada. Hacen falta las cinco. Mientras cocina, RolCa no pelea.
+- **Los fortines**: se toman al dejarlos sin enemigos, y sus torres cambian de dueño. Si se ataca uno, los de al lado mandan gente cada 75 segundos, salvo que también los estén atacando: lo bueno es ir a por dos a la vez.
+- **Las partidas**: a los 5 minutos de tener aldea, y luego cada dos minutos y medio, sale una de un fortín distinto, cada vez más grande. Los fortines tomados ya no mandan.
+- **Las carretas**: cada tres minutos y medio cruza una con un tótem y escolta. Si llega, el fortín se la queda; si se vuelca, da 250 de comida.
+- Para ganar: las cinco manadas, los cuatro fortines y subir a la ciudad con Titoh y 30 lobos, pasando por la última guardia.
+- Secundarios: echar a los Sevix del molino (da tres granjas, tres aldeanos y comida) y volcar tres carretas.
+- Si cae RolCa, se levanta al minuto junto al granero. Se pierde si cae Titoh, o al quedarse sin centro urbano antes de romper el cerco.
+- Cinemáticas: «El cruce», al empezar; «La cena», con la quinta olla; y «Todos», al ganar.
+- Ajustada con un bot, en ocho partidas. Cocinando pronto y yendo de dos en dos gana en 23, 29 y 31 minutos. De uno en uno gana una vez en 38 y pierde otra. Si deja las ollas para el final o sale a lo loco al principio, a los 40 minutos no ha acabado. A una persona le llevará más; falta medirlo.
