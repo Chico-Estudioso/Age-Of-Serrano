@@ -62,12 +62,14 @@ import { topMessages } from '../ui/top-messages';
 import { saveTextFile } from '../ui/download';
 import { Hud } from '../ui/hud';
 import { Minimap, type MinimapDot } from '../ui/minimap';
+import { BaseBar } from '../ui/base-bar';
 import { QUICK_GROUPS, QuickBar } from '../ui/quick-bar';
 import { withAi } from './ai-setup';
 import { editorUrl, readEditorTest, sessionStore, TEST_MAP_ID } from './editor-test';
 import { adminUrl, readFromAdmin } from './admin-link';
 import { Controller, MARKER_LIFETIME_MS } from './controller';
 import { DemoOrders } from './demo-orders';
+import { type BaseView, BaseWatcher } from './bases';
 import { type AudioView, GameAudio } from './game-audio';
 import { guideSections } from './guide';
 import { hudModel } from './hud-model';
@@ -771,6 +773,20 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     hud.help,
   );
   const groupSizes = new Map<number, number>();
+  // Las bases, cuando hay más de una: saltar de una a otra y ver cuál atacan.
+  const bases = new BaseWatcher(viewer);
+  const goToBase = (base: BaseView | null): void => {
+    if (!base) return;
+    const { x, y } = base.at;
+    const p = mapToWorld(x, y, heightAt(session.world.map, x, y));
+    camera.centerOn(p.x, p.y);
+  };
+  const baseBar = new BaseBar(
+    byIdOrThrow('hud'),
+    (n) => goToBase(bases.visit(n)),
+    (kind) => hudPortraitOf(kind, viewer),
+    hud.help,
+  );
   const terrainRgb = Object.fromEntries(
     Object.values(CATALOG.terrains).map((t) => [
       t.char,
@@ -843,6 +859,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       }
       if (key === '.') {
         controller.selectIdle();
+        return true;
+      }
+      if (key === '-') {
+        goToBase(bases.next());
         return true;
       }
       if (mods.ctrl || mods.meta || mods.alt) return false;
@@ -1091,6 +1111,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     minimap.draw(minimapDots, { x0: corner0.x, y0: corner0.y, x1: corner1.x, y1: corner1.y });
     for (const n of QUICK_GROUPS) groupSizes.set(n, controller.groupSize(n));
     quick.render(groupSizes, controller.idleGatherers().length);
+    baseBar.render(bases.update(session.world, rules));
     hud.render(
       hudModel(
         session.world,

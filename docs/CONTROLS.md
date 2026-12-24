@@ -36,6 +36,7 @@ Botones grandes (al menos 44 puntos) siempre a mano:
 - Grupos 1 a 4: mantener pulsado guarda la selección en el grupo, tocar lo selecciona y un doble toque centra la cámara en él.
 - El casco con espadas (Ejército): todas las unidades militares (sin los aldeanos).
 - El sombrero con zetas: el siguiente aldeano sin trabajo, con la cámara en él; el número dice cuántos hay. Atacar y mover y Parar están en la botonera: para atacar y mover, tocar el botón (A) y después el destino; las unidades van atacando a los enemigos que encuentran por el camino y siguen hasta allí.
+- Las bases, con dos centros urbanos o más: un botón por base, encima de los grupos. Tocarlo lleva allí la cámara sin soltar lo elegido, y se pone en rojo mientras la atacan.
 - Héroes: con el centro urbano elegido, el botón **Héroes** abre su página, con los cuatro de tu raza (Q, W, E, R); **Volver** (V) vuelve a la botonera de siempre. Solo se puede tener uno de cada a la vez.
 - Habilidades (los héroes): en la fila de arriba de la botonera (Q, W, E, R); el Sacrificio de los aldeanos Querberos, en la C. Las de alrededor o sobre sí mismo se usan al tocar el botón; las que piden un aliado, un enemigo o un sitio esperan al siguiente toque. Mientras se recargan, el botón sale desactivado y dice cuánto falta.
 - Los grupos y el ejército van en una fila de botones encima del minimapa.
@@ -79,6 +80,7 @@ Atajos de teclado:
 | Espacio | Centrar la cámara en la selección |
 | `.` | Siguiente aldeano ocioso |
 | `,` | Todo el ejército (sin los aldeanos) |
+| `-` | Ir a la base que estén atacando o, si no hay ninguna, a la siguiente (con dos centros urbanos o más) |
 | Esc | Dejar de colocar un edificio o de elegir el punto de reunión, el destino de atacar y mover o el objetivo de una habilidad; si no, deseleccionar. Con el menú abierto, cerrarlo |
 | F10 | Abrir o cerrar el menú de la partida (pausa, guardar y cargar) |
 | Flechas | Mover la cámara (alternativa al ratón) |

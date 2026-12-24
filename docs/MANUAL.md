@@ -62,6 +62,7 @@ Si prefieres mover la cámara con un dedo: menú de la partida → **Controles**
   - **1 a 4:** grupos. Mantener pulsado guarda lo elegido; tocar lo vuelve a elegir; dos toques llevan la cámara.
   - **Ejército** (el casco con espadas): todas tus tropas, sin los aldeanos.
   - **Aldeanos sin trabajo** (el sombrero con zetas): el siguiente aldeano sin trabajo.
+  - **Bases** (encima, solo si tienes más de un centro urbano): un botón por base, con su número. Tocarlo te lleva allí sin soltar lo que tengas elegido; si se pone en **rojo**, la están atacando. Con teclado, `-` va derecho a la que atacan.
 - **Arriba a la derecha, Menú:** pausa la partida. Desde ahí se guarda, se carga, se exporta, se ven los objetivos y se cambian el sonido y los controles. **Guía** enseña todos tus edificios, tropas y héroes, y los recursos y animales del mapa, con la ficha de cada uno: qué se deja en cada edificio, qué entrena, qué hace cada tropa, cuánto cuesta, su vida, su ataque, su armadura y contra qué es fuerte y débil.
 
 La **niebla de guerra** tapa lo que no ves: negro lo que nunca has visto, oscuro lo que viste y ya no.
