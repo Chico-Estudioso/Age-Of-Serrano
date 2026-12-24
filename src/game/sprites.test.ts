@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG, rulesFrom } from '../data/catalog';
+import { placeBuilding } from '../sim/structures';
 import { flatMap } from '../sim/terrain';
 import { createWorld, type World } from '../sim/world';
 import { spritesFor } from './sprites';
@@ -39,6 +40,13 @@ describe('dibujos que carga una partida', () => {
     expect(spritesFor(world(['sergones'], [{ owner: 0, kind: 'karuna' }]), CATALOG)).toContain(
       'karuna',
     );
+  });
+
+  it('y lo de la raza de los edificios que entrenan de otra', () => {
+    const w = world(['sergones']);
+    expect(spritesFor(w, CATALOG)).not.toContain('can');
+    placeBuilding(w, rules, { owner: 1, kind: 'cuartel', x: 10, y: 10, race: 'lohloboh' });
+    expect(spritesFor(w, CATALOG)).toContain('can');
   });
 
   it('también lo que ya hay en el mapa, lo que crean los triggers y lo de las cinemáticas y los retratos', () => {

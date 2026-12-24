@@ -338,6 +338,8 @@ Formato: Keep a Changelog. Versionado semántico.
 - **Misión 28, «El asedio de Gonzard, primera parte»**: una base para cada uno de los cuatro, dos puertas que derribar en la muralla de la capital, la traición del Carterista y 12 minutos de aguante con las dos plazas que quedan, hasta que llega la manada.
 - **Misión 29, «Desde el sur»**: Titoh, RolCa y unos pocos lobos suben por el sur de Gonzard sin aldea. Cada manada pelea por los Querberos hasta que cae su tótem; los que queden vivos se unen a los tuyos.
 - **Misión 30, «La manada unida»**: los lobos levantan su primera aldea en el cruce. RolCa gasta comida en hacer ollas y con cada una llega una manada; con las cinco hay que tomar los cuatro fortines que rodean la ciudad, que se ayudan entre sí.
+- **Misión 31, «El asedio de Gonzard, segunda parte»**, la última del acto 3: con una aldea de Gonzard y otra de los lobos hay que tomar la base del Carterista, entrar en la capital y apagar las dos luces que lo levantan cada vez que cae. Acaba con un «Continuará…».
+- Una misión puede dar a quien juega una aldea de otra raza: los edificios con `race` en el mapa entrenan las tropas y los héroes de esa raza.
 - Los mapas pueden prohibir entrenar ciertas tropas o héroes (`bans`, en `docs/MAP_FORMAT.md`).
 - Arreglado: si la tropa empezaba repartida en varios sitios, la cámara empezaba en una zona sin explorar, toda negra (se veía en la misión 27).
 - MiloBético se desbloquea con 830 de respeto en vez de 670, porque el juego tiene más misiones.

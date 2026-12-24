@@ -67,6 +67,7 @@ export interface Placed {
   x: number;
   y: number;
   amount?: number;
+  race?: string;
 }
 
 export class Sketch {
@@ -163,12 +164,15 @@ export class Sketch {
     for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.occupied[j]![i] = kind;
   }
 
-  /** Un edificio; si no cabe, para con un error (el borrador está mal). */
-  building(owner: number, kind: string, x: number, y: number): void {
+  /**
+   * Un edificio; si no cabe, para con un error (el borrador está mal). Con `race`,
+   * entrena lo de esa raza y no lo de la de su dueño.
+   */
+  building(owner: number, kind: string, x: number, y: number, race?: string): void {
     const [w, h] = this.size(kind);
     if (!this.free(x, y, w, h, BUILDABLE)) throw new Error(`No cabe ${kind} en ${x},${y}`);
     this.take(x, y, w, h, kind);
-    this.buildings.push({ owner, kind, x, y });
+    this.buildings.push({ owner, kind, x, y, ...(race ? { race } : {}) });
   }
 
   /**

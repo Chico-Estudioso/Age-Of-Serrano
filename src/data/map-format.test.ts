@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { trainable } from '../sim/production';
 import { createWorld } from '../sim/world';
 import { CATALOG, rulesFrom } from './catalog';
 import {
@@ -795,6 +796,18 @@ describe('cinemáticas (versión 5)', () => {
       { id: 2, name: 'Rival', team: 'rojo', race: 'elfos', side: 2 },
     ];
     expect(() => parseMap(missionMap({ players }))).toThrow('Jugador 2: raza desconocida "elfos"');
+  });
+
+  it('un edificio puede entrenar lo de otra raza (`race`)', () => {
+    const wolves = { owner: 1, kind: 'cuartel', x: 2, y: 2, race: 'lohloboh' };
+    const map = parseMap(smallMap({ buildings: [wolves] }));
+    const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
+    const barracks = world.buildings[0]!;
+    expect(barracks.race).toBe('lohloboh');
+    expect(trainable(world, rulesFrom(CATALOG), barracks)).toEqual(['can', 'colmillo-alto']);
+    expect(() => parseMap(smallMap({ buildings: [{ ...wolves, race: 'elfos' }] }))).toThrow(
+      'Edificio en (2, 2): raza desconocida "elfos"',
+    );
   });
 
   it('un jugador puede tener tropas que no entrena en ese mapa (`bans`)', () => {

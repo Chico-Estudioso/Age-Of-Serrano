@@ -29,10 +29,10 @@ export function raceTrains(rules: Rules, race: string, kind: string): boolean {
   return !unitRace || unitRace === race;
 }
 
-/** Lo que entrena un edificio para su dueño, en el orden de su botonera: lo de su raza que no le vete la misión. */
+/** Lo que entrena un edificio, en el orden de su botonera: lo de su raza (o la de su dueño) que no le vete la misión. */
 export function trainable(world: World, rules: Rules, building: Building): string[] {
   const owner = world.players.find((p) => p.id === building.owner);
-  const race = owner?.race ?? '';
+  const race = building.race ?? owner?.race ?? '';
   return (rules.buildings?.[building.kind]?.trains ?? [])
     .filter((k) => raceTrains(rules, race, k) && !owner?.bans?.includes(k))
     .map((k) => {

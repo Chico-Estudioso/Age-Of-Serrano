@@ -16,6 +16,8 @@ export interface BuildingSpawn {
   /** Casilla de la esquina superior (la de menor x e y). */
   x: number;
   y: number;
+  /** La raza de la que entrena, si no es la de su dueño. */
+  race?: string;
 }
 
 export interface NodeSpawn {
@@ -202,6 +204,7 @@ export function placeBuilding(
     rally: null,
     damage: 0,
     shot: null,
+    ...(spawn.race ? { race: spawn.race } : {}),
   };
   world.buildings.push(building);
   mark(grid, world.map.width, world.map.height, f, building.id);

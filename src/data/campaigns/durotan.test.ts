@@ -13,6 +13,7 @@ import { SIM_TICKS_PER_SECOND } from '../../sim/constants';
 import { missionResult } from '../../sim/outcome';
 import { trainable } from '../../sim/production';
 import { standIns } from '../../game/cinematic';
+import { placeBuilding } from '../../sim/structures';
 import { reachedAge } from '../../sim/techs';
 import { inRegion } from '../../sim/triggers';
 import { createWorld, spawnUnit, step, type Unit, type World } from '../../sim/world';
@@ -89,6 +90,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'el-asedio-de-gonzard'],
         ['mision', 'desde-el-sur'],
         ['mision', 'la-manada-unida'],
+        ['mision', 'la-capital'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -7481,6 +7483,306 @@ describe('campaña de Durotan', () => {
       run(world, 2);
       expect(missionResult(world, rules)).toBeNull();
       world.buildings = world.buildings.filter((b) => b.kind !== 'centro-urbano');
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('derrota');
+    });
+  });
+
+  mission('la-capital', 'El asedio de Gonzard, segunda parte (M31)', () => {
+    const map = parseMap(durotan.maps['la-capital']);
+    const SIDES = ['oeste', 'este'] as const;
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const hidden = (world: World) =>
+      world.mission!.objectives.filter((o) => o.hidden).map((o) => o.id);
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    const built = (world: World, owner: number, kind: string, where?: string) =>
+      world.buildings.filter(
+        (b) =>
+          b.owner === owner &&
+          b.kind === kind &&
+          (!where || inRegion(region(where), b.x + 0.5, b.y + 0.5)),
+      );
+    const raze = (world: World, owner: number, kind: string, where?: string) => {
+      const gone = new Set(built(world, owner, kind, where));
+      expect(gone.size).toBeGreaterThan(0);
+      world.buildings = world.buildings.filter((b) => !gone.has(b));
+    };
+    const clear = (world: World, owner: number, where: string) => {
+      const gone = new Set(of(world, owner, where));
+      world.units = world.units.filter((u) => !gone.has(u));
+    };
+    const place = (units: Unit[], where: string, dy = 0) => {
+      const { x, y } = centre(where);
+      units.forEach((u, k) =>
+        Object.assign(u, {
+          x: x - 5 + (k % 11),
+          y: y + dy + Math.floor(k / 11),
+          target: null,
+          path: [],
+          task: null,
+        }),
+      );
+    };
+    const primo = (world: World) => world.units.find((u) => u.kind === 'carterista-transformado');
+    const kill = (world: World, unit: Unit) => {
+      unit.damage = 1e9;
+      removeDestroyed(world, rules);
+    };
+    const start = () => createWorld(mapToWorldOptions(map, 1), rules);
+    const begun = () => {
+      const world = start();
+      run(world, 1);
+      return world;
+    };
+
+    it('176 x 132: dos aldeas de quien juega, la del Carterista y la capital cerrada', () => {
+      expect([map.width, map.height]).toEqual([176, 132]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai])).toEqual([
+        ['sergones', 1, null],
+        ['sevix', 2, null],
+        ['querberos', 2, null],
+        ['sevix', 2, null],
+        ['sergones', 1, null],
+        ['querberos', 2, null],
+        ['querberos', 2, null],
+      ]);
+      const world = start();
+      const zone = ({ x, y }: { x: number; y: number }) =>
+        zoneAt(navGrid(world, rules, 'land', 1), Math.floor(x), Math.floor(y));
+      const near = (id: string) => ({ x: centre(id).x + 4, y: centre(id).y + 1 });
+      for (const id of ['armas', 'fuente']) {
+        expect(built(world, 1, 'centro-urbano', id)).toHaveLength(1);
+        expect(of(world, 1, id).filter((u) => u.kind === 'aldeano')).toHaveLength(10);
+      }
+      const reach = zone(near('armas'));
+      for (const id of ['fuente', 'muralla', 'delante-oeste', 'delante-este']) {
+        expect(zone(near(id)), id).toBe(reach);
+      }
+      for (const id of ['mercado', 'calle-oeste', 'calle-este', 'patio']) {
+        expect(zone(near(id)), id).not.toBe(reach);
+      }
+      // De los barrios al Alcázar solo se pasa por su puerta.
+      expect(zone(near('patio'))).not.toBe(zone(near('calle-oeste')));
+      expect(zone(near('calle-este'))).toBe(zone(near('calle-oeste')));
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual([
+        'mercado',
+        'muralla',
+        'en-pie',
+      ]);
+    });
+
+    it('la aldea de la Fuente entrena lobos; la del Patio, gente de Gonzard; y no hay más héroes lobo', () => {
+      const world = start();
+      const trains = (kind: string, where: string) =>
+        trainable(world, rules, built(world, 1, kind, where)[0]!);
+      expect(trains('cuartel', 'armas')).toEqual(['soldado', 'lancero']);
+      expect(trains('cuartel', 'fuente')).toEqual(['can', 'colmillo-alto']);
+      const heroes = (where: string) =>
+        trains('centro-urbano', where).filter((k) => rules.units[k]?.hero);
+      expect(heroes('fuente')).toEqual(['titoh']);
+      expect(heroes('armas')).toEqual(['durotan', 'gominolo', 'trofollo']);
+    });
+
+    it('las columnas van por turnos, crecen, y cada una sale solo mientras quede quien la manda', () => {
+      const world = begun();
+      run(world, 150);
+      expect(vars(world)).toMatchObject({ turno: 1, columnas: 1 });
+      expect(of(world, 4)).toHaveLength(0);
+      const size = (id: string) =>
+        map.triggers
+          .find((t) => t.id === id)!
+          .actions.reduce((n, a) => n + (a.type === 'spawn' ? a.count : 0), 0);
+      for (const id of ['columna-1-armas', 'columna-2-fuente', 'columna-3-armas']) {
+        expect(size(`${id}-1`)).toBeLessThan(size(`${id}-2`));
+        expect(size(`${id}-2`)).toBeLessThan(size(`${id}-3`));
+      }
+      run(world, 150);
+      expect(of(world, 7).length).toBeGreaterThan(0);
+      expect(said(world)).toContain('querberos');
+      // Sin el teletransportador del oeste, a los Sevix les toca y no sale nadie.
+      const dark = begun();
+      raze(dark, 2, 'teletransportador', 'luz-oeste');
+      vars(dark).turno = 2;
+      run(dark, 151);
+      expect(vars(dark).turno).toBe(3);
+      expect(of(dark, 4)).toHaveLength(0);
+    });
+
+    it('siguen llegando lobos mientras la Fuente tenga centro urbano', () => {
+      const wolves = (lost: boolean) => {
+        const world = begun();
+        // Solo quien juega: aquí no hace falta que pelee nadie.
+        world.units = world.units.filter((u) => u.owner === 1);
+        if (lost) raze(world, 1, 'centro-urbano', 'fuente');
+        const before = of(world, 1).length;
+        run(world, 240);
+        return of(world, 1).length - before;
+      };
+      expect(wolves(false)).toBeGreaterThan(0);
+      expect(wolves(true)).toBeLessThanOrEqual(0);
+    });
+
+    it('con un centro urbano en la Muralla, los Sevix van a por él', () => {
+      const world = begun();
+      clear(world, 2, 'muralla');
+      raze(world, 2, 'torre', 'muralla');
+      const { x, y } = map.nodes.find((n) => n.kind === 'asentamiento')!;
+      placeBuilding(world, rules, { owner: 1, kind: 'centro-urbano', x: x - 1, y: y - 1 });
+      vars(world).turno = 2;
+      run(world, 150);
+      const orders = world.script!.messages.map((m) => m.text);
+      expect(orders).toContain('Los Sevix, hacia: La plaza de la Muralla');
+    });
+
+    it('al caer su aldea, el Carterista se va al Alcázar y ya se sabe adónde ir', () => {
+      const world = begun();
+      expect(hidden(world)).toEqual(['entrar', 'luces', 'primo', 'alcazar', 'vecinos']);
+      raze(world, 6, 'centro-urbano');
+      run(world, 2);
+      expect(vars(world).mercado).toBe(1);
+      expect(played(world)).toEqual(['entrada', 'bandera']);
+      expect(hidden(world)).toEqual(['primo', 'alcazar']);
+      expect(missionResult(world, rules)).toBeNull();
+      run(world, 90);
+      expect(inRegion(region('patio'), primo(world)!.x, primo(world)!.y)).toBe(true);
+    });
+
+    it('la Muralla se recupera sin Sevix ni torres, y con alguien allí', () => {
+      const world = begun();
+      clear(world, 2, 'muralla');
+      raze(world, 2, 'torre', 'muralla');
+      run(world, 2);
+      expect(vars(world).muralla).toBe(0);
+      place(of(world, 1, 'armas').slice(0, 3), 'muralla');
+      run(world, 2);
+      expect(vars(world).muralla).toBe(1);
+      expect(said(world)).toContain('muralla');
+      expect(hidden(world)).toEqual(['primo', 'alcazar']);
+    });
+
+    it('los vecinos abren la puerta este a Titoh y una docena más, si no hay enemigos', () => {
+      const world = begun();
+      const wolves = of(world, 1, 'fuente').filter((u) => u.kind !== 'aldeano');
+      const titoh = wolves.find((u) => u.kind === 'titoh')!;
+      const pack = wolves.filter((u) => u !== titoh);
+      place(pack.slice(0, 14), 'delante-este', 2);
+      run(world, 1);
+      expect(said(world)).toContain('rendija');
+      expect(vars(world).lobos).toBe(0);
+      place([titoh], 'delante-este', 1);
+      run(world, 1);
+      expect(vars(world).lobos).toBe(1);
+      expect(built(world, 5, 'puerta', 'puerta-este')).toHaveLength(3);
+      run(world, 1);
+      expect(vars(world).abierta).toBe(1);
+      const zone = ({ x, y }: { x: number; y: number }) =>
+        zoneAt(navGrid(world, rules, 'land', 1), Math.floor(x), Math.floor(y));
+      expect(zone(centre('calle-este'))).toBe(zone(centre('delante-este')));
+    });
+
+    it('con un hueco en una puerta basta para entrar', () => {
+      const world = begun();
+      const gate = built(world, 2, 'puerta', 'puerta-oeste');
+      world.buildings = world.buildings.filter((b) => b !== gate[0]);
+      run(world, 1);
+      expect(vars(world).abierta).toBe(1);
+      expect(hidden(world)).not.toContain('luces');
+    });
+
+    it('un teletransportador manda gente a quien entra en su barrio, y deja de hacerlo al caer', () => {
+      const enter = (dark: boolean) => {
+        const world = begun();
+        for (const id of [2, 3]) clear(world, id, 'barrio-oeste');
+        if (dark) raze(world, 2, 'teletransportador', 'luz-oeste');
+        place(
+          of(world, 1, 'armas')
+            .filter((u) => u.kind !== 'aldeano')
+            .slice(0, 8),
+          'calle-oeste',
+        );
+        run(world, 61);
+        return vars(world).apoyos;
+      };
+      expect(enter(false)).toBe(1);
+      expect(enter(true)).toBe(0);
+    });
+
+    it('con una luz encendida el Carterista se levanta; sin ninguna, no', () => {
+      const world = begun();
+      kill(world, primo(world)!);
+      run(world, 40);
+      expect(primo(world)).toBeUndefined();
+      run(world, 37);
+      expect(inRegion(region('mercado'), primo(world)!.x, primo(world)!.y)).toBe(true);
+      expect(said(world)).toContain('se-levanta');
+      // Sin su aldea, en el Alcázar.
+      raze(world, 6, 'centro-urbano');
+      run(world, 2);
+      kill(world, primo(world)!);
+      run(world, 77);
+      expect(inRegion(region('patio'), primo(world)!.x, primo(world)!.y)).toBe(true);
+      for (const side of SIDES) raze(world, 2, 'teletransportador', `luz-${side}`);
+      run(world, 2);
+      expect(vars(world)).toMatchObject({ luces: 2, 'en-pie': 1, primo: 0 });
+      expect(said(world)).toEqual(expect.arrayContaining(['primera-luz', 'segunda-luz']));
+      expect(hidden(world)).toEqual([]);
+      kill(world, primo(world)!);
+      run(world, 90);
+      expect(vars(world).primo).toBe(1);
+      expect(primo(world)).toBeUndefined();
+    });
+
+    it('liberar a los vecinos de un barrio da tropa, y solo una vez', () => {
+      const world = begun();
+      clear(world, 2, 'encerrados-oeste');
+      const before = of(world, 1).length;
+      place(of(world, 1, 'armas').slice(0, 1), 'encerrados-oeste');
+      run(world, 3);
+      expect(vars(world).vecinos).toBe(1);
+      expect(of(world, 1)).toHaveLength(before + 9);
+      expect(said(world).filter((d) => d === 'vecinos-oeste')).toHaveLength(1);
+    });
+
+    it('se gana con todo hecho, en cualquier orden, y acaba con «Continuará…»', () => {
+      const world = begun();
+      clear(world, 2, 'muralla');
+      raze(world, 2, 'torre', 'muralla');
+      for (const side of SIDES) {
+        raze(world, 2, 'teletransportador', `luz-${side}`);
+        run(world, 1);
+        expect(missionResult(world, rules)).toBeNull();
+      }
+      raze(world, 2, 'centro-urbano');
+      raze(world, 2, 'puerta', 'puerta-oeste');
+      run(world, 1);
+      kill(world, primo(world)!);
+      run(world, 1);
+      expect(missionResult(world, rules)).toBeNull();
+      raze(world, 6, 'centro-urbano');
+      place(of(world, 1, 'armas').slice(0, 3), 'muralla');
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      run(world, 1);
+      expect(played(world).at(-1)).toBe('final');
+      const last = map.cinematics.find((c) => c.id === 'final')!.events.at(-1)!;
+      expect(last).toMatchObject({ type: 'line', text: 'Continuará…' });
+    });
+
+    it('se pierde sin centros urbanos, y no por perder uno', () => {
+      const world = begun();
+      raze(world, 1, 'centro-urbano', 'armas');
+      run(world, 2);
+      expect(vars(world).perdidas).toBe(1);
+      expect(missionResult(world, rules)).toBeNull();
+      raze(world, 1, 'centro-urbano', 'fuente');
       run(world, 2);
       expect(missionResult(world, rules)?.outcome).toBe('derrota');
     });

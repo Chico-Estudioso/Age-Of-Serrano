@@ -255,6 +255,8 @@ export interface Building {
   damage: number;
   /** El que dispara (la torre), mientras tiene a alguien a tiro; si no, null. */
   shot: BuildingShot | null;
+  /** La raza de la que entrena, si no es la de su dueño (una aldea aliada que se maneja). */
+  race?: string;
 }
 
 /** A quién dispara un edificio y cuánto le falta para el siguiente disparo. */
