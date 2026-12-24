@@ -49,6 +49,7 @@ Para todos los mapas:
 | M21 La costa del oeste | 21 | Campaña del juego (`durotan/la-costa-del-oeste`) | Hecho | |
 | M22 La costa del este | 22 | Campaña del juego (`durotan/la-costa-del-este`) | Hecho | |
 | M23 Los campos tomados | 23 | Campaña del juego (`durotan/los-campos-tomados`) | Hecho | |
+| M24 El paso de las torres | 24 | Campaña del juego (`durotan/el-paso-de-las-torres`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -392,3 +393,15 @@ Los tamaños van en casillas (ancho × alto).
 - **Con los mil sacos** los vecinos se levantan (8 soldados, 4 lanceros y 2 catapultas), sale una última columna de 18 y a la hacienda ya no le llega nadie. Se gana al destruir su teletransportador y su centro urbano; la guardan 24, un Antropomorfo y cuatro torres.
 - Secundarios: reunir la cosecha sin perder ningún campo, y llevar al Carterista a un pozo seco, al norte del molino, donde enterró 300 de oro. Se pierde si cae Durotan o el Carterista.
 - Ajustada con un bot: gana entre el minuto 25 y el 41, con los campos en distinto orden, dejando guardia en cada uno o acudiendo con todo. Llevando a los héroes delante pierde al Carterista hacia el 10. Con la primera versión (guardias de 7 a 13 y 28 de tropa al empezar) tenía tres campos antes del minuto 4.
+
+**M24 El paso de las torres** (misión 24, asedio). 168 × 92. El desfiladero que va de la costa del este a la ciudad.
+- Alargado, de este a oeste: al este, el campamento, en campo abierto; al oeste, entre dos paredes de roca, dos valles y la fortaleza, separados por tres líneas de muralla, puerta y torres.
+- **Hecha** («El paso de las torres», en la campaña Durotan: `src/data/campaigns/durotan/el-paso-de-las-torres.json`, sale de `tools/campaign-maps/el-paso-de-las-torres.ts`), detrás de la misión 23.
+- Gominolo y Trofollo empiezan con centro urbano, cuartel, almacén, granero, cuatro casas, dos granjas, 12 aldeanos, 8 soldados, 4 lanceros, 7 arqueros, 4 jinetes y 2 sanitas, y 500 de comida, 800 de madera y 500 de oro.
+- **La caravana** sale de la costa a los cinco minutos: dos catapultas, dos arietes y dos aldeanos. Ocho segundos después salen cinco OCNO de un barranco a por ella. Que lleguen las cuatro máquinas es un objetivo secundario: si cae una por el camino, ya no se cumple, aunque se haga otra en un taller de asedio.
+- **Las tres líneas** (los torreros, jugador 2, sin IA): 3 torres y 11 de guardia; 5 torres y 16 de guardia; 4 torres, 19 de guardia y la fortaleza. Al caer todas las torres de una línea, lo que quede de su muralla y su puerta pasa a Gonzard.
+- **La piedra**: si cae una torre de la segunda línea, la vuelven a levantar en unos 50 segundos, de una en una, mientras aguante su almacén de piedra (7 de guardia). Está en la montaña del norte, en una **senda** que sale del primer valle y acaba en el segundo, detrás de la línea. Quemarlo es secundario.
+- **La cantera**, al sur del primer valle (7 de guardia): al liberarla se unen 4 aldeanos y 4 soldados, y cuentan lo de la senda. También es secundaria.
+- **Las patrullas** (jugador 3) bajan al campamento cada tres minutos, desde el 3 y medio: 6 desde el primer valle, 10 desde el segundo cuando cae la primera línea y 14 desde la fortaleza cuando cae la segunda. Los **Querberos** (jugador 4) vienen por el norte: 5 en el minuto 11 y luego 8 cada seis minutos, desde el 18.
+- Se gana al destruir la fortaleza. Se pierde si cae Gominolo o Trofollo.
+- Ajustada con un bot: gana entre el minuto 21 y el 35, escoltando la caravana o no, con la cantera y la piedra o yendo de frente. De frente suele tardar más y perder más máquinas. Sin máquinas de asedio, a espada, no la acabó en 50 minutos (una sola prueba).
