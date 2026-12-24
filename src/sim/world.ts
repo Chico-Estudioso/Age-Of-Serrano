@@ -64,6 +64,8 @@ export interface Player {
   ai: Difficulty | null;
   /** Sin IA, sus unidades usan sus habilidades solas (los héroes enemigos de una misión). */
   casts?: boolean;
+  /** Tropas y héroes que no puede entrenar en esta partida, aunque sean de su raza. */
+  bans?: string[];
   /** Su raza (id de src/data/races.json): entrena las unidades de esa raza. */
   race: string;
   /** Su bando (src/sim/sides.ts): los del mismo bando son aliados. */

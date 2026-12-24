@@ -116,6 +116,10 @@ describe('razas', () => {
     expect(trainable(world, rules, theirs!)).toEqual(['aldeano', 'humano']);
     expect(trainProblem(world, rules, 1, mine!, 'humano')).toBe('aquí no se entrena');
     expect(trainProblem(world, rules, 1, mine!, 'lobo')).toBeNull();
+    // Lo que le veta la misión, tampoco, aunque sea de su raza.
+    world.players[0]!.bans = ['lobo'];
+    expect(trainable(world, rules, mine!)).toEqual(['aldeano']);
+    expect(trainProblem(world, rules, 1, mine!, 'lobo')).toBe('aquí no se entrena');
   });
 });
 

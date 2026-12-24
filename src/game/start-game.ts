@@ -20,6 +20,7 @@ import { Camera, mapBounds } from '../render/camera';
 import { mapToWorld, worldToMap } from '../render/iso';
 import { terrainPixels } from '../render/minimap';
 import { cropToContent } from '../render/portrait';
+import { startPoint } from './start-point';
 import { changedArea } from './terrain-changes';
 import { MoveMarkers } from '../render/move-markers';
 import { PlacementGhost } from '../render/placement-ghost';
@@ -398,13 +399,11 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     undefined,
     load?.view?.zoom ?? (dpr >= 2 ? 0.5 : 1),
   );
-  const home = session.world.units.filter((u) => u.owner === session.world.players[0]?.id);
+  const home = startPoint(session.world.units, session.world.players[0]?.id ?? 0);
   if (load?.view) {
     camera.centerOn(load.view.x, load.view.y);
-  } else if (home.length > 0) {
-    const cx = home.reduce((sum, u) => sum + u.x, 0) / home.length;
-    const cy = home.reduce((sum, u) => sum + u.y, 0) / home.length;
-    const p = mapToWorld(cx, cy, heightAt(session.world.map, cx, cy));
+  } else if (home) {
+    const p = mapToWorld(home.x, home.y, heightAt(session.world.map, home.x, home.y));
     camera.centerOn(p.x, p.y);
   }
   app.renderer.on('resize', (width: number, height: number) => camera.resize(width, height));

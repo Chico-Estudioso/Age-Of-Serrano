@@ -88,6 +88,8 @@ const PlayerSchema = z.object({
    * para que un héroe enemigo pelee como tal aunque lo muevan los triggers.
    */
   casts: z.boolean().optional(),
+  /** Tropas y héroes que no puede entrenar en este mapa (alguien que en la historia ya no está). */
+  bans: z.array(z.string().min(1)).max(50).optional(),
   /** Su raza (id de src/data/races.json). */
   race: z.string().min(1),
   /** Su bando (1 a 8): los del mismo bando son aliados. */
@@ -689,6 +691,9 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
       if (!catalog.resources.some((r) => r.id === id)) {
         problems.push(`Jugador ${p.id}: recurso desconocido "${id}"`);
       }
+    }
+    for (const id of p.bans ?? []) {
+      if (!catalog.units[id]) problems.push(`Jugador ${p.id}: tropa desconocida "${id}"`);
     }
   }
   for (const p of objectProblems(map, catalog)) problems.push(p.text);

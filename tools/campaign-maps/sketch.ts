@@ -434,10 +434,15 @@ export function writeMap(file: string, raw: Record<string, unknown>): void {
   const path = join(ROOT, file);
   const before = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {};
   const map = withVoices(raw, before as Record<string, unknown>);
-  const text = JSON.stringify(map, null, 2).replace(
-    /\{\s+("(?:owner|kind)"[^{}]*?)\s+\}/g,
-    (_, body: string) => `{ ${body.replace(/\s*\n\s*/g, ' ')} }`,
-  );
+  const text = JSON.stringify(map, null, 2)
+    .replace(
+      /\{\s+("(?:owner|kind)"[^{}]*?)\s+\}/g,
+      (_, body: string) => `{ ${body.replace(/\s*\n\s*/g, ' ')} }`,
+    )
+    .replace(
+      /("bans": )\[\s+([^\]]*?)\s+\]/g,
+      (_, key: string, body: string) => `${key}[${body.replace(/\s*\n\s*/g, ' ')}]`,
+    );
   writeFileSync(path, `${text}\n`);
   const count = (key: string) => (map[key] as unknown[]).length;
   console.log(

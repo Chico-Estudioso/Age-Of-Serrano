@@ -53,6 +53,7 @@ Para todos los mapas:
 | M25 El encargo | 25 | Campaña del juego (`durotan/el-encargo`) | Hecho | |
 | M26 Demasiado fácil | 26 | Campaña del juego (`durotan/demasiado-facil`) | Hecho | |
 | M27 El campamento base | 27 | Campaña del juego (`durotan/el-campamento-base`) | Hecho | |
+| M28 El asedio de Gonzard, primera parte | 28 | Campaña del juego (`durotan/el-asedio-de-gonzard`) | Hecho | |
 
 Estado: **Sin empezar**, **En curso** o **Hecho**.
 
@@ -450,3 +451,17 @@ Los tamaños van en casillas (ancho × alto).
 - Las casas de los vecinos quedan lejos de las calles por donde pasan las columnas, que si no se paran a tirarlas.
 - Cinemáticas: «A los dos lados del canal», al empezar; «Los cuatro», en el puente, donde Durotan y Gominolo cuentan dos versiones distintas de lo de la escolta; y «La primera guardia», al ganar.
 - Ajustada con un bot: jugando con cabeza gana en 24 o 25 minutos. Pierde si manda a los héroes por delante, y se atasca si casi no hace aldeanos. A una persona le llevará más; falta medirlo.
+
+**M28 El asedio de Gonzard, primera parte** (misión 28, asedio y defensa, con cuatro aldeas). 176 × 132. La parte alta de la misión 27, más grande, con la capital al norte.
+- De norte a sur: la capital, detrás de su muralla y su foso, con dos puertas; las cuatro plazas, cada una con su aldea; y tres rampas que bajan al campo, por donde suben los Querberos.
+- **Hecha** («El asedio de Gonzard, primera parte», en la campaña Durotan: `src/data/campaigns/durotan/el-asedio-de-gonzard.json`, sale de `tools/campaign-maps/el-asedio-de-gonzard.ts`), detrás de la misión 27.
+- Cada héroe empieza en la plaza donde izó su bandera, con centro urbano, casas, granjas, 6 aldeanos, tropa y minas. La cámara empieza con Durotan, en el Patio de Armas, y hay un botón por base.
+- **El asedio**: hay que derribar las dos puertas. Cada dos minutos y medio sale una columna sevix de la capital, por turnos hacia la Muralla, la Fuente y el Patio de Armas, y cada vez son más. Cada cinco minutos y medio suben Querberos por el sur.
+- **Al Mercado no va nadie**: es la pista de lo que viene, como en la 26 y la 27.
+- **La traición**: con las dos puertas en el suelo, el Carterista pide volver al Mercado (y va solo si no lo mandas). Al llegar se desvela y se transforma: el Mercado pasa a ser suyo y la Fuente cae en manos de los Sevix, con un teletransportador. Los aldeanos y la tropa de esas dos plazas siguen siendo de quien juega y huyen a las otras dos.
+- **El aguante**: Gominolo tiene que llegar a la Muralla con Trofollo, y hay que resistir 12 minutos y 16 asaltos desde los cuatro lados. Entonces suben por el sur Titoh y la manada, y la misión se corta ahí.
+- El Carterista transformado no puede morir en esta misión: si cae, se levanta a los 75 segundos.
+- Secundarios: las dos torres de señales delante del foso (mientras siguen en pie, cada columna trae 4 más) y que no caiga ninguna de las dos plazas que quedan.
+- Se pierde al quedarse sin ningún centro urbano, o si el Carterista muere antes de la traición. Si cae otro héroe se puede volver a entrenar; al Carterista no.
+- Cinemáticas: «Buenos días, pared», al empezar; «Mitad y mitad»; y «Todos», al ganar.
+- Ajustada con un bot: jugando con cabeza gana en unos 26 minutos. Si va con prisa pierde una de las dos plazas, y si casi no hace tropa pierde. A una persona le llevará más; falta medirlo.
