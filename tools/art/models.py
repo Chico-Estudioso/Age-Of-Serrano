@@ -259,6 +259,38 @@ def archer(root):
     return rig.bow_pose(rig.Body(hips, legs, arms, 0.40), bow, arrow)
 
 
+def horse_shape(root, neck, head, tail, coat, mane, z=0.6, blaze=None):
+    """Lo que hace caballo a una montura: pecho y grupa, cuello inclinado con su crin, cabeza larga
+    que se estrecha hacia el hocico y cola que cuelga. `z`, la altura del cuerpo."""
+    for name, y, scale in (("pecho", -0.2, (0.125, 0.15, 0.17)), ("grupa", 0.25, (0.14, 0.15, 0.165))):
+        ico(name, 1.0, (0, y, z + 0.02), coat, root).scale = scale
+    forward = math.radians(-90)
+    nape = _limb("cuello_m", (0, 0.05, -0.08), math.radians(31), forward, 0.4, 0.105, 0.056, coat, neck)
+    # La crin, a mechones por detrás del cuello, y el flequillo.
+    for k in range(5):
+        t = 0.2 + 0.19 * k
+        spot = (0, 0.05 + (nape[1] - 0.05) * t + 0.075 - 0.02 * t, -0.08 + (nape[2] + 0.08) * t + 0.05)
+        lock = box(f"crin_{k}", (0.035, 0.075, 0.12), spot, mane, neck)
+        lock.rotation_euler = (math.radians(48), 0, 0)
+    # La cabeza, en su hueso: `at` es la nuca vista desde él.
+    at = tuple(nape[i] - head.location[i] for i in range(3))
+    skull = ico("craneo", 1.0, (0, at[1] - 0.02, at[2] - 0.005), coat, head)
+    skull.scale = (0.056, 0.085, 0.068)
+    nose = _limb("hocico", (0, at[1] - 0.03, at[2] - 0.005), math.radians(118), forward, 0.17, 0.054, 0.034, coat, head)
+    muzzle = ico("morro", 1.0, (0, nose[1] + 0.01, nose[2] + 0.002), mane, head)
+    muzzle.scale = (0.036, 0.036, 0.036)
+    if blaze is not None:
+        spot = box("lucero", (0.022, 0.12, 0.014), (0, at[1] - 0.09, at[2] + 0.027), blaze, head)
+        spot.rotation_euler = (math.radians(28), 0, 0)
+    for side, x in (("der", -0.032), ("izq", 0.032)):
+        ear = cylinder(f"oreja_{side}", 0.02, 0.075, (x, at[1] + 0.015, at[2] + 0.085), coat, head, segments=4, radius_top=0.004)
+        ear.rotation_euler = (math.radians(-10), 0, 0)
+    box("flequillo", (0.03, 0.06, 0.05), (0, at[1] - 0.015, at[2] + 0.07), mane, head)
+    back = math.radians(90)
+    dock = _limb("cola_base", (0, 0, 0.0), math.radians(112), back, 0.09, 0.024, 0.032, mane, tail)
+    _limb("cola_pelo", (0, dock[1] - 0.012, dock[2] + 0.012), math.radians(170), back, 0.34, 0.034, 0.014, mane, tail)
+
+
 def horseman(root):
     """Jinete: caballo y jinete con espada (contra los arqueros)."""
     coat = material("pelaje_caballo", srgb("#5c3a22"))
@@ -285,17 +317,9 @@ def horseman(root):
             box(f"casco_{name}_{side}", (0.06, 0.07, 0.05), (0, -0.005, -0.46), hoof, pivot)
             legs.append(pivot)
     neck = empty("cuello", (0, -0.28, 0.68), root)
-    cylinder("cuello_m", 0.075, 0.32, (0, -0.07, 0.12), coat, neck, segments=6, radius_top=0.06)
-    box("crin_m", (0.035, 0.1, 0.3), (0, 0.0, 0.14), mane, neck)
     head = empty("cabeza_caballo", (0, -0.14, 0.27), neck)
-    skull = ico("craneo", 1.0, (0, -0.09, -0.03), coat, head)
-    skull.scale = (0.07, 0.15, 0.075)
-    for side, x in (("der", -0.04), ("izq", 0.04)):
-        ear = cylinder(f"oreja_{side}", 0.02, 0.07, (x, 0.0, 0.08), coat, head, segments=4, radius_top=0.004)
-        ear.rotation_euler = (math.radians(-10), 0, 0)
     tail = empty("cola", (0, 0.37, 0.66), root)
-    tail_m = box("cola_m", (0.04, 0.05, 0.3), (0, 0.06, -0.12), mane, tail)
-    tail_m.rotation_euler = (math.radians(25), 0, 0)
+    horse_shape(root, neck, head, tail, coat, mane, blaze=material("lucero", srgb("#e8dcc8")))
     box("silla", (0.22, 0.24, 0.05), (0, 0.02, 0.77), leather, root)
     box("manta", (0.32, 0.26, 0.1), (0, 0.02, 0.71), tunic, root)
 

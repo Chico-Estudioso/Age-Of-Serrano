@@ -11,10 +11,21 @@
   },
   "cell": [92, 100],
   "anchor": [0.5, 0.75],
-  "metal": ["#4a5162", "#737a8c", "#a3a9b8", "#d5d9e0"],
+  "metal": [
+    "#363c4b",
+    "#4a5162",
+    "#5e6677",
+    "#737a8c",
+    "#8b92a2",
+    "#a3a9b8",
+    "#bcc1cc",
+    "#d5d9e0",
+    "#eef0f4"
+  ],
   "animations": {
     "andar": { "frames": 12, "fps": 19 },
     "reposo": { "frames": 12, "fps": 4 },
+    "hablar": { "frames": 12, "fps": 7 },
     "atacar": { "frames": 12, "fps": 12, "hit": 0.46 }
   }
 }

@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -107,6 +108,27 @@ def setup_camera(scene, cell_w: int, cell_h: int, anchor, ss: int, scale: float)
     scene.render.resolution_percentage = 100
 
 
+def frame_objects(scene) -> None:
+    """Dibuja solo el recuadro que ocupa la figura: lo vacío también cuesta tiempo. El resultado es
+    el mismo, porque la imagen sigue midiendo lo que la celda."""
+    bpy.context.view_layer.update()
+    camera = scene.camera
+    spots = [
+        world_to_camera_view(scene, camera, obj.matrix_world @ Vector(corner))
+        for obj in scene.objects
+        if obj.type == "MESH" and not obj.hide_render
+        for corner in obj.bound_box
+    ]
+    render = scene.render
+    render.use_border = True
+    render.use_crop_to_border = False
+    margin_x, margin_y = 4 / render.resolution_x, 4 / render.resolution_y
+    render.border_min_x = max(0.0, min(s.x for s in spots) - margin_x)
+    render.border_max_x = min(1.0, max(s.x for s in spots) + margin_x)
+    render.border_min_y = max(0.0, min(s.y for s in spots) - margin_y)
+    render.border_max_y = min(1.0, max(s.y for s in spots) + margin_y)
+
+
 def mask_materials():
     on = bpy.data.materials.new("mascara_on")
     off = bpy.data.materials.new("mascara_off")
@@ -157,6 +179,7 @@ def render_asset(asset: dict, out_dir: Path, scale: float) -> int:
             facing = asset.get("fixedFacing", FACING[direction])
             root.rotation_euler = (0, 0, math.radians(facing))
             pose(anim, frame, total)
+            frame_objects(scene)
             target = out_dir / asset["id"] / anim / direction / f"{frame}.{kind}.png"
             target.parent.mkdir(parents=True, exist_ok=True)
             scene.render.filepath = str(target)
