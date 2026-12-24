@@ -1,5 +1,7 @@
 import type { Doc, Fields, Firestore } from '../cloud/firestore';
+import type { CastPlan } from './cast';
 import {
+  isTodo,
   joinParts,
   MAX_PARTS,
   splitParts,
@@ -29,6 +31,8 @@ export interface VoiceStore {
   redo(id: string, comment: string, now: number): Promise<void>;
   /** La quita de la nube con su audio (el autor). */
   remove(voice: VoiceRequest): Promise<void>;
+  /** Apunta quién hace ahora el personaje de una línea ya enviada (el autor). */
+  cast(id: string, email: string): Promise<void>;
 }
 
 const STATES: readonly VoiceState[] = ['pendiente', 'enviada', 'aceptada', 'repetir'];
@@ -60,6 +64,9 @@ export function voiceFromDoc(doc: Doc): VoiceRequest | null {
     tipo: text(f.tipo, 40),
     segundos: num(f.segundos),
     actualizada: num(f.actualizada),
+    reparto: text(f.reparto, 254),
+    antes: text(f.antes, 360),
+    orden: num(f.orden),
   };
 }
 
@@ -117,8 +124,52 @@ export function firestoreVoiceStore(db: Firestore): VoiceStore {
       });
     },
     async remove(voice) {
-      for (let n = 0; n < MAX_PARTS; n++) await db.remove(part(voice.id, n));
+      // Sin enviar no hay audio: al quitar un personaje entero son cientos de borrados menos.
+      const parts = voice.estado === 'pendiente' ? 0 : MAX_PARTS;
+      for (let n = 0; n < parts; n++) await db.remove(part(voice.id, n));
       await db.remove(path(voice.id));
     },
+    async cast(id, email) {
+      await db.update(path(id), { reparto: email });
+    },
   };
+}
+
+/** Cuántas líneas le quedan por grabar (o repetir) a alguien. */
+export async function voicesLeft(db: Firestore, email: string): Promise<number> {
+  return (await firestoreVoiceStore(db).mine(email)).filter(isTodo).length;
+}
+
+/** Cuántas escrituras van a la vez: un personaje puede tener 200 líneas, y una a una tardan. */
+const AT_ONCE = 8;
+
+/** Lleva a la nube un cambio de reparto; `progress` dice cuántas van. Si algo falla, para y falla. */
+export async function applyCast(
+  store: VoiceStore,
+  plan: CastPlan,
+  progress: (done: number, total: number) => void = () => {},
+): Promise<void> {
+  const jobs = [
+    ...plan.ask.map((voice) => () => store.request(voice)),
+    ...plan.mark.map(
+      ({ id, reparto }) =>
+        () =>
+          store.cast(id, reparto),
+    ),
+    ...plan.drop.map((voice) => () => store.remove(voice)),
+  ];
+  let next = 0;
+  let done = 0;
+  const worker = async () => {
+    while (next < jobs.length) {
+      await jobs[next++]!();
+      progress(++done, jobs.length);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(AT_ONCE, jobs.length) }, worker)).catch(
+    (error: unknown) => {
+      next = jobs.length;
+      throw error;
+    },
+  );
 }

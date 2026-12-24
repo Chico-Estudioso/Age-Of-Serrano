@@ -52,6 +52,15 @@ export interface StudioOptions {
   download?: boolean;
   /** Dónde recordar el micrófono elegido y si se quita el ruido. */
   storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
+  /** Lo que dice el botón de guardar (el equipo, «Enviar»). */
+  saveLabel?: string;
+  /** Lo que ayuda a decirla, debajo de la línea: a quién se responde, con qué tono. */
+  hints?: readonly string[];
+  /**
+   * Para quien solo viene a grabar: escuchar, repetir y guardar a mano, y los
+   * retoques (cortar, volumen, ruido…) plegados.
+   */
+  simple?: boolean;
 }
 
 /** ¿Puede grabar este navegador? */
@@ -212,6 +221,10 @@ export class VoiceStudio {
       line.append(options.text ? `«${options.text}»` : `Voz ${options.name}`);
     }
 
+    for (const hint of options.hints ?? []) {
+      line.append(Object.assign(element('small', 'voice-studio-hint'), { textContent: hint }));
+    }
+
     // Qué micrófono.
     const setup = element('div', 'voice-studio-setup');
     const micLabel = element('label');
@@ -227,6 +240,7 @@ export class VoiceStudio {
 
     // El nivel del micrófono: verde, amarillo cerca de -6 dB y rojo al saturar.
     this.meter = element('div', 'voice-meter');
+    this.meter.dataset.guia = 'estudio-nivel';
     this.meter.setAttribute('role', 'meter');
     this.meter.setAttribute('aria-label', 'Nivel del micrófono');
     this.meter.setAttribute('aria-valuemin', '0');
@@ -238,11 +252,13 @@ export class VoiceStudio {
 
     const controls = element('div', 'voice-studio-controls');
     this.recordButton = button('● Grabar');
+    this.recordButton.dataset.guia = 'estudio-grabar';
     this.recordButton.classList.add('voice-record');
     this.recordButton.addEventListener('click', () => this.record());
     this.pauseButton = button('❚❚ Pausar');
     this.pauseButton.addEventListener('click', () => this.togglePause());
     this.stopButton = button('■ Parar');
+    this.stopButton.dataset.guia = 'estudio-parar';
     this.stopButton.addEventListener('click', () => this.stop());
     this.clock = element('span', 'voice-studio-clock');
     this.clock.textContent = takeTime(0);
@@ -316,6 +332,8 @@ export class VoiceStudio {
     noiseLabel.append(this.clean);
     const tools = element('div', 'voice-studio-controls');
     this.listenButton = button('▶ Escuchar');
+    this.listenButton.classList.add('voice-listen');
+    this.listenButton.dataset.guia = 'estudio-escuchar';
     this.listenButton.addEventListener('click', () => this.togglePlay());
     this.undoButton = button('↶ Deshacer');
     this.undoButton.title = 'Vuelve a como estaba antes del último cambio';
@@ -327,15 +345,33 @@ export class VoiceStudio {
     level.title = 'Sube o baja el volumen para que se oiga tan fuerte como las demás voces';
     level.addEventListener('click', () => this.level());
     const again = button('↺ Grabar otra vez');
+    again.dataset.guia = 'estudio-repetir';
     again.hidden = !canRecord();
     again.addEventListener('click', () => this.reset());
-    tools.append(this.listenButton, this.undoButton, trim, level, again);
     const sound = element('div', 'voice-studio-sound');
     sound.append(gainLabel, noiseLabel);
-    this.editor.append(this.canvas, part, ranges, this.rangeText, sound, this.warning, tools);
+    if (options.simple) {
+      tools.append(this.listenButton, again);
+      const fine = element('div', 'voice-studio-controls');
+      fine.append(this.undoButton, trim, level);
+      const more = element('details', 'voice-studio-more');
+      more.append(
+        Object.assign(element('summary'), { textContent: 'Retocarla: cortar, volumen, ruido…' }),
+        part,
+        ranges,
+        this.rangeText,
+        sound,
+        fine,
+      );
+      this.editor.append(this.canvas, tools, this.warning, more);
+    } else {
+      tools.append(this.listenButton, this.undoButton, trim, level, again);
+      this.editor.append(this.canvas, part, ranges, this.rangeText, sound, this.warning, tools);
+    }
 
     const actions = element('div', 'menu-actions');
-    this.saveButton = button('Guardar');
+    this.saveButton = button(this.saveLabel);
+    this.saveButton.dataset.guia = 'estudio-guardar';
     this.saveButton.addEventListener('click', () => this.save());
     const cancel = button('Cancelar');
     cancel.addEventListener('click', () => this.dialog.close());
@@ -345,12 +381,21 @@ export class VoiceStudio {
     dialog.addEventListener('close', () => this.cleanup());
     document.body.append(dialog);
     dialog.showModal();
+    if (options.simple) {
+      // Que no salga marcado el micrófono, que casi nadie toca: se empieza por el cuadro entero.
+      dialog.tabIndex = -1;
+      dialog.focus();
+    }
     if (options.take) {
       void this.open(options.take);
     } else {
       this.show();
       void this.openMic();
     }
+  }
+
+  private get saveLabel(): string {
+    return this.options.saveLabel ?? 'Guardar';
   }
 
   private read(key: string): string | null {
@@ -398,7 +443,10 @@ export class VoiceStudio {
         // El que estaba elegido ya no está: el del sistema.
         stream = await navigator.mediaDevices.getUserMedia({ audio: audio('') });
       } catch {
-        this.say('No se puede usar el micrófono: mira el permiso del navegador.');
+        this.dialog.dataset.mic = 'no';
+        this.say(
+          'No se puede usar el micrófono: el navegador no tiene permiso. Dáselo en el icono que hay junto a la dirección de la página (en iPhone y iPad, «aA» o Ajustes > Safari > Micrófono), cierra este cuadro y vuelve a pulsar «Grabar».',
+        );
         this.recordButton.disabled = true;
         return;
       }
@@ -530,7 +578,7 @@ export class VoiceStudio {
     const clean = cleanLevel(this.read(CLEAN_KEY));
     const samples = cleanNoise(raw, VOICE_RATE, clean);
     this.start({ raw, samples, clean, edit: suggestedEdit(samples, VOICE_RATE) });
-    this.say('Ya está. Arréglala si hace falta, escúchala y «Guardar».');
+    this.say(`Ya está. Arréglala si hace falta, escúchala y «${this.saveLabel}».`);
   }
 
   /** Una voz ya guardada: se abre tal como está, sin cambiarle nada. */
@@ -549,7 +597,7 @@ export class VoiceStudio {
     const edit = { start: 0, end: lengthOf(samples, VOICE_RATE), gainDb: 0 };
     this.opened = { raw: samples, samples, clean: 0, edit };
     this.start(this.opened);
-    this.say('La voz guardada. Cambia lo que quieras, escúchala y «Guardar».');
+    this.say(`La voz guardada. Cambia lo que quieras, escúchala y «${this.saveLabel}».`);
   }
 
   private start(take: Take): void {

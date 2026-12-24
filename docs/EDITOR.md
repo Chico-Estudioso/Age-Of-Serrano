@@ -206,7 +206,7 @@ Las voces son opcionales: se puede escribir toda la misión y grabar después. E
 
 1. **Nombres:** **"Poner nombres de voz"** (debajo de los diálogos) pone a cada línea sin voz, de los diálogos y de las cinemáticas, el nombre sugerido, `<mapa>-<diálogo o cinemática>-<número>` (por ejemplo `mision-1-intro-01`), para que no se pisen entre misiones.
 2. **Guion:** **"Guion para grabar"** descarga un texto con cada línea (también las de las cinemáticas, al final), quién la dice y el archivo que le toca. Sirve para leerlo mientras se graba.
-3. **Grabar:** **● Grabar** en una línea abre el **estudio de grabación** (el mismo en el editor, en el panel de administrador y en las voces del equipo), con el texto de la línea para leerlo:
+3. **Grabar:** **● Grabar** en una línea abre el **estudio de grabación** (el mismo en el editor, en el panel de administrador y en las voces del equipo; en las del equipo, los retoques van plegados en **Retocarla** y en lugar de **Guardar** pone **Enviar**), con el texto de la línea para leerlo:
    - **Micrófono:** la lista de los que tiene el ordenador (el navegador pide permiso la primera vez); se recuerda el elegido.
    - **Nivel:** la barra se mueve mientras se habla: verde está bien, amarilla es fuerte y, si se pone roja (se marca un momento), satura y se oirá roto: aléjate un poco o habla más bajo.
    - **● Grabar**, **❚❚ Pausar** y **▶ Seguir** (para respirar o pasar la página: es la misma toma) y **■ Parar**.
