@@ -44,9 +44,13 @@ export interface Member {
   ver: boolean;
   /** Cuándo se le invitó (ms desde 1970). */
   joined: number;
+  /** Las misiones que el autor le deja preparadas para jugar (`campaña/mapa`, fase 8). */
+  demo: readonly string[];
 }
 
 export const MAX_NAME = 60;
+/** Lo que caben las misiones de `demo` en la ficha (firestore.rules). */
+export const MAX_DEMO = 2000;
 
 /**
  * ¿Ha dicho Firestore que no (403)? Con la cuenta del autor solo pasa si en
@@ -71,6 +75,17 @@ export function wantsTeam(search: string): boolean {
 /** La línea de voz a la que lleva la dirección (`?equipo&voz=<id>`), o null. */
 export function wantedVoice(search: string): string | null {
   return new URLSearchParams(search).get('voz');
+}
+
+/** Las misiones de `demo` que hay en la ficha. */
+export function parseDemo(text: string): string[] {
+  return [...new Set(text.split(',').filter((id) => /^[a-z0-9-]+\/[a-z0-9-]+$/.test(id)))];
+}
+
+/** Las misiones de `demo` tal como van en la ficha, o null si no caben. */
+export function demoText(ids: readonly string[]): string | null {
+  const text = ids.join(',');
+  return text.length > MAX_DEMO ? null : text;
 }
 
 /** El correo en minúsculas y sin espacios, o null si no parece un correo. */

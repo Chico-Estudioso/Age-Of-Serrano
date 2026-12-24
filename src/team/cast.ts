@@ -317,6 +317,8 @@ export function invitationText(input: {
   name: string;
   email: string;
   roles: readonly { name: string; lines: number }[];
+  /** Las misiones que le deja para jugar, en palabras (vacío si ninguna). */
+  demo?: string;
   url: string;
 }): string {
   const names = input.roles.map((r) => r.name);
@@ -337,6 +339,7 @@ export function invitationText(input: {
         ]
       : ['3. Ahí verás lo que tienes que hacer.']),
     '',
+    ...(input.demo ? [`También te he dejado para jugar ${input.demo}.`, ''] : []),
     'Y si se te ocurre algo para el juego, abajo del todo tienes «Ideas y sugerencias»: escríbeme lo que quieras.',
   ].join('\n');
 }

@@ -171,6 +171,14 @@ export function gameCampaign(id: string): LoadedCampaign | null {
   return data ? parseCampaign(data.campaign, data.maps) : null;
 }
 
+/** Los mapas de todas las campañas del juego, por su id. */
+export function gameMaps(): Record<string, unknown> {
+  return Object.assign({}, ...Object.values(CAMPAIGNS).map((c) => c.maps)) as Record<
+    string,
+    unknown
+  >;
+}
+
 /** Las campañas del juego, en el orden de su lista. */
 export function gameCampaigns(): LoadedCampaign[] {
   return Object.keys(CAMPAIGNS).map((id) => gameCampaign(id)!);

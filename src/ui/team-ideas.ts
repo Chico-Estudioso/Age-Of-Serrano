@@ -39,6 +39,10 @@ export interface MemberIdeasOptions {
 export class MemberIdeas {
   readonly root = el('section', 'team-section');
   private readonly list = el('ul', 'team-lines');
+  private readonly text = area(3, MAX_IDEA);
+  private readonly about = el('p', 'idea-about');
+  /** De qué va la que está escribiendo (una misión), si viene de ahí. */
+  private subject = '';
   private ideas: Idea[] = [];
 
   constructor(private readonly options: MemberIdeasOptions) {
@@ -61,18 +65,23 @@ export class MemberIdeas {
   private form(): HTMLElement {
     const form = el('form', 'review-reply');
     form.setAttribute('aria-label', 'Mandar una idea');
-    const text = area(3, MAX_IDEA);
+    const { text } = this;
     text.setAttribute('aria-label', 'Tu idea');
+    this.about.hidden = true;
     const send = button('Enviar al autor', 'Enviar la idea al autor');
     send.type = 'submit';
     const row = el('div', 'team-row');
     row.append(send);
-    form.append(text, row);
+    form.append(this.about, text, row);
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       void (async () => {
         const { email, now, say, store } = this.options;
-        const idea = newIdea({ de: email, texto: text.value }, now(), Math.random());
+        const idea = newIdea(
+          { de: email, texto: text.value, sobre: this.subject },
+          now(),
+          Math.random(),
+        );
         if (typeof idea === 'string') {
           say(idea, true);
           text.focus();
@@ -82,6 +91,7 @@ export class MemberIdeas {
         try {
           await store.send(idea);
           text.value = '';
+          this.setSubject('');
           this.ideas = [idea, ...this.ideas];
           this.renderList();
           say('Idea enviada. Cuando el autor la lea o te conteste, lo verás aquí.');
@@ -99,6 +109,22 @@ export class MemberIdeas {
       })();
     });
     return form;
+  }
+
+  /** Escribir sobre una misión en concreto: lo pone encima y lleva a la caja. */
+  writeAbout(subject: string): void {
+    this.setSubject(subject);
+    this.text.scrollIntoView({ block: 'center' });
+    this.text.focus();
+  }
+
+  private setSubject(subject: string): void {
+    this.subject = subject;
+    this.about.hidden = subject === '';
+    if (!subject) return;
+    const drop = button('✕', `Que no sea sobre «${subject}»`);
+    drop.addEventListener('click', () => this.setSubject(''));
+    this.about.replaceChildren(el('span', undefined, `Sobre «${subject}»`), drop);
   }
 
   private async load(): Promise<void> {

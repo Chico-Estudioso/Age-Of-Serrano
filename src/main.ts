@@ -13,6 +13,7 @@ import {
   campaignFrom,
   campaignUrl,
   gameCampaign,
+  gameMaps,
   gameCampaigns,
   loadProgress,
   nodeStates,
@@ -151,7 +152,8 @@ function campaignOf(choice: CampaignChoice): PlayedCampaign | null {
   const tried = readCampaignTest(sessionStore());
   if (tried) {
     try {
-      const parsed = parseCampaign(tried.campaign, tried.maps);
+      const own = Object.keys(tried.maps).length > 0;
+      const parsed = parseCampaign(tried.campaign, own ? tried.maps : gameMaps());
       if (parsed.campaign.id === choice.campaign) {
         loaded = parsed;
         test = true;
@@ -421,7 +423,15 @@ async function showTeamButton(): Promise<void> {
   }
   teamButton.hidden = teamMember === null;
   showEditorButtons();
-  if (teamMember?.voces && !wantsTeam(location.search)) await showVoicesLeft(db, email);
+  if (!teamMember || wantsTeam(location.search)) return;
+  const left = teamMember.voces ? await showVoicesLeft(db, email) : 0;
+  const { length: demo } = teamMember.demo;
+  if (left === 0 && demo > 0) {
+    showTeamNotice(
+      `Tienes ${demo === 1 ? '1 misión' : `${demo} misiones`} para jugar`,
+      demo === 1 ? 'Pulsa para verla' : 'Pulsa para verlas',
+    );
+  }
 }
 /** Un aviso en la portada que lleva al equipo. */
 function showTeamNotice(what: string, press: string): void {
@@ -455,17 +465,19 @@ async function showToReview(db: Firestore): Promise<void> {
   }
 }
 /** Quien pone voces ve en la portada cuántas líneas le quedan, y de ahí va a grabarlas. */
-async function showVoicesLeft(db: Firestore, email: string): Promise<void> {
+async function showVoicesLeft(db: Firestore, email: string): Promise<number> {
   try {
     const { voicesLeft } = await import('./team/voice-store');
     const left = await voicesLeft(db, email);
-    if (left === 0) return;
+    if (left === 0) return 0;
     showTeamNotice(
       `Tienes ${left === 1 ? '1 línea' : `${left} líneas`} de voz sin grabar`,
       'Pulsa para grabar',
     );
+    return left;
   } catch {
     // Sin conexión: el botón «Equipo» sigue ahí.
+    return 0;
   }
 }
 void showTeamButton();

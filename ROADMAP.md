@@ -282,7 +282,7 @@ Pedido del autor el 2026-12-22. La primera casilla, hecha; las demás, apuntadas
 - [x] Repartir las voces por personas (pedido del autor el 2026-12-24): al invitar a alguien se le da un personaje con todas sus líneas, entra desde el enlace, ve cuántas le quedan y una guía con flechas le enseña a grabar (`docs/TEAM_DESIGN.md`, fase 5)
 - [x] Que lo que graben llegue al autor para revisarlo (pedido del autor el 2026-12-24): **Enviar al autor**, proponer otro texto o dejar una nota, aviso en la portada del autor, aprobar retocando el texto o pedir repetir con un mensaje para WhatsApp, y lo aprobado listo para publicar (`docs/TEAM_DESIGN.md`, fase 6)
 - [x] Ideas y sugerencias desde el enlace de cada persona, y que el autor las conteste (fase 7); se puede invitar a alguien solo para eso
-- [ ] Demos: vincular misiones a una persona, por ejemplo las del personaje que graba (fase 8)
+- [x] Demos: dejarle unas misiones a una persona, por ejemplo las del personaje que graba, para que las juegue desde su enlace (fase 8)
 - [ ] Mejora por si surge algo mejor: un quitarruidos más fuerte (una red neuronal como RNNoise) u otro editor de audio para el estudio. Si aparece, se pone antes de la 1.0; de momento vale el de ahora
 - [ ] Cambio de era con su propia pantalla, como en Age of Mythology: enseña lo que se consigue en la era nueva (edificios, unidades y mejoras) antes de confirmarla. De momento hay una sola opción; que esté preparada para elegir entre varias más adelante
 - [ ] Frases de los héroes, como en los clásicos: una distinta al elegirlos, al darles una orden y al mandarlos atacar
@@ -421,6 +421,7 @@ Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 - [ ] Estudio de grabación en el iPad: la lista de micrófonos (el del iPad y unos auriculares con micro) y el elegido se recuerda, la barra de nivel se mueve al hablar, pausar y seguir dan una sola toma, las marcas de la forma de onda se arrastran con el dedo y un trozo se elige arrastrando por ella, quitar el ruido no tarda más de un par de segundos, **▶ Escuchar** suena y la voz guardada suena igual en la partida
 - [ ] Grabar para el equipo desde un iPad o un iPhone: el enlace de la invitación abre Safari, **Entrar con Google** entra (la ventana de Google no se bloquea), el permiso del micrófono sale una vez, la guía señala bien cada botón y la línea enviada se oye en el panel del autor
 - [ ] Revisar las voces desde el iPad o el móvil: el aviso de la portada, **▶ Escuchar** suena al primer toque, **Abrir en WhatsApp** abre la aplicación con el mensaje, el enlace abre esa línea a quien graba, y lo aprobado ahí sale al publicar desde el ordenador
+- [ ] Una demo desde un iPad o un iPhone que no ha abierto nunca el juego: el enlace de la invitación, **Para jugar → Jugar**, empieza la misión, y al salir vuelve al equipo
 - [ ] Una voz más larga que su línea en el iPad: la cinemática va más despacio hasta que acaba la voz, sin cortes, y con el volumen de las voces a cero no espera
 
 ## Pendiente de validar en un ordenador real
