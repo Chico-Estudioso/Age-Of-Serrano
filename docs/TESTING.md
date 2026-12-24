@@ -61,6 +61,7 @@ Repaso de tests, rendimiento, guardado y licencias antes de cerrar la 1.0.
   - dos pruebas largas del editor pasaban de los 30 s.
 - Uno de la campaña fallaba a veces en el perfil táctil: era un fallo de verdad del juego (saltar la cinemática con el dedo pulsaba el botón de la victoria) y se arregló en la #102.
 - Las máquinas de CI van del simple al doble de lentas de una vez a otra (la misma tanda: 14 o 25 minutos). Por eso cada prueba tiene ahora 60 s en CI (30 en local); las esperas de cada comprobación no cambian (#102).
+- El WebKit para Linux que usa Playwright se cierra solo de vez en cuando: el 24 de diciembre, 2 veces en 288 pruebas, con 11 GB de memoria libres. El núcleo lo registra (`trap invalid opcode … in libWPEWebKit`). La prueba que estaba en marcha falla con «Target page, context or browser has been closed» o porque la página no contesta. `tools/e2e-ci.sh` repite esas pruebas una vez, solo si hay un cierre registrado por cada prueba que ha fallado.
 - Ninguna prueba se ha saltado ni quitado para que pase.
 - En local, `tests/stress.test.ts` puede pasarse de su presupuesto si se ejecuta a la vez que todo lo demás; solo pasa ahí, y en CI y solo pasa siempre.
 

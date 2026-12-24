@@ -340,6 +340,7 @@ Formato: Keep a Changelog. Versionado semántico.
 - **Misión 30, «La manada unida»**: los lobos levantan su primera aldea en el cruce. RolCa gasta comida en hacer ollas y con cada una llega una manada; con las cinco hay que tomar los cuatro fortines que rodean la ciudad, que se ayudan entre sí.
 - **Misión 31, «El asedio de Gonzard, segunda parte»**, la última del acto 3: con una aldea de Gonzard y otra de los lobos hay que tomar la base del Carterista, entrar en la capital y apagar las dos luces que lo levantan cada vez que cae. Acaba con un «Continuará…».
 - Una misión puede dar a quien juega una aldea de otra raza: los edificios con `race` en el mapa entrenan las tropas y los héroes de esa raza.
+- CI: si el WebKit de las pruebas se cierra solo, se repiten las pruebas que cortó. Un fallo de verdad sigue en rojo.
 - Los mapas pueden prohibir entrenar ciertas tropas o héroes (`bans`, en `docs/MAP_FORMAT.md`).
 - Arreglado: si la tropa empezaba repartida en varios sitios, la cámara empezaba en una zona sin explorar, toda negra (se veía en la misión 27).
 - MiloBético se desbloquea con 830 de respeto en vez de 670, porque el juego tiene más misiones.
