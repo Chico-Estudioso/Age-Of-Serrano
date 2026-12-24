@@ -7,6 +7,8 @@ units.json), así el sprite sale nítido y el juego no tiene que agrandarlo.
 
 import math
 
+import bpy
+
 import rig
 from models import _quadruped_legs, box, cylinder, empty, ico, material, poly, srgb
 from race_models import (
@@ -115,6 +117,68 @@ def carterista(root):
         box(f"daga_{k}", (0.02, 0.02, 0.15), (0, -0.04, -0.36), steel, arm, offset=(0, -0.04, 0))
 
     return rig.claws_pose(rig.Body(hips, legs, arms, 0.40))
+
+
+def carterista_transformado(root):
+    """El Carterista después de la emboscada: medio querbero (piel roja, cuerno y garra) y medio sevix
+    (piel verde, ojo negro, antena y daga de energía). Conserva la ropa, el pañuelo y la capucha, caída."""
+    _grow(root, 1.35)
+    cult, alien = _cult_palette(), _alien_palette()
+    team = material("panuelo_equipo", (1, 1, 1), team=True)
+    leather = material("cuero_oscuro", srgb("#3b2416"))
+    cloth = material("ropa_parda", srgb("#5c3a22"))
+    hood = material("capucha_verde", srgb("#1f3a24"))
+    steel = material("dagas", srgb("#d5d9e0"))
+    gold = material("bolsa_oro", srgb("#c9a032"))
+    hips, legs, arms, head = _human(root, cloth, cloth, leather, leather)
+    # La cabeza, partida por la mitad (y más grande que la de una persona).
+    for obj in list(head.children):
+        bpy.data.objects.remove(obj, do_unlink=True)
+    for side, x, skin in (("der", -0.026, cult["skin"]), ("izq", 0.026, alien["skin"])):
+        half = ico(f"cara_{side}", 1.0, (x, 0, 0.03), skin, head)
+        half.scale = (0.076, 0.1, 0.115)
+    ico("ojo_brasa", 0.021, (-0.042, -0.092, 0.05), cult["eye"], head)
+    eye = ico("ojo_negro", 1.0, (0.045, -0.087, 0.05), alien["eye"], head)
+    eye.scale = (0.03, 0.02, 0.043)
+    eye.rotation_euler = (0, math.radians(-25), 0)
+    # Un cuerno en un lado y una antena en el otro: se le reconoce por la silueta.
+    base = cylinder("cuerno_der", 0.034, 0.12, (-0.085, 0, 0.13), cult["horn"], head, segments=6, radius_top=0.022)
+    _tilted(base, y=-58)
+    tip = cylinder("cuerno_punta_der", 0.023, 0.12, (-0.142, 0, 0.205), cult["horn"], head, segments=6, radius_top=0.0)
+    _tilted(tip, y=-10)
+    stalk = cylinder("antena_izq", 0.012, 0.15, (0.05, 0.01, 0.2), alien["skin_light"], head, segments=5)
+    _tilted(stalk, y=24)
+    ico("punta_antena_izq", 0.03, (0.082, 0.01, 0.275), alien["tip"], head)
+    # La capucha, caída a la espalda, y el pañuelo, bajado al cuello.
+    box("capucha_espalda", (0.2, 0.09, 0.12), (0, 0.1, 0.31), hood, hips)
+    cylinder("cuello_capucha", 0.1, 0.05, (0, 0.015, 0.3), hood, hips, segments=8)
+    box("panuelo", (0.17, 0.05, 0.08), (0, -0.095, 0.27), team, hips)
+    box("faja", (0.27, 0.17, 0.06), (0, 0, 0.03), team, hips)
+    for k, x in enumerate((0.1, -0.1)):
+        ico(f"bolsa_{k}", 0.04, (x, -0.06, -0.03), gold, hips)
+    # Los brazos: el izquierdo con el traje sevix y el derecho, rojo y con garras.
+    for arm, skin, sleeve in ((arms[0], alien["skin"], alien["suit"]), (arms[1], cult["skin"], cult["skin"])):
+        for obj in list(arm.children):
+            obj.data.materials.clear()
+            obj.data.materials.append(skin if obj.name.startswith("mano") else sleeve)
+    ico("hombrera_sevix", 1.0, (0, 0, 0.01), team, arms[0]).scale = (0.065, 0.075, 0.045)
+    box("hombro_roto", (0.09, 0.095, 0.07), (0, 0, -0.005), cloth, arms[1])
+    for k, x in enumerate((-0.028, 0.0, 0.028)):
+        claw = cylinder(f"garra_{k}", 0.012, 0.06, (x, -0.025, -0.32), cult["horn"], arms[1], segments=4, radius_top=0.0)
+        claw.rotation_euler = (math.radians(180), 0, 0)
+    box("empunadura", (0.025, 0.03, 0.06), (0, -0.04, -0.3), alien["boots"], arms[0], offset=(0, -0.04, 0))
+    box("daga_0", (0.025, 0.025, 0.2), (0, -0.04, -0.42), alien["energy"], arms[0], offset=(0, -0.04, 0))
+    box("daga_1", (0.022, 0.022, 0.17), (0, -0.04, -0.38), steel, arms[1], offset=(0, -0.04, 0))
+    # Una pierna con el traje morado.
+    for obj in legs[0].children:
+        if obj.name.startswith("muslo"):
+            obj.data.materials.clear()
+            obj.data.materials.append(alien["suit"])
+
+    body = rig.Body(hips, legs, arms, 0.40)
+    # Encorvado: el cuerpo ya no es del todo suyo.
+    body.stoop = 9
+    return rig.claws_pose(body, extra=_antenna_bob(head))
 
 
 def gominolo(root):
@@ -588,6 +652,7 @@ def milo(root):
 MODELS = {
     "durotan": durotan,
     "carterista": carterista,
+    "carterista_transformado": carterista_transformado,
     "gominolo": gominolo,
     "trofollo": trofollo,
     "titoh": titoh,

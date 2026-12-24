@@ -54,6 +54,7 @@ const ACTION_TYPES: readonly [ActionType, string][] = [
   ['cinematic', 'Cinemática'],
   ['music', 'Cambiar la música'],
   ['changeOwner', 'Cambiar de bando'],
+  ['transform', 'Transformar unidades'],
   ['terrain', 'Cambiar el terreno'],
   ['building', 'Poner un edificio'],
   ['burn', 'Quemar el bosque'],
@@ -609,6 +610,23 @@ function actionParams(
       );
       form.check(parent, 'También los edificios', a.buildings, `${key}-edificios`, (buildings) =>
         set({ ...a, buildings }),
+      );
+      return;
+    case 'transform':
+      form.choice(parent, 'De', l.playersAndNature, String(a.player), `${key}-jugador`, (v) =>
+        set({ ...a, player: Number(v) }),
+      );
+      form.choice(parent, 'Tipo', l.units, a.kind, `${key}-tipo`, (v) => set({ ...a, kind: v }));
+      form.choice(
+        parent,
+        'Dónde',
+        [['', 'Todo el mapa'], ...l.regions],
+        a.region ?? '',
+        `${key}-region`,
+        (v) => set({ ...a, region: orNull(v) }),
+      );
+      form.choice(parent, 'Se convierte en', l.units, a.to, `${key}-en`, (v) =>
+        set({ ...a, to: v }),
       );
       return;
     case 'terrain':

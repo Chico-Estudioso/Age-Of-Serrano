@@ -160,6 +160,14 @@ export function newAction(doc: MapFile, type: ActionType): MapAction | null {
       return d.rival === d.self
         ? null
         : { type, player: d.rival, kind: null, region: null, to: d.self, buildings: false };
+    case 'transform':
+      return {
+        type,
+        player: d.self,
+        kind: 'carterista',
+        region: null,
+        to: 'carterista-transformado',
+      };
     case 'music':
       return { type, music: { kind: 'synth' }, fade: 2 };
     case 'terrain':
@@ -265,6 +273,8 @@ function actionWords(doc: MapFile, a: MapAction, catalog: Catalog): string {
     }
     case 'changeOwner':
       return `pasa ${kindWords(catalog, a.kind, 'las unidades')}${a.buildings ? ' (y los edificios)' : ''} de ${playerName(doc, a.player)}${a.region === null ? '' : ` de ${regionName(doc, a.region)}`} al bando de ${playerName(doc, a.to)}`;
+    case 'transform':
+      return `transforma ${kindWords(catalog, a.kind, '')} de ${playerName(doc, a.player)}${a.region === null ? '' : ` de ${regionName(doc, a.region)}`} en ${kindWords(catalog, a.to, '')}`;
     case 'music':
       return `${musicWords(a.music)}${a.fade > 0 ? ` (fundido de ${a.fade} s)` : ''}`;
     case 'terrain':

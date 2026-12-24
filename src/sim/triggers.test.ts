@@ -213,6 +213,35 @@ describe('triggers', () => {
     expect(far!.owner).toBe(1);
   });
 
+  it('transformar: es la misma unidad, con otro tipo, entera y parada', () => {
+    const rules: Rules = {
+      ...RULES,
+      units: { ...RULES.units, bestia: { ...RULES.units.soldado!, id: 'bestia', hp: 80 } },
+    };
+    const change = (region: string | null) =>
+      newWorld([
+        trigger('cambio', { type: 'time', seconds: 1, repeat: false }, [
+          { type: 'transform', player: 1, kind: 'soldado', region, to: 'bestia' },
+        ]),
+      ]);
+    const world = change('vado');
+    const [far, near] = world.units;
+    const { id, x, y } = near!;
+    near!.damage = 15;
+    near!.kills = 3;
+    near!.cooldowns = { golpe: 40 };
+    near!.effects = [{ type: 'stun', ticks: 100, amount: 0 }];
+    for (let k = 0; k <= SECOND; k++) step(world, rules);
+    // El del vado cambia sin moverse del sitio; el de fuera, no.
+    expect(near).toMatchObject({ id, x, y, owner: 1, kind: 'bestia', damage: 0, kills: 3 });
+    expect(near).toMatchObject({ effects: [], cooldowns: {}, task: null, target: null });
+    expect(far!.kind).toBe('soldado');
+    // Sin región, todos los de ese tipo.
+    const all = change(null);
+    for (let k = 0; k <= SECOND; k++) step(all, rules);
+    expect(all.units.filter((u) => u.kind === 'soldado')).toHaveLength(0);
+  });
+
   it('cambiar de bando con los edificios: la cola vuelve a su dueño de antes, y las mascotas van con su héroe', () => {
     const rules: Rules = {
       ...RULES,

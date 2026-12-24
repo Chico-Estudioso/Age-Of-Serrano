@@ -40,8 +40,8 @@ La tercera misión de los lobos se añade si las dos primeras se quedan cortas.
 
 ## Lo que hace falta en el juego
 
-- El **Carterista transformado**: modelo propio, mitad querbero y mitad sevix, y sus habilidades como héroe enemigo.
-- Llevar **cuatro bases a la vez** sin perderse: saltar de una a otra con un botón y avisos de cuál atacan.
+- El **Carterista transformado**: modelo propio, mitad querbero y mitad sevix, y sus habilidades como héroe enemigo. (**Hecho**: 420 de vida, «Descarga», 20 de daño y 2 segundos aturdido, y «Zarpazo», 30 de daño alrededor y se cura la mitad. Se cambia con el trigger `transform`.)
+- Llevar **cuatro bases a la vez** sin perderse: saltar de una a otra con un botón y avisos de cuál atacan. (**Hecho**: sale con dos centros urbanos o más.)
 - La capital de Gonzard, grande y con sus murallas.
 - El aviso de dificultad al empezar el acto (hecho: lo dice el narrador al empezar la 21), y el «Continuará…» del final.
 

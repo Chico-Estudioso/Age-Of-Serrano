@@ -53,7 +53,7 @@ export function freeSide(doc: MapFile): number {
 export function updatePlayer(
   doc: MapFile,
   id: number,
-  patch: Partial<Pick<MapPlayer, 'name' | 'team' | 'ai' | 'race' | 'side' | 'age'>>,
+  patch: Partial<Pick<MapPlayer, 'name' | 'team' | 'ai' | 'casts' | 'race' | 'side' | 'age'>>,
 ): MapFile {
   const next = {
     ...doc,
