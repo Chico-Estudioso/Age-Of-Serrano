@@ -290,7 +290,7 @@ Pedido del autor el 2026-12-23: que el mundo no se vea tan low poly (la referenc
 
 - [x] Sitio para más fotogramas: los dibujos se guardan recortados y sin repetir (de 520 a 91 MB de memoria gráfica con todos cargados)
 - [x] Animaciones con más vida (lo más importante para el autor): rodillas, codos y cintura en todas las figuras, más fotogramas, y andar, reposo y ataque con peso y con impulso
-- [ ] Cinemáticas: los personajes gesticulan mientras dicen su línea y miran a quien hablan
+- [x] Cinemáticas: los personajes gesticulan mientras dicen su línea y miran a quien hablan
 - [x] Modelos menos low poly: formas redondeadas, telas y metales con textura, más tonos y un contorno más suave, en unidades, héroes y animales
 - [x] Edificios, árboles y recursos con textura, tejas, sillares, hojas y sombras en los rincones; los dibujos ocupan la cuarta parte
 - [ ] Los cinco edificios de cajas (centro urbano, casa, almacén, granero y granja), rehechos: a la espera de que el autor elija, porque el 2026-10-15 decidió dejarlos de cajas

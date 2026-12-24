@@ -708,6 +708,10 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
         const who = findCharacter(id, session.world.script?.characters ?? []);
         return { name: who?.name ?? id, portrait: who ? portraitUrl(who.portrait) : null };
       },
+      look: (id) => {
+        const who = findCharacter(id, session.world.script?.characters ?? [])?.portrait;
+        return who && 'unit' in who ? who : null;
+      },
       voice: (audio) => media(voiceUrl(audio)),
       image: (image) => media(illustrationUrl(image)) ?? illustrationUrl(image),
       volume: () => voiceVolume,

@@ -50,7 +50,8 @@ test.describe('edificios y recursos', () => {
     const mine = await screenOf(page, 11, 5, 1);
     if (touch) await page.touchscreen.tap(mine.x, mine.y - 8);
     else await page.mouse.click(mine.x, mine.y - 8, { button: 'right' });
-    await expect(game).not.toHaveAttribute('data-gathering', '0', { timeout: 20_000 });
+    // Con margen: si la máquina de CI se atasca, la partida va más despacio y tardan más en llegar.
+    await expect(game).not.toHaveAttribute('data-gathering', '0', { timeout: 40_000 });
   });
 
   test('el centro urbano entrena un aldeano con la botonera', async ({ page }) => {

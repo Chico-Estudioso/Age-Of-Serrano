@@ -11,6 +11,7 @@ import {
   type LineEvent,
   type VoiceProgress,
 } from './cinematic';
+import { type SpeakerLook, withGestures } from './cinematic-gestures';
 import { lineSkipTarget, SKIP_LEGEND, SkipControl } from './cinematic-skip';
 
 /**
@@ -55,6 +56,8 @@ export interface CinematicStage {
   } | null;
   /** Nombre y retrato (dirección de imagen) de quien habla. */
   speaker(character: string): { name: string; portrait: string | null };
+  /** A qué unidad se parece un personaje, para saber qué actor es quien habla. */
+  look: SpeakerLook;
   /** Dirección de la voz de una línea, o null. */
   voice(audio: string | null): string | null;
   /** Dirección de una ilustración. */
@@ -85,6 +88,8 @@ export class CinematicPlayer {
   private ownMusic = false;
   /** La voz que suena (null si la línea no tiene, o ya ha acabado). */
   private voice: Voice | null = null;
+  /** La voz de esta línea ya ha acabado: quien hablaba se queda quieto. */
+  private spoken = false;
   /** Dónde estaba la cámara antes (se deja igual al acabar). */
   private before: { x: number; y: number; zoom: number } | null = null;
   private readonly overlay: HTMLElement;
@@ -298,6 +303,7 @@ export class CinematicPlayer {
     if (!voice) return null;
     const { audio } = voice;
     if (audio.ended) {
+      this.spoken = true;
       this.setVoice(null);
       return null;
     }
@@ -343,7 +349,8 @@ export class CinematicPlayer {
     }
     this.fade.style.opacity = String(frame.fade);
     this.showImages(frame.images);
-    this.stage.actors.sync(frame.actors);
+    if (frame.line !== this.line) this.showLine(frame.line);
+    this.stage.actors.sync(withGestures(c, frame, this.t, this.stage.look, this.spoken));
     for (const cue of cinematicCues(c, from, this.t)) {
       if (cue.type === 'sound') this.stage.sound?.cue(cue.sound);
       if (cue.type === 'explosion') {
@@ -351,7 +358,6 @@ export class CinematicPlayer {
         this.stage.sound?.cue(EXPLOSION_SOUND);
       }
     }
-    if (frame.line !== this.line) this.showLine(frame.line);
     // La de la misión calla si lo pide un evento o mientras suena la de la cinemática.
     const hold = frame.track !== null || frame.music === false;
     if (hold !== this.held) {
@@ -397,6 +403,7 @@ export class CinematicPlayer {
 
   private showLine(line: LineEvent | null): void {
     this.line = line;
+    this.spoken = false;
     this.stopVoice();
     this.subtitle.hidden = line === null;
     if (!line) return;
@@ -416,7 +423,10 @@ export class CinematicPlayer {
     const lost = () => {
       if (this.voice === voice) this.setVoice(null);
     };
-    audio.addEventListener('ended', lost);
+    audio.addEventListener('ended', () => {
+      if (this.voice === voice) this.spoken = true;
+      lost();
+    });
     audio.addEventListener('error', lost);
     audio.play().catch(lost);
     this.setVoice(voice);
