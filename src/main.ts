@@ -17,6 +17,7 @@ import {
   loadProgress,
   nodeStates,
   startLabel,
+  teamUrl,
   villageUrl,
   wantsVillage,
 } from './game/campaign';
@@ -38,7 +39,7 @@ import { parseSaveFile } from './game/save-file';
 import { loadUrl, type SavedGame, saveErrorText } from './game/saves';
 import { skirmishFrom, skirmishUrl } from './game/skirmish';
 import { startGame } from './game/start-game';
-import { startAccounts } from './auth/account';
+import { signInErrorText, startAccounts } from './auth/account';
 import { canEdit, isLocalHost } from './auth/owner';
 import { adminFrom, adminUrl, clearFromAdmin, readFromAdmin } from './game/admin-link';
 import { type Firestore, restFirestore, StoredFirestore } from './cloud/firestore';
@@ -393,15 +394,21 @@ function teamDb(): Firestore | null {
 /** ¿Gestiona el equipo? El autor y, en su ordenador, quien ejecuta el juego. */
 const leadsTeam = (): boolean =>
   (accounts.account?.owner ?? false) || isLocalHost(location.hostname);
+// En el propio ordenador, `?como=<correo>` enseña lo que ve ese colaborador.
+const teamAs = isLocalHost(location.hostname)
+  ? new URLSearchParams(location.search).get('como')
+  : null;
 const teamButton = byId<HTMLButtonElement>('team-open');
+const voicesButton = byId<HTMLButtonElement>('voices-open');
 /** "Equipo" en la portada: para el autor y para quien esté en el equipo (una lectura al entrar). */
 async function showTeamButton(): Promise<void> {
-  if (leadsTeam()) {
+  voicesButton.hidden = true;
+  if (leadsTeam() && !teamAs) {
     teamButton.hidden = false;
     return;
   }
   const db = teamDb();
-  const email = accounts.account?.email ?? null;
+  const email = teamAs ?? accounts.account?.email ?? null;
   if (!db || !email) {
     teamButton.hidden = true;
     return;
@@ -413,44 +420,75 @@ async function showTeamButton(): Promise<void> {
   }
   teamButton.hidden = teamMember === null;
   showEditorButtons();
+  if (teamMember?.voces && !wantsTeam(location.search)) await showVoicesLeft(db, email);
+}
+/** Quien pone voces ve en la portada cuántas líneas le quedan, y de ahí va a grabarlas. */
+async function showVoicesLeft(db: Firestore, email: string): Promise<void> {
+  try {
+    const { voicesLeft } = await import('./team/voice-store');
+    const left = await voicesLeft(db, email);
+    if (left === 0) return;
+    const count = document.createElement('b');
+    count.textContent = `Tienes ${left === 1 ? '1 línea' : `${left} líneas`} de voz sin grabar`;
+    const go = document.createElement('span');
+    go.textContent = 'Pulsa para grabar';
+    voicesButton.replaceChildren(count, go);
+    voicesButton.hidden = false;
+  } catch {
+    // Sin conexión: el botón «Equipo» sigue ahí.
+  }
 }
 void showTeamButton();
 accounts.onChange(() => void showTeamButton());
-teamButton.addEventListener('click', () => {
-  clearFromAdmin(sessionStore());
-  const url = new URL(campaignUrl(location.href, null));
-  url.searchParams.set('equipo', '');
-  location.assign(url.href);
-});
+for (const open of [teamButton, voicesButton]) {
+  open.addEventListener('click', () => {
+    clearFromAdmin(sessionStore());
+    location.assign(teamUrl(location.href));
+  });
+}
+/** La portada, sin nada en la dirección que lleve a otra parte. */
+const titleUrl = (): string => campaignUrl(location.href, null);
 if (wantsTeam(location.search)) {
   body.classList.add('started');
   body.dataset.scene = 'equipo';
+  const toTitle = () => location.assign(titleUrl());
   void (async () => {
     if (!accounts.account) await accounts.ready;
     const db = teamDb();
     if (!db) {
-      body.classList.remove('started');
-      delete body.dataset.scene;
-      history.replaceState(null, '', campaignUrl(location.href, null));
-      say('El equipo es para quien ha iniciado sesión con su cuenta de Google.');
+      // Quien abre el enlace de su invitación: que entre aquí mismo.
+      const { showTeamWelcome } = await import('./ui/team-welcome');
+      showTeamWelcome(byId('team'), accounts, {
+        // De nuevas: la sesión ya está guardada y así se abre con la cuenta que toca.
+        entered: () => location.reload(),
+        onExit: toTitle,
+      });
       return;
     }
-    // En el propio ordenador, `?equipo&como=<correo>` enseña el panel de ese colaborador.
-    const as = isLocalHost(location.hostname)
-      ? new URLSearchParams(location.search).get('como')
-      : null;
     const { startTeam } = await import('./ui/team-scene');
     startTeam(byId('team'), {
       db,
-      owner: as ? false : leadsTeam(),
-      email: as ?? accounts.account?.email ?? null,
+      owner: teamAs ? false : leadsTeam(),
+      email: teamAs ?? accounts.account?.email ?? null,
       storage: browserStorage(),
       onExit: () => {
         const panel = readFromAdmin(sessionStore());
-        location.assign(panel ? adminUrl(location.href, panel) : campaignUrl(location.href, null));
+        if (panel) location.assign(adminUrl(location.href, panel));
+        else toTitle();
       },
+      switchAccount: accounts.available
+        ? () => {
+            accounts
+              .signIn()
+              .then(() => location.reload())
+              .catch((error: unknown) => {
+                const why = signInErrorText(error);
+                if (why) alert(`No se ha podido entrar: ${why}.`);
+              });
+          }
+        : null,
       editorUrl: (() => {
-        const url = new URL(campaignUrl(location.href, null));
+        const url = new URL(titleUrl());
         url.searchParams.set('editor', '');
         return url.href;
       })(),

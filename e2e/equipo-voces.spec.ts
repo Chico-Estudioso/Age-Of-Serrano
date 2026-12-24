@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
+import { toneWav } from './microfono';
 
 /**
  * Las voces del equipo de principio a fin, en el propio ordenador (sin
@@ -58,30 +59,6 @@ async function saveMission(page: Page): Promise<void> {
   );
 }
 
-/** Un WAV de un segundo con un tono (el silencio se recorta). */
-function toneWav(): Buffer {
-  const rate = 22_050;
-  const samples = rate;
-  const buffer = Buffer.alloc(44 + samples * 2);
-  buffer.write('RIFF', 0);
-  buffer.writeUInt32LE(36 + samples * 2, 4);
-  buffer.write('WAVE', 8);
-  buffer.write('fmt ', 12);
-  buffer.writeUInt32LE(16, 16);
-  buffer.writeUInt16LE(1, 20);
-  buffer.writeUInt16LE(1, 22);
-  buffer.writeUInt32LE(rate, 24);
-  buffer.writeUInt32LE(rate * 2, 28);
-  buffer.writeUInt16LE(2, 32);
-  buffer.writeUInt16LE(16, 34);
-  buffer.write('data', 36);
-  buffer.writeUInt32LE(samples * 2, 40);
-  for (let k = 0; k < samples; k++) {
-    buffer.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 440 * k) / rate) * 12000), 44 + k * 2);
-  }
-  return buffer;
-}
-
 test.describe('equipo: voces', () => {
   test('pedir, subir y enviar, escuchar y aceptar: la voz entra en la misión', async ({ page }) => {
     test.skip(Boolean(test.info().project.use.hasTouch), 'la parte del autor es de escritorio');
@@ -108,19 +85,21 @@ test.describe('equipo: voces', () => {
     // Ana ve sus líneas, sube un audio para la primera y la envía.
     await page.goto(`/?equipo&como=${ANA}`);
     const mine = page.getByRole('region', { name: 'Tus voces' });
-    await expect(mine.getByText('Te quedan 2 por grabar.', { exact: false })).toBeVisible();
-    await expect(mine.getByText('Cómo decirla: Con autoridad').first()).toBeVisible();
+    await expect(mine.getByText('Tienes 2 líneas de voz sin grabar')).toBeVisible();
+    await page.getByRole('button', { name: 'Saltar la guía' }).click();
+    await expect(mine.getByText('Cómo decirla: Con autoridad')).toBeVisible();
     await mine.getByLabel('Archivo de «Bienvenidos»').setInputFiles({
       name: 'bienvenidos.wav',
       mimeType: 'audio/wav',
       buffer: toneWav(),
     });
     await mine.getByRole('button', { name: 'Enviar «Bienvenidos»' }).click();
-    await expect(page.getByRole('status')).toHaveText(
-      'Enviada: «Bienvenidos». El autor la escuchará.',
-    );
+    // Sale sola la siguiente, y la enviada queda en la lista.
+    await expect(page.getByRole('status')).toHaveText('Enviada. Te queda 1.');
+    await expect(mine.getByRole('article', { name: 'Jefa: Este es el valle' })).toBeVisible();
+    await mine.getByText('1 de 2 sin grabar').click();
     await expect(
-      mine.getByRole('article', { name: 'Jefa: Bienvenidos' }).getByText('Para revisar'),
+      mine.getByRole('listitem').filter({ hasText: 'Bienvenidos' }).getByText('Para revisar'),
     ).toBeVisible();
 
     // El autor la escucha y la acepta.
@@ -159,8 +138,9 @@ test.describe('equipo: voces', () => {
 
     // Para Ana, ya está aceptada.
     await page.goto(`/?equipo&como=${ANA}`);
+    await mine.getByText('1 de 2 sin grabar').click();
     await expect(
-      page.getByRole('article', { name: 'Jefa: Bienvenidos' }).getByText('Aceptada'),
+      mine.getByRole('listitem').filter({ hasText: 'Bienvenidos' }).getByText('Aceptada'),
     ).toBeVisible();
   });
 });

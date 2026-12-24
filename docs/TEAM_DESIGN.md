@@ -21,10 +21,17 @@ Nadie que no esté en el equipo ve nada. Quitar a alguien le corta el acceso al 
 
 ## 3. Cómo se trabaja
 
-1. **Invitar** (fase 1): en **Equipo**, el autor escribe el correo de Google, un nombre y marca los permisos.
+1. **Invitar** (fase 1): en **Equipo**, el autor escribe el correo de Google, un nombre, elige **a quién pone voz** (uno o varios personajes, fase 5) y marca los permisos. Al invitarlo sale un mensaje ya escrito, con el enlace (`…/?equipo`), el correo con el que tiene que entrar y los pasos, para **Copiar** o **Compartir…**: el juego no manda correos.
 2. **Voces** (fase 2): el autor elige una misión de su editor y asigna sus líneas (de diálogos y de cinemáticas) a colaboradores, con notas. Cada uno las graba o sube y las envía. El autor las escucha y las **acepta** (la voz se guarda en su navegador con el nombre de la línea y la misión la usa al momento, también en sus cinemáticas) o pide **repetir** con un comentario.
 3. **Niveles** (fase 3): el autor encarga una misión (un mapa de su editor, o uno nuevo) a un colaborador con notas. Este la abre en el editor, la guarda en la nube y la **envía**. El autor la prueba, la **acepta** en su editor o pide **cambios** con un comentario. El colaborador no toca la campaña: solo la misión que le toca y mientras le toca. Su copia vive en su editor (como `equipo-<id>`, con Ctrl+S); en la nube solo está cuando la guarda o la envía desde **Equipo**. Con permiso de niveles, el editor se le abre aunque no sea el autor (en el ordenador; en el iPad no hay editor). Al aceptarla, si partió de un mapa del autor, se junta con él parte por parte: en lo que es distinto (el autor puede haberlo tocado mientras tanto), el autor elige en una ventana con qué se queda, **Lo tuyo** o **Lo de** el colaborador, como en una pull request; si era nueva, queda como un mapa más.
 4. **Campaña en desarrollo** (fase 4): el autor publica una campaña de su editor: el mismo paquete que exporta el editor (guion, mapas y las voces y retratos que usen, también las voces aceptadas del equipo). Publicar otra con el mismo nombre la sustituye. Quien puede verla la juega desde **Equipo**, desde la misión que quiera: se descarga, sus voces y retratos se guardan en su navegador y se juega como una campaña probada desde el editor, pero al salir vuelve a **Equipo**.
+
+5. **Reparto** (fase 5): darle un personaje a alguien le pide **todas sus líneas, de todas las misiones**, de una vez.
+   - **De dónde salen:** de la campaña del juego, con la copia del autor en lugar de la del juego si la tiene en su panel (dos mapas son el mismo si comparten alguna voz), más las misiones que solo tenga él. La de ejemplo no cuenta. Los personajes que se llaman igual son el mismo (Titoh, antes y después de liberarlo) y una voz se pide una vez.
+   - **Quién hace qué** se ve en la lista del equipo («Durotan · 12 de 186 enviadas»). Con ✕ se le quita, y dárselo a otra persona se lo pasa: lo que ya se haya enviado se conserva y lo demás cambia de manos. Al quitar a alguien del equipo, sus personajes quedan libres.
+   - **Lo que ya tiene voz** también se pide, para que el personaje suene igual entero; una casilla lo evita.
+   - **Si la campaña cambia** (una misión nueva, un texto cambiado), sale un aviso con **Pedírselas**: las líneas nuevas van a quien ya hace ese personaje. Las enviadas no se tocan.
+   - **Quien graba:** abre el enlace, entra con Google ahí mismo y ve cuántas líneas le quedan (también en la portada, con un botón). Le sale la línea que toca, con lo que le dicen justo antes y cómo decirla; la graba, la escucha y pulsa **Enviar**, y sale la siguiente. Debajo, todas por misiones. La primera vez, una **guía con flechas** señala cada botón y avanza al pulsarlo; se puede **Saltar** y volver a ver con **Ver la guía**.
 
 ## 4. Dónde se guarda: Firestore, en el plan gratuito
 
@@ -33,14 +40,14 @@ Todo va en Firestore, la base de datos que ya usa la aldea, por su API REST con 
 | Colección | Qué guarda | Quién la cambia |
 |---|---|---|
 | `equipo/{correo}` | Nombre, permisos (`voces`, `niveles`, `ver`) y fecha de alta | El autor |
-| `voces/{id}` | Para quién, misión, dónde está la línea, personaje, texto, notas, nombre del audio (`ruta`), estado (`pendiente`, `enviada`, `aceptada`, `repetir`), comentario | El autor; el colaborador solo la envía |
+| `voces/{id}` | Para quién, misión, dónde está la línea, personaje, texto, notas, nombre del audio (`ruta`), estado (`pendiente`, `enviada`, `aceptada`, `repetir`), comentario y, si es de un reparto, de quién es el personaje (`reparto`), lo que se dice justo antes (`antes`) y su sitio en la campaña (`orden`) | El autor; el colaborador solo la envía |
 | `voces/{id}/partes/{n}` | El audio (WAV como el del editor), en trozos de hasta 900 KB | El colaborador al enviarla; el autor |
 | `niveles/{id}` | Para quién, nombre, notas, estado (`asignado`, `enviado`, `aceptado`, `cambios`), comentario y respuesta | El autor; el colaborador solo guarda y envía |
 | `niveles/{id}/partes/{n}` | El mapa (JSON), en trozos | El colaborador mientras le toca; el autor |
 | `campanas/{id}` | Nombre, descripción, nombres de las misiones, tamaño y fecha | El autor |
 | `campanas/{id}/partes/{n}` | El paquete de la campaña (ZIP, como el que exporta el editor), en trozos de hasta 900 KB (hasta 64: unos 57 MB) | El autor |
 
-**Límites de Spark** (gratis, sin tarjeta): 1 GiB guardado, 50 000 lecturas, 20 000 escrituras y 20 000 borrados al día. Un documento no pasa de 1 MiB: por eso el audio y los mapas van en trozos. Una línea de 10 s en WAV (22 050 Hz, mono, como las del editor) ocupa unos 440 KB: caben más de 2000 líneas antes de llegar al giga. Al aceptar una voz, el autor puede borrarla de la nube cuando ya no la necesite nadie.
+**Límites de Spark** (gratis, sin tarjeta): 1 GiB guardado, 50 000 lecturas, 20 000 escrituras y 20 000 borrados al día. Un documento no pasa de 1 MiB: por eso el audio y los mapas van en trozos. Una línea de 10 s en WAV (22 050 Hz, mono, como las del editor) ocupa unos 440 KB: caben más de 2000 líneas antes de llegar al giga. El id de una voz es el nombre de su audio (`voz~<ruta>`), así que la misma línea no se pide dos veces. Las voces se leen una vez al abrir **Equipo** y luego se llevan en memoria (`src/team/voice-desk.ts`): leer las casi mil a cada cambio se comería las lecturas del día. Al aceptar una voz, el autor puede borrarla de la nube cuando ya no la necesite nadie.
 
 ## 5. Seguridad: las reglas de Firestore
 
@@ -52,7 +59,7 @@ Las reglas se pegan a mano en la consola de Firebase (**Firestore Database → R
 
 ## 6. En el propio ordenador
 
-En el servidor de desarrollo no hay Firebase: quien ejecuta el juego gestiona el equipo (como el editor) y todo se guarda en el navegador (`StoredFirestore`). Así se prueba sin tocar la nube, y los e2e no dependen de ella.
+En el servidor de desarrollo no hay Firebase: quien ejecuta el juego gestiona el equipo (como el editor) y todo se guarda en el navegador (`StoredFirestore`). Así se prueba sin tocar la nube, y los e2e no dependen de ella. `?equipo&como=<correo>` enseña el panel de ese colaborador, y `?como=<correo>`, su portada.
 
 ## 7. Fases
 
@@ -60,3 +67,4 @@ En el servidor de desarrollo no hay Firebase: quien ejecuta el juego gestiona el
 2. **Voces**: asignar, grabar o subir, revisar y aceptar. Hecho.
 3. **Niveles**: encargar, editar en la nube, enviar y aceptar. Hecho.
 4. **Campaña en desarrollo**: publicar y jugarla. Hecho.
+5. **Reparto**: un personaje entero para cada persona, la invitación con el enlace, cuántas líneas le quedan y la guía con flechas. Hecho. No ha hecho falta cambiar las reglas de Firestore. Por dentro: `src/team/cast.ts` (qué se pide, se pasa o se quita), `src/ui/team-cast.ts` (el autor), `src/ui/member-voices.ts` (quien graba), `src/ui/tour.ts` y `src/ui/voice-tour.ts` (la guía) y `src/ui/team-welcome.ts` (entrar desde el enlace).

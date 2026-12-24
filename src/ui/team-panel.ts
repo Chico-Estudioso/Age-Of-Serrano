@@ -13,7 +13,12 @@ import type { VoiceStore } from '../team/voice-store';
 import type { CampaignDraft } from '../editor/campaign-doc';
 import type { MapStore } from '../editor/map-store';
 import type { MediaStore } from '../game/media-store';
-import { MemberVoices, OwnerVoices } from './team-voices';
+import { VoiceDesk } from '../team/voice-desk';
+import { type CastRole, listText } from '../team/cast';
+import { CastBoard } from './team-cast';
+import { button, el, message } from './team-dom';
+import { MemberVoices } from './member-voices';
+import { OwnerVoices } from './team-voices';
 import type { LevelStore } from '../team/levels';
 import { MemberLevels, OwnerLevels } from './team-levels';
 import type { CampaignStore } from '../team/campaigns';
@@ -42,7 +47,17 @@ export interface TeamPanelOptions {
     maps: () => Promise<MapStore | null>;
     media: () => Promise<MediaStore | null>;
     drafts: () => readonly CampaignDraft[];
+    /** Los personajes de las campañas con sus líneas, para repartirlos. */
+    roles: () => Promise<CastRole[]>;
+    voiced: () => Promise<ReadonlySet<string>>;
+    keepNames: (mapIds: ReadonlySet<string>) => Promise<void>;
+    /** La dirección que se manda en la invitación. */
+    url: string;
+    /** Dónde recordar el micrófono y que ya se ha visto la guía. */
+    storage: Pick<Storage, 'getItem' | 'setItem'> | null;
   };
+  /** Entrar con otra cuenta de Google (null si aquí no se puede). */
+  switchAccount?: (() => void) | null;
   /** Los niveles (fase 3): dónde están en la nube y cómo abrir un mapa en el editor. */
   levels?: {
     store: LevelStore;
@@ -64,23 +79,6 @@ export interface TeamPanelOptions {
     find: (path: string) => Promise<Uint8Array | null>;
     play: (test: CampaignTest, id: string, index: number) => void;
   };
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function button(text: string, className?: string): HTMLButtonElement {
-  const b = el('button', className, text);
-  b.type = 'button';
-  return b;
 }
 
 /** Una casilla con su nombre y, debajo (salvo en la lista del equipo), lo que permite. */
@@ -118,6 +116,8 @@ export class TeamPanel {
   private readonly body: HTMLElement;
   private members: Member[] = [];
   private ownerVoices: OwnerVoices | null = null;
+  private cast: CastBoard | null = null;
+  private readonly list = el('section', 'team-list');
   private ownerLevels: OwnerLevels | null = null;
   private ownerCampaign: OwnerCampaign | null = null;
 
@@ -134,7 +134,8 @@ export class TeamPanel {
     this.status = el('p', 'team-status');
     this.status.setAttribute('role', 'status');
     this.body = el('div', 'team-body');
-    const exit = button('Volver a la portada', 'team-exit');
+    const exit = button('Volver a la portada');
+    exit.classList.add('team-exit');
     exit.addEventListener('click', () => options.onExit());
     this.box.append(title, this.body, this.status, exit);
     root.append(this.box);
@@ -208,65 +209,48 @@ export class TeamPanel {
     const intro = el(
       'p',
       'team-intro',
-      'Invita a quien te ayude con la campaña. Entra con su cuenta de Google y solo puede ' +
-        'hacer lo que le permitas aquí. Puedes cambiarlo o sacarlo cuando quieras.',
+      'Invita a quien te ayude con la campaña y mándale el mensaje que sale al invitarlo. Entra ' +
+        'con su cuenta de Google y solo puede hacer lo que le permitas aquí. Puedes cambiarlo ' +
+        'o sacarlo cuando quieras.',
     );
 
-    const form = el('form', 'team-invite');
-    form.setAttribute('aria-label', 'Invitar');
-    const email = el('input');
-    email.type = 'email';
-    email.autocomplete = 'off';
-    email.placeholder = 'nombre@gmail.com';
-    email.setAttribute('aria-label', 'Correo de Google');
-    const name = el('input');
-    name.type = 'text';
-    name.maxLength = 60;
-    name.placeholder = 'Nombre';
-    name.setAttribute('aria-label', 'Nombre');
-    const fields = el('div', 'team-fields');
-    fields.append(email, name);
-    const permissions = el('div', 'team-permissions');
-    permissions.append(...PERMISSIONS.map((p) => permissionBox(p.id, p.id === 'voces', 'nuevo')));
-    const invite = button('Invitar');
-    invite.type = 'submit';
-    form.append(el('h3', undefined, 'Invitar'), fields, permissions, invite);
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      void this.invite(email.value, name.value, readPermissions(permissions));
-    });
-
-    const how = el(
-      'p',
-      'team-help',
-      'Cómo entran: pásales la dirección del juego. Al iniciar sesión con Google con el ' +
-        'correo que pongas aquí, les sale «Equipo» en la portada con lo que pueden hacer.',
-    );
-
-    const list = el('section', 'team-list');
-    list.setAttribute('aria-label', 'En el equipo');
-    list.append(el('h3', undefined, `En el equipo (${this.members.length})`));
-    if (this.members.length === 0) {
-      list.append(el('p', 'team-empty', 'Aún no hay nadie en el equipo.'));
-    }
-    const ul = el('ul');
-    for (const member of this.members) ul.append(this.memberRow(member));
-    list.append(ul);
-
-    this.body.replaceChildren(intro, form, how, list);
     const voices = this.options.voices;
-    if (voices) {
-      this.ownerVoices ??= new OwnerVoices({
-        voices: voices.store,
+    if (voices && !this.cast) {
+      const desk = new VoiceDesk(voices.store, () => voices.store.all());
+      const say = (text: string, problem?: boolean) => this.say(text, problem);
+      const now = () => (this.options.now ?? Date.now)();
+      this.cast = new CastBoard({
+        desk,
+        members: () => this.members,
+        roles: voices.roles,
+        voiced: voices.voiced,
+        keepNames: voices.keepNames,
+        allow: async (member) => {
+          if (!member.voces) await this.save({ ...member, voces: true });
+        },
+        url: voices.url,
+        say,
+        now,
+        changed: () => this.renderList(),
+      });
+      this.ownerVoices = new OwnerVoices({
+        desk,
         members: () => this.members,
         maps: voices.maps,
         media: voices.media,
         drafts: voices.drafts,
-        say: (text, problem) => this.say(text, problem),
-        now: () => (this.options.now ?? Date.now)(),
+        say,
+        now,
       });
-      this.body.append(this.ownerVoices.root);
+      desk.onChange(() => this.renderList());
+      void desk
+        .reload()
+        .catch((error: unknown) => say(`No se pueden leer las voces: ${message(error)}.`, true));
     }
+    this.list.setAttribute('aria-label', 'En el equipo');
+    this.renderList();
+    this.body.replaceChildren(intro, this.inviteForm(), this.list);
+    if (this.ownerVoices) this.body.append(this.ownerVoices.root);
     const levels = this.options.levels;
     if (levels) {
       this.ownerLevels ??= new OwnerLevels({
@@ -296,6 +280,78 @@ export class TeamPanel {
     }
   }
 
+  /** Invitar: correo, nombre, el personaje que hará (con todas sus líneas) y los permisos. */
+  private inviteForm(): HTMLFormElement {
+    const form = el('form', 'team-invite');
+    form.setAttribute('aria-label', 'Invitar');
+    const email = el('input');
+    email.type = 'email';
+    email.autocomplete = 'off';
+    email.placeholder = 'nombre@gmail.com';
+    email.setAttribute('aria-label', 'Correo de Google');
+    const name = el('input');
+    name.type = 'text';
+    name.maxLength = 60;
+    name.placeholder = 'Nombre';
+    name.setAttribute('aria-label', 'Nombre');
+    const fields = el('div', 'team-fields');
+    fields.append(email, name);
+    form.append(el('h3', undefined, 'Invitar'), fields);
+    const picker = this.cast?.picker(null);
+    if (picker) {
+      form.append(
+        el(
+          'p',
+          'team-help',
+          '¿A quién pone voz? Elige uno o varios personajes: le salen todas sus líneas, de todas las misiones. También se lo puedes dar después.',
+        ),
+        picker.root,
+      );
+    }
+    const permissions = el('div', 'team-permissions');
+    permissions.append(...PERMISSIONS.map((p) => permissionBox(p.id, p.id === 'voces', 'nuevo')));
+    const invite = button('Invitar');
+    invite.type = 'submit';
+    form.append(permissions, invite);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const choice = picker?.choice() ?? null;
+      const allowed = readPermissions(permissions);
+      if (choice && choice.roles.length > 0) allowed.voces = true;
+      void (async () => {
+        invite.disabled = true;
+        const member = await this.invite(email.value, name.value, allowed);
+        invite.disabled = false;
+        if (!member) return;
+        form.replaceWith(this.inviteForm());
+        if (choice) await this.cast?.give(member, choice);
+      })();
+    });
+    return form;
+  }
+
+  /** La lista del equipo, con lo que hace cada uno. */
+  private renderList(): void {
+    this.list.replaceChildren(el('h3', undefined, `En el equipo (${this.members.length})`));
+    const update = this.cast?.updateBox();
+    if (update) this.list.append(update);
+    if (this.members.length === 0) {
+      this.list.append(el('p', 'team-empty', 'Aún no hay nadie en el equipo.'));
+    }
+    const ul = el('ul');
+    for (const member of this.members) ul.append(this.memberRow(member));
+    this.list.append(ul);
+  }
+
+  /** Guarda la ficha de alguien (nueva o cambiada) y la deja en la lista. */
+  private async save(member: Member): Promise<void> {
+    await this.options.store.save(member);
+    this.members = sortMembers([...this.members.filter((m) => m.email !== member.email), member]);
+    this.renderList();
+    void this.ownerVoices?.render();
+    void this.ownerLevels?.reload();
+  }
+
   private memberRow(member: Member): HTMLLIElement {
     const li = el('li', 'team-member');
     li.dataset.email = member.email;
@@ -308,10 +364,11 @@ export class TeamPanel {
     permissions.addEventListener('change', () => {
       void this.update(member, readPermissions(permissions));
     });
-    const remove = button('Quitar', 'team-remove');
-    remove.setAttribute('aria-label', `Quitar a ${member.name}`);
+    const remove = button('Quitar', `Quitar a ${member.name}`);
+    remove.classList.add('team-remove');
     remove.addEventListener('click', () => void this.remove(member));
     li.append(who, permissions, remove);
+    if (this.cast) li.append(this.cast.memberBox(member));
     return li;
   }
 
@@ -319,12 +376,12 @@ export class TeamPanel {
     emailText: string,
     nameText: string,
     permissions: Record<Permission, boolean>,
-  ): Promise<void> {
+  ): Promise<Member | null> {
     const input = { email: emailText, name: nameText, ...permissions };
     const problem = memberProblem(input, this.members);
     if (problem) {
       this.say(problem, true);
-      return;
+      return null;
     }
     const member: Member = {
       email: normalizeEmail(emailText)!,
@@ -333,14 +390,14 @@ export class TeamPanel {
       joined: (this.options.now ?? Date.now)(),
     };
     try {
-      await this.options.store.save(member);
-      this.members = sortMembers([...this.members, member]);
-      this.renderOwner();
+      // Su invitación sale ya abierta, para mandársela.
+      this.cast?.inviting.add(member.email);
+      await this.save(member);
       this.say(`${member.name} ya está en el equipo: ${permissionsText(member).toLowerCase()}.`);
-      void this.ownerVoices?.reload();
-      void this.ownerLevels?.reload();
+      return member;
     } catch (error) {
       this.say(`No se ha podido invitar: ${message(error)}.`, true);
+      return null;
     }
   }
 
@@ -348,38 +405,40 @@ export class TeamPanel {
     const problem = memberProblem({ ...member, ...permissions }, this.members, member.email);
     if (problem) {
       this.say(problem, true);
-      this.renderOwner();
+      this.renderList();
       return;
     }
     const changed: Member = { ...member, ...permissions };
     try {
-      await this.options.store.save(changed);
-      this.members = this.members.map((m) => (m.email === member.email ? changed : m));
-      this.renderOwner();
+      await this.save(changed);
       this.say(`Guardado: ${changed.name}, ${permissionsText(changed).toLowerCase()}.`);
-      void this.ownerVoices?.reload();
-      void this.ownerLevels?.reload();
     } catch (error) {
-      this.renderOwner();
+      this.renderList();
       this.say(`No se ha podido guardar: ${message(error)}.`, true);
     }
   }
 
   private async remove(member: Member): Promise<void> {
-    if (!confirm(`¿Quitar a ${member.name} (${member.email}) del equipo?`)) return;
+    const roles = (this.cast?.rolesOf(member.email) ?? []).map((r) => r.name);
+    const frees =
+      roles.length > 0
+        ? ` ${listText(roles)} ${roles.length === 1 ? 'queda' : 'quedan'} sin nadie; lo que ya haya enviado se conserva.`
+        : '';
+    if (!confirm(`¿Quitar a ${member.name} (${member.email}) del equipo?${frees}`)) return;
     try {
+      if (this.cast && !(await this.cast.releaseAll(member.email))) return;
       await this.options.store.remove(member.email);
       this.members = this.members.filter((m) => m.email !== member.email);
-      this.renderOwner();
+      this.renderList();
       this.say(`${member.name} ya no está en el equipo.`);
-      void this.ownerVoices?.reload();
+      void this.ownerVoices?.render();
       void this.ownerLevels?.reload();
     } catch (error) {
       this.say(`No se ha podido quitar: ${message(error)}.`, true);
     }
   }
 
-  /** Lo que ve un colaborador: con qué ayuda. */
+  /** Lo que ve un colaborador: sus voces, con qué más ayuda y lo que le toca. */
   private renderMember(member: Member | null): void {
     if (!member) {
       const email = this.options.email ?? 'sin sesión';
@@ -387,38 +446,38 @@ export class TeamPanel {
         el(
           'p',
           'team-intro',
-          `Tu cuenta (${email}) no está en el equipo. Pide al autor que te invite con este correo.`,
+          `Tu cuenta (${email}) no está en el equipo. Si te han invitado, entra con el correo que pone en la invitación; si no, pide al autor que te invite con este.`,
         ),
       );
+      const { switchAccount } = this.options;
+      if (switchAccount) {
+        const other = button('Entrar con otra cuenta');
+        other.addEventListener('click', () => switchAccount());
+        this.body.append(other);
+      }
       return;
     }
-    const intro = el(
-      'p',
-      'team-intro',
-      `Hola, ${member.name}. Ayudas con: ${permissionsText(member).toLowerCase()}.`,
-    );
-    const list = el('ul', 'team-can');
-    list.setAttribute('aria-label', 'Lo que puedes hacer');
-    for (const p of PERMISSIONS.filter((x) => member[x.id])) {
-      const li = el('li');
-      li.append(el('b', undefined, p.name), el('span', undefined, ` · ${memberHelp(p.id)}`));
-      list.append(li);
-    }
-    const soon = el(
-      'p',
-      'team-help',
-      'Lo que te asigne el autor aparecerá aquí, en esta misma pantalla.',
-    );
-    this.body.replaceChildren(intro, list, soon);
+    this.body.replaceChildren(el('p', 'team-intro', `Hola, ${member.name}.`));
     const voices = this.options.voices;
     if (member.voces && voices) {
       const section = new MemberVoices({
-        voices: voices.store,
-        email: member.email,
+        desk: new VoiceDesk(voices.store, () => voices.store.mine(member.email)),
+        storage: voices.storage,
         say: (text, problem) => this.say(text, problem),
         now: () => (this.options.now ?? Date.now)(),
       });
       this.body.append(section.root);
+    }
+    const other = PERMISSIONS.filter((x) => member[x.id] && x.id !== 'voces');
+    if (other.length > 0) {
+      const list = el('ul', 'team-can');
+      list.setAttribute('aria-label', 'Lo que puedes hacer');
+      for (const p of other) {
+        const li = el('li');
+        li.append(el('b', undefined, p.name), el('span', undefined, ` · ${memberHelp(p.id)}`));
+        list.append(li);
+      }
+      this.body.append(list);
     }
     const levels = this.options.levels;
     if (member.niveles && levels) {
@@ -457,8 +516,4 @@ function memberHelp(id: Permission): string {
     case 'ver':
       return 'jugar la campaña en desarrollo';
   }
-}
-
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }

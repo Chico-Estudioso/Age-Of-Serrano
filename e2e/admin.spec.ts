@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
+import { fakeMicrophone } from './microfono';
 import { readZip } from '../src/editor/zip';
 import { beep, phrases, skipCinematic } from './helpers';
 
@@ -11,36 +12,6 @@ import { beep, phrases, skipCinematic } from './helpers';
 const ALDEA = readFileSync(
   new URL('../src/data/campaigns/durotan/la-aldea-tomada.json', import.meta.url),
 );
-
-/**
- * Un micrófono de mentira (un tono, para que el medidor se mueva) y dos en la
- * lista; las restricciones pedidas quedan en `window.pedido` para mirarlas.
- */
-async function fakeMicrophone(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const devices = [
-      { deviceId: 'mesa', groupId: 'a', kind: 'audioinput', label: 'Micrófono de mesa' },
-      { deviceId: 'cascos', groupId: 'b', kind: 'audioinput', label: 'Cascos' },
-    ];
-    let context: AudioContext | null = null;
-    const media = navigator.mediaDevices;
-    media.enumerateDevices = () =>
-      Promise.resolve(devices.map((d) => ({ ...d, toJSON: () => d })) as MediaDeviceInfo[]);
-    media.getUserMedia = (constraints) => {
-      (window as unknown as { pedido: unknown }).pedido = constraints;
-      context ??= new AudioContext();
-      void context.resume();
-      const tone = context.createOscillator();
-      tone.frequency.value = 220;
-      const level = context.createGain();
-      level.gain.value = 0.3;
-      const out = context.createMediaStreamDestination();
-      tone.connect(level).connect(out);
-      tone.start();
-      return Promise.resolve(out.stream);
-    };
-  });
-}
 
 function section(page: Page, name: string) {
   return page.getByRole('navigation', { name: 'Apartados del panel' }).getByRole('button', {
