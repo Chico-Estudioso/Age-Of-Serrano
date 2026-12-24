@@ -80,6 +80,7 @@ describe('campaña de Durotan', () => {
         ['mision', 'la-costa-del-oeste'],
         ['mision', 'la-costa-del-este'],
         ['mision', 'los-campos-tomados'],
+        ['mision', 'el-paso-de-las-torres'],
       ]);
       // Al ganar las minas de Surtur nace la aldea de Durotan: la campaña pasa por ella.
       expect(
@@ -5677,6 +5678,255 @@ describe('campaña de Durotan', () => {
           outcome: 'derrota',
           end: 'lose',
         });
+      }
+    });
+  });
+
+  mission('el-paso-de-las-torres', 'El paso de las torres (M24, acto 3, misión 24)', () => {
+    const map = parseMap(durotan.maps['el-paso-de-las-torres']);
+    const LINES = ['linea-1', 'linea-2', 'linea-3'];
+    const region = (id: string) => map.regions.find((r) => r.id === id)!;
+    const centre = (id: string) => {
+      const r = region(id);
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    const said = (world: World) => world.script!.said.map((s) => s.dialog);
+    const played = (world: World) => world.script!.played.map((p) => p.cinematic);
+    const vars = (world: World) => world.script!.variables;
+    const objective = (world: World, id: string) =>
+      world.mission!.objectives.find((o) => o.id === id)!;
+    const of = (world: World, owner: number, where?: string) =>
+      world.units.filter((u) => u.owner === owner && (!where || inRegion(region(where), u.x, u.y)));
+    const fresh = (world: World, owner: number, since: number) =>
+      of(world, owner).filter((u) => u.id >= since);
+    const clear = (world: World, owner: number, where?: string) => {
+      const gone = new Set(of(world, owner, where).map((u) => u.id));
+      world.units = world.units.filter((u) => !gone.has(u.id));
+    };
+    const buildings = (world: World, owner: number, kind: string, where?: string) =>
+      world.buildings.filter(
+        (b) =>
+          b.owner === owner &&
+          b.kind === kind &&
+          (!where || inRegion(region(where), b.x + 0.5, b.y + 0.5)),
+      );
+    const raze = (world: World, kind: string, where?: string) => {
+      const gone = new Set(buildings(world, 2, kind, where).map((b) => b.id));
+      world.buildings = world.buildings.filter((b) => !gone.has(b.id));
+      world.obstacleRevision++;
+    };
+    const move = (world: World, kind: string, { x, y }: { x: number; y: number }) =>
+      Object.assign(
+        world.units.find((u) => u.owner === 1 && u.kind === kind)!,
+        { x, y, target: null, path: [], task: null },
+      );
+    /** En ese segundo de la misión, sin patrullas por en medio. */
+    const start = (second = 0) => {
+      const world = createWorld(mapToWorldOptions(map, 1), rules);
+      world.tick = second * SIM_TICKS_PER_SECOND;
+      return world;
+    };
+
+    it('168 x 92: los dos hermanos con su campamento, y tres líneas de torres sin IA', () => {
+      expect([map.width, map.height]).toEqual([168, 92]);
+      expect(map.players.map((p) => [p.race, p.side, p.ai, p.age])).toEqual([
+        ['sergones', 1, null, 'etapa-serrana'],
+        ['sevix', 2, null, 'etapa-serrana'],
+        ['sevix', 2, null, 'etapa-serrana'],
+        ['querberos', 2, null, 'etapa-serrana'],
+      ]);
+      const mine = map.units.filter((u) => u.owner === 1);
+      expect(mine.filter((u) => ['gominolo', 'trofollo'].includes(u.kind))).toHaveLength(2);
+      expect(mine.filter((u) => u.kind === 'aldeano')).toHaveLength(12);
+      // Las máquinas no están: llegan con la caravana.
+      expect(mine.filter((u) => ['catapulta', 'ariete'].includes(u.kind))).toHaveLength(0);
+      const world = start();
+      expect(LINES.map((id) => buildings(world, 2, 'torre', id).length)).toEqual([3, 5, 4]);
+      expect(LINES.map((id) => buildings(world, 2, 'puerta', id).length)).toEqual([2, 2, 2]);
+      expect(buildings(world, 2, 'fortaleza', 'linea-3')).toHaveLength(1);
+      expect(map.objectives.filter((o) => !o.hidden).map((o) => o.id)).toEqual(['linea-1']);
+      expect(map.objectives.filter((o) => o.optional).map((o) => o.id)).toEqual([
+        'caravana',
+        'cantera',
+        'piedra',
+      ]);
+    });
+
+    it('las murallas cierran el paso, y la senda rodea la segunda línea', () => {
+      const world = start();
+      const zones = () => {
+        const grid = navGrid(world, rules, 'land', 1);
+        const at = (id: string) => {
+          const { x, y } = centre(id);
+          return zoneAt(grid, Math.floor(x), Math.floor(y));
+        };
+        return ['ante-1', 'valle-1', 'valle-2', 'patio'].map(at);
+      };
+      const [camp, first, second, fort] = zones();
+      expect(camp).toBeGreaterThan(0);
+      expect(first).not.toBe(camp);
+      // Del primer valle al segundo, por la senda, sin pasar por la puerta.
+      expect(second).toBe(first);
+      expect(fort).not.toBe(second);
+      expect(fort).not.toBe(camp);
+      // Con las puertas abiertas (las tres), todo queda unido.
+      world.buildings = world.buildings.filter((b) => b.kind !== 'puerta');
+      world.obstacleRevision++;
+      expect(new Set(zones()).size).toBe(1);
+    });
+
+    it('la caravana llega a los cinco minutos por la costa, y los OCNO salen a por ella', () => {
+      const world = start(298);
+      const since = world.nextId;
+      run(world, 4);
+      const caravan = fresh(world, 1, since);
+      expect(caravan.map((u) => u.kind).sort()).toEqual([
+        'aldeano',
+        'aldeano',
+        'ariete',
+        'ariete',
+        'catapulta',
+        'catapulta',
+      ]);
+      expect(objective(world, 'caravana').hidden).toBe(false);
+      expect(said(world)).toContain('caravana');
+      run(world, 8);
+      expect(of(world, 3).filter((u) => u.kind === 'ocno')).toHaveLength(5);
+      expect(said(world)).toContain('asalto-caravana');
+    });
+
+    it('si llega entera, cumple; si cae una máquina por el camino, ya no, aunque se haga otra', () => {
+      const safe = start(298);
+      run(safe, 4);
+      for (const u of of(safe, 1).filter((u) => ['catapulta', 'ariete'].includes(u.kind))) {
+        Object.assign(u, { x: 140.5, y: 50.5, target: null, path: [], task: null });
+      }
+      run(safe, 2);
+      expect(vars(safe).caravana).toBe(2);
+      expect(safe.mission!.done).toContain('caravana');
+      expect(said(safe)).toContain('llega');
+
+      const broken = start(298);
+      run(broken, 4);
+      const lost = of(broken, 1).find((u) => u.kind === 'catapulta')!;
+      broken.units = broken.units.filter((u) => u !== lost);
+      run(broken, 2);
+      expect(vars(broken).caravana).toBe(-1);
+      expect(said(broken)).toContain('sin-caravana');
+      for (const kind of ['catapulta', 'catapulta', 'ariete', 'ariete']) {
+        spawnUnit(broken, rules, { kind, owner: 1, x: 140.5, y: 50.5 });
+      }
+      run(broken, 2);
+      expect(broken.mission!.done).not.toContain('caravana');
+    });
+
+    it('al caer las torres de una línea, la muralla y la puerta pasan a Gonzard y sale la siguiente', () => {
+      const world = start();
+      run(world, 2);
+      clear(world, 2);
+      raze(world, 'torre', 'linea-1');
+      run(world, 2);
+      expect(vars(world)['linea-1']).toBe(1);
+      expect(buildings(world, 2, 'puerta', 'linea-1')).toHaveLength(0);
+      expect(buildings(world, 1, 'puerta', 'linea-1')).toHaveLength(2);
+      expect(objective(world, 'linea-2').hidden).toBe(false);
+      expect(objective(world, 'cantera').hidden).toBe(false);
+      expect(said(world)).toContain('linea-1');
+      expect(missionResult(world, rules)).toBeNull();
+      raze(world, 'torre', 'linea-2');
+      run(world, 2);
+      expect(vars(world)['linea-2']).toBe(1);
+      expect(objective(world, 'fortaleza').hidden).toBe(false);
+      expect(missionResult(world, rules)).toBeNull();
+    });
+
+    it('las torres de la segunda línea vuelven de una en una mientras haya piedra', () => {
+      const world = start();
+      run(world, 2);
+      raze(world, 'torre', 'torre-1');
+      raze(world, 'torre', 'torre-4');
+      run(world, 45);
+      expect(buildings(world, 2, 'torre', 'linea-2')).toHaveLength(3);
+      run(world, 10);
+      expect(buildings(world, 2, 'torre', 'linea-2')).toHaveLength(4);
+      expect(said(world)).toContain('levantan');
+      expect(objective(world, 'piedra').hidden).toBe(false);
+      run(world, 52);
+      expect(buildings(world, 2, 'torre', 'linea-2')).toHaveLength(5);
+      // Sin almacén, la que cae se queda en el suelo.
+      raze(world, 'almacen');
+      raze(world, 'torre', 'torre-1');
+      run(world, 120);
+      expect(buildings(world, 2, 'torre', 'linea-2')).toHaveLength(4);
+      expect(world.mission!.done).toContain('piedra');
+      expect(said(world)).toContain('piedra');
+    });
+
+    it('la cantera: sin sus guardias salen los presos y cuentan lo de la senda', () => {
+      const world = start();
+      run(world, 2);
+      clear(world, 2, 'cantera');
+      run(world, 2);
+      // Sin nadie allí, aún no.
+      expect(vars(world).cantera).toBe(0);
+      const since = world.nextId;
+      move(world, 'jinete', centre('cantera'));
+      run(world, 2);
+      expect(vars(world).cantera).toBe(1);
+      expect(fresh(world, 1, since).map((u) => u.kind)).toHaveLength(8);
+      expect(buildings(world, 1, 'casa', 'cantera')).toHaveLength(1);
+      expect(objective(world, 'piedra').hidden).toBe(false);
+      expect(said(world)).toContain('cantera');
+    });
+
+    it('las patrullas bajan cada tres minutos, cada vez de más adentro y con más gente', () => {
+      const world = start();
+      run(world, 2);
+      const patrol = () => {
+        clear(world, 3);
+        vars(world).reloj = 179;
+        const since = world.nextId;
+        run(world, 3);
+        return fresh(world, 3, since);
+      };
+      const first = patrol();
+      expect(first).toHaveLength(6);
+      expect(first.every((u) => u.x > 85)).toBe(true);
+      vars(world)['linea-1'] = 1;
+      const second = patrol();
+      expect(second).toHaveLength(10);
+      expect(second.every((u) => u.x > 45 && u.x < 70)).toBe(true);
+      vars(world)['linea-2'] = 1;
+      const third = patrol();
+      expect(third).toHaveLength(14);
+      expect(third.every((u) => u.x < 45)).toBe(true);
+    });
+
+    it('los Querberos llegan por el norte a los once minutos', () => {
+      const world = start(658);
+      const since = world.nextId;
+      run(world, 4);
+      expect(fresh(world, 4, since)).toHaveLength(5);
+      expect(said(world)).toContain('querberos');
+    });
+
+    it('se gana al destruir la fortaleza; sin Gominolo o sin Trofollo, se pierde', () => {
+      const world = start();
+      run(world, 1);
+      expect(played(world)).toEqual(['entrada']);
+      raze(world, 'torre');
+      run(world, 3);
+      expect(missionResult(world, rules)).toBeNull();
+      raze(world, 'fortaleza');
+      run(world, 2);
+      expect(missionResult(world, rules)?.outcome).toBe('victoria');
+      expect(played(world)).toEqual(['entrada', 'final']);
+
+      for (const kind of ['gominolo', 'trofollo']) {
+        const lost = start();
+        run(lost, 1);
+        lost.units = lost.units.filter((u) => u.kind !== kind);
+        expect(missionResult(lost, rules)).toMatchObject({ outcome: 'derrota', kind });
       }
     });
   });
