@@ -21,13 +21,7 @@ import { veteranRank } from '../sim/veterancy';
 import { buyPrice, sellPrice, tradeCost, tradeProblem } from '../sim/market';
 import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
-import {
-  hasRoomFor,
-  raceTrains,
-  researchProblem,
-  trainable,
-  trainProblem,
-} from '../sim/production';
+import { hasRoomFor, researchProblem, trainable, trainProblem } from '../sim/production';
 import type { Rules } from '../sim/rules';
 import {
   armorBonus,
@@ -104,6 +98,8 @@ export interface CommandView {
   /** Lo que hace, para su tarjeta (`; ` separa los renglones). */
   help: string;
   enabled: boolean;
+  /** Se puede pulsar (abre su pantalla), pero lo que hace todavía no: se ve apagado. */
+  waiting?: true;
   /** Por qué no se puede usar ahora, si se sabe. */
   needs?: string[];
   /** Texto pequeño del botón (lo que cuesta o lo que le falta), si hace falta. */
@@ -130,6 +126,8 @@ export interface QueueItemView {
 export const TRAIN_PREFIX = 'entrenar:';
 /** Prefijo de las órdenes de investigar de la botonera de un edificio: `investigar:<tecnología>`. */
 export const RESEARCH_PREFIX = 'investigar:';
+/** Prefijo de los botones que abren la pantalla del cambio de era: `avanzar:nueva-era`. */
+export const AGE_PREFIX = 'avanzar:';
 /**
  * Prefijos de las órdenes del mercado: `comprar:<recurso>` y `vender:<recurso>`
  * (un lote de cada vez).
@@ -738,30 +736,18 @@ function ageButton(
   // Con lo que cambia su raza (los Sergones, más baratos y rápidos).
   const price = researchCost(world, rules, viewer, age.id);
   const player = world.players.find((p) => p.id === viewer);
-  const race = player?.race ?? '';
   const problem = researchProblem(world, rules, viewer, building, age.id);
-  const unlocks = [
-    // Las unidades que se entrenan en algún edificio, de su raza.
-    ...Object.values(catalog.units).filter(
-      (u) =>
-        raceTrains(rules, race, u.id) &&
-        Object.values(catalog.buildings).some((b) => b.trains.includes(u.id)),
-    ),
-    ...Object.values(catalog.buildings),
-    ...techsOfRace(Object.values(catalog.techs), race),
-  ]
-    .filter((thing) => thing.age === age.id)
-    .map((thing) => thing.name);
-  const list = andList(unlocks);
   return {
-    id: `${RESEARCH_PREFIX}${age.id}`,
+    id: `${AGE_PREFIX}${age.id}`,
     name: age.name,
-    help: `avanzar de edad${list ? `; llegan ${list}` : ''}`,
+    help: 'avanzar de edad; antes se ve todo lo que llega con ella',
     ...needsOf([], problem),
     detail: costText(price, catalog),
     costs: costViews(price, catalog, player),
     time: researchTime(world, rules, viewer, age.id),
-    enabled: problem === null,
+    // Abre su pantalla aunque aún no se pueda pagar: ahí se ve para qué ahorrar.
+    enabled: true,
+    ...(problem ? { waiting: true as const } : {}),
   };
 }
 
@@ -904,7 +890,7 @@ function marketStats(world: World, rules: Rules, catalog: Catalog): StatView[] {
 }
 
 /** Lo que cuesta, recurso a recurso en el orden de la barra de recursos, con lo que no tiene `payer`. */
-function costViews(
+export function costViews(
   cost: Readonly<Record<string, number>>,
   catalog: Catalog,
   payer: World['players'][number] | undefined,

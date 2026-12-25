@@ -111,7 +111,7 @@ El **punto de reunión** (botón Reunión del edificio): las unidades nuevas van
 
 ## 6. Las edades y las mejoras
 
-Se avanza de edad en el centro urbano. Cada edad abre tropas y mejoras nuevas.
+Se avanza de edad en el centro urbano. Cada edad abre edificios, tropas y mejoras nuevas. El botón de la edad (R) abre una pantalla con todo lo que llega, lo que cuesta y lo que tarda; ahí se confirma con **Avanzar**. Mientras la miras, la partida espera, y puedes abrirla aunque aún no tengas para pagarla.
 
 | Edad | Cuesta | Tarda |
 |---|---|---|

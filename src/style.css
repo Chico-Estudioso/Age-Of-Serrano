@@ -1161,6 +1161,139 @@ body.in-cinematic .top-messages {
   }
 }
 
+/* El cambio de era: una tarjeta por cada manera de avanzar, con lo que llega. */
+.menu-dialog.age-up {
+  display: flex;
+  flex-direction: column;
+  width: min(64rem, calc(100vw - 32px));
+  overflow: hidden;
+}
+
+.age-up:not([open]) {
+  display: none;
+}
+
+.age-up-from {
+  margin: 0;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
+.menu-dialog.age-up h2 {
+  margin: 0 0 8px;
+}
+
+.age-up-options {
+  display: grid;
+  padding-bottom: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.age-up-option {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.age-up-gains {
+  flex: 1;
+  min-height: 0;
+  padding-right: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menu-dialog .age-up-gains h3 {
+  margin: 10px 0 6px;
+}
+
+.age-up-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.age-up-gain {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: rgb(0 0 0 / 30%);
+}
+
+.age-up-gain strong {
+  color: var(--gold-light);
+}
+
+.age-up-gain p {
+  margin: 1px 0 0;
+  color: var(--ink-dim);
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.age-up-picture {
+  display: grid;
+  flex: 0 0 52px;
+  place-items: center;
+  height: 52px;
+  color: var(--gold);
+  font-family: var(--display);
+  font-size: 1.3rem;
+}
+
+.age-up-picture img {
+  max-width: 52px;
+  max-height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.age-up-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.age-up-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 auto 0 0;
+}
+
+.age-up-cost {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.age-up-cost img {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+}
+
+.age-up-problem {
+  margin: 0;
+  color: #f08a70;
+}
+
+.age-up > .age-up-back {
+  align-self: flex-end;
+  margin-top: 10px;
+}
+
 .menu-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1779,6 +1912,12 @@ body.in-cinematic .top-messages {
 .hud-command[aria-disabled='true'] > :is(.hud-command-icon, .hud-portrait) {
   filter: saturate(0.5);
   opacity: 0.45;
+}
+
+/* La edad que aún no se puede pagar: apagada como las demás, pero se abre. */
+.hud-command-waiting > .hud-command-icon {
+  filter: saturate(0.5);
+  opacity: 0.6;
 }
 
 .hud-command-empty {
