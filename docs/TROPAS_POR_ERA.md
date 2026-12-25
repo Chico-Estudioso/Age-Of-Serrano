@@ -1,0 +1,66 @@
+# Tropas nuevas para que cada era se note
+
+**Estado:** el autor ha elegido la opción A (2026-12-25), antes de la 1.0. Los nombres de las ocho tropas son provisionales hasta que él los cambie. Las opciones B y C quedan aquí por si sirven más adelante.
+
+## Qué pasa ahora
+
+Al avanzar de era llega cada vez menos de tu raza:
+
+| Era | Tropas propias que llegan | Qué más llega |
+|---|---|---|
+| Pasado Profundo | 2: infantería y lanceros | aldeanos, los cuatro héroes y la muralla |
+| Nueva Era | 4: a distancia, a caballo, sanador y barco | otro centro urbano, torre, mercado, herrería y templo |
+| Etapa Serrana | 1: la criatura del templo | ariete y catapulta (iguales para todas) y la segunda característica de la raza |
+| Futuro Arcano | 1: la tropa de élite | la fortaleza |
+
+La Nueva Era cambia la partida. Las dos últimas, que son las caras, traen una tropa propia cada una; lo demás son sobre todo mejoras de números, casi las mismas en las cuatro razas.
+
+## Opción A: dos tropas más por raza (elegida)
+
+Una en la Etapa Serrana y otra en el Futuro Arcano: **8 en total**. Cada una se apoya en la característica de su raza, para que las eras altas se jueguen distinto con cada una.
+
+| Raza | Etapa Serrana (cuartel o establo) | Futuro Arcano (fortaleza) |
+|---|---|---|
+| **Sergones**, aguantan y construyen | **Escudero.** Lento, con un escudo de su altura: las flechas y las torres casi no le hacen nada, pero los golpes sí. Va delante cuando hay torres | **Bombardero.** Lanza bombas de lejos que dañan a todos los de alrededor. Muy bueno contra grupos, malo contra uno solo |
+| **Lohloboh**, rápidos y en manada | **Aullador.** Pega poco; los lobos que tiene cerca corren y pegan más. Hay que protegerlo | **Rompehuesos.** Un lobo enorme que embiste y empuja a los que pilla delante. Abre hueco para la manada |
+| **Querberos**, viven de la muerte | **Flagelante.** Barato y frágil: cuanta menos vida le queda, más pega. Al morir da almas a los suyos | **Portador de brasas.** Deja fuego en el suelo donde golpea; quien se queda encima pierde vida |
+| **Sevix**, escudos y máquinas | **Dron de escudo.** No ataca: recarga los escudos de los que tiene cerca, también en pleno combate | **Trípode.** Máquina alta que dispara un rayo en línea y atraviesa a todos los que pilla |
+
+Cada una tiene quien le gane, para que no haya una tropa que sirva para todo:
+
+- Escudero: la infantería y la caballería.
+- Bombardero y Trípode: la caballería, si llega hasta ellos.
+- Aullador y Dron: cualquiera que los alcance; hay que ir a por ellos primero.
+- Rompehuesos: los lanceros.
+- Flagelante: las tropas a distancia.
+- Portador de brasas: moverse, y las tropas a distancia.
+
+**Lo que ya sabe hacer el juego:** el daño en área (Gominolo), empujar (Durotan), subir el ataque a los de alrededor (LaYahYah) y las armaduras distintas contra flechas y contra golpes. **Lo que habría que programar:** pegar más con menos vida, fuego en el suelo, el rayo que atraviesa y recargar escudos ajenos.
+
+**Qué lleva:** 8 modelos con sus animaciones, 4 mecánicas, enseñar a la IA a usarlas y volver a equilibrar las cuatro razas.
+
+## Opción B: elegir camino al avanzar, como los dioses de Age of Mythology
+
+Al pasar a la Etapa Serrana y al Futuro Arcano salen dos tarjetas y se elige una. Cada camino da una tropa y una mejora, y el otro se pierde en esa partida. Por ejemplo, con los Sergones, al llegar a la Etapa Serrana:
+
+- **Camino del muro:** el Escudero, y las torres tiran más lejos.
+- **Camino de la pólvora:** una tropa a distancia nueva, y el Pistolero recarga antes.
+
+La pantalla del cambio de era ya está preparada para enseñar varias tarjetas. Es la que más se parece a Age of Mythology y la que más ganas da de repetir partida, pero son **16 tropas** en vez de 8 y mucho más equilibrio. La opción A se puede ampliar a esta más adelante: sus 8 tropas serían el primer camino de cada era.
+
+## Opción C: las mismas tropas, que cambian con la era
+
+Sin tropas nuevas. Al avanzar, las que ya hay cambian de nombre y de aspecto: el Soldado lleva peto en la Etapa Serrana y armadura completa en el Futuro Arcano, por ejemplo. Se ve en qué era está cada uno, pero se juega igual que ahora.
+
+## Mi recomendación
+
+La **A**. Arregla el problema (que las eras caras casi no traigan nada propio) con la mitad de trabajo que la B, y no cierra la puerta a ella.
+
+En cualquier caso tendría que entrar **antes de la 1.0**, porque después solo se corrigen errores. En la campaña, las tropas nuevas no saldrían en las misiones ya hechas hasta decidir en cuáles encajan: están probadas con las de ahora.
+
+## Lo que ha decidido el autor
+
+1. La opción A, «de momento es la más viable».
+2. Entran ahora, antes de la 1.0.
+
+Queda por decidir: los nombres.
