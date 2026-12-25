@@ -211,7 +211,8 @@ const CARTERISTA: Point = [EAST[0] - 1.5, EAST[1] + 0.5];
 s.unit(1, 'gominolo', ...GOMINOLO);
 s.unit(1, 'trofollo', ...TROFOLLO);
 s.unit(1, 'carterista', ...CARTERISTA);
-squad(1, 'soldado', EAST[0] + 0.5, EAST[1] - 3.5, 8, [0, 1]);
+squad(1, 'soldado', EAST[0] + 0.5, EAST[1] - 3.5, 5, [0, 1]);
+squad(1, 'escudero', EAST[0] + 0.5, EAST[1] + 1.5, 3, [0, 1]);
 squad(1, 'lancero', EAST[0] + 1.5, EAST[1] - 1.5, 4, [0, 1]);
 squad(1, 'arquero', EAST[0] + 2.5, EAST[1] - 2.5, 6, [0, 1]);
 squad(1, 'jinete', EAST[0] + 3.5, EAST[1] - 1.5, 2, [0, 2]);
@@ -893,7 +894,8 @@ const ASSAULTS: readonly (readonly [number, Plaza['id'], string, Troops])[] = [
     'salida-este',
     [
       ['sixseven', 7],
-      ['ocno', 3],
+      ['ocno', 2],
+      ['dron-de-escudo', 1],
       ['orbital', 4],
     ],
   ],
@@ -904,7 +906,8 @@ const ASSAULTS: readonly (readonly [number, Plaza['id'], string, Troops])[] = [
     [
       ['sixseven', 9],
       ['orbital', 6],
-      ['antropomorfo', 2],
+      ['antropomorfo', 1],
+      ['tripode', 1],
     ],
   ],
 ];
@@ -995,7 +998,7 @@ const triggers = [
         3,
         [
           ['acolito-despertado', 4],
-          ['sangriento', 2],
+          ['flagelante', 3],
           ['blodpum', 2],
         ],
         'oeste',

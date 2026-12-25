@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { CAMPAIGNS } from './campaigns';
-import { CAMPAIGN_FORMAT, campaignWorldOptions, parseCampaign } from './campaign-format';
+import { CAMPAIGN_FORMAT, parseCampaign } from './campaign-format';
 import { CATALOG, rulesFrom } from './catalog';
-import { MapError, mapToWorldOptions, parseMap } from './map-format';
+import { MapError, mapToWorldOptions } from './map-format';
 import valle from './maps/valle.json';
 import { createWorld } from '../sim/world';
 
@@ -86,22 +86,6 @@ describe('formato de campaña', () => {
         }),
       )[0],
     ).toMatch(/^nodes\.0/);
-  });
-
-  it('las tropas por era no se entrenan en las misiones, ni ellos ni la IA, y sí en los demás mapas', () => {
-    const map = parseMap(valle);
-    map.players[0]!.bans = ['jinete', 'escudero'];
-    const fresh = Object.values(CATALOG.units).flatMap((u) => (u.skirmishOnly ? [u.id] : []));
-    expect(fresh).toContain('escudero');
-    const mission = createWorld(campaignWorldOptions(map, 1), rulesFrom(CATALOG));
-    for (const p of mission.players) expect(p.bans).toEqual(expect.arrayContaining(fresh));
-    // Los vetos que ya tenía el mapa siguen, sin repetir.
-    expect(mission.players[0]!.bans).toContain('jinete');
-    expect(new Set(mission.players[0]!.bans).size).toBe(mission.players[0]!.bans!.length);
-    // El mapa no cambia, y jugado fuera de la campaña las tiene.
-    expect(map.players[0]!.bans).toEqual(['jinete', 'escudero']);
-    const skirmish = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
-    expect(skirmish.players[1]!.bans ?? []).toEqual([]);
   });
 
   describe('campañas del juego', () => {

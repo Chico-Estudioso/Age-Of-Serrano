@@ -290,6 +290,7 @@ Pedido del autor el 2026-12-22. La primera casilla, hecha; las demás, apuntadas
 - [ ] Tropas nuevas para que cada era se note (pedido del autor el 2026-12-24; el 2026-12-25 eligió la opción A de `docs/TROPAS_POR_ERA.md`): dos por raza, una en la Etapa Serrana y otra en el Futuro Arcano
   - [x] Lo que el juego aún no sabía hacer: un aura que mejora a los de al lado, pegar más con menos vida, fuego en el suelo, un disparo que atraviesa y recargar escudos ajenos
   - [x] Las ocho tropas con su modelo, y la IA las usa: Escudero y Bombardero, Aullador y Rompehuesos, Flagelante y Portador de brasas, Dron de escudo y Trípode (nombres provisionales)
+  - [x] En la campaña: se entrenan en todas las misiones, también la IA, y once ya las traen puestas
   - [ ] Equilibrio de las cuatro razas con ellas
 - [x] Arreglado: el agua profunda, el agua hirviendo y la lava salían en negro (lo vieron el autor y su hermano)
 

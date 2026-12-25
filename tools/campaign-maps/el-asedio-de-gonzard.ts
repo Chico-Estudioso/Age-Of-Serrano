@@ -172,7 +172,8 @@ const BASES: Record<
       ['torre', -1, -9],
     ],
     troops: [
-      ['soldado', 7],
+      ['soldado', 5],
+      ['escudero', 2],
       ['lancero', 5],
       ['arquero', 4],
       ['ariete', 1],
@@ -804,6 +805,11 @@ const columnTriggers = TURNS.flatMap(([where, gate], turn) => [
   },
 ]);
 
+/** Con quién llega Gominolo a la Muralla. */
+const GOMINOLO_BRINGS: Troops = [
+  ['pistolero', 3],
+  ['bombardero', 1],
+];
 /** Tras la traición: a los cuántos segundos, quién, desde dónde, a qué plaza y con qué. */
 const ASSAULTS: readonly (readonly [number, number, string, Plaza, Troops])[] = [
   [
@@ -876,7 +882,8 @@ const ASSAULTS: readonly (readonly [number, number, string, Plaza, Troops])[] = 
     'muralla',
     [
       ['sixseven', 8],
-      ['punta-asteroidal', 4],
+      ['punta-asteroidal', 3],
+      ['dron-de-escudo', 1],
       ['orbital', 4],
     ],
   ],
@@ -886,7 +893,8 @@ const ASSAULTS: readonly (readonly [number, number, string, Plaza, Troops])[] = 
     'sur-este',
     'armas',
     [
-      ['acolito-despertado', 8],
+      ['acolito-despertado', 5],
+      ['flagelante', 5],
       ['portaplagas', 4],
       ['blodpum', 4],
     ],
@@ -944,7 +952,8 @@ const ASSAULTS: readonly (readonly [number, number, string, Plaza, Troops])[] = 
     [
       ['sixseven', 12],
       ['orbital', 8],
-      ['antropomorfo', 2],
+      ['antropomorfo', 1],
+      ['tripode', 1],
     ],
   ],
   [
@@ -1231,7 +1240,7 @@ const triggers = [
     name: 'Gominolo llega a la Muralla',
     event: second,
     conditions: [variable('reloj', '>=', 3), count(1, 'gominolo', 'muralla', '>=', 1)],
-    actions: [set('gominolo', 1), ...spawn(1, [['pistolero', 6]], 'muralla'), say('juntos')],
+    actions: [set('gominolo', 1), ...spawn(1, GOMINOLO_BRINGS, 'muralla'), say('juntos')],
   },
   {
     id: 'ocupan-la-fuente',
@@ -1341,9 +1350,11 @@ const triggers = [
         spawn(
           8,
           [
-            ['can', 8],
+            ['can', 7],
+            ['aullador', 1],
             ['colmillar', 5],
-            ['jinete-de-caos', 4],
+            ['jinete-de-caos', 2],
+            ['rompehuesos', 1],
           ],
           `sur-${side}`,
         ),

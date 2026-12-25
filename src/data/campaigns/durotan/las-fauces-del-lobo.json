@@ -460,13 +460,13 @@
     { "owner": 2, "kind": "blodpum", "x": 94, "y": 52.5 },
     { "owner": 2, "kind": "blodpum", "x": 95.5, "y": 52.5 },
     { "owner": 2, "kind": "blodpum", "x": 97, "y": 52.5 },
-    { "owner": 2, "kind": "portaplagas", "x": 89.5, "y": 54.5 },
+    { "owner": 2, "kind": "portador-de-brasas", "x": 89.5, "y": 54.5 },
     { "owner": 2, "kind": "portaplagas", "x": 102.5, "y": 54.5 },
     { "owner": 3, "kind": "titoh", "x": 96.5, "y": 39.5 },
     { "owner": 3, "kind": "can", "x": 94, "y": 129 },
     { "owner": 3, "kind": "can", "x": 95.2, "y": 129 },
     { "owner": 3, "kind": "can", "x": 96.4, "y": 129 },
-    { "owner": 3, "kind": "can", "x": 97.6, "y": 129 },
+    { "owner": 3, "kind": "aullador", "x": 97.6, "y": 129 },
     { "owner": 3, "kind": "colmillo-alto", "x": 98.8, "y": 129 },
     { "owner": 3, "kind": "colmillo-alto", "x": 94, "y": 130.2 },
     { "owner": 3, "kind": "colmillar", "x": 95.2, "y": 130.2 },
@@ -499,11 +499,10 @@
     { "owner": 3, "kind": "colmillo-alto", "x": 110.4, "y": 93 },
     { "owner": 3, "kind": "colmillar", "x": 111.6, "y": 93 },
     { "owner": 3, "kind": "colmillar", "x": 112.8, "y": 93 },
-    { "owner": 3, "kind": "can", "x": 94, "y": 79 },
+    { "owner": 3, "kind": "rompehuesos", "x": 94, "y": 79 },
     { "owner": 3, "kind": "can", "x": 95.2, "y": 79 },
-    { "owner": 3, "kind": "can", "x": 96.4, "y": 79 },
+    { "owner": 3, "kind": "colmillar", "x": 96.4, "y": 79 },
     { "owner": 3, "kind": "colmillar", "x": 97.6, "y": 79 },
-    { "owner": 3, "kind": "colmillar", "x": 98.8, "y": 79 },
     { "owner": 1, "kind": "durotan", "x": 95.5, "y": 157.5 },
     { "owner": 1, "kind": "rolca", "x": 94, "y": 158.5 },
     { "owner": 1, "kind": "elma", "x": 97, "y": 158.5 },
@@ -9852,6 +9851,21 @@
       ]
     },
     {
+      "id": "escuderos",
+      "name": "Tropa nueva: el Escudero",
+      "event": {
+        "type": "time",
+        "seconds": 25,
+        "repeat": false
+      },
+      "actions": [
+        {
+          "type": "message",
+          "text": "Tropa nueva en el cuartel: el Escudero. Las flechas y las torres casi no le hacen nada."
+        }
+      ]
+    },
+    {
       "id": "ataque",
       "name": "Atacan el campamento",
       "event": {
@@ -9912,7 +9926,14 @@
           "type": "spawn",
           "player": 3,
           "kind": "can",
-          "count": 4,
+          "count": 3,
+          "region": "ciudad"
+        },
+        {
+          "type": "spawn",
+          "player": 3,
+          "kind": "aullador",
+          "count": 1,
           "region": "ciudad"
         },
         {
@@ -9990,8 +10011,8 @@
         {
           "type": "spawn",
           "player": 2,
-          "kind": "sangriento",
-          "count": 2,
+          "kind": "flagelante",
+          "count": 3,
           "region": "patio"
         },
         {

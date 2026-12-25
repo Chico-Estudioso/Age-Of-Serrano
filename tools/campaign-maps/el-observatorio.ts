@@ -186,15 +186,14 @@ const GUARDS: readonly (readonly [string, number, number, number])[] = [
   ['sixseven', 2, 52.5, 44.5],
   ['orbital', 2, 52.5, 43.5],
   // Cuarta: pasada la rampa del oeste.
-  ['ocno', 1, 34.5, 29.5],
+  ['dron-de-escudo', 1, 34.5, 29.5],
   ['sixseven', 4, 32.5, 28.5],
   ['punta-asteroidal', 1, 33.5, 27.5],
   ['orbital', 2, 32.5, 26.5],
   // La cima: delante del observatorio. Ninguna guardia está encima de su rampa:
   // al subir, hay sitio para formar antes de pelear.
-  ['ocno', 1, 52.5, 14.5],
+  ['tripode', 1, 52.5, 12.5],
   ['sixseven', 3, 51.5, 13.5],
-  ['orbital', 3, 51.5, 12.5],
   ['punta-asteroidal', 1, 45.5, 12.5],
   ['orbital', 2, 45.5, 13.5],
 ];
@@ -206,7 +205,8 @@ const GOMINOLO: Point = [44.5, 116.5];
 const TROFOLLO: Point = [46.5, 117.5];
 s.unit(1, 'gominolo', ...GOMINOLO);
 s.unit(1, 'trofollo', ...TROFOLLO);
-squad(1, 'soldado', 48.5, 113.5, 10);
+squad(1, 'soldado', 48.5, 113.5, 7);
+squad(1, 'escudero', 48.5, 112.5, 3);
 squad(1, 'lancero', 48.5, 114.5, 6);
 squad(1, 'arquero', 40.5, 119.5, 10);
 squad(1, 'jinete', 50.5, 118.5, 4);

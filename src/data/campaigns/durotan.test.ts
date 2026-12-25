@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { CATALOG, rulesFrom } from '../catalog';
-import { campaignWorldOptions as mapToWorldOptions, parseCampaign } from '../campaign-format';
-import { parseMap } from '../map-format';
+import { parseCampaign } from '../campaign-format';
+import { mapToWorldOptions, parseMap } from '../map-format';
 import { PUBLISHED } from '../published';
 import { CAMPAIGNS } from '.';
 import { fillAudioNames } from '../../editor/dialog-doc';
@@ -3236,9 +3236,10 @@ describe('campaña de Durotan', () => {
         'acolito-despertado',
         'blodpum',
         'blodpum',
+        'flagelante',
+        'flagelante',
+        'flagelante',
         'portaplagas',
-        'sangriento',
-        'sangriento',
       ]);
 
       breakGate(world, 2, 'puerta-capital');
@@ -3852,8 +3853,9 @@ describe('campaña de Durotan', () => {
       const help = fresh(world, 1, since);
       expect(help.map((u) => u.kind).sort()).toEqual([
         ...Array<string>(4).fill('arquero'),
+        ...Array<string>(3).fill('escudero'),
         ...Array<string>(2).fill('jinete'),
-        ...Array<string>(6).fill('soldado'),
+        ...Array<string>(3).fill('soldado'),
       ]);
       for (const u of help) expect(inRegion(region('llegada'), u.x, u.y)).toBe(true);
       expect(said(world)).toContain('refuerzos');
@@ -7040,12 +7042,13 @@ describe('campaña de Durotan', () => {
       topple(world, 'canes');
       run(world, 1);
       expect(kinds(world, 7)).toEqual(
-        new Set(['colmillo-alto', 'colmillar', 'cerberin', 'carcelero-de-bestias']),
+        new Set(['colmillo-alto', 'colmillar', 'cerberin', 'rompehuesos', 'carcelero-de-bestias']),
       );
       topple(world, 'grandes');
       run(world, 1);
       expect(kinds(world, 7)).toEqual(new Set(['colmillo-alto', 'colmillar']));
       expect(kinds(world, 1).has('cerberin')).toBe(true);
+      expect(kinds(world, 1).has('rompehuesos')).toBe(true);
       topple(world, 'tropa');
       run(world, 1);
       expect(of(world, 7)).toHaveLength(0);
@@ -7583,8 +7586,8 @@ describe('campaña de Durotan', () => {
       const world = start();
       const trains = (kind: string, where: string) =>
         trainable(world, rules, built(world, 1, kind, where)[0]!);
-      expect(trains('cuartel', 'armas')).toEqual(['soldado', 'lancero']);
-      expect(trains('cuartel', 'fuente')).toEqual(['can', 'colmillo-alto']);
+      expect(trains('cuartel', 'armas')).toEqual(['soldado', 'lancero', 'escudero']);
+      expect(trains('cuartel', 'fuente')).toEqual(['can', 'colmillo-alto', 'aullador']);
       const heroes = (where: string) =>
         trains('centro-urbano', where).filter((k) => rules.units[k]?.hero);
       expect(heroes('fuente')).toEqual(['titoh']);

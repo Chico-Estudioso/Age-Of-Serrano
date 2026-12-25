@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { sharedVoice } from '../../editor/publish';
 import { SIM_TICKS_PER_SECOND } from '../../sim/constants';
 import { createWorld, step } from '../../sim/world';
-import { campaignWorldOptions, parseCampaign } from '../campaign-format';
+import { parseCampaign } from '../campaign-format';
 import { CATALOG, rulesFrom } from '../catalog';
+import { mapToWorldOptions } from '../map-format';
 import { PUBLISHED } from '../published';
 import { CAMPAIGNS } from '.';
 
@@ -37,7 +38,7 @@ describe.each(Object.entries(CAMPAIGNS))('campaña %s', (id, data) => {
   it.each(campaign.nodes.map((n, k) => [n.map, k] as const))(
     '%s: la partida empieza y sigue 20 segundos',
     (_, k) => {
-      const world = createWorld(campaignWorldOptions(maps[k]!, 1), rules);
+      const world = createWorld(mapToWorldOptions(maps[k]!, 1), rules);
       for (let t = 0; t < 20 * SIM_TICKS_PER_SECOND; t++) step(world, rules);
       expect(world.units.length).toBeGreaterThan(0);
     },

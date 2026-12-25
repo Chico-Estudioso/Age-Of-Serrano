@@ -150,7 +150,8 @@ const DUROTAN: Point = [7.5, 84.5];
 const CARTERISTA: Point = [7.5, 87.5];
 s.unit(1, 'durotan', ...DUROTAN);
 s.unit(1, 'carterista', ...CARTERISTA);
-squad(1, 'soldado', 6.5, 82.5, 8, [0, 1]);
+squad(1, 'soldado', 6.5, 82.5, 5, [0, 1]);
+squad(1, 'escudero', 6.5, 87.5, 3, [0, 1]);
 squad(1, 'lancero', 5.5, 83.5, 3, [0, 1]);
 squad(1, 'arquero', 4.5, 82.5, 7, [0, 1]);
 squad(1, 'pistolero', 3.5, 83.5, 3, [0, 1]);
@@ -839,7 +840,8 @@ const COLUMNS = [
       ['sixseven', 8],
       ['punta-asteroidal', 3],
       ['orbital', 5],
-      ['ocno', 2],
+      ['ocno', 1],
+      ['dron-de-escudo', 1],
     ],
   },
 ] as const;
@@ -928,8 +930,8 @@ const triggers = [
       from: QUERBEROS_EVERY,
       repeat: true,
       troops: [
-        ['acolito-despertado', 4],
-        ['sangriento', 1],
+        ['acolito-despertado', 3],
+        ['flagelante', 3],
         ['blodpum', 2],
         ['portaplagas', 1],
       ],

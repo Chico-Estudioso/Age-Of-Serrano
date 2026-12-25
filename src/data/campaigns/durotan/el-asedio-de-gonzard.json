@@ -428,18 +428,18 @@
     { "owner": 1, "kind": "soldado", "x": 86.5, "y": 39.5 },
     { "owner": 1, "kind": "soldado", "x": 87.5, "y": 39.5 },
     { "owner": 1, "kind": "soldado", "x": 88.5, "y": 39.5 },
-    { "owner": 1, "kind": "soldado", "x": 89.5, "y": 39.5 },
-    { "owner": 1, "kind": "soldado", "x": 90.5, "y": 39.5 },
-    { "owner": 1, "kind": "lancero", "x": 84.5, "y": 40.4 },
-    { "owner": 1, "kind": "lancero", "x": 85.5, "y": 40.4 },
-    { "owner": 1, "kind": "lancero", "x": 86.5, "y": 40.4 },
-    { "owner": 1, "kind": "lancero", "x": 87.5, "y": 40.4 },
-    { "owner": 1, "kind": "lancero", "x": 88.5, "y": 40.4 },
-    { "owner": 1, "kind": "arquero", "x": 84.5, "y": 41.3 },
-    { "owner": 1, "kind": "arquero", "x": 85.5, "y": 41.3 },
-    { "owner": 1, "kind": "arquero", "x": 86.5, "y": 41.3 },
-    { "owner": 1, "kind": "arquero", "x": 87.5, "y": 41.3 },
-    { "owner": 1, "kind": "ariete", "x": 84.5, "y": 42.2 },
+    { "owner": 1, "kind": "escudero", "x": 84.5, "y": 40.4 },
+    { "owner": 1, "kind": "escudero", "x": 85.5, "y": 40.4 },
+    { "owner": 1, "kind": "lancero", "x": 84.5, "y": 41.3 },
+    { "owner": 1, "kind": "lancero", "x": 85.5, "y": 41.3 },
+    { "owner": 1, "kind": "lancero", "x": 86.5, "y": 41.3 },
+    { "owner": 1, "kind": "lancero", "x": 87.5, "y": 41.3 },
+    { "owner": 1, "kind": "lancero", "x": 88.5, "y": 41.3 },
+    { "owner": 1, "kind": "arquero", "x": 84.5, "y": 42.2 },
+    { "owner": 1, "kind": "arquero", "x": 85.5, "y": 42.2 },
+    { "owner": 1, "kind": "arquero", "x": 86.5, "y": 42.2 },
+    { "owner": 1, "kind": "arquero", "x": 86.5, "y": 42.2 },
+    { "owner": 1, "kind": "ariete", "x": 84.5, "y": 43.1 },
     { "owner": 1, "kind": "gominolo", "x": 148.5, "y": 64.5 },
     { "owner": 1, "kind": "aldeano", "x": 138.5, "y": 66.5 },
     { "owner": 1, "kind": "aldeano", "x": 139.5, "y": 66.5 },
@@ -3849,7 +3849,14 @@
           "type": "spawn",
           "player": 1,
           "kind": "pistolero",
-          "count": 6,
+          "count": 3,
+          "region": "muralla"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
+          "kind": "bombardero",
+          "count": 1,
           "region": "muralla"
         },
         {
@@ -4154,7 +4161,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "punta-asteroidal",
-          "count": 4,
+          "count": 3,
+          "region": "fuente"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "dron-de-escudo",
+          "count": 1,
           "region": "fuente"
         },
         {
@@ -4192,7 +4206,14 @@
           "type": "spawn",
           "player": 3,
           "kind": "acolito-despertado",
-          "count": 8,
+          "count": 5,
+          "region": "sur-este"
+        },
+        {
+          "type": "spawn",
+          "player": 3,
+          "kind": "flagelante",
+          "count": 5,
           "region": "sur-este"
         },
         {
@@ -4431,7 +4452,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "antropomorfo",
-          "count": 2,
+          "count": 1,
+          "region": "capital-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "tripode",
+          "count": 1,
           "region": "capital-oeste"
         },
         {
@@ -4866,7 +4894,14 @@
           "type": "spawn",
           "player": 8,
           "kind": "can",
-          "count": 8,
+          "count": 7,
+          "region": "sur-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 8,
+          "kind": "aullador",
+          "count": 1,
           "region": "sur-oeste"
         },
         {
@@ -4880,14 +4915,28 @@
           "type": "spawn",
           "player": 8,
           "kind": "jinete-de-caos",
-          "count": 4,
+          "count": 2,
+          "region": "sur-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 8,
+          "kind": "rompehuesos",
+          "count": 1,
           "region": "sur-oeste"
         },
         {
           "type": "spawn",
           "player": 8,
           "kind": "can",
-          "count": 8,
+          "count": 7,
+          "region": "sur-centro"
+        },
+        {
+          "type": "spawn",
+          "player": 8,
+          "kind": "aullador",
+          "count": 1,
           "region": "sur-centro"
         },
         {
@@ -4901,14 +4950,28 @@
           "type": "spawn",
           "player": 8,
           "kind": "jinete-de-caos",
-          "count": 4,
+          "count": 2,
+          "region": "sur-centro"
+        },
+        {
+          "type": "spawn",
+          "player": 8,
+          "kind": "rompehuesos",
+          "count": 1,
           "region": "sur-centro"
         },
         {
           "type": "spawn",
           "player": 8,
           "kind": "can",
-          "count": 8,
+          "count": 7,
+          "region": "sur-este"
+        },
+        {
+          "type": "spawn",
+          "player": 8,
+          "kind": "aullador",
+          "count": 1,
           "region": "sur-este"
         },
         {
@@ -4922,7 +4985,14 @@
           "type": "spawn",
           "player": 8,
           "kind": "jinete-de-caos",
-          "count": 4,
+          "count": 2,
+          "region": "sur-este"
+        },
+        {
+          "type": "spawn",
+          "player": 8,
+          "kind": "rompehuesos",
+          "count": 1,
           "region": "sur-este"
         },
         {

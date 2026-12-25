@@ -198,11 +198,6 @@ export const UnitTypeSchema = z.object({
   builds: z.array(z.string()).max(24).default([]),
   /** Edad desde la que se puede entrenar (id de ages.json); sin ella, desde la primera. */
   age: z.string().min(1).optional(),
-  /**
-   * No se entrena en las misiones de campaña (campaignWorldOptions): las misiones ya
-   * hechas están probadas sin ella. En los demás mapas, sí.
-   */
-  skirmishOnly: z.boolean().default(false),
   /** Vida; sin ella no se le puede atacar (los animales se cazan aparte). */
   hp: z.number().positive().max(100000).optional(),
   /** Lo que para de cada tipo de daño (combat.json). */

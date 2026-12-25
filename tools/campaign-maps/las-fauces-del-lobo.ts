@@ -223,7 +223,7 @@ s.row(2, 'aldeano', 99.5, 40.5, 3);
 s.row(2, 'acolito-despertado', 92.5, 54.5, 7);
 s.row(2, 'sangriento', 93.5, 53.5, 3);
 s.row(2, 'blodpum', 92.5, 52.5, 4, [1.5, 0]);
-s.unit(2, 'portaplagas', 89.5, 54.5);
+s.unit(2, 'portador-de-brasas', 89.5, 54.5);
 s.unit(2, 'portaplagas', 102.5, 54.5);
 
 // Titoh, con los ojos rojos, al fondo de la capital (jugador 3: es de los lobos).
@@ -241,7 +241,8 @@ const pack = (x: number, y: number, troops: [string, number][]) => {
 };
 // Primera muralla (por dentro): mucha guardia en el centro, menos a los lados.
 pack(MID, WALL_1 - 4, [
-  ['can', 4],
+  ['can', 3],
+  ['aullador', 1],
   ['colmillo-alto', 2],
   ['colmillar', 3],
 ]);
@@ -265,9 +266,10 @@ for (const x of GATES_2) {
     ['colmillar', 2],
   ]);
 }
-// La ciudad de los lobos.
+// La ciudad de los lobos, con un Rompehuesos en la plaza.
 pack(MID, 80, [
-  ['can', 3],
+  ['rompehuesos', 1],
+  ['can', 1],
   ['colmillar', 2],
 ]);
 
@@ -740,13 +742,14 @@ const here = (kind: string) => ({
 
 /** Lo que sale a recuperar una muralla cuando cae. */
 const COUNTER_1: [string, number][] = [
-  ['can', 4],
+  ['can', 3],
+  ['aullador', 1],
   ['colmillo-alto', 2],
   ['colmillar', 2],
 ];
 const COUNTER_2: [string, number][] = [
   ['acolito-despertado', 3],
-  ['sangriento', 2],
+  ['flagelante', 3],
   ['blodpum', 2],
   ['portaplagas', 1],
 ];
@@ -951,6 +954,17 @@ const triggers = [
     name: 'Tres murallas',
     event: at(2),
     actions: [{ type: 'dialog', dialog: 'objetivos' }],
+  },
+  {
+    id: 'escuderos',
+    name: 'Tropa nueva: el Escudero',
+    event: at(25),
+    actions: [
+      {
+        type: 'message',
+        text: 'Tropa nueva en el cuartel: el Escudero. Las flechas y las torres casi no le hacen nada.',
+      },
+    ],
   },
   {
     id: 'ataque',
