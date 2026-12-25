@@ -1,6 +1,6 @@
 # Tropas nuevas para que cada era se note
 
-**Estado:** propuesta, sin programar nada. Falta que el autor elija una opción y ponga los nombres (los de aquí son provisionales).
+**Estado:** el autor ha elegido la opción A (2026-12-25), antes de la 1.0. Los nombres de las ocho tropas son provisionales hasta que él los cambie. Las opciones B y C quedan aquí por si sirven más adelante.
 
 ## Qué pasa ahora
 
@@ -15,7 +15,7 @@ Al avanzar de era llega cada vez menos de tu raza:
 
 La Nueva Era cambia la partida. Las dos últimas, que son las caras, traen una tropa propia cada una; lo demás son sobre todo mejoras de números, casi las mismas en las cuatro razas.
 
-## Opción A: dos tropas más por raza (la que recomiendo)
+## Opción A: dos tropas más por raza (elegida)
 
 Una en la Etapa Serrana y otra en el Futuro Arcano: **8 en total**. Cada una se apoya en la característica de su raza, para que las eras altas se jueguen distinto con cada una.
 
@@ -58,9 +58,9 @@ La **A**. Arregla el problema (que las eras caras casi no traigan nada propio) c
 
 En cualquier caso tendría que entrar **antes de la 1.0**, porque después solo se corrigen errores. En la campaña, las tropas nuevas no saldrían en las misiones ya hechas hasta decidir en cuáles encajan: están probadas con las de ahora.
 
-## Lo que hace falta que decida el autor
+## Lo que ha decidido el autor
 
-1. ¿Opción A, B, C o ninguna?
-2. ¿Alguna tropa de la tabla sobra o se cambia por otra idea?
-3. Los nombres.
-4. ¿Entran antes de la 1.0, o se guardan para la próxima parte?
+1. La opción A, «de momento es la más viable».
+2. Entran ahora, antes de la 1.0.
+
+Queda por decidir: los nombres.
