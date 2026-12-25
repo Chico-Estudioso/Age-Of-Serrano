@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { CATALOG, rulesFrom } from '../catalog';
-import { parseCampaign } from '../campaign-format';
-import { mapToWorldOptions, parseMap } from '../map-format';
+import { campaignWorldOptions as mapToWorldOptions, parseCampaign } from '../campaign-format';
+import { parseMap } from '../map-format';
 import { PUBLISHED } from '../published';
 import { CAMPAIGNS } from '.';
 import { fillAudioNames } from '../../editor/dialog-doc';

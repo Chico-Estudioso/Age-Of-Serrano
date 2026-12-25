@@ -39,6 +39,17 @@ Cada una tiene quien le gane, para que no haya una tropa que sirva para todo:
 
 **Qué lleva:** 8 modelos con sus animaciones, 4 mecánicas, enseñar a la IA a usarlas y volver a equilibrar las cuatro razas.
 
+### Cómo han quedado
+
+Las ocho están en el juego. Lo que cuestan y lo que hacen, con números, está en el apartado 7 de `docs/MANUAL.md`. Cambios respecto a la tabla de arriba:
+
+- La de la Etapa Serrana sale del **cuartel** en las cuatro razas (la tabla dudaba entre cuartel y establo).
+- El **Flagelante**, al morir, cura a los suyos en vez de darles almas: los Querberos ya cosechan almas de cualquiera que cae.
+- No salen en las misiones de la campaña. Para usar una en una misión, se pone en el mapa con el editor.
+- La IA entrena las que pelean como a las demás. De las de apoyo (Aullador y Dron de escudo) lleva una por cada 8 militares, hasta 2 en normal y 3 en difícil; en fácil, ninguna. El Dron va detrás del ejército. Y con el Escudero responde a las tropas a distancia.
+
+El aspecto es una propuesta (modelos en `tools/art/era_models.py`): el **Escudero**, un infante con capacete detrás de un pavés casi de su altura, con la cruz y el color del equipo, y una espada corta; el **Bombardero**, un artificiero rubio con casco de cuero, gafas, mandil del equipo y una mochila de pólvora; el **Aullador**, un hombre lobo gris y viejo con el estandarte de la manada a la espalda y un cuerno de guerra, que aúlla cuando está parado; el **Rompehuesos**, un lobo enorme y negro con un cráneo por yelmo y placas de hueso; el **Flagelante**, un penitente de piel roja, vendado, con cadenas al pecho y un azote de tres colas; el **Portador de brasas**, un cultista corpulento con un brasero encendido a la espalda y una maza que es una jaula de ascuas; el **Dron de escudo**, una esfera de metal que flota con un ojo de energía y cuatro placas alrededor; y el **Trípode**, una cabina sobre tres patas largas con un cañón de rayos.
+
 ## Opción B: elegir camino al avanzar, como los dioses de Age of Mythology
 
 Al pasar a la Etapa Serrana y al Futuro Arcano salen dos tarjetas y se elige una. Cada camino da una tropa y una mejora, y el otro se pierde en esa partida. Por ejemplo, con los Sergones, al llegar a la Etapa Serrana:

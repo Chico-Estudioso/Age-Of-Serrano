@@ -21,6 +21,7 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Templo y los sanadores (Sanitas, Üngüentista, Matasanos y Nebuloso) | `tools/art/temple_models.py`, editables en `art/<id>/modelo/` | Sprites del templo y de los sanadores |
 | Criaturas del templo (Quejo, Cerberin, Sevillista y Antropomorfo) | `tools/art/creature_models.py`, editables en `art/<id>/modelo/` | Sprites de las criaturas |
 | Tropas de élite (Buen Bull, Carcelero de Bestias, Poseido y Phosmiko) | `tools/art/elite_models.py`, editables en `art/<id>/modelo/` | Sprites de las tropas de élite |
+| Tropas por era (Escudero, Bombardero, Aullador, Rompehuesos, Flagelante, Portador de brasas, Dron de escudo y Trípode) | `tools/art/era_models.py`, editables en `art/<id>/modelo/` | Sprites de las tropas por era |
 | Tropas de los Lohloboh, los Querberos (con el carro del tótem) y los Sevix, y el Pistolero | `tools/art/race_models.py`, editables en `art/<id>/modelo/` | Sprites de sus tropas y barcos |
 | Los 16 héroes y Milo | `tools/art/hero_models.py`, editables en `art/<id>/modelo/` | Sprites de los héroes |
 | Muralla y puerta | `tools/art/wall_models.py`, editables en `art/<id>/modelo/` | Sprites de las murallas |

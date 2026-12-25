@@ -766,10 +766,14 @@ describe('catálogo', () => {
       trainedBy(CATALOG.buildings[building]!, Object.values(CATALOG.units), race).map(
         (id) => CATALOG.units[id]!.name,
       );
-    expect(names('cuartel', 'sergones')).toEqual(['Soldado', 'Lancero']);
-    expect(names('cuartel', 'lohloboh')).toEqual(['Can', 'Colmillo Alto']);
-    expect(names('cuartel', 'querberos')).toEqual(['Acólito Despertado', 'Sangriento']);
-    expect(names('cuartel', 'sevix')).toEqual(['SixSeven', 'Punta Asteroidal']);
+    expect(names('cuartel', 'sergones')).toEqual(['Soldado', 'Lancero', 'Escudero']);
+    expect(names('cuartel', 'lohloboh')).toEqual(['Can', 'Colmillo Alto', 'Aullador']);
+    expect(names('cuartel', 'querberos')).toEqual([
+      'Acólito Despertado',
+      'Sangriento',
+      'Flagelante',
+    ]);
+    expect(names('cuartel', 'sevix')).toEqual(['SixSeven', 'Punta Asteroidal', 'Dron de escudo']);
     const each = (building: string) => CATALOG.races.flatMap((r) => names(building, r.id));
     expect(each('establo')).toEqual(['Jinete', 'Jinete de Caos', 'PortaPlagas', 'OCNO']);
     expect(each('campo-de-tiro')).toEqual(['Pistolero', 'Colmillar', 'BlodPum', 'Orbital']);
@@ -790,6 +794,38 @@ describe('catálogo', () => {
     const units = (data: object) => () =>
       buildCatalog({ units: [{ ...CATALOG.units.soldado!, ...data }] });
     expect(units({ race: 'elfos' })).toThrow(/raza que no existe: elfos/);
+  });
+
+  it('dos tropas más por raza: en la Etapa Serrana, del cuartel; en el Futuro Arcano, de la fortaleza', () => {
+    const fresh = (building: string, race: string) =>
+      trainedBy(CATALOG.buildings[building]!, Object.values(CATALOG.units), race)
+        .map((id) => CATALOG.units[id]!)
+        .filter((u) => u.skirmishOnly);
+    const all = CATALOG.races.map((r) => [fresh('cuartel', r.id), fresh('fortaleza', r.id)]);
+    expect(all.map((pair) => pair.map((units) => units.map((u) => u.id)))).toEqual([
+      [['escudero'], ['bombardero']],
+      [['aullador'], ['rompehuesos']],
+      [['flagelante'], ['portador-de-brasas']],
+      [['dron-de-escudo'], ['tripode']],
+    ]);
+    for (const [barracks, fort] of all) {
+      expect(barracks![0]!.age).toBe('etapa-serrana');
+      expect(fort![0]!.age).toBe('futuro-arcano');
+    }
+    // No hay ninguna otra que no salga en la campaña.
+    expect(Object.values(CATALOG.units).filter((u) => u.skirmishOnly)).toHaveLength(8);
+    // Lo que las distingue.
+    const { units } = CATALOG;
+    expect(units.escudero!.armor.perforacion).toBeGreaterThan(0.7);
+    expect(units.bombardero!.attack!.splash).toBeDefined();
+    expect(units.aullador!.aura).toMatchObject({ attack: 1.15, speed: 1.1 });
+    expect(units.rompehuesos!.attack!.strike!.push).toBeGreaterThan(1);
+    expect(units.flagelante!.attack!.desperation).toBe(1);
+    expect(units.flagelante!.lastBreath).toBeDefined();
+    expect(units['portador-de-brasas']!.attack!.fire).toBeDefined();
+    expect(units['dron-de-escudo']!.attack).toBeUndefined();
+    expect(units['dron-de-escudo']!.aura!.shield).toBeGreaterThan(0);
+    expect(units.tripode!.attack!.pierce).toBeDefined();
   });
 
   it('cada botón de la botonera tiene su tecla fija: edificios, órdenes y habilidades no chocan', () => {

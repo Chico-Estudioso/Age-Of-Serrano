@@ -177,12 +177,16 @@
     "trains": [
       "soldado",
       "lancero",
+      "escudero",
       "can",
       "colmillo-alto",
+      "aullador",
       "acolito-despertado",
       "sangriento",
+      "flagelante",
       "sixseven",
-      "punta-asteroidal"
+      "punta-asteroidal",
+      "dron-de-escudo"
     ],
     "cost": {
       "madera": 150
@@ -341,7 +345,16 @@
       "perforacion": 0.9,
       "aplastamiento": 0.2
     },
-    "trains": ["buen-bull", "carcelero-de-bestias", "poseido", "phosmiko"],
+    "trains": [
+      "buen-bull",
+      "bombardero",
+      "carcelero-de-bestias",
+      "rompehuesos",
+      "poseido",
+      "portador-de-brasas",
+      "phosmiko",
+      "tripode"
+    ],
     "classes": ["edificio"],
     "attack": {
       "damage": {

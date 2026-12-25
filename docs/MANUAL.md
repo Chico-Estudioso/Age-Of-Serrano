@@ -149,12 +149,12 @@ Todas las razas tienen los mismos cinco papeles, y cada uno gana a otro. Al eleg
 
 | Tropa | Fuerte contra | Débil contra |
 |---|---|---|
-| **Infantería** (soldado, Can, Acólito Despertado, SixSeven; de élite, Carcelero de Bestias y Poseido) | Lanceros (×1,5) y edificios (×1,5) | A distancia |
+| **Infantería** (soldado, Can, Acólito Despertado, SixSeven; de élite, Carcelero de Bestias y Poseido; por era, Escudero, Aullador, Flagelante, Dron de escudo y Portador de brasas) | Lanceros (×1,5) y edificios (×1,5) | A distancia |
 | **Lanceros** (lancero, Colmillo Alto, Sangriento, Punta Asteroidal) | Caballería (×6) | Infantería y a distancia |
-| **A distancia** (Pistolero, Colmillar, BlodPum, Orbital; de élite, Phosmiko) | Infantería y lanceros (×3) | Caballería |
-| **Caballería** (jinete, Jinete de Caos, PortaPlagas, OCNO; de élite, Buen Bull) | A distancia (×2) | Lanceros |
+| **A distancia** (Pistolero, Colmillar, BlodPum, Orbital; de élite, Phosmiko; por era, Bombardero) | Infantería y lanceros (×3) | Caballería |
+| **Caballería** (jinete, Jinete de Caos, PortaPlagas, OCNO; de élite, Buen Bull; por era, Rompehuesos) | A distancia (×2) | Lanceros |
 | **Barco de guerra** | Barcos (×1,5) | Barcos |
-| **Asedio** (ariete, catapulta) | Edificios (×4 el ariete, ×3 la catapulta) | Caballería (×2) |
+| **Asedio** (ariete, catapulta; por era, Trípode) | Edificios (×4 el ariete, ×3 la catapulta, ×1,5 el Trípode) | Caballería (×2) |
 
 En resumen: **los lanceros paran a la caballería, la caballería arrolla a los de a distancia, los de a distancia acribillan a la infantería y la infantería deshace a los lanceros**. Un ejército de un solo tipo pierde contra el que le gana; mezclar es lo que funciona. La IA normal y la difícil entrenan lo que gana a las tropas tuyas que ven.
 
@@ -179,6 +179,17 @@ La IA normal lleva hasta dos y la difícil hasta cuatro.
 - **Phosmiko** (Sevix, a distancia): un extraterrestre con un bastón de seta; dispara a 6 casillas y su disparo hace un 40 % del daño a los que haya a 1 casilla.
 
 La IA también las entrena si tiene fortaleza, es decir, en las misiones que empiezan en el Futuro Arcano.
+
+**Las tropas por era** (dos por raza) hacen que las dos últimas eras se jueguen distinto con cada una. La primera se entrena en el **cuartel** desde la Etapa Serrana y la segunda en la **fortaleza** desde el Futuro Arcano. No mejoran con la herrería ni con las tecnologías de élite, y en las misiones de la campaña no salen. Cada una tiene quien le gane:
+
+- **Escudero** (Sergones, 60 de comida y 40 de madera): lento, detrás de un escudo casi de su altura; las flechas y las torres le hacen menos de la sexta parte. Ponlo delante cuando haya torres, y cuidado con la infantería y la caballería.
+- **Bombardero** (Sergones, 80 de madera y 110 de oro): lanza bombas a 5 casillas que dañan a todos los que estén a 1,4. Muy bueno contra grupos y flojo contra uno solo; la caballería lo arrolla.
+- **Aullador** (Lohloboh, 70 de comida y 50 de oro): pega poco, pero los tuyos que tenga a 4 casillas pegan un 15 % más y corren un 10 % más. Con uno por grupo basta: dos juntos no suman.
+- **Rompehuesos** (Lohloboh, 140 de comida y 90 de oro): un lobo enorme que golpea en área y, cada tres golpes, embiste y empuja a todos los que pille. Lo paran los lanceros.
+- **Flagelante** (Querberos, 50 de comida): barato y frágil. Cuanta menos vida le queda, más pega (hasta el doble), y al morir cura a los tuyos de alrededor. Le ganan las tropas a distancia.
+- **Portador de brasas** (Querberos, 100 de comida y 110 de oro): deja fuego en el suelo donde golpea. El fuego no lo para la armadura: contra él, muévete o dispárale de lejos.
+- **Dron de escudo** (Sevix, 40 de madera y 70 de oro): no ataca. Recarga los escudos de los tuyos que tenga cerca, también en pleno combate; parado, va solo hasta quien lo necesite. Hay que ir a por él primero.
+- **Trípode** (Sevix, 150 de madera y 140 de oro): una máquina alta, lenta y cara; su rayo atraviesa a todos los que pille en línea. La caballería acaba con él si llega.
 
 **El asedio** (las mismas armas para todas las razas) es lento y caro, pero tira edificios como nada:
 
@@ -229,6 +240,8 @@ Sus tropas:
 | Sanador (templo) | Sanitas | Üngüentista | Matasanos | Nebuloso | 40 comida, 60 oro |
 | Criatura (templo) | Quejo | Cerberin | Sevillista | Antropomorfo | 150 comida, 150 oro |
 | Élite (fortaleza) | Buen Bull | Carcelero de Bestias | Poseido | Phosmiko | 120 comida, 100 oro (el Phosmiko, 80 madera y 120 oro) |
+| Etapa Serrana (cuartel) | Escudero | Aullador | Flagelante | Dron de escudo | cada una, lo suyo (apartado 7) |
+| Futuro Arcano (fortaleza) | Bombardero | Rompehuesos | Portador de brasas | Trípode | cada una, lo suyo (apartado 7) |
 
 Cada papel hace lo mismo en las cuatro razas y gana y pierde contra lo mismo, pero cada raza tiene su carácter en los números:
 

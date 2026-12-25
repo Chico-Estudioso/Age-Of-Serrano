@@ -451,11 +451,11 @@ describe('modelo del HUD', () => {
     expect(stats()).toEqual(
       expect.arrayContaining([
         { label: 'Raza', value: 'Lohloboh' },
-        { label: 'Entrena', value: 'Can y Colmillo Alto' },
+        { label: 'Entrena', value: 'Can, Colmillo Alto y Aullador' },
       ]),
     );
     w.players[0]!.bans = ['colmillo-alto'];
-    expect(stats()).toContainEqual({ label: 'Entrena', value: 'Can' });
+    expect(stats()).toContainEqual({ label: 'Entrena', value: 'Can y Aullador' });
     expect(restoreWorld(serializeWorld(w)).buildings.at(-1)!.race).toBe('lohloboh');
   });
 

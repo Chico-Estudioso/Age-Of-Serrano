@@ -1721,10 +1721,11 @@ MODELS = {
 }
 
 # Las tropas de las otras razas, el Pistolero, los héroes, Milo, las murallas, las mascotas, el
-# asedio, la fortaleza, el templo con sus sanadores y las criaturas, las tropas de élite y los edificios
-# de cada raza, en sus archivos (al final: usan lo de arriba).
+# asedio, la fortaleza, el templo con sus sanadores y las criaturas, las tropas de élite, las tropas por era
+# y los edificios de cada raza, en sus archivos (al final: usan lo de arriba).
 import creature_models  # noqa: E402
 import elite_models  # noqa: E402
+import era_models  # noqa: E402
 import fortress_models  # noqa: E402
 import ground_models  # noqa: E402
 import hero_models  # noqa: E402
@@ -1747,6 +1748,7 @@ MODELS.update(fortress_models.MODELS)
 MODELS.update(temple_models.MODELS)
 MODELS.update(creature_models.MODELS)
 MODELS.update(elite_models.MODELS)
+MODELS.update(era_models.MODELS)
 MODELS.update(ground_models.MODELS)
 MODELS.update(village_models.MODELS)
 MODELS.update(lohloboh_buildings.MODELS)

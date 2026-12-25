@@ -8,7 +8,14 @@ import { buyPrice, sellPrice, tradeProblem } from './market';
 import { MAX_QUEUE, raceTrains, researchProblem, trainable, trainProblem } from './production';
 import { distance, distanceToFootprint } from './reach';
 import { isVisibleTo } from './fog';
-import type { AbilityRules, AttackRules, BuildingRules, Rules, TechRules } from './rules';
+import type {
+  AbilityRules,
+  AttackRules,
+  BuildingRules,
+  Rules,
+  TechRules,
+  UnitRules,
+} from './rules';
 import { hostile } from './sides';
 import { isHidden } from './status';
 import {
@@ -59,6 +66,8 @@ interface Settings {
   heroes: number;
   /** Sanadores que tiene como mucho (uno por cada `HEALER_EVERY` militares); sin ellos, ni templo. */
   healers: number;
+  /** Tropas de apoyo que tiene como mucho (una por cada `SUPPORT_EVERY` militares). */
+  supports: number;
   /** Criaturas del templo que tiene como mucho (de esos militares; son caras). */
   creatures: number;
   /** ¿Entrena lo que gana a las tropas enemigas que ve (la tabla de contadores)? */
@@ -83,6 +92,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     siege: 0,
     heroes: 0,
     healers: 0,
+    supports: 0,
     creatures: 0,
     counters: false,
     towns: 0,
@@ -100,6 +110,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     siege: 2,
     heroes: 1,
     healers: 2,
+    supports: 2,
     creatures: 2,
     counters: true,
     towns: 1,
@@ -117,6 +128,7 @@ const SETTINGS: Readonly<Record<Difficulty, Settings>> = {
     siege: 4,
     heroes: 2,
     healers: 4,
+    supports: 3,
     creatures: 4,
     counters: true,
     towns: 1,
@@ -148,6 +160,10 @@ const HURT = 0.25;
 const SACRIFICE_WORTH = 150;
 /** Un sanador por cada tantos militares. */
 const HEALER_EVERY = 5;
+/** Una tropa de apoyo por cada tantos militares: su aura no se suma, con pocas basta. */
+const SUPPORT_EVERY = 8;
+/** Parte de un golpe que tiene que parar la armadura para no temerlo, aunque lleve bonus. */
+const SHRUGS_OFF = 0.6;
 /** Un sanador más lejos que esto (casillas) del militar al que sigue se le acerca. */
 const ESCORT_GAP = 3;
 
@@ -250,6 +266,7 @@ function think(plan: Plan): void {
   trade(plan);
   trainArmy(plan);
   trainHealers(plan);
+  trainSupports(plan);
   escort(plan);
   gather(plan);
 }
@@ -267,6 +284,14 @@ function isMilitary(rules: Rules, kind: string): boolean {
 /** Los que curan (los sanadores del templo): no pelean, van con el ejército. */
 function isHealer(rules: Rules, kind: string): boolean {
   return Boolean(rules.units[kind]?.heal);
+}
+
+/**
+ * Las de apoyo: las que mejoran a los de al lado (el Aullador) o les recargan los
+ * escudos (el Dron de escudo). Van con tope, como los sanadores.
+ */
+function isSupport(rules: Rules, kind: string): boolean {
+  return Boolean(rules.units[kind]?.aura);
 }
 
 /**
@@ -1022,13 +1047,28 @@ function counterValue(rules: Rules, kind: string, enemies: readonly Unit[]): num
   const mine = rules.units[kind];
   const beats = (a: AttackRules | undefined, classes: readonly string[] | undefined) =>
     (classes ?? []).some((c) => (a?.bonus?.[c] ?? 1) >= COUNTER_BONUS);
+  // El asedio va con tope y a por los edificios: no se elige por lo que aguanta.
+  const tough = !isSiege(rules, kind);
   let value = 0;
   for (const e of enemies) {
     const theirs = rules.units[e.kind];
     if (beats(mine?.attack, theirs?.classes)) value++;
-    if (beats(theirs?.attack, mine?.classes)) value--;
+    // El Escudero frente a los que disparan: su armadura puede más que el bonus.
+    if (tough && shrugsOff(mine, theirs?.attack)) value++;
+    else if (beats(theirs?.attack, mine?.classes)) value--;
   }
   return value / enemies.length;
+}
+
+/** ¿Para la armadura de `unit` casi todo ese golpe? */
+function shrugsOff(unit: UnitRules | undefined, attack: AttackRules | undefined): boolean {
+  let hit = 0;
+  let stopped = 0;
+  for (const [type, amount] of Object.entries(attack?.damage ?? {})) {
+    hit += amount;
+    stopped += amount * (unit?.armor?.[type] ?? 0);
+  }
+  return hit > 0 && stopped / hit >= SHRUGS_OFF;
 }
 
 /** Los militares enemigos que el jugador ve ahora. */
@@ -1070,6 +1110,8 @@ function trainArmy(plan: Plan): void {
       (k) =>
         isMilitary(rules, k) &&
         rules.units[k]?.domain === 'land' &&
+        // Las de apoyo van aparte (trainSupports).
+        !isSupport(rules, k) &&
         (!isSiege(rules, k) || siege < settings.siege) &&
         (!isCreature(rules, k) || creatures < settings.creatures) &&
         reachedAge(world, rules, player.id, rules.units[k]?.age) &&
@@ -1126,33 +1168,53 @@ function saveForCreature(plan: Plan): void {
  * de uno en uno, si llega a su edad y puede pagarlo.
  */
 function trainHealers(plan: Plan): void {
-  const { world, rules, player, settings } = plan;
-  if (settings.healers <= 0) return;
+  trainFew(plan, isHealer, plan.settings.healers, HEALER_EVERY, 1);
+}
+
+/** Tropas de apoyo (el Aullador, el Dron de escudo), igual: una por cada `SUPPORT_EVERY` militares. */
+function trainSupports(plan: Plan): void {
+  trainFew(plan, isSupport, plan.settings.supports, SUPPORT_EVERY, 2);
+}
+
+/**
+ * Unas pocas de las que cumplen `is`: una por cada `every` militares, hasta `most`, en
+ * los edificios con menos de `queue` en la cola.
+ */
+function trainFew(
+  plan: Plan,
+  is: (rules: Rules, kind: string) => boolean,
+  most: number,
+  every: number,
+  queue: number,
+): void {
+  const { world, rules, player } = plan;
+  if (most <= 0) return;
   let army = plan.units.filter((u) => isMilitary(rules, u.kind)).length;
-  let healers = plan.units.filter((u) => isHealer(rules, u.kind)).length;
+  let have = plan.units.filter((u) => is(rules, u.kind)).length;
   for (const b of plan.buildings) {
     army += b.queue.filter((k) => isMilitary(rules, k)).length;
-    healers += b.queue.filter((k) => isHealer(rules, k)).length;
+    have += b.queue.filter((k) => is(rules, k)).length;
   }
-  const wanted = Math.min(settings.healers, Math.floor(army / HEALER_EVERY));
+  const wanted = Math.min(most, Math.floor(army / every));
   for (const b of plan.buildings) {
-    if (healers >= wanted) return;
-    if (!b.built || b.queue.length > 0) continue;
+    if (have >= wanted) return;
+    if (!b.built || b.queue.length >= queue) continue;
     const kind = trains(world, rules, b).find(
       (k) =>
-        isHealer(rules, k) &&
+        is(rules, k) &&
+        !rules.units[k]?.hero &&
         reachedAge(world, rules, player.id, rules.units[k]?.age) &&
         affordable(plan, rules.units[k]?.cost) &&
         trainProblem(world, rules, player.id, b, k) === null,
     );
     if (!kind) continue;
     plan.out.push({ type: 'train', player: player.id, building: b.id, unit: kind });
-    healers++;
+    have++;
   }
 }
 
 /**
- * Los sanadores van con el ejército: detrás del militar suyo más cercano de los que
+ * Los sanadores y las de apoyo que no pelean (el Dron de escudo) van con el ejército: detrás del militar suyo más cercano de los que
  * han salido de casa (curar ya lo hace la simulación). Si todos están en casa, vuelven.
  */
 function escort(plan: Plan): void {
@@ -1161,7 +1223,10 @@ function escort(plan: Plan): void {
     (u) => isMilitary(rules, u.kind) && distance(u.x, u.y, home.x, home.y) >= HOME_RADIUS,
   );
   for (const healer of plan.units) {
-    if (!isHealer(rules, healer.kind) || plan.busy.has(healer.id)) continue;
+    const follows =
+      isHealer(rules, healer.kind) ||
+      (isSupport(rules, healer.kind) && !isMilitary(rules, healer.kind));
+    if (!follows || plan.busy.has(healer.id)) continue;
     let goal: Point | null = null;
     let best = Infinity;
     for (const u of away) {

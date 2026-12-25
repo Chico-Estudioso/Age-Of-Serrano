@@ -59,6 +59,18 @@ describe('dibujos que carga una partida', () => {
     expect(spritesFor(w, CATALOG)).toContain('can');
   });
 
+  it('lo que la misión no deja entrenar a nadie no se carga, salvo que ya esté en el mapa', () => {
+    const w = world(['sergones', 'lohloboh']);
+    expect(spritesFor(w, CATALOG)).toEqual(expect.arrayContaining(['escudero', 'aullador']));
+    w.players[0]!.bans = ['escudero', 'aullador'];
+    expect(spritesFor(w, CATALOG)).toContain('escudero');
+    w.players[1]!.bans = ['escudero', 'aullador'];
+    expect(spritesFor(w, CATALOG)).not.toContain('escudero');
+    const placed = world(['sergones'], [{ owner: 1, kind: 'escudero' }]);
+    placed.players[0]!.bans = ['escudero'];
+    expect(spritesFor(placed, CATALOG)).toContain('escudero');
+  });
+
   it('también lo que ya hay en el mapa, lo que crean los triggers y lo de las cinemáticas y los retratos', () => {
     const w = world(['sergones'], [{ owner: 1, kind: 'sixseven' }]);
     w.script = {

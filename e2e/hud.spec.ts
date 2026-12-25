@@ -114,7 +114,7 @@ test.describe('HUD', () => {
     await press(guide.getByRole('button', { name: 'Cuartel', exact: true }));
     const sheet = guide.getByRole('region', { name: 'Ficha' });
     await expect(sheet.getByRole('heading', { name: 'Cuartel' })).toBeVisible();
-    await expect(sheet).toContainText('Soldado y Lancero');
+    await expect(sheet).toContainText('Soldado, Lancero y Escudero');
     // El jinete, en el establo.
     await press(guide.getByRole('button', { name: 'Establo', exact: true }));
     await expect(sheet.getByRole('heading', { name: 'Establo' })).toBeVisible();

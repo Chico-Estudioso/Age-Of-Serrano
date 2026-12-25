@@ -1035,6 +1035,40 @@ def deposito(k):
     pointer(k, (0.0, 0.95), (0.0, 0.1), LEAF, 0.3, 0.2)
 
 
+def aura(k):
+    k.disc((0.0, 0.0), 0.95, LEAF, -0.1, 0.16)
+    k.disc((0.0, 0.0), 0.8, INK, -0.04, 0.16)
+    k.disc((0.0, 0.0), 0.62, LEAF, 0.02, 0.16)
+    k.disc((0.0, 0.0), 0.48, INK, 0.08, 0.16)
+    k.star((0.0, 0.0), 0.44, YELLOW, 0.16, 5, 0.5)
+
+
+def desesperacion(k):
+    heart(k, (-0.22, 0.1), 0.86)
+    k.plate([(-0.12, 0.62), (0.02, 0.3), (-0.2, 0.08), (-0.02, -0.2), (-0.2, -0.62), (-0.36, -0.16), (-0.44, 0.1), (-0.24, 0.32)], INK, 0.3, 0.2)
+    pointer(k, (0.62, -0.85), (0.62, 0.4), YELLOW, 0.3, 0.35)
+
+
+def al_morir(k):
+    skull(k, 0.0, 0.92)
+    k.disc((0.52, -0.5), 0.4, WHITE, 0.4, 0.2)
+    cross(k, (0.52, -0.5), 0.25, GREEN, 0.46)
+
+
+def deja_fuego(k):
+    k.disc((0.0, -0.62), 0.9, IRON, -0.2, height=0.3)
+    k.disc((0.0, -0.6), 0.7, CORAL, -0.12, height=0.22)
+    for x, y, size in ((-0.48, -0.1, 0.6), (0.48, -0.1, 0.6), (0.0, 0.1, 0.92)):
+        flame(k, (x, y), size, 0.1 if x == 0.0 else 0.0)
+
+
+def atraviesa(k):
+    for x in (-0.46, 0.2):
+        shield(k, (x, 0.0), 0.62, CORAL, RED, STEEL)
+    k.bar((-0.98, 0.0), (0.6, 0.0), 0.18, WHITE, 0.5)
+    pointer(k, (0.4, 0.0), (0.98, 0.0), YELLOW, 0.3, 0.56)
+
+
 def estado(k):
     k.star((0.0, 0.0), 0.92, YELLOW, 0.0, 5)
     k.star((0.0, 0.0), 0.5, GOLD, 0.05, 5)
@@ -1140,4 +1174,9 @@ ICONS = {
     "granjero": granjero,
     "deposito": deposito,
     "estado": estado,
+    "aura": aura,
+    "desesperacion": desesperacion,
+    "al-morir": al_morir,
+    "deja-fuego": deja_fuego,
+    "atraviesa": atraviesa,
 }
