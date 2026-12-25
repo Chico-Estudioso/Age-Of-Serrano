@@ -504,8 +504,8 @@ Los tamaños van en casillas (ancho × alto).
 - **Las plazas**: hay que destruir el centro urbano del Carterista, que se va al Alcázar, y recuperar la Muralla, donde se puede levantar otro.
 - **Las puertas**: basta con abrir una. La del oeste, con arietes. La del este la abren los vecinos si llega Titoh con 12 más y no hay enemigos delante.
 - **Las dos luces**: un teletransportador en cada barrio. Si entran 6 o más, manda gente cada minuto. Mientras quede uno, el Carterista se levanta a los 75 segundos de caer.
-- **El Alcázar**: sin luces, hay que tumbar al Carterista y destruir el centro urbano.
+- **El Alcázar**: sin luces, hay que tumbar al Carterista y destruir el centro urbano. En el patio está LaYahYah, que es quien manda, con dos antropomorfos: canta y lleva sus habilidades aunque no tenga IA.
 - Secundarios: liberar a los vecinos encerrados en cada barrio (se unen 9) y apagar las dos luces sin haber perdido ninguna aldea.
 - Se pierde sin centros urbanos. Si cae un héroe se puede volver a entrenar.
 - Cinemáticas: «Queda una plaza», al empezar; «La bandera verde», al caer el Mercado; y «Continuará», al ganar.
-- Con un robot (dificultad normal, sin aprovechar la puerta que abren los vecinos), defendiendo las dos aldeas y saliendo con 55 se gana en 44 minutos; en difícil, con 60, en 43. Saliendo con 45 y perdiendo tropa por el camino, a los 60 minutos quedaba solo el Alcázar. A una persona le llevará lo suyo; falta medirlo.
+- Con un robot (dificultad normal, sin aprovechar la puerta que abren los vecinos), defendiendo las dos aldeas y saliendo con 55 se gana en 44 minutos; en difícil, con 60, en 43. Saliendo con 45 y perdiendo tropa por el camino, a los 60 minutos quedaba solo el Alcázar. A una persona le llevará lo suyo; falta medirlo. Con LaYahYah en el patio, en difícil y saliendo con 60 gana en 35 y 38 minutos (dos semillas); en normal, si pierde el primer asalto al Alcázar, tiene que rehacer la tropa y se va a más de una hora. Por eso la guardia del patio tiene tres menos que antes de ponerla.

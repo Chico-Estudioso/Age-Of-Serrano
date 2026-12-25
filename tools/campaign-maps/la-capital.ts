@@ -329,9 +329,11 @@ for (const x of [20, 80, 96, 154]) s.building(2, 'torre', x, WALL - 3);
   ] as const) {
     s.building(2, 'casa', x, y);
   }
-  squad(2, 'sixseven', CASTLE_GATE - 4.5, 16.5, 9);
-  squad(2, 'orbital', CASTLE_GATE - 3.5, 14.5, 7);
-  squad(2, 'antropomorfo', CASTLE_GATE - 2.5, 12.5, 2, [5, 0]);
+  squad(2, 'sixseven', CASTLE_GATE - 4.5, 16.5, 8);
+  squad(2, 'orbital', CASTLE_GATE - 3.5, 14.5, 5);
+  // Quien manda en la capital, con su guardia: canta si tiene cerca a los suyos.
+  squad(3, 'antropomorfo', CASTLE_GATE - 2.5, 12.5, 2, [5, 0]);
+  squad(3, 'layahyah', CASTLE_GATE + 0.5, 11.5, 1);
 }
 
 // El barrio del oeste, de los Sevix; el del este, de los refuerzos querberos.
@@ -565,6 +567,7 @@ const characters = [
   { id: 'gominolo', name: 'Gominolo', portrait: { unit: 'gominolo', team: 'azul' } },
   { id: 'trofollo', name: 'Trofollo', portrait: { unit: 'trofollo', team: 'azul' } },
   { id: 'titoh', name: 'Titoh', portrait: { unit: 'titoh', team: 'azul' } },
+  { id: 'layahyah', name: 'LaYahYah', portrait: { unit: 'layahyah', team: 'rojo' } },
   { id: 'vigia', name: 'Vigía', portrait: { unit: 'arquero', team: 'azul' } },
   { id: 'vecina', name: 'Vecina', portrait: { unit: 'aldeano', team: 'amarillo' } },
   { id: 'vecino', name: 'Vecino', portrait: { unit: 'aldeano', team: 'amarillo' } },
@@ -647,6 +650,13 @@ const dialogs = [
     ['carterista-transformado', 'Pasa, primo, que te enseño la casa.'],
     ['durotan', 'Ya la conozco. Era de todos.'],
     ['carterista-transformado', 'Pues ahora tiene dueño. Medio.'],
+    ['layahyah', 'La casa es mía. Tú solo cuidas la puerta.'],
+  ),
+  dialog(
+    'se-calla',
+    'Sin música',
+    ['titoh', 'Se ha callado.'],
+    ['trofollo', 'Qué bien se oye ahora.'],
   ),
   dialog(
     'cae-alcazar',
@@ -675,6 +685,7 @@ const camera = (at: number, duration: number, [x, y]: Point, zoom: number) => ({
 });
 const fade = (at: number, duration: number, to: number) => ({ type: 'fade', at, duration, to });
 const show = (at: number, actor: string) => ({ type: 'show', at, actor });
+const hide = (at: number, actor: string) => ({ type: 'hide', at, actor });
 const actor = (id: string, kind: string, team: string, [x, y]: Point) => ({ id, kind, team, x, y });
 const move = (at: number, duration: number, id: string, [x, y]: Point) => ({
   type: 'move',
@@ -689,6 +700,8 @@ const PATIO = PLAZAS.armas.at;
 const POT = nextTo('fuente');
 const STALL: Point = [CAMP[2] + 7, 98];
 const LAWN: Point = [101, 6];
+/** LaYahYah, a la derecha: de cara, y tan lejos del Carterista que no salen juntos en un primer plano. */
+const SINGER: Point = [LAWN[0] + 3.9, LAWN[1] - 2.8];
 
 const cinematics = [
   {
@@ -721,7 +734,11 @@ const cinematics = [
         'narrador',
         'Y al otro lado del foso, la capital. Con las puertas arregladas y todas las luces encendidas.',
       ),
-      fade(36.8, 1.4, 1),
+      line(36.8, 3.4, 'narrador', 'Si te parabas a escuchar, dentro alguien cantaba.'),
+      camera(40.4, 0, POT, 2),
+      line(40.8, 2, 'titoh', 'LaYahYah.'),
+      line(43.2, 4, 'titoh', 'Esa canción me la sé entera. Y no quería.'),
+      fade(47.6, 1.4, 1),
     ],
   },
   {
@@ -768,19 +785,20 @@ const cinematics = [
   {
     id: 'final',
     name: 'Continuará',
-    // En el jardín del Alcázar, que está cerrado. Todo lo que depende de lo que decida el
-    // autor sobre el Carterista y sobre quién mandaba en la capital está aquí.
+    // En el jardín del Alcázar, que está cerrado. Mandaba LaYahYah; el Carterista desaparece
+    // mientras todos la miran, y nadie sabe cómo: es quien lleva la parte siguiente.
     actors: [
       actor('primo', 'carterista-transformado', TRAITOR_TEAM, [LAWN[0] - 1.2, LAWN[1] - 0.6]),
       actor('durotan', 'durotan', 'azul', [LAWN[0] + 0.8, LAWN[1] + 0.4]),
-      actor('gominolo', 'gominolo', 'azul', [LAWN[0] + 2.8, LAWN[1] - 1.8]),
-      actor('trofollo', 'trofollo', 'azul', [LAWN[0] + 3.4, LAWN[1] + 0.4]),
-      actor('titoh', 'titoh', 'azul', [LAWN[0] - 0.4, LAWN[1] + 2.8]),
+      actor('gominolo', 'gominolo', 'azul', [LAWN[0] + 3.2, LAWN[1] + 1.8]),
+      actor('trofollo', 'trofollo', 'azul', [LAWN[0] + 0.9, LAWN[1] + 2.6]),
+      actor('titoh', 'titoh', 'azul', [LAWN[0] - 1.4, LAWN[1] + 1.9]),
+      actor('layahyah', 'layahyah', 'rojo', SINGER),
     ],
     events: [
       fade(0, 0, 1),
       fade(0.6, 2, 0),
-      ...['primo', 'durotan', 'gominolo', 'trofollo', 'titoh'].map((id) => show(0, id)),
+      ...['primo', 'durotan', 'gominolo', 'trofollo', 'titoh', 'layahyah'].map((id) => show(0, id)),
       camera(0, 0, LAWN, 2),
       line(
         1,
@@ -799,22 +817,33 @@ const cinematics = [
         'Al Carterista se le apagó un ojo. Nadie se atrevió a decir cuál.',
       ),
       line(22.6, 2.4, 'gominolo', '¿Y quién mandaba aquí?'),
-      line(25.4, 3.2, 'trofollo', 'En la silla no hay nadie. Pero está caliente.'),
-      line(29.4, 4.4, 'titoh', 'Abajo hay una olla. Le dije a RolCa que bajaríamos contigo.'),
-      line(34.2, 1.8, 'durotan', '¿Hay para todos?'),
-      line(36.4, 2.2, 'titoh', 'Ha echado más agua.'),
-      fade(39.4, 1.4, 1),
-      camera(41, 0, [GATES.oeste, WALL + 1], 1),
-      fade(41, 1.6, 0),
+      // Se vuelven todos hacia ella, y el Carterista queda fuera de cuadro.
+      camera(25.2, 1.4, SINGER, 3),
+      line(25.4, 3, 'layahyah', 'Yo. Y todavía me queda una canción.'),
+      line(29, 1.8, 'titoh', 'Esa ya me la sé.'),
+      line(31.4, 4, 'narrador', 'LaYahYah cantó. No se movió nadie.'),
+      hide(32, 'primo'),
+      line(36, 2.4, 'trofollo', 'Se acabó el concierto.'),
+      camera(39, 1.4, [LAWN[0] + 1.2, LAWN[1] - 0.4], 2),
+      line(40.6, 4.4, 'narrador', 'Cuando se volvieron, en el jardín había uno menos.'),
+      line(45.6, 1.8, 'durotan', '¿Primo?'),
+      line(48, 3, 'gominolo', 'Pero si la puerta está cerrada.'),
+      line(51.6, 2.6, 'trofollo', 'Y a mí me falta la cartera.'),
+      line(55, 4.4, 'titoh', 'Abajo hay una olla. Le dije a RolCa que bajaríamos contigo.'),
+      line(59.8, 1.8, 'durotan', '¿Hay para todos?'),
+      line(62, 2.2, 'titoh', 'Ha echado más agua.'),
+      fade(65, 1.4, 1),
+      camera(66.6, 0, [GATES.oeste, WALL + 1], 1),
+      fade(66.6, 1.6, 0),
       line(
-        42,
+        67.6,
         5,
         'narrador',
         'Esa noche se abrieron las dos puertas, y Gonzard volvió a ser de Gonzard.',
       ),
-      line(47.6, 3.6, 'narrador', 'O casi toda.'),
-      fade(51.4, 1.8, 1),
-      line(53.4, 3.4, 'narrador', 'Continuará…'),
+      line(73.2, 5.4, 'narrador', 'Del Carterista no se supo nada más. En la mesa sobró un plato.'),
+      fade(79, 1.8, 1),
+      line(81, 3.4, 'narrador', 'Continuará…'),
     ],
   },
 ];
@@ -1253,6 +1282,12 @@ const triggers = [
     actions: [say('pasa')],
   },
   {
+    id: 'se-calla',
+    name: 'Cae LaYahYah',
+    event: { type: 'unitDies', player: 3, kind: 'layahyah' },
+    actions: [say('se-calla')],
+  },
+  {
     id: 'cae-alcazar',
     name: 'Cae el centro urbano del Alcázar',
     event: second,
@@ -1323,7 +1358,7 @@ writeMap(
         bans: ['carterista', 'rolca', 'elma', 'ledal'],
       }),
       player(2, 'Los Sevix de la capital', SEVIX_TEAM, 'sevix', 2),
-      player(3, 'Los refuerzos querberos', 'rojo', 'querberos', 2),
+      player(3, 'Los de LaYahYah', 'rojo', 'querberos', 2, { casts: true }),
       player(4, 'Las columnas de los Sevix', SEVIX_TEAM, 'sevix', 2),
       player(5, 'Los vecinos', 'amarillo', 'sergones', 1),
       player(6, 'El Carterista', TRAITOR_TEAM, 'querberos', 2, { casts: true }),

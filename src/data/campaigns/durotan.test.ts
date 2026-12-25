@@ -7751,6 +7751,33 @@ describe('campaña de Durotan', () => {
       expect(said(world).filter((d) => d === 'vecinos-oeste')).toHaveLength(1);
     });
 
+    it('LaYahYah manda en el Alcázar: con gente delante, canta; y si cae, se nota', () => {
+      const world = begun();
+      const boss = world.units.find((u) => u.kind === 'layahyah')!;
+      expect(boss.owner).toBe(3);
+      expect(inRegion(region('patio'), boss.x, boss.y + 2)).toBe(true);
+      place(of(world, 1, 'armas').slice(0, 11), 'patio', -3);
+      run(world, 4);
+      expect(boss.cooldowns).toMatchObject({ canto: expect.any(Number) });
+      kill(world, boss);
+      run(world, 1);
+      expect(said(world)).toContain('se-calla');
+      // Ni es un objetivo ni hace falta para ganar.
+      expect(map.objectives.some((o) => o.text.includes('LaYahYah'))).toBe(false);
+    });
+
+    it('en la última escena el Carterista desaparece mientras canta, y no vuelve a salir', () => {
+      const { events } = map.cinematics.find((c) => c.id === 'final')!;
+      const gone = events.find((e) => e.type === 'hide' && e.actor === 'primo')!;
+      const song = events.find((e) => e.type === 'line' && e.text.startsWith('LaYahYah cantó'))!;
+      expect(gone.at).toBeGreaterThan(song.at);
+      const after = events.filter((e) => e.at > gone.at);
+      expect(after.some((e) => 'actor' in e && e.actor === 'primo')).toBe(false);
+      expect(
+        after.some((e) => e.type === 'line' && e.character === 'carterista-transformado'),
+      ).toBe(false);
+    });
+
     it('se gana con todo hecho, en cualquier orden, y acaba con «Continuará…»', () => {
       const world = begun();
       clear(world, 2, 'muralla');
