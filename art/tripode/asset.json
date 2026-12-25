@@ -1,0 +1,19 @@
+{
+  "id": "tripode",
+  "name": "Trípode",
+  "type": "unit",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/tripode.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "tripode"
+  },
+  "cell": [130, 150],
+  "anchor": [0.5, 0.82],
+  "animations": {
+    "andar": { "frames": 12, "fps": 12 },
+    "reposo": { "frames": 12, "fps": 4 },
+    "atacar": { "frames": 12, "fps": 12, "hit": 0.5 }
+  }
+}

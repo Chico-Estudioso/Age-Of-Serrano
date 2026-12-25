@@ -106,6 +106,14 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Carcelero de Bestias | `carcelero-de-bestias` | andar, reposo y atacar (golpe del mayal) |
 | Poseido | `poseido` | andar (encorvado), reposo y atacar (zarpazo; brilla el aura) |
 | Phosmiko | `phosmiko` | andar, reposo y atacar (apunta y sale la bola de fósforo) |
+| Escudero | `escudero` | andar, reposo y atacar (asoma la espada por encima del escudo) |
+| Bombardero | `bombardero` | andar, reposo y atacar (lanza la bomba, que desaparece de la mano) |
+| Aullador | `aullador` | andar, reposo (echa la cabeza atrás y aúlla) y atacar (dos zarpazos) |
+| Rompehuesos | `rompehuesos` | andar (galopa), reposo (olfatea) y atacar (se recoge y embiste de cabeza) |
+| Flagelante | `flagelante` | andar, reposo y atacar (latigazo) |
+| Portador de brasas | `portador-de-brasas` | andar, reposo y atacar (mazazo con fogonazo en el suelo) |
+| Dron de escudo | `dron-de-escudo` | andar y reposo (giran las placas y late el emisor); no ataca |
+| Trípode | `tripode` | andar (un pie cada vez), reposo (mira a los lados) y atacar (carga y dispara el rayo) |
 | Ariete | `ariete` | andar (giran las ruedas), reposo y atacar (el tronco va atrás y golpea) |
 | Catapulta | `catapulta` | andar (giran las ruedas), reposo y atacar (el brazo se carga y lanza) |
 | Carro del tótem | `carro-del-totem` | andar (giran las ruedas) y reposo |

@@ -10,7 +10,11 @@ import {
   portraitImageUrl,
   voiceUrl,
 } from '../data/characters';
-import type { LoadedCampaign } from '../data/campaign-format';
+import {
+  banSkirmishOnly,
+  campaignWorldOptions,
+  type LoadedCampaign,
+} from '../data/campaign-format';
 import { type MapFile, mapToWorldOptions, parseMap } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { attachDomInput } from '../input/dom-input';
@@ -213,6 +217,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const scene = !test && campaignNode?.type === 'escena';
   if (load) {
     created = loadSavedWorld(load, rules);
+    // Las guardadas antes de que hubiera tropa que no sale en la campaña.
+    if (load.campaign) banSkirmishOnly(created.players);
     mapInfo = { id: load.mapId, name: load.name };
   } else if (test) {
     // Probar un mapa del editor: tal como está, también quién lleva la IA.
@@ -226,7 +232,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     // Misión de campaña: su mapa, con la IA que diga él. Una escena, sin sus
     // triggers y con su primera cinemática al empezar.
     const parsed = campaign.loaded.maps[campaign.index]!;
-    const setup = mapToWorldOptions(scene ? sceneMap(parsed) : parsed, 2026);
+    const setup = campaignWorldOptions(scene ? sceneMap(parsed) : parsed, 2026);
     created = createWorld(setup, rules);
     if (options.village && !campaign.test) withVillage(created, options.village);
     mapInfo = { id: campaignNode.map, name: parsed.name };

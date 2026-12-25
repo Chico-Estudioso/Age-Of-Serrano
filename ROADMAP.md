@@ -289,8 +289,8 @@ Pedido del autor el 2026-12-22. La primera casilla, hecha; las demás, apuntadas
 - [ ] Frases de las tropas normales de cada raza (al elegirlas, al darles una orden y al atacar), después de las de los héroes y antes de la 1.0
 - [ ] Tropas nuevas para que cada era se note (pedido del autor el 2026-12-24; el 2026-12-25 eligió la opción A de `docs/TROPAS_POR_ERA.md`): dos por raza, una en la Etapa Serrana y otra en el Futuro Arcano
   - [x] Lo que el juego aún no sabía hacer: un aura que mejora a los de al lado, pegar más con menos vida, fuego en el suelo, un disparo que atraviesa y recargar escudos ajenos
-  - [ ] Las ocho tropas con su modelo: Escudero y Bombardero, Aullador y Rompehuesos, Flagelante y Portador de brasas, Dron de escudo y Trípode (nombres provisionales)
-  - [ ] Que la IA las use, y equilibrio de las cuatro razas con ellas
+  - [x] Las ocho tropas con su modelo, y la IA las usa: Escudero y Bombardero, Aullador y Rompehuesos, Flagelante y Portador de brasas, Dron de escudo y Trípode (nombres provisionales)
+  - [ ] Equilibrio de las cuatro razas con ellas
 - [x] Arreglado: el agua profunda, el agua hirviendo y la lava salían en negro (lo vieron el autor y su hermano)
 
 ## Fase 15: Mejoras visuales (antes del acto 3)
@@ -352,6 +352,7 @@ Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema
 ## Pendiente de validar en iPad real
 Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
+- [ ] Las ocho tropas por era: que se distinga cada una de un vistazo entre las demás de su raza, que se entienda qué hace el aura del Aullador y del Dron de escudo, y que el fuego del Portador de brasas se vea bien en el suelo
 - [ ] Los edificios de cada raza: que se distinga cada uno de un vistazo en la pantalla del iPad (el cuartel, el campo de tiro y el establo de cada raza, sobre todo) y que la partida con cuatro razas (la misión 31) quepa en memoria
 - [ ] La pantalla del cambio de era: se lee sin acercarse, la lista se desplaza con el dedo sin mover el mapa de detrás y **Avanzar** y **Volver** se tocan bien en horizontal y en vertical
 - [ ] «El asedio de Gonzard, primera parte» (M28): que vaya fluida con cuatro aldeas a la vez, que los cuatro botones de base se toquen bien, que se entienda la traición sin saber lo que viene y que los 12 minutos de aguante no se hagan largos ni injustos

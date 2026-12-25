@@ -28,7 +28,7 @@ const BOMB_RADIUS = 4;
 const BOMB_COLOR = 0x23201e;
 const BOMB_FUSE = 0xffb347;
 /** Los rayos: salen enteros de golpe y se apagan (ms); un trazo ancho y su corazón claro. */
-const BEAM_MS = 220;
+const BEAM_MS = 300;
 const BEAM_COLOR = 0x9b5cff;
 const BEAM_CORE = 0xe9dcff;
 
@@ -67,8 +67,8 @@ export function beamEnd(
 /**
  * Flechas de los que atacan a distancia y de las torres, piedras de las catapultas,
  * bombas y rayos. La simulación hace el daño al instante; esto solo dibuja lo que
- * vuela desde quien dispara hasta
- * su objetivo cada vez que dispara (cuando su recarga vuelve a empezar).
+ * vuela desde quien dispara hasta su objetivo cada vez que dispara (cuando su
+ * recarga vuelve a empezar).
  */
 export class Projectiles extends Graphics {
   private readonly cooldowns = new Map<number, number>();
@@ -178,10 +178,10 @@ export class Projectiles extends Graphics {
         const alpha = 1 - k;
         this.moveTo(f.x0, f.y0)
           .lineTo(f.x1, f.y1)
-          .stroke({ width: 7 - 3 * k, color: BEAM_COLOR, alpha: 0.55 * alpha, cap: 'round' });
+          .stroke({ width: 12 - 5 * k, color: BEAM_COLOR, alpha: 0.6 * alpha, cap: 'round' });
         this.moveTo(f.x0, f.y0)
           .lineTo(f.x1, f.y1)
-          .stroke({ width: 2, color: BEAM_CORE, alpha, cap: 'round' });
+          .stroke({ width: 4 - 2 * k, color: BEAM_CORE, alpha, cap: 'round' });
         continue;
       }
       const heavy = f.kind !== 'arrow';

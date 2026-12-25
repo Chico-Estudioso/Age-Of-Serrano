@@ -806,7 +806,11 @@ describe('cinemáticas (versión 5)', () => {
     );
     const barracks = world.buildings[0]!;
     expect(barracks.look).toBe('querberos');
-    expect(trainable(world, rulesFrom(CATALOG), barracks)).toEqual(['soldado', 'lancero']);
+    expect(trainable(world, rulesFrom(CATALOG), barracks)).toEqual([
+      'soldado',
+      'lancero',
+      'escudero',
+    ]);
     expect(() => parseMap(smallMap({ buildings: [{ ...taken, look: 'elfos' }] }))).toThrow(
       'Edificio en (2, 2): raza desconocida "elfos"',
     );
@@ -818,7 +822,11 @@ describe('cinemáticas (versión 5)', () => {
     const world = createWorld(mapToWorldOptions(map, 1), rulesFrom(CATALOG));
     const barracks = world.buildings[0]!;
     expect(barracks.race).toBe('lohloboh');
-    expect(trainable(world, rulesFrom(CATALOG), barracks)).toEqual(['can', 'colmillo-alto']);
+    expect(trainable(world, rulesFrom(CATALOG), barracks)).toEqual([
+      'can',
+      'colmillo-alto',
+      'aullador',
+    ]);
     expect(() => parseMap(smallMap({ buildings: [{ ...wolves, race: 'elfos' }] }))).toThrow(
       'Edificio en (2, 2): raza desconocida "elfos"',
     );

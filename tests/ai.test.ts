@@ -599,6 +599,118 @@ describe('IA: héroes y habilidades', () => {
     expect(aiBuildingRole(rules, 'fortaleza', 'sergones')).toBe('defensa');
   });
 
+  /** Lo que entrena en el cuartel una IA rica en la Etapa Serrana, con esa tropa y ese enemigo a la vista. */
+  const barracksTrain = (
+    race: string,
+    own: { kind: string; count: number }[],
+    enemies: string[] = [],
+    difficulty: 'facil' | 'normal' | 'dificil' = 'normal',
+  ): string[] => {
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(40, 40),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+          {
+            id: 2,
+            name: 'IA',
+            team: 'rojo',
+            race,
+            ai: difficulty,
+            techs: ['nueva-era', 'etapa-serrana'],
+            resources: { comida: 5000, madera: 5000, oro: 5000 },
+          },
+        ],
+        units: [
+          ...Array.from({ length: 8 }, (_, k) => ai('aldeano', 4.5 + k, 12.5)),
+          ...own.flatMap(({ kind, count }, row) =>
+            Array.from({ length: count }, (_, k) => ai(kind, 4.5 + k, 16.5 + 2 * row)),
+          ),
+          ...enemies.map((kind, k) => ({ owner: 1, kind, x: 30.5 + k, y: 30.5 })),
+        ],
+        buildings: [
+          { owner: 2, kind: 'centro-urbano', x: 4, y: 4 },
+          { owner: 2, kind: 'cuartel', x: 12, y: 4 },
+          ...Array.from({ length: 5 }, (_, k) => ({ owner: 2, kind: 'casa', x: 20 + 3 * k, y: 4 })),
+        ],
+        fog: false,
+      },
+      rules,
+    );
+    const period = { facil: 60, normal: 30, dificil: 20 }[difficulty];
+    world.tick = (period - (world.players[1]!.aiPhase! % period)) % period;
+    return aiCommands(world, rules).flatMap((c) =>
+      c.type === 'train' && c.building === world.buildings[1]!.id ? [c.unit] : [],
+    );
+  };
+
+  it('las tropas de apoyo (Aullador, Dron de escudo), pocas: una por cada 8 militares y con tope', () => {
+    const wolves = (count: number) => [
+      { kind: 'can', count },
+      { kind: 'colmillo-alto', count },
+    ];
+    expect(barracksTrain('lohloboh', wolves(3))).not.toContain('aullador');
+    expect(barracksTrain('lohloboh', wolves(4))).toContain('aullador');
+    expect(barracksTrain('lohloboh', [...wolves(4), { kind: 'aullador', count: 1 }])).not.toContain(
+      'aullador',
+    );
+    // Con mucha tropa, hasta dos en normal; la fácil, ninguna.
+    expect(barracksTrain('lohloboh', [...wolves(9), { kind: 'aullador', count: 2 }])).not.toContain(
+      'aullador',
+    );
+    expect(barracksTrain('lohloboh', wolves(4), [], 'facil')).not.toContain('aullador');
+    // El Dron no pelea, y aun así lo entrena.
+    const aliens = [
+      { kind: 'sixseven', count: 4 },
+      { kind: 'punta-asteroidal', count: 4 },
+    ];
+    expect(barracksTrain('sevix', aliens)).toContain('dron-de-escudo');
+  });
+
+  it('contra quien dispara, el Escudero: su armadura puede más que el bonus contra la infantería', () => {
+    const own = [
+      { kind: 'soldado', count: 3 },
+      { kind: 'lancero', count: 3 },
+      { kind: 'escudero', count: 3 },
+    ];
+    expect(barracksTrain('sergones', own, ['pistolero', 'pistolero', 'pistolero'])).toContain(
+      'escudero',
+    );
+    expect(barracksTrain('sergones', own, ['jinete', 'jinete', 'jinete'])).toContain('lancero');
+  });
+
+  it('el Dron de escudo va detrás del ejército que sale, como los sanadores', () => {
+    const world = createWorld(
+      {
+        seed: 1,
+        map: flatMap(60, 60),
+        players: [
+          { id: 1, name: 'Jugador', team: 'azul', race: 'sergones' },
+          { id: 2, name: 'IA', team: 'rojo', race: 'sevix', ai: 'normal' },
+        ],
+        units: [
+          ai('aldeano', 6.5, 12.5),
+          ai('dron-de-escudo', 8.5, 12.5),
+          ai('sixseven', 45.5, 45.5),
+          { owner: 1, kind: 'soldado', x: 55.5, y: 55.5 },
+        ],
+        buildings: [{ owner: 2, kind: 'centro-urbano', x: 4, y: 4 }],
+        fog: false,
+      },
+      rules,
+    );
+    world.tick = (30 - (world.players[1]!.aiPhase! % 30)) % 30;
+    const drone = world.units[1]!;
+    expect(aiCommands(world, rules)).toContainEqual({
+      type: 'move',
+      player: 2,
+      units: [drone.id],
+      x: 45.5,
+      y: 45.5,
+    });
+  });
+
   it('guarda para la criatura: con poco oro no se lo gasta en tropa barata', () => {
     /** Los militares que entrena con 400 de comida y 100 de oro, con templo o sin él. */
     const trained = (temple: boolean, creatures = 0): string[] => {
@@ -965,7 +1077,8 @@ describe('IA: usa todo lo que hay', () => {
               ? type === villager || Boolean(type.hero)
               : role === 'sanadores'
                 ? Boolean(type.heal) || landArmy(type)
-                : landArmy(type);
+                : // Las de apoyo que no pelean (el Dron de escudo) también las entrena.
+                  landArmy(type) || Boolean(type.aura);
           if (!used) unused.push(`${race.name}: ${unit} (${kind})`);
         }
       }

@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import type { WorldOptions } from '../sim/world';
 import { type Catalog, CATALOG } from './catalog';
 import { IdSchema } from './ids';
-import { MapError, type MapFile, parseMap } from './map-format';
+import { MapError, type MapFile, mapToWorldOptions, parseMap } from './map-format';
 import { migrate, type Migration } from './migrations';
 
 z.config(z.locales.es());
@@ -53,6 +54,27 @@ export const CampaignSchema = z
 
 export type Campaign = z.infer<typeof CampaignSchema>;
 export type CampaignNode = Campaign['nodes'][number];
+
+/** Pone a cada jugador, como veto, lo que no se entrena en las misiones de campaña (`skirmishOnly`). */
+export function banSkirmishOnly(
+  players: readonly { bans?: string[] }[],
+  catalog: Catalog = CATALOG,
+): void {
+  const banned = Object.values(catalog.units).flatMap((u) => (u.skirmishOnly ? [u.id] : []));
+  if (banned.length === 0) return;
+  for (const p of players) p.bans = [...new Set([...(p.bans ?? []), ...banned])];
+}
+
+/** La partida de una misión de campaña: la de su mapa, sin la tropa que no sale en ellas. */
+export function campaignWorldOptions(
+  map: MapFile,
+  seed: number,
+  catalog: Catalog = CATALOG,
+): WorldOptions {
+  const options = mapToWorldOptions(map, seed);
+  banSkirmishOnly(options.players, catalog);
+  return options;
+}
 
 /** Una campaña lista para jugar: su guion y sus mapas, ya comprobados. */
 export interface LoadedCampaign {

@@ -117,7 +117,9 @@ describe('fichas de unidades, edificios y recursos', () => {
       'se cura el 30 % del daño que hace',
     );
     expect(fact(legendOf(CATALOG, 'phosmiko'), 'En área')).toBe('40 % a 1 casilla');
-    expect(fact(legendOf(CATALOG, 'fortaleza', 'querberos'), 'Entrena')).toBe('Poseido');
+    expect(fact(legendOf(CATALOG, 'fortaleza', 'querberos'), 'Entrena')).toBe(
+      'Poseido y Portador de brasas',
+    );
   });
 
   it('el aldeano recoge y construye; un héroe dice sus habilidades', () => {

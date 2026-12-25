@@ -63,6 +63,11 @@ const STAT_ICONS: Readonly<Record<string, string>> = {
   Granjero: 'granjero',
   'Se deja': 'deposito',
   Entrena: 'entrena',
+  Aura: 'aura',
+  Desesperación: 'desesperacion',
+  'Al morir': 'al-morir',
+  'Deja fuego': 'deja-fuego',
+  Atraviesa: 'atraviesa',
 };
 
 /**
