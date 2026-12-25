@@ -54,6 +54,7 @@ import { createWorld, spawnUnit, type Unit, type World } from '../sim/world';
 import type { VillageBonus } from './village';
 import { DebugOverlay } from '../ui/debug-overlay';
 import { GameMenu } from '../ui/game-menu';
+import { AgeUpDialog } from '../ui/age-up';
 import { GuideDialog } from '../ui/guide';
 import { GameOver } from '../ui/game-over';
 import { MissionBrief, type MissionBriefing } from '../ui/mission-brief';
@@ -73,7 +74,8 @@ import { DemoOrders } from './demo-orders';
 import { type BaseView, BaseWatcher } from './bases';
 import { type AudioView, GameAudio } from './game-audio';
 import { guideSections } from './guide';
-import { hudModel } from './hud-model';
+import { ageUpView } from './age-up';
+import { AGE_PREFIX, hudModel } from './hud-model';
 import { legendOf } from './legend';
 import { defeatLines, endDetail, newlyDone, objectiveLines } from './mission-text';
 import { standIns } from './cinematic';
@@ -488,7 +490,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     {
       onCommand: (id) => {
         sound?.button();
-        controller.command(id);
+        runCommand(id);
       },
       onSelectKind: (kind, remove) => {
         sound?.button();
@@ -503,6 +505,31 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     viewer,
   );
   hud.visible = true;
+
+  // La pantalla del cambio de era: la abre el botón de la edad y la partida espera.
+  const ageUp = new AgeUpDialog(document.body, {
+    onToggle: (open) => {
+      session.paused = open || menu.isOpen || gameOver.isOpen;
+      host.dataset.paused = String(session.paused);
+    },
+    onConfirm: (id) => {
+      sound?.button();
+      controller.command(id);
+    },
+    picture: (kind) => hudPortraitOf(kind, viewer),
+  });
+  /** Una orden de la botonera: la de la edad abre su pantalla; las demás se dan ya. */
+  const runCommand = (id: string): void => {
+    if (!id.startsWith(AGE_PREFIX)) {
+      controller.command(id);
+      return;
+    }
+    const building = session.world.buildings.find(
+      (b) => b.owner === viewer && b.built && controller.selection.has(b.id),
+    );
+    const view = building && ageUpView(session.world, CATALOG, rules, viewer, building);
+    if (view) ageUp.open(view);
+  };
 
   // Menú de la partida (pausa, guardar y cargar). Cargar abre la página otra vez con
   // `?cargar=`: así se empieza de cero, sin restos de la partida de ahora.
@@ -831,11 +858,11 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       // Atajos de docs/CONTROLS.md.
       if (key === 'F10') {
         // Con la pantalla de la misión abierta, primero hay que empezar.
-        if (!brief?.isOpen) menu.toggle();
+        if (!brief?.isOpen && !ageUp.isOpen) menu.toggle();
         return true;
       }
       // Con el menú o el final abiertos, las teclas son del diálogo (Esc lo cierra él solo).
-      if (menu.isOpen || gameOver.isOpen || brief?.isOpen) return false;
+      if (menu.isOpen || gameOver.isOpen || brief?.isOpen || ageUp.isOpen) return false;
       if (key === 'Escape') {
         // Primero deja de colocar o de elegir un sitio; si no, quita la selección.
         if (controller.placing || controller.targeting) controller.cancelPlacing();
@@ -867,7 +894,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
       if (mods.ctrl || mods.meta || mods.alt) return false;
       // Las letras son las teclas de la botonera.
       const command = key.length === 1 ? hud.commandForKey(key) : null;
-      if (command) controller.command(command);
+      if (command) runCommand(command);
       return command !== null;
     },
   );
@@ -931,7 +958,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     let sx = 0;
     let sy = 0;
     const dialogOpen =
-      menu.isOpen || gameOver.isOpen || Boolean(brief?.isOpen) || cinematics.active;
+      menu.isOpen || gameOver.isOpen || ageUp.isOpen || Boolean(brief?.isOpen) || cinematics.active;
     // El borde se mira con el ratón en toda la ventana: también encima de la interfaz.
     if (input.edgeMouse.inside && !dialogOpen) {
       const edge = edgePan(
@@ -1057,6 +1084,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
           : outcomeFor(session.world, rules, viewer);
       if (result) {
         outcomeShown = true;
+        ageUp.close();
         host.dataset.outcome = result;
         session.paused = true;
         host.dataset.paused = 'true';
@@ -1111,6 +1139,7 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     for (const n of QUICK_GROUPS) groupSizes.set(n, controller.groupSize(n));
     quick.render(groupSizes, controller.idleGatherers().length);
     baseBar.render(bases.update(session.world, rules));
+    ageUp.update();
     hud.render(
       hudModel(
         session.world,
