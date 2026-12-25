@@ -669,8 +669,8 @@ describe('IA: héroes y habilidades', () => {
       { kind: 'punta-asteroidal', count: 4 },
     ];
     expect(barracksTrain('sevix', aliens)).toContain('dron-de-escudo');
-    // Si no le llega (cuesta 70 de oro), guarda el oro en vez de gastarlo en más tropa.
-    const poor = { comida: 100, madera: 0, oro: 60 };
+    // Si no le llega (cuesta 40 de oro), guarda el oro en vez de gastarlo en más tropa.
+    const poor = { comida: 100, madera: 0, oro: 30 };
     expect(barracksTrain('sevix', aliens, [], 'normal', poor)).toEqual([]);
     const enough = [...aliens, { kind: 'dron-de-escudo', count: 1 }];
     expect(barracksTrain('sevix', enough, [], 'normal', poor)).toEqual(['sixseven']);

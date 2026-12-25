@@ -1074,12 +1074,12 @@
     "sprite": "aullador",
     "commands": ["atacar-mover", "parar"],
     "cost": {
-      "comida": 70,
-      "oro": 50
+      "comida": 50,
+      "oro": 20
     },
     "trainTime": 24,
     "age": "etapa-serrana",
-    "hp": 75,
+    "hp": 95,
     "armor": {
       "corte": 0.15,
       "perforacion": 0.15,
@@ -1094,8 +1094,8 @@
       "reload": 1.5
     },
     "aura": {
-      "radius": 4,
-      "attack": 1.15,
+      "radius": 6,
+      "attack": 1.25,
       "speed": 1.1
     }
   },
@@ -1216,15 +1216,15 @@
     "sprite": "dron-de-escudo",
     "commands": ["parar"],
     "cost": {
-      "madera": 40,
-      "oro": 70
+      "madera": 30,
+      "oro": 40
     },
     "trainTime": 24,
     "age": "etapa-serrana",
-    "hp": 55,
+    "hp": 80,
     "armor": {
-      "corte": 0.1,
-      "perforacion": 0.2,
+      "corte": 0.2,
+      "perforacion": 0.4,
       "aplastamiento": 0.1
     },
     "classes": ["infanteria"],
