@@ -1732,6 +1732,7 @@ import pet_models  # noqa: E402
 import race_models  # noqa: E402
 import siege_models  # noqa: E402
 import temple_models  # noqa: E402
+import village_models  # noqa: E402
 import wall_models  # noqa: E402
 
 MODELS.update(race_models.MODELS)
@@ -1744,3 +1745,4 @@ MODELS.update(temple_models.MODELS)
 MODELS.update(creature_models.MODELS)
 MODELS.update(elite_models.MODELS)
 MODELS.update(ground_models.MODELS)
+MODELS.update(village_models.MODELS)

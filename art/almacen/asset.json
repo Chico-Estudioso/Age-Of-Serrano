@@ -2,12 +2,16 @@
   "id": "almacen",
   "name": "Almacén",
   "type": "building",
-  "source": { "kind": "gltf", "file": "modelo/almacen.gltf", "scale": 1, "rotation": 180 },
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/almacen.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "storehouse"
+  },
   "cell": [192, 192],
   "anchor": [0.5, 0.72],
   "directions": ["S"],
   "fixedFacing": 0,
-  "animations": {
-    "quieto": { "frames": 1, "fps": 1 }
-  }
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
 }

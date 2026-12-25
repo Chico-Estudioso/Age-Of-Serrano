@@ -12,7 +12,7 @@ Assets propios (sin licencias de terceros), para tenerlos localizados:
 | Asset | Origen | Uso |
 |---|---|---|
 | Iconos de la PWA | `tools/make-icons.mjs` | Icono de la app y favicon |
-| Edificios de cajas (centro urbano, casa, almacén, granero, granja) | `tools/art/templates.py`, skins en `art/<id>/modelo/skin.png` | Sprites de los edificios |
+| Edificios de la aldea (centro urbano, casa, almacén, granero, granja) | `tools/art/village_models.py`, editables en `art/<id>/modelo/` | Sprites de los edificios |
 | Paleta "Serrano 32" | `tools/art/palette.json` | Todos los sprites |
 | Modelos low poly (aldeano, soldado, lancero, arquero, jinete, ciervo, cabra, árbol, árbol seco, cristales del Yacimiento, mina, bayas, carne, barco pesquero, galera, muelle, cuartel, puertas malditas, gran lanzallamas, tótem del culto, teletransportador, observatorio, torre de vigilancia, campo de tiro, establo, herrería, mercado, peces y asentamiento abandonado) | `tools/art/models.py`, editables en `art/<id>/modelo/` | Sprites de unidades, animales y recursos |
 | Taller de asedio, ariete y catapulta | `tools/art/siege_models.py`, editables en `art/<id>/modelo/` | Sprites del asedio |

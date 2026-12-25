@@ -7,32 +7,30 @@ Esta guía es para quien quiera dibujar o modelar para Age of Serrano sin saber 
 | Para | Con |
 |---|---|
 | Modelar y animar: personajes, animales, edificios, decoraciones | **Blockbench**. Todo el arte del juego sale de un `.bbmodel` y su `.gltf` |
-| Retocar un dibujo tal como sale en el juego, pintar skins e iconos | Un editor de píxeles: Piskel, LibreSprite o Aseprite |
+| Retocar un dibujo tal como sale en el juego o los iconos | Un editor de píxeles: Piskel, LibreSprite o Aseprite |
 | Convertir los modelos en los dibujos del juego | **Blender, pero sin abrirlo**: lo hace un script (`tools/art/build.py`) con Blender como módulo de Python. Lo ejecuta Mauro o Claude en sus sesiones en la nube, donde se instala solo con `pip` |
 
 No hace falta saber Blender ni tenerlo instalado para hacer arte. Tampoco se modela en Blender: así todo está en el mismo formato y cualquiera lo puede abrir en Blockbench, también en el navegador o en una tablet.
 
-## Los dos estilos
+## El estilo
 
-- **Low poly**, como en Age of Mythology: personajes, animales, recursos (árboles, minas, bayas) y **todos los edificios nuevos**. Son figuras de pocas caras planas, cada una de un color. Se editan en **Blockbench**: las piezas, los colores y las animaciones.
-- **Cajas con skin**, como en Minecraft: los cinco edificios que ya estaban hechos (centro urbano, casa, almacén, granero y granja). Se repintan como una skin de Minecraft.
+**Low poly**, como en Age of Mythology: personajes, animales, recursos (árboles, minas, bayas) y edificios. Son figuras de pocas caras planas, cada una de un color. Se editan en **Blockbench**: las piezas, los colores y las animaciones.
 
 ## Qué quieres hacer
 
 | Quiero… | Camino |
 |---|---|
-| Cambiar los colores, las formas o las animaciones de un personaje, un animal o un recurso | [1. Retocar un modelo low poly](#camino-1-retocar-un-modelo-low-poly) |
+| Cambiar los colores, las formas o las animaciones de un personaje, un animal, un recurso o un edificio | [1. Retocar un modelo low poly](#camino-1-retocar-un-modelo-low-poly) |
 | Hacer algo nuevo en low poly: un edificio, una unidad… | [2. Un modelo low poly nuevo](#camino-2-un-modelo-low-poly-nuevo) |
-| Repintar uno de los cinco edificios de cajas | [3. Pintar la skin de un edificio de cajas](#camino-3-pintar-la-skin-de-un-edificio-de-cajas) |
-| Retocar a mano un dibujo tal como sale en el juego | [4. Retocar una hoja de sprites](#camino-4-retocar-una-hoja-de-sprites) |
-| Cambiar los iconos de los recursos o de los botones | [5. Los iconos](#camino-5-los-iconos) |
+| Retocar a mano un dibujo tal como sale en el juego | [3. Retocar una hoja de sprites](#camino-3-retocar-una-hoja-de-sprites) |
+| Cambiar los iconos de los recursos o de los botones | [4. Los iconos](#camino-4-los-iconos) |
 
 ## Lo que necesitas
 
 | Para | Programa (gratis) |
 |---|---|
-| Modelos low poly y edificios de cajas | [Blockbench](https://web.blockbench.net): funciona en el navegador, también en tablet. Si lo prefieres instalado, se descarga de [blockbench.net](https://www.blockbench.net) |
-| Pintar skins y retocar sprites | [Piskel](https://www.piskelapp.com) (en el navegador), LibreSprite o Aseprite |
+| Modelos low poly | [Blockbench](https://web.blockbench.net): funciona en el navegador, también en tablet. Si lo prefieres instalado, se descarga de [blockbench.net](https://www.blockbench.net) |
+| Retocar sprites e iconos | [Piskel](https://www.piskelapp.com) (en el navegador), LibreSprite o Aseprite |
 | Ver el juego con tus cambios | El proyecto en el ordenador de Mauro (o en el tuyo, con Node instalado): `npm run dev` |
 | Convertir un modelo en los dibujos del juego | Lo hace un script con Blender como módulo de Python (`docs/ART_PIPELINE.md`), sin abrir Blender. Si no lo tienes, pásale tus archivos a Mauro |
 
@@ -48,7 +46,7 @@ No hace falta saber Blender ni tenerlo instalado para hacer arte. Tampoco se mod
 - en Piskel: en la paleta, "Import" y elige el archivo;
 - en Aseprite o LibreSprite: menú de la paleta → "Load palette".
 
-**El color de equipo es magenta** (rosa fuerte: mucho rojo y mucho azul, nada de verde). Lo que esté en magenta el juego lo pinta del color de cada jugador: azul, rojo, verde… En los modelos low poly es la textura magenta (`tunica_equipo.png` en el aldeano, `equipo.png` en la plantilla). En las skins y los sprites, usa los 4 magentas de la paleta, del oscuro al claro, para las sombras y las luces.
+**El color de equipo es magenta** (rosa fuerte: mucho rojo y mucho azul, nada de verde). Lo que esté en magenta el juego lo pinta del color de cada jugador: azul, rojo, verde… En los modelos low poly es la textura magenta (`tunica_equipo.png` en el aldeano, `equipo.png` en la plantilla). En los sprites, usa los 4 magentas de la paleta, del oscuro al claro, para las sombras y las luces.
 
 **El metal es gris.** Las armas, los escudos y los cascos de los soldados van con la textura `metal` (el gris `#a3a9b8` de la paleta). Cuando el jugador mejora el equipo, el juego pinta ese metal de bronce, plata, oro o diamante. Por eso, en las tropas con `"metal"` en su `asset.json`, esa textura es solo para el metal: si otra pieza (una capa, un caballo) la lleva, también cambiará de color.
 
@@ -242,35 +240,9 @@ La muralla y su puerta ocupan **una casilla** (64 x 64 píxeles de Blockbench) y
 
 Ya tienen modelo (`art/muralla/modelo/` y `art/puerta/modelo/`), hecho así: se puede retocar en Blockbench o cambiar por uno nuevo con la misma ficha. Si pones hojas a mano en una carpeta `sprites/`, mandan sobre el render del modelo.
 
-## Camino 3: pintar la skin de un edificio de cajas
+## Camino 3: retocar una hoja de sprites
 
-Los cinco edificios de cajas son muñecos de cajas con su **skin**, igual que en Minecraft. Cada caja se despliega en una cruz: arriba y abajo en la fila de encima; delante, los lados y detrás, debajo.
-
-Cada uno tiene, en su carpeta `modelo/`, la skin (`skin.png`) y una **guía** (`guia.png`): la skin en grande con el nombre de cada caja y de cada cara. Lo que sale oscurecido en la guía no se ve nunca en el juego: no hace falta pintarlo.
-
-| Edificio | Skin | Guía |
-|---|---|---|
-| Centro urbano | 256 x 128 | [`art/centro-urbano/modelo/guia.png`](../art/centro-urbano/modelo/guia.png) |
-| Casa | 128 x 128 | [`art/casa/modelo/guia.png`](../art/casa/modelo/guia.png) |
-| Almacén | 128 x 128 | [`art/almacen/modelo/guia.png`](../art/almacen/modelo/guia.png) |
-| Granero | 128 x 128 | [`art/granero/modelo/guia.png`](../art/granero/modelo/guia.png) |
-| Granja | 128 x 128 | [`art/granja/modelo/guia.png`](../art/granja/modelo/guia.png) |
-
-Por ejemplo, la guía de la casa:
-
-![Guía de la skin de la casa](../art/casa/modelo/guia.png)
-
-1. Abre la skin (por ejemplo `art/casa/modelo/skin.png`) en Piskel ("Import" → la imagen) o en tu editor, con la guía al lado.
-2. Píntala con la paleta. Lo que quieras que lleve el color del jugador (banderas, toldos…), en magenta.
-3. Guárdala con el mismo nombre, en PNG y al mismo tamaño (100 %).
-4. Quien tenga Python convierte el modelo en dibujos: `python tools/art/build.py --only casa`.
-5. `npm run dev`: el juego se abre en el navegador con tu skin.
-
-También puedes abrir el `.bbmodel` de la carpeta `modelo/` en Blockbench y pintar directamente sobre el modelo en 3D. En ese caso, exporta después el glTF como en el [paso 5](#paso-5-guardar-y-exportar-siempre-las-dos-cosas). Los edificios nuevos ya no se hacen de cajas: se hacen en low poly ([camino 2](#camino-2-un-modelo-low-poly-nuevo)).
-
-## Camino 4: retocar una hoja de sprites
-
-Una **hoja** es una tira de dibujos (fotogramas) de izquierda a derecha: los pasos de una animación vistos desde una dirección. Se llama `<animación>-<dirección>.png`, por ejemplo `andar-S.png` (andando, mirando al sur, hacia abajo de la pantalla). Sirve para todo: low poly y cajas.
+Una **hoja** es una tira de dibujos (fotogramas) de izquierda a derecha: los pasos de una animación vistos desde una dirección. Se llama `<animación>-<dirección>.png`, por ejemplo `andar-S.png` (andando, mirando al sur, hacia abajo de la pantalla). Sirve para todo.
 
 1. Copia la hoja que quieras de `render/` a `sprites/` (crea la carpeta si no existe), con el mismo nombre.
 2. Ábrela en Piskel, LibreSprite o Aseprite y retócala.
@@ -290,7 +262,7 @@ Reglas de las hojas:
 
 - Las direcciones SE, E y NE no hace falta dibujarlas: el juego refleja SO, O y NO. Pero si dibujas por ejemplo `andar-E.png`, se usa la tuya.
 
-## Camino 5: los iconos
+## Camino 4: los iconos
 
 Son PNG sueltos en `art/iconos/`:
 
@@ -323,7 +295,7 @@ Todo esto ya funciona en el juego, pero con el dibujo de otra cosa. Los nombres,
 | Pasa esto | Arréglalo así |
 |---|---|
 | Sale de espaldas | En `asset.json`, `"rotation": 180` (o 0 si ya lo tenía) |
-| Sale muy grande o muy pequeño | En low poly, 1 casilla = 64 píxeles y `"scale": 0.25`; en los de cajas, 16 píxeles y `"scale": 1` |
+| Sale muy grande o muy pequeño | 1 casilla = 64 píxeles y `"scale": 0.25` |
 | Sale cortado por arriba | Sube el alto de `cell` (y ajusta `anchor`, ver el [camino 2](#camino-2-un-modelo-low-poly-nuevo)) |
 | El color de equipo no cambia | Tiene que ser magenta: mucho rojo y mucho azul, nada de verde |
 | Con una mejora de equipo, cambia de color algo que no es metal | Esa pieza lleva el gris del metal (`#a3a9b8`) o sus sombras: dale otro gris de la paleta |

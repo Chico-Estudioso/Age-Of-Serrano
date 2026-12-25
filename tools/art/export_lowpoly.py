@@ -26,6 +26,7 @@ import json
 import math
 import sys
 import tempfile
+import uuid
 from pathlib import Path
 
 import bpy  # antes que bmesh y models: es bpy quien registra bmesh
@@ -36,7 +37,6 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import models  # noqa: E402
 from assets import ART, ROOT, load_assets  # noqa: E402
-from make_template import face_corners, stable_id  # noqa: E402
 
 PX = 64  # píxeles de Blockbench por casilla
 UNIT = 16  # píxeles por unidad de glTF (lo que usa Blockbench al exportar)
@@ -48,6 +48,25 @@ TEAM = (231, 0, 231)
 TO_BB = Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0)))
 # De Blockbench a Blender, igual que al importar un glTF de Blockbench (el giro lo pone asset.json).
 FROM_BB = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
+
+
+def stable_id(*parts: str) -> str:
+    """Identificador fijo para que el .bbmodel no cambie cada vez que se genera."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "/".join(parts)))
+
+
+def face_corners(a, b):
+    """Esquinas de cada cara de una caja vistas desde fuera: abajo-izq, abajo-der, arriba-der, arriba-izq."""
+    x0, y0, z0 = a
+    x1, y1, z1 = b
+    return {
+        "north": [(x1, y0, z0), (x0, y0, z0), (x0, y1, z0), (x1, y1, z0)],
+        "south": [(x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)],
+        "east": [(x1, y0, z1), (x1, y0, z0), (x1, y1, z0), (x1, y1, z1)],
+        "west": [(x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0)],
+        "up": [(x1, y1, z0), (x0, y1, z0), (x0, y1, z1), (x1, y1, z1)],
+        "down": [(x1, y0, z1), (x0, y0, z1), (x0, y0, z0), (x1, y0, z0)],
+    }
 
 
 def r(values, digits=4):
