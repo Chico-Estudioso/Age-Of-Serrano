@@ -308,7 +308,7 @@
     },
     {
       "id": 3,
-      "name": "Los refuerzos querberos",
+      "name": "Los de LaYahYah",
       "team": "rojo",
       "race": "querberos",
       "side": 2,
@@ -318,7 +318,8 @@
         "oro": 0
       },
       "ai": null,
-      "age": "etapa-serrana"
+      "age": "etapa-serrana",
+      "casts": true
     },
     {
       "id": 4,
@@ -517,16 +518,14 @@
     { "owner": 2, "kind": "sixseven", "x": 88.5, "y": 16.5 },
     { "owner": 2, "kind": "sixseven", "x": 89.5, "y": 16.5 },
     { "owner": 2, "kind": "sixseven", "x": 90.5, "y": 16.5 },
-    { "owner": 2, "kind": "sixseven", "x": 91.5, "y": 16.5 },
     { "owner": 2, "kind": "orbital", "x": 84.5, "y": 14.5 },
     { "owner": 2, "kind": "orbital", "x": 85.5, "y": 14.5 },
     { "owner": 2, "kind": "orbital", "x": 86.5, "y": 14.5 },
     { "owner": 2, "kind": "orbital", "x": 87.5, "y": 14.5 },
     { "owner": 2, "kind": "orbital", "x": 88.5, "y": 14.5 },
-    { "owner": 2, "kind": "orbital", "x": 89.5, "y": 14.5 },
-    { "owner": 2, "kind": "orbital", "x": 90.5, "y": 14.5 },
-    { "owner": 2, "kind": "antropomorfo", "x": 85.5, "y": 12.5 },
-    { "owner": 2, "kind": "antropomorfo", "x": 90.5, "y": 12.5 },
+    { "owner": 3, "kind": "antropomorfo", "x": 85.5, "y": 12.5 },
+    { "owner": 3, "kind": "antropomorfo", "x": 90.5, "y": 12.5 },
+    { "owner": 3, "kind": "layahyah", "x": 88.5, "y": 11.5 },
     { "owner": 2, "kind": "sixseven", "x": 27.5, "y": 18.5 },
     { "owner": 2, "kind": "sixseven", "x": 28.5, "y": 18.5 },
     { "owner": 2, "kind": "sixseven", "x": 29.5, "y": 18.5 },
@@ -4974,6 +4973,21 @@
       ]
     },
     {
+      "id": "se-calla",
+      "name": "Cae LaYahYah",
+      "event": {
+        "type": "unitDies",
+        "player": 3,
+        "kind": "layahyah"
+      },
+      "actions": [
+        {
+          "type": "dialog",
+          "dialog": "se-calla"
+        }
+      ]
+    },
+    {
       "id": "cae-alcazar",
       "name": "Cae el centro urbano del Alcázar",
       "event": {
@@ -5148,6 +5162,14 @@
       "portrait": {
         "unit": "titoh",
         "team": "azul"
+      }
+    },
+    {
+      "id": "layahyah",
+      "name": "LaYahYah",
+      "portrait": {
+        "unit": "layahyah",
+        "team": "rojo"
       }
     },
     {
@@ -5404,6 +5426,27 @@
           "character": "carterista-transformado",
           "text": "Pues ahora tiene dueño. Medio.",
           "audio": "el-asedio-de-gonzard-segunda-parte-pasa-03"
+        },
+        {
+          "character": "layahyah",
+          "text": "La casa es mía. Tú solo cuidas la puerta.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-pasa-04"
+        }
+      ]
+    },
+    {
+      "id": "se-calla",
+      "name": "Sin música",
+      "lines": [
+        {
+          "character": "titoh",
+          "text": "Se ha callado.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-se-calla-01"
+        },
+        {
+          "character": "trofollo",
+          "text": "Qué bien se oye ahora.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-se-calla-02"
         }
       ]
     },
@@ -5592,8 +5635,40 @@
           "audio": "el-asedio-de-gonzard-segunda-parte-entrada-09"
         },
         {
-          "type": "fade",
+          "type": "line",
           "at": 36.8,
+          "duration": 3.4,
+          "character": "narrador",
+          "text": "Si te parabas a escuchar, dentro alguien cantaba.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-entrada-10"
+        },
+        {
+          "type": "camera",
+          "at": 40.4,
+          "duration": 0,
+          "x": 148.5,
+          "y": 90.5,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 40.8,
+          "duration": 2,
+          "character": "titoh",
+          "text": "LaYahYah.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-entrada-11"
+        },
+        {
+          "type": "line",
+          "at": 43.2,
+          "duration": 4,
+          "character": "titoh",
+          "text": "Esa canción me la sé entera. Y no quería.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-entrada-12"
+        },
+        {
+          "type": "fade",
+          "at": 47.6,
           "duration": 1.4,
           "to": 1
         }
@@ -5751,22 +5826,29 @@
           "id": "gominolo",
           "kind": "gominolo",
           "team": "azul",
-          "x": 103.8,
-          "y": 4.2
+          "x": 104.2,
+          "y": 7.8
         },
         {
           "id": "trofollo",
           "kind": "trofollo",
           "team": "azul",
-          "x": 104.4,
-          "y": 6.4
+          "x": 101.9,
+          "y": 8.6
         },
         {
           "id": "titoh",
           "kind": "titoh",
           "team": "azul",
-          "x": 100.6,
-          "y": 8.8
+          "x": 99.6,
+          "y": 7.9
+        },
+        {
+          "id": "layahyah",
+          "kind": "layahyah",
+          "team": "rojo",
+          "x": 104.9,
+          "y": 3.2
         }
       ],
       "events": [
@@ -5806,6 +5888,11 @@
           "type": "show",
           "at": 0,
           "actor": "titoh"
+        },
+        {
+          "type": "show",
+          "at": 0,
+          "actor": "layahyah"
         },
         {
           "type": "camera",
@@ -5872,16 +5959,93 @@
           "audio": "el-asedio-de-gonzard-segunda-parte-final-07"
         },
         {
-          "type": "line",
-          "at": 25.4,
-          "duration": 3.2,
-          "character": "trofollo",
-          "text": "En la silla no hay nadie. Pero está caliente.",
-          "audio": "el-asedio-de-gonzard-segunda-parte-final-08"
+          "type": "camera",
+          "at": 25.2,
+          "duration": 1.4,
+          "x": 104.9,
+          "y": 3.2,
+          "zoom": 3
         },
         {
           "type": "line",
-          "at": 29.4,
+          "at": 25.4,
+          "duration": 3,
+          "character": "layahyah",
+          "text": "Yo. Y todavía me queda una canción.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-final-08-2"
+        },
+        {
+          "type": "line",
+          "at": 29,
+          "duration": 1.8,
+          "character": "titoh",
+          "text": "Esa ya me la sé.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-final-09-2"
+        },
+        {
+          "type": "line",
+          "at": 31.4,
+          "duration": 4,
+          "character": "narrador",
+          "text": "LaYahYah cantó. No se movió nadie.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-final-10-2"
+        },
+        {
+          "type": "hide",
+          "at": 32,
+          "actor": "primo"
+        },
+        {
+          "type": "line",
+          "at": 36,
+          "duration": 2.4,
+          "character": "trofollo",
+          "text": "Se acabó el concierto.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-final-11-2"
+        },
+        {
+          "type": "camera",
+          "at": 39,
+          "duration": 1.4,
+          "x": 102.2,
+          "y": 5.6,
+          "zoom": 2
+        },
+        {
+          "type": "line",
+          "at": 40.6,
+          "duration": 4.4,
+          "character": "narrador",
+          "text": "Cuando se volvieron, en el jardín había uno menos.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-final-12-2"
+        },
+        {
+          "type": "line",
+          "at": 45.6,
+          "duration": 1.8,
+          "character": "durotan",
+          "text": "¿Primo?",
+          "audio": "el-asedio-de-gonzard-segunda-parte-final-13-2"
+        },
+        {
+          "type": "line",
+          "at": 48,
+          "duration": 3,
+          "character": "gominolo",
+          "text": "Pero si la puerta está cerrada.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-final-14-2"
+        },
+        {
+          "type": "line",
+          "at": 51.6,
+          "duration": 2.6,
+          "character": "trofollo",
+          "text": "Y a mí me falta la cartera.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-final-15"
+        },
+        {
+          "type": "line",
+          "at": 55,
           "duration": 4.4,
           "character": "titoh",
           "text": "Abajo hay una olla. Le dije a RolCa que bajaríamos contigo.",
@@ -5889,7 +6053,7 @@
         },
         {
           "type": "line",
-          "at": 34.2,
+          "at": 59.8,
           "duration": 1.8,
           "character": "durotan",
           "text": "¿Hay para todos?",
@@ -5897,7 +6061,7 @@
         },
         {
           "type": "line",
-          "at": 36.4,
+          "at": 62,
           "duration": 2.2,
           "character": "titoh",
           "text": "Ha echado más agua.",
@@ -5905,13 +6069,13 @@
         },
         {
           "type": "fade",
-          "at": 39.4,
+          "at": 65,
           "duration": 1.4,
           "to": 1
         },
         {
           "type": "camera",
-          "at": 41,
+          "at": 66.6,
           "duration": 0,
           "x": 60,
           "y": 47,
@@ -5919,13 +6083,13 @@
         },
         {
           "type": "fade",
-          "at": 41,
+          "at": 66.6,
           "duration": 1.6,
           "to": 0
         },
         {
           "type": "line",
-          "at": 42,
+          "at": 67.6,
           "duration": 5,
           "character": "narrador",
           "text": "Esa noche se abrieron las dos puertas, y Gonzard volvió a ser de Gonzard.",
@@ -5933,21 +6097,21 @@
         },
         {
           "type": "line",
-          "at": 47.6,
-          "duration": 3.6,
+          "at": 73.2,
+          "duration": 5.4,
           "character": "narrador",
-          "text": "O casi toda.",
-          "audio": "el-asedio-de-gonzard-segunda-parte-final-13"
+          "text": "Del Carterista no se supo nada más. En la mesa sobró un plato.",
+          "audio": "el-asedio-de-gonzard-segunda-parte-final-20"
         },
         {
           "type": "fade",
-          "at": 51.4,
+          "at": 79,
           "duration": 1.8,
           "to": 1
         },
         {
           "type": "line",
-          "at": 53.4,
+          "at": 81,
           "duration": 3.4,
           "character": "narrador",
           "text": "Continuará…",

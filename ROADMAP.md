@@ -310,7 +310,7 @@ Pedido del autor el 2026-12-23: que el mundo no se vea tan low poly (la referenc
 ## Fase 16: Acto 3, la reconquista de Gonzard (antes de la 1.0)
 Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empieza al acabar la fase 15. Una PR por misión.
 
-- [ ] Visto bueno del autor a la lista de misiones, y qué pasa con el Carterista al final
+- [x] Visto bueno del autor a la lista de misiones, y qué pasa con el Carterista al final (no se sabe: es el protagonista de la próxima parte)
 - [x] Aviso al empezar el acto: es el más difícil del juego
 - [x] Un botón por base para saltar de una a otra, en rojo la que atacan (para las cuatro bases del asedio; sale en cualquier partida con dos centros urbanos o más)
 - [x] Misión 21 «La costa del oeste»: Durotan y el Carterista desembarcan, toman la playa por el agua somera, levantan la primera aldea libre de Gonzard y acaban con la base sevix del cabo y su teletransportador, con refuerzos querberos por el camino
@@ -325,7 +325,7 @@ Guion del autor del 2026-12-23 y propuesta de misiones en `docs/ACTO_3.md`. Empi
 - [x] La primera de las misiones de los lobos desde el sur: «Desde el sur» (29), sin aldea y liberando manadas
 - [x] La segunda, «La manada unida» (30): los lobos levantan su aldea, RolCa junta a las cinco manadas a base de ollas y se rompe el cerco de cuatro fortines
 - [x] Misión 31 «El asedio de Gonzard, segunda parte» y el «Continuará…»: una aldea de Gonzard y otra de los lobos, la base del Carterista y la capital entera
-- [ ] Escena final de la 31: cambiarla, si hace falta, cuando el autor diga qué le pasa al Carterista y quién mandaba en la capital (ahora queda abierto)
+- [x] Escena final de la 31: LaYahYah manda en la capital, canta en el patio del Alcázar, y el Carterista desaparece mientras todos la miran
 - [ ] Si da tiempo, y para desbloquear después de la 1.0: dos o tres misiones de la resistencia sevix
 
 ## Fase 10: Endurecimiento para 1.0
