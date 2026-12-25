@@ -1,5 +1,6 @@
 import {
   ABILITY_PREFIX,
+  AGE_PREFIX,
   BUILD_PREFIX,
   BUY_PREFIX,
   iconUrl,
@@ -21,7 +22,7 @@ export function commandPicture(id: string): CommandPicture {
   for (const prefix of [TRAIN_PREFIX, BUILD_PREFIX]) {
     if (id.startsWith(prefix)) return { portrait: id.slice(prefix.length) };
   }
-  for (const prefix of [RESEARCH_PREFIX, ABILITY_PREFIX]) {
+  for (const prefix of [RESEARCH_PREFIX, AGE_PREFIX, ABILITY_PREFIX]) {
     if (id.startsWith(prefix)) return { icon: iconUrl(id.slice(prefix.length)) };
   }
   for (const prefix of [BUY_PREFIX, SELL_PREFIX]) {

@@ -278,10 +278,12 @@ export class Hud {
           button.removeAttribute(name);
         }
         button.removeAttribute('aria-disabled');
+        button.classList.remove('hud-command-waiting');
         button.setAttribute('aria-hidden', 'true');
         return;
       }
       button.setAttribute('aria-disabled', String(!command.enabled));
+      button.classList.toggle('hud-command-waiting', command.waiting === true);
       button.removeAttribute('aria-hidden');
       button.setAttribute('aria-keyshortcuts', command.key);
       // El dibujo no se lee: el nombre y lo que hace, para los lectores de pantalla.

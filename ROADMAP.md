@@ -284,7 +284,7 @@ Pedido del autor el 2026-12-22. La primera casilla, hecha; las demás, apuntadas
 - [x] Ideas y sugerencias desde el enlace de cada persona, y que el autor las conteste (fase 7); se puede invitar a alguien solo para eso
 - [x] Demos: dejarle unas misiones a una persona, por ejemplo las del personaje que graba, para que las juegue desde su enlace (fase 8)
 - [ ] Mejora por si surge algo mejor: un quitarruidos más fuerte (una red neuronal como RNNoise) u otro editor de audio para el estudio. Si aparece, se pone antes de la 1.0; de momento vale el de ahora
-- [ ] Cambio de era con su propia pantalla, como en Age of Mythology: enseña lo que se consigue en la era nueva (edificios, unidades y mejoras) antes de confirmarla. De momento hay una sola opción; que esté preparada para elegir entre varias más adelante
+- [x] Cambio de era con su propia pantalla, como en Age of Mythology: enseña lo que se consigue en la era nueva (edificios, unidades y mejoras) antes de confirmarla. De momento hay una sola opción; que esté preparada para elegir entre varias más adelante
 - [ ] Frases de los héroes, como en los clásicos: una distinta al elegirlos, al darles una orden y al mandarlos atacar
 - [ ] Frases de las tropas normales de cada raza (al elegirlas, al darles una orden y al atacar), después de las de los héroes y antes de la 1.0
 - [x] Arreglado: el agua profunda, el agua hirviendo y la lava salían en negro (lo vieron el autor y su hermano)
@@ -349,6 +349,7 @@ Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema
 Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
 - [ ] Los edificios de cada raza: que se distinga cada uno de un vistazo en la pantalla del iPad (el cuartel, el campo de tiro y el establo de cada raza, sobre todo) y que la partida con cuatro razas (la misión 31) quepa en memoria
+- [ ] La pantalla del cambio de era: se lee sin acercarse, la lista se desplaza con el dedo sin mover el mapa de detrás y **Avanzar** y **Volver** se tocan bien en horizontal y en vertical
 - [ ] «El asedio de Gonzard, primera parte» (M28): que vaya fluida con cuatro aldeas a la vez, que los cuatro botones de base se toquen bien, que se entienda la traición sin saber lo que viene y que los 12 minutos de aguante no se hagan largos ni injustos
 - [ ] «Desde el sur» (M29): que se entienda que hay que ir al tótem y no matar a la manada, que la senda de la cantera y el prado de RolCa se encuentren sin ayuda, que se vea quién es de cada bando (los lobos libres cambian de rojo a naranja) y que las partidas de caza no cansen
 - [ ] «La manada unida» (M30): que se entienda que RolCa cocina al dejarlo junto al granero (y que gasta la comida), que se vea venir la ayuda de los fortines de al lado, que ir a por dos a la vez se pueda manejar con los dedos y que las partidas no agobien mientras se levanta la aldea

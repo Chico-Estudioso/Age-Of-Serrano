@@ -604,14 +604,18 @@ describe('modelo del HUD', () => {
     expect(model.age).toBe('Pasado Profundo');
     expect(model.commands[3]).toMatchObject({
       key: 'R',
-      id: 'investigar:nueva-era',
+      id: 'avanzar:nueva-era',
       name: 'Nueva Era',
-      help: 'avanzar de edad; llegan Pistolero, Jinete, Sanitas, Galera, Centro urbano, Mercado, Campo de tiro, Establo, Herrería, Templo, Torre de vigilancia, Hacha de doble filo, Pico de minero, Arado, Cestos y lazos, Carretilla, Equipo de bronce, Munición de bronce, Peto de cuero y Escuela de oficios',
+      help: 'avanzar de edad; antes se ve todo lo que llega con ella',
       enabled: true,
     });
-    // Avanzando: el botón sigue, desactivado; al llegar, la R ofrece la siguiente edad.
+    expect(model.commands[3]?.waiting).toBeUndefined();
+    // Avanzando: el botón sigue, apagado; al llegar, la R ofrece la siguiente edad.
     w.buildings[0]!.queue = ['nueva-era'];
-    expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[3]?.enabled).toBe(false);
+    expect(hudModel(w, CATALOG, rules, 1, [5], onlyStop).commands[3]).toMatchObject({
+      waiting: true,
+      needs: ['Ya se está investigando'],
+    });
     // La cola va según los 55,8 s del avance (antes se llenaba en un segundo).
     w.buildings[0]!.progress = 28;
     const advancing = hudModel(w, CATALOG, rules, 1, [5], onlyStop).selection;
@@ -619,14 +623,16 @@ describe('modelo del HUD', () => {
     w.buildings[0]!.progress = 0;
     w.buildings[0]!.queue = [];
     w.players[0]!.techs.push('nueva-era');
-    // Sin el oro que pide, la R sale desactivada.
+    // Sin el oro que pide, la R sale apagada.
     w.players[0]!.resources.oro = 50;
     const later = hudModel(w, CATALOG, rules, 1, [5], onlyStop);
     expect(later.age).toBe('Nueva Era');
     expect(later.commands[3]).toMatchObject({
-      id: 'investigar:etapa-serrana',
-      help: 'avanzar de edad; llegan Ariete, Catapulta, Quejo, Taller de asedio, Sierra de arco, Minería de vetas, Rotación de cultivos, Carro de mano, Mampostería, Murallas de piedra, Torres reforzadas, Equipo de plata, Munición de plata, Peto de malla, Barda de cuero y Cantería serrana',
-      enabled: false,
+      id: 'avanzar:etapa-serrana',
+      // Se abre igual: su pantalla enseña lo que llega y lo que falta.
+      enabled: true,
+      waiting: true,
+      needs: ['Faltan recursos'],
     });
     w.players[0]!.techs.push('etapa-serrana', 'futuro-arcano');
     const last = hudModel(w, CATALOG, rules, 1, [5], onlyStop);
