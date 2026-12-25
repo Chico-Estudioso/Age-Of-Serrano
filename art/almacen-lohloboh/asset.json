@@ -1,0 +1,17 @@
+{
+  "id": "almacen-lohloboh",
+  "name": "Almacén lohloboh",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/almacen-lohloboh.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "lohloboh_storehouse"
+  },
+  "cell": [192, 192],
+  "anchor": [0.5, 0.72],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

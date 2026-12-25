@@ -1,7 +1,7 @@
 import { Application, Assets, Container, type Spritesheet } from 'pixi.js';
 import { browserStorage, loadVolumes, saveVolumes, sliderGain } from '../audio/volume';
 import { AUDIO } from '../data/audio';
-import { CATALOG, kindName, kindSprite, rulesFrom } from '../data/catalog';
+import { buildingSprite, CATALOG, kindName, rulesFrom } from '../data/catalog';
 import {
   CHARACTERS,
   findCharacter,
@@ -362,9 +362,16 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     shadows,
   );
   const flat = flatKinds(Object.values(CATALOG.buildings), Object.values(CATALOG.nodes));
-  const structures = new StructuresView({ sheets, spriteOf, colorOf, flat }, objects, shadows);
+  // Los edificios, del estilo de la raza que los levantó.
+  const structureSprite = (kind: string, race?: string): string =>
+    buildingSprite(CATALOG, kind, race);
+  const structures = new StructuresView(
+    { sheets, spriteOf: structureSprite, colorOf, flat, request: requestSheet },
+    objects,
+    shadows,
+  );
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
-  const ghost = new PlacementGhost({ sheets, spriteOf, colorOf });
+  const ghost = new PlacementGhost({ sheets, spriteOf: structureSprite, colorOf });
   const rallies = new RallyFlags(objects);
   const arrows = new Projectiles();
   // Nubes, pájaros y peces: sin el movimiento si el sistema pide menos.
@@ -411,8 +418,8 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   // El jugador que mira es el primero del mapa.
   const viewer = session.world.players[0]?.id ?? 1;
   // Lo que se ve de cada sprite (meta.bounds del atlas), para tocar edificios y recursos.
-  const boundsOf = (kind: string): SpriteBounds | null => {
-    const sheet = sheets[kindSprite(CATALOG, kind)];
+  const boundsOf = (kind: string, race?: string): SpriteBounds | null => {
+    const sheet = sheets[buildingSprite(CATALOG, kind, race)];
     const bounds = sheet ? (atlasMeta(sheet).bounds ?? null) : null;
     return bounds && bounds.w > 0 ? bounds : null;
   };
@@ -456,10 +463,16 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const portraits = new Map<string, string | null>();
   // También los de los personajes de los diálogos que llevan el retrato de una unidad.
   // `cropped`, sin el margen de su celda: en los botones se ve más grande.
-  const spritePortrait = (kind: string, color: string, cropped = false): string | null => {
-    const key = `${kind}/${color}/${cropped}`;
+  // `race`: la raza de cuyo estilo es, si es un edificio.
+  const spritePortrait = (
+    kind: string,
+    color: string,
+    cropped = false,
+    race?: string,
+  ): string | null => {
+    const spriteId = buildingSprite(CATALOG, kind, race);
+    const key = `${spriteId}/${color}/${cropped}`;
     if (!portraits.has(key)) {
-      const spriteId = spriteOf[kind] ?? kind;
       const sheet = sheets[spriteId];
       // Sin su dibujo cargado todavía: se pide y se pinta la próxima vez.
       if (!sheet) {
@@ -479,10 +492,12 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
     }
     return portraits.get(key) ?? null;
   };
+  const raceOf = (owner: number): string | undefined =>
+    session.world.players.find((p) => p.id === owner)?.race;
   const portraitOf = (kind: string, owner: number): string | null =>
-    spritePortrait(kind, colorOf[owner] ?? '#ffffff');
-  const hudPortraitOf = (kind: string, owner: number): string | null =>
-    spritePortrait(kind, colorOf[owner] ?? '#ffffff', true);
+    spritePortrait(kind, colorOf[owner] ?? '#ffffff', false, raceOf(owner));
+  const hudPortraitOf = (kind: string, owner: number, look?: string): string | null =>
+    spritePortrait(kind, colorOf[owner] ?? '#ffffff', true, look ?? raceOf(owner));
   const hud = new Hud(
     byIdOrThrow('hud'),
     {

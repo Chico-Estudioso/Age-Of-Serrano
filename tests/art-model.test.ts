@@ -2,6 +2,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CATALOG } from '../src/data/catalog';
 import { type Asset, loadAssets } from '../tools/art/asset';
 import { checkModel } from '../tools/art/model';
 
@@ -45,7 +46,7 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
 
   it('los low poly son mallas de Blockbench 5 con una textura de un color por material', () => {
     const lowPoly = loadAssets('art').filter((a) => a.source.kind === 'gltf' && a.source.model);
-    expect(lowPoly.map((a) => a.id)).toEqual([
+    const ids = [
       'acolito-despertado',
       'aldeano',
       'almacen',
@@ -139,7 +140,9 @@ describe('modelos de Blockbench (art/<id>/modelo/)', () => {
       'unguentista',
       'vinagre',
       'yeti',
-    ]);
+    ];
+    const raceBuildings = CATALOG.races.flatMap((r) => Object.values(r.buildings));
+    expect(lowPoly.map((a) => a.id)).toEqual([...ids, ...raceBuildings].sort());
     for (const asset of lowPoly) {
       const project = JSON.parse(
         readFileSync(join('art', asset.id, 'modelo', `${asset.id}.bbmodel`), 'utf8'),

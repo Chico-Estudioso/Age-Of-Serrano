@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { buildCatalog, CATALOG, rulesFrom, techLines, TechTypeSchema, trainedBy } from './catalog';
+import {
+  buildCatalog,
+  buildingSprite,
+  CATALOG,
+  rulesFrom,
+  techLines,
+  TechTypeSchema,
+  trainedBy,
+} from './catalog';
 import CATALOG_UNITS from './units.json';
 import { SIM_TICKS_PER_SECOND } from '../sim/constants';
 import { flatMap } from '../sim/terrain';
@@ -912,6 +920,27 @@ describe('catálogo', () => {
     for (const race of CATALOG.races) expect(CATALOG.units[race.portrait!]?.race).toBe(race.id);
     const races = CATALOG.races.map((r, k) => (k === 0 ? { ...r, portrait: 'grifo' } : r));
     expect(() => buildCatalog({ races })).toThrow(/retrato de la raza sergones .*: grifo/);
+  });
+
+  it('cada raza tiene su dibujo de cada edificio que levantan sus aldeanos; los Sergones, el de siempre', () => {
+    const built = Object.values(CATALOG.units).flatMap((u) => u.builds);
+    for (const race of CATALOG.races) {
+      const own = race.id === 'sergones' ? [] : [...new Set(built)].sort();
+      expect(Object.keys(race.buildings).sort(), race.id).toEqual(own);
+      for (const [kind, sprite] of Object.entries(race.buildings)) {
+        expect(sprite).toBe(`${kind}-${race.id}`);
+        expect(buildingSprite(CATALOG, kind, race.id)).toBe(sprite);
+      }
+    }
+    expect(buildingSprite(CATALOG, 'casa', 'sergones')).toBe('casa');
+    expect(buildingSprite(CATALOG, 'casa', undefined)).toBe('casa');
+    // Los especiales y los recursos son iguales para todas.
+    expect(buildingSprite(CATALOG, 'totem-del-culto', 'querberos')).toBe('totem-del-culto');
+    expect(buildingSprite(CATALOG, 'arbol', 'sevix')).toBe('arbol');
+    const races = CATALOG.races.map((r, k) => (k === 1 ? { ...r, buildings: { iglu: 'x' } } : r));
+    expect(() => buildCatalog({ races })).toThrow(
+      'Lohloboh tiene dibujos de edificios que no existen: iglu',
+    );
   });
 
   it('cada raza tiene dos características: una desde el principio y otra desde la Etapa Serrana', () => {

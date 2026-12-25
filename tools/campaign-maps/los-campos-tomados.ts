@@ -1038,6 +1038,9 @@ const triggers = [
   },
 ];
 
+// Las granjas, los pueblos y la aldea del prólogo son de Gonzard: los capataces solo han puesto las torres.
+s.builtBy('sergones', (b) => b.owner === 3 && b.kind !== 'torre');
+
 writeMap(
   'src/data/campaigns/durotan/los-campos-tomados.json',
   s.map({

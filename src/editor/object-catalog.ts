@@ -206,9 +206,9 @@ export class ObjectCatalog {
     return true;
   }
 
-  /** La ficha otra vez (ha cambiado el dueño, y con él su raza). */
-  refreshLegend(): void {
-    this.renderSheet();
+  /** Las tarjetas y la ficha otra vez (ha cambiado el dueño, y con él su raza). */
+  refreshOwner(): void {
+    this.render();
   }
 
   private visible(): CatalogEntry[] {

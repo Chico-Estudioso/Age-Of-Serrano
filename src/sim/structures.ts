@@ -18,6 +18,8 @@ export interface BuildingSpawn {
   y: number;
   /** La raza de la que entrena, si no es la de su dueño. */
   race?: string;
+  /** La raza de quien lo levantó, si no es la de su dueño (solo cambia el dibujo). */
+  look?: string;
 }
 
 export interface NodeSpawn {
@@ -175,6 +177,16 @@ function touchesLand(world: World, rules: Rules, f: Footprint, owners: Int32Arra
   return false;
 }
 
+/**
+ * La raza de cuyo estilo es un edificio: la de quien lo levantó. Uno que cambia de
+ * dueño sigue siendo como era (las casas de Gonzard, aunque las tomen los Sevix).
+ */
+export function buildingLook(world: World, building: Building): string {
+  return (
+    building.look ?? building.race ?? world.players.find((p) => p.id === building.owner)?.race ?? ''
+  );
+}
+
 /** Pone un edificio en el mapa. `owners` sirve para colocar muchos seguidos sin recalcular. */
 export function placeBuilding(
   world: World,
@@ -205,6 +217,7 @@ export function placeBuilding(
     damage: 0,
     shot: null,
     ...(spawn.race ? { race: spawn.race } : {}),
+    ...(spawn.look ? { look: spawn.look } : {}),
   };
   world.buildings.push(building);
   mark(grid, world.map.width, world.map.height, f, building.id);

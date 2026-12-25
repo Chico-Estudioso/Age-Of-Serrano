@@ -5,6 +5,7 @@ import { buildProblem, canBuild } from '../sim/construction';
 import { HIDDEN, isVisibleTo, visibilityAt } from '../sim/fog';
 import {
   buildingFootprint,
+  buildingLook,
   type Footprint,
   footprintCenter,
   nodeFootprint,
@@ -124,7 +125,7 @@ export class Controller {
     private readonly camera: Camera,
     readonly viewer: number,
     /** Lo que se ve del sprite de cada tipo de edificio o nodo, para saber qué se toca. */
-    private readonly boundsOf: (kind: string) => SpriteBounds | null = () => null,
+    private readonly boundsOf: (kind: string, race?: string) => SpriteBounds | null = () => null,
   ) {}
 
   handle(action: InputAction): void {
@@ -763,10 +764,20 @@ export class Controller {
   }
 
   /** Edificios y nodos con sus casillas; `owner` 0 es la naturaleza. */
-  private structures(): { id: number; kind: string; owner: number; f: Footprint }[] {
+  private structures(): {
+    id: number;
+    kind: string;
+    owner: number;
+    f: Footprint;
+    look?: string;
+  }[] {
     const { world, rules } = this.session;
     return [
-      ...world.buildings.map((b) => ({ ...b, f: buildingFootprint(rules, b) })),
+      ...world.buildings.map((b) => ({
+        ...b,
+        f: buildingFootprint(rules, b),
+        look: buildingLook(world, b),
+      })),
       ...world.nodes.map((n) => ({ id: n.id, kind: n.kind, owner: 0, f: nodeFootprint(rules, n) })),
     ];
   }
@@ -825,7 +836,7 @@ export class Controller {
         wx: p.x,
         wy: p.y,
         depth: depthOf(c.x, c.y),
-        bounds: this.boundsOf(s.kind),
+        bounds: this.boundsOf(s.kind, s.look),
         halfWidth: ((s.f.w + s.f.h) * TILE_WIDTH) / 4,
         halfHeight: ((s.f.w + s.f.h) * TILE_HEIGHT) / 4,
       });

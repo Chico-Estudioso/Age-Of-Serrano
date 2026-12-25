@@ -1,0 +1,17 @@
+{
+  "id": "centro-urbano-lohloboh",
+  "name": "Centro urbano lohloboh",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/centro-urbano-lohloboh.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "lohloboh_town_center"
+  },
+  "cell": [288, 312],
+  "anchor": [0.5, 0.74],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

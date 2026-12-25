@@ -1721,15 +1721,18 @@ MODELS = {
 }
 
 # Las tropas de las otras razas, el Pistolero, los héroes, Milo, las murallas, las mascotas, el
-# asedio, la fortaleza, el templo con sus sanadores y las criaturas, y las tropas de élite, en sus
-# archivos (al final: usan lo de arriba).
+# asedio, la fortaleza, el templo con sus sanadores y las criaturas, las tropas de élite y los edificios
+# de cada raza, en sus archivos (al final: usan lo de arriba).
 import creature_models  # noqa: E402
 import elite_models  # noqa: E402
 import fortress_models  # noqa: E402
 import ground_models  # noqa: E402
 import hero_models  # noqa: E402
+import lohloboh_buildings  # noqa: E402
 import pet_models  # noqa: E402
+import querberos_buildings  # noqa: E402
 import race_models  # noqa: E402
+import sevix_buildings  # noqa: E402
 import siege_models  # noqa: E402
 import temple_models  # noqa: E402
 import village_models  # noqa: E402
@@ -1746,3 +1749,6 @@ MODELS.update(creature_models.MODELS)
 MODELS.update(elite_models.MODELS)
 MODELS.update(ground_models.MODELS)
 MODELS.update(village_models.MODELS)
+MODELS.update(lohloboh_buildings.MODELS)
+MODELS.update(querberos_buildings.MODELS)
+MODELS.update(sevix_buildings.MODELS)

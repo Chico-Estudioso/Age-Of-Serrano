@@ -600,6 +600,11 @@ export const RaceSchema = z
     traits: z.array(TraitSchema).default([]),
     /** Unidad cuyo dibujo hace de retrato de la raza en los menús (su infantería). */
     portrait: z.string().min(1).optional(),
+    /**
+     * El dibujo propio de sus edificios: id de sprite por id de edificio. El que no
+     * está se ve como en buildings.json (los de los Sergones y los especiales).
+     */
+    buildings: z.record(z.string(), z.string().min(1)).default({}),
   })
   .strict();
 
@@ -1141,6 +1146,12 @@ function checkRaces(
   isResource: (id: string) => boolean,
 ): void {
   for (const race of races) {
+    const strange = Object.keys(race.buildings).filter((id) => !buildings.some((b) => b.id === id));
+    if (strange.length > 0) {
+      throw new Error(
+        `${race.name} tiene dibujos de edificios que no existen: ${strange.join(', ')}`,
+      );
+    }
     for (const trait of race.traits) {
       const where = `La característica ${trait.name} de ${race.name}`;
       if (trait.age && !ages.some((a) => a.id === trait.age)) {
@@ -1339,6 +1350,12 @@ export function kindName(catalog: Catalog, kind: string): string {
 /** Id del atlas de un tipo de unidad, edificio o nodo. */
 export function kindSprite(catalog: Catalog, kind: string): string {
   return (catalog.units[kind] ?? catalog.buildings[kind] ?? catalog.nodes[kind])?.sprite ?? kind;
+}
+
+/** Id del atlas de un edificio del estilo de una raza (`buildingLook`), o el de siempre. */
+export function buildingSprite(catalog: Catalog, kind: string, race: string | undefined): string {
+  const own = catalog.races.find((r) => r.id === race)?.buildings[kind];
+  return own ?? kindSprite(catalog, kind);
 }
 
 /** Una habilidad tal como la usa la simulación (sin nombre ni ayuda). */

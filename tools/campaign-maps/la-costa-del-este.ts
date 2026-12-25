@@ -1111,6 +1111,9 @@ const player = (id: number, name: string, team: string, race: string, side: numb
   age: 'etapa-serrana',
 });
 
+// Los fortines están levantados encima de los pueblos: las casas y sus centros son de Gonzard.
+s.builtBy('sergones', (b) => b.owner === 3 && ['casa', 'centro-urbano'].includes(b.kind));
+
 writeMap(
   'src/data/campaigns/durotan/la-costa-del-este.json',
   s.map({

@@ -93,6 +93,7 @@ Estos son los modelos low poly. Cada uno está en `art/<carpeta>/modelo/`:
 | Taller de asedio | `taller-de-asedio` | quieto (un edificio low poly) |
 | Fortaleza | `fortaleza` | quieto (un edificio low poly de 4 x 4) |
 | Templo | `templo` | quieto (un edificio low poly de 3 x 3) |
+| Los edificios de cada raza | `<edificio>-<raza>`: `casa-lohloboh`, `cuartel-querberos`, `templo-sevix`… (los de los Sergones, sin nada detrás) | quieto, del mismo tamaño que el de los Sergones |
 | Sanitas | `sanitas` | andar, reposo y atacar (curar: levanta las manos y se enciende la luz verde) |
 | Üngüentista | `unguentista` | andar, reposo y atacar (curar: el vaho verde del tarro) |
 | Matasanos | `matasanos` | andar, reposo y atacar (curar: el humo rojo del incensario) |

@@ -1,0 +1,17 @@
+{
+  "id": "mercado-querberos",
+  "name": "Mercado querbero",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/mercado-querberos.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "querberos_market"
+  },
+  "cell": [288, 280],
+  "anchor": [0.5, 0.71],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

@@ -1302,6 +1302,9 @@ const player = (
   age,
 });
 
+// El portazgo, las casas y la cantera son de Gonzard: la torre del cruce la han puesto los Querberos.
+s.builtBy('sergones', (b) => b.owner === 2 && (b.kind !== 'torre' || b.y > 48));
+
 writeMap(
   'src/data/campaigns/durotan/desde-el-sur.json',
   s.map({

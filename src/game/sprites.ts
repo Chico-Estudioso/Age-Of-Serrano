@@ -1,4 +1,5 @@
-import type { Catalog } from '../data/catalog';
+import { buildingSprite, type Catalog } from '../data/catalog';
+import { buildingLook } from '../sim/structures';
 import type { World } from '../sim/world';
 
 /**
@@ -6,7 +7,8 @@ import type { World } from '../sim/world';
  * esos al empezar: cada atlas ocupa memoria de la tarjeta gráfica, y en el iPad
  * no caben los de todas las razas a la vez.
  *
- * - Todos los edificios y recursos.
+ * - Todos los recursos, y todos los edificios del estilo de cada raza que juega o
+ *   que tiene alguno en el mapa (los de quien los levantó, aunque sean de otro).
  * - Las unidades sin raza (el aldeano, los animales…) y las de las razas de los
  *   jugadores (y de los edificios que entrenan de otra), con los compañeros de sus
  *   héroes (Milo). Las mascotas que pasean, solo si están en el mapa.
@@ -49,7 +51,13 @@ export function spritesFor(
     const unit = catalog.units[kind];
     if (unit) sprites.add(unit.sprite);
   }
-  for (const b of Object.values(catalog.buildings)) sprites.add(b.sprite);
+  const styles = new Set(races);
+  for (const b of world.buildings) styles.add(buildingLook(world, b));
+  for (const race of styles) {
+    for (const b of Object.values(catalog.buildings)) {
+      sprites.add(buildingSprite(catalog, b.id, race));
+    }
+  }
   for (const n of Object.values(catalog.nodes)) sprites.add(n.sprite);
   return [...sprites].sort();
 }

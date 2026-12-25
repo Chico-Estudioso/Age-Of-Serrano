@@ -853,6 +853,9 @@ const triggers = [
 s.buildingNear(2, 'campo-de-tiro', 72, 18);
 s.buildingNear(2, 'establo', 78, 14);
 
+// Los caseríos son de Gonzard: la guarnición solo ha puesto las torres.
+s.builtBy('sergones', (b) => b.owner === 3 && b.kind !== 'torre');
+
 writeMap(
   'src/data/campaigns/durotan/la-costa-del-oeste.json',
   s.map({

@@ -8,7 +8,13 @@ Ordena lo que el autor ha puesto en `docs/FAMILY_EASTER_EGGS.md` (héroes, tropa
 
 - La economía es igual en todas: aldeanos, recursos (oro, madera, comida), casas, almacén, granero, granja, muelle y las cuatro edades.
 - Cada raza tiene su **característica especial** (apartado 2), sus **tropas** (apartado 3), sus **4 héroes** (apartado 4) y su aspecto.
-- Al principio, edificios y aldeano son los mismos para todas, con su color de jugador. El arte propio de cada raza llega después: así se puede jugar con las cuatro antes de tener todos los modelos.
+- Al principio, edificios y aldeano eran los mismos para todas, con su color de jugador, para poder jugar con las cuatro antes de tener todos los modelos. Desde el 2026-12-25 cada raza tiene sus 17 edificios (el aldeano sigue siendo el mismo):
+  - **Sergones:** los de siempre, de piedra, madera y teja roja.
+  - **Lohloboh:** un campamento de cazadores en el bosque: troncos, pieles, tejados de hojas, colmillos y calaveras de lobo.
+  - **Querberos:** una catedral del infierno: basalto, tejados en aguja, ventanas encendidas, cuernos, velas y lava.
+  - **Sevix:** naves y cúpulas: metal oscuro, morado, cristales y anillos de energía.
+- Solo cambia el aspecto: cuestan, aguantan, ocupan y entrenan lo mismo que antes. Los especiales (el tótem, los teletransportadores, el observatorio, las puertas malditas y el gran lanzallamas) son uno solo para todas.
+- Un edificio es siempre del estilo de quien lo levantó, aunque cambie de dueño: las casas de Gonzard siguen siendo de Gonzard con los Sevix dentro.
 - En la escaramuza se elige la raza de cada jugador. En las misiones, la decide el mapa: el editor tiene "Raza" en cada jugador.
 
 ## 2. Características especiales

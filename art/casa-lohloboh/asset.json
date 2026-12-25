@@ -1,0 +1,17 @@
+{
+  "id": "casa-lohloboh",
+  "name": "Casa lohloboh",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/casa-lohloboh.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "lohloboh_house"
+  },
+  "cell": [192, 192],
+  "anchor": [0.5, 0.75],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

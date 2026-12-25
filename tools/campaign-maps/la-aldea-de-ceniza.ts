@@ -728,6 +728,9 @@ const triggers = [
   },
 ];
 
+// La aldea es de los mineros: de los Querberos solo es la torre.
+s.builtBy('sergones', (b) => b.owner === 2 && b.x < 72 && b.kind !== 'torre');
+
 writeMap(
   'src/data/campaigns/durotan/la-aldea-de-ceniza.json',
   s.map({

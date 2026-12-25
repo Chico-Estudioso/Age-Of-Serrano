@@ -1,5 +1,5 @@
 import { Container, Graphics, type Spritesheet } from 'pixi.js';
-import { kindSprite, CATALOG } from '../data/catalog';
+import { buildingSprite, CATALOG } from '../data/catalog';
 import { type MapFile, type ObjectRef, playerSetup, toMapState } from '../data/map-format';
 import { TEAMS } from '../data/teams';
 import { type SpriteBounds, structureAt, type StructurePick, unitAt } from '../game/selection';
@@ -41,6 +41,8 @@ export class ObjectsLayer extends Container {
   private structures: StructuresView | null = null;
   private world: World | null = null;
   private colorOf: Record<number, string> = {};
+  /** La raza de cada jugador: sus edificios son de su estilo. */
+  private raceOf: Record<number, string> = {};
   private readonly ghost = new Container();
   private readonly ghostGround = new Graphics();
   private ghostSprite: LayeredSprite | null = null;
@@ -68,18 +70,17 @@ export class ObjectsLayer extends Container {
     this.colorOf = Object.fromEntries(
       doc.players.map((p) => [p.id, teamColor[p.team] ?? '#ffffff']),
     );
-    const spriteOf = Object.fromEntries(
-      [
-        ...Object.values(CATALOG.units),
-        ...Object.values(CATALOG.buildings),
-        ...Object.values(CATALOG.nodes),
-      ].map((k) => [k.id, k.sprite]),
-    );
+    this.raceOf = Object.fromEntries(doc.players.map((p) => [p.id, p.race]));
+    const spriteOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.sprite]));
     const radiusOf = Object.fromEntries(Object.values(CATALOG.units).map((u) => [u.id, u.radius]));
     const flat = flatKinds(Object.values(CATALOG.buildings), Object.values(CATALOG.nodes));
-    const looks = { sheets: this.sheets, spriteOf, colorOf: this.colorOf, radiusOf, flat };
-    this.units = new UnitsView(looks, this.layer, this.shadows);
-    this.structures = new StructuresView(looks, this.layer, this.shadows);
+    const looks = { sheets: this.sheets, colorOf: this.colorOf };
+    this.units = new UnitsView({ ...looks, spriteOf, radiusOf }, this.layer, this.shadows);
+    this.structures = new StructuresView(
+      { ...looks, spriteOf: (kind, race) => buildingSprite(CATALOG, kind, race), flat },
+      this.layer,
+      this.shadows,
+    );
     this.world = previewWorld(doc, this.rules);
     this.highlight(null);
   }
@@ -118,6 +119,7 @@ export class ObjectsLayer extends Container {
       ref: ObjectRef,
       kind: string,
       f: { x: number; y: number; w: number; h: number },
+      race?: string,
     ) => {
       const c = footprintCenter(f);
       const p = mapToWorld(c.x, c.y, heightAt(map, c.x, c.y));
@@ -126,7 +128,7 @@ export class ObjectsLayer extends Container {
         wx: p.x,
         wy: p.y,
         depth: depthOf(c.x, c.y),
-        bounds: this.boundsOf(kind),
+        bounds: this.boundsOf(kind, race),
         halfWidth: ((f.w + f.h) * TILE_WIDTH) / 4,
         halfHeight: ((f.w + f.h) * TILE_HEIGHT) / 4,
       });
@@ -134,7 +136,8 @@ export class ObjectsLayer extends Container {
     };
     doc.buildings.forEach((b, index) => {
       if (this.rules.buildings?.[b.kind]) {
-        add({ list: 'buildings', index }, b.kind, buildingFootprint(this.rules, b));
+        const race = b.look ?? b.race ?? this.raceOf[b.owner];
+        add({ list: 'buildings', index }, b.kind, buildingFootprint(this.rules, b), race);
       }
     });
     doc.nodes.forEach((n, index) => {
@@ -178,7 +181,7 @@ export class ObjectsLayer extends Container {
       this.ghostGround.ellipse(0, 0, 20, 10);
     }
     this.ghostGround.fill({ color, alpha: 0.3 }).stroke({ width: 2, color });
-    const spriteId = kindSprite(CATALOG, ghost.kind);
+    const spriteId = buildingSprite(CATALOG, ghost.kind, this.raceOf[ghost.owner ?? 0]);
     this.ghostSprite?.destroy({ children: true });
     this.ghostSprite = null;
     const sheet = this.sheets[spriteId];
@@ -192,8 +195,8 @@ export class ObjectsLayer extends Container {
     this.ghost.addChild(sprite);
   }
 
-  private boundsOf(kind: string): SpriteBounds | null {
-    const sheet = this.sheets[kindSprite(CATALOG, kind)];
+  private boundsOf(kind: string, race?: string): SpriteBounds | null {
+    const sheet = this.sheets[buildingSprite(CATALOG, kind, race)];
     const bounds = sheet ? (atlasMeta(sheet).bounds ?? null) : null;
     return bounds && bounds.w > 0 ? bounds : null;
   }
