@@ -397,7 +397,7 @@
     { "owner": 2, "kind": "orbital", "x": 93.5, "y": 37.7 },
     { "owner": 2, "kind": "ocno", "x": 90.5, "y": 38.9 },
     { "owner": 2, "kind": "ocno", "x": 91.5, "y": 38.9 },
-    { "owner": 2, "kind": "ocno", "x": 92.5, "y": 38.9 },
+    { "owner": 2, "kind": "dron-de-escudo", "x": 90.5, "y": 40.1 },
     { "owner": 2, "kind": "sixseven", "x": 126.5, "y": 36.5 },
     { "owner": 2, "kind": "sixseven", "x": 127.5, "y": 36.5 },
     { "owner": 2, "kind": "sixseven", "x": 128.5, "y": 36.5 },
@@ -425,7 +425,7 @@
     { "owner": 2, "kind": "orbital", "x": 76.5, "y": 11.8 },
     { "owner": 2, "kind": "orbital", "x": 77.5, "y": 11.8 },
     { "owner": 2, "kind": "antropomorfo", "x": 74.5, "y": 10.2 },
-    { "owner": 2, "kind": "antropomorfo", "x": 77.5, "y": 10.2 },
+    { "owner": 2, "kind": "tripode", "x": 77.5, "y": 10.2 },
     { "owner": 0, "kind": "ciervo", "x": 62.5, "y": 74.5 },
     { "owner": 0, "kind": "ciervo", "x": 64.5, "y": 75.5 },
     { "owner": 0, "kind": "ciervo", "x": 63.5, "y": 77.5 },
@@ -2211,6 +2211,10 @@
         },
         {
           "type": "message",
+          "text": "Tropa nueva en el cuartel: el Aullador. Los lobos que tiene cerca pegan más y corren más"
+        },
+        {
+          "type": "message",
           "text": "La primera olla necesita 200 de comida"
         }
       ]
@@ -2991,8 +2995,15 @@
         {
           "type": "spawn",
           "player": 1,
+          "kind": "rompehuesos",
+          "count": 1,
+          "region": "sur"
+        },
+        {
+          "type": "spawn",
+          "player": 1,
           "kind": "can",
-          "count": 4,
+          "count": 1,
           "region": "sur"
         },
         {
@@ -3760,7 +3771,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "ocno",
-          "count": 2,
+          "count": 1,
+          "region": "lavadero"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "dron-de-escudo",
+          "count": 1,
           "region": "lavadero"
         },
         {
@@ -4483,7 +4501,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "ocno",
-          "count": 2,
+          "count": 1,
+          "region": "olivar"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "dron-de-escudo",
+          "count": 1,
           "region": "olivar"
         },
         {
@@ -5206,7 +5231,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "ocno",
-          "count": 2,
+          "count": 1,
+          "region": "pozo"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "dron-de-escudo",
+          "count": 1,
           "region": "pozo"
         },
         {
@@ -5841,7 +5873,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "ocno",
-          "count": 2,
+          "count": 1,
+          "region": "ermita"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "dron-de-escudo",
+          "count": 1,
           "region": "ermita"
         },
         {

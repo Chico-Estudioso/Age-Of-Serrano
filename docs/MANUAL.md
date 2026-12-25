@@ -180,7 +180,7 @@ La IA normal lleva hasta dos y la difícil hasta cuatro.
 
 La IA también las entrena si tiene fortaleza, es decir, en las misiones que empiezan en el Futuro Arcano.
 
-**Las tropas por era** (dos por raza) hacen que las dos últimas eras se jueguen distinto con cada una. La primera se entrena en el **cuartel** desde la Etapa Serrana y la segunda en la **fortaleza** desde el Futuro Arcano. No mejoran con la herrería ni con las tecnologías de élite, y en las misiones de la campaña no salen. Cada una tiene quien le gane:
+**Las tropas por era** (dos por raza) hacen que las dos últimas eras se jueguen distinto con cada una. La primera se entrena en el **cuartel** desde la Etapa Serrana y la segunda en la **fortaleza** desde el Futuro Arcano. No mejoran con la herrería ni con las tecnologías de élite. En la campaña salen desde la misión 14 y se entrenan igual. Cada una tiene quien le gane:
 
 - **Escudero** (Sergones, 60 de comida y 40 de madera): lento, detrás de un escudo casi de su altura; las flechas y las torres le hacen menos de la sexta parte. Ponlo delante cuando haya torres, y cuidado con la infantería y la caballería.
 - **Bombardero** (Sergones, 80 de madera y 110 de oro): lanza bombas a 5 casillas que dañan a todos los que estén a 1,4. Muy bueno contra grupos y flojo contra uno solo; la caballería lo arrolla.

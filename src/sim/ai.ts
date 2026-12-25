@@ -259,6 +259,7 @@ function think(plan: Plan): void {
   trainHeroes(plan);
   advanceAge(plan);
   trainVillagers(plan);
+  trainSupports(plan);
   expand(plan);
   build(plan);
   research(plan);
@@ -266,7 +267,6 @@ function think(plan: Plan): void {
   trade(plan);
   trainArmy(plan);
   trainHealers(plan);
-  trainSupports(plan);
   escort(plan);
   gather(plan);
 }
@@ -1171,14 +1171,21 @@ function trainHealers(plan: Plan): void {
   trainFew(plan, isHealer, plan.settings.healers, HEALER_EVERY, 1);
 }
 
-/** Tropas de apoyo (el Aullador, el Dron de escudo), igual: una por cada `SUPPORT_EVERY` militares. */
+/**
+ * Tropas de apoyo (el Aullador, el Dron de escudo): una por cada `SUPPORT_EVERY`
+ * militares. Van antes que los edificios y el ejército, y si no le llega, guarda para
+ * ella: si esperan a que sobre algo no las saca casi nunca. Con menos militares, en
+ * cambio, reponerlas las primeras la deja sin ejército (`docs/BALANCE.md`).
+ */
 function trainSupports(plan: Plan): void {
-  trainFew(plan, isSupport, plan.settings.supports, SUPPORT_EVERY, 2);
+  const { supports } = plan.settings;
+  trainFew(plan, isSupport, supports, SUPPORT_EVERY, 2, true);
 }
 
 /**
  * Unas pocas de las que cumplen `is`: una por cada `every` militares, hasta `most`, en
- * los edificios con menos de `queue` en la cola.
+ * los edificios con menos de `queue` en la cola. Con `saves`, si solo le faltan
+ * recursos, guarda para ella.
  */
 function trainFew(
   plan: Plan,
@@ -1186,6 +1193,7 @@ function trainFew(
   most: number,
   every: number,
   queue: number,
+  saves = false,
 ): void {
   const { world, rules, player } = plan;
   if (most <= 0) return;
@@ -1204,18 +1212,24 @@ function trainFew(
         is(rules, k) &&
         !rules.units[k]?.hero &&
         reachedAge(world, rules, player.id, rules.units[k]?.age) &&
-        affordable(plan, rules.units[k]?.cost) &&
-        trainProblem(world, rules, player.id, b, k) === null,
+        (saves || affordable(plan, rules.units[k]?.cost)),
     );
     if (!kind) continue;
+    const cost = rules.units[kind]?.cost ?? {};
+    if (!affordable(plan, cost)) {
+      save(plan, cost);
+      return;
+    }
+    if (trainProblem(world, rules, player.id, b, kind) !== null) continue;
     plan.out.push({ type: 'train', player: player.id, building: b.id, unit: kind });
     have++;
   }
 }
 
 /**
- * Los sanadores y las de apoyo que no pelean (el Dron de escudo) van con el ejército: detrás del militar suyo más cercano de los que
- * han salido de casa (curar ya lo hace la simulación). Si todos están en casa, vuelven.
+ * Los sanadores y las de apoyo que no pelean (el Dron de escudo) van con el ejército:
+ * detrás del militar suyo más cercano de los que han salido de casa (curar ya lo hace
+ * la simulación). Si todos están en casa, vuelven.
  */
 function escort(plan: Plan): void {
   const { rules, player, home } = plan;

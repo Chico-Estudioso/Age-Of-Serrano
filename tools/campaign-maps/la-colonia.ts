@@ -174,7 +174,7 @@ const guardGate = ([gx, gy]: Point, [dx, dy]: Point) => {
     ['sixseven', 1.5, 3],
     ['sixseven', 3, 3],
     ['punta-asteroidal', -0.5, 4],
-    ['punta-asteroidal', 1.5, 4],
+    ['dron-de-escudo', 1.5, 4],
     ['orbital', -1, 5],
     ['orbital', 2, 5],
   ] as const) {
@@ -185,9 +185,7 @@ guardGate(WEST_GATE[0]!, [1, 0]);
 guardGate(SOUTH_GATE[0]!, [0, -1]);
 for (const [kind, x, y] of [
   ['ocno', 116.5, 26.5 + 2],
-  ['ocno', 124.5, 21.5],
-  ['sixseven', 117.5, 20.5],
-  ['sixseven', 122.5, 20.5],
+  ['tripode', 122.5, 20.5],
   ['orbital', 115.5, 23.5],
   ['orbital', 125.5, 25.5],
 ] as const) {

@@ -605,6 +605,7 @@ describe('IA: héroes y habilidades', () => {
     own: { kind: string; count: number }[],
     enemies: string[] = [],
     difficulty: 'facil' | 'normal' | 'dificil' = 'normal',
+    resources: Record<string, number> = { comida: 5000, madera: 5000, oro: 5000 },
   ): string[] => {
     const world = createWorld(
       {
@@ -619,7 +620,7 @@ describe('IA: héroes y habilidades', () => {
             race,
             ai: difficulty,
             techs: ['nueva-era', 'etapa-serrana'],
-            resources: { comida: 5000, madera: 5000, oro: 5000 },
+            resources,
           },
         ],
         units: [
@@ -645,16 +646,18 @@ describe('IA: héroes y habilidades', () => {
     );
   };
 
-  it('las tropas de apoyo (Aullador, Dron de escudo), pocas: una por cada 8 militares y con tope', () => {
+  it('las tropas de apoyo (Aullador, Dron de escudo), pocas y por delante: una por cada 8 militares y con tope', () => {
     const wolves = (count: number) => [
       { kind: 'can', count },
       { kind: 'colmillo-alto', count },
     ];
     expect(barracksTrain('lohloboh', wolves(3))).not.toContain('aullador');
-    expect(barracksTrain('lohloboh', wolves(4))).toContain('aullador');
-    expect(barracksTrain('lohloboh', [...wolves(4), { kind: 'aullador', count: 1 }])).not.toContain(
-      'aullador',
-    );
+    // Va por delante de la demás tropa.
+    expect(barracksTrain('lohloboh', wolves(4))[0]).toBe('aullador');
+    // La segunda, con 16.
+    const one = { kind: 'aullador', count: 1 };
+    expect(barracksTrain('lohloboh', [...wolves(7), one])).not.toContain('aullador');
+    expect(barracksTrain('lohloboh', [...wolves(8), one])).toContain('aullador');
     // Con mucha tropa, hasta dos en normal; la fácil, ninguna.
     expect(barracksTrain('lohloboh', [...wolves(9), { kind: 'aullador', count: 2 }])).not.toContain(
       'aullador',
@@ -666,6 +669,11 @@ describe('IA: héroes y habilidades', () => {
       { kind: 'punta-asteroidal', count: 4 },
     ];
     expect(barracksTrain('sevix', aliens)).toContain('dron-de-escudo');
+    // Si no le llega (cuesta 70 de oro), guarda el oro en vez de gastarlo en más tropa.
+    const poor = { comida: 100, madera: 0, oro: 60 };
+    expect(barracksTrain('sevix', aliens, [], 'normal', poor)).toEqual([]);
+    const enough = [...aliens, { kind: 'dron-de-escudo', count: 1 }];
+    expect(barracksTrain('sevix', enough, [], 'normal', poor)).toEqual(['sixseven']);
   });
 
   it('contra quien dispara, el Escudero: su armadura puede más que el bonus contra la infantería', () => {

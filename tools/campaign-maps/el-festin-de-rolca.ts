@@ -38,7 +38,8 @@ den('claro-1', [
   ['colmillar', 1],
 ]);
 den('claro-2', [
-  ['can', 4],
+  ['can', 3],
+  ['aullador', 1],
   ['colmillo-alto', 2],
   ['colmillar', 2],
 ]);
@@ -136,7 +137,8 @@ const PANTRY: Pantry[] = [
     name: 'La gran despensa',
     gives: { comida: 500, oro: 300 },
     brings: [
-      ['can', 5],
+      ['can', 4],
+      ['aullador', 1],
       ['colmillo-alto', 1],
       ['colmillar', 2],
     ],
@@ -323,7 +325,8 @@ const HUNTS: { at: number; troops: [string, number][] }[] = [
   {
     at: 510,
     troops: [
-      ['can', 5],
+      ['can', 4],
+      ['aullador', 1],
       ['colmillo-alto', 2],
       ['colmillar', 2],
       ['jinete-de-caos', 1],
@@ -380,7 +383,17 @@ const triggers = [
     id: `caza-${k + 1}`,
     name: `La gran manada baja por el cruce (${k + 1})`,
     event: at(h.at),
-    actions: spawn(h.troops, 'cruce'),
+    actions: [
+      ...spawn(h.troops, 'cruce'),
+      ...(h.troops.some(([kind]) => kind === 'aullador')
+        ? [
+            {
+              type: 'message',
+              text: 'Con la manada baja un Aullador: los lobos que tiene cerca pegan más y corren más.',
+            },
+          ]
+        : []),
+    ],
   })),
   // La cacería sigue el rastro de RolCa: va a la última despensa que ha vaciado (o al
   // campamento, si aún no ha vaciado ninguna).

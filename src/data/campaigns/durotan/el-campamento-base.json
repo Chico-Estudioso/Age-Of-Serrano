@@ -371,9 +371,9 @@
     { "owner": 1, "kind": "soldado", "x": 150.5, "y": 86.5 },
     { "owner": 1, "kind": "soldado", "x": 150.5, "y": 87.5 },
     { "owner": 1, "kind": "soldado", "x": 150.5, "y": 88.5 },
-    { "owner": 1, "kind": "soldado", "x": 150.5, "y": 89.5 },
-    { "owner": 1, "kind": "soldado", "x": 150.5, "y": 90.5 },
-    { "owner": 1, "kind": "soldado", "x": 150.5, "y": 91.5 },
+    { "owner": 1, "kind": "escudero", "x": 150.5, "y": 89.5 },
+    { "owner": 1, "kind": "escudero", "x": 150.5, "y": 90.5 },
+    { "owner": 1, "kind": "escudero", "x": 150.5, "y": 91.5 },
     { "owner": 1, "kind": "lancero", "x": 151.5, "y": 86.5 },
     { "owner": 1, "kind": "lancero", "x": 151.5, "y": 87.5 },
     { "owner": 1, "kind": "lancero", "x": 151.5, "y": 88.5 },
@@ -3396,8 +3396,8 @@
         {
           "type": "spawn",
           "player": 3,
-          "kind": "sangriento",
-          "count": 2,
+          "kind": "flagelante",
+          "count": 3,
           "region": "oeste"
         },
         {
@@ -3656,7 +3656,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "ocno",
-          "count": 3,
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "dron-de-escudo",
+          "count": 1,
           "region": "salida-este"
         },
         {
@@ -3708,7 +3715,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "antropomorfo",
-          "count": 2,
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "tripode",
+          "count": 1,
           "region": "salida-oeste"
         },
         {

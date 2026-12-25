@@ -301,7 +301,7 @@
     { "owner": 2, "kind": "can", "x": 61.5, "y": 16.5 },
     { "owner": 2, "kind": "can", "x": 63, "y": 16.5 },
     { "owner": 2, "kind": "can", "x": 64.5, "y": 16.5 },
-    { "owner": 2, "kind": "can", "x": 66, "y": 16.5 },
+    { "owner": 2, "kind": "aullador", "x": 66, "y": 16.5 },
     { "owner": 2, "kind": "colmillo-alto", "x": 61.5, "y": 18 },
     { "owner": 2, "kind": "colmillo-alto", "x": 63, "y": 18 },
     { "owner": 2, "kind": "colmillar", "x": 64.5, "y": 18 },
@@ -5234,7 +5234,14 @@
           "type": "spawn",
           "player": 2,
           "kind": "can",
-          "count": 5,
+          "count": 4,
+          "region": "vereda-5"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "aullador",
+          "count": 1,
           "region": "vereda-5"
         },
         {
@@ -5466,7 +5473,14 @@
           "type": "spawn",
           "player": 2,
           "kind": "can",
-          "count": 5,
+          "count": 4,
+          "region": "cruce"
+        },
+        {
+          "type": "spawn",
+          "player": 2,
+          "kind": "aullador",
+          "count": 1,
           "region": "cruce"
         },
         {
@@ -5489,6 +5503,10 @@
           "kind": "jinete-de-caos",
           "count": 1,
           "region": "cruce"
+        },
+        {
+          "type": "message",
+          "text": "Con la manada baja un Aullador: los lobos que tiene cerca pegan más y corren más."
         }
       ]
     },

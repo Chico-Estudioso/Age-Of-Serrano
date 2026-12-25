@@ -334,9 +334,9 @@
     { "owner": 1, "kind": "soldado", "x": 6.5, "y": 84.5 },
     { "owner": 1, "kind": "soldado", "x": 6.5, "y": 85.5 },
     { "owner": 1, "kind": "soldado", "x": 6.5, "y": 86.5 },
-    { "owner": 1, "kind": "soldado", "x": 6.5, "y": 87.5 },
-    { "owner": 1, "kind": "soldado", "x": 6.5, "y": 88.5 },
-    { "owner": 1, "kind": "soldado", "x": 6.5, "y": 89.5 },
+    { "owner": 1, "kind": "escudero", "x": 6.5, "y": 87.5 },
+    { "owner": 1, "kind": "escudero", "x": 6.5, "y": 88.5 },
+    { "owner": 1, "kind": "escudero", "x": 6.5, "y": 89.5 },
     { "owner": 1, "kind": "lancero", "x": 5.5, "y": 83.5 },
     { "owner": 1, "kind": "lancero", "x": 5.5, "y": 84.5 },
     { "owner": 1, "kind": "lancero", "x": 5.5, "y": 85.5 },
@@ -3895,7 +3895,14 @@
           "type": "spawn",
           "player": 3,
           "kind": "ocno",
-          "count": 2,
+          "count": 1,
+          "region": "salida"
+        },
+        {
+          "type": "spawn",
+          "player": 3,
+          "kind": "dron-de-escudo",
+          "count": 1,
           "region": "salida"
         }
       ]
@@ -4002,14 +4009,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "acolito-despertado",
-          "count": 4,
+          "count": 3,
           "region": "norte"
         },
         {
           "type": "spawn",
           "player": 4,
-          "kind": "sangriento",
-          "count": 1,
+          "kind": "flagelante",
+          "count": 3,
           "region": "norte"
         },
         {

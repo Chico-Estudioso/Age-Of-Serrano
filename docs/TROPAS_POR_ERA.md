@@ -45,10 +45,28 @@ Las ocho están en el juego. Lo que cuestan y lo que hacen, con números, está 
 
 - La de la Etapa Serrana sale del **cuartel** en las cuatro razas (la tabla dudaba entre cuartel y establo).
 - El **Flagelante**, al morir, cura a los suyos en vez de darles almas: los Querberos ya cosechan almas de cualquiera que cae.
-- No salen en las misiones de la campaña. Para usar una en una misión, se pone en el mapa con el editor.
-- La IA entrena las que pelean como a las demás. De las de apoyo (Aullador y Dron de escudo) lleva una por cada 8 militares, hasta 2 en normal y 3 en difícil; en fácil, ninguna. El Dron va detrás del ejército. Y con el Escudero responde a las tropas a distancia.
+- En la campaña se entrenan como cualquier otra, quien juega y la IA, en cuanto se llega a su era y se tiene su edificio. Y once misiones ya las traen puestas (abajo).
+- La IA entrena las que pelean como a las demás. De las de apoyo (Aullador y Dron de escudo) saca una por cada 8 militares, hasta 2 en normal y 3 en difícil (en fácil, ninguna), y van por delante de los edificios y de la demás tropa. A las del Futuro Arcano solo llega la IA que empieza en esa era, como con la élite. El Dron va detrás del ejército. Y con el Escudero responde a las tropas a distancia.
 
 El aspecto es una propuesta (modelos en `tools/art/era_models.py`): el **Escudero**, un infante con capacete detrás de un pavés casi de su altura, con la cruz y el color del equipo, y una espada corta; el **Bombardero**, un artificiero rubio con casco de cuero, gafas, mandil del equipo y una mochila de pólvora; el **Aullador**, un hombre lobo gris y viejo con el estandarte de la manada a la espalda y un cuerno de guerra, que aúlla cuando está parado; el **Rompehuesos**, un lobo enorme y negro con un cráneo por yelmo y placas de hueso; el **Flagelante**, un penitente de piel roja, vendado, con cadenas al pecho y un azote de tres colas; el **Portador de brasas**, un cultista corpulento con un brasero encendido a la espalda y una maza que es una jaula de ascuas; el **Dron de escudo**, una esfera de metal que flota con un ojo de energía y cuatro placas alrededor; y el **Trípode**, una cabina sobre tres patas largas con un cañón de rayos.
+
+### En qué misiones salen
+
+Donde el enemigo no tiene IA (casi todo el acto 3) no se entrenan solas: van en las guarniciones y en las oleadas. Cada una sustituye a tropa de antes que costaba más o menos lo mismo, así que las misiones siguen siendo igual de difíciles.
+
+| Misión | Quien juega | El enemigo |
+|---|---|---|
+| 14 El festín de RolCa | | El primer Aullador: en un claro, en la última cacería y en la gran despensa |
+| 15 Las Fauces del Lobo | El Escudero, en el cuartel | Aullador en la primera muralla, un Rompehuesos en la ciudad, y Flagelantes y un Portador de brasas en la capital |
+| 17 Los escudos | Escuderos en los refuerzos | Dron de escudo en las tres últimas oleadas |
+| 19 La colonia | El Escudero, en el cuartel | Dron de escudo en las dos puertas y el primer Trípode en el corazón |
+| 20 El observatorio | Tres Escuderos | Un Dron en la cuarta terraza y un Trípode en la cima |
+| 23 Los campos tomados | Tres Escuderos | Un Dron en la última columna y Flagelantes con los Querberos del norte |
+| 27 El campamento base | Tres Escuderos | Dron y Trípode en los últimos asaltos, y Flagelantes por el oeste |
+| 28 El asedio, primera parte | Escuderos en la Muralla y un Bombardero con Gominolo; al final, los lobos traen Aulladores y Rompehuesos | Dron, Trípode y Flagelantes en los asaltos |
+| 29 Desde el sur | Un Aullador con Titoh | Un Rompehuesos en la gran manada (se une al liberarla), y Flagelantes y Portadores de brasas |
+| 30 La manada unida | El Aullador, en el cuartel, y un Rompehuesos con la última olla | Drones en las partidas y el Pozo, y un Trípode en la subida |
+| 31 El asedio, segunda parte | Escuderos, un Bombardero, un Aullador y un Rompehuesos | Trípodes, Flagelantes y Portadores de brasas en las columnas |
 
 ## Opción B: elegir camino al avanzar, como los dioses de Age of Mythology
 
@@ -67,7 +85,7 @@ Sin tropas nuevas. Al avanzar, las que ya hay cambian de nombre y de aspecto: el
 
 La **A**. Arregla el problema (que las eras caras casi no traigan nada propio) con la mitad de trabajo que la B, y no cierra la puerta a ella.
 
-En cualquier caso tendría que entrar **antes de la 1.0**, porque después solo se corrigen errores. En la campaña, las tropas nuevas no saldrían en las misiones ya hechas hasta decidir en cuáles encajan: están probadas con las de ahora.
+En cualquier caso tendría que entrar **antes de la 1.0**, porque después solo se corrigen errores.
 
 ## Lo que ha decidido el autor
 

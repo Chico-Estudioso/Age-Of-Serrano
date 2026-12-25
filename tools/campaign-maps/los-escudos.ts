@@ -361,18 +361,21 @@ const WAVES: readonly (readonly (readonly [string, number])[])[] = [
     ['orbital', 2],
   ],
   [
-    ['ocno', 2],
+    ['ocno', 1],
+    ['dron-de-escudo', 1],
     ['sixseven', 4],
     ['punta-asteroidal', 2],
     ['orbital', 2],
   ],
   [
-    ['ocno', 3],
+    ['ocno', 2],
+    ['dron-de-escudo', 1],
     ['sixseven', 5],
     ['orbital', 3],
   ],
   [
-    ['ocno', 3],
+    ['ocno', 2],
+    ['dron-de-escudo', 1],
     ['sixseven', 5],
     ['punta-asteroidal', 2],
     ['orbital', 3],
@@ -385,9 +388,12 @@ const LATE_WAVE: readonly (readonly [string, number])[] = [
   ['orbital', 1],
 ];
 const HEROES_WAVE = 6;
+/** La primera oleada que trae un Dron de escudo. */
+const FIRST_DRONE = WAVES.findIndex((w) => w.some(([kind]) => kind === 'dron-de-escudo'));
 
 const REINFORCEMENTS = [
-  ['soldado', 6],
+  ['soldado', 3],
+  ['escudero', 3],
   ['arquero', 4],
   ['jinete', 2],
 ] as const;
@@ -414,6 +420,14 @@ const triggers = [
       ...(k + 1 === HEROES_WAVE ? [{ type: 'cinematic', cinematic: 'heroes' }] : []),
       ...spawn(2, troops, 'salida'),
       charge(2, 'salida', 'campamento'),
+      ...(k === FIRST_DRONE
+        ? [
+            {
+              type: 'message',
+              text: 'Viene un Dron de escudo: no ataca, pero recarga los escudos de los suyos. A por él primero.',
+            },
+          ]
+        : []),
     ],
   })),
   // Llegados los refuerzos, contraatacan cada dos minutos mientras les quede un cuartel

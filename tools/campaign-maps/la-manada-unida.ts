@@ -157,7 +157,8 @@ const GUARD: Record<Fort, readonly (readonly [string, number])[]> = {
   pozo: [
     ['sixseven', 6],
     ['orbital', 4],
-    ['ocno', 3],
+    ['ocno', 2],
+    ['dron-de-escudo', 1],
   ],
   ermita: [
     ['sixseven', 5],
@@ -180,7 +181,8 @@ s.building(2, 'torre', BARRICADE[0] + 6, BARRICADE[1] + 1);
 squad(2, 'sixseven', BARRICADE[0] - 4.5, BARRICADE[1] + 1.5, 7);
 squad(2, 'punta-asteroidal', BARRICADE[0] - 2.5, BARRICADE[1] + 0.3, 4);
 squad(2, 'orbital', BARRICADE[0] - 3.5, BARRICADE[1] - 1.2, 6);
-squad(2, 'antropomorfo', BARRICADE[0] - 1.5, BARRICADE[1] - 2.8, 2, [3, 0]);
+squad(2, 'antropomorfo', BARRICADE[0] - 1.5, BARRICADE[1] - 2.8, 1);
+squad(2, 'tripode', BARRICADE[0] + 1.5, BARRICADE[1] - 2.8, 1);
 
 // --- El arrabal, árboles y caza ------------------------------------------------------------------------
 
@@ -642,7 +644,8 @@ const GUESTS: readonly { troops: Troops; text: string }[] = [
   {
     troops: [
       ['cerberin', 2],
-      ['can', 4],
+      ['rompehuesos', 1],
+      ['can', 1],
       ['unguentista', 2],
     ],
     text: 'Llega la gran manada',
@@ -719,7 +722,8 @@ const RAIDS: readonly (readonly [number, Troops])[] = [
       ['sixseven', 6],
       ['punta-asteroidal', 3],
       ['orbital', 4],
-      ['ocno', 2],
+      ['ocno', 1],
+      ['dron-de-escudo', 1],
     ],
   ],
 ];
@@ -886,6 +890,9 @@ const triggers = [
       reveal('fortines'),
       reveal('subida'),
       say('aldea'),
+      message(
+        'Tropa nueva en el cuartel: el Aullador. Los lobos que tiene cerca pegan más y corren más',
+      ),
       message(`La primera olla necesita ${POTS[0]} de comida`),
     ],
   },

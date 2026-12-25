@@ -165,9 +165,11 @@ const BASES: Record<
       ['torre', 12, -5],
     ],
     troops: [
-      ['soldado', 7],
+      ['soldado', 5],
+      ['escudero', 2],
       ['lancero', 5],
-      ['arquero', 6],
+      ['arquero', 3],
+      ['bombardero', 1],
       ['sanitas', 2],
     ],
     mines: [
@@ -186,10 +188,12 @@ const BASES: Record<
       ['torre', -1, -10],
     ],
     troops: [
-      ['can', 8],
+      ['can', 7],
+      ['aullador', 1],
       ['colmillo-alto', 5],
       ['colmillar', 5],
-      ['jinete-de-caos', 3],
+      ['jinete-de-caos', 1],
+      ['rompehuesos', 1],
       ['unguentista', 1],
     ],
     mines: [
@@ -934,7 +938,8 @@ const COLUMNS: Record<Sender, readonly Troops[]> = {
     ],
     [
       ['sixseven', 8],
-      ['ocno', 3],
+      ['ocno', 1],
+      ['tripode', 1],
       ['orbital', 5],
       ['ariete', 1],
     ],
@@ -946,12 +951,13 @@ const COLUMNS: Record<Sender, readonly Troops[]> = {
     ],
     [
       ['acolito-despertado', 7],
-      ['sangriento', 3],
+      ['flagelante', 4],
       ['blodpum', 4],
     ],
     [
       ['acolito-despertado', 8],
-      ['portaplagas', 3],
+      ['portaplagas', 2],
+      ['portador-de-brasas', 1],
       ['blodpum', 5],
     ],
   ],

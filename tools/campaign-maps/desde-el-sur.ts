@@ -163,7 +163,8 @@ const ring = (owner: number, kind: string, [x, y]: Point, r: number, n: number, 
 // Los de Titoh.
 squad(1, 'titoh', START[0] + 0.5, START[1] - 1.5, 1);
 squad(1, 'rolca', START[0] + 2.5, START[1] - 0.5, 1);
-squad(1, 'can', START[0] - 5.5, START[1] + 1.5, 12);
+squad(1, 'can', START[0] - 5.5, START[1] + 1.5, 11);
+squad(1, 'aullador', START[0] + 5.5, START[1] + 1.5, 1);
 squad(1, 'colmillar', START[0] - 3.5, START[1] + 3.5, 6);
 squad(1, 'colmillo-alto', START[0] - 2.5, START[1] + 0.5, 5);
 squad(1, 'jinete-de-caos', START[0] - 4.5, START[1] - 1.5, 3, [-1, 1]);
@@ -239,14 +240,16 @@ totem('grandes');
 ring(7, 'can', CROSS, 6, 10);
 ring(7, 'colmillo-alto', CROSS, 4, 6);
 ring(7, 'colmillar', CROSS, 3, 6, 1);
-squad(7, 'cerberin', CROSS[0] - 1.5, CROSS[1] - 0.5, 2, [3, 0]);
+squad(7, 'cerberin', CROSS[0] - 1.5, CROSS[1] - 0.5, 1);
+squad(7, 'rompehuesos', CROSS[0] + 1.5, CROSS[1] - 0.5, 1);
 squad(7, 'carcelero-de-bestias', CROSS[0] + 0.5, CROSS[1] - 7.5, 1);
 s.building(2, 'torre', 63, 8);
 squad(2, 'acolito-despertado', 37.5, 25.5, 4, [1.5, 0]);
 squad(2, 'blodpum', 37.5, 29.5, 1);
 squad(2, 'acolito-despertado', 76.5, 25.5, 4, [1.5, 0]);
 squad(2, 'blodpum', 80.5, 29.5, 1);
-squad(2, 'sangriento', 56.5, 12.5, 4);
+squad(2, 'sangriento', 56.5, 12.5, 1);
+squad(2, 'portador-de-brasas', 58.5, 12.5, 1);
 squad(2, 'blodpum', 56.5, 7.5, 2, [4, 0]);
 
 // --- Bosques, bayas y caza -----------------------------------------------------------------------------
@@ -820,20 +823,22 @@ const LAST_WAVES: readonly Troops[] = [
   ],
   [
     ['acolito-despertado', 8],
-    ['sangriento', 4],
+    ['flagelante', 6],
     ['portaplagas', 3],
   ],
   [
     ['acolito-despertado', 10],
-    ['sangriento', 5],
+    ['flagelante', 5],
+    ['sangriento', 2],
     ['blodpum', 3],
-    ['portaplagas', 3],
+    ['portaplagas', 1],
+    ['portador-de-brasas', 1],
   ],
 ];
 const CROSS_KINDS: Record<(typeof CROSS_TOTEMS)[number], readonly string[]> = {
   canes: ['can'],
   tropa: ['colmillo-alto', 'colmillar'],
-  grandes: ['cerberin', 'carcelero-de-bestias'],
+  grandes: ['cerberin', 'rompehuesos', 'carcelero-de-bestias'],
 };
 
 const triggers = [

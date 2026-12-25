@@ -399,21 +399,19 @@
     { "owner": 1, "kind": "soldado", "x": 85.5, "y": 104.5 },
     { "owner": 1, "kind": "soldado", "x": 86.5, "y": 104.5 },
     { "owner": 1, "kind": "soldado", "x": 87.5, "y": 104.5 },
-    { "owner": 1, "kind": "soldado", "x": 88.5, "y": 104.5 },
-    { "owner": 1, "kind": "soldado", "x": 89.5, "y": 104.5 },
-    { "owner": 1, "kind": "lancero", "x": 83.5, "y": 105.4 },
-    { "owner": 1, "kind": "lancero", "x": 84.5, "y": 105.4 },
-    { "owner": 1, "kind": "lancero", "x": 85.5, "y": 105.4 },
-    { "owner": 1, "kind": "lancero", "x": 86.5, "y": 105.4 },
-    { "owner": 1, "kind": "lancero", "x": 87.5, "y": 105.4 },
-    { "owner": 1, "kind": "arquero", "x": 83.5, "y": 106.3 },
-    { "owner": 1, "kind": "arquero", "x": 84.5, "y": 106.3 },
-    { "owner": 1, "kind": "arquero", "x": 85.5, "y": 106.3 },
-    { "owner": 1, "kind": "arquero", "x": 86.5, "y": 106.3 },
-    { "owner": 1, "kind": "arquero", "x": 87.5, "y": 106.3 },
-    { "owner": 1, "kind": "arquero", "x": 88.5, "y": 106.3 },
-    { "owner": 1, "kind": "sanitas", "x": 83.5, "y": 107.2 },
-    { "owner": 1, "kind": "sanitas", "x": 84.5, "y": 107.2 },
+    { "owner": 1, "kind": "escudero", "x": 83.5, "y": 105.4 },
+    { "owner": 1, "kind": "escudero", "x": 84.5, "y": 105.4 },
+    { "owner": 1, "kind": "lancero", "x": 83.5, "y": 106.3 },
+    { "owner": 1, "kind": "lancero", "x": 84.5, "y": 106.3 },
+    { "owner": 1, "kind": "lancero", "x": 85.5, "y": 106.3 },
+    { "owner": 1, "kind": "lancero", "x": 86.5, "y": 106.3 },
+    { "owner": 1, "kind": "lancero", "x": 87.5, "y": 106.3 },
+    { "owner": 1, "kind": "arquero", "x": 83.5, "y": 107.2 },
+    { "owner": 1, "kind": "arquero", "x": 84.5, "y": 107.2 },
+    { "owner": 1, "kind": "arquero", "x": 85.5, "y": 107.2 },
+    { "owner": 1, "kind": "bombardero", "x": 83.5, "y": 108.1 },
+    { "owner": 1, "kind": "sanitas", "x": 83.5, "y": 109 },
+    { "owner": 1, "kind": "sanitas", "x": 84.5, "y": 109 },
     { "owner": 1, "kind": "aldeano", "x": 138.5, "y": 92.5 },
     { "owner": 1, "kind": "aldeano", "x": 139.5, "y": 92.5 },
     { "owner": 1, "kind": "aldeano", "x": 140.5, "y": 92.5 },
@@ -431,21 +429,20 @@
     { "owner": 1, "kind": "can", "x": 143.5, "y": 86.5 },
     { "owner": 1, "kind": "can", "x": 144.5, "y": 86.5 },
     { "owner": 1, "kind": "can", "x": 145.5, "y": 86.5 },
-    { "owner": 1, "kind": "can", "x": 146.5, "y": 86.5 },
-    { "owner": 1, "kind": "colmillo-alto", "x": 139.5, "y": 87.4 },
-    { "owner": 1, "kind": "colmillo-alto", "x": 140.5, "y": 87.4 },
-    { "owner": 1, "kind": "colmillo-alto", "x": 141.5, "y": 87.4 },
-    { "owner": 1, "kind": "colmillo-alto", "x": 142.5, "y": 87.4 },
-    { "owner": 1, "kind": "colmillo-alto", "x": 143.5, "y": 87.4 },
-    { "owner": 1, "kind": "colmillar", "x": 139.5, "y": 88.3 },
-    { "owner": 1, "kind": "colmillar", "x": 140.5, "y": 88.3 },
-    { "owner": 1, "kind": "colmillar", "x": 141.5, "y": 88.3 },
-    { "owner": 1, "kind": "colmillar", "x": 142.5, "y": 88.3 },
-    { "owner": 1, "kind": "colmillar", "x": 143.5, "y": 88.3 },
-    { "owner": 1, "kind": "jinete-de-caos", "x": 139.5, "y": 89.2 },
-    { "owner": 1, "kind": "jinete-de-caos", "x": 140.5, "y": 89.2 },
-    { "owner": 1, "kind": "jinete-de-caos", "x": 141.5, "y": 89.2 },
-    { "owner": 1, "kind": "unguentista", "x": 139.5, "y": 90.1 },
+    { "owner": 1, "kind": "aullador", "x": 139.5, "y": 87.4 },
+    { "owner": 1, "kind": "colmillo-alto", "x": 139.5, "y": 88.3 },
+    { "owner": 1, "kind": "colmillo-alto", "x": 140.5, "y": 88.3 },
+    { "owner": 1, "kind": "colmillo-alto", "x": 141.5, "y": 88.3 },
+    { "owner": 1, "kind": "colmillo-alto", "x": 142.5, "y": 88.3 },
+    { "owner": 1, "kind": "colmillo-alto", "x": 143.5, "y": 88.3 },
+    { "owner": 1, "kind": "colmillar", "x": 139.5, "y": 89.2 },
+    { "owner": 1, "kind": "colmillar", "x": 140.5, "y": 89.2 },
+    { "owner": 1, "kind": "colmillar", "x": 141.5, "y": 89.2 },
+    { "owner": 1, "kind": "colmillar", "x": 142.5, "y": 89.2 },
+    { "owner": 1, "kind": "colmillar", "x": 142.5, "y": 89.2 },
+    { "owner": 1, "kind": "jinete-de-caos", "x": 139.5, "y": 90.1 },
+    { "owner": 1, "kind": "rompehuesos", "x": 139.5, "y": 91 },
+    { "owner": 1, "kind": "unguentista", "x": 139.5, "y": 91.9 },
     { "owner": 2, "kind": "sixseven", "x": 83.5, "y": 72.5 },
     { "owner": 2, "kind": "sixseven", "x": 84.5, "y": 72.5 },
     { "owner": 2, "kind": "sixseven", "x": 85.5, "y": 72.5 },
@@ -2521,8 +2518,8 @@
         {
           "type": "spawn",
           "player": 7,
-          "kind": "sangriento",
-          "count": 3,
+          "kind": "flagelante",
+          "count": 4,
           "region": "salida-este"
         },
         {
@@ -2589,7 +2586,14 @@
           "type": "spawn",
           "player": 7,
           "kind": "portaplagas",
-          "count": 3,
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 7,
+          "kind": "portador-de-brasas",
+          "count": 1,
           "region": "salida-este"
         },
         {
@@ -2813,7 +2817,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "ocno",
-          "count": 3,
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "tripode",
+          "count": 1,
           "region": "salida-oeste"
         },
         {
@@ -3044,7 +3055,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "ocno",
-          "count": 3,
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "tripode",
+          "count": 1,
           "region": "salida-oeste"
         },
         {
@@ -3183,8 +3201,8 @@
         {
           "type": "spawn",
           "player": 7,
-          "kind": "sangriento",
-          "count": 3,
+          "kind": "flagelante",
+          "count": 4,
           "region": "salida-este"
         },
         {
@@ -3251,7 +3269,14 @@
           "type": "spawn",
           "player": 7,
           "kind": "portaplagas",
-          "count": 3,
+          "count": 2,
+          "region": "salida-este"
+        },
+        {
+          "type": "spawn",
+          "player": 7,
+          "kind": "portador-de-brasas",
+          "count": 1,
           "region": "salida-este"
         },
         {
@@ -3676,7 +3701,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "ocno",
-          "count": 3,
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "tripode",
+          "count": 1,
           "region": "salida-oeste"
         },
         {
@@ -3907,7 +3939,14 @@
           "type": "spawn",
           "player": 4,
           "kind": "ocno",
-          "count": 3,
+          "count": 1,
+          "region": "salida-oeste"
+        },
+        {
+          "type": "spawn",
+          "player": 4,
+          "kind": "tripode",
+          "count": 1,
           "region": "salida-oeste"
         },
         {

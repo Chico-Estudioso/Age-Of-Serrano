@@ -797,23 +797,19 @@ describe('catálogo', () => {
   });
 
   it('dos tropas más por raza: en la Etapa Serrana, del cuartel; en el Futuro Arcano, de la fortaleza', () => {
-    const fresh = (building: string, race: string) =>
-      trainedBy(CATALOG.buildings[building]!, Object.values(CATALOG.units), race)
-        .map((id) => CATALOG.units[id]!)
-        .filter((u) => u.skirmishOnly);
-    const all = CATALOG.races.map((r) => [fresh('cuartel', r.id), fresh('fortaleza', r.id)]);
-    expect(all.map((pair) => pair.map((units) => units.map((u) => u.id)))).toEqual([
-      [['escudero'], ['bombardero']],
-      [['aullador'], ['rompehuesos']],
-      [['flagelante'], ['portador-de-brasas']],
-      [['dron-de-escudo'], ['tripode']],
-    ]);
-    for (const [barracks, fort] of all) {
-      expect(barracks![0]!.age).toBe('etapa-serrana');
-      expect(fort![0]!.age).toBe('futuro-arcano');
+    const trains = (building: string, race: string) =>
+      trainedBy(CATALOG.buildings[building]!, Object.values(CATALOG.units), race);
+    for (const [race, second, last] of [
+      ['sergones', 'escudero', 'bombardero'],
+      ['lohloboh', 'aullador', 'rompehuesos'],
+      ['querberos', 'flagelante', 'portador-de-brasas'],
+      ['sevix', 'dron-de-escudo', 'tripode'],
+    ] as const) {
+      expect(trains('cuartel', race)).toContain(second);
+      expect(CATALOG.units[second]!.age).toBe('etapa-serrana');
+      expect(trains('fortaleza', race)).toContain(last);
+      expect(CATALOG.units[last]!.age).toBe('futuro-arcano');
     }
-    // No hay ninguna otra que no salga en la campaña.
-    expect(Object.values(CATALOG.units).filter((u) => u.skirmishOnly)).toHaveLength(8);
     // Lo que las distingue.
     const { units } = CATALOG;
     expect(units.escudero!.armor.perforacion).toBeGreaterThan(0.7);
