@@ -78,7 +78,7 @@ Siempre debe haber algo jugable desplegado.
 - [x] Unidades navales (la galera, en el muelle: dispara a los barcos y a la orilla; las de cada raza, con las razas)
 - [x] IA básica con dificultades (fácil, normal y difícil: economía, casas, granjas, cuartel, edades, ejército, ataques y defensa; la dificultad se elige en el menú de escaramuza o con `?ia=`)
 - [x] Bandos: hasta ocho, con aliados que no se atacan, ven lo mismo, pasan por sus puertas y ganan juntos (mapa v7, partida v21)
-- [x] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo), con sus héroes, su arte y la IA jugando con cualquier raza (sus tropas, sus héroes, sus habilidades y el Sacrificio). Los edificios y el aldeano son los mismos para todas las razas, como dice el diseño
+- [x] Razas 1 y 2 completas por datos: Sergones (humanos) y Lohloboh (hombres lobo), con sus héroes, su arte y la IA jugando con cualquier raza (sus tropas, sus héroes, sus habilidades y el Sacrificio). El aldeano es el mismo para todas; los edificios propios de cada raza llegaron en la fase 15
   - [x] Arte de las tropas: las cinco de los Lohloboh y el Pistolero (modelos por código, editables en Blockbench)
   - [x] Arte de los héroes: los cuatro de cada raza, a su tamaño, y Milo
 - [ ] Murallas (edificio de verdad y decoración), mascotas y decoraciones en el editor, y el trigger "cambiar de bando" (hechas las mascotas: las cinco que pasean, en el editor; faltan las decoraciones) (hecho el trigger: las unidades, y si se quiere los edificios, de un jugador pasan a otro, por tipo y región; y las murallas como edificio: se ponen tramo a tramo con dos clics o toques, los aldeanos las hacen una detrás de otra, y la puerta deja pasar a las tropas de su dueño; con su modelo, la puerta con torrecillas del color del jugador)
@@ -302,6 +302,7 @@ Pedido del autor el 2026-12-23: que el mundo no se vea tan low poly (la referenc
 - [x] Modelos menos low poly: formas redondeadas, telas y metales con textura, más tonos y un contorno más suave, en unidades, héroes y animales
 - [x] Edificios, árboles y recursos con textura, tejas, sillares, hojas y sombras en los rincones; los dibujos ocupan la cuarta parte
 - [x] Los cinco edificios de cajas (centro urbano, casa, almacén, granero y granja), rehechos como los demás: el autor los prefiere a los de cajas (2026-12-24)
+- [x] Edificios propios para cada raza (pedido del autor, 2026-12-24): los 17 que levantan los aldeanos, para Lohloboh, Querberos y Sevix; los de los Sergones se quedan. Los edificios tomados conservan el estilo de quien los levantó
 - [x] El mundo con más detalle: hierba, matorrales, flores y piedras que llenan el suelo sin tapar las unidades
 - [x] Iconos donde solo hay texto (órdenes, tecnologías, habilidades, edades, datos de lo elegido y botones rápidos), con una tarjeta que lo explica al pasar el ratón o al mantener pulsado
 - [ ] Validar en iPad real que todo lo nuevo va a 30 FPS o más y cabe en memoria
@@ -351,6 +352,7 @@ Pedido del autor: "mejoraremos TODA LA ESTÉTICA de la aplicación, todo el tema
 ## Pendiente de validar en iPad real
 Cómo probar cada cosa, paso a paso: `docs/IPAD_CHECKLIST.md`.
 
+- [ ] Los edificios de cada raza: que se distinga cada uno de un vistazo en la pantalla del iPad (el cuartel, el campo de tiro y el establo de cada raza, sobre todo) y que la partida con cuatro razas (la misión 31) quepa en memoria
 - [ ] La pantalla del cambio de era: se lee sin acercarse, la lista se desplaza con el dedo sin mover el mapa de detrás y **Avanzar** y **Volver** se tocan bien en horizontal y en vertical
 - [ ] «El asedio de Gonzard, primera parte» (M28): que vaya fluida con cuatro aldeas a la vez, que los cuatro botones de base se toquen bien, que se entienda la traición sin saber lo que viene y que los 12 minutos de aguante no se hagan largos ni injustos
 - [ ] «Desde el sur» (M29): que se entienda que hay que ir al tótem y no matar a la manada, que la senda de la cantera y el prado de RolCa se encuentren sin ayuda, que se vea quién es de cada bando (los lobos libres cambian de rojo a naranja) y que las partidas de caza no cansen

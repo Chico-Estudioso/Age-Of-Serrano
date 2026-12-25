@@ -5,6 +5,7 @@ import { EXPLORED, HIDDEN, VISIBLE, visibilityAt } from '../sim/fog';
 import type { Rules } from '../sim/rules';
 import {
   buildingFootprint,
+  buildingLook,
   type Footprint,
   footprintCenter,
   nodeFootprint,
@@ -21,12 +22,14 @@ import { FOG_BRIGHTNESS } from './terrain-geometry';
 export interface StructureLooks {
   /** Atlas por id de sprite. */
   sheets: Readonly<Record<string, Spritesheet>>;
-  /** Id de sprite por tipo de edificio o nodo. */
-  spriteOf: Readonly<Record<string, string>>;
+  /** Id de sprite de un tipo de edificio (del estilo de una raza) o de nodo. */
+  spriteOf: (kind: string, race?: string) => string;
   /** Color de equipo (#rrggbb) por jugador. */
   colorOf: Readonly<Record<number, string>>;
   /** Tipos que no echan sombra: lo que es plano o está bajo el agua (la granja, los peces…). */
   flat?: ReadonlySet<string>;
+  /** Pide un dibujo que aún no está cargado (el edificio sale cuando llegue). */
+  request?: (spriteId: string) => void;
 }
 
 const RING_COLOR = 0xf1e6c4;
@@ -38,6 +41,8 @@ const FADE_MS = 600;
 const FOGGED = Math.round(FOG_BRIGHTNESS[EXPLORED] * 255) * 0x010101;
 
 interface Tracked {
+  /** Con qué dibujo y de quién se hizo: si cambia (lo toman), se hace otra vez. */
+  dress: string;
   node: Container;
   /** Su sombra, en la capa de las sombras (debajo de todo); null si no echa o no hay esa capa. */
   shadow: Container | null;
@@ -111,6 +116,7 @@ export class StructuresView {
     /**
      * `progress`: de 0 a 1 mientras son cimientos; undefined si está acabado o es un nodo.
      * `life`: vida que le queda (0 a 1) a un edificio que se puede atacar; undefined si no.
+     * `race`: la raza de cuyo estilo es un edificio.
      */
     const show = (
       id: number,
@@ -119,11 +125,21 @@ export class StructuresView {
       f: Footprint,
       progress?: number,
       life?: number,
+      race?: string,
     ): void => {
       alive.add(id);
+      const spriteId = this.looks.spriteOf(kind, race);
+      const dress = `${spriteId}/${owner}`;
       let entry = this.tracked.get(id);
+      if (entry && entry.dress !== dress && this.looks.sheets[spriteId]) {
+        entry.node.destroy({ children: true });
+        entry.shadow?.destroy();
+        this.tracked.delete(id);
+        entry = undefined;
+      }
       if (!entry) {
-        const created = this.create(kind, owner, f, rules.buildings?.[kind] !== undefined);
+        const building = rules.buildings?.[kind] !== undefined;
+        const created = this.create(kind, spriteId, owner, f, building);
         if (!created) return;
         entry = created;
         this.tracked.set(id, entry);
@@ -153,13 +169,14 @@ export class StructuresView {
         life ?? 1,
         life !== undefined && seen !== HIDDEN && (life < 1 || entry.ring.visible),
       );
-      this.updateSite(entry, kind, owner, f, progress);
+      this.updateSite(entry, spriteId, owner, f, progress);
     };
     for (const b of world.buildings) {
       const progress = b.built ? undefined : b.work / workNeeded(rules, b.kind);
       const hp = buildingMaxHp(rules, b, world);
       const life = hp > 0 ? 1 - b.damage / hp : undefined;
-      show(b.id, b.kind, b.owner, buildingFootprint(rules, b), progress, life);
+      const race = buildingLook(world, b);
+      show(b.id, b.kind, b.owner, buildingFootprint(rules, b), progress, life, race);
     }
     for (const n of world.nodes) show(n.id, n.kind, 0, nodeFootprint(rules, n));
 
@@ -174,10 +191,18 @@ export class StructuresView {
   }
 
   /** `building`: es un edificio (echa más sombra, y más lejos, que un recurso). */
-  private create(kind: string, owner: number, f: Footprint, building: boolean): Tracked | null {
-    const spriteId = this.looks.spriteOf[kind] ?? kind;
+  private create(
+    kind: string,
+    spriteId: string,
+    owner: number,
+    f: Footprint,
+    building: boolean,
+  ): Tracked | null {
     const sheet = this.looks.sheets[spriteId];
-    if (!sheet) return null;
+    if (!sheet) {
+      this.looks.request?.(spriteId);
+      return null;
+    }
     const sprite = new LayeredSprite(sheet, spriteId, this.looks.colorOf[owner] ?? '#ffffff');
     sprite.play(Object.keys(atlasMeta(sheet).fps)[0] ?? 'quieto', 'S');
     // Rombo de selección: el contorno de sus casillas en el suelo, debajo del sprite.
@@ -206,7 +231,7 @@ export class StructuresView {
         shadow = cast;
       }
     }
-    return { node, shadow, ring, sprite, bar, site: null };
+    return { dress: `${spriteId}/${owner}`, node, shadow, ring, sprite, bar, site: null };
   }
 
   /**
@@ -215,7 +240,7 @@ export class StructuresView {
    */
   private updateSite(
     entry: Tracked,
-    kind: string,
+    spriteId: string,
     owner: number,
     f: Footprint,
     progress: number | undefined,
@@ -232,7 +257,6 @@ export class StructuresView {
       return;
     }
     if (!entry.site) {
-      const spriteId = this.looks.spriteOf[kind] ?? kind;
       const sheet = this.looks.sheets[spriteId]!;
       const corner = (x: number, y: number) => mapToWorld(x - f.w / 2, y - f.h / 2);
       const points = [corner(0, 0), corner(f.w, 0), corner(f.w, f.h), corner(0, f.h)];

@@ -47,7 +47,8 @@ export class PlacementGhost extends Container {
     const key = `${placement.kind}/${f.w}/${f.h}/${valid}`;
     if (key !== this.shown) {
       this.shown = key;
-      this.redraw(placement.kind, f, valid, owner);
+      const race = world.players.find((p) => p.id === owner)?.race;
+      this.redraw(placement.kind, f, valid, owner, race);
     }
     const c = footprintCenter(f);
     const p = mapToWorld(c.x, c.y, heightAt(world.map, c.x, c.y));
@@ -83,7 +84,13 @@ export class PlacementGhost extends Container {
     }
   }
 
-  private redraw(kind: string, f: Footprint, valid: boolean, owner: number): void {
+  private redraw(
+    kind: string,
+    f: Footprint,
+    valid: boolean,
+    owner: number,
+    race: string | undefined,
+  ): void {
     const color = valid ? OK : BAD;
     const corner = (x: number, y: number) => mapToWorld(x - f.w / 2, y - f.h / 2);
     const points = [corner(0, 0), corner(f.w, 0), corner(f.w, f.h), corner(0, f.h)];
@@ -92,7 +99,7 @@ export class PlacementGhost extends Container {
       .poly(points.flatMap((p) => [p.x, p.y]))
       .fill({ color, alpha: 0.3 })
       .stroke({ width: 2, color });
-    const spriteId = this.looks.spriteOf[kind] ?? kind;
+    const spriteId = this.looks.spriteOf(kind, race);
     if (this.sprite?.label !== spriteId) {
       this.sprite?.destroy({ children: true });
       this.sprite = null;

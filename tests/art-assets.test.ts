@@ -2,7 +2,11 @@ import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CATALOG } from '../src/data/catalog';
 import { loadAssets } from '../tools/art/asset';
+
+/** Los edificios de cada raza (los de los Sergones son los de siempre): casa-lohloboh… */
+const RACE_BUILDINGS = CATALOG.races.flatMap((r) => Object.values(r.buildings));
 
 function artWith(files: Record<string, unknown>): string {
   const dir = mkdtempSync(join(tmpdir(), 'arte-'));
@@ -29,7 +33,7 @@ const VALID = {
 describe('fichas de arte (art/<id>/asset.json)', () => {
   it('las del repositorio son válidas', () => {
     const assets = loadAssets('art');
-    expect(assets.map((a) => a.id)).toEqual([
+    const ids = [
       'acolito-despertado',
       'aldeano',
       'almacen',
@@ -124,7 +128,8 @@ describe('fichas de arte (art/<id>/asset.json)', () => {
       'unguentista',
       'vinagre',
       'yeti',
-    ]);
+    ];
+    expect(assets.map((a) => a.id)).toEqual([...ids, ...RACE_BUILDINGS].sort());
   });
 
   it('los modelos traen su proyecto de Blockbench', () => {

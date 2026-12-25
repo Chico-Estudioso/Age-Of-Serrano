@@ -4,6 +4,7 @@ import { navGrid, passableTile, zoneAt } from './nav';
 import type { Rules } from './rules';
 import { hashWorld, restoreWorld, serializeWorld } from './snapshot';
 import {
+  buildingLook,
   footprintCenter,
   nodeFootprint,
   occupancy,
@@ -170,6 +171,17 @@ describe('edificios y nodos de recursos', () => {
     // El centro urbano (centro en 3.5, 3.5) ve 6 casillas; el aldeano, solo 2.
     expect(visibilityAt(world, 1, 3, 9)).toBe(VISIBLE);
     expect(visibilityAt(world, 2, 3, 3)).not.toBe(VISIBLE);
+  });
+
+  it('un edificio es del estilo de quien lo levantó: `look`, la raza de la que entrena o la de su dueño', () => {
+    const world = newWorld();
+    world.players[0]!.race = 'sergones';
+    const building = world.buildings[0]!;
+    expect(buildingLook(world, building)).toBe('sergones');
+    building.race = 'lohloboh';
+    expect(buildingLook(world, building)).toBe('lohloboh');
+    building.look = 'sevix';
+    expect(buildingLook(world, building)).toBe('sevix');
   });
 
   it('se guardan con la partida y siguen bloqueando al cargarla', () => {

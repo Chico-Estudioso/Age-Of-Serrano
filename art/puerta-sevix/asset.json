@@ -1,0 +1,17 @@
+{
+  "id": "puerta-sevix",
+  "name": "Puerta de muralla sevix",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/puerta-sevix.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "sevix_gate"
+  },
+  "cell": [104, 112],
+  "anchor": [0.5, 0.75],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

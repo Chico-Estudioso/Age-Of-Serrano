@@ -68,6 +68,7 @@ export interface Placed {
   y: number;
   amount?: number;
   race?: string;
+  look?: string;
 }
 
 export class Sketch {
@@ -196,6 +197,14 @@ export class Sketch {
       }
     }
     throw new Error(`No cabe ${kind} cerca de ${x},${y}`);
+  }
+
+  /**
+   * Quién levantó los edificios que cumplan `which`, si no fue su dueño: se ven del
+   * estilo de esa raza (las casas de Gonzard en manos de los Sevix).
+   */
+  builtBy(race: string, which: (building: Placed) => boolean): void {
+    for (const b of this.buildings) if (which(b)) b.look = race;
   }
 
   /** Un muelle: en el agua y pegado a la orilla (como en el juego). */

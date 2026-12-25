@@ -1088,6 +1088,9 @@ const player = (
   ...extra,
 });
 
+// La muralla del cerco y sus fortines son de los Sevix; el molino y las casas, de Gonzard.
+s.builtBy('sergones', (b) => b.owner === 2 && ['casa', 'granero', 'granja'].includes(b.kind));
+
 writeMap(
   'src/data/campaigns/durotan/la-manada-unida.json',
   s.map({

@@ -439,721 +439,841 @@
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 31,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 31,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 32,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 32,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 33,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 33,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "puerta",
       "x": 34,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 34,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "puerta",
       "x": 35,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 35,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 36,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 36,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 37,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 37,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 38,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 38,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 39,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 39,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 40,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 40,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 41,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 41,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 42,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "puerta",
       "x": 42,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 43,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "puerta",
       "x": 43,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 44,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 44,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 45,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 45,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 46,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 46,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 47,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 47,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 48,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 48,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 49,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 49,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 50,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 50,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 51,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 51,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 24
+      "y": 24,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 46
+      "y": 46,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 25
+      "y": 25,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 25
+      "y": 25,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 26
+      "y": 26,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 26
+      "y": 26,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 27
+      "y": 27,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 27
+      "y": 27,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 28
+      "y": 28,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 28
+      "y": 28,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 29
+      "y": 29,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 29
+      "y": 29,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 30
+      "y": 30,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 30
+      "y": 30,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 31
+      "y": 31,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 31
+      "y": 31,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 32
+      "y": 32,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 32
+      "y": 32,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 33
+      "y": 33,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 33
+      "y": 33,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "puerta",
       "x": 30,
-      "y": 34
+      "y": 34,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 34
+      "y": 34,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "puerta",
       "x": 30,
-      "y": 35
+      "y": 35,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 35
+      "y": 35,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 36
+      "y": 36,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 36
+      "y": 36,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 37
+      "y": 37,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 37
+      "y": 37,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 38
+      "y": 38,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 38
+      "y": 38,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 39
+      "y": 39,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 39
+      "y": 39,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 40
+      "y": 40,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 40
+      "y": 40,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 41
+      "y": 41,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 41
+      "y": 41,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 42
+      "y": 42,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 42
+      "y": 42,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 43
+      "y": 43,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 43
+      "y": 43,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 44
+      "y": 44,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 44
+      "y": 44,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 30,
-      "y": 45
+      "y": 45,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 52,
-      "y": 45
+      "y": 45,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "centro-urbano",
       "x": 46,
-      "y": 26
+      "y": 26,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "cuartel",
       "x": 39,
-      "y": 26
+      "y": 26,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "granero",
       "x": 35,
-      "y": 26
+      "y": 26,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "casa",
       "x": 32,
-      "y": 26
+      "y": 26,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "casa",
       "x": 32,
-      "y": 29
+      "y": 29,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "casa",
       "x": 49,
-      "y": 34
+      "y": 34,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "casa",
       "x": 49,
-      "y": 37
+      "y": 37,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "casa",
       "x": 38,
-      "y": 42
+      "y": 42,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "casa",
       "x": 46,
-      "y": 42
+      "y": 42,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "casa",
       "x": 32,
-      "y": 37
+      "y": 37,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "granja",
       "x": 44,
-      "y": 35
+      "y": 35,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "granja",
       "x": 44,
-      "y": 37
+      "y": 37,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 32,
-      "y": 39
+      "y": 39,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 32,
-      "y": 40
+      "y": 40,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 32,
-      "y": 41
+      "y": 41,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 32,
-      "y": 42
+      "y": 42,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 32,
-      "y": 43
+      "y": 43,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 32,
-      "y": 44
+      "y": 44,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 33,
-      "y": 39
+      "y": 39,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 33,
-      "y": 44
+      "y": 44,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 34,
-      "y": 39
+      "y": 39,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 34,
-      "y": 44
+      "y": 44,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 35,
-      "y": 39
+      "y": 39,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 35,
-      "y": 44
+      "y": 44,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 36,
-      "y": 39
+      "y": 39,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 36,
-      "y": 44
+      "y": 44,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 37,
-      "y": 39
+      "y": 39,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 37,
-      "y": 40
+      "y": 40,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "puerta",
       "x": 37,
-      "y": 41
+      "y": 41,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 37,
-      "y": 42
+      "y": 42,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 37,
-      "y": 43
+      "y": 43,
+      "look": "sergones"
     },
     {
       "owner": 2,
       "kind": "muralla",
       "x": 37,
-      "y": 44
+      "y": 44,
+      "look": "sergones"
     },
     {
       "owner": 1,

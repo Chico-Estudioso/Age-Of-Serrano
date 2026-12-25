@@ -1388,6 +1388,9 @@ const player = (
   ...extra,
 });
 
+// La capital es de Gonzard: de los Sevix solo son su centro y su cuartel.
+s.builtBy('sergones', (b) => b.owner === 2 && !['centro-urbano', 'cuartel'].includes(b.kind));
+
 writeMap(
   'src/data/campaigns/durotan/el-asedio-de-gonzard.json',
   s.map({

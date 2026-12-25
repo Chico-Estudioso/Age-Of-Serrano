@@ -798,6 +798,20 @@ describe('cinemáticas (versión 5)', () => {
     expect(() => parseMap(missionMap({ players }))).toThrow('Jugador 2: raza desconocida "elfos"');
   });
 
+  it('un edificio puede ser del estilo de otra raza (`look`) sin cambiar lo que entrena', () => {
+    const taken = { owner: 1, kind: 'cuartel', x: 2, y: 2, look: 'querberos' };
+    const world = createWorld(
+      mapToWorldOptions(parseMap(smallMap({ buildings: [taken] })), 1),
+      rulesFrom(CATALOG),
+    );
+    const barracks = world.buildings[0]!;
+    expect(barracks.look).toBe('querberos');
+    expect(trainable(world, rulesFrom(CATALOG), barracks)).toEqual(['soldado', 'lancero']);
+    expect(() => parseMap(smallMap({ buildings: [{ ...taken, look: 'elfos' }] }))).toThrow(
+      'Edificio en (2, 2): raza desconocida "elfos"',
+    );
+  });
+
   it('un edificio puede entrenar lo de otra raza (`race`)', () => {
     const wolves = { owner: 1, kind: 'cuartel', x: 2, y: 2, race: 'lohloboh' };
     const map = parseMap(smallMap({ buildings: [wolves] }));

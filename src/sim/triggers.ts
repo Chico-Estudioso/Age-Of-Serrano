@@ -10,6 +10,7 @@ import type { Rules } from './rules';
 import { spawnUnit } from './spawn';
 import {
   buildingFootprint,
+  buildingLook,
   footprintCenter,
   nodeFootprint,
   occupancy,
@@ -476,7 +477,10 @@ function changeOwner(
     const center = footprintCenter(buildingFootprint(rules, b));
     if (!inside(center.x, center.y)) continue;
     for (let k = b.queue.length - 1; k >= 0; k--) cancelTraining(world, rules, b.owner, b.id, k);
+    // Sigue siendo como lo levantaron, aunque su dueño sea de otra raza.
+    const look = buildingLook(world, b);
     b.owner = a.to;
+    if (buildingLook(world, b) !== look) b.look = look;
     b.rally = null;
     // Las puertas dejan pasar a su dueño: ahora, al nuevo.
     if (rules.buildings?.[b.kind]?.gate) world.obstacleRevision++;

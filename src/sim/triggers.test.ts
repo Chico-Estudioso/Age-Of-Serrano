@@ -262,6 +262,8 @@ describe('triggers', () => {
       ]),
     ]);
     world.players[0]!.resources.oro = 100;
+    world.players[0]!.race = 'sergones';
+    world.players[1]!.race = 'querberos';
     spawnUnit(world, rules, { owner: 1, kind: 'heroe', x: 8.5, y: 8.5 });
     const center = world.buildings[0]!;
     for (let t = 0; t < SECOND + 1; t++) {
@@ -275,6 +277,8 @@ describe('triggers', () => {
     expect(world.units.some((u) => u.kind === 'perro')).toBe(true);
     expect(center.owner).toBe(2);
     expect(center.queue).toEqual([]);
+    // Es de los Querberos, pero sigue siendo como lo levantaron los Sergones.
+    expect(center.look).toBe('sergones');
     expect(world.players[0]!.resources.oro).toBe(100);
     // Quien juega se ha quedado sin nada: ha perdido.
     expect(outcomeFor(world, rules, 1)).toBe('derrota');

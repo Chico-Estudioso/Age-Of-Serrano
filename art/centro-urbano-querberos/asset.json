@@ -1,0 +1,17 @@
+{
+  "id": "centro-urbano-querberos",
+  "name": "Centro urbano querbero",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/centro-urbano-querberos.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "querberos_town_center"
+  },
+  "cell": [288, 312],
+  "anchor": [0.5, 0.74],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

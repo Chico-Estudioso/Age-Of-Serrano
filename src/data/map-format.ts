@@ -517,6 +517,8 @@ const BuildingSpawnSchema = z.object({
   y: z.number().int(),
   /** La raza de la que entrena, si no es la de su dueño (solo en el JSON). */
   race: z.string().min(1).optional(),
+  /** La raza de quien lo levantó, si no es la de su dueño: solo cambia el dibujo (solo en el JSON). */
+  look: z.string().min(1).optional(),
 });
 
 /** Nodo de recurso: (x, y) es la casilla de su esquina superior; `amount`, si no es la del tipo. */
@@ -699,8 +701,10 @@ export function parseMap(raw: unknown, catalog: Catalog = CATALOG): MapFile {
     }
   }
   for (const b of map.buildings) {
-    if (b.race !== undefined && !catalog.races.some((r) => r.id === b.race)) {
-      problems.push(`Edificio en (${b.x}, ${b.y}): raza desconocida "${b.race}"`);
+    for (const race of [b.race, b.look]) {
+      if (race !== undefined && !catalog.races.some((r) => r.id === race)) {
+        problems.push(`Edificio en (${b.x}, ${b.y}): raza desconocida "${race}"`);
+      }
     }
   }
   for (const p of objectProblems(map, catalog)) problems.push(p.text);

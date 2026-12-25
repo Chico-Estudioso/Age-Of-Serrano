@@ -1302,6 +1302,13 @@ const player = (
   ...extra,
 });
 
+// La capital y la plaza del Mercado son de Gonzard: de los Sevix solo son su centro, sus cuarteles y su establo.
+s.builtBy(
+  'sergones',
+  (b) =>
+    b.owner === 6 || (b.owner === 2 && !['centro-urbano', 'cuartel', 'establo'].includes(b.kind)),
+);
+
 writeMap(
   'src/data/campaigns/durotan/la-capital.json',
   s.map({

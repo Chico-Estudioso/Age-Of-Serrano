@@ -1,0 +1,17 @@
+{
+  "id": "casa-querberos",
+  "name": "Casa querbera",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/casa-querberos.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "querberos_house"
+  },
+  "cell": [192, 208],
+  "anchor": [0.5, 0.7692],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

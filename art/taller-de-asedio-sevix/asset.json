@@ -1,0 +1,17 @@
+{
+  "id": "taller-de-asedio-sevix",
+  "name": "Taller de asedio sevix",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/taller-de-asedio-sevix.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "sevix_siege_workshop"
+  },
+  "cell": [288, 280],
+  "anchor": [0.5, 0.71],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

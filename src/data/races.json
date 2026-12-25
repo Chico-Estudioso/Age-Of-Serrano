@@ -64,7 +64,26 @@
           }
         ]
       }
-    ]
+    ],
+    "buildings": {
+      "centro-urbano": "centro-urbano-lohloboh",
+      "casa": "casa-lohloboh",
+      "almacen": "almacen-lohloboh",
+      "granero": "granero-lohloboh",
+      "granja": "granja-lohloboh",
+      "muelle": "muelle-lohloboh",
+      "mercado": "mercado-lohloboh",
+      "cuartel": "cuartel-lohloboh",
+      "campo-de-tiro": "campo-de-tiro-lohloboh",
+      "establo": "establo-lohloboh",
+      "herreria": "herreria-lohloboh",
+      "taller-de-asedio": "taller-de-asedio-lohloboh",
+      "templo": "templo-lohloboh",
+      "fortaleza": "fortaleza-lohloboh",
+      "torre": "torre-lohloboh",
+      "muralla": "muralla-lohloboh",
+      "puerta": "puerta-lohloboh"
+    }
   },
   {
     "id": "querberos",
@@ -115,7 +134,26 @@
           }
         ]
       }
-    ]
+    ],
+    "buildings": {
+      "centro-urbano": "centro-urbano-querberos",
+      "casa": "casa-querberos",
+      "almacen": "almacen-querberos",
+      "granero": "granero-querberos",
+      "granja": "granja-querberos",
+      "muelle": "muelle-querberos",
+      "mercado": "mercado-querberos",
+      "cuartel": "cuartel-querberos",
+      "campo-de-tiro": "campo-de-tiro-querberos",
+      "establo": "establo-querberos",
+      "herreria": "herreria-querberos",
+      "taller-de-asedio": "taller-de-asedio-querberos",
+      "templo": "templo-querberos",
+      "fortaleza": "fortaleza-querberos",
+      "torre": "torre-querberos",
+      "muralla": "muralla-querberos",
+      "puerta": "puerta-querberos"
+    }
   },
   {
     "id": "sevix",
@@ -146,6 +184,25 @@
           }
         ]
       }
-    ]
+    ],
+    "buildings": {
+      "centro-urbano": "centro-urbano-sevix",
+      "casa": "casa-sevix",
+      "almacen": "almacen-sevix",
+      "granero": "granero-sevix",
+      "granja": "granja-sevix",
+      "muelle": "muelle-sevix",
+      "mercado": "mercado-sevix",
+      "cuartel": "cuartel-sevix",
+      "campo-de-tiro": "campo-de-tiro-sevix",
+      "establo": "establo-sevix",
+      "herreria": "herreria-sevix",
+      "taller-de-asedio": "taller-de-asedio-sevix",
+      "templo": "templo-sevix",
+      "fortaleza": "fortaleza-sevix",
+      "torre": "torre-sevix",
+      "muralla": "muralla-sevix",
+      "puerta": "puerta-sevix"
+    }
   }
 ]

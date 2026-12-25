@@ -1059,6 +1059,9 @@ const player = (
   resources = { comida: 0, madera: 0, oro: 0 },
 ) => ({ id, name, team, race, side, resources, ai: null, age: 'etapa-serrana' });
 
+// Es la ciudad de Gonzard: de los Sevix solo es su centro, dentro de la capital.
+s.builtBy('sergones', (b) => b.owner === 2 && b.kind !== 'centro-urbano');
+
 writeMap(
   'src/data/campaigns/durotan/el-campamento-base.json',
   s.map({

@@ -20,7 +20,7 @@ export interface HudCallbacks {
 }
 
 /** Retrato de un tipo de unidad con el color de su dueño (URL de imagen), o null. */
-export type PortraitSource = (kind: string, owner: number) => string | null;
+export type PortraitSource = (kind: string, owner: number, look?: string) => string | null;
 
 /**
  * HUD en HTML sobre el lienzo: barra de recursos arriba, panel de selección
@@ -108,7 +108,7 @@ export class Hud {
     // Con los retratos que faltan por cargar: al llegar su dibujo, se pone.
     const selection = JSON.stringify([
       model.selection,
-      portraitKinds(model.selection).map(([kind, owner]) => this.portrait(kind, owner) !== null),
+      portraitKinds(model.selection).map((of) => this.portrait(...of) !== null),
     ]);
     if (selection !== this.shown.selection) {
       this.shown.selection = selection;
@@ -206,7 +206,7 @@ export class Hud {
     }
     if (view.type === 'single') {
       const header = element('div', 'hud-single');
-      header.append(this.portraitImage(view.kind, view.owner, view.name));
+      header.append(this.portraitImage(view.kind, view.owner, view.name, view.look));
       const info = element('div', 'hud-single-info');
       // El nombre y, en la misma línea, qué es (de su ficha): una fila menos.
       const title = element('div', 'hud-title');
@@ -259,7 +259,7 @@ export class Hud {
       button.addEventListener('click', (e) => this.callbacks.onSelectKind(group.kind, e.shiftKey));
       const count = element('span', 'hud-group-count');
       count.textContent = `×${group.count}`;
-      button.append(this.portraitImage(group.kind, group.owner, group.name), count);
+      button.append(this.portraitImage(group.kind, group.owner, group.name, group.look), count);
       groups.append(button);
     }
     this.selection.replaceChildren(title, groups);
@@ -368,8 +368,8 @@ export class Hud {
     return row;
   }
 
-  private portraitImage(kind: string, owner: number, name: string): HTMLElement {
-    const url = this.portrait(kind, owner);
+  private portraitImage(kind: string, owner: number, name: string, look?: string): HTMLElement {
+    const url = this.portrait(kind, owner, look);
     if (!url) {
       const placeholder = element('span', 'hud-portrait');
       placeholder.textContent = name.slice(0, 1);
@@ -383,12 +383,15 @@ export class Hud {
   }
 }
 
-/** Los retratos que lleva el panel de selección: tipo y dueño. */
-function portraitKinds(view: SelectionView): [string, number][] {
-  if (view.type === 'group') return view.groups.map((g) => [g.kind, g.owner]);
+/** Los retratos que lleva el panel de selección: tipo, dueño y raza de cuyo estilo es. */
+function portraitKinds(view: SelectionView): [string, number, string?][] {
+  if (view.type === 'group') return view.groups.map((g) => [g.kind, g.owner, g.look]);
   if (view.type !== 'single') return [];
   const queue = (view.queue ?? []).filter((item) => !item.icon);
-  return [[view.kind, view.owner], ...queue.map((q): [string, number] => [q.kind, view.owner])];
+  return [
+    [view.kind, view.owner, view.look],
+    ...queue.map((q): [string, number] => [q.kind, view.owner]),
+  ];
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(

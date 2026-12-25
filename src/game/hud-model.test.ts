@@ -422,6 +422,7 @@ describe('modelo del HUD', () => {
       kind: 'centro-urbano',
       name: 'Centro urbano',
       owner: 1,
+      look: 'sergones',
       role: 'Edificio',
       stats: [
         { label: 'Vida', value: '1500/1500' },
@@ -911,6 +912,7 @@ describe('modelo del HUD', () => {
       kind: 'casa',
       name: 'Casa',
       owner: 1,
+      look: 'sergones',
       // Unos cimientos empiezan con el 10 % de la vida y les crece al construirlos.
       stats: [
         { label: 'Vida', value: '220/220' },

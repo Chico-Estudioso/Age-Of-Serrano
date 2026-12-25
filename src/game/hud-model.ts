@@ -23,6 +23,7 @@ import { canBuild, workNeeded } from '../sim/construction';
 import { canAfford, populationCap, populationUsed, stock } from '../sim/economy';
 import { hasRoomFor, researchProblem, trainable, trainProblem } from '../sim/production';
 import type { Rules } from '../sim/rules';
+import { buildingLook } from '../sim/structures';
 import {
   armorBonus,
   attackMultiplier,
@@ -70,6 +71,8 @@ export interface UnitGroupView {
   kind: string;
   name: string;
   owner: number;
+  /** La raza de cuyo estilo es, si es un edificio (para su retrato). */
+  look?: string;
   count: number;
 }
 
@@ -81,6 +84,8 @@ export type SelectionView =
       kind: string;
       name: string;
       owner: number;
+      /** La raza de cuyo estilo es, si es un edificio (para su retrato). */
+      look?: string;
       /** Qué es, en pocas palabras ("Lanceros de los Sergones"), de su ficha. */
       role?: string;
       /** Lo que hace, en una frase (no en los edificios: sus datos ya lo dicen). */
@@ -938,6 +943,7 @@ function selectionView(
         kind: building.kind,
         name: kindName(catalog, building.kind),
         owner: building.owner,
+        look: buildingLook(world, building),
         stats,
       };
     }
@@ -984,6 +990,7 @@ function selectionView(
       kind: building.kind,
       name: kindName(catalog, building.kind),
       owner: building.owner,
+      look: buildingLook(world, building),
       role: 'Edificio',
       stats,
       ...((trains || researches) && building.owner === viewer
@@ -1042,7 +1049,11 @@ function selectionView(
     ...Object.keys(catalog.nodes),
   ];
   const groups = new Map<string, UnitGroupView>();
-  const things = [...units, ...buildings, ...nodes.map((n) => ({ kind: n.kind, owner: 0 }))];
+  const things: { kind: string; owner: number; look?: string }[] = [
+    ...units,
+    ...buildings.map((b) => ({ kind: b.kind, owner: b.owner, look: buildingLook(world, b) })),
+    ...nodes.map((n) => ({ kind: n.kind, owner: 0 })),
+  ];
   for (const thing of things) {
     const group = groups.get(thing.kind);
     if (group) group.count++;
@@ -1051,6 +1062,7 @@ function selectionView(
         kind: thing.kind,
         name: kindName(catalog, thing.kind),
         owner: thing.owner,
+        ...(thing.look ? { look: thing.look } : {}),
         count: 1,
       });
     }

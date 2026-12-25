@@ -1,5 +1,5 @@
 import { Application, Assets, Container, Graphics, type Spritesheet } from 'pixi.js';
-import { CATALOG, kindSprite, rulesFrom } from '../data/catalog';
+import { buildingSprite, CATALOG, rulesFrom } from '../data/catalog';
 import {
   MapError,
   type MapFile,
@@ -231,6 +231,8 @@ export async function startEditor(
         ...Object.values(CATALOG.nodes),
       ].map((k) => k.sprite),
     ),
+    // Y los edificios de cada raza.
+    ...new Set(CATALOG.races.flatMap((r) => Object.values(r.buildings))),
     SCATTER_SPRITE,
   ];
   const sheets: Record<string, Spritesheet> = {};
@@ -328,9 +330,10 @@ export async function startEditor(
   item = ui.item();
   // Las tarjetas del catálogo: el dibujo de cada cosa en reposo, pintado una vez.
   const pictures = new Map<string, string | null>();
-  ui.setPictures((kind) => {
-    if (!pictures.has(kind)) {
-      const spriteId = kindSprite(CATALOG, kind);
+  // Los edificios, del estilo de la raza de su dueño.
+  ui.setPictures((kind, race) => {
+    const spriteId = buildingSprite(CATALOG, kind, race);
+    if (!pictures.has(spriteId)) {
       const sheet = sheets[spriteId];
       let url: string | null = null;
       if (sheet) {
@@ -340,9 +343,9 @@ export async function startEditor(
         url = (app.renderer.extract.canvas(sprite) as HTMLCanvasElement).toDataURL();
         sprite.destroy({ children: true });
       }
-      pictures.set(kind, url);
+      pictures.set(spriteId, url);
     }
-    return pictures.get(kind) ?? null;
+    return pictures.get(spriteId) ?? null;
   });
   const cinematicTools = {
     timeline: (id: string) => timeline.open(id),
@@ -1490,7 +1493,7 @@ function buildUi(
     countInput.disabled = currentItem().list !== 'units';
   };
   ownerSelect.addEventListener('change', () => {
-    catalog.refreshLegend();
+    catalog.refreshOwner();
     callbacks.onOwner(Number(ownerSelect.value));
   });
 
@@ -1710,7 +1713,7 @@ function buildUi(
       );
       ownerSelect.value = String(owner);
       syncOwner();
-      catalog.refreshLegend();
+      catalog.refreshOwner();
     },
     /** La campaña con la que se trabaja y qué misión es la abierta (-1: no es de ella). */
     showCampaign(
@@ -1785,8 +1788,8 @@ function buildUi(
       callbacks.onItem(currentItem());
     },
     /** Cómo se dibuja cada tarjeta del catálogo, en cuanto se puede. */
-    setPictures(picture: (kind: string) => string | null): void {
-      catalog.setPictures(picture);
+    setPictures(picture: (kind: string, race?: string) => string | null): void {
+      catalog.setPictures((kind) => picture(kind, ownerRaces.get(Number(ownerSelect.value))));
     },
     /** Elige de quién es lo que se pone. */
     selectOwner(id: number): void {

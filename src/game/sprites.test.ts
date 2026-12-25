@@ -42,6 +42,16 @@ describe('dibujos que carga una partida', () => {
     );
   });
 
+  it('los edificios, solo del estilo de las razas que juegan o que tienen alguno en el mapa', () => {
+    const w = world(['lohloboh', 'sevix']);
+    const sprites = spritesFor(w, CATALOG);
+    expect(sprites).toEqual(expect.arrayContaining(['casa-lohloboh', 'fortaleza-sevix']));
+    for (const other of ['casa', 'casa-querberos']) expect(sprites).not.toContain(other);
+    // Una casa de Gonzard tomada por los lobos.
+    placeBuilding(w, rules, { owner: 1, kind: 'casa', x: 10, y: 10, look: 'sergones' });
+    expect(spritesFor(w, CATALOG)).toContain('casa');
+  });
+
   it('y lo de la raza de los edificios que entrenan de otra', () => {
     const w = world(['sergones']);
     expect(spritesFor(w, CATALOG)).not.toContain('can');

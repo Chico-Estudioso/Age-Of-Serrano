@@ -1,0 +1,17 @@
+{
+  "id": "almacen-sevix",
+  "name": "Almacén sevix",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/almacen-sevix.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "sevix_storehouse"
+  },
+  "cell": [192, 192],
+  "anchor": [0.5, 0.72],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}

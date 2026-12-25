@@ -1133,6 +1133,9 @@ const player = (id: number, name: string, team: string, race: string, side: numb
   age: 'etapa-serrana',
 });
 
+// El arrabal y la ciudad son de Gonzard, también donde duermen los Querberos.
+s.builtBy('sergones', (b) => b.owner === 2 || b.owner === 4);
+
 writeMap(
   'src/data/campaigns/durotan/el-encargo.json',
   s.map({

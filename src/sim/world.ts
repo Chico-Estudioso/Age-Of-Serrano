@@ -257,6 +257,11 @@ export interface Building {
   shot: BuildingShot | null;
   /** La raza de la que entrena, si no es la de su dueño (una aldea aliada que se maneja). */
   race?: string;
+  /**
+   * La raza de quien lo levantó, si no es la de su dueño (uno tomado): solo cambia el
+   * dibujo. Ver `buildingLook`.
+   */
+  look?: string;
 }
 
 /** A quién dispara un edificio y cuánto le falta para el siguiente disparo. */

@@ -1,0 +1,17 @@
+{
+  "id": "templo-sevix",
+  "name": "Templo sevix",
+  "type": "building",
+  "source": {
+    "kind": "gltf",
+    "file": "modelo/templo-sevix.gltf",
+    "scale": 0.25,
+    "rotation": 180,
+    "model": "sevix_temple"
+  },
+  "cell": [288, 280],
+  "anchor": [0.5, 0.71],
+  "directions": ["S"],
+  "fixedFacing": 0,
+  "animations": { "quieto": { "frames": 1, "fps": 1 } }
+}
