@@ -287,6 +287,7 @@ Pedido del autor el 2026-12-22. La primera casilla, hecha; las demás, apuntadas
 - [ ] Cambio de era con su propia pantalla, como en Age of Mythology: enseña lo que se consigue en la era nueva (edificios, unidades y mejoras) antes de confirmarla. De momento hay una sola opción; que esté preparada para elegir entre varias más adelante
 - [ ] Frases de los héroes, como en los clásicos: una distinta al elegirlos, al darles una orden y al mandarlos atacar
 - [ ] Frases de las tropas normales de cada raza (al elegirlas, al darles una orden y al atacar), después de las de los héroes y antes de la 1.0
+- [ ] Tropas nuevas para que cada era se note (pedido del autor el 2026-12-24). La propuesta, con tres opciones, está en `docs/TROPAS_POR_ERA.md`: falta que el autor elija una y ponga los nombres
 - [x] Arreglado: el agua profunda, el agua hirviendo y la lava salían en negro (lo vieron el autor y su hermano)
 
 ## Fase 15: Mejoras visuales (antes del acto 3)
