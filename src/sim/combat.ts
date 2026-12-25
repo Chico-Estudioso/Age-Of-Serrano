@@ -1,12 +1,13 @@
 import { SIM_TICKS_PER_SECOND } from './constants';
 import { workNeeded } from './construction';
+import { lightFire } from './fires';
 import { HIDDEN, isVisibleTo, visibilityAt } from './fog';
 import { cancelPath, orderMove, stopUnit } from './movement';
 import { navGrid, passableTile } from './nav';
 import { hasLineOfSight } from './path';
 import { approach, distance, distanceToFootprint, REACH } from './reach';
-import { hostile, hostileIn, sideTable } from './sides';
-import type { AttackRules, Rules } from './rules';
+import { friendly, hostile, hostileIn, sideTable } from './sides';
+import type { AttackRules, Rules, StrikeRules } from './rules';
 import {
   buildingFootprint,
   footprintCenter,
@@ -391,6 +392,10 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
   unit.hits++;
   const strike = attack.strike && unit.hits % attack.strike.every === 0 ? attack.strike : null;
   if (strike?.multiply) multiply *= strike.multiply;
+  if (attack.desperation) {
+    const lost = Math.min(1, unit.damage / Math.max(1, unitMaxHp(rules, unit)));
+    multiply *= 1 + attack.desperation * lost;
+  }
   let dealt: number;
   if ('queue' in target) {
     const type = rules.buildings?.[target.kind];
@@ -399,8 +404,7 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
     if (target.damage >= buildingMaxHp(rules, target, world)) ctx.killed = true;
   } else {
     dealt = harm(ctx, unit, target, attack, multiply);
-    if (strike?.push) push(world, rules, unit, target, strike.push);
-    if (strike?.stun) addEffect(target, 'stun', strike.stun);
+    if (strike) shake(world, rules, unit, target, strike);
   }
   if (attack.splash) {
     const { radius, fraction } = attack.splash;
@@ -411,8 +415,11 @@ function hit(ctx: Context, unit: Unit, target: Unit | Building, attack: AttackRu
       if (isDeadUnit(rules, other) || distance(other.x, other.y, center.x, center.y) > radius)
         continue;
       dealt += harm(ctx, unit, other, attack, multiply * fraction);
+      if (strike) shake(world, rules, unit, other, strike);
     }
   }
+  if (attack.pierce) dealt += pierce(ctx, unit, target, attack, attack.pierce, multiply);
+  if (attack.fire) lightFire(world, unit.owner, centerOf(rules, target), attack.fire);
   if (attack.lifesteal) unit.damage = Math.max(0, unit.damage - dealt * attack.lifesteal);
   if ('queue' in target || isDeadUnit(rules, target)) return;
   const type = rules.units[target.kind];
@@ -449,6 +456,47 @@ function harm(
   if (isDeadUnit(rules, victim)) {
     ctx.killed = true;
     if (alive) attacker.kills++;
+  }
+  return dealt;
+}
+
+/** Lo que hace un golpe especial, además del daño: empujar y aturdir. */
+function shake(world: World, rules: Rules, from: Unit, target: Unit, strike: StrikeRules): void {
+  if (strike.push) push(world, rules, from, target, strike.push);
+  if (strike.stun) addEffect(target, 'stun', strike.stun);
+}
+
+/**
+ * El golpe atraviesa: también se lo llevan los enemigos que pille la línea recta que
+ * sale de `unit`, pasa por el objetivo y llega a `length` casillas. Devuelve el daño.
+ */
+function pierce(
+  ctx: Context,
+  unit: Unit,
+  target: Unit | Building,
+  attack: AttackRules,
+  { length, width, fraction }: NonNullable<AttackRules['pierce']>,
+  multiply: number,
+): number {
+  const { world, rules } = ctx;
+  const to = centerOf(rules, target);
+  const dx = to.x - unit.x;
+  const dy = to.y - unit.y;
+  const d = Math.sqrt(dx * dx + dy * dy);
+  if (d === 0) return 0;
+  let dealt = 0;
+  for (const other of world.units) {
+    if (other === target || !isEnemy(ctx, unit.owner, other.owner) || !unitMaxHp(rules, other))
+      continue;
+    if (isDeadUnit(rules, other) || isHidden(other)) continue;
+    const ox = other.x - unit.x;
+    const oy = other.y - unit.y;
+    // Lo que avanza por el rayo y lo que se aparta de él.
+    const along = (ox * dx + oy * dy) / d;
+    const aside = Math.abs(ox * dy - oy * dx) / d;
+    if (along < 0 || along > length || aside > width / 2 + (rules.units[other.kind]?.radius ?? 0))
+      continue;
+    dealt += harm(ctx, unit, other, attack, multiply * fraction);
   }
   return dealt;
 }
@@ -715,7 +763,10 @@ function inRange(
 /** Quita las unidades muertas y los edificios destruidos. */
 export function removeDestroyed(world: World, rules: Rules): void {
   const dead = world.units.filter((u) => isDeadUnit(rules, u));
-  if (dead.length > 0) harvestSouls(world, rules, dead);
+  if (dead.length > 0) {
+    harvestSouls(world, rules, dead);
+    for (const unit of dead) lastBreath(world, rules, unit);
+  }
   for (let k = world.units.length - 1; k >= 0; k--) {
     const unit = world.units[k]!;
     if (!isDeadUnit(rules, unit)) continue;
@@ -732,6 +783,18 @@ export function removeDestroyed(world: World, rules: Rules): void {
     if (rules.buildings?.[b.kind]?.settlement) {
       restoreSettlement(world, rules, buildingFootprint(rules, b));
     }
+  }
+}
+
+/** El que cura al morir: devuelve vida a los de su bando que tenga alrededor y sigan vivos. */
+function lastBreath(world: World, rules: Rules, victim: Unit): void {
+  const gift = rules.units[victim.kind]?.lastBreath;
+  if (!gift || victim.owner === 0) return;
+  for (const unit of world.units) {
+    if (unit.damage <= 0 || isDeadUnit(rules, unit)) continue;
+    if (!friendly(world, victim.owner, unit.owner)) continue;
+    if (distance(unit.x, unit.y, victim.x, victim.y) > gift.radius) continue;
+    unit.damage = Math.max(0, unit.damage - gift.heal);
   }
 }
 

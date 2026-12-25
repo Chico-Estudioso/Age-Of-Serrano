@@ -1,5 +1,7 @@
 import { type Catalog, kindName, type UnitType } from '../data/catalog';
 import { className, countersOf, STRONG_BONUS } from './counters';
+import { specialsOf } from './specials';
+import { andList } from './text';
 
 /** Una línea de una ficha: "Acepta: oro, madera y comida". */
 export interface LegendFact {
@@ -23,11 +25,6 @@ export interface Legend {
 }
 
 const decimal = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 });
-
-/** "a", "a y b", "a, b y c". */
-function andList(items: readonly string[]): string {
-  return items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items.at(-1)}` : (items[0] ?? '');
-}
 
 const lower = (text: string) => text.toLowerCase();
 
@@ -183,6 +180,7 @@ function unitLegend(catalog: Catalog, unit: UnitType): Legend {
       });
     }
   }
+  facts.push(...specialsOf(unit));
   if (weak.length > 0) facts.push({ label: 'Débil contra', value: classes(weak) });
   const armor = catalog.combat.damageTypes
     .filter((t) => (unit.armor?.[t.id] ?? 0) > 0)

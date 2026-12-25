@@ -15,6 +15,8 @@ import {
 import { abilityWait } from '../sim/abilities';
 import { className, countersOf, STRONG_BONUS } from './counters';
 import { legendOf } from './legend';
+import { specialsOf } from './specials';
+import { andList } from './text';
 import { canMove } from '../sim/status';
 import { buildingMaxHp, MAX_ARMOR, unitMaxHp } from '../sim/combat';
 import { veteranRank } from '../sim/veterancy';
@@ -878,11 +880,6 @@ function signed(value: number, unit = ''): string {
   return `${value >= 0 ? '+' : ''}${value}${unit}`;
 }
 
-/** "a", "a y b", "a, b y c". */
-function andList(items: readonly string[]): string {
-  return items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items.at(-1)}` : (items[0] ?? '');
-}
-
 /** Los precios del mercado, un renglón por recurso: lo que cuesta comprar y lo que da vender. */
 function marketStats(world: World, rules: Rules, catalog: Catalog): StatView[] {
   const market = rules.economy?.market;
@@ -1201,6 +1198,8 @@ function combatStats(
       stats.push({ label: 'Roba vida', value: `${Math.round(attack.lifesteal * 100)} %` });
     }
   }
+  const own = catalog.units[unit.kind];
+  if (own) stats.push(...specialsOf(own));
   if (type.regen)
     stats.push({ label: 'Se cura', value: `${decimal.format(type.regen)} por segundo` });
   if (type.heal) {

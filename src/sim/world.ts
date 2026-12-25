@@ -1,7 +1,9 @@
+import { updateAuras } from './auras';
 import { useAbility } from './abilities';
 import { aiCommands, type Difficulty } from './ai';
 import { separateUnits } from './avoidance';
 import { orderAttack, orderAttackMove, updateCombat } from './combat';
+import { updateFires } from './fires';
 import { updateHealing } from './healing';
 import { createFog, type FogState, updateFog } from './fog';
 import { type MissionState, updateMission } from './mission';
@@ -298,6 +300,18 @@ export interface ResourceNode {
   amount: number;
 }
 
+/** Un fuego en el suelo: quema a los enemigos de `owner` que estén encima. */
+export interface GroundFire {
+  x: number;
+  y: number;
+  owner: number;
+  radius: number;
+  /** Daño por segundo. */
+  damage: number;
+  /** Ticks que le quedan. */
+  ticks: number;
+}
+
 export interface World {
   tick: number;
   rng: RngState;
@@ -320,6 +334,8 @@ export interface World {
   script: ScriptState | null;
   /** Qué música suena: la del mapa o la que ha puesto un trigger. */
   music: MusicState;
+  /** Fuegos que arden en el suelo (los deja el Portador de brasas). */
+  fires: GroundFire[];
   /**
    * Precios del mercado que se han movido, por id de recurso (los que no están
    * siguen en el de partida). Son los mismos para todos los jugadores.
@@ -450,6 +466,7 @@ export function createWorld(options: WorldOptions, rules: Rules): World {
       : null,
     script: options.script ? createScript(options.script) : null,
     music: { choice: copyMusicChoice(options.music ?? SYNTH_MUSIC), fade: 0, tick: 0 },
+    fires: [],
     market: {},
   };
   if (options.fog !== false) world.fog = createFog(world);
@@ -483,8 +500,10 @@ export function step(world: World, rules: Rules, commands: readonly Command[] = 
   separateUnits(world, rules);
   detectStalls(world, rules);
   updateCombat(world, rules);
+  updateFires(world, rules);
   updateHealing(world, rules);
   updateStatus(world, rules);
+  updateAuras(world, rules);
   updateTraits(world, rules);
   updateCompanions(world, rules);
   updateAnimals(world, rules);

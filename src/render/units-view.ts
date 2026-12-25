@@ -49,6 +49,8 @@ export interface UnitLooks {
 const RING_COLOR = 0xf1e6c4;
 /** Tinte de las unidades con furia. */
 const RAGE_TINT = 0xff6a5a;
+/** Desde qué furia se tiñe: la de una habilidad sí; la de un aura, que dura siempre, no. */
+const RAGE_TINT_FROM = 1.25;
 /** Ancho de la barra de vida de una unidad (px de mundo). */
 const BAR_WIDTH = 26;
 /** Color de los galones de veteranía (el oro de la interfaz) y de su borde. */
@@ -213,7 +215,11 @@ export class UnitsView {
           (isVisibleTo(world, viewer, x, y) && !hidden));
       entry.sprite.alpha = hidden ? 0.45 : 1;
       // Con furia (Titoh, el canto de LaYahYah), en rojo.
-      entry.sprite.setTint(unit.effects.some((e) => e.type === 'rage') ? RAGE_TINT : WARM_TINT);
+      entry.sprite.setTint(
+        unit.effects.some((e) => e.type === 'rage' && e.amount >= RAGE_TINT_FROM)
+          ? RAGE_TINT
+          : WARM_TINT,
+      );
       const p = mapToWorld(x, y, heightAt(world.map, x, y));
       entry.node.position.set(Math.round(p.x), Math.round(p.y));
       entry.node.zIndex = depthOf(x, y);

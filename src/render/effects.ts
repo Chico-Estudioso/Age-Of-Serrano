@@ -33,6 +33,10 @@ const CHOPPER_REACH = 1.8;
  */
 const MANY_TREES = 40;
 const FIRE_CELL = 3;
+/** Cada cuánto echa llamas el fuego del suelo (ms). */
+const GROUND_FLAME_EVERY = 150;
+/** Lo ancho que se ve en pantalla cada casilla de radio de un fuego del suelo (px de mundo). */
+const GROUND_FIRE_SPREAD = 30;
 
 interface Particle {
   /** La capa en la que está (la de su forma de mezclar). */
@@ -285,6 +289,8 @@ export class EffectsView extends Container {
   private readonly fires: TreeFire[] = [];
   /** Por qué fuego se sigue echando llamas (por turnos: todos se reparten las partículas). */
   private fireTurn = 0;
+  /** Ms que faltan para la próxima llamarada de los fuegos del suelo. */
+  private groundNext = 0;
   private textures: EffectTextures | null;
   /**
    * Una capa por forma de mezclar: las normales (humo, polvo, escombros) y,
@@ -433,7 +439,29 @@ export class EffectsView extends Container {
       this.buildings.delete(id);
     }
     this.watchTrees(world, rules, deltaMs, heightAt, visible);
+    this.watchGround(world, deltaMs, heightAt, visible);
     this.step(deltaMs);
+  }
+
+  /** El fuego que han dejado en el suelo: llamas bajas por todo él mientras arde. */
+  private watchGround(
+    world: World,
+    deltaMs: number,
+    heightAt: (x: number, y: number) => number,
+    visible: (x: number, y: number) => boolean,
+  ): void {
+    this.groundNext -= deltaMs;
+    if (this.groundNext > 0) return;
+    this.groundNext = GROUND_FLAME_EVERY;
+    for (const fire of world.fires) {
+      if (!visible(fire.x, fire.y)) continue;
+      const p = mapToWorld(fire.x, fire.y, heightAt(fire.x, fire.y));
+      const wide = fire.radius * GROUND_FIRE_SPREAD;
+      this.burst('fire', p.x, p.y - 4, 2, wide);
+      // Atrás y delante, más estrecho: así se ve redondo y no como una raya.
+      this.burst('fire', p.x, p.y - 4 - wide / 3, 1, wide * 0.6);
+      this.burst('fire', p.x, p.y - 4 + wide / 3, 1, wide * 0.6);
+    }
   }
 
   /**

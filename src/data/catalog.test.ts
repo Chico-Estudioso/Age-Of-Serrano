@@ -402,7 +402,7 @@ describe('catálogo', () => {
     const attack = tower.attack!;
     expect(() =>
       buildCatalog(withTower({ attack: { ...attack, splash: { radius: 1, fraction: 0.5 } } })),
-    ).toThrow('El edificio torre dispara, pero sin golpe especial, área ni robo de vida');
+    ).toThrow('El edificio torre dispara, pero solo flechas: sin golpes especiales');
     expect(() => buildCatalog(withTower({ attack: { ...attack, range: 1 } }))).toThrow(
       'El edificio torre dispara: su alcance es de 2 casillas o más',
     );

@@ -53,6 +53,26 @@ const AttackSchema = z
       .optional(),
     /** Parte del daño que hace que se cura (0,2: un 20 %). */
     lifesteal: z.number().positive().max(1).optional(),
+    /** Pega más cuanta menos vida le queda: lo que se suma a su golpe a punto de morir (1: el doble). */
+    desperation: z.number().positive().max(5).optional(),
+    /** Deja fuego en el suelo donde golpea: radio, segundos que arde y daño por segundo. */
+    fire: z
+      .object({
+        radius: z.number().positive().max(4),
+        seconds: z.number().positive().max(30),
+        damage: z.number().positive().max(100),
+      })
+      .strict()
+      .optional(),
+    /** Atraviesa: los enemigos en línea recta hasta `length` casillas reciben esa parte del golpe. */
+    pierce: z
+      .object({
+        length: z.number().positive().max(15),
+        width: z.number().positive().max(3),
+        fraction: z.number().positive().max(1),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -200,6 +220,25 @@ export const UnitTypeSchema = z.object({
     })
     .strict()
     .optional(),
+  /**
+   * Aura: lo que da a los de su bando a `radius` casillas (multiplicar su golpe o su
+   * velocidad, o recargarles `shield` de escudo por segundo).
+   */
+  aura: z
+    .object({
+      radius: z.number().positive().max(10),
+      attack: z.number().min(1).max(3).optional(),
+      speed: z.number().min(1).max(2).optional(),
+      shield: z.number().positive().max(50).optional(),
+    })
+    .strict()
+    .refine((a) => a.attack ?? a.speed ?? a.shield, 'el aura tiene que dar algo')
+    .optional(),
+  /** Al morir, cura `heal` a los de su bando a `radius` casillas. */
+  lastBreath: z
+    .object({ radius: z.number().positive().max(10), heal: z.number().positive().max(200) })
+    .strict()
+    .optional(),
   /** Habilidades que se usan con un botón (de la Q a la R), como mucho 4. */
   abilities: z.array(AbilitySchema).max(4).default([]),
   /** Héroe: único (uno a la vez por jugador); se entrena en su página de la botonera. */
@@ -215,6 +254,11 @@ export const UnitTypeSchema = z.object({
    * no tiene vida, no se puede atacar ni cuenta para la partida, y no se caza.
    */
   pet: z.boolean().default(false),
+  /**
+   * Lo que se ve al disparar: flecha, piedra, bomba o rayo. Sin él, piedra si golpea con
+   * aplastamiento y flecha si no.
+   */
+  projectile: z.enum(['arrow', 'stone', 'bomb', 'beam']).optional(),
   /** Lo que se agranda su dibujo (los héroes, para que se distingan). */
   scale: z.number().min(0.5).max(3).default(1),
   /** Si es un animal: la comida que da al cazarlo y en qué nodo se convierte. */
@@ -1076,8 +1120,15 @@ function checkCombat(combat: Combat, units: UnitType[], buildings: BuildingType[
   }
   for (const b of buildings) {
     const attack = b.attack;
-    if (attack && (attack.strike || attack.splash || attack.lifesteal)) {
-      throw new Error(`El edificio ${b.id} dispara, pero sin golpe especial, área ni robo de vida`);
+    const special =
+      attack?.strike ??
+      attack?.splash ??
+      attack?.lifesteal ??
+      attack?.desperation ??
+      attack?.fire ??
+      attack?.pierce;
+    if (special) {
+      throw new Error(`El edificio ${b.id} dispara, pero solo flechas: sin golpes especiales`);
     }
     if (attack && attack.range < 2) {
       throw new Error(`El edificio ${b.id} dispara: su alcance es de 2 casillas o más`);
@@ -1397,6 +1448,8 @@ export function rulesFrom(catalog: Catalog): Rules {
           ...(u.attack ? { attack: u.attack } : {}),
           ...(u.regen ? { regen: u.regen } : {}),
           ...(u.heal ? { heal: u.heal } : {}),
+          ...(u.aura ? { aura: u.aura } : {}),
+          ...(u.lastBreath ? { lastBreath: u.lastBreath } : {}),
           ...(u.hero ? { hero: true } : {}),
           ...(u.spawnCount > 1 ? { spawnCount: u.spawnCount } : {}),
           ...(u.companion ? { companion: u.companion } : {}),

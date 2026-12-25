@@ -134,6 +134,11 @@ Lo que piden héroes y personajes. Todo va en la simulación (determinista, con 
 - **Regeneración:** vida por segundo (Trofollo, Elma y la segunda característica de los Lohloboh).
 - **Habilidades activas** con botón, recarga y objetivo (una unidad, un área delante o alrededor).
 - **Varias unidades por entrenamiento** (Cerbero, 3 por 1).
+- **Auras** (`aura`, las tropas por era): lo que una tropa les da a las de su bando que tiene cerca mientras pueda pelear: pegar más, ir más deprisa o recargar el escudo también en pleno combate. Las iguales no se suman.
+- **Desesperación** (`desperation`): pega más cuanta menos vida le queda. **Último aliento** (`lastBreath`): al morir, cura a los suyos de alrededor.
+- **Fuego en el suelo** (`fire`): arde unos segundos donde golpea y quema a los enemigos que se queden encima. No lo para la armadura y dos fuegos no se suman.
+- **Disparo que atraviesa** (`pierce`): se lo llevan todos los enemigos que pille en línea recta.
+- **Embestida:** el golpe especial de quien pega en área también empuja (o aturde) a los de alrededor.
 - **Héroes:** únicos y entrenados en el centro urbano.
 - **Raza por jugador:** en el formato de mapa (versión nueva, con su migración), en la escaramuza y en el editor.
 - **Características de raza**, la segunda desde la Etapa Serrana.
