@@ -488,3 +488,35 @@ Lo que sale:
 **Lo elegido:** el Oficio de los Sergones, un 7 % (con la Escuela de oficios, un 26 %); los escudos sevix, del 20 % de la vida (con Escudos mayores, del 30 %); y cada alma cura 8 (con Hambre de almas, 13). Las cuatro razas quedan entre el 46 % y el 53 %. El informe oficial (`docs/balance/informe.md`) lleva la primera tanda.
 
 **Lo que queda:** mirar Querberos contra Sevix si se vuelve a tocar alguna de las dos, y las partidas de personas de verdad: esto mide a la IA contra la IA.
+
+## Las tropas por era (diciembre de 2026)
+
+Con las ocho tropas nuevas (`docs/TROPAS_POR_ERA.md`) había que comprobar tres cosas: que la IA las use, que las razas sigan parejas y si compensa que la IA llegue al Futuro Arcano. Partidas normal contra normal en los cuatro giros de Valle, con las mismas semillas en cada variante.
+
+**La IA casi no sacaba las de apoyo.** El Aullador y el Dron de escudo iban al final de su lista y no le quedaba con qué pagarlos: en 19 de 36 partidas los Lohloboh no sacaron ningún Aullador, y en «La colonia» no salía ni un Dron en 20 minutos. Ahora van por delante de los edificios y del ejército, y guarda para ellos.
+
+| Regla | Partidas | Sergones | Lohloboh | Sevix | Querberos |
+|---|---|---|---|---|---|
+| Al final de la lista | 72 | 54 % | 43 % | 56 % | 47 % |
+| Las primeras, desde 4 militares | 24 | 83 % | 33 % | 18 % | 64 % |
+| Las primeras, una por cada 8 militares (solo contra los Sergones) | 36 | 69 % | 17 % | 25 % | 50 % |
+| Igual, con el Aullador y el Dron más baratos y duros | 144 | 56 % | 41 % | 53 % | 50 % |
+| **Y el aullido a 6 casillas y del 25 %: lo elegido** | **144** | **49 %** | **51 %** | **51 %** | **49 %** |
+
+- **Desde 4 militares** se les morían y la IA los reponía antes que nada: los Sevix entrenaban 42 militares por partida en vez de 55.
+- **No valían lo que costaban.** En peleas a igual coste (unas 18 tropas por bando), los lobos pasaban de ganar con el 16 % de la vida a empatar si uno era un Aullador, y los Sevix, del 18 % al 8 % con un Dron. Con los números nuevos, uno ya no resta en ejércitos de ese tamaño; en los de la mitad, todavía sí. Dos no compensan: el aura no se suma.
+- **Lo elegido:** el Aullador, 50 de comida y 20 de oro (antes 70 y 50) y 95 de vida (antes 75), y su aullido llega a 6 casillas (antes 4) y da un 25 % de fuerza (antes 15 %); el Dron de escudo, 30 de madera y 40 de oro (antes 40 y 70), 80 de vida (antes 55) y más armadura contra el corte (20 %) y la perforación (40 %).
+- **El aullido** funcionaba, pero llegaba a pocos lobos a la vez. Que el Aullador fuera más lento, para ir detrás de la manada, no cambiaba nada claro.
+- **El Escudero se queda igual.** Solo, pierde contra Canes y jinetes y gana a los pistoleros y a los Orbitales, a igual coste. Con menos armadura contra la perforación (70 % en vez de 85 %) también perdía contra los pistoleros, que es para lo que está.
+
+**La IA sigue en la Etapa Serrana.** Se probaron dos formas de que llegara al Futuro Arcano, con 24 partidas cada una:
+
+| La IA | Llegan | Sin ganador | Duración media |
+|---|---|---|---|
+| Se queda en la Etapa Serrana (con las de apoyo desde 4 militares) | 0 de 48 | 1 | 45 min |
+| Avanza solo si le sobra, sin ahorrar | 0 de 48 | 10 | 52 min |
+| Ahorra para ella desde el minuto 28, si tiene ejército para atacar | 38 de 48, hacia el minuto 39 | 4 | 50 min |
+
+La segunda no sirve de comparación en lo demás: tenía un fallo que le impedía levantar otro centro urbano. La tercera llega cuando la partida se acaba: en las 24 entrenó 16 tropas de esa era entre las dos IA, a cambio de partidas más largas y con menos ganador. Con tan pocas partidas la diferencia puede ser azar, pero lo que se gana es muy poco.
+
+El informe oficial (`docs/balance/informe.md`) lleva la variante elegida: ninguna pareja pasa de 14-10. Con 72 partidas por raza el azar mueve unos 6 puntos, así que «parejas» quiere decir entre el 43 % y el 57 %.

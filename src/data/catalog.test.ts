@@ -814,7 +814,7 @@ describe('catálogo', () => {
     const { units } = CATALOG;
     expect(units.escudero!.armor.perforacion).toBeGreaterThan(0.7);
     expect(units.bombardero!.attack!.splash).toBeDefined();
-    expect(units.aullador!.aura).toMatchObject({ attack: 1.15, speed: 1.1 });
+    expect(units.aullador!.aura).toMatchObject({ attack: 1.25, speed: 1.1 });
     expect(units.rompehuesos!.attack!.strike!.push).toBeGreaterThan(1);
     expect(units.flagelante!.attack!.desperation).toBe(1);
     expect(units.flagelante!.lastBreath).toBeDefined();

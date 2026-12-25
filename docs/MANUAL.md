@@ -184,11 +184,11 @@ La IA también las entrena si tiene fortaleza, es decir, en las misiones que emp
 
 - **Escudero** (Sergones, 60 de comida y 40 de madera): lento, detrás de un escudo casi de su altura; las flechas y las torres le hacen menos de la sexta parte. Ponlo delante cuando haya torres, y cuidado con la infantería y la caballería.
 - **Bombardero** (Sergones, 80 de madera y 110 de oro): lanza bombas a 5 casillas que dañan a todos los que estén a 1,4. Muy bueno contra grupos y flojo contra uno solo; la caballería lo arrolla.
-- **Aullador** (Lohloboh, 70 de comida y 50 de oro): pega poco, pero los tuyos que tenga a 4 casillas pegan un 15 % más y corren un 10 % más. Con uno por grupo basta: dos juntos no suman.
+- **Aullador** (Lohloboh, 50 de comida y 20 de oro): pega poco, pero los tuyos que tenga a 6 casillas pegan un 25 % más y corren un 10 % más. Con uno por grupo basta: dos juntos no suman.
 - **Rompehuesos** (Lohloboh, 140 de comida y 90 de oro): un lobo enorme que golpea en área y, cada tres golpes, embiste y empuja a todos los que pille. Lo paran los lanceros.
 - **Flagelante** (Querberos, 50 de comida): barato y frágil. Cuanta menos vida le queda, más pega (hasta el doble), y al morir cura a los tuyos de alrededor. Le ganan las tropas a distancia.
 - **Portador de brasas** (Querberos, 100 de comida y 110 de oro): deja fuego en el suelo donde golpea. El fuego no lo para la armadura: contra él, muévete o dispárale de lejos.
-- **Dron de escudo** (Sevix, 40 de madera y 70 de oro): no ataca. Recarga los escudos de los tuyos que tenga cerca, también en pleno combate; parado, va solo hasta quien lo necesite. Hay que ir a por él primero.
+- **Dron de escudo** (Sevix, 30 de madera y 40 de oro): no ataca. Recarga los escudos de los tuyos que tenga cerca, también en pleno combate; parado, va solo hasta quien lo necesite. Hay que ir a por él primero.
 - **Trípode** (Sevix, 150 de madera y 140 de oro): una máquina alta, lenta y cara; su rayo atraviesa a todos los que pille en línea. La caballería acaba con él si llega.
 
 **El asedio** (las mismas armas para todas las razas) es lento y caro, pero tira edificios como nada:
