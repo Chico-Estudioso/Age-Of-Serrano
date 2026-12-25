@@ -18,9 +18,9 @@ Es el acto más difícil del juego, y se avisa al jugador al empezarlo. Las misi
 
 **Después de la 1.0** solo se corrigen errores: no se añade contenido hasta la 2.0. Si da tiempo, queda preparado un guiño que se desbloqueará más adelante: dos o tres misiones con una **resistencia sevix** que huyó de Gonzard y explora un sitio nuevo, con una posible quinta facción, para empezar otro acto.
 
-## Propuesta de misiones (falta el visto bueno del autor)
+## Misiones (aprobadas por el autor el 2026-12-24)
 
-Los nombres y los tipos son una propuesta. Los tiempos siguen la tabla de [CONTENIDO_NUEVO.md](CONTENIDO_NUEVO.md): entre 15 y 60 minutos.
+Los tiempos siguen la tabla de [CONTENIDO_NUEVO.md](CONTENIDO_NUEVO.md): entre 15 y 60 minutos.
 
 | N.º | Misión | Con quién | Tipo | Minutos |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ Los nombres y los tipos son una propuesta. Los tiempos siguen la tabla de [CONTE
 | 28 | El asedio de Gonzard, primera parte (**hecha**, a falta de que la juegue el autor) | Los cuatro, con una base cada uno | Cuatro bases, la traición y aguantar hasta los lobos | 40–60 |
 | 29 | Desde el sur (**hecha**, a falta de que la juegue el autor) | Titoh y los lobos | Avanzar sin aldea y liberar a otras manadas | 20–30 |
 | 30 | La manada unida (**hecha**, a falta de que la juegue el autor) | Titoh y los lobos | Levantar la aldea lobo y romper el cerco del sur | 25–35 |
-| 31 | El asedio de Gonzard, segunda parte (**hecha**, a falta de que la juegue el autor y de las preguntas 1 y 2) | Durotan, Gominolo, Trofollo y Titoh | La base del Carterista y la capital | 40–60 |
+| 31 | El asedio de Gonzard, segunda parte (**hecha**, a falta de que la juegue el autor) | Durotan, Gominolo, Trofollo y Titoh | La base del Carterista y la capital | 40–60 |
 
 La tercera misión de los lobos se añade si las dos primeras se quedan cortas.
 
@@ -48,8 +48,8 @@ La tercera misión de los lobos se añade si las dos primeras se quedan cortas.
 
 Cambiar de bando a un héroe y a su base ya se puede (Titoh, en la misión 15).
 
-## Preguntas para el autor
+## Lo que ha decidido el autor (2026-12-24)
 
-1. ¿Qué le pasa al Carterista al final: cae, huye o lo curan? De eso depende la última cinemática. Mientras, queda abierto: «Al Carterista se le apagó un ojo. Nadie se atrevió a decir cuál».
-2. ¿Quién manda la capital? LaYahYah huyó en la misión 15 y nadie ha vuelto a verla: podría estar ahí, con un héroe sevix al lado. Mientras, la silla está vacía «pero caliente», y no hay ningún jefe en la misión.
-3. ¿Van bien dos misiones por pareja antes de la emboscada (21 a 24)?
+1. **Qué le pasa al Carterista:** no se sabe. Es el protagonista de la próxima parte. En la última cinemática se le apaga un ojo («Nadie se atrevió a decir cuál») y, mientras todos miran a LaYahYah, desaparece de un jardín cerrado: «Del Carterista no se supo nada más. En la mesa sobró un plato».
+2. **Quién manda en la capital:** LaYahYah, que huyó en la misión 15. Está en el patio del Alcázar con dos antropomorfos y canta. Al ganar, se le acaba el concierto; lo que venga después de ella queda sin decir.
+3. **La lista de misiones:** vale como está, con dos por pareja antes de la emboscada (21 a 24).
