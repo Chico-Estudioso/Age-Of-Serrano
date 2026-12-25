@@ -41,6 +41,10 @@ export interface UnitRules {
   regen?: number;
   /** Si cura a los suyos (los sanadores del templo). */
   heal?: HealRules;
+  /** Lo que les da a los suyos que tiene cerca (el Aullador, el Dron de escudo). */
+  aura?: AuraRules;
+  /** Al morir, cura a los suyos de alrededor (el Flagelante). */
+  lastBreath?: { radius: number; heal: number };
   /** Habilidades que se usan con un botón (los héroes), en el orden de su botonera. */
   abilities?: readonly AbilityRules[];
   /** Héroe: un jugador solo puede tener uno de cada a la vez. */
@@ -99,6 +103,27 @@ export interface HealRules {
   range: number;
 }
 
+/**
+ * Un aura: lo que da a los suyos (y a sus aliados) a `radius` casillas. Las iguales no
+ * se suman.
+ */
+export interface AuraRules {
+  radius: number;
+  /** Lo que se multiplica su golpe. */
+  attack?: number;
+  /** Lo que se multiplica su velocidad. */
+  speed?: number;
+  /** Escudo que les recarga por segundo, también en pleno combate (a los que tienen). */
+  shield?: number;
+}
+
+/** Fuego que se queda en el suelo: radio, segundos que arde y daño por segundo. */
+export interface FireRules {
+  radius: number;
+  seconds: number;
+  damage: number;
+}
+
 /** Un ataque: daño de cada golpe, alcance, ritmo y bonus contra clases (los contadores). */
 export interface AttackRules {
   /** Daño de cada golpe, por id de tipo de daño (corte, perforación…). */
@@ -119,6 +144,18 @@ export interface AttackRules {
   splash?: { radius: number; fraction: number };
   /** Parte del daño que hace que se cura (0,2: un 20 %). */
   lifesteal?: number;
+  /**
+   * Pega más cuanta menos vida le queda: lo que se suma a su golpe a punto de morir
+   * (1: el doble), en proporción a la vida que ha perdido.
+   */
+  desperation?: number;
+  /** Deja fuego en el suelo donde golpea. */
+  fire?: FireRules;
+  /**
+   * Atraviesa: los enemigos que pille en línea recta hasta `length` casillas (a
+   * `width` / 2 del rayo) reciben esa parte del golpe.
+   */
+  pierce?: { length: number; width: number; fraction: number };
   /**
    * Flechas de cada andanada (los edificios que disparan, como la fortaleza): la
    * primera, a su objetivo; las demás, a los otros enemigos a tiro más cercanos y,

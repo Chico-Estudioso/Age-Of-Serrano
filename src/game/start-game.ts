@@ -111,6 +111,8 @@ import { GameSession } from './session';
 import { catalogSizes, skirmishFrom, skirmishMap, skirmishMapName } from './skirmish';
 import { stressCountFrom, stressSpawns } from './stress';
 
+/** Lo grande que es la explosión de una bomba (1, la de un barco). */
+const BOMB_BLAST = 0.4;
 const BACKGROUND = 0x15110d;
 /** Velocidad de la cámara con el ratón en el borde o con las flechas (px de pantalla/s). */
 const SCROLL_SPEED = 900;
@@ -375,12 +377,12 @@ export async function startGame(host: HTMLElement, options: StartOptions): Promi
   const markers = new MoveMarkers(MARKER_LIFETIME_MS);
   const ghost = new PlacementGhost({ sheets, spriteOf: structureSprite, colorOf });
   const rallies = new RallyFlags(objects);
-  const arrows = new Projectiles();
   // Nubes, pájaros y peces: sin el movimiento si el sistema pide menos.
   const stillWater = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const ambient = new AmbientView(session.world.map, looks, stillWater);
   // Chispas, humo, fuego, polvo y escombros, encima de todo lo del mapa (menos las nubes).
   const effects = new EffectsView();
+  const arrows = new Projectiles(CATALOG, (x, y) => effects.explode(x, y, BOMB_BLAST));
   world.addChild(
     terrain,
     markers,

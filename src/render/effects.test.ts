@@ -49,6 +49,20 @@ describe('efectos', () => {
     expect(fx.count).toBe(0);
   });
 
+  it('el fuego del suelo echa llamas mientras arde, si se ve', () => {
+    const w = world();
+    const fx = new EffectsView(textures);
+    w.fires.push({ x: 8, y: 8, owner: 1, radius: 1, damage: 5, ticks: 40 });
+    fx.watch(w, rules, 16, flat, () => false);
+    expect(fx.count).toBe(0);
+    fx.watch(w, rules, 200, flat, always);
+    expect(fx.count).toBeGreaterThan(0);
+    w.fires = [];
+    fx.step(3000);
+    fx.watch(w, rules, 200, flat, always);
+    expect(fx.count).toBe(0);
+  });
+
   it('un edificio muy dañado echa humo y fuego, y al caer, escombros', () => {
     const w = world();
     placeBuilding(w, rules, { owner: 2, kind: 'casa', x: 10, y: 10 });

@@ -4,12 +4,14 @@ import { copyAction, copyCinematic, type ScriptState } from './triggers';
 import { NEVER_HURT, type UnitTask, type World } from './world';
 
 export const SNAPSHOT_FORMAT = 'age-of-serrano/partida';
-export const SNAPSHOT_VERSION = 27;
+export const SNAPSHOT_VERSION = 28;
 
 type Doc = Record<string, unknown>;
 
 /** `MIGRATIONS[n]` convierte el mundo guardado de la versión n a la n + 1. */
 const MIGRATIONS: Readonly<Record<number, (world: Doc) => Doc>> = {
+  // v28: fuego en el suelo. No ardía nada.
+  27: (world) => ({ ...world, fires: [] }),
   // v27: el mercado. Nadie había comprado ni vendido: todos los precios, en el de partida.
   26: (world) => ({ ...world, market: {} }),
   // v26: edificios que disparan (la torre). Ninguno disparaba.
@@ -265,6 +267,7 @@ function structuredCloneWorld(world: World): World {
       : null,
     script: world.script ? cloneScript(world.script) : null,
     music: copyMusicState(world.music),
+    fires: world.fires.map((f) => ({ ...f })),
     market: { ...world.market },
   };
 }
